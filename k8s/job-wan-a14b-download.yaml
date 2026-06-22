@@ -1,0 +1,76 @@
+# Prefetch Wan2.2-I2V-A14B weights from HF to the PVC (resumable CPU job).
+# A14B is the VBVR authors' base model (27B-total / 14B-active MoE: high_noise +
+# low_noise experts). ~70 GB. Jobs load these locally via --model_paths (no runtime
+# modelscope). One-time; delete the Job when Complete.
+#   kubectl apply -f k8s/job-wan-a14b-download.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: wan-a14b-download
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: wan-a14b-download
+spec:
+  backoffLimit: 6          # HF hiccups; hf download resumes partial files
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: wan-a14b-download
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: dl
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          pip install -U "huggingface_hub[hf_transfer]" 2>&1 | tail -1
+          export HF_HUB_ENABLE_HF_TRANSFER=1
+          DEST=/outputs/models/Wan2.2-I2V-A14B
+          mkdir -p "$DEST"
+          echo "=== downloading Wan-AI/Wan2.2-I2V-A14B -> $DEST (resumable) ==="
+          hf download Wan-AI/Wan2.2-I2V-A14B --local-dir "$DEST" 2>&1 | tail -20
+          echo "=== layout ==="; ls -R "$DEST" | head -60
+          echo "=== total size ==="; du -sh "$DEST"
+          echo "=== A14B DOWNLOAD COMPLETE ==="
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: hf-token
+              key: token
+              optional: true
+        - name: HF_HOME
+          value: "/outputs/cache/hf"
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        resources:
+          limits: {cpu: "4", memory: "16Gi"}
+          requests: {cpu: "4", memory: "16Gi"}
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+      tolerations:
+      - key: nautilus.io/issue
+        operator: Exists
+        effect: NoSchedule
+      # Exclude nodes with a wedged rook-cephfs mount (FailedMount -> pod hangs in
+      # ContainerCreating forever; doesn't trip backoffLimit). Observed 2026-06-20/21.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                - alveo.sdsu.edu
+                - k8s-chase-ci-05.calit2.optiputer.net
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
