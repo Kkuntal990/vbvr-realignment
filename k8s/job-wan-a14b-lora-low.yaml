@@ -229,7 +229,7 @@ spec:
         # no longer fork imageio's ffmpeg. 0 = old synchronous decode (GPUs ~bursty
         # 0<->100%, ~4.6 s/it); 8 overlaps decode with compute. needs CPU to feed (cpu 16).
         - name: NUM_WORKERS
-          value: "8"
+          value: "4"
         # 1 epoch over the balanced 100k (1000/generator). At 4 GPU x batch 1 x
         # grad-accum 1 => ~25,000 steps/epoch (was ~2.5k on the old 10k set).
         - name: NUM_EPOCHS
@@ -337,12 +337,12 @@ spec:
         resources:
           limits:
             nvidia.com/a100: "4"
-            memory: "160Gi"
+            memory: "256Gi"
             cpu: "12"
             ephemeral-storage: "120Gi"
           requests:
             nvidia.com/a100: "4"
-            memory: "160Gi"
+            memory: "256Gi"
             cpu: "12"
             ephemeral-storage: "120Gi"
         volumeMounts:

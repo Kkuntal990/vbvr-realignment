@@ -64,10 +64,28 @@ while : ; do
   cycle=$((cycle+1))
   pod="$(kubectl get pods -n "$NS" -l "$LBL" --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1:].metadata.name}' 2>/dev/null)"
   if [ -z "$pod" ]; then
-    # No pod: either the Job finished or it cannot schedule. Check job status.
+    # No pod returned. Almost always a TRANSIENT empty kubectl result (API blip, or the
+    # watcher's host resuming from sleep), NOT a real failure — retry before deciding.
+    # (Bare immediate-escalate here false-killed monitors repeatedly on healthy runs.)
     jc="$(kubectl get job "$JOB" -n "$NS" -o jsonpath='{.status.conditions[*].type}' 2>/dev/null)"
     case "$jc" in *Complete*) echo "[$cycle] job Complete (no pod)" | tee -a "$STATUS_LOG"; exit 0;; esac
-    esc "no pod for job (conditions='$jc') — job missing or unschedulable"
+    for _ in 1 2 3 4 5 6; do
+      sleep 15
+      pod="$(kubectl get pods -n "$NS" -l "$LBL" --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1:].metadata.name}' 2>/dev/null)"
+      [ -n "$pod" ] && break
+    done
+    if [ -z "$pod" ]; then
+      jc="$(kubectl get job "$JOB" -n "$NS" -o jsonpath='{.status.conditions[*].type}' 2>/dev/null)"
+      case "$jc" in *Complete*) echo "[$cycle] job Complete (no pod)" | tee -a "$STATUS_LOG"; exit 0;; esac
+      active="$(kubectl get job "$JOB" -n "$NS" -o jsonpath='{.status.active}' 2>/dev/null)"
+      # Job still active but no pod after ~90s = brief recreate gap / API flakiness:
+      # log + continue (next cycle re-checks) instead of escalating on a transient.
+      if [ -n "$active" ] && [ "$active" != "0" ]; then
+        echo "[$cycle] WARN no pod yet but job active=$active — transient, continuing" | tee -a "$STATUS_LOG"
+        sleep "$FAST_INTERVAL"; continue
+      fi
+      esc "no pod for job (conditions='$jc', active='$active') — job missing or unschedulable after retries"
+    fi
   fi
   if [ "$pod" != "$prev_pod" ] && [ -n "$prev_pod" ]; then
     # Natural pod change (backoffLimit recreate / preemption / node failure): reset the
