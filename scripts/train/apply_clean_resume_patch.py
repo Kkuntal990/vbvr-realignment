@@ -20,12 +20,27 @@ recipe:
 
 The stock weights-only ``step-N.safetensors`` saves are kept (eval loads those).
 
+Two resume modes:
+
+* **full-state** (default) — ``accelerator.save_state``/``load_state`` saves model +
+  optimizer + scheduler + RNG. Correct for full-FT, where the trained weights ARE the
+  full model.
+* **LoRA adapter-based** (``--lora-resume``) — DROPS ``save_state``/``load_state``. For
+  LoRA the only trainable weights are the ~160MB adapter that ModelLogger already writes
+  as ``step-N.safetensors``; ``save_state`` would also write the ~80GB frozen base (fp32
+  master), and reading it back via ``load_state`` over cephfs deadlocks the multi-GPU
+  resume. Weights resume via ``--lora_checkpoint``; only ``global_step.json`` is
+  persisted here (data position); the optimizer restarts fresh.
+
+Both modes use ``set_seed`` + ``set_epoch`` + ``skip_first_batches`` for gap-free,
+no-repeat epoch coverage across restarts.
+
 Assumptions: ``gradient_accumulation_steps == 1`` (our baseline config) so a
 "global step" == one dataloader iteration == one optimizer step; ``save_steps`` is
 set (not per-epoch). Idempotent: re-running is a no-op once patched.
 
 Usage:
-    python apply_clean_resume_patch.py /path/to/DiffSynth-Studio
+    python apply_clean_resume_patch.py [--lora-resume] /path/to/DiffSynth-Studio
 """
 
 import logging
@@ -160,6 +175,90 @@ LOOP_REPLACEMENT = (
     model_logger.on_training_end(accelerator, model, save_steps)"""
 )
 
+# --- Anchor 2 (LoRA variant): same global-step resume, but ADAPTER-based. For a LoRA
+# run the only trainable weights are the ~160MB adapter that ModelLogger already writes
+# as step-N.safetensors; the frozen base is reloaded from --model_paths every launch.
+# So we DROP accelerator.save_state/load_state entirely: under DeepSpeed that writes the
+# full model incl. the frozen 14B expert (~80GB fp32 master), and reading it back via
+# load_state over cephfs deadlocks the multi-GPU resume (root-caused 2026-06: an 80.7GB
+# mp_rank_00_model_states.pt at ~80MB/s under 8-rank contention wedges the collective).
+# Resume path: weights <- --lora_checkpoint step-N.safetensors (loaded AFTER LoRA
+# injection by switch_pipe_to_training_mode); data position <- global_step.json +
+# set_seed + skip_first_batches (full, no-repeat coverage); optimizer restarts fresh
+# (a brief, cheap re-warm for LoRA). Used by the A14B dual-LoRA jobs (--lora-resume). ---
+LOOP_REPLACEMENT_LORA = (
+    """    initialize_deepspeed_gradient_checkpointing(accelerator)
+    # """
+    + PATCH_MARKER
+    + """ LoRA adapter-based global-step resume (clean epochs under preemption).
+    # NO accelerator.save_state/load_state (that writes/reads the ~80GB frozen base and
+    # deadlocks on cephfs). Weights resume via --lora_checkpoint (the ~160MB step-N
+    # adapter); only the data position is persisted here.
+    import json as _tg_json
+    _tg_gstep_file = _tg_os.path.join(model_logger.output_path, "global_step.json")
+    _tg_steps_per_epoch = max(1, len(dataloader))
+    _tg_global_step = 0
+    if _tg_os.path.exists(_tg_gstep_file):
+        with open(_tg_gstep_file) as _f:
+            _tg_global_step = int(_tg_json.load(_f)["global_step"])
+        model_logger.num_steps = _tg_global_step
+        if accelerator.is_main_process:
+            print(f"[lora-resume] data position -> global_step={_tg_global_step} "
+                  f"(epoch {_tg_global_step // _tg_steps_per_epoch}, "
+                  f"batch {_tg_global_step % _tg_steps_per_epoch} of {_tg_steps_per_epoch}); "
+                  f"adapter weights come from --lora_checkpoint, optimizer is fresh", flush=True)
+    else:
+        if accelerator.is_main_process:
+            print(f"[lora-resume] fresh start (no {_tg_gstep_file}); "
+                  f"steps_per_epoch={_tg_steps_per_epoch}", flush=True)
+    _tg_start_epoch = _tg_global_step // _tg_steps_per_epoch
+    for epoch_id in range(_tg_start_epoch, num_epochs):
+        # Deterministic per-epoch shuffle (set_seed above) so skip_first_batches resumes
+        # the EXACT same sample order -> the skipped prefix == the already-seen clips and
+        # the remainder == the not-yet-seen clips (full 1-epoch coverage, no repeats).
+        if hasattr(dataloader, "set_epoch"):
+            dataloader.set_epoch(epoch_id)
+        elif hasattr(getattr(dataloader, "sampler", None), "set_epoch"):
+            dataloader.sampler.set_epoch(epoch_id)
+        _tg_epoch_dl = dataloader
+        if epoch_id == _tg_start_epoch:
+            _tg_resume_in_epoch = _tg_global_step % _tg_steps_per_epoch
+            if _tg_resume_in_epoch > 0:
+                _tg_epoch_dl = accelerator.skip_first_batches(dataloader, _tg_resume_in_epoch)
+                if accelerator.is_main_process:
+                    print(f"[lora-resume] epoch {epoch_id}: skipping {_tg_resume_in_epoch} "
+                          f"already-seen batches", flush=True)
+        for data in tqdm(_tg_epoch_dl):
+            with accelerator.accumulate(model):
+                if dataset.load_from_cache:
+                    loss = model({}, inputs=data)
+                else:
+                    loss = model(data)
+                accelerator.backward(loss)
+                if enable_model_cpu_offload:
+                    offload_manager.after_backward()
+                optimizer.step()
+                scheduler.step()
+                optimizer.zero_grad()
+                model_logger.on_step_end(accelerator, model, save_steps, loss=loss)
+                _tg_global_step = model_logger.num_steps
+                if save_steps is not None and _tg_global_step % save_steps == 0:
+                    # on_step_end just wrote step-{_tg_global_step}.safetensors (the
+                    # ~160MB adapter). Persist the matching data position AFTER it exists,
+                    # so global_step.json never points past the newest adapter. os.sync
+                    # flushes both small files (no ~80GB burst -> no cephfs stall).
+                    accelerator.wait_for_everyone()
+                    if accelerator.is_main_process:
+                        with open(_tg_gstep_file, "w") as _f:
+                            _tg_json.dump({"global_step": _tg_global_step}, _f)
+                        _tg_os.sync()
+                    accelerator.wait_for_everyone()
+        if save_steps is None:
+            model_logger.on_epoch_end(accelerator, model, epoch_id)
+
+    model_logger.on_training_end(accelerator, model, save_steps)"""
+)
+
 
 # --- Anchor 4 (runner.py): enable prefetching DataLoader workers for video decode.
 # The stock loader passes num_workers but with collate_fn=lambda (unpicklable -> can't
@@ -247,11 +346,16 @@ def patch_operators(operators_path: Path) -> bool:
     return True
 
 
-def patch_runner(runner_path: Path) -> bool:
+def patch_runner(runner_path: Path, lora_resume: bool = False) -> bool:
     """Apply the clean-resume patch to a DiffSynth runner.py.
 
     Args:
         runner_path: Path to ``diffsynth/diffusion/runner.py``.
+        lora_resume: If True, use the LoRA adapter-based resume loop
+            (``LOOP_REPLACEMENT_LORA``): no ``accelerator.save_state``/``load_state``
+            (the ~80GB frozen-base write/read that deadlocks on cephfs), weights
+            resume via ``--lora_checkpoint`` instead. If False (default), use the
+            full-state loop (``LOOP_REPLACEMENT``) for full-FT runs.
 
     Returns:
         True if the file was modified, False if it was already patched.
@@ -280,27 +384,36 @@ def patch_runner(runner_path: Path) -> bool:
             )
             sys.exit(2)
 
+    loop_replacement = LOOP_REPLACEMENT_LORA if lora_resume else LOOP_REPLACEMENT
     src = src.replace(SEED_ANCHOR, SEED_INSERT + SEED_ANCHOR, 1)
-    src = src.replace(LOOP_ANCHOR, LOOP_REPLACEMENT, 1)
+    src = src.replace(LOOP_ANCHOR, loop_replacement, 1)
     src = src.replace(DATALOADER_ANCHOR, DATALOADER_REPLACEMENT, 1)
     runner_path.write_text(src)
-    logger.info("Patched %s", runner_path)
+    logger.info("Patched %s (%s resume)", runner_path, "lora" if lora_resume else "full-state")
     return True
 
 
 def main() -> None:
-    """Patch DiffSynth in place: clean-resume (runner.py) + decode-retry (operators.py)."""
-    if len(sys.argv) != 2:
-        logger.error("Usage: python apply_clean_resume_patch.py /path/to/DiffSynth-Studio")
+    """Patch DiffSynth in place: clean-resume (runner.py) + decode-retry (operators.py).
+
+    Pass ``--lora-resume`` to use the adapter-based resume loop (no ~80GB DeepSpeed
+    save_state/load_state) for LoRA runs; omit it for full-FT runs.
+    """
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    lora_resume = "--lora-resume" in sys.argv[1:]
+    if len(args) != 1:
+        logger.error(
+            "Usage: python apply_clean_resume_patch.py [--lora-resume] /path/to/DiffSynth-Studio"
+        )
         sys.exit(1)
-    root = Path(sys.argv[1])
+    root = Path(args[0])
     runner_path = root / "diffsynth" / "diffusion" / "runner.py"
     operators_path = root / "diffsynth" / "core" / "data" / "operators.py"
     for p in (runner_path, operators_path):
         if not p.is_file():
             logger.error("expected file not found: %s", p)
             sys.exit(1)
-    changed = patch_runner(runner_path)
+    changed = patch_runner(runner_path, lora_resume=lora_resume)
     changed_op = patch_operators(operators_path)
     logger.info(
         "Done (runner: %s, operators: %s).",
