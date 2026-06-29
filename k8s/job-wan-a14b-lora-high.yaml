@@ -265,7 +265,7 @@ spec:
         # preemption redoes <=1000 steps (~30min). The ~44GB state dir is OVERWRITTEN each
         # save (bounded); the 154MB adapters accumulate (KEEP_CKPTS=0 -> ~4GB for ~25).
         - name: SAVE_STEPS
-          value: "1000"
+          value: "4000"
         # KEEP_CKPTS: retain only the N newest step-*.safetensors. 0 = keep all — fine for
         # LoRA (adapters are ~154MB each, not the ~10GB full-FT weights), so no pruner.
         - name: KEEP_CKPTS
