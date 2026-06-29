@@ -149,7 +149,22 @@ while : ; do
       printf '%s' "$logs" | grep -oE '[0-9]+/[0-9]{3,} \[[^]]*\]' | tail -1 | sed 's/^/  throughput: /' | tee -a "$STATUS_LOG"
       kubectl exec "$pod" -n "$NS" -- nvidia-smi dmon -s um -c 8 -d 1 2>/dev/null | tee -a "$STATUS_LOG"
     fi
-    if [ "$stall" -ge "$STALL_STRIKES" ]; then esc "training STALLED: step frozen at $step across $stall cycles (cephfs D-state wedge?)"; fi
+    if [ "$stall" -ge "$STALL_STRIKES" ]; then
+      # Before escalating, disambiguate REAL wedge vs tqdm log-lag. tqdm's \r progress
+      # bar can buffer the logged step count for ~15 min on a perfectly HEALTHY run
+      # (GPUs pinned ~100%), while a genuine cephfs D-state wedge / dead rank IDLES the
+      # GPUs. So sample GPU util: if any GPU is still busy, the step counter is just
+      # lagging the real progress -> reset the strike and warn; only escalate when the
+      # GPUs are actually idle. (A true NCCL spin-deadlock keeps GPUs busy but emits an
+      # 'NCCL ... timeout' that the fatal-pattern grep catches separately.)
+      gutil="$(kubectl exec "$pod" -n "$NS" -- nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null | sort -rn | head -1 | tr -d '[:space:]')"
+      if [ -n "$gutil" ] && [ "$gutil" -ge 50 ] 2>/dev/null; then
+        echo "[$cycle] WARN step log frozen at $step x$stall but GPU=${gutil}% busy (tqdm log-lag, not a wedge); resetting strike" | tee -a "$STATUS_LOG"
+        stall=0
+      else
+        esc "training STALLED: step frozen at $step across $stall cycles AND GPUs idle (max util=${gutil:-?}%) — real wedge"
+      fi
+    fi
     # smooth = stepping AND >=1 checkpoint written
     [ "$ckpts" != "?" ] && [ "${ckpts:-0}" -ge 1 ] 2>/dev/null && smooth=1
   else
