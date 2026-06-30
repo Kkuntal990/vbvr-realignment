@@ -345,13 +345,13 @@ spec:
         resources:
           limits:
             nvidia.com/a100: "4"
-            memory: "256Gi"
+            memory: "192Gi"
             cpu: "12"
             ephemeral-storage: "120Gi"
           requests:
             nvidia.com/a100: "4"
-            memory: "256Gi"
-            cpu: "12"
+            memory: "160Gi"
+            cpu: "6"
             ephemeral-storage: "120Gi"
         volumeMounts:
         - name: outputs
