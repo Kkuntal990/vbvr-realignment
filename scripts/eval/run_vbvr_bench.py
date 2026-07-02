@@ -82,8 +82,27 @@ def parse_args() -> argparse.Namespace:
         "--lora-alpha",
         type=float,
         default=1.0,
-        help="Inference-time LoRA merge strength for --lora-path (1.0 = full; the "
-        "authors' eval default). NOT the training-time alpha.",
+        help="Inference-time LoRA merge strength for --lora-path / --high-lora / "
+        "--low-lora (1.0 = full; the authors' eval default). NOT the training-time alpha.",
+    )
+    p.add_argument(
+        "--a14b",
+        action="store_true",
+        help="A14B dual-expert mode: build the Wan2.2-I2V-A14B MoE pipeline (high_noise_model "
+        "-> pipe.dit, low_noise_model -> pipe.dit2) instead of the single-DiT TI2V-5B. Use "
+        "--high-lora/--low-lora for the two adapters. --model-dir must point at the A14B weights.",
+    )
+    p.add_argument(
+        "--high-lora",
+        type=str,
+        default="",
+        help="A14B high-noise LoRA adapter (.safetensors) -> pipe.dit (requires --a14b).",
+    )
+    p.add_argument(
+        "--low-lora",
+        type=str,
+        default="",
+        help="A14B low-noise LoRA adapter (.safetensors) -> pipe.dit2 (requires --a14b).",
     )
     p.add_argument(
         "--height",
@@ -264,6 +283,83 @@ def build_pipeline(
     return pipe
 
 
+def build_pipeline_a14b(
+    model_dir: str,
+    high_lora: str = "",
+    low_lora: str = "",
+    lora_alpha: float = 1.0,
+    offload: bool = True,
+):
+    """Build the Wan2.2-I2V-A14B dual-expert MoE pipeline from local PVC weights.
+
+    Faithful port of the VBVR authors' ``eval_vbvr_bench.py``: the A14B MoE is a
+    timestep-split pair of full DiTs — the **high-noise** expert (``high_noise_model``,
+    early/high-noise timesteps) becomes ``pipe.dit`` and the **low-noise** expert
+    (``low_noise_model``) becomes ``pipe.dit2``; DiffSynth swaps between them by
+    timestep at inference. The two trained LoRA adapters are fused onto their
+    respective experts.
+
+    Args:
+        model_dir: dir with HF-prefetched A14B files (``high_noise_model/``,
+            ``low_noise_model/`` shards, ``models_t5_umt5-xxl-enc-bf16.pth``,
+            ``Wan2.1_VAE.pth`` — note the A14B uses the Wan2.1 VAE — and the
+            ``google/umt5-xxl`` tokenizer).
+        high_lora: high-noise adapter (.safetensors) fused onto ``pipe.dit``.
+        low_lora: low-noise adapter (.safetensors) fused onto ``pipe.dit2``.
+        lora_alpha: inference-time LoRA merge strength (1.0 = full; authors' default).
+        offload: bf16 CPU-offload (the authors' ``vram_config``). Both 14B experts
+            live on CPU (~56 GB); the active one onloads to GPU per timestep band so
+            a 48 GB A6000 only holds one ~28 GB expert at a time.
+
+    Returns:
+        A configured ``WanVideoPipeline`` with both experts + adapters loaded.
+    """
+    import torch
+    from diffsynth.pipelines.wan_video import ModelConfig, WanVideoPipeline
+
+    md = Path(model_dir)
+    high_shards = sorted(
+        str(p) for p in (md / "high_noise_model").glob("diffusion_pytorch_model*.safetensors")
+    )
+    low_shards = sorted(
+        str(p) for p in (md / "low_noise_model").glob("diffusion_pytorch_model*.safetensors")
+    )
+    if not high_shards or not low_shards:
+        raise SystemExit(
+            f"A14B expert shards not found under {md}/high_noise_model and /low_noise_model"
+        )
+    cfg_kwargs: dict = {}
+    if offload:
+        # Verbatim from the authors' eval_vbvr_bench.py vram_config (bf16 offload).
+        cfg_kwargs = {
+            "offload_dtype": torch.bfloat16,
+            "offload_device": "cpu",
+            "onload_dtype": torch.bfloat16,
+            "onload_device": "cuda",
+            "preparing_dtype": torch.bfloat16,
+            "preparing_device": "cuda",
+            "computation_dtype": torch.bfloat16,
+            "computation_device": "cuda",
+        }
+    # Order matters: first DiT -> pipe.dit (high-noise), second -> pipe.dit2 (low-noise).
+    pipe = WanVideoPipeline.from_pretrained(
+        torch_dtype=torch.bfloat16,
+        device="cuda",
+        model_configs=[
+            ModelConfig(path=high_shards if len(high_shards) > 1 else high_shards[0], **cfg_kwargs),
+            ModelConfig(path=low_shards if len(low_shards) > 1 else low_shards[0], **cfg_kwargs),
+            ModelConfig(path=str(md / "models_t5_umt5-xxl-enc-bf16.pth"), **cfg_kwargs),
+            ModelConfig(path=str(md / "Wan2.1_VAE.pth"), **cfg_kwargs),
+        ],
+        tokenizer_config=ModelConfig(path=str(md / "google" / "umt5-xxl")),
+    )
+    if high_lora:
+        pipe.load_lora(pipe.dit, high_lora, alpha=lora_alpha)
+    if low_lora:
+        pipe.load_lora(pipe.dit2, low_lora, alpha=lora_alpha)
+    return pipe
+
+
 def main() -> None:
     """Generate VBVR-Bench videos for this shard, mirroring the authors' settings."""
     import torch
@@ -276,30 +372,53 @@ def main() -> None:
             "--dit-path (full-FT replacement) and --lora-path (adapter on base) are "
             "mutually exclusive; pass exactly one (or neither for the base model)."
         )
+    if args.a14b and (args.dit_path or args.lora_path):
+        raise SystemExit(
+            "--a14b uses --high-lora/--low-lora; --dit-path/--lora-path are for the "
+            "single-DiT TI2V-5B path only."
+        )
+    if not args.a14b and (args.high_lora or args.low_lora):
+        raise SystemExit("--high-lora/--low-lora require --a14b (A14B dual-expert mode).")
     samples = list_samples(args.gt_base)
     if args.limit:
         samples = samples[: args.limit]
     shard = [s for i, s in enumerate(samples) if i % args.num_shards == args.shard]
+    if args.a14b:
+        model_desc = (
+            f"A14B(high={args.high_lora or 'base'}, "
+            f"low={args.low_lora or 'base'}@{args.lora_alpha})"
+        )
+    elif args.lora_path:
+        model_desc = f"LORA({args.lora_path}@{args.lora_alpha})"
+    else:
+        model_desc = args.dit_path or "BASE"
     logger.info(
         "shard %d/%d: %d of %d samples; model=%s; seed=%d; offload=%s",
         args.shard,
         args.num_shards,
         len(shard),
         len(samples),
-        f"LORA({args.lora_path}@{args.lora_alpha})"
-        if args.lora_path
-        else (args.dit_path or "BASE"),
+        model_desc,
         args.seed,
         args.offload,
     )
 
-    pipe = build_pipeline(
-        args.model_dir,
-        args.dit_path,
-        offload=args.offload,
-        lora_path=args.lora_path,
-        lora_alpha=args.lora_alpha,
-    )
+    if args.a14b:
+        pipe = build_pipeline_a14b(
+            args.model_dir,
+            high_lora=args.high_lora,
+            low_lora=args.low_lora,
+            lora_alpha=args.lora_alpha,
+            offload=args.offload,
+        )
+    else:
+        pipe = build_pipeline(
+            args.model_dir,
+            args.dit_path,
+            offload=args.offload,
+            lora_path=args.lora_path,
+            lora_alpha=args.lora_alpha,
+        )
     done = 0
     failed = 0
     for folder, task, idx in shard:

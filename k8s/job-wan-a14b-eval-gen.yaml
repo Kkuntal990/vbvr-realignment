@@ -1,0 +1,116 @@
+# VBVR-Bench GENERATION for Wan2.2-I2V-A14B (dual-expert MoE), sharded — TEMPLATE.
+# Rendered + applied by scripts/eval/launch_vbvr_eval.sh --a14b (do NOT `kubectl
+# apply` directly: the @@TOKEN@@ placeholders must be substituted first).
+#
+# A14B is a timestep-split MoE: run_vbvr_bench.py --a14b loads BOTH experts
+# (high_noise_model -> pipe.dit, low_noise_model -> pipe.dit2) into one pipeline
+# and fuses the two trained LoRA adapters (--high-lora onto dit, --low-lora onto
+# dit2), then generates each bench sample at NATIVE first-frame res + GT frame
+# count (seed 1, fps 16) — a faithful port of the authors' eval_vbvr_bench.py.
+#
+# VRAM: bf16 offload (the authors' vram_config) keeps BOTH 14B experts on CPU
+# (~56 GB) and onloads the active one to the 48 GB A6000 per timestep band (~28 GB
+# on-GPU). Hence memory 128Gi/shard (vs 64Gi for the dense 5B). The heaviest
+# native 1024^2 / long clips may still OOM the A6000; run_vbvr_bench.py skips a
+# failed sample (try/except + empty_cache) so the shard completes, and stragglers
+# are re-run exactly on one A100 (no resolution deviation). Resume-safe (skips
+# existing mp4s); preemptions just retry the affected index.
+#
+# Pinned DiffSynth commit a205acb (same as training + the reference eval) so the
+# WanVideoPipeline / dit / dit2 / load_lora API matches run_vbvr_bench.py --a14b.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vbvr-gen-@@RUN_NAME@@
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: vbvr-eval-gen
+    run: "@@RUN_NAME@@"
+spec:
+  completions: @@NUM_SHARDS@@
+  parallelism: @@NUM_SHARDS@@
+  completionMode: Indexed
+  backoffLimit: 24          # preemptible A6000s; resume skips done videos
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: vbvr-eval-gen
+        run: "@@RUN_NAME@@"
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: gen
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          OUT="/outputs/eval/@@RUN_NAME@@"
+          echo "=== A14B shard ${JOB_COMPLETION_INDEX}/@@NUM_SHARDS@@ on $(hostname); out=$OUT ==="
+          nvidia-smi -L || true
+          apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -2
+          pip install -U pip 2>&1 | tail -1
+          git clone https://github.com/modelscope/DiffSynth-Studio.git /workspace/DiffSynth-Studio
+          git -C /workspace/DiffSynth-Studio checkout -q a205acb   # match training + reference eval API
+          pip install -e /workspace/DiffSynth-Studio 2>&1 | tail -2
+          pip install modelscope huggingface_hub imageio imageio-ffmpeg librosa 2>&1 | tail -2
+          mkdir -p "$OUT"
+          echo "=== generate A14B shard ${JOB_COMPLETION_INDEX}: high='@@HIGH_LORA@@' low='@@LOW_LORA@@' max_pixels=@@MAX_PIXELS@@ ==="
+          python /outputs/think-gen-src/scripts/eval/run_vbvr_bench.py \
+            --gt-base "@@GT_BASE@@" --out "$OUT" --model-dir "@@MODEL_DIR@@" \
+            --a14b --high-lora "@@HIGH_LORA@@" --low-lora "@@LOW_LORA@@" --lora-alpha "@@LORA_ALPHA@@" \
+            --height 0 --width 0 --num-frames 0 --max-pixels @@MAX_PIXELS@@ --fps 16 --offload \
+            --num-shards @@NUM_SHARDS@@ --shard ${JOB_COMPLETION_INDEX} --limit 0 \
+            2>&1 | tee "$OUT/gen.shard${JOB_COMPLETION_INDEX}.log"
+          touch "$OUT/.done.shard${JOB_COMPLETION_INDEX}"
+          echo "=== A14B shard ${JOB_COMPLETION_INDEX} DONE (marker written) ==="
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: hf-token
+              key: token
+              optional: true
+        - name: HF_HOME
+          value: "/outputs/cache/hf"
+        - name: MODELSCOPE_CACHE
+          value: "/outputs/cache/modelscope"
+        - name: TORCH_HOME
+          value: "/outputs/cache/torch"
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        resources:
+          limits:
+            nvidia.com/rtxa6000: "1"
+            memory: "128Gi"
+            cpu: "4"
+          requests:
+            nvidia.com/rtxa6000: "1"
+            memory: "128Gi"
+            cpu: "4"
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: dev-shm
+          mountPath: /dev/shm
+      tolerations:
+      - key: nautilus.io/hardware
+        operator: Equal
+        value: large-gpu
+      - effect: PreferNoSchedule
+        key: nvidia.com/gpu
+        operator: Exists
+      - key: nautilus.io/issue
+        operator: Exists
+        effect: NoSchedule
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 96Gi

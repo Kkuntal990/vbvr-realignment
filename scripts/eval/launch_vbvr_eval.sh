@@ -11,14 +11,20 @@
 #
 # Usage:
 #   scripts/eval/launch_vbvr_eval.sh --name <run> [--dit PATH | --lora PATH] [opts]
+#   scripts/eval/launch_vbvr_eval.sh --name <run> --a14b --high-lora PATH --low-lora PATH [opts]
 #
 #   --name NAME         Run id; outputs -> /outputs/eval/<NAME>/, score ->
 #                       /outputs/eval/<NAME>.results.log. Must be DNS-1123
 #                       (lowercase a-z 0-9 '-'), <= 40 chars. REQUIRED.
 #   --dit PATH          Full-FT DiT checkpoint (.safetensors on the PVC). Replaces
-#                       the base DiT. Mutually exclusive with --lora.
-#   --lora PATH         LoRA adapter (.safetensors) fused onto the base DiT.
-#   --lora-alpha A      LoRA merge strength (default 1.0).
+#                       the base DiT. Mutually exclusive with --lora. (TI2V-5B path.)
+#   --lora PATH         LoRA adapter (.safetensors) fused onto the base DiT. (TI2V-5B.)
+#   --a14b              Wan2.2-I2V-A14B dual-expert MoE path: use --high-lora/--low-lora
+#                       (not --dit/--lora). Renders job-wan-a14b-eval-gen.yaml (128Gi/shard,
+#                       bf16 offload) and defaults --model-dir to the A14B weights.
+#   --high-lora PATH    A14B high-noise adapter (.safetensors) -> pipe.dit  (needs --a14b).
+#   --low-lora PATH     A14B low-noise adapter (.safetensors) -> pipe.dit2 (needs --a14b).
+#   --lora-alpha A      LoRA merge strength (default 1.0; applies to --lora/--high/--low).
 #   --shards N          Number of 1-GPU shards / Indexed-Job parallelism (default 8).
 #   --max-pixels P      Resolution cap in pixels (default 0 = full native, up to
 #                       1024^2 = authors' protocol). >0 lowers the score (deviation).
@@ -38,16 +44,24 @@
 #   # A LoRA checkpoint:
 #   scripts/eval/launch_vbvr_eval.sh --name ti2v5b-lora-step2000 \
 #       --lora /outputs/checkpoints/wan22-ti2v5b-vbvr-100k-lora/step-2000.safetensors
+#   # A14B dual-expert (two adapters, 8 A6000 shards, native res):
+#   scripts/eval/launch_vbvr_eval.sh --name a14b-vbvr-100k --a14b \
+#       --high-lora /outputs/checkpoints/wan22-a14b-vbvr-100k-high-lora/step-24990.safetensors \
+#       --low-lora  /outputs/checkpoints/wan22-a14b-vbvr-100k-low-lora/step-24990.safetensors
 set -euo pipefail
 
 RUN_NAME=""
 DIT_PATH=""
 LORA_PATH=""
 LORA_ALPHA="1.0"
+A14B=""            # non-empty => Wan2.2-I2V-A14B dual-expert path (--high-lora/--low-lora)
+HIGH_LORA=""       # A14B high-noise adapter -> pipe.dit
+LOW_LORA=""        # A14B low-noise adapter  -> pipe.dit2
 NUM_SHARDS="8"
 MAX_PIXELS="0"
 GT_BASE="/outputs/vbvr-bench"
 MODEL_DIR="/outputs/models/Wan2.2-TI2V-5B"
+MODEL_DIR_5B_DEFAULT="/outputs/models/Wan2.2-TI2V-5B"
 MAX_WAIT_SECONDS="43200"
 MODE="all"     # all | gen | score
 DRY_RUN=""
@@ -58,6 +72,9 @@ while [ $# -gt 0 ]; do
     --name) RUN_NAME="$2"; shift 2 ;;
     --dit) DIT_PATH="$2"; shift 2 ;;
     --lora) LORA_PATH="$2"; shift 2 ;;
+    --a14b) A14B="1"; shift ;;
+    --high-lora) HIGH_LORA="$2"; shift 2 ;;
+    --low-lora) LOW_LORA="$2"; shift 2 ;;
     --lora-alpha) LORA_ALPHA="$2"; shift 2 ;;
     --shards) NUM_SHARDS="$2"; shift 2 ;;
     --max-pixels) MAX_PIXELS="$2"; shift 2 ;;
@@ -80,9 +97,20 @@ fi
 if [ -n "$DIT_PATH" ] && [ -n "$LORA_PATH" ]; then
   echo "ERROR: --dit and --lora are mutually exclusive" >&2; exit 2
 fi
+if [ -n "$A14B" ]; then
+  # A14B dual-expert path: uses --high-lora/--low-lora, not --dit/--lora.
+  if [ -n "$DIT_PATH" ] || [ -n "$LORA_PATH" ]; then
+    echo "ERROR: --a14b uses --high-lora/--low-lora, not --dit/--lora" >&2; exit 2
+  fi
+  # Point at the A14B weights unless the caller overrode --model-dir.
+  [ "$MODEL_DIR" = "$MODEL_DIR_5B_DEFAULT" ] && MODEL_DIR="/outputs/models/Wan2.2-I2V-A14B"
+elif [ -n "$HIGH_LORA" ] || [ -n "$LOW_LORA" ]; then
+  echo "ERROR: --high-lora/--low-lora require --a14b" >&2; exit 2
+fi
 
 K8S_DIR="$(cd "$(dirname "$0")/../../k8s" && pwd)"
 GEN_TMPL="$K8S_DIR/job-vbvr-eval-gen.yaml"
+[ -n "$A14B" ] && GEN_TMPL="$K8S_DIR/job-wan-a14b-eval-gen.yaml"
 SCORE_TMPL="$K8S_DIR/job-vbvr-eval-score.yaml"
 
 render() {
@@ -90,6 +118,8 @@ render() {
       -e "s|@@NUM_SHARDS@@|$NUM_SHARDS|g" \
       -e "s|@@DIT_PATH@@|$DIT_PATH|g" \
       -e "s|@@LORA_PATH@@|$LORA_PATH|g" \
+      -e "s|@@HIGH_LORA@@|$HIGH_LORA|g" \
+      -e "s|@@LOW_LORA@@|$LOW_LORA|g" \
       -e "s|@@LORA_ALPHA@@|$LORA_ALPHA|g" \
       -e "s|@@MAX_PIXELS@@|$MAX_PIXELS|g" \
       -e "s|@@GT_BASE@@|$GT_BASE|g" \
@@ -100,7 +130,11 @@ render() {
 
 apply() {
   local tmpl="$1" what="$2"
-  echo "=== $what (run='$RUN_NAME', shards=$NUM_SHARDS, max_pixels=$MAX_PIXELS, dit='${DIT_PATH:-BASE}', lora='${LORA_PATH:-none}') ==="
+  if [ -n "$A14B" ]; then
+    echo "=== $what (run='$RUN_NAME', A14B, shards=$NUM_SHARDS, max_pixels=$MAX_PIXELS, high='${HIGH_LORA:-base}', low='${LOW_LORA:-base}', model_dir='$MODEL_DIR') ==="
+  else
+    echo "=== $what (run='$RUN_NAME', shards=$NUM_SHARDS, max_pixels=$MAX_PIXELS, dit='${DIT_PATH:-BASE}', lora='${LORA_PATH:-none}') ==="
+  fi
   render "$tmpl" | kubectl apply -n "$NS" $DRY_RUN -f -
 }
 
