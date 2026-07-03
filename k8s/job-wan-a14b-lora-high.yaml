@@ -392,6 +392,11 @@ spec:
                 values:
                 - alveo.sdsu.edu
                 - k8s-chase-ci-05.calit2.optiputer.net
+                # Excluded 2026-07-03: the NCCL-hung high pod was force-deleted here
+                # but its cephfs mount never released, leaving a stuck CSI volume-op
+                # lock ("an operation with the given Volume ID already exists") that
+                # blocks any new pod's mount on this node. Remove once the node recovers.
+                - pas.macc.net.internet2.edu
       volumes:
       - name: outputs
         persistentVolumeClaim:
