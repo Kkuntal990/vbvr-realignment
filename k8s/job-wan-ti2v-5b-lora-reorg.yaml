@@ -336,14 +336,23 @@ spec:
               name: wandb-api-key
               key: key
               optional: true
-        # CPU 24 / mem 160Gi. Training is DATALOADER-BOUND (synchronous ffmpeg decode
-        # of ~100k clips), and CPU is the lever: measured 12 cores -> ~40% GPU util /
-        # ~6.4 s/it vs 24-30 cores -> ~78% / ~1.75 s/it (~3.7x). The A100 manifest was
-        # pinned at 12 only because a fat CPU ask narrowed the eligible A100 nodes and
-        # queued Pending — that constraint is gone here: the H100 nodes (exp-19-10/11/12)
-        # have 72 cores and ~1 TiB RAM for 4 GPUs, so 24 costs nothing in schedulability.
-        # This is a throughput knob only: it cannot change what the model sees (sample
-        # order is fixed by the seeded sampler), so the comparison stays matched.
+        # REQUEST < LIMIT on cpu+memory (mirrors the prior H100 job shape in
+        # experiment/vlm-wan-conditioning, which used mem request 128Gi / limit 164Gi).
+        # WHY (diagnosed 2026-07-31 after 2h Pending): the scheduler bin-packs on
+        # REQUESTS vs ALLOCATABLE (68 cpu, not the 72 capacity), while the NRP dashboard
+        # reports UTILIZATION — so exp-19-10/11/12 can show "13/32/37 CPU free" and still
+        # fail `Insufficient cpu` for a 24-cpu REQUEST, because they are heavily
+        # over-requested but under-utilized. PodScheduled said exactly that: "3
+        # Insufficient cpu" = all three usable H100 nodes.
+        # SECOND gate (2026-07-31): Nautilus's account-level job.nrp-nautilus.io webhook
+        # ALSO denied the job — "pods resources utilization is too low" — which blocks
+        # ALL new jobs when the account's usage/request ratio drops. Same fix as the
+        # A14B run (commit 8ca8fef, cpu 12->6 req): shrink the REQUEST.
+        # So: request cpu 6 / mem 128Gi, with a 24 cpu / 164Gi ceiling so the 8 decode
+        # workers still burst. CPU is compressible, so limit>request is safe, and the
+        # A100 baseline was not cpu-starved at 12 anyway (measured 1.58 s/it p50).
+        # Throughput knob only: it cannot change what the model sees (sample order is
+        # fixed by the seeded sampler), so the comparison stays matched.
         # save_state buffers ~60GiB optimizer state to CPU across the 4 ranks
         # (~105GiB transient spike); 160Gi covers that + worker prefetch.
         # ephemeral-storage: node-local NVMe budget for the /localdata emptyDir
@@ -353,13 +362,13 @@ spec:
         resources:
           limits:
             nvidia.com/h100: "4"
-            memory: "160Gi"
+            memory: "164Gi"
             cpu: "24"
             ephemeral-storage: "120Gi"
           requests:
             nvidia.com/h100: "4"
-            memory: "160Gi"
-            cpu: "24"
+            memory: "128Gi"
+            cpu: "6"
             ephemeral-storage: "120Gi"
         volumeMounts:
         - name: outputs
