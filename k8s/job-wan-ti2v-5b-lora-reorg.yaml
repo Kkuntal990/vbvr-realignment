@@ -382,8 +382,17 @@ spec:
         # logged steps — NOT cpu-starved), so it is also the most faithfully matched.
         # Throughput knob only: it cannot change what the model sees (sample order is
         # fixed by the seeded sampler), so the comparison stays matched.
-        # save_state buffers ~60GiB optimizer state to CPU across the 4 ranks
-        # (~105GiB transient spike); 160Gi covers that + worker prefetch.
+        # MEMORY 160Gi -> 256Gi req / 288Gi limit (2026-07-31, after an OOMKill).
+        # The run was evicted at step 2000 (opportunistic lane), and the retry was
+        # OOMKilled (exit 137) while `accelerator.load_state` read the 44 GB
+        # accelerate_state — 4 ranks reading their shards on top of the already-resident
+        # 5B model, plus the Memory-backed /dev/shm emptyDir (which counts against the
+        # container limit), blew past 160Gi. NOTE this path was NEVER exercised by the
+        # A100 baseline: that run finished in one shot, so load_state was never called.
+        # Resume is not optional here — on a preemptible lane a run that cannot resume
+        # can never finish. Same symptom + same fix as the A14B LoRA run (commit b02ac3f,
+        # 160->256Gi). The H100 nodes have ~1 TiB, so 288Gi is affordable; ratio 1.125
+        # stays under Nautilus's 1.2 cap.
         # ephemeral-storage: node-local NVMe budget for the /localdata emptyDir
         # (~20GB staged dataset) + the container overlay (DiffSynth clone + pip
         # deps, a few GB). request 60Gi reserves room at schedule time; limit
@@ -391,12 +400,12 @@ spec:
         resources:
           limits:
             nvidia.com/h100: "4"
-            memory: "160Gi"
+            memory: "288Gi"
             cpu: "12"
             ephemeral-storage: "120Gi"
           requests:
             nvidia.com/h100: "4"
-            memory: "160Gi"
+            memory: "256Gi"
             cpu: "12"
             ephemeral-storage: "120Gi"
         volumeMounts:
