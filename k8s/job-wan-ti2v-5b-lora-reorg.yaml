@@ -348,9 +348,12 @@ spec:
         # ALSO denied the job — "pods resources utilization is too low" — which blocks
         # ALL new jobs when the account's usage/request ratio drops. Same fix as the
         # A14B run (commit 8ca8fef, cpu 12->6 req): shrink the REQUEST.
-        # So: request cpu 6 / mem 128Gi, with a 24 cpu / 164Gi ceiling so the 8 decode
-        # workers still burst. CPU is compressible, so limit>request is safe, and the
-        # A100 baseline was not cpu-starved at 12 anyway (measured 1.58 s/it p50).
+        # THIRD gate: Nautilus ALSO warns when limit/request ratio > 1.2
+        # (container-must-meet-memory-and-cpu-ratio), which a 24/6 cpu split (ratio 4)
+        # trips. So request == limit at the A100 baseline's exact numbers: cpu 12 /
+        # mem 160Gi, ratio 1.0 on both. That satisfies all three gates at once and is
+        # the value the baseline actually ran at (measured 1.58 s/it p50 over 99,964
+        # logged steps — NOT cpu-starved), so it is also the most faithfully matched.
         # Throughput knob only: it cannot change what the model sees (sample order is
         # fixed by the seeded sampler), so the comparison stays matched.
         # save_state buffers ~60GiB optimizer state to CPU across the 4 ranks
@@ -362,13 +365,13 @@ spec:
         resources:
           limits:
             nvidia.com/h100: "4"
-            memory: "164Gi"
-            cpu: "24"
+            memory: "160Gi"
+            cpu: "12"
             ephemeral-storage: "120Gi"
           requests:
             nvidia.com/h100: "4"
-            memory: "128Gi"
-            cpu: "6"
+            memory: "160Gi"
+            cpu: "12"
             ephemeral-storage: "120Gi"
         volumeMounts:
         - name: outputs
