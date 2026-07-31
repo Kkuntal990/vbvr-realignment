@@ -80,6 +80,22 @@ spec:
           apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -2
           pip install -U pip 2>&1 | tail -2
 
+          # PIN transformers < 5 (added 2026-07-31 after a hard crash-loop). The base
+          # image ships torch 2.4.0, and DiffSynth's pyproject asks for a bare
+          # `transformers`, so an unpinned install now resolves to transformers 5.x —
+          # which imports DTensor from the PUBLIC torch.distributed.tensor (torch >= 2.5
+          # only; 2.4 has it at torch.distributed._tensor). Result:
+          #   ImportError: cannot import name 'DTensor' from 'torch.distributed.tensor'
+          # raised on `from transformers import Wav2Vec2Processor` inside
+          # diffsynth.pipelines.wan_video -> all 4 ranks die before step 0.
+          # This is pure VERSION DRIFT, not a config problem: the A100 LoRA baseline ran
+          # 2026-06-19 when the latest transformers was still 4.x. Installing the pin
+          # BEFORE DiffSynth means its bare `transformers` requirement is already
+          # satisfied, so pip won't pull 5.x. Pinning transformers (used here only for
+          # the T5 tokenizer) is far safer than bumping torch, which would change the
+          # numerics stack out from under the matched baseline comparison.
+          pip install "transformers<5" 2>&1 | tail -2
+
           echo "=== Install DiffSynth-Studio + deps ==="
           git clone https://github.com/modelscope/DiffSynth-Studio.git /workspace/DiffSynth-Studio
           git -C /workspace/DiffSynth-Studio checkout -q a205acb  # pin: clean-resume patch validated vs this commit
@@ -93,6 +109,16 @@ spec:
           python /tmp/clean_resume_patch.py /workspace/DiffSynth-Studio
           pip install -e /workspace/DiffSynth-Studio 2>&1 | tail -3
           pip install modelscope wandb pandas pyarrow deepspeed librosa 2>&1 | tail -3
+
+          # FAIL-FAST import smoke test. Every pip install above is UNPINNED except
+          # transformers, so a future release of any of them can break against the
+          # image's torch 2.4.0 (exactly what transformers 5.x did). Importing the real
+          # entrypoint chain here surfaces that in ~2 min instead of after the ~6.5 min
+          # walk through weight-load + accelerate launch, and `set -e` aborts the pod
+          # immediately rather than letting backoffLimit burn 20 identical retries.
+          echo "=== Version + import smoke test ==="
+          python -c "import torch, transformers, accelerate; print('torch', torch.__version__, '| transformers', transformers.__version__, '| accelerate', accelerate.__version__)"
+          python -c "from diffsynth.pipelines.wan_video import WanVideoPipeline, ModelConfig; print('diffsynth wan_video import OK')"
 
           # think-gen is staged on the PVC (private repo → no in-pod git auth).
           # Not needed for pure DiffSynth training; installed if present. Uses an
