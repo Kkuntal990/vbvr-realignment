@@ -35,6 +35,12 @@ spec:
         run: "@@RUN_NAME@@"
     spec:
       restartPolicy: Never
+      # The priority placeholder below is filled by launch_vbvr_eval.sh --gpu-type:
+      # `priorityClassName: opportunistic` for h100 (MANDATORY there — h100-limit is
+      # Hard 0 with scope PriorityClass NotIn [opportunistic, opportunistic2]), and
+      # EMPTY for every other GPU type, which stay at priority 0 and would only become
+      # more preemptible with a class. Never hand-add a priority class to a non-H100 job.
+      @@PRIORITY@@
       containers:
       - name: gen
         image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
@@ -49,8 +55,19 @@ spec:
           apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -2
           pip install -U pip 2>&1 | tail -1
           git clone https://github.com/modelscope/DiffSynth-Studio.git /workspace/DiffSynth-Studio
+          # PIN transformers < 5 BEFORE installing DiffSynth (whose pyproject asks for a
+          # bare `transformers`, so an unpinned resolve grabs 5.x). transformers 5.x
+          # imports DTensor from the public torch.distributed.tensor, which only exists in
+          # torch >= 2.5 — this image is torch 2.4.0 — so `from transformers import
+          # Wav2Vec2Processor` inside diffsynth.pipelines.wan_video raises ImportError and
+          # every rank dies before generating a single video. Cost the training job 5
+          # crash-loop retries on 2026-07-31 before it was pinned.
+          pip install "transformers<5" 2>&1 | tail -2
           pip install -e /workspace/DiffSynth-Studio 2>&1 | tail -2
           pip install modelscope huggingface_hub imageio imageio-ffmpeg librosa 2>&1 | tail -2
+          # Fail fast (~2 min) instead of after the model load if a future unpinned dep drifts.
+          python -c "import torch, transformers; print('torch', torch.__version__, '| transformers', transformers.__version__)"
+          python -c "from diffsynth.pipelines.wan_video import WanVideoPipeline; print('diffsynth wan_video import OK')"
           mkdir -p "$OUT"
           echo "=== generate shard ${JOB_COMPLETION_INDEX}: dit='@@DIT_PATH@@' lora='@@LORA_PATH@@' max_pixels=@@MAX_PIXELS@@ ==="
           python /outputs/think-gen-src/scripts/eval/run_vbvr_bench.py \
@@ -76,15 +93,20 @@ spec:
           value: "/outputs/cache/torch"
         - name: PYTHONUNBUFFERED
           value: "1"
+        # One GPU per shard. Eval is INFERENCE — no optimizer/grad state — so cpu/mem stay
+        # small (2 / 64Gi) regardless of GPU type; the training job's 12 cpu / 256Gi would
+        # only slow scheduling. request == limit keeps the limit/request ratio at 1.0
+        # (Nautilus warns above 1.2) and keeps utilization honest for the account-level
+        # low-utilization webhook.
         resources:
           limits:
-            nvidia.com/rtxa6000: "1"
-            memory: "64Gi"
-            cpu: "2"
+            @@GPU_RESOURCE@@: "1"
+            memory: "@@MEM@@"
+            cpu: "@@CPU@@"
           requests:
-            nvidia.com/rtxa6000: "1"
-            memory: "64Gi"
-            cpu: "2"
+            @@GPU_RESOURCE@@: "1"
+            memory: "@@MEM@@"
+            cpu: "@@CPU@@"
         volumeMounts:
         - name: outputs
           mountPath: /outputs
@@ -97,9 +119,8 @@ spec:
       - effect: PreferNoSchedule
         key: nvidia.com/gpu
         operator: Exists
-      - key: nautilus.io/issue
-        operator: Exists
-        effect: NoSchedule
+      # NOTE: the nautilus.io/issue toleration was REMOVED (admin policy) — tolerating it
+      # schedules pods onto nodes the operators have flagged as broken.
       volumes:
       - name: outputs
         persistentVolumeClaim:

@@ -26,6 +26,16 @@
 #   --low-lora PATH     A14B low-noise adapter (.safetensors) -> pipe.dit2 (needs --a14b).
 #   --lora-alpha A      LoRA merge strength (default 1.0; applies to --lora/--high/--low).
 #   --shards N          Number of 1-GPU shards / Indexed-Job parallelism (default 8).
+#   --gpu-type T        a6000 (default) | h100. THE single place the per-GPU rules live:
+#                       resource key + priority class. h100 => nvidia.com/h100 +
+#                       priorityClassName: opportunistic (MANDATORY: h100-limit is Hard 0
+#                       with scope PriorityClass NotIn [opportunistic,opportunistic2]).
+#                       a6000 => nvidia.com/rtxa6000 at priority 0. NEVER put a priority
+#                       class on a non-H100 job. (A100 evals go through --a14b, which
+#                       carries its own SXM4-80GB affinity; plain a100 is not offered here
+#                       because nvidia.com/a100 also matches PCIe nodes we must avoid.)
+#   --cpu N             CPU per shard (default 2). Eval is inference: keep this small.
+#   --mem SIZE          Memory per shard (default 64Gi; the A14B path overrides to 120Gi).
 #   --max-pixels P      Resolution cap in pixels (default 0 = full native, up to
 #                       1024^2 = authors' protocol). >0 lowers the score (deviation).
 #   --gt-base PATH      Bench root (default /outputs/vbvr-bench).
@@ -58,6 +68,9 @@ A14B=""            # non-empty => Wan2.2-I2V-A14B dual-expert path (--high-lora/
 HIGH_LORA=""       # A14B high-noise adapter -> pipe.dit
 LOW_LORA=""        # A14B low-noise adapter  -> pipe.dit2
 NUM_SHARDS="8"
+GPU_TYPE="a6000"
+CPU_PER_SHARD="2"
+MEM_PER_SHARD="64Gi"
 MAX_PIXELS="0"
 GT_BASE="/outputs/vbvr-bench"
 MODEL_DIR="/outputs/models/Wan2.2-TI2V-5B"
@@ -77,6 +90,9 @@ while [ $# -gt 0 ]; do
     --low-lora) LOW_LORA="$2"; shift 2 ;;
     --lora-alpha) LORA_ALPHA="$2"; shift 2 ;;
     --shards) NUM_SHARDS="$2"; shift 2 ;;
+    --gpu-type) GPU_TYPE="$2"; shift 2 ;;
+    --cpu) CPU_PER_SHARD="$2"; shift 2 ;;
+    --mem) MEM_PER_SHARD="$2"; shift 2 ;;
     --max-pixels) MAX_PIXELS="$2"; shift 2 ;;
     --gt-base) GT_BASE="$2"; shift 2 ;;
     --model-dir) MODEL_DIR="$2"; shift 2 ;;
@@ -108,6 +124,17 @@ elif [ -n "$HIGH_LORA" ] || [ -n "$LOW_LORA" ]; then
   echo "ERROR: --high-lora/--low-lora require --a14b" >&2; exit 2
 fi
 
+# GPU target: the SINGLE place the per-GPU rules live (mirrors launch_vlm_cond.sh).
+# RULE: priorityClassName=opportunistic is H100-ONLY — Nautilus gates general H100 use
+# behind it (h100-limit Hard 0, scope PriorityClass NotIn [opportunistic,opportunistic2]),
+# while every other GPU type is ADMITTED at priority 0 and would only become MORE
+# preemptible by carrying a priority class. Never set it elsewhere.
+case "$GPU_TYPE" in
+  a6000) GPU_RESOURCE="nvidia.com/rtxa6000"; PRIORITY="" ;;
+  h100)  GPU_RESOURCE="nvidia.com/h100";     PRIORITY="priorityClassName: opportunistic" ;;
+  *) echo "ERROR: --gpu-type must be a6000|h100" >&2; exit 2 ;;
+esac
+
 K8S_DIR="$(cd "$(dirname "$0")/../../k8s" && pwd)"
 GEN_TMPL="$K8S_DIR/job-vbvr-eval-gen.yaml"
 [ -n "$A14B" ] && GEN_TMPL="$K8S_DIR/job-wan-a14b-eval-gen.yaml"
@@ -125,6 +152,10 @@ render() {
       -e "s|@@GT_BASE@@|$GT_BASE|g" \
       -e "s|@@MODEL_DIR@@|$MODEL_DIR|g" \
       -e "s|@@MAX_WAIT_SECONDS@@|$MAX_WAIT_SECONDS|g" \
+      -e "s|@@GPU_RESOURCE@@|$GPU_RESOURCE|g" \
+      -e "s|@@PRIORITY@@|$PRIORITY|g" \
+      -e "s|@@CPU@@|$CPU_PER_SHARD|g" \
+      -e "s|@@MEM@@|$MEM_PER_SHARD|g" \
       "$1"
 }
 
@@ -133,7 +164,7 @@ apply() {
   if [ -n "$A14B" ]; then
     echo "=== $what (run='$RUN_NAME', A14B, shards=$NUM_SHARDS, max_pixels=$MAX_PIXELS, high='${HIGH_LORA:-base}', low='${LOW_LORA:-base}', model_dir='$MODEL_DIR') ==="
   else
-    echo "=== $what (run='$RUN_NAME', shards=$NUM_SHARDS, max_pixels=$MAX_PIXELS, dit='${DIT_PATH:-BASE}', lora='${LORA_PATH:-none}') ==="
+    echo "=== $what (run='$RUN_NAME', shards=$NUM_SHARDS x $GPU_TYPE, ${CPU_PER_SHARD}cpu/${MEM_PER_SHARD}, max_pixels=$MAX_PIXELS, dit='${DIT_PATH:-BASE}', lora='${LORA_PATH:-none}') ==="
   fi
   render "$tmpl" | kubectl apply -n "$NS" $DRY_RUN -f -
 }
