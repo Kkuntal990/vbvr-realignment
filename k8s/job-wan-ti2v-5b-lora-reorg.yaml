@@ -8,10 +8,11 @@
 # REWRITE and nothing else. Non-training differences (metadata.csv + output dir,
 # and the infra move below) do not change what the model sees.
 #
-# INFRA (differs from the A100 baseline, owner call 2026-07-31): runs on 4x H100
-# instead of 4x A100 because the 8-A100 budget is fully held by the plan-text job.
-# That pulls in priorityClassName: opportunistic (mandatory for H100 — see below)
-# and CPU 12 -> 24 (the H100 nodes have 72 cores; decode is the bottleneck).
+# INFRA: 4x H100-80GB-HBM3 on the opportunistic lane (the A100 quota is held by other
+# jobs). ~1.6x faster per step than A100 (1.05 vs 1.68 s/it) at the cost of being
+# evictable. Host RAM is 256Gi/288Gi rather than the baseline's 160Gi, because the
+# resume path the baseline never exercised (it finished in one shot) OOMs at 160Gi when
+# 4 ranks each read the 43 GB frozen-base half of accelerate_state.
 #
 # What VBVR-Reorganized changes: it partitions tasks into Pure_Reasoning (PR)
 # vs Instruction_Following (IF) and rewrites PR prompts to strip reasoning-leak
@@ -38,10 +39,10 @@ metadata:
   name: wan-ti2v-5b-lora-reorg
   namespace: svcl-self-improve
 spec:
-  # Raised back to 20 for the H100 lane: unlike the A100 baseline (priority 0, which
-  # usually finished in one shot), `opportunistic` is a spot lane — any normal-priority
-  # tenant claiming these GPUs evicts us. Each eviction burns one retry, so the budget
-  # has to cover a full day of them. Progress is NOT lost per retry: the clean-resume
+  # 20 retries. Priority 0 is far less preemptible than the opportunistic H100 lane
+  # (where we burned 3 retries to 2 preemptions in ~5h), so this should rarely be
+  # touched — but it is cheap insurance and this run has already proven it can lose a
+  # pod. Progress is NOT lost per retry: the clean-resume
   # patch reloads accelerate_state (model+optimizer+scheduler+RNG) + global_step and
   # skips consumed batches, so a restart costs at most SAVE_STEPS (1000) steps.
   backoffLimit: 20
@@ -52,20 +53,21 @@ spec:
         task: wan-ti2v-5b-lora-reorg
     spec:
       restartPolicy: Never
-      # H100 lane (VERIFIED 2026-07-31): the h100-limit quota is Hard h100=0 with
-      # scopeSelector PriorityClass NotIn [opportunistic, opportunistic2] — so a
-      # priority-0 pod requesting an H100 is rejected outright, and `opportunistic`
-      # is MANDATORY here. This is the one exception to the project's usual
-      # "no priorityClassName" rule, which applies to the A100 lane (a100-limit
-      # Hard a100=8, same NotIn scope: there priority-0 is what GETS the quota).
-      # NEVER copy this line onto an A100 job — it would move it into the far more
-      # preemptible spot lane AND out of the 8-A100 allocation.
+      # H100 lane (back on it 2026-07-31, owner call: the A100 quota went to 8/8 again
+      # when the judge-plan-text job started, leaving our A100 pod Pending on
+      # "Insufficient nvidia.com/a100" + "Insufficient memory").
       #
-      # Chosen over A100 (owner call 2026-07-31) because the whole 8-A100 budget is
-      # held by the running plan-text job. Trade-off accepted: opportunistic is
-      # heavily preemptible, so this run leans on the clean-resume patch
-      # (accelerate_state + global_step -> gap-free epochs) + backoffLimit 10. A
-      # preemption costs at most SAVE_STEPS (1000) steps of redone work.
+      # priorityClassName: opportunistic is MANDATORY for H100 and FORBIDDEN elsewhere.
+      # h100-limit is Hard h100=0 with scopeSelector PriorityClass NotIn
+      # [opportunistic, opportunistic2], so a priority-0 pod requesting an H100 is
+      # rejected outright. The A100 lane is the exact inverse (a100-limit grants 8 A100s
+      # to priority-0 pods), so NEVER copy this line onto an A100 job.
+      #
+      # Preemptibility is accepted: opportunistic is priority -2000000000, so anyone can
+      # evict us. Early on this lane cost two preemptions in ~5h — but it then ran 6.5h
+      # UNINTERRUPTED from step 2000 to step 24000, so the early window was not
+      # representative. With ~990 steps left and clean-resume restoring global_step,
+      # the worst case is redoing <= SAVE_STEPS (1000) steps.
       priorityClassName: opportunistic
       containers:
       - name: trainer
@@ -391,8 +393,9 @@ spec:
         # A100 baseline: that run finished in one shot, so load_state was never called.
         # Resume is not optional here — on a preemptible lane a run that cannot resume
         # can never finish. Same symptom + same fix as the A14B LoRA run (commit b02ac3f,
-        # 160->256Gi). The H100 nodes have ~1 TiB, so 288Gi is affordable; ratio 1.125
-        # stays under Nautilus's 1.2 cap.
+        # 160->256Gi). The H100 nodes have ~1 TiB, so 288Gi is affordable and ratio 1.125
+        # stays under Nautilus's 1.2 limit/request cap. This is what makes the
+        # opportunistic lane survivable: every eviction resumes through load_state.
         # ephemeral-storage: node-local NVMe budget for the /localdata emptyDir
         # (~20GB staged dataset) + the container overlay (DiffSynth clone + pip
         # deps, a few GB). request 60Gi reserves room at schedule time; limit
@@ -415,11 +418,10 @@ spec:
           mountPath: /localdata
         - name: dev-shm
           mountPath: /dev/shm
-      # H100-80GB-HBM3 only. Five such nodes exist; exp-19-09 (nautilus.io/reservation
-      # + nautilus.io/testing) and hcc-nrp-sdc-dgx01 (nautilus.io/reservation) carry
-      # NoSchedule taints we deliberately do NOT tolerate (admin policy: no taint
-      # tolerations), so this effectively targets exp-19-10/11/12 — each 4x H100,
-      # 72 CPU, ~1 TiB RAM, and only a soft PreferNoSchedule nvidia.com/gpu taint.
+      # H100-80GB-HBM3 only. Five such nodes; exp-19-09 (reservation + testing) and
+      # hcc-nrp-sdc-dgx01 (reservation) carry NoSchedule taints we deliberately do NOT
+      # tolerate (admin policy: no taint tolerations), so this targets exp-19-10/11/12 —
+      # each 4x H100, 72 CPU, ~1 TiB RAM, only a soft PreferNoSchedule nvidia.com/gpu.
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
