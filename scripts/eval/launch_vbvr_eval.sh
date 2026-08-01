@@ -26,14 +26,17 @@
 #   --low-lora PATH     A14B low-noise adapter (.safetensors) -> pipe.dit2 (needs --a14b).
 #   --lora-alpha A      LoRA merge strength (default 1.0; applies to --lora/--high/--low).
 #   --shards N          Number of 1-GPU shards / Indexed-Job parallelism (default 8).
-#   --gpu-type T        a6000 (default) | h100. THE single place the per-GPU rules live:
+#   --gpu-type T        a6000 (default) | a100 | h100. THE single place the per-GPU rules live:
 #                       resource key + priority class. h100 => nvidia.com/h100 +
 #                       priorityClassName: opportunistic (MANDATORY: h100-limit is Hard 0
 #                       with scope PriorityClass NotIn [opportunistic,opportunistic2]).
 #                       a6000 => nvidia.com/rtxa6000 at priority 0. NEVER put a priority
-#                       class on a non-H100 job. (A100 evals go through --a14b, which
-#                       carries its own SXM4-80GB affinity; plain a100 is not offered here
-#                       because nvidia.com/a100 also matches PCIe nodes we must avoid.)
+#                       class on a non-H100 job. a100 => nvidia.com/a100 at priority 0
+#                       PLUS a nodeSelector pinning NVIDIA-A100-SXM4-80GB, because the
+#                       nvidia.com/a100 resource also matches PCIe A100 nodes that are
+#                       off-limits. a100 is the steady lane: priority 0 holds an actual
+#                       8-GPU allocation, whereas h100 (opportunistic, -2e9) is evictable
+#                       by anyone — measured 6 preemptions in one 500-sample eval.
 #   --prompts-csv PATH  Prompt OVERRIDE csv (sample_dir,prompt) used INSTEAD of each
 #                       sample's prompt.txt. Does not touch --gt-base. Build one for the
 #                       VBVR-Reorganized bench prompts with
@@ -136,9 +139,12 @@ fi
 # while every other GPU type is ADMITTED at priority 0 and would only become MORE
 # preemptible by carrying a priority class. Never set it elsewhere.
 case "$GPU_TYPE" in
-  a6000) GPU_RESOURCE="nvidia.com/rtxa6000"; PRIORITY="" ;;
-  h100)  GPU_RESOURCE="nvidia.com/h100";     PRIORITY="priorityClassName: opportunistic" ;;
-  *) echo "ERROR: --gpu-type must be a6000|h100" >&2; exit 2 ;;
+  a6000) GPU_RESOURCE="nvidia.com/rtxa6000"; PRIORITY=""; GPU_NODESELECTOR="" ;;
+  a100)  GPU_RESOURCE="nvidia.com/a100";     PRIORITY=""
+         GPU_NODESELECTOR="nodeSelector: {nvidia.com/gpu.product: NVIDIA-A100-SXM4-80GB}" ;;
+  h100)  GPU_RESOURCE="nvidia.com/h100";     PRIORITY="priorityClassName: opportunistic"
+         GPU_NODESELECTOR="" ;;
+  *) echo "ERROR: --gpu-type must be a6000|a100|h100" >&2; exit 2 ;;
 esac
 
 # Render to a real flag only when set, so the default eval keeps using prompt.txt.
@@ -167,6 +173,7 @@ render() {
       -e "s|@@CPU@@|$CPU_PER_SHARD|g" \
       -e "s|@@MEM@@|$MEM_PER_SHARD|g" \
       -e "s|@@PROMPTS_CSV_ARG@@|$PROMPTS_CSV_ARG|g" \
+      -e "s|@@GPU_NODESELECTOR@@|$GPU_NODESELECTOR|g" \
       "$1"
 }
 

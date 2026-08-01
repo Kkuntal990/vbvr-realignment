@@ -41,6 +41,11 @@ spec:
       # EMPTY for every other GPU type, which stay at priority 0 and would only become
       # more preemptible with a class. Never hand-add a priority class to a non-H100 job.
       @@PRIORITY@@
+      # Filled by --gpu-type. Only a100 needs it: the nvidia.com/a100 extended resource
+      # also matches PCIe A100 nodes, which are off-limits (owner directive), so the
+      # SXM4-80GB product must be pinned. rtxa6000/h100 resource keys are already
+      # unambiguous, so this renders EMPTY for them.
+      @@GPU_NODESELECTOR@@
       containers:
       - name: gen
         image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
