@@ -41,8 +41,15 @@
 #                       sample's prompt.txt. Does not touch --gt-base. Build one for the
 #                       VBVR-Reorganized bench prompts with
 #                       scripts/data/prepare_vbvr_reorg_bench.py.
-#   --cpu N             CPU per shard (default 2). Eval is inference: keep this small.
-#   --mem SIZE          Memory per shard (default 64Gi; the A14B path overrides to 120Gi).
+#   --cpu N             CPU per shard (default 1). Eval is inference — no optimizer or
+#                       gradient state — so this stays tiny.
+#   --mem SIZE          Memory per shard (default 48Gi). FLOOR IS NOT ZERO: 32Gi was tried
+#                       and OOMed on the heaviest 1024^2 ~200-frame samples (commit
+#                       c4f9f05 raised it to 64Gi), because --offload keeps the ~24 GB
+#                       model in CPU RAM per process and VAE decode peaks on top of that.
+#                       48Gi keeps ~50% headroom over the known-bad point while freeing
+#                       nodes that a 64Gi request excludes (measured: 5 A100 nodes were
+#                       rejecting us with "Insufficient memory" at 64Gi).
 #   --max-pixels P      Resolution cap in pixels (default 0 = full native, up to
 #                       1024^2 = authors' protocol). >0 lowers the score (deviation).
 #   --gt-base PATH      Bench root (default /outputs/vbvr-bench).
@@ -77,8 +84,8 @@ LOW_LORA=""        # A14B low-noise adapter  -> pipe.dit2
 NUM_SHARDS="8"
 GPU_TYPE="a6000"
 PROMPTS_CSV=""
-CPU_PER_SHARD="2"
-MEM_PER_SHARD="64Gi"
+CPU_PER_SHARD="1"
+MEM_PER_SHARD="48Gi"
 MAX_PIXELS="0"
 GT_BASE="/outputs/vbvr-bench"
 MODEL_DIR="/outputs/models/Wan2.2-TI2V-5B"
