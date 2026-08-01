@@ -60,7 +60,20 @@ spec:
           RESULTS_LOG="/outputs/eval/@@RUN_NAME@@.results.log"
           apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -2
           pip install -U pip 2>&1 | tail -1
-          git clone https://github.com/Video-Reason/VBVR-EvalKit.git /workspace/VBVR-EvalKit
+          # Prefer the PVC-staged EvalKit; only clone as a fallback. Nautilus nodes
+          # routinely cannot reach github.com (measured 2026-08-01: the clone timed out
+          # after ~133 s and killed the scorer with exit 128, twice, AFTER generation had
+          # already produced all 500 videos). PyPI is reachable from the same pods, so
+          # only the git clone is the problem. Copy rather than `pip install -e` in place:
+          # editable-installing into /outputs would write egg-info back onto the shared
+          # PVC copy and race any concurrent scorer.
+          if [ -d /outputs/tools/VBVR-EvalKit ]; then
+            echo "using PVC-staged EvalKit (/outputs/tools/VBVR-EvalKit)"
+            cp -a /outputs/tools/VBVR-EvalKit /workspace/VBVR-EvalKit
+          else
+            echo "PVC copy missing -> cloning from github"
+            git clone https://github.com/Video-Reason/VBVR-EvalKit.git /workspace/VBVR-EvalKit
+          fi
           (pip install -e /workspace/VBVR-EvalKit 2>&1 | tail -3) || \
             (pip install -r /workspace/VBVR-EvalKit/requirements.txt 2>&1 | tail -3) || true
           echo "=== video count (expect 500) ==="; find "$OUT" -name '*.mp4' | wc -l
