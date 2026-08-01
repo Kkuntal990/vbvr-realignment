@@ -138,6 +138,17 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--fps", type=int, default=16, help="Output fps (authors: 16).")
     p.add_argument("--seed", type=int, default=1, help="Generation seed (authors: 1).")
     p.add_argument(
+        "--prompts-csv",
+        type=Path,
+        default=None,
+        help="Optional prompt OVERRIDE csv (sample_dir,prompt) keyed by "
+        "'<split>/<task>/<sample>'. Lets an eval swap in a different prompt set (e.g. "
+        "VBVR-Reorganized's rewritten bench prompts) WITHOUT mutating the shared "
+        "--gt-base tree. Samples absent from the csv keep their own prompt.txt; the "
+        "count of overridden vs fallback samples is logged so a partial csv cannot "
+        "silently mix two prompt sources.",
+    )
+    p.add_argument(
         "--negative-prompt",
         type=str,
         default=NEGATIVE_PROMPT,
@@ -174,6 +185,27 @@ def list_samples(gt_base: Path) -> list[tuple[str, str, str]]:
                 if (sdir / "first_frame.png").is_file() and (sdir / "prompt.txt").is_file():
                     samples.append((folder, task, sample))
     return samples
+
+
+def load_prompt_overrides(path: Path | None) -> dict[str, str]:
+    """Read a ``sample_dir,prompt`` override CSV.
+
+    Args:
+        path: CSV path, or None for "no overrides".
+
+    Returns:
+        Mapping of ``<split>/<task>/<sample>`` to the replacement prompt (empty if
+        ``path`` is None).
+    """
+    if path is None:
+        return {}
+    import csv as _csv
+
+    _csv.field_size_limit(10**9)
+    with path.open(newline="") as handle:
+        overrides = {r["sample_dir"]: r["prompt"] for r in _csv.DictReader(handle)}
+    logger.info("Loaded %d prompt overrides from %s", len(overrides), path)
+    return overrides
 
 
 def gt_num_frames(gt_path: Path) -> int:
@@ -419,8 +451,10 @@ def main() -> None:
             lora_path=args.lora_path,
             lora_alpha=args.lora_alpha,
         )
+    prompt_overrides = load_prompt_overrides(args.prompts_csv)
     done = 0
     failed = 0
+    n_overridden = 0
     for folder, task, idx in shard:
         out_mp4 = args.out / folder / task / f"{int(idx):05d}.mp4"
         if out_mp4.exists():
@@ -428,7 +462,13 @@ def main() -> None:
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
         sdir = args.gt_base / folder / task / idx
         try:
-            prompt = (sdir / "prompt.txt").read_text().strip()
+            override = prompt_overrides.get(f"{folder}/{task}/{idx}")
+            prompt = (
+                override.strip()
+                if override is not None
+                else (sdir / "prompt.txt").read_text().strip()
+            )
+            n_overridden += override is not None
             # EXACT: pass the raw first frame and its raw H/W (like the authors), and
             # the GT clip's raw frame count. The bench frames are already model-aligned.
             input_image = Image.open(sdir / "first_frame.png").convert("RGB")
@@ -466,6 +506,15 @@ def main() -> None:
             continue
         if done % 10 == 0:
             logger.info("shard %d: %d/%d generated", args.shard, done, len(shard))
+    if args.prompts_csv is not None:
+        # Loud, because a partial override CSV silently mixes two prompt sources and
+        # would make the resulting mean_score uninterpretable.
+        logger.info(
+            "shard %d prompt source: %d overridden, %d fell back to bench prompt.txt",
+            args.shard,
+            n_overridden,
+            done + failed - n_overridden,
+        )
     logger.info("shard %d DONE: %d generated, %d failed -> %s", args.shard, done, failed, args.out)
 
 

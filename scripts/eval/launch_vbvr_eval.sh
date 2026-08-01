@@ -34,6 +34,10 @@
 #                       class on a non-H100 job. (A100 evals go through --a14b, which
 #                       carries its own SXM4-80GB affinity; plain a100 is not offered here
 #                       because nvidia.com/a100 also matches PCIe nodes we must avoid.)
+#   --prompts-csv PATH  Prompt OVERRIDE csv (sample_dir,prompt) used INSTEAD of each
+#                       sample's prompt.txt. Does not touch --gt-base. Build one for the
+#                       VBVR-Reorganized bench prompts with
+#                       scripts/data/prepare_vbvr_reorg_bench.py.
 #   --cpu N             CPU per shard (default 2). Eval is inference: keep this small.
 #   --mem SIZE          Memory per shard (default 64Gi; the A14B path overrides to 120Gi).
 #   --max-pixels P      Resolution cap in pixels (default 0 = full native, up to
@@ -69,6 +73,7 @@ HIGH_LORA=""       # A14B high-noise adapter -> pipe.dit
 LOW_LORA=""        # A14B low-noise adapter  -> pipe.dit2
 NUM_SHARDS="8"
 GPU_TYPE="a6000"
+PROMPTS_CSV=""
 CPU_PER_SHARD="2"
 MEM_PER_SHARD="64Gi"
 MAX_PIXELS="0"
@@ -91,6 +96,7 @@ while [ $# -gt 0 ]; do
     --lora-alpha) LORA_ALPHA="$2"; shift 2 ;;
     --shards) NUM_SHARDS="$2"; shift 2 ;;
     --gpu-type) GPU_TYPE="$2"; shift 2 ;;
+    --prompts-csv) PROMPTS_CSV="$2"; shift 2 ;;
     --cpu) CPU_PER_SHARD="$2"; shift 2 ;;
     --mem) MEM_PER_SHARD="$2"; shift 2 ;;
     --max-pixels) MAX_PIXELS="$2"; shift 2 ;;
@@ -135,6 +141,10 @@ case "$GPU_TYPE" in
   *) echo "ERROR: --gpu-type must be a6000|h100" >&2; exit 2 ;;
 esac
 
+# Render to a real flag only when set, so the default eval keeps using prompt.txt.
+PROMPTS_CSV_ARG=""
+[ -n "$PROMPTS_CSV" ] && PROMPTS_CSV_ARG="--prompts-csv $PROMPTS_CSV"
+
 K8S_DIR="$(cd "$(dirname "$0")/../../k8s" && pwd)"
 GEN_TMPL="$K8S_DIR/job-vbvr-eval-gen.yaml"
 [ -n "$A14B" ] && GEN_TMPL="$K8S_DIR/job-wan-a14b-eval-gen.yaml"
@@ -156,6 +166,7 @@ render() {
       -e "s|@@PRIORITY@@|$PRIORITY|g" \
       -e "s|@@CPU@@|$CPU_PER_SHARD|g" \
       -e "s|@@MEM@@|$MEM_PER_SHARD|g" \
+      -e "s|@@PROMPTS_CSV_ARG@@|$PROMPTS_CSV_ARG|g" \
       "$1"
 }
 
