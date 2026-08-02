@@ -75,7 +75,14 @@ spec:
           python -c "from diffsynth.pipelines.wan_video import WanVideoPipeline; print('diffsynth wan_video import OK')"
           mkdir -p "$OUT"
           echo "=== generate shard ${JOB_COMPLETION_INDEX}: dit='@@DIT_PATH@@' lora='@@LORA_PATH@@' max_pixels=@@MAX_PIXELS@@ ==="
-          python /outputs/think-gen-src/scripts/eval/run_vbvr_bench.py \
+          # @@SRC_DIR@@ defaults to the shared /outputs/think-gen-src but SHOULD be set to
+          # an isolated dir for any run that needs harness changes. The shared dir is
+          # re-staged by whatever job last ran `git archive | tar -x`, so two concurrent
+          # runs silently overwrite each other's harness — measured 2026-08-01: a
+          # concurrent oracle-plan-ceiling staging replaced this run's harness mid-flight
+          # and every shard died on `unrecognized arguments: --prompts-csv`, burning 12
+          # of 24 retries in seconds.
+          python @@SRC_DIR@@/scripts/eval/run_vbvr_bench.py \
             --gt-base "@@GT_BASE@@" --out "$OUT" --model-dir "@@MODEL_DIR@@" \
             --dit-path "@@DIT_PATH@@" --lora-path "@@LORA_PATH@@" --lora-alpha "@@LORA_ALPHA@@" \
             @@PROMPTS_CSV_ARG@@ \

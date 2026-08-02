@@ -41,6 +41,10 @@
 #                       sample's prompt.txt. Does not touch --gt-base. Build one for the
 #                       VBVR-Reorganized bench prompts with
 #                       scripts/data/prepare_vbvr_reorg_bench.py.
+#   --src-dir PATH      think-gen source the shards run from (default
+#                       /outputs/think-gen-src). Point this at an ISOLATED dir whenever
+#                       the run depends on harness changes: the shared dir is re-staged
+#                       by any concurrent job and the overwrite is silent.
 #   --cpu N             CPU per shard (default 1). Eval is inference — no optimizer or
 #                       gradient state — so this stays tiny.
 #   --mem SIZE          Memory per shard (default 48Gi). FLOOR IS NOT ZERO: 32Gi was tried
@@ -84,6 +88,7 @@ LOW_LORA=""        # A14B low-noise adapter  -> pipe.dit2
 NUM_SHARDS="8"
 GPU_TYPE="a6000"
 PROMPTS_CSV=""
+SRC_DIR="/outputs/think-gen-src"
 CPU_PER_SHARD="1"
 MEM_PER_SHARD="48Gi"
 MAX_PIXELS="0"
@@ -107,6 +112,7 @@ while [ $# -gt 0 ]; do
     --shards) NUM_SHARDS="$2"; shift 2 ;;
     --gpu-type) GPU_TYPE="$2"; shift 2 ;;
     --prompts-csv) PROMPTS_CSV="$2"; shift 2 ;;
+    --src-dir) SRC_DIR="$2"; shift 2 ;;
     --cpu) CPU_PER_SHARD="$2"; shift 2 ;;
     --mem) MEM_PER_SHARD="$2"; shift 2 ;;
     --max-pixels) MAX_PIXELS="$2"; shift 2 ;;
@@ -181,6 +187,7 @@ render() {
       -e "s|@@MEM@@|$MEM_PER_SHARD|g" \
       -e "s|@@PROMPTS_CSV_ARG@@|$PROMPTS_CSV_ARG|g" \
       -e "s|@@GPU_NODESELECTOR@@|$GPU_NODESELECTOR|g" \
+      -e "s|@@SRC_DIR@@|$SRC_DIR|g" \
       "$1"
 }
 
