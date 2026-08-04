@@ -318,7 +318,7 @@
         <span>Updated&nbsp; <b>June 28, 2026</b></span>
         <span>Stage&nbsp; <b>VLM→WAN conditioning</b></span>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">01 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">01 / 27</span></div>
     </div>
   </section>
 
@@ -352,7 +352,7 @@
           <span class="tag">pixel-based verification</span><span class="tag">high logical density</span>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">02 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">02 / 27</span></div>
     </div>
   </section>
 
@@ -373,7 +373,7 @@
           <div class="panel flat"><div class="p-head"><span class="p-title">Out-of-Domain</span></div><ul class="ticks"><li>50 <b>novel families</b> testing transfer · 250 samples</li></ul></div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">03 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">03 / 27</span></div>
     </div>
   </section>
 
@@ -407,7 +407,7 @@
         </div>
         <div class="callout"><b>Why 5B:</b> a full-parameter run that fits our cluster, keeps the VideoRLVR base architecture, and slashes cost versus A14B — without giving up native-resolution evaluation.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">04 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">04 / 27</span></div>
     </div>
   </section>
 
@@ -438,7 +438,7 @@
         </div>
         <div class="cite">500 samples (250 ID / 250 OOD) · step-24990 · <b>A14B (0.5739) ties 5B LoRA (0.5704)</b> — scale buys ~nothing at 100k; both ~7.9% below the paper's matched-100k 0.623</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">05 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">05 / 27</span></div>
     </div>
   </section>
 
@@ -466,7 +466,7 @@
         </div>
         <div class="callout"><b>The pivot:</b> scaling data alone is exhausted — closing the ID→OOD gap needs an explicit reasoning signal, not more samples.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">06 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">06 / 27</span></div>
     </div>
   </section>
 
@@ -500,7 +500,7 @@
         </div>
         <div class="callout"><b>Cache the reasoning, not the words:</b> we re-encode this full sequence and store the frozen hidden states. <code>&lt;/think&gt;</code> is forced at a 512-token budget → <b>100% closure</b>, ~12.3% answer-truncation across 100k clips.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">07 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">07 / 27</span></div>
     </div>
   </section>
 
@@ -552,7 +552,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">08 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">08 / 27</span></div>
     </div>
   </section>
 
@@ -585,7 +585,7 @@
         </div>
         <div class="cite">Robustness: for the ~10–15% of clips whose reasoning truncates, the byte-identical prefill view stays intact → prefill-dominant conditioning is safe.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">09 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">09 / 27</span></div>
     </div>
   </section>
 
@@ -623,7 +623,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">10 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">10 / 27</span></div>
     </div>
   </section>
 
@@ -657,7 +657,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">11 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">11 / 27</span></div>
     </div>
   </section>
 
@@ -694,7 +694,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">12 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">12 / 27</span></div>
     </div>
   </section>
 
@@ -721,7 +721,7 @@
         </div>
         <div class="callout warn"><b>The open problem:</b> VLM-conditioning <b>regressed −0.0196</b> vs the LoRA base — concentrated In-Domain (−0.0345), OOD essentially flat (−0.005). Fine-tuning ties across 5B↔A14B; the plan didn't help. Why?</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">13 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">13 / 27</span></div>
     </div>
   </section>
 
@@ -763,7 +763,7 @@
         </div>
         <div class="callout"><b>But the plan is good:</b> cached VLM tokens are task-identifiable at <b>90–100%</b> via kNN (chance 4.2%), including the reasoning region alone. <b>This is not a bad-plan problem.</b></div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">14 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">14 / 27</span></div>
     </div>
   </section>
 
@@ -799,7 +799,7 @@
           <div class="cite">the trained dose still injected a <b>1–23% constant-bias distractor</b> into all 10 blocks — a real distractor, plausibly part of the ID drop.</div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">15 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">15 / 27</span></div>
     </div>
   </section>
 
@@ -836,7 +836,7 @@
         </div>
         <div class="callout"><b>Verdict — NO-GO, but diagnostic gold:</b> the connector produces a genuinely useful plan at init and the optimizer discards it within ~500 steps. A <b>keep-the-good-plan-alive</b> problem, not a bad-plan problem. (Plumbing fixes — mean-centering, zero-init out_vlm, k/v warm-start, 0.01 LayerScale — resolved the June gradient starvation; muting persists.)</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">16 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">16 / 27</span></div>
     </div>
   </section>
 
@@ -868,7 +868,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">17 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">17 / 27</span></div>
     </div>
   </section>
 
@@ -886,7 +886,7 @@
           <div class="metric hi"><span class="k">Fix 4 · inference</span><span class="val" style="font-size:clamp(15px,2.1cqw,23px)">nested plan-CFG · s_P</span><span class="sub">a dedicated, dial-able plan axis</span></div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">18 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">18 / 27</span></div>
     </div>
   </section>
 
@@ -917,7 +917,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">19 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">19 / 27</span></div>
     </div>
   </section>
 
@@ -949,7 +949,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">20 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">20 / 27</span></div>
     </div>
   </section>
 
@@ -989,7 +989,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">21 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">21 / 27</span></div>
     </div>
   </section>
 
@@ -1027,7 +1027,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">22 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">22 / 27</span></div>
     </div>
   </section>
 
@@ -1052,7 +1052,7 @@
         </div>
         <div class="callout"><b>Diagnostic win:</b> <b>both</b> runs are un-collapsed — between-clip cos ≈ <b>0.03</b> vs the RCA's <b>0.99</b>, token-diverse (128 latents no longer degenerate to one), and the gate holds at <b>0.01</b>. The anchor losses + frozen scale did what they were designed to do.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">23 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">23 / 27</span></div>
     </div>
   </section>
 
@@ -1078,7 +1078,7 @@
         </div>
         <div class="callout warn"><b>Honest read:</b> training-time collapse is fixed (prev slide), yet the VBVR-Bench score still trails the LoRA baseline (0.5704) and pre-fix v1 (0.5508); s<sub>P</sub> 0.5→1.5 barely moves it. The plan is <b>alive but not yet informative at the output</b> — an output-attribution problem, not collapse. RO ≥ A1 tracks RO's healthier connector.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">24 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">24 / 27</span></div>
     </div>
   </section>
 
@@ -1128,7 +1128,90 @@
         </div>
         <div class="cite">Re-scored 2026-08-03; arithmetic verified (LoRA: 10 samples 0 → 0.8094 ⇒ +0.0162 exactly). s<sub>P</sub> = 0.5 cells also complete: <b>RO 0.5497 · A1 0.5251</b>. Categories for the baseline: Abstraction 0.7003 · Transformation 0.6073 · Spatiality 0.5957 · Knowledge 0.5212 · Perception 0.5122.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">25 / 25</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">25 / 27</span></div>
+    </div>
+  </section>
+
+  <!-- 26 · ORACLE vs BLIND — THE CEILING EXPERIMENT -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">The Ceiling Experiment · Prompt-Only</div>
+      <h2 class="s-title">Oracle vs Blind: <span class="accent">Does a Good Plan Help WAN At All?</span></h2>
+      <p class="lede">One <b>frozen</b> checkpoint — the 0.5866 LoRA baseline — generated four times. <b>Nothing changes but the text.</b> No retraining, no connector, no conditioning branch: the plan is delivered through WAN's own umT5 prompt path, so this measures the <i>headroom</i> the whole VLM→WAN thesis is chasing.</p>
+      <div class="body-wrap">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Prompt fed to the frozen baseline</th><th>In-Domain</th><th>Out-Domain</th><th>Overall</th><th>Δ ID</th><th>Δ OOD</th><th>Δ Overall</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">stock VBVR-Bench prompt</td><td class="m">0.6631</td><td class="m">0.5101</td><td class="m">0.5866</td><td class="m">—</td><td class="m">—</td><td class="m">—</td></tr>
+              <tr class="ours"><td class="mono">ORACLE plan · VLM saw the final frame</td><td class="m">0.7085</td><td class="m">0.6325</td><td class="m">0.6705</td><td class="m cell-pos">+0.0454</td><td class="m cell-pos">+0.1224</td><td class="m cell-pos">+0.0839</td></tr>
+              <tr><td class="mono">BLIND plan · frame 1 only (deployable)</td><td class="m">0.6206</td><td class="m">0.5403</td><td class="m">0.5805</td><td class="m cell-neg">−0.0425</td><td class="m cell-pos">+0.0302</td><td class="m cell-neg">−0.0061</td></tr>
+              <tr><td class="mono">SHUFFLED plan · another clip's plan</td><td class="m">0.5940</td><td class="m">0.5982</td><td class="m">0.5961</td><td class="m cell-neg">−0.0691</td><td class="m cell-pos">+0.0881</td><td class="m cell-pos">+0.0095</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-title">In-Domain = the content axis</span></div>
+            <ul class="ticks">
+              <li>Monotone in plan correctness: oracle <b>+0.045</b> → blind <b>−0.043</b> → shuffled <b>−0.069</b>. Only a plan that actually carries the answer protects ID.</li>
+              <li>This is the axis that discriminates <b>plan quality</b>, and the deployable planner is on the <b>wrong side of zero</b>.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Out-of-Domain = mostly a style axis</span></div>
+            <ul class="ticks">
+              <li>A <b>deliberately wrong</b> plan captures <b>+0.088 of the oracle's +0.122</b> — so most of the OOD gain is not content.</li>
+              <li>Bench prompts are terse (median <b>185 chars</b>); all three arms are verbose (median <b>676–697</b>, 0 truncated). Under-specified OOD prompts reward description of any kind.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><b>Both halves matter.</b> ① <b>The mechanism works:</b> an answer-bearing plan is worth <b>+0.0839</b> with no training at all — past our A14B (0.6261) and most of the way to the A14B full-data SOTA (0.685) <i>on the 5B</i>. That refutes the Physics-IQ worry that a video generator cannot exploit a plan. ② <b>The planner is worth nothing:</b> blind is <b>−0.006</b>, i.e. flat. That single number is the entire VLM→WAN gap, and it is the behavioural confirmation of the NO_SIGNAL decodability probe — the substrate is ready, the plan is not.</div>
+        <div class="cite">Frozen <code>wan22-ti2v5b-vbvr-100k-lora/step-24990</code> @ alpha 1.0 · seed 1 · native-res protocol · 4 shards · <b>500/500 prompts overridden, 0 fell back</b> · re-scored post-EvalKit-fix (slide 25). Honest caveat: with the shuffled arm at +0.0095 and blind at −0.0061, everything except the oracle sits inside a ~±0.01 band — <b>only the oracle separates</b>.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">26 / 27</span></div>
+    </div>
+  </section>
+
+  <!-- 27 · SUPPORTING ANALYSIS — TEXT QUALITY + THE JUDGE -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Supporting Analysis · Two Negative Results About Measurement</div>
+      <h2 class="s-title">Why We Could Not <span class="accent">See That Gap Coming</span></h2>
+      <p class="lede">Both caption sets were graded before generation — once in SigLIP space, once by a strict VLM judge. <b>Neither instrument predicted the +0.090 downstream gap</b>, and the judge turned out to be broken.</p>
+      <div class="body-wrap">
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Paired SigLIP check · 500 clips per arm</span></div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>metric</th><th>blind</th><th>oracle</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">dir_delta</td><td class="m">+0.0093</td><td class="m cell-pos">+0.0155</td></tr>
+                  <tr><td class="mono">frac closer to final</td><td class="m">0.646</td><td class="m cell-pos">0.720</td></tr>
+                  <tr><td class="mono">retrieval top-1</td><td class="m">0.336</td><td class="m cell-pos">0.392</td></tr>
+                  <tr><td class="mono">retrieval top-5</td><td class="m">0.694</td><td class="m cell-pos">0.778</td></tr>
+                  <tr><td class="mono">dir_delta · In-Domain</td><td class="m">+0.0021</td><td class="m">+0.0082</td></tr>
+                  <tr><td class="mono">dir_delta · Out-of-Domain</td><td class="m">+0.0166</td><td class="m">+0.0228</td></tr>
+                  <tr><td class="mono">verdict</td><td class="m">LOOKS_GOOD</td><td class="m">LOOKS_GOOD</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="cite">chance top-1 = <b>0.002</b> (168× / 196×) · closure 1.00 · unique captions 1.00 · 0 empty, 0 duplicated clips — both sets are clip-specific and non-degenerate.</div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-title">The strict VLM judge is not usable</span></div>
+            <ul class="ticks">
+              <li>The oracle set doubled as the judge's <b>positive control</b> — captions written <i>with sight of the true final frame</i>. Judge mean <b>0.7217</b>, not ~1.0 (n=500, <code>unparsed=0</code>): <b>74.6%</b> ≥0.9 but <b>19.0%</b> below 0.4.</li>
+              <li>Two families hand-verified against the actual final frames — <code>O-24_domino_chain</code> and <code>G-47_multiple_keys_for_one_door</code> — captions correct, including on-screen text. <b>All 5 samples of each scored exactly 0.0.</b></li>
+              <li>⇒ the judge ceiling is ~<b>0.72, not 1.0</b>. The 0.541 plan-accuracy headline is ~<b>75% of achievable</b>, and ~19 of the "38% flatly wrong" points are the judge's own false-negative rate. Ruled out: the score parser and the no-credit-for-restating clause.</li>
+              <li><b>VBVR-EvalKit is unaffected</b> — every <code>mean_score</code> in this deck is rule-based, not judged.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout warn"><b>The measurement lesson:</b> oracle beats blind by only <b>+0.006</b> dir_delta and <b>+0.056</b> retrieval, and <b>both pass the same quality gate</b> — yet downstream that gap is <b>+0.090 VBVR-Bench</b>. Caption-space proxies cannot rank plans by the thing we care about, so <b>do not gate a plan pipeline on them</b>; and never gate on the judge at all. The one honest signal both instruments did agree on: ID is far weaker than OOD in text space too (blind +0.0021 vs +0.0166), mirroring the video result.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">27 / 27</span></div>
     </div>
   </section>
 
@@ -1136,7 +1219,7 @@
 
 <div class="hud">
   <button id="prev" aria-label="Previous slide">&#8593;</button>
-  <span class="count" id="count">01 / 25</span>
+  <span class="count" id="count">01 / 27</span>
   <button id="next" aria-label="Next slide">&#8595;</button>
 </div>
 
