@@ -372,12 +372,6 @@ spec:
       - key: nautilus.io/hardware
         operator: Equal
         value: large-gpu
-      - effect: PreferNoSchedule
-        key: nvidia.com/gpu
-        operator: Exists
-      - key: nautilus.io/issue
-        operator: Exists
-        effect: NoSchedule
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -387,11 +381,6 @@ spec:
                 operator: In
                 values:
                 - NVIDIA-A100-SXM4-80GB
-              - key: kubernetes.io/hostname
-                operator: NotIn
-                values:
-                - alveo.sdsu.edu
-                - k8s-chase-ci-05.calit2.optiputer.net
       volumes:
       - name: outputs
         persistentVolumeClaim:

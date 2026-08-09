@@ -10,7 +10,10 @@
 #
 # VRAM: bf16 offload (the authors' vram_config) keeps BOTH 14B experts on CPU
 # (~56 GB) and onloads the active one to the 48 GB A6000 per timestep band (~28 GB
-# on-GPU). Hence memory 128Gi/shard (vs 64Gi for the dense 5B). The heaviest
+# on-GPU). memory 80Gi + cpu 2/shard: measured host-RAM footprint ~51 GiB (both
+# experts resident after from_pretrained), so 80Gi has margin and is far more
+# schedulable than the original 128Gi (which left 7/8 shards Pending on "Insufficient
+# memory"); cpu was 4 (11 nodes rejected on "Insufficient cpu") -> 2. The heaviest
 # native 1024^2 / long clips may still OOM the A6000; run_vbvr_bench.py skips a
 # failed sample (try/except + empty_cache) so the shard completes, and stragglers
 # are re-run exactly on one A100 (no resolution deviation). Resume-safe (skips
@@ -31,7 +34,7 @@ spec:
   completions: @@NUM_SHARDS@@
   parallelism: @@NUM_SHARDS@@
   completionMode: Indexed
-  backoffLimit: 24          # preemptible A6000s; resume skips done videos
+  backoffLimit: 24          # preemptible; resume skips done videos
   template:
     metadata:
       labels:
@@ -40,6 +43,12 @@ spec:
         run: "@@RUN_NAME@@"
     spec:
       restartPolicy: Never
+      # A100-80GB path (training done -> A100 budget free). Both 14B experts fit
+      # (no OOM-skip of big clips) and A100 ~2x A6000 compute. Native-res 14B gen is
+      # compute-bound (~107 s/it at full native res on A6000); A100 + more shards
+      # gets the SAME native-res number in ~a day instead of ~8. NO priorityClassName
+      # (priority-0): our A14B training ran A100 at priority-0 admitted <=8 via
+      # a100-limit; priority-0 is proven here and less preemptible than opportunistic.
       containers:
       - name: gen
         image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
@@ -84,18 +93,31 @@ spec:
           value: "1"
         resources:
           limits:
-            nvidia.com/rtxa6000: "1"
-            memory: "128Gi"
-            cpu: "4"
+            nvidia.com/a100: "1"
+            memory: "120Gi"
+            cpu: "2"
           requests:
-            nvidia.com/rtxa6000: "1"
-            memory: "128Gi"
-            cpu: "4"
+            nvidia.com/a100: "1"
+            memory: "120Gi"
+            cpu: "2"
         volumeMounts:
         - name: outputs
           mountPath: /outputs
         - name: dev-shm
           mountPath: /dev/shm
+      # A100-80GB affinity (matches the nvidia.com/a100 resource + opportunistic prio).
+      # 120Gi host RAM: bf16 offload keeps both 14B experts on CPU (~56GB) + T5; A100
+      # nodes are large so this schedules fine. (Prior A6000 path used rtxa6000/80Gi but
+      # native-res gen was ~8 days there + OOM-skipped big clips on 48GB.)
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values:
+                - NVIDIA-A100-SXM4-80GB
       tolerations:
       - key: nautilus.io/hardware
         operator: Equal
