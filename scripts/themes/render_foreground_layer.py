@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""Render a clean static plate and exact dynamic RGBA layer for a natural variant.
+
+This is the general form of the O-39 Arm C construction.  A neural image editor is
+allowed to change only ``clean_plate.png``.  All task-bearing motion is rendered by the
+analytic family builder and written as ``foreground_XXXX.png`` over transparent film.
+The edited plate can therefore become photographic without asking a video model to
+reconstruct trajectories, colours, reflections, or refraction angles.
+
+The dynamic set is discovered from rendered world transforms and visibility across the
+timeline.  Family-declared semantic foreground objects may augment that set when a
+reasoning-critical object is intentionally static (for example O-18's incident ray).
+This keeps photographic editing away from both the answer motion and its exact givens.
+
+Run through Blender::
+
+    blender --background --python-exit-code 1 \
+      --python scripts/themes/render_foreground_layer.py -- \
+      --input-root outputs/theme-smoke/review-v2 \
+      --manifest render_manifest.json --assets-root assets/theme-real-v3/textures \
+      --hdri-root assets/theme-real-v3/hdri --pbr-root assets/theme-real-v3/pbr \
+      --output-dir out/layer --device optix
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, Sequence
+
+import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import render_real_variants_blender as rrv  # noqa: E402
+
+logger = logging.getLogger(__name__)
+
+
+SEMANTIC_FOREGROUND_PREFIXES: dict[str, tuple[str, ...]] = {
+    # The incident ray is a static problem given, whereas the refracted ray is animated.
+    # Keeping the complete optical annotation in one analytic layer prevents an image
+    # editor from shifting the entry point or incident angle by a few pixels.
+    "O-18": ("incident_laser", "laser_emitter", "interface_glow"),
+}
+
+
+def blender_args() -> list[str]:
+    """Return arguments after Blender's ``--`` separator."""
+    return sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+
+
+def parse_args() -> argparse.Namespace:
+    """Parse the foreground-layer command line."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input-root", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--assets-root", type=Path, required=True)
+    parser.add_argument("--hdri-root", type=Path, required=True)
+    parser.add_argument("--pbr-root", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--samples", type=int, default=32)
+    parser.add_argument("--device", choices=("optix", "cuda", "cpu"), default="optix")
+    parser.add_argument("--max-frames", type=int, default=0)
+    return parser.parse_args(blender_args())
+
+
+def matrix_signature(obj: bpy.types.Object) -> tuple[Any, ...]:
+    """Return the visible world-space state used to detect task dynamics."""
+    matrix = tuple(round(float(value), 6) for row in obj.matrix_world for value in row)
+    return matrix + (bool(obj.hide_render), bool(obj.hide_viewport))
+
+
+def discover_dynamic_objects(
+    state: rrv.RenderState, frame_count: int
+) -> list[bpy.types.Object]:
+    """Find temporal dynamics plus exact static givens assigned to the foreground."""
+    scene = bpy.context.scene
+    objects = list(scene.objects)
+    probes = sorted(
+        {0, 1, frame_count // 3, frame_count // 2, 2 * frame_count // 3, frame_count - 1}
+    )
+    signatures: list[list[tuple[Any, ...]]] = []
+    for frame in probes:
+        scene.frame_set(frame + 1)
+        state.dynamic(frame)
+        bpy.context.view_layer.update()
+        signatures.append([matrix_signature(obj) for obj in objects])
+    dynamic = [
+        obj
+        for index, obj in enumerate(objects)
+        if any(sample[index] != signatures[0][index] for sample in signatures[1:])
+    ]
+    prefixes = SEMANTIC_FOREGROUND_PREFIXES.get(state.family, ())
+    dynamic_names = {obj.name for obj in dynamic}
+    for obj in objects:
+        if prefixes and obj.name.startswith(prefixes) and obj.name not in dynamic_names:
+            dynamic.append(obj)
+            dynamic_names.add(obj.name)
+    if not dynamic:
+        raise RuntimeError("dynamic discovery found no moving or visibility-changing objects")
+    logger.info("discovered %d dynamic objects out of %d", len(dynamic), len(objects))
+    return dynamic
+
+
+def configure_from_manifest(
+    manifest: dict[str, Any], args: argparse.Namespace
+) -> tuple[rrv.RenderState, dict[str, Any], list[str]]:
+    """Rebuild the exact family scene recorded by a natural-v9 manifest."""
+    family = str(manifest["family"])
+    sample = int(manifest["sample_index"])
+    variant = str(manifest["variant_id"])
+    renderer = manifest["renderer"]
+    camera = renderer["camera"]
+    lighting = renderer["lighting"]
+    resolution = int(renderer["resolution"][0])
+
+    metadata_path = args.input_root / family / f"{sample:02d}" / "abstract" / "metadata.json"
+    metadata = json.loads(metadata_path.read_text())
+    source_video = args.input_root / family / f"{sample:02d}" / "abstract" / "ground_truth.mp4"
+    frame_count = rrv.ffprobe_frames(source_video)
+    texture_path = args.assets_root / rrv.TEXTURE_FOR_VARIANT[variant]
+    if not texture_path.is_file():
+        raise FileNotFoundError(texture_path)
+
+    rrv.reset_scene()
+    rrv.LIGHTING.hdri_root = args.hdri_root
+    rrv.LIGHTING.pbr_root = args.pbr_root
+    rrv.LIGHTING.hdri_strength = float(lighting["hdri_strength"])
+    rrv.LIGHTING.key_energy = float(lighting["key_energy"])
+    rrv.CAMERA.mode = str(camera["mode"])
+    rrv.CAMERA.tilt_degrees = float(camera["tilt_degrees"])
+    # A zero value asks the family table to derive the distance.  natural-v9 manifests
+    # record that derived distance, and repeating the derivation recreates it exactly.
+    rrv.CAMERA.distance = float(camera["distance"]) if camera.get("distance_explicit") else 0.0
+    rrv.CAMERA.focal_mm = float(camera["focal_mm"])
+    rrv.CAMERA.depth_of_field = bool(camera["depth_of_field"])
+    rrv.CAMERA.scene_detail = str(camera["scene_detail"])
+    rrv.REAL_GEOMETRY = True
+
+    render_args = SimpleNamespace(
+        resolution=resolution,
+        engine="cycles",
+        device=args.device,
+        samples=args.samples,
+    )
+    devices = rrv.configure_render(render_args)
+    state = rrv.build_scene(family, variant, metadata, texture_path, frame_count)
+    realism = renderer.get("realism") or {}
+    if realism.get("sun"):
+        rrv.add_sun(energy=float(realism.get("sun_energy") or 1.6))
+    if realism.get("surface_wear"):
+        rrv.apply_surface_wear(family)
+    return state, metadata, devices
+
+
+def configure_camera_response(enabled: bool) -> None:
+    """Apply the same lens chain to the plate and RGBA foreground when requested."""
+    scene = bpy.context.scene
+    if not enabled:
+        scene.use_nodes = False
+        return
+    scene.use_nodes = True
+    tree = scene.node_tree
+    tree.nodes.clear()
+    layers = tree.nodes.new("CompositorNodeRLayers")
+    composite = tree.nodes.new("CompositorNodeComposite")
+    processed = rrv.build_camera_response(tree, layers.outputs["Image"])
+    # Glare/lens-distortion nodes can return an opaque image even when Film Transparent
+    # is enabled.  Reattach the renderer's analytic alpha explicitly; otherwise a black
+    # RGB background becomes alpha=1 and hides the photographic plate at composition.
+    set_alpha = tree.nodes.new("CompositorNodeSetAlpha")
+    set_alpha.mode = "REPLACE_ALPHA"
+    tree.links.new(processed, set_alpha.inputs["Image"])
+    tree.links.new(layers.outputs["Alpha"], set_alpha.inputs["Alpha"])
+    tree.links.new(set_alpha.outputs["Image"], composite.inputs["Image"])
+
+
+def render_clean_plate(
+    state: rrv.RenderState, dynamic: Sequence[bpy.types.Object], destination: Path
+) -> None:
+    """Render the static scene with every task-dynamic object removed."""
+    scene = bpy.context.scene
+    scene.frame_set(1)
+    state.dynamic(0)
+    previous = {obj.name: bool(obj.hide_render) for obj in dynamic}
+    for obj in dynamic:
+        obj.hide_render = True
+    scene.render.film_transparent = False
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.filepath = str(destination)
+    bpy.ops.render.render(write_still=True)
+    for obj in dynamic:
+        obj.hide_render = previous[obj.name]
+
+
+def render_foreground(
+    state: rrv.RenderState,
+    dynamic: Sequence[bpy.types.Object],
+    output_dir: Path,
+    max_frames: int,
+) -> int:
+    """Render analytic task motion over transparent film."""
+    scene = bpy.context.scene
+    dynamic_names = {obj.name for obj in dynamic}
+    for obj in scene.objects:
+        if obj.type == "MESH" and obj.name not in dynamic_names:
+            obj.visible_camera = False
+    scene.render.film_transparent = True
+    scene.render.image_settings.color_mode = "RGBA"
+    try:
+        scene.cycles.film_transparent_glass = True
+    except AttributeError:
+        pass
+
+    count = state.frame_count if not max_frames else min(max_frames, state.frame_count)
+    for frame in range(count):
+        scene.frame_set(frame + 1)
+        state.dynamic(frame)
+        bpy.context.view_layer.update()
+        scene.render.filepath = str(output_dir / f"foreground_{frame:04d}.png")
+        bpy.ops.render.render(write_still=True)
+    return count
+
+
+def main() -> None:
+    """Build the plate/layer pair and write its identity sidecar."""
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    args = parse_args()
+    manifest = json.loads(args.manifest.read_text())
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    state, metadata, devices = configure_from_manifest(manifest, args)
+    dynamic = discover_dynamic_objects(state, state.frame_count)
+    realism = manifest["renderer"].get("realism") or {}
+    lens_chain = (
+        bool(realism.get("camera_response"))
+        and state.family not in rrv.COLOUR_ANSWER_FAMILIES
+    )
+    configure_camera_response(lens_chain)
+    render_clean_plate(state, dynamic, args.output_dir / "clean_plate.png")
+    frames_written = render_foreground(state, dynamic, args.output_dir, args.max_frames)
+
+    source_hash = manifest.get("source_metadata_sha256")
+    report = {
+        "family": state.family,
+        "sample_index": int(manifest["sample_index"]),
+        "variant_id": state.variant,
+        "frame_count": state.frame_count,
+        "frames_written": frames_written,
+        "fps": rrv.FPS,
+        "resolution": int(manifest["renderer"]["resolution"][0]),
+        "dynamic_objects": sorted(obj.name for obj in dynamic),
+        "source_metadata_sha256": source_hash,
+        "source_parameter_hash": metadata.get("param_hash"),
+        "camera_matrix_world": manifest["renderer"].get("camera_matrix_world"),
+        "camera_response": lens_chain,
+        "samples": args.samples,
+        "enabled_devices": devices,
+        "construction": "edited static plate + analytic RGBA foreground",
+    }
+    (args.output_dir / "layer_manifest.json").write_text(json.dumps(report, indent=2) + "\n")
+    logger.info(
+        "wrote %s/%02d/%s: clean plate + %d foreground frames",
+        state.family,
+        int(manifest["sample_index"]),
+        state.variant,
+        frames_written,
+    )
+
+
+if __name__ == "__main__":
+    main()
