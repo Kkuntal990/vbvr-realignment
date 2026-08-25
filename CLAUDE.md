@@ -428,6 +428,16 @@ by construction, never estimated from pixels. Families: **G-12** (collection/nav
 **O-39** (path planning). Renders are structurally correct but still read as polished
 synthetic rather than natural.
 
+The later VACE smoke uses `Wan2.2-VACE-Fun-A14B` on 10 matched families × 5 natural
+first-frame variants. It improves surface realism but often changes identity, colour,
+geometry, or static scene content. A fail-closed construction gate now lives at
+`scripts/themes/gate_natural_transfer.py`; its first diagnostic reads **2 ACCEPT / 13
+REVIEW / 35 REJECT** over those 50 clips. Only rigid-object semantic adapters (`O-15`,
+`O-32`, `O-62`) exist so far; unsupported semantics remain `UNMEASURABLE`, never pass.
+The JSON/HTML audit and rendering redesign are documented in
+`docs/natural-domain-quality-gate.md`. This gate is pre-EvalKit validation and does not
+change the benchmark's reasoning criteria.
+
 **Scope reality:** only **~34 of the 100 bench families can be naturally staged**
 (`docs/family-classification.md`, Groups A+B); the other 66 are intrinsically abstract
 form ⇒ **~170 of the 500 samples**. Ship those as abstract-only negative controls, and
@@ -440,7 +450,8 @@ family (add `O-8`) and no recolour control arm — without both, a uniform shift
 told from a pipeline artifact.
 
 Plan + survey: [`docs/natural-domain-transfer-plan.md`](docs/natural-domain-transfer-plan.md) ·
-`docs/family-classification.md` · `docs/dataset-realignment-plan.md`.
+`docs/natural-domain-quality-gate.md` · `docs/family-classification.md` ·
+`docs/dataset-realignment-plan.md`.
 
 ## Metric
 

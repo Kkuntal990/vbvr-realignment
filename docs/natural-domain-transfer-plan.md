@@ -1,14 +1,16 @@
 # VBVR-Natural — an item-matched natural-domain video-reasoning benchmark
 
-**Date:** 2026-08-14 · **Status:** construction plan + literature survey; nothing here
-has been run.
+**Date:** 2026-08-14 · **Status:** active construction; a 50-clip VACE smoke and the
+first fail-closed transfer gate have run (see `natural-domain-quality-gate.md`).
 **Component:** 3 of 3 (see [`../CLAUDE.md`](../CLAUDE.md)). **Deliverable is the
 benchmark itself**, not an A/B verdict about WAN.
 **Companions:** [`family-classification.md`](family-classification.md) (all 100 families
 tiered — the scoping input) · [`dataset-realignment-plan.md`](dataset-realignment-plan.md)
 (answer-preservation gates, scorer probe) ·
 [`theme-selection-experiments.md`](theme-selection-experiments.md) (theme design) ·
-[`eval-metrics.md`](eval-metrics.md).
+[`eval-metrics.md`](eval-metrics.md) ·
+[`natural-domain-quality-gate.md`](natural-domain-quality-gate.md) (current gate and
+50-clip result).
 
 **Goal.** Transfer VBVR-Bench into natural visual domains: the same reasoning problem,
 the same latent state, the same answer, re-staged in a domain WAN's pretraining covers.
