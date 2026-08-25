@@ -35,9 +35,18 @@ htmlcov/
 
 # Project guidance — kept local, not committed
 CLAUDE.md
+docs/
 
 # Logs & outputs
 *.log
 wandb/
 outputs/
 checkpoints/
+
+# Downloaded render assets — 334 MB of CC0 HDRIs (Poly Haven) and scanned PBR sets
+# (ambientCG) plus generated textures. Consumed only as Blender surface/lighting inputs;
+# no asset here touches an answer. Provenance and the exact set are recorded in
+# assets/theme-real-v3/README.md, which stays tracked so the set is reproducible.
+assets/theme-real-v3/hdri/
+assets/theme-real-v3/pbr/
+assets/theme-real-v3/textures/
