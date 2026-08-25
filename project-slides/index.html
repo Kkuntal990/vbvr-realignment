@@ -265,6 +265,17 @@
   .callout b { color:var(--ink); }
   .callout.warn { border-left-color:var(--neg); background:var(--neg-bg); }
 
+  /* theme-pilot examples */
+  .theme-gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(12px,1.8cqw,20px); }
+  .theme-example { background:var(--fill); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; min-width:0; }
+  .theme-shot { width:100%; height:clamp(145px,17cqw,200px); object-fit:cover; display:block; border-bottom:1px solid var(--line); }
+  .theme-copy { padding:clamp(11px,1.4cqw,15px); display:flex; flex-direction:column; gap:5px; }
+  .theme-copy .mechanism { font-family:var(--mono); color:var(--accent); font-size:10px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; }
+  .theme-copy .title { color:var(--ink); font-weight:680; font-size:clamp(12px,1.3cqw,15px); }
+  .theme-copy .desc { color:var(--body); font-size:clamp(10.5px,1.05cqw,12.5px); }
+  .cite a { color:var(--accent); text-decoration:none; }
+  .cite a:hover { text-decoration:underline; }
+
   /* ---------- title slide ---------- */
   .title-card { justify-content:center; }
   .title-card .kicker { margin-bottom:20px; }
@@ -299,6 +310,20 @@
     .card { aspect-ratio:auto; min-height: calc(100vh - 40px); }
     .slide { padding:20px 12px; }
   }
+
+  /* prompt de-leak family slides */
+  .pe-grid { display:grid; grid-template-columns: 280px 1fr; gap:16px; align-items:start; }
+  .pe-img { width:100%; border:1px solid var(--line); border-radius:10px; display:block; background:var(--fill); }
+  .pe-eg .txt { display:block; }
+  .pe-del { color:var(--neg); background:var(--neg-bg); text-decoration:line-through; border-radius:3px; padding:0 2px; }
+  .pe-ins { color:var(--pos); background:var(--pos-bg); border-radius:3px; padding:0 2px; font-weight:600; }
+  .pe-cls { font-size:12px; font-weight:700; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:2px 7px; vertical-align:middle; margin-left:6px; }
+  .pe-badge { font-size:12px; font-weight:700; color:var(--muted); background:var(--fill); border:1px solid var(--line); border-radius:6px; padding:2px 8px; vertical-align:middle; margin-left:4px; }
+  .pe-badge.good { color:var(--pos); background:var(--pos-bg); border-color:transparent; }
+  .pe-badge.warn { color:#b45309; background:#fdf3e3; border-color:transparent; }
+  .pe-badge.disc { color:var(--accent); background:var(--tint); border-color:transparent; }
+  :root[data-theme="dark"] .pe-badge.warn { color:#fbbf24; background:#2c2007; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pe-badge.warn { color:#fbbf24; background:#2c2007; } }
 </style>
 
 <div class="progress" id="progress"></div>
@@ -315,10 +340,10 @@
       <div class="t-arxiv">ThinkGen: Video Reasoning via Generation · arXiv:2603.22281</div>
       <div class="t-meta">
         <span>Author&nbsp; <b>Kuntal Kokate</b></span>
-        <span>Updated&nbsp; <b>June 28, 2026</b></span>
-        <span>Stage&nbsp; <b>VLM→WAN conditioning</b></span>
+        <span>Updated&nbsp; <b>August 21, 2026</b></span>
+        <span>Stage&nbsp; <b>Dataset realignment</b></span>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">01 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">01 / 71</span></div>
     </div>
   </section>
 
@@ -352,7 +377,7 @@
           <span class="tag">pixel-based verification</span><span class="tag">high logical density</span>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">02 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">02 / 71</span></div>
     </div>
   </section>
 
@@ -373,7 +398,7 @@
           <div class="panel flat"><div class="p-head"><span class="p-title">Out-of-Domain</span></div><ul class="ticks"><li>50 <b>novel families</b> testing transfer · 250 samples</li></ul></div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">03 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">03 / 71</span></div>
     </div>
   </section>
 
@@ -407,7 +432,7 @@
         </div>
         <div class="callout"><b>Why 5B:</b> a full-parameter run that fits our cluster, keeps the VideoRLVR base architecture, and slashes cost versus A14B — without giving up native-resolution evaluation.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">04 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">04 / 71</span></div>
     </div>
   </section>
 
@@ -438,7 +463,7 @@
         </div>
         <div class="cite">500 samples (250 ID / 250 OOD) · step-24990 · <b>A14B (0.5739) ties 5B LoRA (0.5704)</b> — scale buys ~nothing at 100k; both ~7.9% below the paper's matched-100k 0.623</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">05 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">05 / 71</span></div>
     </div>
   </section>
 
@@ -466,7 +491,7 @@
         </div>
         <div class="callout"><b>The pivot:</b> scaling data alone is exhausted — closing the ID→OOD gap needs an explicit reasoning signal, not more samples.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">06 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">06 / 71</span></div>
     </div>
   </section>
 
@@ -500,7 +525,7 @@
         </div>
         <div class="callout"><b>Cache the reasoning, not the words:</b> we re-encode this full sequence and store the frozen hidden states. <code>&lt;/think&gt;</code> is forced at a 512-token budget → <b>100% closure</b>, ~12.3% answer-truncation across 100k clips.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">07 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">07 / 71</span></div>
     </div>
   </section>
 
@@ -552,7 +577,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">08 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">08 / 71</span></div>
     </div>
   </section>
 
@@ -585,7 +610,7 @@
         </div>
         <div class="cite">Robustness: for the ~10–15% of clips whose reasoning truncates, the byte-identical prefill view stays intact → prefill-dominant conditioning is safe.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">09 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">09 / 71</span></div>
     </div>
   </section>
 
@@ -623,7 +648,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">10 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">10 / 71</span></div>
     </div>
   </section>
 
@@ -657,7 +682,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">11 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">11 / 71</span></div>
     </div>
   </section>
 
@@ -694,7 +719,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">12 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">12 / 71</span></div>
     </div>
   </section>
 
@@ -721,7 +746,7 @@
         </div>
         <div class="callout warn"><b>The open problem:</b> VLM-conditioning <b>regressed −0.0196</b> vs the LoRA base — concentrated In-Domain (−0.0345), OOD essentially flat (−0.005). Fine-tuning ties across 5B↔A14B; the plan didn't help. Why?</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">13 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">13 / 71</span></div>
     </div>
   </section>
 
@@ -763,7 +788,7 @@
         </div>
         <div class="callout"><b>But the plan is good:</b> cached VLM tokens are task-identifiable at <b>90–100%</b> via kNN (chance 4.2%), including the reasoning region alone. <b>This is not a bad-plan problem.</b></div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">14 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">14 / 71</span></div>
     </div>
   </section>
 
@@ -799,7 +824,7 @@
           <div class="cite">the trained dose still injected a <b>1–23% constant-bias distractor</b> into all 10 blocks — a real distractor, plausibly part of the ID drop.</div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">15 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">15 / 71</span></div>
     </div>
   </section>
 
@@ -836,7 +861,7 @@
         </div>
         <div class="callout"><b>Verdict — NO-GO, but diagnostic gold:</b> the connector produces a genuinely useful plan at init and the optimizer discards it within ~500 steps. A <b>keep-the-good-plan-alive</b> problem, not a bad-plan problem. (Plumbing fixes — mean-centering, zero-init out_vlm, k/v warm-start, 0.01 LayerScale — resolved the June gradient starvation; muting persists.)</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">16 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">16 / 71</span></div>
     </div>
   </section>
 
@@ -868,7 +893,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">17 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">17 / 71</span></div>
     </div>
   </section>
 
@@ -886,7 +911,7 @@
           <div class="metric hi"><span class="k">Fix 4 · inference</span><span class="val" style="font-size:clamp(15px,2.1cqw,23px)">nested plan-CFG · s_P</span><span class="sub">a dedicated, dial-able plan axis</span></div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">18 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">18 / 71</span></div>
     </div>
   </section>
 
@@ -917,7 +942,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">19 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">19 / 71</span></div>
     </div>
   </section>
 
@@ -949,7 +974,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">20 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">20 / 71</span></div>
     </div>
   </section>
 
@@ -989,7 +1014,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">21 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">21 / 71</span></div>
     </div>
   </section>
 
@@ -1027,7 +1052,7 @@
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">22 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">22 / 71</span></div>
     </div>
   </section>
 
@@ -1052,7 +1077,7 @@
         </div>
         <div class="callout"><b>Diagnostic win:</b> <b>both</b> runs are un-collapsed — between-clip cos ≈ <b>0.03</b> vs the RCA's <b>0.99</b>, token-diverse (128 latents no longer degenerate to one), and the gate holds at <b>0.01</b>. The anchor losses + frozen scale did what they were designed to do.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">23 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">23 / 71</span></div>
     </div>
   </section>
 
@@ -1078,7 +1103,7 @@
         </div>
         <div class="callout warn"><b>Honest read:</b> training-time collapse is fixed (prev slide), yet the VBVR-Bench score still trails the LoRA baseline (0.5704) and pre-fix v1 (0.5508); s<sub>P</sub> 0.5→1.5 barely moves it. The plan is <b>alive but not yet informative at the output</b> — an output-attribution problem, not collapse. RO ≥ A1 tracks RO's healthier connector.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">24 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">24 / 71</span></div>
     </div>
   </section>
 
@@ -1128,7 +1153,7 @@
         </div>
         <div class="cite">Re-scored 2026-08-03; arithmetic verified (LoRA: 10 samples 0 → 0.8094 ⇒ +0.0162 exactly). s<sub>P</sub> = 0.5 cells also complete: <b>RO 0.5497 · A1 0.5251</b>. Categories for the baseline: Abstraction 0.7003 · Transformation 0.6073 · Spatiality 0.5957 · Knowledge 0.5212 · Perception 0.5122.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">25 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">25 / 71</span></div>
     </div>
   </section>
 
@@ -1169,7 +1194,7 @@
         <div class="callout"><b>Both halves matter.</b> ① <b>The mechanism works:</b> an answer-bearing plan is worth <b>+0.0839</b> with no training at all — past our A14B (0.6261) and most of the way to the A14B full-data SOTA (0.685) <i>on the 5B</i>. That refutes the Physics-IQ worry that a video generator cannot exploit a plan. ② <b>The planner is worth nothing:</b> blind is <b>−0.006</b>, i.e. flat. That single number is the entire VLM→WAN gap, and it is the behavioural confirmation of the NO_SIGNAL decodability probe — the substrate is ready, the plan is not.</div>
         <div class="cite">Frozen <code>wan22-ti2v5b-vbvr-100k-lora/step-24990</code> @ alpha 1.0 · seed 1 · native-res protocol · 4 shards · <b>500/500 prompts overridden, 0 fell back</b> · re-scored post-EvalKit-fix (slide 25). Honest caveat: with the shuffled arm at +0.0095 and blind at −0.0061, everything except the oracle sits inside a ~±0.01 band — <b>only the oracle separates</b>.</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">26 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">26 / 71</span></div>
     </div>
   </section>
 
@@ -1226,7 +1251,1229 @@
         <div class="callout"><b>Honest read:</b> Overall <b>+0.0061 is a wash</b> — ~3 samples out of 500, on a single run carrying a 10.6% coverage caveat. The signal is the <b>shape</b>: training on de-leaked prompts costs <b>nothing In-Domain</b> (−0.0008) yet loses OOD when scored against leak-bearing prompts (−0.0253), and matching the prompts recovers <b>+0.0589 OOD</b> for −0.0206 ID. That is what you would expect if removing the stated recipe forces generalization instead of pattern-matching — but it needs the two open controls before it is a claim.</div>
         <div class="cite">Identical to <code>job-wan-ti2v-5b-lora.yaml</code> bar <code>DATASET_METADATA_PATH</code>/<code>OUTPUT_PATH</code> · TI2V-5B LoRA r32, lr 1e-4, 384²/209, ZeRO-2, 1 epoch · <b>24,990/24,990 steps</b> · 4×H100 <b>p50 1.04 s/it</b> vs A100 1.58 s/it (~1.5×) · survived 2 preemptions on clean-resume, its first organic validation · all scores post-EvalKit-fix (slide 25).</div>
       </div>
-      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">27 / 27</span></div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">27 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 28 · PROMPT REWRITE COVERAGE -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">VBVR vs VBVR-Reorganized · Prompt Audit</div>
+      <h2 class="s-title">The Re-org Is a <span class="accent">Targeted Rewrite</span>, Not a New Dataset</h2>
+      <p class="lede">The matched clips, order, and family balance are unchanged. What moved is concentrated inside a subset of <b>Pure Reasoning (PR)</b> families—useful for attribution, but incomplete as a leak-removal pass.</p>
+      <div class="body-wrap">
+        <div class="cols metrics" style="grid-template-columns:repeat(4,1fr)">
+          <div class="metric good"><span class="k">Matched clips</span><span class="val">99,958</span><span class="sub">same media, ordering, and labels</span></div>
+          <div class="metric hi"><span class="k">Prompts changed</span><span class="val">27,719</span><span class="sub">27.7% of the matched training set</span></div>
+          <div class="metric"><span class="k">PR rewritten</span><span class="val">59.0%</span><span class="sub">27,719 of 46,958 matched PR items</span></div>
+          <div class="metric"><span class="k">IF rewritten</span><span class="val">0 / 53k</span><span class="sub">instruction-following prompts preserved</span></div>
+        </div>
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Training-source snapshot · 47 PR families</span></div>
+            <ul class="ticks">
+              <li><b>277,229 / 470,000</b> PR rows change under the current rewrite rules.</li>
+              <li><b>29 / 100 generators</b> are affected; <b>18 PR families</b> remain untouched.</li>
+              <li><b>26 families</b> are essentially all-sample rewrites.</li>
+              <li>Mixed coverage remains in <b>O-10: 97.8%</b>, <b>O-16: 49.8%</b>, and <b>O-17: 24.7%</b>.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-title">What that means</span></div>
+            <ul class="ticks">
+              <li>The re-org already gives us a <b>paired intervention</b>: same visual sample, alternate prompt.</li>
+              <li>But generator-level rules mix <b>answer removal, visible-state removal, terminology removal, and cosmetic editing</b>.</li>
+              <li>Coverage is not equivalent to quality: some strong rewrites coexist with residual leaks and grammar defects.</li>
+              <li>The next version should be defined by an <b>information policy</b>, not a growing list of regexes.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><b>Core diagnosis:</b> VBVR-Reorganized is a promising first treatment with unusually clean paired data, but it does not yet isolate the mechanism we care about—learning to infer the answer from the video rather than recovering it from prompt text.</div>
+        <div class="cite">Audit details and family-level diffs: <a href="../docs/vbvr-prompt-leak-comparison.md">docs/vbvr-prompt-leak-comparison.md</a> · dataset card: <a href="https://huggingface.co/datasets/May-apple/VBVR-Reorganized">VBVR-Reorganized</a></div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">28 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 29 · SCORE INTERPRETATION -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">VBVR vs VBVR-Reorganized · Corrected Evaluation</div>
+      <h2 class="s-title">The Gain Appears Only When <span class="accent">Training and Evaluation Prompts Match</span></h2>
+      <p class="lede">Post-rescore results overturn the preliminary story. Training on re-org prompts does <b>not</b> improve the fixed stock benchmark; the positive result comes from evaluating the re-org checkpoint with re-org prompts.</p>
+      <div class="body-wrap">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Training prompts</th><th>Evaluation prompts</th><th>In-Domain</th><th>OOD</th><th>Overall</th><th>Δ Overall vs baseline</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">Original</td><td>Stock</td><td class="m">0.6631</td><td class="m">0.5101</td><td class="m">0.5866</td><td class="m">—</td></tr>
+              <tr><td class="mono">Re-org</td><td>Stock</td><td class="m">0.6623</td><td class="m">0.4848</td><td class="m">0.5736</td><td class="m">−0.0130</td></tr>
+              <tr class="ours"><td class="mono">Re-org</td><td>Re-org</td><td class="m">0.6417</td><td class="m">0.5437</td><td class="m">0.5927</td><td class="m cell-pos">+0.0061</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cols c3">
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Training effect · fixed stock test</span></div>
+            <div class="p-title">−0.0130 Overall</div>
+            <p>Re-org training is nearly flat ID (<b>−0.0008</b>) and lower OOD (<b>−0.0253</b>). Current evidence does not support a training-only gain.</p>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Prompt swap · same checkpoint</span></div>
+            <div class="p-title">+0.0191 Overall</div>
+            <p>Stock → re-org evaluation gives <b>+0.0589 OOD</b> but <b>−0.0206 ID</b>. Evaluation wording has a large, structured effect.</p>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Matched systems</span></div>
+            <div class="p-title">+0.0061 Overall</div>
+            <p>Re-org/re-org improves OOD <b>+0.0336</b> and lowers ID <b>−0.0214</b>. Promising shape; too confounded for a causal claim.</p>
+          </div>
+        </div>
+        <div class="callout warn"><b>Do not label this “better reasoning” yet.</b> Leak content and prompt style moved together; there is one training seed; the corrected scorer reversed an earlier conclusion; and resume behavior likely left ≈<b>10.6%</b> of unique re-org samples unseen.</div>
+        <div class="cite">All values use the corrected EvalKit scorer. The required causal control is a same-template 2×2: original- vs re-org-trained × leaks-restored vs clean prompts.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">29 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 30 · INFORMATION POLICY -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt Revision · Information Policy</div>
+      <h2 class="s-title">Remove the <span class="accent">Answer Path</span>—Not the Task</h2>
+      <p class="lede">A prompt is leaky when a model can exceed chance <b>without seeing the input frame</b>. The target prompt contains the objective and contract, while forcing sample-specific state and outcomes to come from pixels.</p>
+      <div class="body-wrap">
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Always withhold</span><span class="tag">sample-derived</span></div>
+            <div class="p-title">The computed answer</div>
+            <ul class="ticks">
+              <li>Selected option, target cell/object, final value, final state.</li>
+              <li>Path, trajectory, action sequence, or applied analogy result.</li>
+              <li>Any textual feature that uniquely identifies the correct output.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Usually withhold</span><span class="tag">pixel-derived</span></div>
+            <div class="p-title">Visible initial state</div>
+            <ul class="ticks">
+              <li>Clock time, traffic-light state/countdown, exact RGB values.</li>
+              <li>Analogy mappings, grid contents, object locations, current levels.</li>
+              <li>Reference these as <b>“shown in the first frame”</b> unless text is indispensable.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Keep—or ablate separately</span><span class="tag">task-invariant</span></div>
+            <div class="p-title">Rules needed to solve</div>
+            <ul class="ticks">
+              <li>Allowed grid moves, additive/subtractive convention, relevant physics law.</li>
+              <li>Remove a law name only if the visual itself makes the rule recoverable.</li>
+              <li>Do not confound <b>de-leaking</b> with making the task under-specified.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Always keep</span><span class="tag">output contract</span></div>
+            <div class="p-title">What the model must generate</div>
+            <ul class="ticks">
+              <li>Animate the path, circle the answer, update the display, preserve identity/layout.</li>
+              <li>Fixed-camera and style constraints that define a valid video response.</li>
+              <li>Nonvisual query parameters such as elapsed time or number of steps.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="formula"><span class="t">PR prompt = </span><span class="v">objective</span> + <span class="v">indispensable invariant rules</span> + <span class="v">nonvisual query parameters</span> + <span class="v">output contract</span> <span class="g">− derived answer − visible sample state</span></div>
+        <div class="callout"><b>Important exception:</b> Instruction Following (IF) legitimately states the instruction. It leaks only when the prompt identifies which particular objects or frames satisfy that instruction.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">30 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 31 · FAMILY AUDIT -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt Revision · Family Findings</div>
+      <h2 class="s-title">Current Rewrites Range from <span class="accent">Strong to Cosmetic</span></h2>
+      <p class="lede">The right unit of intervention is the <b>generator family</b>. Each family needs a short information audit, a solvability check, and a controlled rewrite—not a blanket instruction to shorten prompts.</p>
+      <div class="body-wrap">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Audit class</th><th>Families</th><th>Finding</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr class="ours"><td><b>Strong de-leaks</b></td><td class="mono">G-131/133/134 · O-13/14 · O-21/23/24 · O-87</td><td>Sample outcome or direct solution path is substantially removed.</td><td>Keep as exemplars; port into structured schema.</td></tr>
+              <tr><td><b>Residual answer paths</b></td><td class="mono">O-12/7 · O-52/53 · O-1 · O-75 · O-45</td><td>Mapping, visible state, exact color/level, or named sequence still narrows the answer.</td><td>Rewrite first; verify with Blind prompts.</td></tr>
+              <tr><td><b>Cosmetic / ambiguous</b></td><td class="mono">G-41/44/45/46 · O-29/31</td><td>Mostly removes “step by step” or changes wording; information budget barely moves.</td><td>Do not count as de-leaking; test style separately.</td></tr>
+              <tr><td><b>Rule-removal ablation</b></td><td class="mono">G-35/48 · O-15/18</td><td>Physics-law names are removed along with possible answer cues.</td><td>Compare named vs unnamed law while holding all else fixed.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cols c3">
+          <div class="panel"><div class="p-head"><span class="p-eyebrow">Grammar regression</span></div><div class="p-title">G-41 · 10k</div><div class="eg"><span class="txt">“yellow. Pac-Man”</span></div></div>
+          <div class="panel"><div class="p-head"><span class="p-eyebrow">Grammar regression</span></div><div class="p-title">G-45 · 10k</div><div class="eg"><span class="txt">“Find the. Blue” / “matching. Blue”</span></div></div>
+          <div class="panel"><div class="p-head"><span class="p-eyebrow">Grammar regression</span></div><div class="p-title">O-7 · 9,987</div><div class="eg"><span class="txt">“a unknown”</span></div></div>
+        </div>
+        <div class="callout"><b>Key lesson:</b> prompt length is not the treatment. The treatment is removal of sample-specific information while preserving task sufficiency, grammatical quality, and a stable output contract.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">31 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 32 · PRIORITY QUEUE -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">VBVR-Reorganized v2 · Rewrite Queue</div>
+      <h2 class="s-title">Start with <span class="accent">Nine High-Confidence Families</span></h2>
+      <p class="lede">This cohort has the clearest prompt-only answer paths and gives us a bounded first experiment. Everything else becomes a separate ablation or stays unchanged until evidence says otherwise.</p>
+      <div class="body-wrap">
+        <div class="cols c3">
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">P0 · visual mappings &amp; state</span></div>
+            <div class="p-title">O-12 · O-7 · O-52 · O-53</div>
+            <ul class="ticks">
+              <li>Replace textual mappings and initial-state duplication with references to the first frame.</li>
+              <li>Preserve only the transformation/query and required output behavior.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">P0 · numerical / named cues</span></div>
+            <div class="p-title">O-1 · O-75 · O-45</div>
+            <ul class="ticks">
+              <li>Remove exact pixel-derived values and answer-narrowing names.</li>
+              <li>Keep the operation and any indispensable nonvisual parameter.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">P0 · complete current pass</span></div>
+            <div class="p-title">O-10 · G-132</div>
+            <ul class="ticks">
+              <li>Normalize mixed or incomplete rewrite coverage.</li>
+              <li>Check every template branch, not only sampled surface forms.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-title">P1 · controlled ablations</span></div>
+            <ul class="ticks">
+              <li><b>Named vs unnamed physics laws:</b> G-35, G-48, O-15, O-18.</li>
+              <li><b>Output wording only:</b> G-41, G-44, G-45, G-46, O-29, O-31.</li>
+              <li>Repair grammar in <b>G-41, G-45, and O-7</b> before any training comparison.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Hold constant for now</span></div>
+            <ul class="ticks">
+              <li>All <b>53 IF families</b> unless a family-level Blind test finds instance leakage.</li>
+              <li>Most grid/graph tasks where movement rules are necessary for solvability.</li>
+              <li><span class="mono">O-8 · O-19 · O-44 · O-47 · G-51</span> and unrelated negative controls.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><b>Scope discipline:</b> ship a small v2 cohort with a clear causal hypothesis. Broad rewrites can follow only after the nine-family experiment shows lower prompt-only accuracy and better visual reasoning transfer.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">32 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 33 · EXAMPLES — VISUAL MAPPINGS AND STATE -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">P0 Examples · Visual Mappings and State</div>
+      <h2 class="s-title">Make the Model Read the <span class="accent">First Frame</span></h2>
+      <p class="lede">One representative example per family. Each v2 prompt removes sample-specific visual state while retaining the query and required output.</p>
+      <div class="body-wrap">
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">O-12 · two-step analogy</span></div>
+            <div class="eg"><span class="role">Current re-org</span><span class="txt dim">“Top row: color_399 trapezoid at small becomes color_354 … then … large. Bottom row: oval starts with color_399 and small.”</span><span class="role">Proposed v2</span><span class="txt">“Complete the two-step visual analogy shown in the first frame by generating the two missing bottom-row states. Preserve attributes not changed by the analogy.”</span></div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">O-7 · color analogy</span></div>
+            <div class="eg"><span class="role">Current re-org</span><span class="txt dim">“On the top row, an unknown oval becomes a red oval. On the bottom row, the arrow starts with the same source color.”</span><span class="role">Proposed v2</span><span class="txt">“Apply the color transformation shown in the top row of the first frame to the bottom-row shape. Preserve its shape, size, and position.”</span></div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">O-52 · traffic lights</span></div>
+            <div class="eg"><span class="role">Current</span><span class="txt dim">“Currently: North is yellow with 4s countdown; South is yellow with 4s countdown. Simulate 5 seconds.”</span><span class="role">Proposed v2</span><span class="txt">“Advance both traffic lights shown in the first frame by 5 seconds using Red (4s) → Yellow (4s) → Green (4s) → Yellow (4s) → Red. Show both final states.”</span></div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">O-53 · clock update</span></div>
+            <div class="eg"><span class="role">Current</span><span class="txt dim">“The clock shows 1:08. Show what the clock will look like after 17 hours.”</span><span class="role">Proposed v2</span><span class="txt">“Advance the analog clock shown in the first frame by 17 hours. Preserve its appearance and camera view.”</span></div>
+          </div>
+        </div>
+        <div class="callout"><b>What changes:</b> colors, shapes, levels, and initial times come from pixels. The transformation type, elapsed time, invariant cycle, and output contract remain in text.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">33 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 34 · EXAMPLES — NUMERICAL AND NAMED CUES -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">P0 Examples · Numerical and Named Cues</div>
+      <h2 class="s-title">Keep the Operation, Remove the <span class="accent">Shortcut</span></h2>
+      <p class="lede">Exact pixel values and rule names make the task text-recoverable. The v2 prompts retain only the operation and indispensable nonvisual parameters.</p>
+      <div class="body-wrap">
+        <div class="cols c3">
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">O-1 · additive color</span></div>
+            <div class="eg"><span class="role">Current re-org</span><span class="txt dim">“The left light is RGB(52, 24, 18); the right light is RGB(84, 77, 113). Fill the mixing zone with the additive mixture.”</span><span class="role">Proposed v2</span><span class="txt">“Fill the central white-bordered region with the additive mixture of the two light colors shown in the first frame.”</span></div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">O-75 · communicating vessels</span></div>
+            <div class="eg"><span class="role">Current re-org</span><span class="txt dim">“The liquid levels are [54, 19] cm … Viscous damping coefficient is k=0.57. Simulate … equilibrium.”</span><span class="role">Proposed v2</span><span class="txt">“Simulate the communicating-vessel system shown in the first frame settling through its bottom channels with viscous damping coefficient k=0.57. Continue to stable equilibrium.”</span></div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">O-45 · sequence completion</span></div>
+            <div class="eg"><span class="role">Current re-org</span><span class="txt dim">“The scene shows a fibonacci sequence … Determine the element that should replace the question mark.”</span><span class="role">Proposed v2</span><span class="txt">“Determine the missing final element in the sequence shown in the first frame and replace the question mark. Preserve the layout and visual style.”</span></div>
+          </div>
+        </div>
+        <div class="callout"><b>What changes:</b> O-1 must infer input colors from pixels; O-75 must read initial levels while retaining <i>k</i>; O-45 must discover the sequence family instead of being told “Fibonacci.”</div>
+        <div class="cite">Full CSV scan: O-1 exposes exact RGB values in 9,961/10,000 prompts. O-45 names a sequence family in all templates, including Fibonacci, arithmetic, geometric, color-cycle, and shape-cycle variants.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">34 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 35 · EXAMPLES — COMPLETE THE CURRENT PASS -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">P0 Examples · Complete the Current Pass</div>
+      <h2 class="s-title">A Rewrite Is Only as Strong as Its <span class="accent">Weakest Template Branch</span></h2>
+      <p class="lede">O-10 is mostly fixed but retains answer-describing paraphrases. G-132 never entered the rewrite path. Both need family-wide normalization.</p>
+      <div class="body-wrap">
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">O-10 · 225 prompts still unchanged</span></div>
+            <div class="eg"><span class="role">Residual branch</span><span class="txt dim">“The first row shows a filled shape becoming an outline. Animate the second-row shape so that it also turns from filled to outline.”</span><span class="role">Proposed v2</span><span class="txt">“Complete the A:B :: C:? analogy shown in the first frame. Apply the same visual-style transformation to C and animate the resulting answer state.”</span></div>
+            <p><b>Coverage:</b> 9,775/10,000 changed; the remaining 225 prompts come from three explicit fill-to-outline branches.</p>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">G-132 · 10,000 prompts untouched</span></div>
+            <div class="eg"><span class="role">Current</span><span class="txt dim">“First compare the candidate sizes and determine which single option would fit … Then circle the correct option. Show the complete solution step by step.”</span><span class="role">Proposed v2</span><span class="txt">“Choose the candidate piece that exactly fits the cut-out shown in the puzzle area and circle it. Ignore color and preserve everything else.”</span></div>
+            <p><b>Classification:</b> this is procedure scaffolding, not a literal answer. Rewrite it as a controlled compact-vs-choreographed ablation.</p>
+          </div>
+        </div>
+        <div class="callout"><b>Implementation rule:</b> enumerate every prompt template for the family, generate counterfactual samples from every branch, and require the emitted prompt to remain invariant when the correct answer changes.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">35 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 36 · STRUCTURED PROMPTS -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">VBVR-Reorganized v2 · Prompt Compiler</div>
+      <h2 class="s-title">Replace Regex Surgery with a <span class="accent">Typed Prompt Schema</span></h2>
+      <p class="lede">Generate prompts from canonical task fields, explicitly mark which fields are pixel-derived or answer-derived, then emit controlled surface styles. This makes leakage testable and rewrites reproducible.</p>
+      <div class="body-wrap">
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Canonical fields</span></div>
+            <div class="eg">
+              <span class="role">Keep</span><span class="txt">objective · invariant_rules · query_parameters · output_contract</span>
+              <span class="role">Reference visually</span><span class="txt">initial_state · objects · mappings · layout</span>
+              <span class="role">Never emit</span><span class="txt">derived_answer · selected_option · final_state · path</span>
+              <span class="role">Controlled renderer</span><span class="txt">style ∈ {terse, descriptive, imperative}</span>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Build-time lints</span></div>
+            <ul class="ticks">
+              <li><b>Leak lint:</b> answer strings and answer-equivalent attributes absent.</li>
+              <li><b>Solvability lint:</b> required invariant rule/query fields present.</li>
+              <li><b>Grammar lint:</b> complete sentence, article agreement, punctuation.</li>
+              <li><b>Counterfactual lint:</b> change the answer; prompt must remain invariant.</li>
+              <li><b>Balance lint:</b> surface styles evenly distributed within each family.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Compiler record</span></div>
+            <div class="eg"><span class="role">Inputs</span><span class="txt">objective · invariant rule · query parameters · output contract</span><span class="role">Tagged fields</span><span class="txt dim">visual_state → reference first frame<br>derived_answer → withhold</span></div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Controlled outputs</span></div>
+            <div class="eg"><span class="role">Training styles</span><span class="txt">terse · descriptive · imperative</span><span class="role">Evaluation pair</span><span class="txt dim">clean prompt ↔ leaks-restored prompt<br>same semantic record and surface template</span></div>
+          </div>
+        </div>
+        <div class="callout"><b>One latent task, three controlled phrasings.</b> Style becomes a balanced factor instead of an accidental confound, and the same semantic record can generate both clean and leaks-restored benchmark prompts.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">36 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 37 · CAUSAL EVALUATION -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt Revision · Causal Evaluation</div>
+      <h2 class="s-title">Complete the <span class="accent">Same-Template 2×2</span></h2>
+      <p class="lede">The missing experiment crosses training prompt policy with evaluation prompt policy while holding the surface template fixed. Stock VBVR prompts remain a third style condition, not the causal baseline.</p>
+      <div class="body-wrap">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Training checkpoint</th><th>Leaks-restored · same template</th><th>Clean · same template</th><th>Question answered</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">Original-trained</td><td class="m">RUN</td><td class="m">RUN</td><td>Does clean evaluation itself change accuracy?</td></tr>
+              <tr class="ours"><td class="mono">Re-org-trained</td><td class="m">RUN</td><td class="m">0.5927*</td><td>Does clean training help most under a clean information policy?</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cols c3">
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Blind</span></div>
+            <div class="p-title">Prompt only</div>
+            <p>Must fall toward chance. This is the direct leakage measurement.</p>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Sighted</span></div>
+            <div class="p-title">Prompt + first frame</div>
+            <p>Must remain solvable. A Blind drop is meaningless if Sighted collapses too.</p>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Image control</span></div>
+            <div class="p-title">Wrong same-family frame</div>
+            <p>Should fail. This checks that predictions depend on the actual visual instance.</p>
+          </div>
+        </div>
+        <div class="formula"><span class="t">estimated leak fraction = </span><span class="v">(Blind accuracy − chance)</span> / <span class="v">(Sighted accuracy − chance)</span></div>
+        <div class="callout"><b>Protocol controls:</b> identical generation seeds; pinned scorer version + checksum; seedable sampler; 500 ID + 500 OOD benchmark overrides; ≥3 training seeds; report per family, category, ID, and OOD. <code>prepare_vbvr_reorg_bench.py --use-original</code> already builds the restored map.</div>
+        <div class="cite">*Current re-org/re-org score uses the existing prompt surface; the v2 same-template cell must be regenerated after the schema is frozen.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">37 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 38 · TRAINING PLAN -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt Revision · Training Plan</div>
+      <h2 class="s-title">A Cohort Ladder That Tests <span class="accent">Why</span> a Rewrite Helps</h2>
+      <p class="lede">Train only after the prompt-only and solvability screens pass. Each added arm changes one information choice, so a gain can be attributed to de-leaking rather than shorter or more polished language.</p>
+      <div class="body-wrap">
+        <div class="flow">
+          <div class="node"><span class="n">R0</span><span class="nt">Current re-org</span><span class="nd">Existing rewrite rules and checkpoint; establishes the replication baseline.</span></div>
+          <span class="arrow">→</span>
+          <div class="node"><span class="n">R1</span><span class="nt">+ nine P0 v2 families</span><span class="nd">Primary test: remove residual answer paths with the structured schema.</span></div>
+          <span class="arrow">→</span>
+          <div class="node"><span class="n">R2</span><span class="nt">+ unnamed laws</span><span class="nd">Tests whether naming a physics rule shortcuts or supports reasoning.</span></div>
+          <span class="arrow">↔</span>
+          <div class="node"><span class="n">R3</span><span class="nt">Rules restored</span><span class="nd">Same as R1 with indispensable physics rules explicit; solvability control.</span></div>
+        </div>
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Evaluation set</span></div>
+            <ul class="ticks">
+              <li><b>≥100 fresh samples</b> per target family, generated after templates freeze.</li>
+              <li>Related OOD families test transfer of the same reasoning operation.</li>
+              <li>Unrelated families are negative controls for broad regressions.</li>
+              <li>At least <b>3 training seeds</b>; identical data volume and optimization.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Adoption gate</span></div>
+            <ul class="ticks">
+              <li><b>Blind:</b> falls toward chance on the targeted families.</li>
+              <li><b>Sighted:</b> remains stable—no loss from under-specification.</li>
+              <li><b>Transfer:</b> improves related OOD, not only rewritten templates.</li>
+              <li><b>Safety:</b> no meaningful regression on unrelated controls or stock VBVR.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><b>Decision rule:</b> adopt the family rewrite only when it simultaneously reduces prompt-only recoverability, preserves visual solvability, and improves or maintains reasoning accuracy across seeds. Otherwise revise the information policy or revert that family.</div>
+        <div class="cite">Relevant design precedents: <a href="https://arxiv.org/abs/2306.14610">SugarCrepe · blind models expose benchmark hackability</a> · <a href="https://arxiv.org/abs/2505.14677">Visionary-R1 · mitigating visual shortcuts</a> · <a href="https://arxiv.org/abs/2602.20159">VBVR · family-level verifiable evaluation</a></div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">38 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 39 · WHY THESE THEMES -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Dataset Realignment · Theme Hypothesis</div>
+      <h2 class="s-title">Why These <span class="accent">Five Pilot Families?</span></h2>
+      <p class="lede"><b>Not because photorealism is inherently better.</b> The five families are a deliberately varied test of whether familiar, causally relevant scene semantics make the same latent VBVR task easier to perceive and solve.</p>
+      <div class="body-wrap">
+        <div class="cols c3">
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Mechanism 1</span></div>
+            <div class="p-title">Familiar agents &amp; motion</div>
+            <ul class="ticks">
+              <li><b>G-12 collection:</b> warehouse robot, orchard rover, grocery picker.</li>
+              <li><b>O-15 bounce:</b> billiards, air hockey, marble tray.</li>
+              <li>Tests whether recognizable actors and dynamics are easier for a natural-video prior to decode.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Mechanism 2</span></div>
+            <div class="p-title">Material-correct physics</div>
+            <ul class="ticks">
+              <li><b>O-17 colour:</b> paint, printing ink, pigment swatches make subtraction true in the pixels.</li>
+              <li><b>O-18 refraction:</b> glass, acrylic, water restore the literal laboratory scene.</li>
+              <li>Tests semantic grounding—not extra texture by itself.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">Mechanism 3</span></div>
+            <div class="p-title">Grounded topology</div>
+            <ul class="ticks">
+              <li><b>O-39 maze:</b> hedge maze, warehouse aisles, city blocks.</li>
+              <li>Orthographic views preserve the exact graph, start, goal, and barriers.</li>
+              <li>Tests familiar route-planning context without perspective distortion.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><b>Why this is worth testing:</b> VRIQ and perception-bottleneck studies report large failures on abstract visuals; however, the closest concept-matched study, Bongard-RWR, found that realistic re-representation did <b>not</b> remove the reasoning gap. The literature motivates a hypothesis—not a conclusion.</div>
+        <div class="cite">Evidence: <a href="https://arxiv.org/abs/2602.05382">VRIQ</a> · <a href="https://arxiv.org/abs/2512.21329">Perception Bottleneck</a> · caution: <a href="https://proceedings.mlr.press/v267/malkinski25a.html">Bongard-RWR (ICML 2025)</a></div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">39 / 71</span></div>
+    </div>
+  </section>
+
+
+  <!-- PE SUMMARY · WHAT WE CHANGED AFTER REORG -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Coverage After Reorg</div>
+      <h2 class="s-title">Our Additive Pass: <span class="accent">26 Families — 3 PR, 23 IF</span></h2>
+      <p class="lede">VBVR-Reorganized rewrote <b>29 families — all Pure_Reasoning, zero Instruction_Following</b>. Our pass is strictly additive (never edits a reorg family, enforced in code) and covers the complement: <b>26 further families / 26,000 prompts</b>, mostly IF because that is where un-audited leak remained.</p>
+      <div class="body-wrap">
+        <div class="cols c3 metrics">
+          <div class="metric hi"><span class="k">Ours (v3+v4+v5)</span><span class="val">26 fam</span><span class="sub"><b>3 PR</b> (G-12, G-16, G-18) + <b>23 IF</b> · 26,000 rows · −11% chars (surgical deletions)</span></div>
+          <div class="metric"><span class="k">Reorg</span><span class="val">29 fam</span><span class="sub"><b>29 PR + 0 IF</b> · 27,719 rows · −33.5% chars · moved 0.00 leak-bits in 27/29</span></div>
+          <div class="metric good"><span class="k">Measured de-leak (ours)</span><span class="val">12 fam</span><span class="sub">confirmed on paired two-draw A/B · ≈ 3,400 leak-clip equivalents = 3.4% of corpus</span></div>
+        </div>
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Why so few PR? PR is exhausted, not skipped</span></div>
+            <ul class="ticks">
+              <li><b>29 PR families sit inside reorg's fence</b> — the additive-only rule protects them, including the five strongest measured leaks (O-7 blind 0.867, O-12, O-1, O-13, O-75).</li>
+              <li><b>~8 untouched PR families are constant-prompt</b>: identical text for all 1,000 clips — zero per-clip leak by construction.</li>
+              <li><b>7 need a generator change</b>: their leaked values are not readable from the frame (clock faces, refractive indices, camera angles), so deletion would break the task.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Acceptance discipline (all 26)</span></div>
+            <ul class="ticks">
+              <li><b>Paired blind A/B, two independent draws</b> — same clips, candidates, positions and seed; only the prompt text swaps.</li>
+              <li><b>Live byte-identical controls</b> caught the instrument's own noise floor (a control read −0.12): confirmation bar is a two-draw mean ≤ −0.15.</li>
+              <li><b>Sighted arm guards the task</b>: a rewrite that removes the task, not the leak, fails acceptance.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><b>The next 26 slides</b> — one per family: the first frame, the exact before/after prompt with deletions marked, and what the paired test measured.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">40 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 1/26 · O-25 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 01 / 26 · shipped in v3</div>
+      <h2 class="s-title">O-25 · LEGO construction assembly <span class="pe-cls">IF</span> <span class="pe-badge good">confirmed −0.533</span></h2>
+      <p class="lede">The step number and the brick's size and colour named exactly which piece moves and where. All three are visible in the frame; deleting them forces the model to read the build state. The largest measured de-leak in the project.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/O-25_LEGO_construction_assembly__lego_construction_assembly_00000891.png" alt="O-25 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">This is LEGO assembly <span class="pe-del">step 2.</span> The scene shows a partial model on the right and a <span class="pe-del">2x4 white</span> brick on the left in a callout box. Take the <span class="pe-del">white</span> brick and attach it to the model at the position indicated by the red arrow. Move the brick smoothly from the callout to its destination, align it correctly, and snap it into place.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">This is <span class="pe-ins">a</span> LEGO assembly <span class="pe-ins">step.</span> The scene shows a partial model on the right and a brick on the left in a callout box. Take the brick and attach it to the model at the position indicated by the red arrow. Move the brick smoothly from the callout to its destination, align it correctly, and snap it into place.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">41 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 2/26 · G-137 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 02 / 26 · shipped in v3</div>
+      <h2 class="s-title">G-137 · identify figure in overlapping area <span class="pe-cls">IF</span> <span class="pe-badge good">confirmed −0.442</span></h2>
+      <p class="lede">Naming the two overlapping shapes let a blind reader identify the intersection without looking. The shapes are on screen; the edit also repaired 350 pre-existing “a ellipse” grammar defects.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-137_identify_figure_in_overlapping_area__identify_figure_in_overlapping_area_00008265.png" alt="G-137 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows two translucent shapes that partially <span class="pe-del">overlap: a circle and a polygon.</span> First locate the region covered by both shapes (their intersection), then outline the exact boundary of that overlapping region with a red line. Show the complete outlining process step by step.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows two translucent shapes that partially <span class="pe-ins">overlap.</span> First locate the region covered by both shapes (their intersection), then outline the exact boundary of that overlapping region with a red line. Show the complete outlining process step by step.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">42 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 3/26 · G-19 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 03 / 26 · shipped in v3</div>
+      <h2 class="s-title">G-19 · sort objects by rule <span class="pe-cls">IF</span> <span class="pe-badge good">confirmed −0.367</span></h2>
+      <p class="lede">The count and shape of the objects to sort described the scene outright. Both are trivially visible in the first frame, so the enumeration only taught transcription.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-19_sort_objects_by_rule__sort_objects_by_rule_00003713.png" alt="G-19 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows <span class="pe-del">2 diamond</span> objects of different sizes. Arrange the objects in a vertical column from top to bottom, largest to smallest.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows objects of different sizes. Arrange the objects in a vertical column from top to bottom, largest to smallest.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">43 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 4/26 · G-18 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 04 / 26 · shipped in v3</div>
+      <h2 class="s-title">G-18 · grid shortest path <span class="pe-cls">PR</span> <span class="pe-badge good">confirmed −0.317</span></h2>
+      <p class="lede">The start- and end-square colours identified the path endpoints from text alone. “The start square (containing a circular agent)” keeps the reference unambiguous — exactly one square holds the agent.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-18_grid_shortest_path__grid_shortest_path_00000775.png" alt="G-18 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows a 10x10 grid with a <span class="pe-del">purple</span> start square (containing a <span class="pe-del">red</span> circular agent) and <span class="pe-del">a orange</span> end square. Starting from the <span class="pe-del">purple</span> start square, the agent can move to adjacent cells (up, down, left, right). The goal is to move the agent to the <span class="pe-del">orange</span> end square along the shortest path.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows a 10x10 grid with a start square (containing a circular agent) and <span class="pe-ins">an</span> end square. Starting from the start square, the agent can move to adjacent cells (up, down, left, right). The goal is to move the agent to the end square along the shortest path.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">44 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 5/26 · G-22 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 05 / 26 · shipped in v3</div>
+      <h2 class="s-title">G-22 · attention shift same <span class="pe-cls">IF</span> <span class="pe-badge good">confirmed −0.292</span></h2>
+      <p class="lede">The object shape was stated twice; with only two identical objects in frame, the words did no referential work and handed a blind reader the scene.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-22_attention_shift_same__attention_shift_same_00002489.png" alt="G-22 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows two identical <span class="pe-del">triangle</span> objects, one on the left and one on the right, with a green attention box around the left object. The <span class="pe-del">triangle</span> objects remain stationary and unchanged throughout. Move the green attention box from the left object to the right object.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows two identical objects, one on the left and one on the right, with a green attention box around the left object. The objects remain stationary and unchanged throughout. Move the green attention box from the left object to the right object.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">45 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 6/26 · G-1 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 06 / 26 · shipped in v4</div>
+      <h2 class="s-title">G-1 · object trajectory <span class="pe-cls">IF</span> <span class="pe-badge good">confirmed −0.283</span></h2>
+      <p class="lede">The moving object's shape was named twice, but only one object exists in the scene — “the object” is fully unambiguous, so the shape word was pure disclosure.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-1_object_trajectory__object_trajectory_00000000.png" alt="G-1 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene contains <span class="pe-del">a triangle</span> object and a dashed target position (indicated by a dashed outline of the same shape). Keep the dashed target position unchanged. Move the <span class="pe-del">triangle</span> object to the dashed target position along the shortest path, ensuring it completely overlaps with the target.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene contains <span class="pe-ins">an</span> object and a dashed target position (indicated by a dashed outline of the same shape). Keep the dashed target position unchanged. Move the object to the dashed target position along the shortest path, ensuring it completely overlaps with the target.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">46 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 7/26 · G-25 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 07 / 26 · shipped in v4</div>
+      <h2 class="s-title">G-25 · seperate object spinning <span class="pe-cls">IF</span> <span class="pe-badge good">confirmed −0.242</span></h2>
+      <p class="lede">The object count described what the first frame already shows. Removing it forces counting from pixels instead of copying from text.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-25_seperate_object_spinning__seperate_object_spinning_00001468.png" alt="G-25 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows <span class="pe-del">2</span> objects on the left side and dashed target outlines on the right side. The dashed target outlines remain completely stationary. For each object, first rotate it in place to match the orientation of its corresponding dashed target outline, then move it horizontally to the right so that it aligns exactly with and fits within its corresponding dashed target outline.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows objects on the left side and dashed target outlines on the right side. The dashed target outlines remain completely stationary. For each object, first rotate it in place to match the orientation of its corresponding dashed target outline, then move it horizontally to the right so that it aligns exactly with and fits within its corresponding dashed target outline.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">47 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 8/26 · G-49 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 08 / 26 · shipped in v5</div>
+      <h2 class="s-title">G-49 · complete missing contour segments <span class="pe-cls">IF</span> <span class="pe-badge good">confirmed −0.208</span></h2>
+      <p class="lede">Expected to be harmless housekeeping — measured as a real leak (blind 0.47 before the edit). The shape count constrains the final drawing, and it is readable off the frame (sighted 0.96).</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-49_complete_missing_contour_segments__complete_missing_contour_segments_00005396.png" alt="G-49 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows <span class="pe-del">1</span> geometric shape. It has exactly one missing edge (a gap between two visible endpoints where an edge is not drawn). First locate the two endpoints of the missing edge, then draw a single straight line segment connecting them to complete the shape. Do not redraw existing edges or add any extra lines. Show the drawing process step by step.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows <span class="pe-ins">a</span> geometric shape. It has exactly one missing edge (a gap between two visible endpoints where an edge is not drawn). First locate the two endpoints of the missing edge, then draw a single straight line segment connecting them to complete the shape. Do not redraw existing edges or add any extra lines. Show the drawing process step by step.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">48 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 9/26 · G-39 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 09 / 26 · shipped in v5</div>
+      <h2 class="s-title">G-39 · attention shift different <span class="pe-cls">IF</span> <span class="pe-badge good">confirmed −0.200</span></h2>
+      <p class="lede">The prompt literally stated the answer: “move the box to the right object.” With exactly two objects and the box visible, “its current object → the other object” keeps the task well-posed with zero instance bits.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-39_attention_shift_different__attention_shift_different_00004580.png" alt="G-39 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows two objects, one on the left and one on the right, with a green attention box around the <span class="pe-del">left object.</span> The objects remain stationary and unchanged throughout. Move the green attention box from <span class="pe-del">the left</span> object to the <span class="pe-del">right</span> object.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows two objects, one on the left and one on the right, with a green attention box around <span class="pe-ins">one of</span> the <span class="pe-ins">objects.</span> The objects remain stationary and unchanged throughout. Move the green attention box from <span class="pe-ins">its current</span> object to the <span class="pe-ins">other</span> object.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">49 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 10/26 · G-50 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 10 / 26 · shipped in v5</div>
+      <h2 class="s-title">G-50 · suppress spurious edges <span class="pe-cls">IF</span> <span class="pe-badge good">confirmed −0.175</span></h2>
+      <p class="lede">Same class as G-49: the shape count was blind-recoverable and frame-redundant. Singular/plural grammar is preserved by a form-aware rewrite.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-50_suppress_spurious_edges__suppress_spurious_edges_00006950.png" alt="G-50 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows <span class="pe-del">1</span> geometric shape. One straight edge of the shape has an irregular spurious spline curve drawn on top of it (a wavy or zigzag line that does not match the straight edge). First identify the spurious spline curve(s), then smoothly fade out the spline curve(s) while keeping the original straight edge(s) unchanged. Keep the shapes fixed and do not add any new lines. Show the complete removal process step by step.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows <span class="pe-ins">a</span> geometric shape. One straight edge of the shape has an irregular spurious spline curve drawn on top of it (a wavy or zigzag line that does not match the straight edge). First identify the spurious spline curve(s), then smoothly fade out the spline curve(s) while keeping the original straight edge(s) unchanged. Keep the shapes fixed and do not add any new lines. Show the complete removal process step by step.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">50 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 11/26 · O-34 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 11 / 26 · shipped in v5</div>
+      <h2 class="s-title">O-34 · dot to dot task <span class="pe-cls">IF</span> <span class="pe-badge good">confirmed −0.175</span></h2>
+      <p class="lede">The dot count and the worked enumeration (1→2→3→…→N) were each copyable from the other, so both had to go. “In numerical order” still fully poses the task.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/O-34_dot_to_dot_task__dot_to_dot_00009433.png" alt="O-34 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows <span class="pe-del">7</span> numbered dots scattered across the image. Connect the dots in numerical order <span class="pe-del">(1→2→3→...→7)</span> by drawing red straight lines between them, one line at a time in sequence.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows numbered dots scattered across the image. Connect the dots in numerical order by drawing red straight lines between them, one line at a time in sequence.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">51 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 12/26 · G-30 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 12 / 26 · shipped in v3</div>
+      <h2 class="s-title">G-30 · chart extreme without data <span class="pe-cls">IF</span> <span class="pe-badge good">confirmed −0.167</span></h2>
+      <p class="lede">The chart type named what the frame shows. A phrase rule (not a slot edit) was required: 184 rows say “a horizontal bar chart” — two words.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-30_chart_extreme_without_data__chart_extreme_without_data_00009230.png" alt="G-30 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows a <span class="pe-del">area</span> chart. Find the minimum value point and draw a red rectangular border around the corresponding point to highlight it.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows a chart. Find the minimum value point and draw a red rectangular border around the corresponding point to highlight it.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">52 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 13/26 · G-146 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 13 / 26 · shipped in v3</div>
+      <h2 class="s-title">G-146 · circle all squares from mixed shapes <span class="pe-cls">IF</span> <span class="pe-badge warn">suggestive −0.117</span></h2>
+      <p class="lede">The square count is frame-redundant and its removal read −0.117 across two draws — real-looking, but inside the live-control noise floor (−0.120), so it is suggestive rather than confirmed.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-146_circle_all_squares_from_mixed_shapes__circle_all_squares_from_mixed_shapes_00000783.png" alt="G-146 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows <span class="pe-del">4</span> axis-aligned squares and rectangles. A square has equal width and height, while a rectangle does not. First identify all squares, then draw one red circle around each square. Do not circle any rectangles. Show the complete circling process step by step.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows axis-aligned squares and rectangles. A square has equal width and height, while a rectangle does not. First identify all squares, then draw one red circle around each square. Do not circle any rectangles. Show the complete circling process step by step.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">53 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 14/26 · O-37 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 14 / 26 · shipped in v5</div>
+      <h2 class="s-title">O-37 · light sequence <span class="pe-cls">IF</span> <span class="pe-badge warn">suggestive −0.117</span></h2>
+      <p class="lede">The ON-colour was stated four times and the light-transition rule was narrated outright. Verified 24/24 first frames show a lit light, so the colour is always in the pixels; the goal spec — which lights end on — stays, because it IS the task.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/O-37_light_sequence__light_sequence_00005575.png" alt="O-37 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows 10 circular lights in a horizontal row on a white background. Lights on <span class="pe-del">are blue with</span> glow; lights off are gray. Initially, some lights are on and some are off. Your task: Modify the light states so that all lights in the right half of the row (the 5 lights from the right side, counting from left to right) are on <span class="pe-del">(blue with glow),</span> and all lights in the left half are off (gray). Turn lights on/off as needed. Lights <span class="pe-del">change from gray to blue (with glow) when turned on, and from blue to gray (glow disappears) when turned off. Lights</span> stay in fixed positions; only their states change.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows 10 circular lights in a horizontal row on a white background. Lights <span class="pe-ins">that are</span> on glow; lights <span class="pe-ins">that are</span> off are gray. Initially, some lights are on and some are off. Your task: Modify the light states so that all lights in the right half of the row (the 5 lights from the right side, counting from left to right) are on <span class="pe-ins">(glowing),</span> and all lights in the left half are off (gray). Turn lights on/off as needed. Lights stay in fixed positions; only their states change.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">54 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 15/26 · G-163 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 15 / 26 · shipped in v5</div>
+      <h2 class="s-title">G-163 · identify one and nine <span class="pe-cls">IF</span> <span class="pe-badge disc">disclosure removed (+0.42→goal)</span></h2>
+      <p class="lede">Constant prompt: identical for all 1,000 clips, so nothing per-clip leaks — instead the text scripted the find-then-circle procedure. The goal-only rewrite keeps digits, mark and exclusivity; the disclosure reading (+0.40/+0.42) replicated across independent draws.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-163_identify_one_and_nine__identify_one_and_nine_00009734.png" alt="G-163 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The image shows a subset of digits chosen from 1 to 9 placed in different positions. <span class="pe-del">Find digit 1 and digit 9. Only circle digits &#x27;1&#x27; and &#x27;9&#x27;. Do not circle other digits.</span> Draw a red circle around <span class="pe-del">each target digit.</span></span>
+            <span class="role">Shipped rewrite</span><span class="txt">The image shows a subset of digits chosen from 1 to 9 placed in different positions. Draw a red circle around <span class="pe-ins">digit 1 and digit 9, and around no other digits.</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">55 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 16/26 · O-55 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 16 / 26 · shipped in v5</div>
+      <h2 class="s-title">O-55 · rotation <span class="pe-cls">IF</span> <span class="pe-badge">task intact · sighted +0.08</span></h2>
+      <p class="lede">The absolute camera angles (including the final azimuth — the answer) are not readable from a render, so plain deletion was forbidden. Verified over all 1,000 rows: every clip is exactly a 180° rotation at constant elevation, so a relative respec preserves the task by construction. The sighted arm improved.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/O-55_rotation__rotation_00004660.png" alt="O-55 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">A 7-block sculpture sits fixed on a table. <span class="pe-del">First frame: Your</span> camera is tilted at <span class="pe-del">25° elevation, viewing from 110° azimuth. Final frame: Your camera remains at 25° elevation, but rotates horizontally to 290° azimuth. This is</span> a 180-degree rotation Create a smooth video showing the camera&#x27;s horizontal rotation around the sculpture, and try to maintain the tilted viewing angle throughout.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">A 7-block sculpture sits fixed on a table. <span class="pe-ins">The</span> camera is tilted at <span class="pe-ins">a fixed elevation and makes</span> a 180-degree <span class="pe-ins">horizontal</span> rotation <span class="pe-ins">around the sculpture.</span> Create a smooth video showing the camera&#x27;s horizontal rotation around the sculpture, and try to maintain the tilted viewing angle throughout.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">56 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 17/26 · G-12 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 17 / 26 · shipped in v4</div>
+      <h2 class="s-title">G-12 · grid obtaining award <span class="pe-cls">PR</span> <span class="pe-badge">no leak to remove</span></h2>
+      <p class="lede">The reward shape word was deleted; the count stays (it is not frame-legible at the bar). Blind accuracy was already at chance before the edit — harmless normalization.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-12_grid_obtaining_award__grid_obtaining_award_00000385.png" alt="G-12 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows a 10x10 grid with a green start point, a red end point, and 3 <span class="pe-del">star</span> reward items scattered across it. A circular agent starts at the green start point and can move to adjacent cells (up, down, left, right). The agent collects a reward by moving to its cell, and once collected, the reward disappears. Find the shortest path that collects all 3 <span class="pe-del">star</span> rewards before reaching the red end point.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows a 10x10 grid with a green start point, a red end point, and 3 reward items scattered across it. A circular agent starts at the green start point and can move to adjacent cells (up, down, left, right). The agent collects a reward by moving to its cell, and once collected, the reward disappears. Find the shortest path that collects all 3 rewards before reaching the red end point.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">57 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 18/26 · G-16 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 18 / 26 · shipped in v4</div>
+      <h2 class="s-title">G-16 · grid go through block <span class="pe-cls">PR</span> <span class="pe-badge">no leak to remove</span></h2>
+      <p class="lede">The block-colour enumeration was deleted across all three template variants (55% dominance — slot edits would have missed 451 rows). The family's prompts were not measurably leaking in the acceptance draws.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-16_grid_go_through_block__grid_go_through_block_00008216.png" alt="G-16 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows a 10x10 grid with a green start square (containing an orange circular agent), a red end square, and multiple <span class="pe-del">pink and yellow</span> rectangular blocks. Starting from the green start square, the agent can move to adjacent cells (up, down, left, right). The goal is to move the agent to the red end square along the shortest path that passes through all <span class="pe-del">pink and yellow</span> blocks (the agent must visit every <span class="pe-del">pink and yellow</span> block before reaching the red end square).</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows a 10x10 grid with a green start square (containing an orange circular agent), a red end square, and multiple rectangular blocks. Starting from the green start square, the agent can move to adjacent cells (up, down, left, right). The goal is to move the agent to the red end square along the shortest path that passes through all <span class="pe-ins">of the</span> blocks (the agent must visit every block before reaching the red end square).</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">58 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 19/26 · G-40 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 19 / 26 · shipped in v4</div>
+      <h2 class="s-title">G-40 · combined objects spinning <span class="pe-cls">IF</span> <span class="pe-badge">no leak to remove</span></h2>
+      <p class="lede">Same count-deletion as its sibling G-25; unlike G-25, this family's prompts were not leaking in the paired draws. The edit is harmless corpus hygiene.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-40_combined_objects_spinning__combined_objects_spinning_00001325.png" alt="G-40 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows <span class="pe-del">2</span> objects on the left side and dashed target outlines on the right side. The dashed target outlines remain completely stationary. For each object, first rotate it in place to match the orientation of its corresponding dashed target outline, then move it horizontally to the right so that it aligns exactly with and fits within its corresponding dashed target outline.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows objects on the left side and dashed target outlines on the right side. The dashed target outlines remain completely stationary. For each object, first rotate it in place to match the orientation of its corresponding dashed target outline, then move it horizontally to the right so that it aligns exactly with and fits within its corresponding dashed target outline.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">59 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 20/26 · G-138 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 20 / 26 · shipped in v3</div>
+      <h2 class="s-title">G-138 · spot unique non repeated color <span class="pe-cls">IF</span> <span class="pe-badge">no leak to remove</span></h2>
+      <p class="lede">The shape count described the visible scene; the paired A/B found no blind change — the count was not doing the leaking here.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-138_spot_unique_non_repeated_color__spot_unique_non_repeated_color_00007638.png" alt="G-138 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows <span class="pe-del">5</span> geometric shapes with different colors. Exactly one color appears only once, while every other color appears at least twice. First find the shape whose color is unique, then outline that entire shape with a black contour. Do not add any extra marks. Show the complete marking process step by step.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows geometric shapes with different colors. Exactly one color appears only once, while every other color appears at least twice. First find the shape whose color is unique, then outline that entire shape with a black contour. Do not add any extra marks. Show the complete marking process step by step.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">60 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 21/26 · G-162 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 21 / 26 · shipped in v3</div>
+      <h2 class="s-title">G-162 · locate twelve o clock arrows <span class="pe-cls">IF</span> <span class="pe-badge">no leak to remove</span></h2>
+      <p class="lede">The clock count is frame-redundant and its deletion is safe; the acceptance test read no blind change.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-162_locate_twelve_o_clock_arrows__locate_twelve_o_clock_arrows_00001141.png" alt="G-162 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The image contains <span class="pe-del">4</span> clocks, each with only an hour hand. Exactly one clock has its hour hand pointing to 12 o&#x27;clock. First find the single clock pointing to 12 o&#x27;clock, then draw a red circle around it. Do not change anything else. Show the complete solution step by step.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The image contains clocks, each with only an hour hand. Exactly one clock has its hour hand pointing to 12 o&#x27;clock. First find the single clock pointing to 12 o&#x27;clock, then draw a red circle around it. Do not change anything else. Show the complete solution step by step.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">61 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 22/26 · O-3 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 22 / 26 · shipped in v3</div>
+      <h2 class="s-title">O-3 · symbol reordering <span class="pe-cls">IF</span> <span class="pe-badge">no leak to remove</span></h2>
+      <p class="lede">The sequence content-type word (colored / letter / number…) was deleted. Marginal by pre-set bar, applied to avoid post-hoc selection; measured null.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/O-3_symbol_reordering__symbol_reordering_00007295.png" alt="O-3 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows a sequence of 7 <span class="pe-del">colored</span> squares arranged horizontally from left to right. Position labels (0 to 6) are shown below each symbol, indicating the target position where each symbol should move to. In symbol reordering tasks, each symbol must move from its current position to its target position indicated by the position label shown below it. The reordering rule is: first identify each symbol&#x27;s current position in the sequence (from left to right, starting at position 0), then read the target position label below the symbol to determine where it should move, then move the symbol horizontally to that target position. Observe the initial sequence and read the position labels to determine where each symbol should move. Animate each symbol moving smoothly from its current position to its target position, ensuring all symbols reach their exact final locations as specified by the position labels.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows a sequence of 7 squares arranged horizontally from left to right. Position labels (0 to 6) are shown below each symbol, indicating the target position where each symbol should move to. In symbol reordering tasks, each symbol must move from its current position to its target position indicated by the position label shown below it. The reordering rule is: first identify each symbol&#x27;s current position in the sequence (from left to right, starting at position 0), then read the target position label below the symbol to determine where it should move, then move the symbol horizontally to that target position. Observe the initial sequence and read the position labels to determine where each symbol should move. Animate each symbol moving smoothly from its current position to its target position, ensuring all symbols reach their exact final locations as specified by the position labels.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">62 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 23/26 · O-36 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 23 / 26 · shipped in v4</div>
+      <h2 class="s-title">O-36 · grid shift <span class="pe-cls">IF</span> <span class="pe-badge">no leak to remove</span></h2>
+      <p class="lede">The block colour selects nothing — every block moves — so it is referentially safe to delete. Its probe numbers were unreliable (0.72 parse coverage), so the edit is classified as housekeeping.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/O-36_grid_shift__grid_shift_00008282.png" alt="O-36 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">In the scene, there is a 10x10 grid with 24 <span class="pe-del">lime</span> square blocks, each outlined in black, placed at different positions. Translate all blocks leftward by exactly 2 steps, moving simultaneously and uniformly. Each block shifts 2 cells toward the left direction, and all blocks must remain completely within the grid boundaries. The goal is to achieve a configuration where every block has been moved exactly 2 steps leftward to reach its final position.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">In the scene, there is a 10x10 grid with 24 square blocks, each outlined in black, placed at different positions. Translate all blocks leftward by exactly 2 steps, moving simultaneously and uniformly. Each block shifts 2 cells toward the left direction, and all blocks must remain completely within the grid boundaries. The goal is to achieve a configuration where every block has been moved exactly 2 steps leftward to reach its final position.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">63 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 24/26 · G-143 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 24 / 26 · shipped in v5</div>
+      <h2 class="s-title">G-143 · select box with most dots <span class="pe-cls">IF</span> <span class="pe-badge">no leak to remove</span></h2>
+      <p class="lede">The box count (3 or 4) is read perfectly off the frame (sighted 1.00) and blind readers sat at chance — nothing to de-leak, but the count no longer teaches transcription.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-143_select_box_with_most_dots__select_box_with_most_dots_00003404.png" alt="G-143 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">There are <span class="pe-del">4</span> rectangular boxes on the canvas, each containing some small dots. First count the dots in each box, then circle the single box with the most dots. Show the complete solution step by step.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">There are <span class="pe-ins">several</span> rectangular boxes on the canvas, each containing some small dots. First count the dots in each box, then circle the single box with the most dots. Show the complete solution step by step.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">64 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 25/26 · G-27 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 25 / 26 · shipped in v5</div>
+      <h2 class="s-title">G-27 · read the chart data semantic comprehension <span class="pe-cls">IF</span> <span class="pe-badge">no leak to remove</span></h2>
+      <p class="lede">Only the layout clause is deletable: the 'LG'/'Beijing'-style cell labels select which row or column to operate on — they ARE the instruction and stay. Blind solvability remains ~0.93: this family is intrinsically text-solvable and needs a generator change, not prompt surgery.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/G-27_read_the_chart_data_semantic_comprehension__read_the_chart_data_semantic_comprehension_00002918.png" alt="G-27 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows a inventory <span class="pe-del">table with Zone as rows and Model as columns.</span> Find the minimum value within the row corresponding to the Zone &#x27;Zone B&#x27; and draw a red rectangular border around the corresponding cell to highlight it.</span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows a inventory <span class="pe-ins">table.</span> Find the minimum value within the row corresponding to the Zone &#x27;Zone B&#x27; and draw a red rectangular border around the corresponding cell to highlight it.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">65 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- PE 26/26 · O-4 -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Prompt De-Leak · Family 26 / 26 · shipped in v5</div>
+      <h2 class="s-title">O-4 · symbol substitution <span class="pe-cls">IF</span> <span class="pe-badge">scripting −58% chars</span></h2>
+      <p class="lede">The substitution spec was stated three times (843 chars). Collapsing to the single imperative removes the scripting; the kept occurrence is still blind-copyable, so no blind delta was expected — or measured.</p>
+      <div class="body-wrap">
+        <div class="pe-grid">
+          <img class="pe-img" loading="lazy" src="../outputs/prompt-edits-v5/O-4_symbol_substitution__symbol_worlds_symbol_editing_00004140.png" alt="O-4 first frame">
+          <div class="eg pe-eg">
+            <span class="role">Before (reorg base)</span><span class="txt dim">The scene shows a horizontal sequence of colored geometric symbols arranged from left to right. Each symbol is a distinct geometric shape with a specific color, and exactly one symbol is marked as the substitution target by a red rectangular border surrounding it. <span class="pe-del">In symbol substitution tasks, the target symbol identified by the red border must be replaced with a new symbol while all other symbols remain unchanged in their original positions.</span> First identify the symbol marked with the red border, then replace it with a purple star. <span class="pe-del">The final state must show the sequence with the target symbol substituted by the purple star at the same position, while all other symbols retain their original shapes, colors, and sequential positions. The substitution operation affects only the single marked symbol, replacing it with the purple star.</span></span>
+            <span class="role">Shipped rewrite</span><span class="txt">The scene shows a horizontal sequence of colored geometric symbols arranged from left to right. Each symbol is a distinct geometric shape with a specific color, and exactly one symbol is marked as the substitution target by a red rectangular border surrounding it. First identify the symbol marked with the red border, then replace it with a purple star.</span>
+          </div>
+        </div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">66 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 40 · THREE REAL EXAMPLES -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Current Renderer · Three Examples</div>
+      <h2 class="s-title">What a <span class="accent">Real Theme</span> Means Here</h2>
+      <p class="lede">The latent state, dynamics, answer, and camera geometry stay fixed; the renderer changes the <b>objects, materials, and scene semantics</b>. No blur, future trajectory, label, or solution cue is added.</p>
+      <div class="body-wrap">
+        <div class="theme-gallery">
+          <article class="theme-example">
+            <img class="theme-shot" loading="lazy" src="../outputs/theme-smoke/review-v3/O-15/00/variants/billiards_table/first_frame.png" alt="A green billiards ball on a bounded billiards table">
+            <div class="theme-copy">
+              <span class="mechanism">Familiar motion</span>
+              <span class="title">O-15 · Billiards</span>
+              <span class="desc">The same velocity and boundaries become a ball-table interaction—a natural analogue for reflection.</span>
+            </div>
+          </article>
+          <article class="theme-example">
+            <img class="theme-shot" loading="lazy" src="../outputs/theme-smoke/review-v3/O-17/00/variants/artist_paint/first_frame.png" alt="Two blobs of artist paint on a wooden palette">
+            <div class="theme-copy">
+              <span class="mechanism">Semantic grounding</span>
+              <span class="title">O-17 · Artist Paint</span>
+              <span class="desc">The same input colours become pigments, so subtractive mixing is physically coherent with the medium.</span>
+            </div>
+          </article>
+          <article class="theme-example">
+            <img class="theme-shot" loading="lazy" src="../outputs/theme-smoke/review-v3/O-39/00/variants/hedge_maze/first_frame.png" alt="An overhead hedge maze with start and goal markers">
+            <div class="theme-copy">
+              <span class="mechanism">Grounded topology</span>
+              <span class="title">O-39 · Hedge Maze</span>
+              <span class="desc">The exact maze graph is preserved in a sparse, overhead route-planning scene.</span>
+            </div>
+          </article>
+        </div>
+        <div class="callout"><b>Each family has three independent real domains.</b> A result must repeat across variants; otherwise we may only have found one helpful texture or asset.</div>
+        <div class="cite"><a href="../outputs/theme-smoke/review-v3/index.html">Open all 20 matched examples × 5 families × 3 real variants</a> · also includes G-12 collection and O-18 refraction.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">67 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 41 · METHOD: HOW A NATURAL CLIP IS BUILT -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Method · Clip Construction (O-39 corn maze)</div>
+      <h2 class="s-title">Three Sources, <span class="accent">One Clip</span> — Nothing Regenerates the Scene</h2>
+      <p class="lede">The plate supplies <b>appearance</b>, the simulator supplies <b>motion</b>, and Blender supplies only what a 2D cut-out physically cannot. Because no model ever redraws the maze, <b>geometry cannot drift</b> — answer preservation is by construction, not by a gate.</p>
+      <div class="body-wrap">
+        <div class="flow">
+          <div class="node"><span class="n">1</span><span class="nt">Plate · one edited frame</span><span class="nd">A frontier image editor restages one Cycles render as a photoreal aerial corn maze. The instruction pins camera, maze graph, start, goal and agent cell as explicit invariants.</span></div>
+          <span class="arrow">→</span>
+          <div class="node"><span class="n">2</span><span class="nt">Motion · the simulator</span><span class="nd">The generator's own 88-cell route and its hold/step timeline, read from <code>metadata.json</code>. No model chooses where the agent goes or when.</span></div>
+          <span class="arrow">→</span>
+          <div class="node"><span class="n">3</span><span class="nt">Layer · Blender, body hidden</span><span class="nd">Same camera, HDRI and key lights as the source render. Shadow-catcher ground; 87 rut pairs keyframed to appear as the agent enters each cell; real shutter motion blur. RGBA over transparent film.</span></div>
+          <span class="arrow">→</span>
+          <div class="node"><span class="n">4</span><span class="nt">Composite</span><span class="nd">Heal the parked vehicle, re-light the route lamps on the true schedule, layer the shadow and ruts under, stamp the rotated photoreal sprite over.</span></div>
+        </div>
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-title">What Blender must supply</span></div>
+            <ul class="ticks">
+              <li><b>A real cast shadow.</b> A sprite reads as a sticker without one; a soft ellipse is a stand-in, not a shadow.</li>
+              <li><b>Tyre ruts that accumulate</b> and stay. Both are tied to the ground plane and cannot be faked by a cut-out.</li>
+              <li>Both are what the owner's objection named: <b>the marks the vehicle leaves</b>.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-title">What Blender must <i>not</i> supply</span></div>
+            <ul class="ticks">
+              <li>Our agent is a <b>primitive</b>: <code>build_o39</code> makes a bevelled red box on four flat discs.</li>
+              <li>Body <code>emission_strength=0.8</code> flattens its shading; wheels <code>metallic=0.6</code> mirror an overcast sky.</li>
+              <li>Rendered <i>faithfully</i> it composites as a pale toy — <b>worse than the sprite it was meant to beat</b>. Hence <code>--hide-vehicle</code>: shadow rays only.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cols c2">
+          <div class="panel flat"><div class="p-head"><span class="p-eyebrow">Sprite only → Blender shadow + ruts · frames 40 and 66</span></div><img loading="lazy" style="width:100%;display:block;border-radius:8px;border:1px solid var(--line)" src="../outputs/theme-smoke/agent-layer/O-39/00/corn_maze/sprite_vs_layer.png" alt="Frames 40 and 66, sprite mode in the left column and the Blender shadow-and-rut layer in the right column"></div>
+          <div>
+            <div class="cols c2 metrics">
+              <div class="metric good"><span class="k">Placement error</span><span class="val">1.09 px</span><span class="sub">worst case, against a 61 px grid cell</span></div>
+              <div class="metric"><span class="k">Rut band</span><span class="val">30 px</span><span class="sub">measured, vs 28.6 predicted from wheel spacing</span></div>
+              <div class="metric"><span class="k">Rut tone</span><span class="val">−52</span><span class="sub">RGB sum vs surrounding earth — presses, not lifts</span></div>
+              <div class="metric"><span class="k">Rut pairs</span><span class="val">87 / 87</span><span class="sub">all revealed; accumulation monotonic across 96 frames</span></div>
+            </div>
+            <div class="callout"><b>The camera is orthographic and straight down</b>, so rotating the photoreal sprite in-plane is <i>exactly</i> what a vehicle turning underneath it does — not an approximation. Sprite headings are read from the layer's own sidecar, so body and shadow cannot disagree.</div>
+          </div>
+        </div>
+        <div class="callout warn"><b>This is one sample of one family, and it has not been EvalKit-scored.</b> It is a realism result, not a benchmark result. The clip also repairs a leak the editor introduced: it returned <b>82 route lamps burning across the whole field</b> where ground truth lights them one at a time as the agent arrives — in this family, that hands over the answer.</div>
+        <div class="cite">Code: <code>scripts/themes/render_agent_layer.py</code> · <code>compose_natural_clip.py --agent-layer</code> · <code>k8s/job-agent-layer.yaml</code> · run log in <code>experiments.md</code> (2026-08-21).</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">68 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 42 · WHY VIPE'S RECIPE DOES NOT TRANSFER -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Method Comparison · VIPE (arXiv:2607.25537, DeepMind)</div>
+      <h2 class="s-title">They Ship <span class="accent">One Image</span>; We Ship the Ground Truth</h2>
+      <p class="lede">VIPE's realism comes entirely from a frontier image editor, and its verification can afford to be soft because <b>nothing downstream compares pixels</b>. Both facts stop being true for us — which is why their +18 pp is not a number we can simply reproduce.</p>
+      <div class="body-wrap">
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">VIPE</span><span class="p-sub">output = the task's input image</span></div>
+            <ul class="ticks">
+              <li>Gemini 3.1 Pro proposes edit instructions → <b>Nano Banana Pro applies m=5 variants</b> → Gemini scores and keeps the best.</li>
+              <li>Element-wise semantic substitution with explicit invariants: camera fixed, geometry fixed, nothing added.</li>
+              <li><b>Veo then generates the video — and Veo is the thing being tested.</b> They never produce a ground-truth video, never track an object across frames.</li>
+              <li>Verification: best-of-5 VLM filter plus an author check that the edit did not make the task easier. <b>No geometric gate.</b></li>
+              <li>VPCT with Veo 3.1: <b>41.3% → 59.3% (+18 pp)</b>.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-eyebrow">ThinkGen · VBVR-Natural</span><span class="p-sub">output = the benchmark itself</span></div>
+            <ul class="ticks">
+              <li>We need <b>item-matched GT videos</b>: identical trajectory, timing, frame count and camera as the abstract twin.</li>
+              <li><b>EvalKit compares generated video to GT pixels</b>, so the clip <i>is</i> the label. Drift corrupts the answer, not the look.</li>
+              <li>Any latent-diffusion stage round-trips an <b>8× VAE</b> — pixel-exactness is impossible, so preservation must be <b>verified, not assumed</b>.</li>
+              <li><b>86 of 100 evaluators hardcode colour</b>, so a neural pass over the moving object can silently break the answer.</li>
+              <li>Scores are not comparable across visual domains; each must be anchored to its own floor and <b>~0.92 ceiling</b>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><b>Their ablation is what closed our rendering route.</b> Human-rated scene consistency of Veo generations: synthetic baseline <b>0%</b> → +railway tracks 11% → +wagons 24% → +full realistic background <b>59%</b>. But <b>&ldquo;unnatural textures&rdquo; — 3D structure without photorealism — showed minimal gain.</b> Our Cycles route, PBR sets and HDRIs included, <i>is</i> that arm. Appearance has to come from a natural-image prior; a graphics pipeline only reaches it with artist-grade asset work we do not have.</div>
+        <div class="cols c2">
+          <div class="panel flat">
+            <div class="p-head"><span class="p-title">So we match them on the frame…</span></div>
+            <ul class="ticks">
+              <li>Same method, our instruction set: element-wise substitution with explicit invariants, applied to one first frame.</li>
+              <li>On VIPE's actual problem — a single convincing still — <b>we are not behind</b>.</li>
+            </ul>
+          </div>
+          <div class="panel flat">
+            <div class="p-head"><span class="p-title">…and the gap moves to motion</span></div>
+            <ul class="ticks">
+              <li>Compositing makes trajectory exact but leaves the <b>moving pixels untouched by any neural prior</b>.</li>
+              <li>A photoreal plate <i>raises</i> the bar the moving object must clear — which is why the shadow and ruts were load-bearing.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout warn"><b>Compositing only works where the background is static</b> — O-39 and G-12. The genuinely dynamic families (O-15 bouncing, O-17 mixing, O-18 refraction) have no static plate to composite onto and need the <b>VACE route</b>: the edited first frame plus exact Blender depth and motion vectors, behind a CoTracker3 endpoint gate. Every published V2V method <i>estimates</i> those control passes; we export them exactly.</div>
+        <div class="cite">Survey and route table: <code>docs/vipe-quality-survey.md</code> · VIPE <a href="https://arxiv.org/abs/2607.25537">arXiv:2607.25537</a> · VACE <a href="https://arxiv.org/abs/2503.07598">arXiv:2503.07598</a> · CoTracker3 <a href="https://arxiv.org/abs/2410.11831">arXiv:2410.11831</a>. Not to be confused with NVIDIA's ViPE pose engine (arXiv:2508.10934).</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">69 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 43 · NO-TRAINING SCREEN -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Evaluation · Stage 1</div>
+      <h2 class="s-title">First Prove the Rendering Helps—<span class="accent">Without Training</span></h2>
+      <p class="lede">Every comparison is paired by generator seed: <b>same task parameters, leak-free prompt, answer, and information budget</b>. Only the rendering changes.</p>
+      <div class="body-wrap">
+        <div class="flow">
+          <div class="node"><span class="n">1</span><span class="nt">Validate · 20/family</span><span class="nd">Parameter hashes match; answer decodes from pixels; two-person QC; ≤5% wrong or ambiguous.</span></div>
+          <span class="arrow">→</span>
+          <div class="node"><span class="n">2</span><span class="nt">Paired VLM screen · 100</span><span class="nd">Abstract vs coherent natural vs equally detailed scrambled semantics; score exact JSON state/task and required attributes.</span></div>
+          <span class="arrow">→</span>
+          <div class="node"><span class="n">3</span><span class="nt">Diagnose the gain</span><span class="nd">Oracle state text separates perception from reasoning; prompt-only Blind detects leakage. Use paired bootstrap + McNemar.</span></div>
+          <span class="arrow">→</span>
+          <div class="node"><span class="n">4</span><span class="nt">Confirm · fresh 300</span><span class="nd">Repeat per family, then test zero-training WAN compatibility on only the themes that pass.</span></div>
+        </div>
+        <div class="cols metrics" style="grid-template-columns:repeat(3,1fr)">
+          <div class="metric hi"><span class="k">Screen threshold</span><span class="val">+10 pp</span><span class="sub">at 100 pairs · pooled 95% CI excludes 0 · direction agrees across families</span></div>
+          <div class="metric good"><span class="k">Confirmation</span><span class="val">+5 pp</span><span class="sub">fresh 300/family · family-level 95% CIs exclude 0</span></div>
+          <div class="metric"><span class="k">WAN compatibility</span><span class="val">≥90%</span><span class="sub">answer-legible inputs · no &gt;10 pp task-success loss vs abstract</span></div>
+        </div>
+        <div class="callout warn"><b>The current 20 examples are an engineering smoke test, not evidence.</b> If coherent natural ≈ scrambled natural, texture/diversity helped—not semantics. If Oracle is also poor, the bottleneck is reasoning and we stop theming that family.</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">70 / 71</span></div>
+    </div>
+  </section>
+
+  <!-- 42 · CAUSAL TRAINING TEST -->
+  <section class="slide dense" tabindex="-1">
+    <div class="card dense">
+      <div class="kicker">Evaluation · Stage 2</div>
+      <h2 class="s-title">The Bar for “Better Reasoning” Is <span class="accent">Transfer</span></h2>
+      <p class="lede">Only the best theme enters a fixed-budget <b>5k-step causal training test</b>. Same clip count, optimizer, scheduler, resolution, and seeds; train on two real variants and hold the third out.</p>
+      <div class="body-wrap">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Arm</th><th>Fixed-size training mix</th><th>What it isolates</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">A0 · baseline</td><td>100% abstract</td><td>Status quo</td></tr>
+              <tr class="ours"><td class="mono">A1 · coherent</td><td>50% abstract + 50% coherent natural</td><td>Semantic grounding + diversity</td></tr>
+              <tr><td class="mono">A2 · diversity control</td><td>50% abstract + 50% randomized palette/texture</td><td>Appearance diversity without semantics</td></tr>
+              <tr><td class="mono">A3 · coherence control</td><td>50% abstract + 50% scrambled natural semantics</td><td>Realistic detail without the correct object–rule relation</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cols c2">
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Primary evaluations</span></div>
+            <ul class="ticks">
+              <li><b>Fresh abstract items:</b> primary transfer test back to unchanged VBVR.</li>
+              <li><b>Held-out third theme:</b> tests generalization beyond trained assets.</li>
+              <li><b>Seen themes + stock VBVR + negative-control families:</b> locate adaptation and regressions.</li>
+              <li>One-seed screen; if positive, <b>three seeds per arm</b>.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-title">Pre-registered success rule</span></div>
+            <ul class="ticks">
+              <li><b>A1 − A0 ≥ +5 pp</b> on fresh abstract items; mean 95% CI excludes 0.</li>
+              <li><b>A1 − A2 and A1 − A3 ≥ +3 pp:</b> coherence beats visual diversity and realism alone.</li>
+              <li>Direction repeats across seeds and predicted families; <b>no stock-benchmark regression</b>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><b>Interpretation:</b> gains only on seen themes = domain adaptation. Better state extraction with unchanged conditional reasoning = perception benefit. <b>Coherent &gt; both controls on unseen-theme and abstract tests</b> is the evidence we need for reasoning transfer.</div>
+        <div class="cite">Design rationale: video models can over-weight appearance (<a href="https://arxiv.org/abs/2411.02385">PhyWorld</a>), while transfer work favors controlled variation over realism alone (<a href="https://arxiv.org/abs/1703.06907">Domain Randomization</a>).</div>
+      </div>
+      <div class="s-foot"><span class="proj">ThinkGen · Video Reasoning via Generation</span><span class="pg">71 / 71</span></div>
     </div>
   </section>
 
@@ -1234,7 +2481,7 @@
 
 <div class="hud">
   <button id="prev" aria-label="Previous slide">&#8593;</button>
-  <span class="count" id="count">01 / 27</span>
+  <span class="count" id="count">01 / 42</span>
   <button id="next" aria-label="Next slide">&#8595;</button>
 </div>
 
@@ -1258,6 +2505,11 @@
   const progress = document.getElementById('progress');
   const pad = n => String(n).padStart(2, '0');
   let current = 0;
+
+  // Keep every slide footer synchronized with the live deck length.
+  document.querySelectorAll('.s-foot .pg').forEach((el, i) => {
+    el.textContent = pad(i + 1) + ' / ' + pad(total);
+  });
 
   const io = new IntersectionObserver((entries) => {
     entries.forEach(e => {

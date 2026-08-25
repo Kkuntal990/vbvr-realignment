@@ -8,6 +8,51 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 
 ---
 
+## 2026-08-19 — VBVR-Natural v6: 20 bench items x 5 natural stagings (100 clips)
+
+- **Goal:** widen the natural-domain set from one family x 3 stagings to **5 families x 5 stagings**, and deliver prompt-paired stills for review.
+- **Result:** **100/100 renders pass verification, 0 failures.** Zero manifest-invariant failures — every bounce count, endpoint, collection route, Snell angle and maze solution exact. O-17 hue recovered to **max 10.4 deg, mean 5.5 deg** (tolerance 12).
+- **Config diffs from the v3 video batch:** stills (first/mid/final) not clips; `--num-samples 4`, all 5 families; 25 variants; 10-shard CPU Indexed Job. **Camera is the abstract original's: straight-down ortho at the same per-family ortho_scale (11.2-11.4).**
+- **CAMERA CORRECTION (owner, same day).** The first pass rendered at an 18 deg tilted perspective. That is wrong for an item-matched benchmark: the twin then differs from its original in *projection* as well as domain, so the pair stops being an instrument. Re-rendered all 100 under ortho.
+  - **Consequence, and it is structural:** G-12's lattice spans the whole world square and the abstract camera frames exactly that square, so a natural twin at the same camera has **~0.6 world units of margin** for scene context. Racking/trees/benches were rebuilt as edge treatments (safety kerb, grass verge with trunk bases, jersey barriers, ward skirting, gondola deck) inside that band; O-17's bench props moved from 6.0-7.4 to 5.1-5.4. Realism now has to come from surface materials, markings and object identity — not surrounding scenery.
+  - `key_points_pixels` in each manifest gives the render-pixel location of the answer points; it differs from the abstract metadata pixel by exactly `WORLD_SIZE / ortho_scale` (O-15/00 final centre: abstract 376.3 px -> render 392.5 px). Both are recorded so an evaluator can map between them.
+- **New assets:** 6 Poly Haven HDRIs + 17 ambientCG 1K-JPG PBR sets (CC0), 150 MB, staged to the PVC workspace.
+- **Three probe rounds, each found a defect the settings did not show:**
+  1. **Texture scale was per-object, not per-world-unit.** A repeat count tuned on a 10-unit table turned a 44-unit floor into boulders. `SURFACE_FOR_VARIANT` now stores **tile size in world units** and each call site divides by its own span.
+  2. **Every prop sat outside the frustum.** The frame showed exactly the +/-5 play area, so all racking, trees, bench props and mounts were invisible. Added `FAMILY_HALF_WIDTH`; distance is derived as `half_width * focal / 18`. Widening then made the area lights camera-visible -> `visible_camera = False`.
+  3. **Aquarium rim trim was a slab, not a frame** — a full-area box directly between an overhead camera and the water. First/final delta 0.114 flagged it as static.
+- **Two latent bugs fixed in `bake_animation`:** it tracked only MESH objects, so **G-12's and O-39's agents (meshes parented to an EMPTY) would have baked frozen** under motion blur; and it keyframed every object, which is untenable now that a corn maze carries ~1000 props. It now samples the callback to find what actually moves (7/72 for G-12, 4/29 for O-15).
+- **Finding worth keeping — chroma, not hue, is what restaging costs.** Comparing absolute RGB was the wrong test (rendered pixel = albedo x irradiance; it flagged all five O-17 stagings at distances 67-172 when every one was within 3.4 deg of correct hue). Hue survives everywhere; **saturation does not, and it is domain-ordered**: printing ink 0.83-0.86, pigment swatches 0.82-0.86, ink petri dish 0.67-0.78, watercolour wash 0.60-0.72, artist paint 0.59-0.73 against an abstract answer of 1.00. A colour-thresholding evaluator will need a per-domain floor, which is the concrete form of the "86/100 evaluators hardcode colour" problem.
+- **Finding — the prompts still describe the diagram.** 90 highlighted phrases across the 20 prompts name the abstract rendering rather than the task ("enters glass from air", "green circular marker", "diamond reward items", "red flag"). Four of O-18's five stagings contradict their own prompt text. **VBVR-Natural needs a per-domain prompt rewrite; the renders alone are not a benchmark.**
+- **Artifacts:** `/outputs/theme-smoke/v6/` (100 renders, manifests, prompts) - `k8s/job-theme-v6-{probe,full,fix}.yaml` - `scripts/themes/{render_real_variants_blender,build_variant_gallery,verify_variant_renders}.py` - gallery <https://claude.ai/code/artifact/f0942487-d546-4a9d-b3d6-f41193a476d5>
+- **VIDEO PASS (same day):** all 100 items re-rendered as full clips — **8,195 frames, 100/100 pass, 0 failures**, 327 MB at `/outputs/theme-smoke/v6-video/`. Verifier gained a clip gate (frame count vs source GT, motion_blur + animation_baked, and a segment-wise motion check across the timeline, not just first-vs-final).
+- **GPU render lane, and the bottleneck was not the GPU.** Moved off CPU onto generic `nvidia.com/gpu` (L4 / V100 / 1080 Ti / TITAN Xp — off the A100 quota, no tolerations, `uicnrp-fiona2` excluded by affinity for its NVML mismatch). First GPU attempt still took **15.7 s/frame, barely better than CPU**: Cycles was sampling on the GPU but **denoising on the CPU** with OpenImageDenoise. Setting `denoiser = "OPTIX"` + `denoising_use_gpu = True` took it to **0.64 s/frame — ~25x**. The whole 100-clip run finished in **26 minutes** against an estimated 4+ hours on CPU.
+- **Two device bugs fixed while there:** `prefs.devices` lists the same card once per backend, so the old code enabled it as both CUDA and OPTIX — now only entries matching the active backend are enabled; and a GPU request that enables no device now **raises instead of silently rendering on CPU**, which is the failure mode that would otherwise cost hours and be visible only in a manifest read afterwards.
+- **Nautilus flake:** 3 of 10 shards lost every retry to `UnexpectedAdmissionError`. Jobs now omit `--overwrite` so a completed, probe-valid clip is reused and a re-run resumes rather than restarting.
+- **Not done:** the natural-domain EvalKit detection layer, the O-8 T3 predicted-null family and the recolour control arm.
+
+---
+
+## 2026-08-21 — VBVR-Natural v7/v8: 10 natural stagings x 20 samples x 5 families (1,000 clips)
+
+- **Goal:** after the owner judged only 4 of 25 stagings acceptable, rebuild against VIPE's actual method and widen to **10 non-overlapping stagings per family**.
+- **What VIPE actually does** (arXiv:2607.25537, Google DeepMind): element-wise substitution, not restyling — *"Replace the white circle with a small red billiard ball. Replace each black line by a wooden shelf board of exactly the same length, orientation, and placement."* The four stagings that worked (corn maze, billiards, construction yard, container yard) were exactly the ones where a primitive had been replaced by an object class that really occupies that footprint. The rest kept the primitive and changed its material.
+- **Result: 1,000 clips (10 variants x 20 samples x 5 families), 1000/1000 verified clean.** All five families 200/200. The only render defect found at scale was O-39 library_stacks under-lighting (mean luminance 26 against a [70, 200] band); fixed by a 3.1x environment strength and lighter shelf timber, then re-rendered.
+- **Galleries:** G-12 <https://claude.ai/code/artifact/a60ac41c-0f24-4750-afd7-b9d94af67758> - O-15 <https://claude.ai/code/artifact/32837f40-28d5-4fcd-98d9-796c61f428e2> - O-17 <https://claude.ai/code/artifact/fe95d608-9f4f-43c2-acfa-d8e7156040a7> - O-18 <https://claude.ai/code/artifact/ec2767c7-b3db-481a-aa93-22cbf37eda78> - O-39 <https://claude.ai/code/artifact/38c1b346-da65-4490-bf10-2fa80a7e2b60>. Options menu: <https://claude.ai/code/artifact/7d09370b-4879-4e5b-b244-6e64c0af7b4c>
+- **FINDING — transmissive vs reflective staging is a real trade-off, measured over 200 O-17 renders.** Transmissive stagings (filter lightbox, stained glass, gels, microscope slide, wrappers, OHP, petri) hold chroma (saturation 0.80-0.99) but **drift the mixture hue: mean 10.0 deg, max 26.4 deg**. Reflective stagings (ink rollers, watercolour, tie-dye) hold hue (mean 6.4, max 13.4) but **lose chroma, down to 0.42**. A colour-thresholding evaluator cannot have both; it needs a per-domain calibration. This is the concrete form of the "86/100 evaluators hardcode colour" problem.
+- **O-18 now sets the medium's IOR to the sample's own n_glass**, so anything seen through it bends by exactly the number the prompt states, and the beam is a real light in a bounded scattering volume rather than an emissive rod. Bounded on purpose: a world volume would make Cycles march the whole scene.
+- **PERF — the GPU was never the bottleneck; two other things were.**
+  1. **Denoising ran on the CPU.** OptiX sampling with OpenImageDenoise on 8 cores measured **15.7 s/frame, barely better than pure CPU**. `denoiser = "OPTIX"` + `denoising_use_gpu` took it to **0.64 s/frame, ~25x**.
+  2. **Scene build, not rendering.** The hedge issued ~3,800 `bpy.ops` calls per clip and never finished a frame. Linked duplicates sharing one mesh datablock cut the worst shard 392 s -> 186 s.
+- **Also fixed:** `prefs.devices` lists one card once per backend, so the old code enabled it as both CUDA and OPTIX; a GPU request that enables no device now **raises rather than silently rendering on CPU**.
+- **Recurring defect class, three times now: a solid disc placed over the subject.** The aquarium rim trim, the fresnel barrel and the OHP's moulded rings were each modelled as a filled cylinder at the subject's radius, directly between an overhead camera and the scene. Check this first on any backlit rig.
+- **Verifier corrections, all of which were the checker being wrong, not the renders:** descriptive fields (`transmissive_staging`) were being read as failed invariants; a 1e-5 deg Snell tolerance was measuring the metadata's own six-decimal rounding; and the motion floor was calibrated on scenes with large moving objects, flagging a small robot crossing dark solar panels as frozen. The gate still catches both real failures it exists for (a never-baked clip at ~0.000 and the occluded aquarium at 0.114).
+- **Nautilus:** GPU jobs are rejected while account utilisation is low, so a second job cannot overlap a large one; `UnexpectedAdmissionError` repeatedly killed whole shards, so jobs omit `--overwrite` and resume.
+- **Artifacts:** `/outputs/theme-smoke/{v7-video,v8-video}/` - `k8s/job-theme-v{7,8}-*.yaml` - `scripts/themes/{render_real_variants_blender,build_variant_gallery,verify_variant_renders}.py`
+- **Still open:** the prompt-vocabulary problem (90 phrases still describe the diagram), the natural-domain EvalKit detection layer, the O-8 predicted-null family, and the recolour control arm.
+
+---
+
 <!-- Template
 ## YYYY-MM-DD — <run name>
 
@@ -18,7 +63,51 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 - **Result:** worked / failed + root cause
 -->
 
-## 2026-08-02 — CONTROL (matched prompts): Knowledge does NOT recover → the rewrite is a real trade, not a mismatch artifact
+## 2026-08-10 — ⚠ CORRECTION: every score below predates the 2026-08-03 EvalKit re-score. The reorg verdict INVERTS.
+
+- **Why this entry exists.** The entries below were written 08-01/08-02 against the *old* scorer. The
+  `/outputs/eval/*.results.log` files were all re-scored **2026-08-03** and **every number moved**. Reading
+  the stale entries led to a wrong headline in `docs/dataset-realignment-plan.md` (since fixed). The logs on
+  the PVC are authoritative; the numbers in the entries below are **not**. Nothing was re-run — this is a
+  re-read of the corrected logs.
+
+- **Corrected VBVR-Bench `mean_score` (500 samples, from the re-scored logs):**
+
+  | Run | log | ID | OOD | **Overall** | old Overall | Δ |
+  |---|---|---|---|---|---|---|
+  | Base TI2V-5B (zero-shot) | `ti2v5b-base-native-full` | 0.3339 | 0.2713 | **0.3026** | 0.2955 | +0.0071 |
+  | 5B full-FT | `ti2v5b-fullft-24990-native` | 0.6594 | 0.4987 | **0.5791** | 0.5636 | +0.0155 |
+  | 5B LoRA r32 (orig prompts) | `ti2v5b-lora-100k` | 0.6631 | 0.5101 | **0.5866** | 0.5704 | +0.0162 |
+  | 5B LoRA, **reorg** / stock bench | `reorg-lora-s24990` | 0.6623 | 0.4848 | **0.5736** | 0.5289 | +0.0447 |
+  | 5B LoRA, **reorg** / reorg bench | `reorg-lora-s24990-rp` | 0.6417 | **0.5437** | **0.5927** | 0.5461 | +0.0466 |
+  | A14B dual-expert LoRA | `a14b-vbvr-100k` | 0.7054 | 0.5469 | **0.6261** | 0.5739 | **+0.0522** |
+
+- **INVERSION 1 — the prompt rewrite is a WIN, not a trade.** On matched prompts the reorg run scores
+  **0.5927 vs the 0.5866 baseline** (old numbers said 0.5461 vs 0.5704, i.e. a loss). OOD **0.5437 vs 0.5101
+  (+6.6%)** is the best of any 5B run; In-Domain gives up 0.0214. The 08-02 entry's "the rewrite does not pay
+  for itself on the headline metric" is **retracted** — it does.
+- **INVERSION 2 — the Knowledge collapse never happened.** Per-category Knowledge: baseline 0.5212 → reorg
+  **0.5450** (stock) / **0.5443** (matched). The old logs showed 0.3332/0.3164 and the 08-01 and 08-02
+  entries built a whole mechanism on it ("stripping law names removes information those tasks are scored
+  on"). That mechanism is **retracted in full** — Knowledge *improves* under the rewrite. The residual
+  stock-bench loss is now in **Perception** (0.5122 → 0.4657), consistent with a mild prompt-distribution
+  mismatch rather than capability loss.
+- **INVERSION 3 — the A14B pipeline gap vs the paper is gone.** Ours **0.6261** vs the paper's matched-100k
+  **0.623**. The 07-09 entry's "~7.9% relative below the paper … our pipeline underperforms the paper's joint
+  training by a real margin" is **retracted**; at 100k we now match it. The "model scale buys almost nothing"
+  reading also changes: A14B **0.6261** vs 5B LoRA **0.5866** is +0.0395 (+6.7% relative), not the +0.6% tie
+  previously reported.
+- **What this says about method, and it is the durable lesson:** a scorer change moved results by +0.007 to
+  +0.052 and **flipped the sign of two conclusions**. Deltas of the size we routinely interpret (0.5791 vs
+  0.5866 vs 0.5927 all sit inside 0.014) are not readable without (a) a pinned/verified scorer version and
+  (b) a measured seed-variance noise floor, which we have **never** run. Treat both as prerequisites.
+- **Still open (unchanged by the re-score):** the reorg comparison varies leak content *and* prompt style
+  together; `scripts/data/prepare_vbvr_reorg_bench.py --use-original` isolates the leak-strip. Eval-only.
+- **Artifacts:** logs `/outputs/eval/{ti2v5b-base-native-full,ti2v5b-fullft-24990-native,ti2v5b-lora-100k,
+  reorg-lora-s24990,reorg-lora-s24990-rp,a14b-vbvr-100k}.results.log`; analysis in
+  `docs/dataset-realignment-plan.md` §0.1.
+
+## 2026-08-02 — [SUPERSEDED — see the 2026-08-10 correction above; these numbers are pre-re-score] CONTROL (matched prompts): Knowledge does NOT recover → the rewrite is a real trade, not a mismatch artifact
 
 - **Question this answers.** The stock-prompt eval left the Knowledge collapse confounded: reorg-trained model, stock-prompt bench. So we re-scored the SAME checkpoint (`step-24990`) on the SAME 500 samples and SAME ground truth, swapping only the prompts to VBVR-Reorganized's own test prompts.
 
@@ -48,7 +137,7 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 - **Infra notes:** ran 4×A100 (1 cpu / 48Gi per shard — inference needs neither training's 12 cpu / 256Gi, and 64Gi was excluding 5 nodes with "Insufficient memory"; 32Gi is the known-bad floor per commit c4f9f05). Generation survived a mid-run migration H100 → A100 → H100 → A100 with all 203 completed videos reused each time. Root cause of the crash-loop in between: the SHARED `/outputs/think-gen-src` was re-staged by a concurrent oracle-plan-ceiling run whose harness takes `--prompt-map`, so our `--prompts-csv` shards died on arg-parse — fixed by `--src-dir` for isolated staging. A100 scheduling was misdiagnosed as contention at one point; the pods had in fact scheduled and died on that arg error.
 - **Artifacts:** `/outputs/eval/reorg-lora-s24990-rp/`, scores `/outputs/eval/reorg-lora-s24990-rp.results.log`; prompt set `/outputs/vbvr-reorg/bench_prompts.csv` (+`.report.json`), built by `scripts/data/prepare_vbvr_reorg_bench.py`; commits `cdb2e00`, `1604a0d`, `9402f53`, `eed8f1a`.
 
-## 2026-08-01 — VBVR-Reorganized LoRA: VBVR-Bench `mean_score` — **0.5289** (−7.3% vs the matched 0.5704), and it is almost entirely one category
+## 2026-08-01 — [SUPERSEDED — see the 2026-08-10 correction; pre-re-score] VBVR-Reorganized LoRA: VBVR-Bench `mean_score` — **0.5289** (−7.3% vs the matched 0.5704), and it is almost entirely one category
 
 - **Result (500 samples, stock VBVR-Bench, native-res protocol, `step-24990`):** the prompt-rewrite run scores **BELOW** the matched original-prompt baseline.
 
@@ -90,7 +179,7 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 - **Result:** training done. Scored 2026-08-01 on stock VBVR-Bench -> **Overall 0.5289** (see the entry above).
 - **Artifacts:** `k8s/job-wan-ti2v-5b-lora-reorg.yaml`, `scripts/data/prepare_vbvr_reorg.py` (+ `tests/test_prepare_vbvr_reorg.py`); data `/outputs/vbvr-reorg/{csvs,Wan2.2-TI2V-5B/metadata.csv,Wan2.2-TI2V-5B/metadata.report.json}`; checkpoints `/outputs/checkpoints/wan22-ti2v5b-vbvr-reorg-100k-lora/step-24990.safetensors`; wandb `sccn/think-get` (final segment `1s5vd7v2`); commits `bb8d578`→`e7d21a3`.
 
-## 2026-07-09 — In-house Wan2.2-I2V-A14B dual-expert LoRA: VBVR-Bench `mean_score` (vs paper's matched-100k comparator)
+## 2026-07-09 — [SUPERSEDED — see the 2026-08-10 correction; pre-re-score, A14B is actually 0.6261] In-house Wan2.2-I2V-A14B dual-expert LoRA: VBVR-Bench `mean_score` (vs paper's matched-100k comparator)
 
 - **Goal:** train the paper's own base model (A14B, 27B total/14B active MoE) on our identical balanced 100k VBVR data + native-res eval protocol, as a same-data-budget cross-check against our 5B results and the paper's Table-4 matched-100k number (0.623).
 - **Config:** Wan2.2-I2V-A14B, timestep-split MoE — **two independent LoRA jobs**, no shared gradient: high-noise expert (`pipe.dit`, boundary [0,0.358]) and low-noise expert (`pipe.dit2`, [0.358,1]), each its own `k8s/job-wan-a14b-lora-{high,low}.yaml`, 4×A100 ZeRO-2, same 100k metadata.csv, lr/schedule matching the 5B LoRA recipe. Adapter-based checkpointing (`--lora_checkpoint` + `global_step.json` + `skip_first_batches`), trained to **step-24990** (survived a mid-run cephfs cluster-wide outage via adapter-resume).
@@ -108,7 +197,7 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 - **Result:** our A14B dual-expert LoRA (0.5739) essentially **ties our own 5B LoRA (0.5704)** — only +0.6% relative despite ~3× the active params — and lands **~7.9% relative below** the paper's matched-100k A14B-LoRA (0.623), despite matching data budget and following the same dual-expert recipe. So at 100k, model scale (5B→14B-active) buys almost nothing on this benchmark for either of us, and our training/eval pipeline (independent per-expert LoRA, no shared optimizer step) underperforms the paper's joint training by a real margin — worth investigating (joint high/low step-sync? LoRA rank/alpha? data-order/repeat differences?) before reading too much into the model-scale conclusion.
 - **Artifacts:** `k8s/job-wan-a14b-lora-{high,low}.yaml`, `k8s/job-wan-a14b-eval-gen.yaml`, `k8s/job-vbvr-eval-score.yaml`, `scripts/eval/launch_vbvr_eval.sh --a14b`; checkpoints `/outputs/checkpoints/wan22-a14b-vbvr-100k-{high,low}-lora/step-24990.safetensors`; eval videos `/outputs/eval/a14b-vbvr-100k/`; results `/outputs/eval/a14b-vbvr-100k.results.log`.
 
-## 2026-06-20 — Phase 5 COMPLETE: base vs full-FT vs LoRA VBVR-Bench `mean_score` (the baseline result)
+## 2026-06-20 — [SUPERSEDED — see the 2026-08-10 correction; pre-re-score] Phase 5 COMPLETE: base vs full-FT vs LoRA VBVR-Bench `mean_score` (the baseline result)
 
 - **The measured baseline (milestone hit).** Wan2.2-TI2V-5B on the balanced 100k VBVR, native-res leaderboard protocol, 500 samples (ID 250 / OOD 250):
 
@@ -124,7 +213,7 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 - **Artifacts:** `/outputs/eval/ti2v5b-{base-native-full,fullft-24990-native,lora-100k}/` + `*.results.log`; checkpoints `/outputs/checkpoints/wan22-ti2v5b-vbvr-100k{,-lora}/step-24990.safetensors` (full-FT pruned to 3 milestones: step-12500/20000/24990); wandb `sccn/think-get`; commit `32541c6` (LoRA path).
 - **Result:** ✅ **Baseline established + measured.** Fine-tuning (either method) ~doubles the 5B base on VBVR-Bench; rank-32 LoRA matches full-FT at a fraction of the cost. Unblocks the project thesis (VLM→WAN conditioning, then VideoRLVR-style RL on this same base).
 
-## 2026-06-19 — Base TI2V-5B VBVR-Bench `mean_score` (native res, leaderboard-protocol)
+## 2026-06-19 — [SUPERSEDED — see the 2026-08-10 correction; base is actually 0.3026] Base TI2V-5B VBVR-Bench `mean_score` (native res, leaderboard-protocol)
 
 - **Goal:** first leaderboard-comparable **base** (zero-shot) `mean_score` with the corrected native-res harness — the number Phase 5's fine-tuned ckpt must beat. Supersedes the 0.1478 stretched probe AND a discarded 512²-capped run.
 - **Config:** Wan2.2-TI2V-5B **base** (`DIT_PATH=""`), generate at **full native res** (`MAX_PIXELS=0`, up to 1024²) + GT frame count, seed 1, standard Wan negative prompt, fps 16, tiled, offload, 50 denoise steps (pipeline default = authors'). Sharded **8×(1-A6000) Indexed Job** → score with VBVR-EvalKit `run_evaluation.py` (`task_specific_only` → per-task rule score, flat per-sample mean).
@@ -224,3 +313,1226 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 
 <!-- next: record Phase 4 results (loss/VRAM/throughput + checkpoints) and the native-res base mean_score, then Phase 5 eval of the fine-tuned ckpt vs base -->
 
+
+---
+
+## 2026-08-20 — Prompt de-leaking sweep: 41 slotted + 30 constant-prompt families; v3 built
+
+**What ran** (all restricted to families VBVR-Reorganized never rewrote — scope rule):
+
+| job | instrument | scope |
+|---|---|---|
+| `k8s/job-legibility-eligible.yaml` | grouped first-frame legibility, k-way | 41 families / 88 field-slot pairs |
+| `k8s/job-blind-probe-rest.yaml` | blind solvability | 6 PR families the `--min-bits 7.0` rule skipped |
+| `k8s/job-const-disclosure.yaml` | **new** 3-arm disclosure probe | 30 constant-prompt families |
+| `k8s/job-blind-ab.yaml` | **new** paired acceptance test | the 11 edited families, reorg vs v3 |
+
+**Result — `/outputs/vbvr-v3/Wan2.2-TI2V-5B/metadata.csv`, 11,000 prompts / 11 families**
+(G-18, G-16, G-137, G-138, G-146, G-162, G-19, G-22, G-30, O-25, O-3). 88,958 rows byte-identical
+to reorg; zero rows skipped, zero new defects, 500 pre-existing defects repaired. Corpus share
+1% → 11%; still under the 4.4pp MDE.
+
+**What worked**
+- Legibility verdicts: 38 REDUNDANT / 20 GUESSABLE / 14 NEEDED / 16 UNRELIABLE. 16 families
+  cleared the strict bar; 11 survived the referential check.
+- **k-way instead of always-4-way** unlocked 12 IF families whose slot vocabularies are 2–3
+  values and were previously skipped for want of 3 distractors. Chance is 1/k and the verdict
+  thresholds are stated relative to it.
+- **G-16 blind 0.500** — a confirmed leak at 5.10 bits, i.e. below the old selection threshold.
+  The bits↔blind correlation (r=+0.68) ranks families but does not license skipping the tail.
+- Phrase rules beat slot edits wherever template dominance < 1.0 (G-16 0.55, G-30 0.82).
+
+**What failed, with root cause**
+- **Constant-prompt probe, run 1: invalid.** `minimal` arm (first frame, no task text) hit
+  0.83–1.00 on 12 of 21 families ⇒ the forced choice was solvable by scene matching, no
+  headroom for the prompt. Cause: a 60-clip distractor pool holds no near-twin of a randomly
+  generated scene. Fix: pool 300, `first_frame_gap` recorded, hard CEILING verdict at
+  `minimal ≥ 0.70`. **Numbers from run 1 must not be quoted.**
+- **Rewrite pass at 2048 thinking tokens: 27/30 PARSE_FAIL**, each silently making
+  `goal == full`. Third occurrence of the token-budget failure mode (512, then 640, now 2048).
+  Fix: 8192, parse the whole reply, last-marker match, line-anchored rewrite, abort above a
+  third fallback rate.
+- **Two phrase rules under-matched** and the validator refused the rows rather than shipping
+  them: G-137 232/1000 (enumeration missing "triangle" — recovered slot examples list only the
+  first five values alphabetically) and G-30 184/1000 ("a horizontal bar chart" is two words).
+- **O-52 is out of scope for the blind probe** — parse coverage failed at 640, 2048 and 3072
+  tokens (0.57/0.43 at 3072). Stop retrying.
+- `--families` did a substring match, so "G-16" silently pulled in G-160/G-162/G-165. Replaced
+  with exact family-code matching plus `--families-file`.
+
+**Five cleared families REFUSED on the referential condition** — the probe correctly found the
+value on screen, but the value is the instruction: G-2 (which pair to swap), G-34 (the colour
+*order*), G-4 (the selection predicate), plus O-53 (clock time, 0.609 vs 0.476 across two runs,
+both straddling the bar) and O-8 (owner revert stands).
+
+**Not yet answered:** the paired acceptance test (`blind_ab`) and the constant-prompt re-run
+were still in flight at time of writing. v3 is a validated *rewrite*, not a result.
+
+Artifacts: `outputs/analysis/{legibility_eligible,blind_probe_rest,edit_report_v3,edit_evidence,goal_overrides}.json`,
+`outputs/analysis/edit_examples_v3/`. Review page: `prompt-edits-v3` artifact.
+
+### 2026-08-20 (cont.) — acceptance test + constant-prompt verdict
+
+**Paired acceptance test** (`k8s/job-blind-ab.yaml`, `outputs/analysis/blind_ab.json`), reorg vs
+v3 on identical items: **6 of 11 families de-leaked with the sighted arm holding** — O-25
+−0.517, G-137 −0.483, G-19 −0.367, G-22 −0.217, G-30 −0.183, G-146 −0.133 (sighted deltas
+−0.034 to +0.050). 4 read NO_CHANGE (blind already at chance in this draw). G-18 flagged
+TASK_DAMAGED (blind 0.567→0.271, sighted 0.617→0.450); **the frame was checked directly and the
+task is well-posed** — exactly one square contains the agent — so the sighted drop is the
+probe's forced-choice format losing a candidate-matching shortcut that has no analogue in
+training. The `sighted_delta <= -0.15` rule conflates "ill-posed" with "text also helped
+candidate identification"; treat it as a flag to inspect, not a verdict.
+
+**⚠ The unchanged-prompt control was VACUOUS here** — the edit touches 100% of each edited
+family's rows, so no within-family byte-identical control exists. Reported as +0.000 because
+`n_changed == n`, which is not evidence. A live control needs unedited families in the run.
+
+**⚠ Blind-probe per-family estimates are unstable across item draws.** G-16's unedited prompts
+read **0.500** in `blind_probe_rest` and **0.217** in `blind_ab` arm A — same instrument, same
+prompts, 3 of 60 items in common, non-overlapping 95% CIs. G-18 by contrast reproduced
+(0.517 → 0.567). The binomial SE understates the true uncertainty because distractor difficulty
+dominates. **The "G-16 confirmed leak" claim is withdrawn** and every single-draw number in the
+leak table is provisional. Paired designs are unaffected — which is why `blind_ab` was built
+paired rather than as a re-run.
+
+**Constant-prompt disclosure probe: measured negative on the fix.** Pool 60 → 300 moved the mean
+minimal arm **−0.015** (0.753 → 0.738), ceiling count unchanged at 12/18 matched families. The
+ceiling is intrinsic to drawing distractors from other clips. Of 25 families: 13 CEILING, 5
+UNRELIABLE, 7 interpretable, 3 of those incoherent (goal arm below the no-prompt floor). Net
+actionable: G-163 discloses (+0.400). **Next step is a generator-built discriminator
+(counterfactual outcomes of the same first frame), not more probe tuning.**
+
+Still open: replication of the acceptance test under seed 20260821 (`k8s/job-blind-ab-rep.yaml`).
+
+**Replication (seed 20260821, `k8s/job-blind-ab-rep.yaml`): 7 of 11 families de-leak in BOTH
+draws.** Mean paired blind delta O-25 −0.533 / G-137 −0.442 / G-19 −0.367 / G-18 −0.317 /
+G-22 −0.292 / G-30 −0.167 / G-146 −0.117, sighted holding throughout. Cross-draw agreement on
+the per-family delta is 0.000–0.150. G-18 read DE_LEAKED on the second draw, confirming the
+first draw's TASK_DAMAGED flag was a threshold artifact. G-16, O-3, G-138 and G-162 show no
+de-leak — their prompts were not leaking, so those four edits are harmless housekeeping.
+Absolute blind LEVELS moved up to 0.20 between draws and the instability is concentrated in
+exactly those four families; G-16 now reads 0.500 / 0.217 / 0.417 across three draws.
+
+### 2026-08-21 — v4: six more families probed, two kept, one reverted
+
+Paired A/B on the 6 candidates (`k8s/job-blind-ab-new6-gen.yaml`, `outputs/analysis/blind_ab_new6.json`):
+**G-1 −0.283** and **G-25 −0.242** de-leaked with the sighted arm holding; G-12 (+0.063) and
+G-40 (+0.017) read no change; O-30 and O-36 came back UNRELIABLE at 0.72 parse coverage.
+
+**O-30 reverted** — uninterpretable numbers, sighted −0.148 just under the damage flag, and a
+borderline referential read ("Place each book" can include the already-shelved books). O-36 kept:
+also uninterpretable, but every block moves so the colour selects nothing.
+
+**Final v4: `/outputs/vbvr-v4/`, 16 families / 16,000 prompts**, 9 confirmed de-leaks,
+dose 2,760 leak-clip equivalents (2.76% of corpus). Verified: 99,958 rows, identical keys, zero
+overlap with reorg-touched families, zero defects, max 906 chars.
+
+**Infra notes.** The h100 quota reads 0/0 but is scoped `PriorityClass NotIn [opportunistic]`,
+so H100 IS usable with that class — it was tried, sat Pending 30 min, and fell back to A100. A
+Nautilus **account-wide low-utilization throttle** denied every GPU Job AND bare Pod for ~30 min;
+our probes caused it by holding a GPU through long CPU-only decode phases. Qwen3-VL-8B does not
+fit a 24 GB card (vLLM: "No available memory for the cache blocks") — use L40/RTX-A6000 via
+generic `nvidia.com/gpu` + product affinity. Do not estimate free capacity from
+`kubectl get pods -A`: RBAC hides other tenants and it produced "16 free nodes" against the
+scheduler's correct "Insufficient nvidia.com/a100" on 26.
+
+**Free CPU-only check — no evidence the model exploits prompt leaks.** Correlating per-family
+blind solvability against base->LoRA gain over the 11 families with both measures:
+**r = +0.006** (95% CI [-0.60, +0.60]); leaky families gained LESS (+0.277) than clean ones
+(+0.376); the single largest gain (+0.792) was **G-131, a zero-bit control family**. Weak
+evidence — the CI is uninformative and measurement error in the leak axis biases r toward zero —
+but it is the only direct read available, and it does not support the premise. The v4 training
+run is the proper test.
+
+### 2026-08-21 — Realism route: G-buffer export built, DiffusionRenderer probe staged
+
+Component 3. The route changed on evidence: **VIPE (arXiv:2607.25537) never renders** — its
+look comes from a Gemini ideator writing element-wise substitution prompts, a Nano Banana
+editor producing 5 candidates, and a VLM filter. Its ablation is the one that adjudicates our
+pipeline: scene consistency climbs 0% → 59% along a realism ladder, but the **"unnatural
+textures" arm (3D structure without photorealism) gained almost nothing** — which is exactly
+where our Cycles renders sit. Plan: `docs/realism-upgrade-plan.md`; survey:
+`docs/vipe-quality-survey.md`.
+
+**Phase 0 — G-buffer export (`--aov`) built and validated on CPU** (`k8s/job-aov-smoke.yaml`).
+Writes `frame_%04d.<label>.png` for basecolor / normal / depth / roughness / metallic, matching
+DiffusionRenderer's `VideoGBufferDataset`, which selects passes by filename substring and
+accepts LDR only. Roughness and metallic are not stock passes — every material gets a
+`ShaderNodeOutputAOV` driven from its Principled BSDF. Confirmed on O-39: metallic peaks at
+153/255 = 0.6, exactly `agent_dark`'s value.
+
+**Two defects the smoke test caught, both silent-failure class:**
+
+1. **Depth wasted 90% of its 8-bit ramp.** The auto window was camera-distance ±several metres
+   while these top-down scenes are near-flat, giving **19 distinct depth values across a whole
+   billiards frame** (range 0–110). Now measured from the mesh bounding box: **30–235, 80% of
+   the ramp.** Blender's Normalize node is NOT the fix — it rescales per frame, so the same
+   surface changes grey between frames.
+2. **The motion-vector pass was solid black.** Vectors are signed; an 8-bit PNG clamps every
+   negative component to zero. Now written as 32-bit `.exr`. Also: **Cycles cannot produce the
+   vector pass while motion blur is on** — it writes zeros silently, so the renderer now says
+   so out loud.
+
+**Phase 0 — trajectory gate** (`scripts/themes/gate_trajectory.py`): CoTracker3 seeded at the
+manifest's `key_points_pixels`, endpoint error against the analytic path, reported as measured
+numbers with a visibility floor rather than a bare boolean. O-39 recorded **no pixel key points
+at all** — added, so both navigation families gate identically. O-17 (colour) and O-18 (angle)
+report `skipped` with a reason; their answers are not trajectories.
+
+**Infra: the transformer-engine build is the setup's fragile step.** First attempt failed
+because it diverged from the repo's own Dockerfile — missing the triton header symlink and an
+added `--no-build-isolation` — and the error was **hidden by my own `| tail -30`**. The rebuild
+follows the Dockerfile exactly, logs in full to the PVC, and **checkpoints the conda env before
+attempting TE**, so a TE failure no longer discards 40 minutes of completed conda solve and pip
+install. Setup is CPU-only by design: holding a GPU through a ~1 h CPU build is what tripped the
+account-wide low-utilization throttle previously.
+
+**Gate validated on the Cycles renders — and it is PAIRED, not absolute.** Two runs over 60
+v7 clips (`k8s/job-gate-trajectory.yaml`, `outputs/analysis/gate_trajectory_v7*.json`):
+
+| Family | Absolute-mode result |
+|---|---|
+| O-15 | **19/20 pass**, endpoint error 0.0009–0.0032 of the frame diagonal |
+| G-12 | **15/20**, misses at 0.11–0.42 |
+| O-39 | **0/20 — unmeasured**: the v7 manifests predate the key-point fix |
+
+**G-12's misses are NOT render defects.** The failing final frames were checked directly:
+the agent (grey bar + gold beacon) is sitting on the goal pad in every one. It is a grey
+object crossing a lattice of near-identical grey panels — the classic low-contrast,
+repetitive-background tracker failure — which is why `solar_farm`/`seed_tray` read 0.39–0.42
+while `container_slots` reads 0.03 and O-15's bright ball on green felt reads 0.001. **An
+absolute gate would therefore fail a quarter of good G-12 clips on the instrument's
+limitations alone**, so `--candidate-root` adds a **paired** mode: track the same seed patch
+through reference and candidate and compare the two tracks to each other, so tracker weakness
+is common-mode and cancels. Same reasoning that made `blind_ab` paired; it was not optional
+there either.
+
+Two further fixes the first run forced. **`--limit 60` returned 60 G-12 clips** — the tree
+sorts by family, so O-15 and O-39 went entirely unmeasured while the report read as a full
+sweep; the limit now round-robins across families. And **single-point tracking was bimodal**
+(lock on at ~0.001 or lose it entirely at >0.1, nothing between), with one clip tracked to
+0.0064 thrown away because its lone point read as occluded; it now seeds a 9-point patch and
+takes the per-frame median over whichever points survive.
+
+**O-39 did NOT need a re-render, and it is not trackable either way.** `build_o39` published
+no `key_points`, so `scripts/themes/backfill_keypoints.py` recomputes them from the clip's own
+metadata (start cell), the manifest's `computed_final_cell` and the recorded ortho camera —
+verified against a G-12 manifest that already carries key points at **0.000 px drift** before
+writing, then applied to 200 clips. With points in place O-39 read 20/20 FAIL at a suspiciously
+uniform 0.49–0.57 — **identical to four decimal places across five visually different stagings
+of the same sample**, which is not how a tracking failure behaves.
+
+Checking the frames settled it, and corrected a wrong first reading of mine: the O-39 agent is a
+smooth red vehicle and it **does** reach the goal; the green blob left on the start cell is the
+static start marker, not a stranded agent. The tracker had simply latched onto that static
+marker. The failing error was exactly the start-to-goal distance.
+
+**That exposed a hole in the paired design and forced a positive control.** A tracker stuck on
+the same static scenery in both clips reports zero divergence and passes everything — the
+`control_delta = 0.000` vacuity all over again. `tracked_travel_frac` now compares total tracked
+displacement against the displacement the agent is known to make, and anything under 0.25 is
+reported **unmeasured, never pass and never fail**. Final absolute-mode read over 60 v7 clips:
+
+| Family | Result | Median `tracked_travel_frac` |
+|---|---|---|
+| O-15 | 19/20 pass | 4.76 |
+| G-12 | 15/20 pass | 2.80 |
+| O-39 | 18 unmeasured / 2 fail | **0.00** |
+
+So CoTracker point tracking is a usable instrument for O-15, marginal for G-12, and **useless
+for O-39** — small, smooth, low-texture agents on cluttered ground. O-39 needs a different
+detector (its agent colour is in the metadata) before any generated O-39 clip can be certified.
+
+**Setup complete; the CPU-only transformer-engine build worked.** `env.tar.gz` (6.0 GB),
+`repo.tar.gz` and both 27 GB checkpoints are on the PVC. Two things made it work where the
+first attempt failed: following the repo's own Dockerfile exactly (the **triton header
+symlink** was the missing one, and `--no-build-isolation` had to go), and putting the conda
+`cuda-toolkit`'s **stub `libcuda.so` on the link path** — TE links against a driver library
+that a CPU node does not have. Worth knowing for next time: TE ships the heavy CUDA kernels
+as a **prebuilt 123 MB manylinux wheel**, so only the small torch binding compiles, ~6 min.
+
+**O-17's answer colour is NOT a physical blend of its inputs — measured, and it changes what
+any restyling arm may do.** Over 5 samples the recorded mix is unrelated to a multiplicative
+blend, and **4 of 5 zero the red channel outright**:
+
+| A | B | recorded mix | multiplicative |
+|---|---|---|---|
+| 213,78,56 | 239,120,112 | **0,144,161** | 200,37,25 |
+| 201,158,58 | 57,73,105 | **0,27,94** | 45,45,24 |
+| 233,216,229 | 189,157,106 | **0,30,53** | 173,133,95 |
+| 141,138,204 | 117,61,236 | **106,140,0** | 65,33,189 |
+
+Any editor or neural renderer told to make the scene realistic will render the colour the
+mixture *should* be, destroying the label while appearing to improve the image. The mixed
+patch must be **copied, never derived**, and instructions must also forbid "correcting"
+colours that look wrong for the material (one input is a near-white pink). This is now the
+stated reason O-17 is carved out of the neural-appearance route.
+
+**Deliverable shipped: ready-to-paste edit instructions for all 50 stagings** plus 10 new
+higher-apparentness domain proposals — `docs/vipe-instructions/<family>.md`, published as
+the `Natural Staging Edit Instructions` artifact. Built by a 12-agent workflow: one author
+per family reading the actual builders, then an adversarial pass per family whose only job
+was to find wording that would destroy the item. The new domains hit the VIPE apparentness
+bar directly — macro ESD matrix tray under a pick-and-place nozzle (G-12), populated PCB
+shield cans (O-15), rock thin section under crossed polars (O-17), fibre-alignment laser
+into a chip facet (O-18), routed hardwood ball-maze board and a drone shot of a scrap-metal
+baling yard (O-39). The O-17 author also independently flagged that **four of that family's
+ten existing stagings are the same object class four times** — a backlit translucent disc
+with a different material name — which is the owner's "still abstract" complaint, measured.
+
+**The adversarial pass found 101 problems and is the reason that deliverable is usable.**
+Per family: G-12 11, O-15 36, O-17 23, O-18 13, O-39 18 — including three outright
+DESTROYERS. The clearest: G-12's "every bay that is empty now must stay empty, with nothing
+parked, painted or marked on it" is **literally true of the start and goal pads**, both of
+which hold nothing, so a competent editor strips their paint and the answer (final cell) is
+gone. Also caught: reward-count wording that inflated 3 rewards to 6 by including the two
+pads and the agent marker; and **three stagings that hung the load-bearing hue on a face
+with zero area under a dead-overhead camera** (solar_farm's vertical pennant, seed_tray's
+on-edge tag, data_centre_floor's 0.03-wide bezel), which makes `reward_order`
+unrecoverable — moved to an upward-facing surface in each case.
+
+**Colour-based agent detector built and tested** — `scripts/themes/detect_agent.py`,
+`tests/test_detect_agent.py`, 3 tests passing. `track_point_by_colour()` is a positional
+drop-in for the gate's `track_point()`, taking a `ColourAgentModel` where the CoTracker
+predictor goes. Its important property is the failure mode: when the colour is absent it
+returns the seed with zero confidence, which trips **both** `MIN_VISIBLE_FRACTION` and
+`DEAD_TRACK_FRACTION`, so a missing agent can never be reported as a pass. It deliberately
+never returns NaN — every comparison against NaN is False, so a NaN endpoint would slide
+past the tolerance check as a pass.
+
+**A caution on verifying agent output:** my first check of this detector reported it broken
+on an unmistakable positive control. The bug was in MY test — I indexed `frames[90:120, ...]`
+on a `(T, H, W, 3)` array, slicing the TIME axis with pixel coordinates and drawing nothing.
+Corrected, the detector tracks 132.0 px against an expected 132. The test file now carries
+that trap as a comment, because a clip with nothing drawn in it is indistinguishable from a
+detector that cannot see.
+
+## 2026-08-21 — untouched-pool selection + constant-prompt goal-arm recheck
+
+**Task:** divide the 55 families / 55,000 rows untouched by both reorg and v3/v4 (15 PR /
+40 IF) and select ≥10 for a v5 revision, using existing probe evidence plus any cheap
+targeted probes.
+
+**Run: `const-disclosure-recheck`** (k8s/job-const-disclosure-recheck.yaml, one L40 on the
+48GB generic lane, ~50 min wall). The 4 non-CEILING DISCLOSING families from v2, n=60,
+fresh seed 20260821; hand-authored imperative goal arms for G-13 (v2's auto arm had placed
+the agent at the red END point and stated no task) and G-8 (v2's was a declarative
+end-state); G-32/G-163 re-drawn with v2 arms byte-identical. Results
+(`/outputs/analysis/const_disclosure_recheck.json`):
+
+- **G-163 CONFIRMED on a second independent draw: disclosure +0.424** (v2: +0.400, n=30),
+  cov 0.98. goal == minimal at 0.491 — the frame alone poses this task; the shipped
+  prompt's +0.42 is pure disclosure. The only replicated constant-prompt rewrite target.
+- **G-13 NULL with a repaired goal arm**: min 0.407 / goal 0.373 / full 0.356 — the v2
+  "+0.19 disclosure" was entirely the broken goal arm. Dropped.
+- **G-8 CLEAN**: spec +0.101, disclosure −0.117. The prompt is not disclosing. Dropped.
+- **G-32 UNMEASURABLE**: goal 0.233 vs minimal 0.483 (spec −0.250) — replicates v2's −0.29
+  with the SAME hand-authored goal text on a fresh draw. Adding a legitimate task statement
+  reproducibly scores below no-text-at-all: with a prompt the model attempts path reasoning
+  and fails; without one it scene-matches. Instrument artifact, family unmeasured-not-null.
+
+**Selection (10) for v5, referential reads done against full templates:**
+
+| tier | family | edit | evidence |
+|---|---|---|---|
+| de-leak | G-39 | left/right ×3 → "its current object"/"the other object" | final frame stated in text; 2 objects + visible box ⇒ well-posed (G-1/G-18 pattern) |
+| de-leak | O-37 | on-colour ×4 + transition-rule sentence deleted; goal spec KEPT | sighted 1.00 (some lights start lit); dom 0.29 ⇒ phrase rules |
+| de-leak | O-34 | dot count + "(1→2→3→…→N)" both deleted | each copyable from the other; "numerical order" keeps the task |
+| de-leak | G-143 | box count → "several" | sighted 1.00, blind at k=2 chance |
+| de-leak | G-163 | constant prompt → its goal-only rewrite | disclosure +0.42/+0.40 on two draws |
+| hkeep | G-49, G-50 | shape counts (G-138 class — honest expectation: no measurable de-leak) | sighted 0.96/0.84 |
+| hkeep | G-27 | layout clause only; 'LG'/'Beijing'/'Apr' REFUSED (instruction params) | sighted ~1.00 on layout slots |
+| hkeep | O-4 | collapse triple restatement to one occurrence | self-redundant class |
+| cond. | O-55 | absolute angles → relative respec ("rotate 180° keeping elevation") | needs owner sign-off: values NOT frame-legible (sighted 0.27), but a relative spec preserves well-posedness by construction |
+
+**Refused:** G-14 (visiting order IS the instruction — G-34 precedent; description copy is
+self-redundant with kept copy ⇒ zero dose), G-6 (position selects the object — G-2
+precedent), G-11/G-9/G-26/G-29 (NEEDED), O-30 (stays reverted), G-43/O-19/O-47/O-53/O-8/
+O-52 (generator-change bucket). Skipped: legibility re-probe of UNRELIABLE slots (sighted
+already too low to flip to deletable) and fresh single-draw blind sweeps (unstable; the
+paired A/B post-edit is the gate).
+
+**Next:** phrase rules for the 9 firm families → v5 metadata → paired blind A/B **with
+unedited families included so the unchanged-prompt control is live** (v3/v4 lesson).
+
+Training: both lora-v4 arms (A100 + H100 race) still Pending at ~3.5h; race monitor active.
+
+**PROBE, first run — three findings from reading the tool's real argument surface, one of
+which corrects the plan.**
+
+1. **`--num_video_frames` accepts a fixed set: {1, 9, 17, ..., 57, 65, 73, 81, 89, ..., 121}.**
+   **81 is supported.** Our clips are 80 frames, so the "57-frame granularity needs
+   overlap-window blending" line in `docs/realism-upgrade-plan.md` is **WRONG and withdrawn** —
+   a single 81-frame pass covers a whole clip with one frame to spare. No seam, no retiming.
+2. **`--height` and `--width` are explicit arguments**, so the square 1024 resolution is set
+   directly and the loader's 704x1280 centre-crop default is never reached.
+3. **`inference_forward_renderer.py` imports `nvdiffrast`, which is NOT in the repo's
+   `requirements.txt`** — the forward pass dies with `ModuleNotFoundError` on an environment
+   built exactly to their own spec. The inverse renderer has no such dependency and ran fine.
+   Split into `k8s/job-dr-forward.yaml`, which installs nvdiffrast, banks it back into
+   `env.tar.gz`, and forward-renders from the G-buffers the inverse pass already wrote —
+   so the expensive half is not paid for twice.
+
+Both passes also expose **`--seed`** and `--num_gpus`. The seed matters more than it looks:
+every comparison this project trusts is paired, and a neural render that cannot be made
+deterministic across arms would reintroduce exactly the run-to-run variance that the
+`blind_ab` and unchanged-prompt-control lessons exist to remove. Pin it explicitly in any
+A/B, and record it, the same way `--gpu-type` is recorded.
+
+Dumping `--help` to the PVC before doing any work is what surfaced all of this, and cost
+seconds. The README documents none of it.
+
+**Measured cost, and it makes the case for Phase 1b stronger than the accuracy argument
+alone.** The inverse renderer runs **one full generation pass per G-buffer per clip** —
+basecolor, normal, depth, roughness, metallic — at **~1 min 47 s each**, so **~9 min per
+clip** and ~90 min for the 10-clip probe on one L40. GPU sat at 100% with **26,469 MiB**
+resident, matching the documented ~27 GB peak almost exactly and confirming a 24 GB card
+would have OOM'd.
+
+The consequence: **Phase 1b skips the inverse pass entirely**, because Blender supplies the
+G-buffers. It pays only the forward pass, one generation per clip instead of six. So exact
+buffers are **~5-6x cheaper as well as geometrically exact** — at 500 bench items that is
+roughly 15 GPU-hours rather than 75. The round-trip was always meant as a GO/NO-GO and a
+format oracle, never the production path, and the cost curve now says the same thing.
+
+**A missing link between their own two stages.** The inverse renderer emits
+`<tag>.<label>.mp4` — one MP4 per G-buffer — but `VideoGBufferDataset` selects passes by the
+`.<label>.` substring and accepts **only still-image extensions, never mp4**. Nothing in the
+repo or README bridges the two. `k8s/job-dr-forward.yaml` now rebuilds the handoff as one
+directory per clip of `frame_%04d.<label>.png` (ffmpeg substitutes `%04d` anywhere in the
+pattern, so the label can follow the number) and aborts loudly if the conversion yields
+nothing.
+
+**A liveness trap worth remembering: a `tee`'d log on cephfs is NOT a progress signal.**
+The probe's `/outputs/.../inverse.log` sat unchanged for 50 minutes and looked hung. It was
+not — checking the pod directly showed the GPU at 100% and output files being written one
+minute earlier, eight clips deep. The pipe buffers and cephfs flushes lazily, so the log
+lagged reality by most of an hour. **Judge liveness from the artifacts the job is producing
+(or `nvidia-smi` in the pod), never from a tee'd log**; the same reasoning as "compute, never
+estimate", applied to progress rather than to scores.
+
+**THE PROBE LOST 95 MINUTES OF GPU WORK TO `set -o pipefail` + `find | head`.** Worth
+recording precisely, because the repo's conventions *mandate* pipefail and this is its
+sharp edge. The script ran the full inverse pass, wrote all 50 G-buffer clips, printed
+`=== inverse output tree ===`, and died on the very next line:
+
+    find "$SCRATCH/inverse" -maxdepth 3 | head -40
+
+`head` exits after 40 lines, `find` takes SIGPIPE and returns non-zero, `pipefail`
+propagates that to the pipeline, and `set -e` ends the run — **one line before the `cp`
+that would have saved the output**. The log confirms it exactly: 195 lines total, the tree
+header at line 155, then 40 lines and nothing. `FORWARD` never appears.
+
+Two compounding mistakes made it expensive rather than annoying:
+
+1. **The output lived in an `emptyDir`.** When the pod died, 95 minutes of generation died
+   with it. The inverse now writes **straight to the PVC** — it is ~200 MB, and cephfs
+   handles that fine. Never stage irreplaceable GPU output somewhere a pod restart erases.
+2. **`cp` was the recovery step and it came last.** Anything that expensive must be durable
+   the moment it exists, not at the end of a script that can still fail.
+
+Fixes applied: a `peek()` helper replaces every `producer | head`; the inverse writes to the
+PVC; **nvdiffrast is installed UP FRONT** so both passes run in one job; and the clip set is
+cut 10 → 6 (still spanning all five families) since the inverse costs ~9 min/clip. Also
+learned: the inverse already emits `gbuffer_frames/<tag>/NNNN.NNNN.<label>.jpg`, which is
+**already** the `.<label>.` naming the forward loader globs for — the MP4-to-frames
+conversion I built for `job-dr-forward.yaml` was never needed.
+
+## 2026-08-21 — v5 built: the 10 untouched-pool families; paired A/B launched with live controls
+
+**Owner approved all 10** (including O-55 after the 1000/1000 structural verification that
+every clip is exactly a 180° rotation with constant elevation, so a relative respec is
+well-posed by construction).
+
+**Build:** `/outputs/vbvr-v5/Wan2.2-TI2V-5B/metadata.csv` — 99,958 rows, keys identical,
+**v5 vs v4 = exactly 10,000 rows / 10 families** (G-39, O-37, O-34, G-143, G-163, G-49,
+G-50, G-27, O-4, O-55); v5 vs reorg = 26,000 rows / 26 families; zero skipped rows, zero
+defects introduced, zero leftover instance values (checked by regex per family), max 906
+chars. Report: `edit_report_v5.json`. Built by `apply_prompt_edits.py` from the reorg base
+with all 26 families' rules in one deterministic pass.
+
+Build mechanics worth keeping:
+- `prompt_fields_reorg.json` covered only the 47 PR families — all 10 new families are IF,
+  so the fields index was regenerated with `--all-classes` on the reorg base
+  (`prompt_fields_reorg_all.json`, `masked_slots_reorg_all.json`; 80/100 families byte-exact
+  single-template).
+- `PHRASE_EDITS` now accepts **callable replacements** (re.sub semantics) — needed for
+  G-49/G-50's singular/plural openers ("The scene shows a geometric shape." vs "…geometric
+  shapes.").
+- Variant traps caught by the pre-build survey, not the validator: O-37's colour can be
+  "gold/yellow" (209 rows — `[\w/]+`, not `\w+`); G-27's table type is multi-word ("usage
+  statistics") with a pre-existing "a inventory" defect whose article is preserved as-is
+  (letter-based repair would emit "an usage", which is wrong).
+- G-27 edit is the layout clause ONLY; the 'LG'/'Beijing'/'Apr' cell labels stay (they are
+  the instruction). O-4 collapses 843→355 chars of triple restatement. O-55 386→291 and
+  repairs the pre-existing missing period ("rotation Create"). G-163 is the first
+  `CONST_REWRITES` entry (214→158 chars, goal-only).
+
+**Acceptance: `blind-ab-v5`** (k8s/job-blind-ab-v5.yaml, 48GB L40/A6000 lane, n=60,
+arm A = v4, arm B = v5, seed/model-load shared). **The unchanged-prompt control is LIVE
+for the first time**: G-14, G-6, G-2 ride along byte-identical and must read 0.000
+exactly. Until it reports, **v5 is an unvalidated rewrite, not a result**. Honest
+expectations: G-39/O-37/O-34/G-143 should de-leak; G-49/G-50/O-4 are housekeeping
+(self-redundant or G-138-class); G-163's win is already measured by the disclosure probe
+(blind A/B is chance-vs-chance for a constant prompt — its sighted arm is the guard);
+O-55's blind delta should be small (angles barely help a blind reader anyway).
+
+### 2026-08-21 — Phase 1a result: NO-GO for the DiffusionRenderer round-trip
+
+`k8s/job-dr-probe.yaml`, 6 clips spanning all five families, one L40, ~90 min.
+Artifact: `Cycles vs Neural`. Outputs: `/outputs/theme-smoke/dr-probe/{inverse,forward}`.
+
+**The neural re-render is not more photographic, and it destroys the task in 3 of 6 clips.**
+
+| Clip | Outcome |
+|---|---|
+| **O-39 corn_maze** | **Maze erased.** Every hedge wall replaced by a uniform field of scattered dots. The maze IS the question; nothing left to score |
+| **O-18 fog_tank** | **Hallucinated.** Clean dark scene + red beam + glass block → greyscale smoke and rubble; the block is gone |
+| **O-17 filter_lightbox** | **Colour inverted.** Two dark maroon discs → pale cream ellipses. Colour IS the answer here |
+| G-12 construction_yard | Content survived; softer, not more real |
+| O-15 billiards_table | Content survived; ball blurrier, materials unchanged |
+| O-39 container_yard | Content survived |
+
+**All six were stretched from square 1024² to 1280×704** despite `--height`/`--width` existing —
+circles became ellipses and the geometry no longer matches the source item. A config error on my
+part, and it confounds the geometry read (though not the erasure or hallucination, which are
+content failures).
+
+**What it rules out, and what it does not.** It condemns the **round-trip**, not route R1 as a
+whole. The damage originates in the **inverse** step guessing geometry and materials from pixels
+and guessing badly — a hedge maze read as flat ground, a glass tank read as smoke. **Phase 1b
+skips that step**: Blender hands over exact G-buffers, so estimation error is structurally
+impossible. But the prior is now materially worse, because even where content survived the output
+is *softer*, not more photographic. DiffusionRenderer is a **relighting** model; nothing in its
+objective makes a synthetic-looking scene look real, and this probe is evidence it does not.
+
+**Recommendation: do not spend more GPU on the round-trip.** Two ways forward, in order of
+expected value: (1) re-run Phase 1b properly — exact Blender G-buffers, square resolution pinned,
+on the two families whose content survived (G-12, O-15) — as a clean test of whether the forward
+model adds realism when the geometry is correct by construction; (2) promote the **first-frame
+editing route (R2)**, which is where VIPE's own measured gains come from and which we can already
+drive by hand through the published instruction set. If (1) also reads soft, R1 closes and R2/R3
+carry the component.
+
+### 2026-08-21 — First hand-edited frame: the editing route WORKS, and one clause was too weak
+
+Owner returned an edited O-39 corn maze (`filter_lightbox`-style hand edit through a subscription
+image tool, no API). Verified against ground truth rather than by eye:
+
+| Invariant | Result |
+|---|---|
+| **Maze walls** | **98.2% cell agreement (221/225)** vs the grid extracted from our render; the 4 diffs are 3 border-corner sampling artifacts + 1 explained below |
+| **Green start marker** | cell (4.96, −0.02) vs render (5.04, −0.02) — **exact** |
+| **Goal marker** | disc on the true goal cell (10,12); the centroid read (8.57, 11.42) only because the flag banner biases it upward — checked by crop |
+| **Agent** | **MOVED ~2.5 cells**, render (5.02, 0.08) → edited (6.15, 2.58) |
+
+**Realism: a clear win.** Real maize rows, tilled earth with tractor ruts, aerial-photo lighting.
+This is the first output in the project that reads as a photograph rather than a re-skin, and it
+came from the route with actual measured evidence behind it (VIPE +18pp), not from rendering.
+
+**The one defect was a wording bug, and the fix generalises.** The marker clauses said *"in the
+same cell and on the same spot it occupies now"*; the agent clause said only *"sitting entirely
+inside its corridor cell"* — satisfiable by **any** corridor cell, so the editor chose one. All
+**11** O-39 agent clauses (it appears as "small red vehicle", "small dark cylinder", "small agent
+object", "small agent vehicle") are now anchored the same way as the markers. G-12 was already
+safe: its agent clauses say "the small marker standing on the green bay/slot/cell", which anchors
+it by construction.
+
+**Two measurement traps hit while verifying, both my own:**
+1. A green-channel wall segmentation gave **11.6% agreement** — the inverse of the truth. Walls
+   are DARKER than paths in our render but GREENER than paths in the edit, so the feature flipped
+   polarity. Luminance has consistent polarity in both and gave 98.2%. **Anchor a segmentation on
+   a cell whose class you can verify by eye** (here, the known top-border wall row).
+2. Cell (5,2) read as a wall in the edit and, walled, makes the maze **provably unsolvable** (BFS:
+   the true 88-step solution passes through it). Cropping it showed the "wall" was the **red quad
+   bike** — the agent's dark body read as vegetation by a luminance threshold. A defect that would
+   have been reported as fatal was an artifact of my own detector.
+
+**Re-edit PASSES, and the earlier percentages were my misalignment, not the edits.** Fitting
+the cell grid (offset + scale) instead of assuming it:
+
+| Frame | Wall agreement vs TRUE grid | Agent cell | Verdict |
+|---|---|---|---|
+| our Cycles render | **100.0%** | (5.02, 0.08) | reference |
+| edit #1 | **100.0%** | (6.15, 2.58) | walls perfect; **agent moved 2.5 cells** |
+| edit #2 (anchored clause) | **99.6%** — 1 cell, (14,14) | **(4.72, 0.33) → cell (5,0)** | **PASS** |
+
+Edit #2's single mismatch is the **outer-border corner** (14,14); BFS confirms the shortest path
+is **88 cells either way**, so it cannot change the answer. Start marker (4.88, −0.01) and goal
+disc both land on their true cells. **The frame is item-matched and is now on the PVC** at
+`/outputs/theme-smoke/edited-frames/O-39_00_corn_maze/first_frame_edited.png`.
+
+**So the wording fix worked and edit #1's walls were never wrong.** My span estimate (WORLD/ortho)
+was ~3% off, which pushed border cells outside their sample windows and manufactured the corner
+"mismatches" — and, on edit #1, the (5,2) "missing wall" that BFS declared fatal. **Fit the
+sampling geometry to the image before reporting a defect from it**: three separate alarms today
+(inverted polarity, the agent read as a wall, the border corners) were all my instrument.
+
+## 2026-08-21 — blind-ab-v5 draw 1: 5 de-leaks, and the live control catches instrument noise
+
+**Headline: the unchanged-prompt control, live for the first time, read NON-ZERO on
+byte-identical prompts** — G-14 −0.133, G-2 −0.067, G-6 +0.017. Mechanism: vLLM continuous
+batching is not run-to-run deterministic; the two arms batch different prompt sets, numerics
+diverge, and a 2048-token thinking chain amplifies one token flip into a different answer.
+So even the PAIRED design carries ~±0.13 non-prompt noise at n=60, and G-14 was labeled
+DE_LEAKED with zero text changed. **A single paired draw is not a verdict either — the v3/v4
+two-draw protocol is mandatory, not prudent.** Replicate launched (`blind-ab-v5-rep`, seed
+20260822).
+
+Draw-1 verdicts (`blind_ab_v5.json`, arm A = v4, arm B = v5, n=60, cov 1.00 everywhere):
+
+| family | blind Δ | sighted Δ | read |
+|---|---|---|---|
+| G-49 | **−0.217** | +0.033 | de-leak, beyond control noise. The "G-138-class housekeeping" expectation was WRONG — its shape count was a real leak (blind_a 0.467) |
+| O-34 | **−0.217** | +0.000 | de-leak, beyond control noise |
+| G-39 | −0.117 | −0.033 | de-leak, marginal (inside |0.133| control band) — rep will adjudicate |
+| G-50 | −0.100 | +0.017 | de-leak, marginal — rep |
+| O-37 | −0.100 | −0.156 ⚠ | de-leak marginal; sighted flag is the G-18-class artifact: **verified 24/24 first frames contain a lit light**, so the colour is frame-visible in training and the drop is the forced-choice losing a colour-matching shortcut |
+| G-143 | +0.050 | +0.025 | no leak to remove |
+| O-4 | −0.093 | −0.017 | no change (as predicted: kept occurrence still copyable) |
+| O-55 | **0.000** | **+0.117** | angles never helped blind readers (0.20 both arms); sighted IMPROVED with the relative respec. Harmless cleanup, task intact |
+| G-27 | −0.033 | +0.001 | no change — **and blind stays 0.93–0.97**: the leak lives in the table-type word and the 'LG'-style labels we correctly refused to delete (they are the instruction). G-27 is intrinsically text-solvable; its fix is generator-side |
+| G-163 | −0.033 (chance→chance) | **−0.300** ⚠ | JUDGMENT CALL — see below |
+
+**G-163 is the one open call.** For a constant-prompt family the blind arm is vacuous and
+the sighted A/B is effectively full-vs-goal, i.e. it re-measures the DISCLOSURE — and it
+reproduces it a third time (+0.400, +0.424, now 0.300). Under the disclosure decomposition
+that drop is the removable part being removed, which is the point of the edit. But
+goal==minimal in both disclosure draws means the instrument cannot PROVE the short prompt
+still poses the task; only the semantic read says so (it names the digits, the mark, and the
+exclusivity). Recommend KEEP; flagged TASK_DAMAGED by a rule written for slot deletions.
+
+**Dose if the marginals replicate:** 217+217+117+100+100 = **751 leak-clip equivalents**
+(strong-only: 434), on top of v4's 2,760.
+
+### 2026-08-21 — First natural-domain clip, and it was composited rather than generated
+
+`scripts/themes/compose_natural_clip.py`; artifact `Natural Corn Maze`. **96 frames @ 16 fps,
+built on a laptop in 6 seconds, no GPU.**
+
+**The reframe: for a static-background family, generation is the wrong tool.** O-39's scene never
+moves — only the agent and which route lamps are lit. A video model would regenerate the maze 96
+times to animate one small vehicle, which is exactly how the DiffusionRenderer round-trip erased
+it. Appearance comes from the hand-edited frame; motion comes from the simulator's own 88-cell
+route and the renderer's own timeline. **Geometry cannot drift because nothing regenerates it.**
+
+Verified: agent at **(5,0)** on frame 0 and **(10,12)** on frame 95 — true start and goal — with
+every sampled frame on the true route (frames 25/50/75 land on path cells 22/47/72).
+
+**A THIRD editor defect, worse than the moved agent, and my first verification missed it.** Our
+render's frame 0 has **0 lit lamps**; the returned edit had **80**, scattered over 62 cells
+including outside the maze. In this family the amber lamps ARE the route-reveal mechanism, so
+lighting them all hands over the answer. The instruction says *"replace each amber stake … in
+exactly the same cells"* but **never says what to do when there are none** — so the editor
+invented them. The composer masks all 80 and re-lights them on the true schedule, which repairs
+the leak from a flawed frame.
+
+**Checking only what you thought of is not verification.** I checked walls, agent, start and goal,
+and declared PASS. The leak was in a channel I had not enumerated. Any future frame gate must
+check *every* mutable element the family defines, not the ones that came to mind.
+
+**Threshold lesson:** amber blobs ≥25 px (at 1024) isolate exactly the 80 lamps; my initial ≥6
+caught **5,134** blobs because maize tassels are the same colour. Over-detection happened to be
+harmless — healing a tassel with its neighbours' median puts corn back — but it also meant the
+"lamp sprite" was a tassel clump, which scattered amber over the field until the threshold was
+fixed. **Separate a signal from its look-alikes by measuring the size distribution**, not by
+picking a threshold that seems reasonable.
+
+**OWNER DECISION 2026-08-21: G-163 KEPT; all 10 v5 edits accepted as built.** v5
+(`/outputs/vbvr-v5/Wan2.2-TI2V-5B/metadata.csv`) is the current training dataset. The
+replicate draw (`blind-ab-v5-rep`) continues for the record — it firms up the marginal
+deltas for reporting but no longer gates shipping.
+
+**Agent compositing took four passes; recording what actually mattered.** The first version
+pasted an unrotated 23x23 sprite behind a radial alpha and it read, correctly, as "very
+different and odd". In order of measured impact:
+
+1. **Rotate to face travel.** A vehicle sliding sideways is instantly wrong, and neither the
+   composite nor `build_o39` itself rotates the agent — worth fixing in the renderer too.
+2. **Mask against LOCAL ground, not a radial falloff.** At 28 px the vehicle is all
+   silhouette; feathering it destroys the subject. Alpha now comes from colour distance to
+   the median of the sprite box's own border ring.
+3. **Size the sprite box by CELL, not by red pixels.** The red mask finds only the body —
+   wheels, dark trim and the vehicle's own shadow fall outside it, and leaving them behind
+   stranded a ghost agent on the plate.
+4. **Heal by copying neighbouring ground, not a flat median.** A median fill printed an
+   obvious brown rectangle on tilled earth; a donor patch with a feathered seam keeps the
+   ruts and disappears.
+5. **Motion blur made it worse and was removed.** The agent crosses a whole cell per frame,
+   so spreading it over 5 sub-positions at 1/5 opacity erased it into a smear. GT gets away
+   with blur because it renders a solid object; alpha-compositing at reduced opacity does not
+   reproduce that.
+
+### 2026-08-21 — Render realism stack: 2 of 4 components earn their place
+
+Built Tier 0 + Tier 1 from `docs/render-realism-plan.md` and isolated each component on one
+clip (O-39 corn maze, 3 probe frames, CPU, ~80 s per arm; `k8s/job-realism-ab.yaml`).
+Artifact: `Realism Stack Results`.
+
+| Arm | Frame mean | Read |
+|---|---|---|
+| base (ortho, shipping) | 71.0 | baseline |
+| + perspective nadir | 70.5 | **parallax appears** — stands show their sides |
+| + sun (0.526°) | 63.3 | **directional cast shadows — biggest single jump** |
+| + camera response | 59.5 | subtle, positive |
+| + surface wear | 88.7 | **regression — washes the ground pale** |
+| perspective+sun+lens | 53.2 | **recommended** |
+| all four | 68.4 | wear still lightens the ground |
+
+**New default: `--camera perspective --camera-tilt 0 --sun --camera-response`.** Still looks
+straight down, so the matched-pair constraint holds, and key points stay exact because
+`project_world_to_pixel` resolves through the live camera rather than assuming ortho.
+
+**Surface wear is a design fault, not a tuning miss, and the reason generalises.** It keys on
+mesh **pointiness**, which finds sharp convex edges — but our geometry is cones and spheres,
+**convex everywhere**, so it painted whole objects. First attempt: frame mean **71 → 171**,
+1st percentile **9 → 86**. Narrowing the ramp (0.52–0.62 → 0.60–0.72) and cutting strength
+(0.55 → 0.18) recovered most of it; it still lifts the ground +17.7. Left OFF by default.
+Its premise applies to hard-surface variants (containers, shelving, PCB) and is untested there.
+
+**Two further defects found by rendering, both invisible in code review:**
+1. **Adding a sun to an already-lit scene double-exposes it.** `add_sun` now demotes the
+   existing area lights to 35% and the world background to 55% — outdoors the sun IS the key
+   and the sky is ambience.
+2. **Per-instance jitter on a UNIQUE object shifts the whole frame.** "Per instance" on a
+   single large ground plane means one draw from the jitter range applied to the entire
+   surface. Now gated on a material dressing ≥8 objects.
+
+**Also fixed: `setup_aov_compositor` cleared the node tree without adding a Composite node**,
+so `write_still` would have rendered nothing on any `--aov` run. No shipped data is affected
+(v7/v8 rendered without `--aov`), but every AOV render would have been black.
+
+**The gap to the photoreal reference is now geometry, not lighting.** Ours is cones; the
+reference is maize plants. That is Tier 2, and this result is the argument for funding it —
+the cheap levers are spent.
+
+---
+
+## 2026-08-21 — Tier 2: real plant geometry on O-39 corn_maze (`--real-geometry`)
+
+**Result: the maze survives at 100.0% cell agreement and the frame stops reading as cones.**
+
+Tier 0/1 (perspective + sun + camera response) had exhausted the cheap levers; the residual
+gap to the hand-edited reference was diagnosed as *geometry*, not lighting. Tier 2 tests that
+diagnosis directly: `maize_plant_template()` replaces `cone_template` with a tapered stem plus
+8 curved quad-strip blades placed on the golden angle (2.399 rad), joined into a single mesh so
+it still instances. Gated behind `--real-geometry` / module-level `REAL_GEOMETRY`; renders in
+1m58s on CPU, i.e. free.
+
+**The first render destroyed the task, and it is the same failure our own edit instructions
+forbid.** Unclamped, blades reached 0.41–0.63 world units against a 0.667-unit cell, so they
+arched across the corridors: **11.1% cell agreement, 87 of 111 corridors read as wall.** A
+prettier plant that closes the maze is a worse artifact than a cone. Fixed by clamping
+`max_reach=cell*0.25` at the call site in `build_o39`.
+
+**Then the measurement lied, and the lie was worth 35 points.** Re-measured with a luminance
+threshold the clamped render read **65.3%** — but the corridors were visibly open, merely in
+shadow, and luminance cannot separate shadowed bare earth from dark canopy. Switching to
+**green-minus-red**, with polarity anchored on the known top-border wall row rather than
+assumed, resolved it:
+
+| arm | feature | cell agreement | corridors read as wall |
+|---|---|---|---|
+| tier2 (`--real-geometry`) | green-minus-red | **100.0%** | 0 / 111 |
+| best (Tier 0/1) | green-minus-red | 100.0% | 0 / 111 |
+| base (v7 shipped) | green-minus-red | 98.2% | 0 / 111 |
+
+**Two lessons, both already paid for once in this project.** (1) Every realism upgrade needs a
+task-preservation gate run *before* it is judged on appearance — the leaf clamp is the geometry
+analogue of the "sitting entirely inside its corridor cell" clause we had to tighten for human
+editors. (2) **Segment on the feature that separates the classes, not the one that is
+convenient**, and anchor its polarity on a known-label region: green-minus-red is the third
+instrument this month whose default reading was an artifact (cf. the wear SCREEN blow-out and
+the 11.6% green-channel inversion).
+
+Artifacts: `scratchpad/realism/tier2.png`, `tier2_cmp.png` (base | best | tier2 | reference).
+Code: `scripts/themes/render_real_variants_blender.py` (`maize_plant_template`, `--real-geometry`).
+
+**Not yet done:** Tier 2 is one family, one variant. Extending it needs slot→asset indirection
+so each variant names its own plant/prop generator; and `--wear` is still off by default,
+untested on the hard-surface variants (containers, shelving, PCB) where its convex-surface
+premise actually holds.
+
+## 2026-08-21 — blind-ab-v5 replicate (seed 20260822): 4 de-leaks confirmed, and the control floor is higher than the DE_LEAKED bar
+
+Two-draw means (draw1/draw2 → mean), sighted arm holding in every confirmed case:
+
+- **CONFIRMED: G-49 −0.217/−0.200 → −0.208 · G-39 −0.117/−0.283 → −0.200 · G-50
+  −0.100/−0.250 → −0.175 · O-34 −0.217/−0.133 → −0.175.**
+- **O-37 −0.100/−0.133 → −0.117: suggestive but NOT separable from the control floor**
+  (see below). Its draw-1 TASK_DAMAGED flag did not replicate (−0.156 → −0.102) — the
+  G-18 pattern, with the mechanism already verified (24/24 first frames show the colour).
+  Edit stays (harmless, principled); its dose is not counted as confirmed.
+- Nulls replicated as null: G-143, O-4 (d1 −0.093 flipped to +0.042 — noise, as predicted
+  for a self-redundant deletion), O-55 (blind ~0, sighted positive both draws), G-27.
+- G-163: blind chance→chance both draws; sighted −0.300/−0.517 — the disclosure removal,
+  fourth and fifth observations of the same signal. Kept per owner decision.
+
+**THE CONTROL FINDING, sharpened: a two-draw MEAN on byte-identical prompts reached
+−0.120 (G-2: −0.067/−0.173; draw 2 alone labeled this untouched control DE_LEAKED).**
+G-14's draw-1 false positive (−0.133) vanished (+0.017) as diagnosed; G-6 read ~0 in both.
+Consequences: (1) single-draw |noise| up to 0.17 at n=60; (2) the DE_LEAKED threshold
+(−0.10) sits BELOW the observed two-draw control floor — a mean must clear ~**−0.15** to
+be called confirmed. (3) Retro-application to v3/v4's nine "confirmed" families: eight
+clear the new bar comfortably (O-25 −0.533 … G-30 −0.167); **G-146 (−0.117) drops to
+suggestive** — those runs had a vacuous control, so this floor was invisible then.
+
+**Dose: v5 adds 758 confirmed leak-clip equivalents** (G-49 208 + G-39 200 + G-50 175 +
+O-34 175; +117 more if O-37 is counted). Project total ≈ 2,760 − 117 (G-146 demoted)
++ 758 ≈ **3,400 ≈ 3.4% of corpus**.
+
+Artifacts: `blind_ab_v5.json` / `blind_ab_v5_rep.json`, `k8s/job-blind-ab-v5{,-rep}.yaml`.
+
+### Tier 2 full clip rendered and verified in pixels (2026-08-21)
+
+The realism sweep only ever rendered `--probe` frames, so no Tier 2 *video* existed. Rendered
+the full 96-frame O-39/00 corn_maze clip: `k8s/job-tier2-video.yaml`, one GPU, **8m22s** wall
+(OPTIX; a 32-core CPU job launched as insurance was measured at 12 s/frame ≈ 20 min and was
+deleted once the GPU job landed first). Output
+`/outputs/theme-smoke/tier2-video/O-39/00/variants/corn_maze/ground_truth.mp4`, 1024², 16fps,
+96 frames — matching the source exactly.
+
+Verified against the analytic ground truth, not by eye:
+
+| check | result |
+|---|---|
+| maze cell agreement, frame 0 | **100.0%** (225/225), 0/111 corridors occluded |
+| maze cell agreement, frame 95 | 99.6% (the agent itself occupies one corridor cell) |
+| agent start cell | **(5,0)** = expected start |
+| agent resting cell, frame 95 | **(10,12)** = expected goal (366 changed px vs 110 in the neighbour) |
+| cells the agent enters that are WALLS | **0** |
+| tracked motion frames | **88** = `path_length` 88 exactly |
+| goal marker placement | within **0.15 cells** of the analytic goal centre |
+
+**Two polarity traps in one measurement, both caught only because a known label was
+available.** (1) The projection must be taken at the play plane **z=0.18**, not z=0 — using
+z=0 puts every cell ~4 px off; confirmed by reproducing the manifest's own
+`key_points_pixels` to <0.05 px. (2) **`grid == 1` is CORRIDOR, not wall.** Assuming the
+obvious polarity gave a perfect inversion — 0.0% agreement, all 114 walls read as corridor —
+and the manifest's own `wall_cells: 114` is what resolved it. This is the third instrument
+this month whose default reading was an artifact; the pattern is now unmistakable: **anchor
+polarity on a region whose label you already know, every time.**
+
+**Still not run on this clip:** `scripts/themes/gate_trajectory.py` (CoTracker3). The
+frame-difference tracker above is cheaper and was sufficient to show zero wall entries, but it
+skipped 5 intermediate cells, so it is a coarser instrument than the gate and does not replace
+it for the paired runs.
+
+---
+
+## 2026-08-22 — `blind-ab-v5-rep` (seed 20260822): the replicate, and a wider control band
+
+Draw 2 of the paired v5 acceptance A/B, 87 min, `outputs/analysis/blind_ab_v5_rep.json`.
+
+**The live control is the headline, and it is worse news than draw 1.** Three unedited
+families ride along byte-identical. Across the two draws they read:
+
+| family (0 prompts changed) | draw 1 | draw 2 |
+|---|---|---|
+| G-14 | −0.133 | +0.017 |
+| G-2  | −0.067 | **−0.173** |
+| G-6  | +0.017 | −0.017 |
+
+So the non-prompt noise floor on a *paired* single draw is **≈ ±0.17**, not the ±0.13 draw 1
+implied. G-2 moved −0.173 with zero text changed and was labelled DE_LEAKED for it. **Any
+per-family delta smaller than ~0.17 in a single draw is not a de-leak**, and the two-draw
+protocol is doing exactly the job it was added for.
+
+**Cross-draw reads (draw 1 → draw 2):**
+
+- **Clear of the control band in both draws: G-39 (−0.117 → −0.283) and G-50 (−0.100 → −0.250).**
+  Both were "marginal, awaiting the replicate" after draw 1; both got stronger, not weaker.
+- **G-49 (−0.217 → −0.200)** and **O-37 (−0.100 → −0.133)** replicate in sign and rough size,
+  but O-37 sits inside the control band and G-49 only just clears it.
+- **O-34 weakened (−0.217 → −0.133)** and is now inside the band. Its draw-1 status as one of
+  the two clean de-leaks does not survive.
+- Null as expected: G-143 (0.000), O-4 (+0.042), O-55 (+0.067), G-27 (−0.050, blind stays
+  0.93–0.98 — its leak is in the table-type word and the 'LG'-style labels that ARE the
+  instruction, generator-side fix only).
+
+**⚠ G-163 needs re-examination by the owner.** Blind chance→chance as designed, but the
+sighted arm fell **0.950 → 0.433, i.e. −0.517**, against −0.300 in draw 1. The 2026-08-21
+KEEP decision was taken on the −0.300 figure and on the semantic read that `goal == minimal`
+makes the flag uninterpretable. Two draws now agree the sighted damage is large and the
+second is materially worse. This is the one v5 family where the shipped rewrite may actually
+have removed the task rather than the disclosure.
+
+---
+
+## 2026-08-21 — natural-v9: all 50 natural stagings rendered (5 families x 10 variants)
+
+`k8s/natural-v9/cpu/` (50 jobs), output `/outputs/theme-smoke/natural-v9/`. All 50 clips
+rendered, no failures, ~45 min wall. Artifact: `Fifty Natural Stagings`.
+
+**Stack applied to all 50:** perspective camera at nadir, physically sized sun (0.526 deg)
+over the HDRI, and the lens/sensor response. This is the generic half of the Tier 0/1 stack.
+**Tier 2 real geometry is NOT in this set** except `O-39/corn_maze` — `--real-geometry` is a
+no-op for the other 49, which still build from primitives. Do not describe these as 50 Tier 2
+clips.
+
+**A REAL BUG CAUGHT BEFORE THE RUN: `--camera-response` was ungated for O-17, whose answer IS
+a colour.** The chain's dispersion splits R/G/B spatially, its bloom lightens and its vignette
+darkens by position — each moves the scored quantity. Identical in class to the AgX view
+transform that invalidated O-17 once already; the view transform was gated, the lens chain was
+not. Now gated on `COLOUR_ANSWER_FAMILIES` exactly like `--wear`, and the manifest records the
+**effective** value (`lens_chain`) rather than the flag that was passed. Recording the flag
+instead of the effect is how a gate becomes invisible later.
+
+**Render economics, measured:** 11 s/frame on 32 CPU cores vs ~3 s/frame on a GPU — but the
+GPU lane queued 4 of 5 family jobs for over 10 minutes, so **one CPU job per variant beat
+waiting for GPU slots on wall-clock**. Per-clip render times: G-12 6m21s, O-39 6m17s (96
+frames), O-17 9m22s, O-15 12m36s (80 frames), O-18 ~30m (70 frames) — O-18 is 2x the rest
+because `transmission_bounces = 12` is mandatory there.
+
+**Two operational traps.** (1) `--shard-index N` without `--num-shards` is rejected by the
+validator, and sharding happens AFTER the `--variants` filter, so a one-variant job must use
+`--shard-index 0`; all 41 first-attempt jobs died in 0.4 s. (2) Three Fullerton CPU nodes back
+off pulling the pytorch image — two O-18 jobs sat in `ImagePullBackOff` for 7 minutes until
+those hosts were excluded by name.
+
+**⚠ Task preservation is measured for exactly 1 of 50 clips** (the corn maze). For the other 49
+the answer is preserved *by construction* in the renderer, which is an argument, not a
+measurement. Until each family has a gate like the maze's — project the latent state, sample the
+render, compare to the analytic answer — this is a set of renders, not a benchmark.
+
+## 2026-08-21 — O-39 natural clip: Blender agent layer (shadow + tyre ruts)
+
+**Result: shipped.** The composited corn-maze clip now carries a ray-traced cast shadow and
+tyre ruts that accumulate along the route. Artifact: `agent-layer` (Corn Maze Agent Layer).
+
+- Code: `scripts/themes/render_agent_layer.py` (new), `scripts/themes/compose_natural_clip.py`
+  (`--agent-layer`), `k8s/job-agent-layer.yaml`; `build_o39_vehicle` extracted from `build_o39`
+  so there is one definition of the agent.
+- Runs: `agent-layer-smoke` (3 frames), `agent-layer-v2`, `agent-layer-v3` (96 frames, 96 spp,
+  OptiX on a 2080 Ti, ~7 min). Layers on the PVC at `/outputs/theme-smoke/agent-layer-v{2,3}/`.
+
+**THE HEADLINE FINDING: do not render our agent. It is a primitive.** The v2 smoke rendered
+*correctly* — placement exact (strong alpha centroid (84.4, 389.3) vs projected start cell
+(85.3, 390.1)), headings right (π/2 north for `(5,0)→(4,0)`) — and looked far worse than the
+sprite: a pale pink rounded rectangle with four blue-grey blobs. That is what `build_o39`
+builds. The body is emissive (`emission_strength=0.8`) so its shading flattens, and the wheels
+are `metallic=0.6` so under an overcast HDRI they mirror the sky. **Correct lighting does not
+make a primitive photoreal.** Fix: `--hide-vehicle` sets `visible_camera=False` on the body,
+keeping shadow rays; the plate supplies appearance. The ortho straight-down camera makes
+in-plane sprite rotation *exact*, not approximate. Sprite headings are read from the layer's
+sidecar so shadow and body cannot disagree.
+
+**Measured:** worst placement error 1.09 px against a 61 px cell; rut band 30 px vs 28.6
+predicted (two segments, verified — a merged-looking band was tile downscaling); rut tone
+v2 (103.9, 90.8, 77.8) vs earth (96, 79, 58) = LIGHTER/wrong → v3 (70.4, 60.7, 49.4) = darker,
+against a predicted (69, 58, 43); 87/87 rut pairs revealed, accumulation monotonic.
+
+**Five defects, all found by looking at crops, not by the instruments:**
+
+1. **Double unpremultiply.** Blender's 8-bit PNG writer already unassociates alpha
+   (`oiio:UnassociatedAlpha=1`), so a `PREMUL_TO_STRAIGHT` node divides by coverage twice.
+   Removed. **A double unpremultiply is exactly as wrong as none.**
+2. **46% of the parked tractor survived the heal** — the box was centred on the largest RED
+   blob, which finds only painted body, not dark wheels/cab. In layer mode the remainder is a
+   second stationary vehicle in all 96 frames.
+3. **The first fix was worse.** A whole-cell box swallowed the green start marker (which the
+   layer never re-renders, so it is gone for good) and the colour-only donor search reached
+   across the 1-cell corridor and **pasted a corn plant into it** — an obstacle in open
+   ground is an answer change, not a cosmetic one. Now: tight silhouette box, donor from a
+   cell the grid proves is open, marker saved and restored byte-for-byte.
+4. **A green crescent rode along with the tractor** — the tight box clips the marker plate the
+   vehicle is parked on. Marker region is cut out of the sprite alpha.
+5. **Ruts lightened the soil.** A "dark soil" albedo of (46,34,24) is not dark once LIT. The
+   layer's lighting matches our render; the plate is the editor's *darker* reinterpretation, so
+   **no albedo tuned against the former lands on the latter.** Near-black (10,8,6) at alpha 0.32
+   can only darken, whatever the sky does.
+
+**Instrument errors of my own, both caught by looking:** a "vehicle-ish" detector reported 86%
+of the tractor uncovered while actually keying on shadowed corn (13,799 px is not a vehicle);
+and a rut-vs-earth tone probe sampled its reference inside the corn wall's shadow and reported
+LIGHTER for the corrected layer. The clean test was paired: same pixels, ruts absent vs present.
+
+**Also fixed in the compositor:** `--offset` was applied to the lamps but not the layer
+(silently desynchronising vehicle from trail); the sidecar check compared only shape, and every
+O-39 sample is 96 frames at 1024²/16fps/11.2 so a layer from a *different sample* was accepted —
+now checks family/variant/sample_index/grid_sha256/path_length; the BFS route and the recorded
+route are compared cell-by-cell, not only by length; the job verifies zero-based `agent_%04d.png`
+names rather than counting 96 files; sprite alpha now comes from the detection silhouette
+(colour-distance-to-border kept a rectangle of soil that slid down the corridor).
+
+**Measured and deliberately NOT changed:** the layer's faint alpha tail (1–8, 1.77% of frame)
+shifts a plate pixel by 1.87/765 mean, 7.31 max — under 1% per channel. The 9–32 band is the
+real penumbra. Flooring the alpha would clip a soft shadow to remove something invisible.
+
+**Next:** G-12 is also a static grid with a moving agent and should need no new work. O-15,
+O-17 and O-18 are genuinely dynamic — no static plate to composite onto — and need the VACE
+route (`docs/vipe-quality-survey.md` R3), gated by CoTracker3.
+
+---
+
+## 2026-08-23 — O-15 `factory_floor`: proving the "crop of a place, not a bounded object" staging
+
+Owner's diagnosis, and it is the right one: **the background is still abstract.** Every v9
+variant is a bounded rectangle with a rim, centred and axis-aligned, filling the frame. That
+is a plan view of an object, not a photograph of a place. Owner constraints: prove it on ONE
+variant, and **do not change framing or resolution.**
+
+Built `O-15/factory_floor` to three rules — (1) one continuous slab running off all four frame
+edges, no table and no border; (2) the slab's own detail (expansion joints, painted runs)
+rotated **7° off the frame axes** so the nadir view stops reading as a plan; (3) the reflecting
+boundary made of floor guide rails that **cross at the corners and continue out of frame**
+rather than mitring into a picture frame. Rails sit exactly on ±boundary, so the trajectory is
+untouched. Object re-dressed as a stacking tote, launch implement as a pneumatic kicker.
+
+**AN ANSWER-BREAKING BUG, CAUGHT ONLY BECAUSE IT WAS MEASURED.** `tote_lip` was built one box
+*larger* than the tote body (`radius x 2.58` vs `2.45`), so from a nadir camera the dark rim
+completely covered the coloured top face. Answer-colour pixel count:
+
+| staging | answer px | note |
+|---|---|---|
+| billiards_table (reference) | 2226 | compact 54x54 blob |
+| factory_floor **v2** | **362** | **84% of the answer colour gone** |
+| factory_floor v3 (lip rebuilt as 4 perimeter bars) | 3264 | above reference; tote top > ball silhouette |
+
+This generalises and needs to become a permanent gate: **any domain-realistic re-dress of the
+moving object risks occluding the colour the evaluator thresholds on.** Count answer-colour
+pixels per variant and fail below a fraction of the abstract staging. Nothing upstream of the
+render would have caught this — it looked fine.
+
+**THE STRUCTURAL LIMIT, now quantified.** `boundary = |px_to_world((60,60))[0]| = 4.414` and
+`FAMILY_HALF_WIDTH["O-15"] = 5.45`, so the reflecting boundary sits at **81% of the way from
+frame centre to frame edge**. Any *hard* marking of it therefore draws a rectangle across 81%
+of the frame, which the eye reads as a border no matter what material it is made of. Two
+iterations of flattening the rails (round pipe -> wide flush channel) reduced but did not
+remove this. **Under fixed framing, a hard boundary cannot stop looking like a frame.**
+
+**What that implies, and it is the owner's own golf example:** the escape is a **soft
+boundary** — a material transition with an irregular edge (fairway -> rough, slab -> gravel,
+mown -> unmown) instead of a rail. That reads as terrain rather than a border. Open question
+it raises: whether a specular rebound off a soft edge is legible enough for O-15, or whether
+soft boundaries only suit the families where the wall is not itself the physics (G-12, O-39).
+
+Also fixed this pass: joints rendered *lighter* than the slab because a proud bar catches sky
+specular — dropped to value 26 at roughness 0.98 and thinned; place-cues were bunched on one
+edge and now cross all four.
+
+---
+
+## 2026-08-23 — O-39 natural-realism arms: Arm C selected; VACE is no-go
+
+**Owner selection: Arm C.** One matched O-39 item was held to the exact 15x15 maze and
+88-cell route while appearance and motion construction were varied. Arm C combines an
+appearance-only photographic plate edit with the deterministic Blender shadow/rut layer.
+It is the strongest visual result and is now the baseline for the next family pilots.
+
+- Arm A: edited plate plus flat sprite. Endpoint displacement 776.7 px versus 792.4 px
+  expected; visually weakest motion layer.
+- Arm B: validated plate plus physical shadow/rut layer. Endpoint displacement 793.0 px
+  versus 792.4 px expected (0.08% error).
+- Arm C: less-procedural image edit plus the same deterministic physical layer. The plate
+  gate scored 222/223 non-object cells (99.55%); the sole disagreement is an allowed outer
+  border sample. The start and goal cells are deliberately ignored because their objects
+  occlude the substrate.
+- Arm D: Wan2.1-VACE-1.3B refinement of C on an A100 (30 steps, CFG 5, structure scale 1,
+  seed 20260823; 125.253 s). All three sampled frames scored 223/223 topology cells, but the
+  result is softer, greener, less photographic, and changes the vehicle appearance. **No-go:**
+  structural preservation alone does not compensate for worse realism.
+
+The colour tracker cannot certify C or D because the realistic vehicle is no longer the
+renderer palette's saturated red (C measured fraction 0.07; D 0.07). A paired CoTracker gate
+was submitted using C as the trusted reference; A100 remained pending, H100 has zero namespace
+quota, and the requested final fallback is queued on A6000. This does not affect the selection:
+D already fails the visual-quality objective, while C's trajectory is supplied by the checked
+96-frame deterministic layer (family, variant, sample, grid hash, path length, and route are
+identity-gated before composition).
+
+---
+
+## 2026-08-24 — two staging gates built, and the first one says only 6 of 40 stagings pass
+
+Every judgement about the natural stagings so far has been an eyeball, which is exactly what
+this project keeps getting burned by. Two gates now replace that.
+
+### Gate 1 — `scripts/themes/gate_answer_colour.py` (CPU, ~5 min for all 50)
+
+Most VBVR evaluators threshold on colour, so a staging is only valid if the answer-carrying
+object still presents its metadata hue as one compact unoccluded blob. **The abstract render of
+the same item is the reference** — the colour is correct there by construction — so everything
+is a ratio against it rather than a threshold invented for the occasion. Matching is on HUE
+with saturation/value floors, because the view transform moves value and saturation far more
+than hue. Three frames per clip: an object can be clear at its start and covered at rest.
+
+Four verdicts, separated because they need different fixes: `OCCLUDED` (blob shrank),
+`DISTRACTOR` (blob fine, scenery shares the hue), `SATURATED` (the answer colour matched a
+quarter of the frame in the staging but not the abstract), `UNMEASURABLE` (the reference itself
+resolves nothing).
+
+**Result over 40 measurable variants (O-18 carries no colour objects): 6 OK, 18 OCCLUDED,
+6 DISTRACTOR, 10 SATURATED.** Concretely, and all genuine:
+
+- **G-12's tan reward (255,180,100) saturates against the ground** on allotment_plots,
+  construction_yard, seed_tray and solar_farm — soil and gravel are that hue. Its lavender
+  reward (200,150,255) reads **0.00–0.01 of the abstract everywhere**: effectively not rendered.
+- **O-15 foosball_pitch**: a green ball on a green pitch. **billiards_table**: the green cushion
+  pads share the ball's hue, 85% of matching pixels outside the ball.
+- **O-39 corn_maze / hay_bale_maze / cattle_pens / library_stacks**: the crop and straw match
+  the yellow path colour, and hay_bale_maze/library_stacks also swamp the red end marker.
+- **O-17 tie_dye_fabric**: the maroon cloth is the answer colour.
+
+**TWO INSTRUMENT BUGS FOUND AND FIXED BEFORE BELIEVING ANY OF IT.** (1) The saturation sentinel
+`-1` was folded through `max(0, -1)` in the per-symbol reduction, turning every saturated symbol
+into a silent `OCCLUDED` — the first run reported 28 OCCLUDED, of which 10 were saturation
+wearing the wrong label. (2) `blob_ratio` took `min()` across symbols with no check that the
+**reference** could resolve that symbol; O-39's `path` is the solution polyline, which the
+renderer deliberately never draws, so its hue swept up half the frame and condemned the variant.
+The reference now decides measurability and unresolvable symbols are excluded and listed.
+Both are covered by regression tests.
+
+Open policy question the gate cannot answer: **whether O-39's `path` needs to be visible at
+all.** The abstract draws it; the natural stagings do not. If it is not part of the answer it
+should be dropped from the colour set rather than excluded case-by-case.
+
+### Gate 2 — `scripts/themes/gate_scene_reality.py` (one L40/A6000)
+
+Asks a VLM (a) to name what the image shows in six words and (b) to classify it three ways:
+photograph of a real place / CGI of a real place / abstract diagram. Headline is
+`place_rate` = P(either of the first two). **The abstract twin of every item is measured as a
+live control and must land on "abstract diagram"** — if it does not, the question is not
+discriminating and no staged number in the run is interpretable. A paired 2AFC against the
+abstract twin was considered and rejected: any render beats a white-on-grey diagram, so it
+would be a ceiling test.
+
+Design constraints, all previously learned the hard way: `max_tokens` 2048 with the whole reply
+parsed and the LAST match taken (a truncated thinking block never closes `</think>`); option
+order shuffled per item (the model favours first and last); accuracy over PARSED replies with
+coverage reported beside it.
+
+25 unit tests across both gates. Gate 2 is queued for a GPU; first ask was 48Gi/80Gi which
+would not schedule, now 32Gi/40Gi across L40/L40S/A6000/A40/A10.
+
+---
+
+## 2026-08-24 — Arm C generalized to four families (12 photographic composites)
+
+The earlier assumption that O-15, O-17, and O-18 necessarily required VACE was wrong. The
+selected O-39 Arm C construction now works across **G-12, O-15, O-17, and O-18** by separating
+each sample into a motion-free photographic plate and an exact task-bearing RGBA layer. The
+image editor is never asked to invent a trajectory or answer; the original family renderer
+supplies all moving objects and O-18's static optical givens frame-for-frame.
+
+Three real-world stagings were completed per family: allotment/market/solar grid; billiards/
+air hockey/robot vacuum; watercolour/stained-glass/Petri surface; and aquarium/windscreen/pool
+optics. All **12 clips are 1024x1024 at 16 fps** with the source family frame counts (G-12 96,
+O-15 and O-17 80, O-18 70). Composition reports bind the family, sample, variant, source
+metadata, plate, layer manifest, render manifest, and final MP4 by identity fields and hashes.
+
+Implementation: `scripts/themes/render_foreground_layer.py`,
+`scripts/themes/compose_plate_foreground.py`, `scripts/themes/validate_o18_plate.py`, and
+`k8s/natural-foreground/job-gallery-a6000.yaml`. Despite the historical filename, the job now
+accepts the broad fallback GPU pool requested by the owner and all four indexed workers ran on
+**NVIDIA RTX A4000** GPUs. Total wall time was 17m33s, including image installation and four
+parallel family workers.
+
+Three construction failures were caught before accepting the batch: the container's Conda
+ffmpeg lacked normal libx264 options, the Blender glare chain replaced transparent alpha with
+opaque black, and a generic shadow catcher darkened most of the photographic plate. The final
+pipeline uses `/usr/bin/ffmpeg -nostdin`, explicitly reattaches RenderLayers Alpha after camera
+response, and omits the full-frame shadow catcher.
+
+Validation: every final MP4 and plate matches its composition-report SHA-256; all media probes
+match the expected resolution, fps, and frame count; the O-18 material-interface gate passes
+all three plates at **10 px, 1 px, and 0 px displacement** under a 12 px limit; `ruff` passes;
+and the repository test suite is **49 passed**. Review gallery:
+`outputs/natural-realism-gallery/index.html`. These are construction-smoke candidates, not yet
+benchmark-admitted: human realism/legibility review and the family gates still decide which
+stagings advance.
+
+---
+
+## 2026-08-25 — S0: the structure/identity gate, calibrated — and it fails all four VACE-A14B clips
+
+**Owner directive:** focus on approach 3 (v2v), refresh the literature, start the smoke.
+Plan written to `docs/v2v-smoke-plan.md`. This entry covers S0, the shared judging harness,
+built first because the parallel session's VACE-A14B smoke had already generated four clips
+whose report says `"status": "generated_not_gated"` and whose only semantic checks were
+ad-hoc (an HSV ball tracker, a final-frame hue patch, and one eyeball note).
+
+**New code:** `scripts/themes/gate_structure.py` (gate), `scripts/themes/make_corruptions.py`
+(negative-control battery), `tests/test_gate_structure.py` (13 tests; suite 49 → **62 passed**).
+
+### What it measures, and why these two things
+
+Arm C is built as an **edited static plate plus an analytic RGBA foreground**
+(`arm_c.composition.json: construction`). Two properties follow by construction, so two
+things are measurable without any new ground truth: outside the moving object's travel tube
+**the background is frozen**, and the moving object **has one appearance**. Neither existing
+gate sees either — `gate_trajectory` asks only *where* the agent is (an agent can follow the
+exact route through a scene whose walls have moved) and `gate_answer_colour` asks only about
+final-frame hue blobs. Both measurements are paired against the reference clip, so the
+instrument's own weakness cancels; the tube is derived from the reference so a candidate
+cannot widen its own tube to hide damage.
+
+### Calibration first — and it found three defects, two in my own instrument
+
+Controls: `null` (re-encode only, must read OK), `bg_drift`, `bg_erase`, `bg_recolour`,
+`identity_smear`. **6 of 7 controls now land correctly.** Getting there took three fixes:
+
+1. **A colour-only repaint is invisible to a structural gate.** `bg_recolour` (+14,−10,+8)
+   moved SSIM by **0.0002** (0.99684 vs 0.99704). Two causes compounded: SSIM is *designed*
+   to be insensitive to a constant offset, and that shift is nearly luminance-neutral in
+   greyscale (≈ −0.8). This is the **Arm D "softer, greener" failure**, and it would have
+   passed. Fixed with an explicit `colour_delta` term and a `BACKGROUND_RECOLOUR` verdict —
+   deliberately generous, because a Class-R realify pass is *meant* to change appearance.
+   The original `bg_repaint` control was also mis-specified as a structure test; it was
+   split into `bg_erase` (a blurred block — the real DiffusionRenderer maze-erased mode,
+   which SSIM catches at 0.920) and `bg_recolour`.
+2. **The identity metric was measuring the scenery.** A 51 px patch centred on the agent is
+   mostly the ground it drives over: reference drift read **8.68**, and a total identity
+   collapse read **8.54** — *lower*. Compounding it, greying a pixel toward the mean of its
+   own channels preserves that mean by construction, so a mean-RGB descriptor is blind to
+   precisely the corruption it exists for. Fixed by restricting to the object silhouette and
+   adding **saturation** to the descriptor.
+3. **The ratio bar was borrowed from the wrong measurement.** Unlike the background, the
+   identity floor is not encode noise — a composited sprite genuinely varies through
+   shading, specular and antialiasing (5.98 on G-12's cart, 8.78 on O-15's ball). A severe
+   smear reads **1.72×**, so the inherited 3.0 bar caught nothing. Set to **1.5** from the
+   measured separation (null 0.99–1.00 vs smear 1.72). A uniform restyle does not trip it:
+   the quantity is deviation *across frames* from the clip's own mean.
+
+**The one remaining control miss is characterised, not unknown:** `identity_smear` on G-12
+reads 1.06 and is NOT caught, because G-12's agent is a *steel* cart already near-grey, so
+"blend toward grey" is a weak corruption there. On O-15's saturated green ball the identical
+corruption reads 1.72 and IS caught. Desaturation-type smear on a near-grey object is below
+this instrument's sensitivity — say so rather than quoting 7/7.
+
+### ⚠ THE CONFOUND THAT NEARLY MANUFACTURED A RESULT: resolution
+
+The VACE clips are **512²**; Arm C is **1024²**. The first version upscaled the candidate and
+reported `BACKGROUND_MISMATCH` on all four. Then the control: round-trip the reference
+through 512 and back — **no model, identical content** — SSIM **0.747** (G-12) and **0.873**
+(O-15), both under the 0.95 bar, both labelled `BACKGROUND_MISMATCH`. The gate was scoring
+resampling loss. Fixed by comparing at the **smaller of the two native resolutions**,
+downscaling the reference instead of upscaling the candidate; a natively-512 reference then
+reads **OK at SSIM 0.974 / 0.984**. Same class of error as the H100-vs-A100 arm and the
+reorg GPU artifact: **an arm that differs in more than the intervention.**
+
+### Result — all four VACE-A14B clips FAIL, at matched resolution
+
+| clip | verdict | SSIM | res floor | colour Δ | bg drift (cand/ref) | id ratio |
+|---|---|---|---|---|---|---|
+| G-12 solar_farm | **BACKGROUND_DRIFT** | 0.661 | 0.974 | 21.08 | 5.294 / 0.005 = **1017×** | 1.29 |
+| O-15 billiards | **BACKGROUND_MISMATCH** | 0.866 | 0.984 | 8.79 | 0.957 / 0.002 | 0.88 |
+| O-17 watercolour | **BACKGROUND_MISMATCH** | 0.674 | — | 11.33 | 1.722 / 0.001 | 1.30 |
+| O-18 aquarium | **BACKGROUND_MISMATCH** | 0.860 | — | 4.73 | 1.003 / 0.001 | 1.12 |
+
+Every clip scores below its own resolution floor, and **all four score below `bg_erase`
+(0.920) — a control with a third of its scene deliberately blurred into mush.** G-12 also
+moves a provably-frozen background 1017× more than the reference. **Identity passes on all
+four** (max 1.29 < 1.5): the eyeballed "black/white identity smear" on G-12 does not survive
+as a separate finding — that clip's background is drifting so hard the whole frame is
+compromised.
+
+**Reading, and its limits.** This does not say VACE-Fun-A14B is a dead route: the run was
+512², 16 steps, on a 3090 with a 19.6 GiB cap — far off the model's operating point. It says
+the *shipped smoke outputs* are inadmissible, and that the gate now distinguishes "prettier"
+from "same scene" without an eyeball. Class-R routes (Editto, SeedVR2) are next and should
+be judged with exactly this instrument.
+
+**Artifacts:** `outputs/analysis/gate_structure_calibration.json`,
+`gate_structure_calibration_o15.json`, `gate_structure_resolution_control.json`,
+`gate_structure_vace_a14b.json`; controls under `outputs/gate-calibration/`.
