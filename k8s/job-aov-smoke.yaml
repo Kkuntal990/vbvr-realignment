@@ -1,0 +1,96 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: aov-smoke
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: aov-smoke
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: aov-smoke
+    spec:
+      restartPolicy: Never
+      # CPU-only on purpose: this renders three frames to prove the G-buffer passes land
+      # with the right names, ranges and counts.  It is a correctness check, not a render
+      # job, so it has no business holding a GPU.
+      #
+      # NO tolerations (admin policy 2026-06-26) -- target nodes by affinity only.
+      containers:
+      - name: smoke
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          set -o pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+          BLENDER_ROOT=/opt/blender-4.3.2-linux-x64
+          curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          WS=/outputs/theme-real-v3-workspace
+          OUT=/outputs/theme-smoke/aov-smoke
+
+          # --probe renders first/mid/final only, so three frames per clip prove the
+          # pass wiring without paying for a whole clip on CPU.
+          # NOTE: no --motion-blur.  Cycles refuses to produce the vector pass while
+          # motion blur is on, and the renderer now says so out loud rather than writing
+          # a silent field of zeros.
+          "$BLENDER_ROOT/blender" --background --python-exit-code 1 --python \
+            "$WS/scripts/themes/render_real_variants_blender.py" -- \
+            --input-root "$WS/outputs/theme-smoke/review-v2" \
+            --output-root "$OUT" \
+            --assets-root "$WS/assets/theme-real-v3/textures" \
+            --hdri-root "$WS/assets/theme-real-v3/hdri" \
+            --pbr-root "$WS/assets/theme-real-v3/pbr" \
+            --families "O-15,O-39" \
+            --variants "billiards_table,corn_maze" \
+            --num-samples 1 \
+            --resolution 512 --samples 8 \
+            --scene-detail real --camera ortho \
+            --probe --overwrite --aov \
+            --engine cycles --device cpu
+
+          echo "=== G-buffer output ==="
+          for d in $(find "$OUT" -type d -name gbuffer); do
+            echo "--- $d"
+            ls "$d" | head -12
+            echo "    files: $(ls "$d" | wc -l)"
+          done
+          echo "=== manifest gbuffer block ==="
+          for m in $(find "$OUT" -name render_manifest.json); do
+            python3 -c "
+          import json,sys
+          d=json.load(open('$m'))
+          print('$m')
+          print(json.dumps(d['renderer'].get('gbuffer'), indent=2))
+          "
+          done
+          echo "=== AOV SMOKE COMPLETE ==="
+        resources:
+          limits:
+            cpu: "16"
+            memory: 32Gi
+          requests:
+            cpu: "16"
+            memory: 32Gi
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: dev-shm
+          mountPath: /dev/shm
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 4Gi

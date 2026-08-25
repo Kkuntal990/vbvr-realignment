@@ -1,0 +1,77 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-v9-g-12
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: natural-v9, family: "g-12"}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: natural-v9, family: "g-12"}
+    spec:
+      restartPolicy: Never
+      # One job per family: all 10 variants of sample 00 with the natural stack.
+      # Sharded by --families rather than --num-shards so each job's shard summary is
+      # attributable to a family; --shard-index only keeps the summary filenames apart.
+      # NO priorityClassName (H100-only exception). NO tolerations (admin policy 2026-06-26).
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-GeForce-RTX-3090, NVIDIA-A10, NVIDIA-GeForce-RTX-4090,
+                         NVIDIA-L40, NVIDIA-L40S, NVIDIA-RTX-A6000, NVIDIA-L4]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          set -o pipefail
+          peek() { local n="$1"; shift; "$@" > /tmp/peek.txt 2>&1 || true; head -n "$n" /tmp/peek.txt || true; }
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+          nvidia-smi || true
+          BLENDER=/opt/blender-4.3.2-linux-x64/blender
+          curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/b.tar.xz
+          tar -xJf /tmp/b.tar.xz -C /opt
+          WS=/outputs/theme-real-v3-workspace
+          OUT=/outputs/theme-smoke/natural-v9
+          mkdir -p "$OUT"
+          LOG="$OUT/g-12.log"
+
+          time "$BLENDER" --background --python-exit-code 1 --python \
+            "$WS/scripts/themes/render_real_variants_blender.py" -- \
+            --input-root "$WS/outputs/theme-smoke/review-v2" \
+            --assets-root "$WS/assets/theme-real-v3/textures" \
+            --hdri-root "$WS/assets/theme-real-v3/hdri" \
+            --pbr-root "$WS/assets/theme-real-v3/pbr" \
+            --families G-12 --num-samples 1 --shard-index 0 \
+            --resolution 1024 --samples 32 --scene-detail real \
+            --overwrite --engine cycles --device optix \
+            --camera perspective --camera-tilt 0 --sun --camera-response --real-geometry \
+            --output-root "$OUT" 2>&1 | tee "$LOG" || { peek 60 tail -60 "$LOG"; exit 1; }
+
+          echo "=== G-12 outputs ==="
+          peek 20 find "$OUT/G-12" -name "ground_truth.mp4"
+          echo "=== NATURAL V9 G-12 COMPLETE ==="
+        resources:
+          limits: {cpu: "8", memory: 24Gi, nvidia.com/gpu: "1", ephemeral-storage: 60Gi}
+          requests: {cpu: "8", memory: 24Gi, nvidia.com/gpu: "1", ephemeral-storage: 60Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 4Gi}

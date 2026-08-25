@@ -1,0 +1,114 @@
+# Blind solvability for the eligible Pure_Reasoning families the first sweep never reached.
+#
+# The 2026-08-17 sweep selected on leak capacity (--min-bits 7.0) plus zero-bit controls, so
+# it measured 14 families. Five eligible ones fell below that bar and were never probed at
+# all - G-12 (2.99 bits), G-14 (2.58), G-16 (5.10), G-43 (2.00), O-47 (3.23). Bits predicts
+# blind accuracy at only r = +0.68, which ranks families but does not license skipping them,
+# so probe the remainder by name. O-52 rides along for a longer-budget retry.
+#
+# Original header follows.
+#
+# Blind-solvability probe: does the PROMPT ALONE identify a VBVR task's outcome?
+#
+# 4-way forced choice over final frames (correct + 3 sibling distractors from the SAME
+# generator), asked twice per item: blind (no first frame) and sighted (first frame shown).
+# Chance = 0.25. Blind >> 0.25 means the prompt leaks the answer.
+#
+# Scoring is exact letter match - NO judge model grades free text (this project's VLM judge
+# is disproven for that). Zero-bit families are included as negative controls: their prompt
+# is identical across all 1000 clips, so blind MUST sit at chance.
+#
+# Accuracy is computed over PARSED replies only, with coverage reported alongside; a
+# family under 0.80 coverage is not interpretable. The correct option is balanced
+# round-robin across A/B/C/D so a position-biased model cannot look like signal.
+#
+# Runs in the A100 lane - see the resources block for why the A6000 lane was abandoned.
+# NO tolerations (admin policy), NO priorityClassName (priority-0 is correct here).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: blind-probe-rest
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: blind-probe-rest}
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels: {app: think-gen, task: blind-probe-rest}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: probe
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -e; set -o pipefail
+          SRC="${SRC_DIR}"
+          export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+          export VLLM_WORKER_MULTIPROC_METHOD=spawn
+          echo "=== blind-probe on $(hostname) ==="
+          nvidia-smi -L || true
+          apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 2>&1 | tail -1
+          pip install -U pip 2>&1 | tail -1
+          # vLLM pulls a torch new enough for recent transformers; a transformers-only
+          # install on this image's torch 2.4.0 dies with "cannot import name 'DTensor'".
+          # --no-cache-dir: the wheel cache alone is several GB of ephemeral storage.
+          pip install --no-cache-dir "vllm==0.23.0" "transformers>=4.57.1" \
+            "qwen-vl-utils>=0.0.14" opencv-python-headless pillow 2>&1 | tail -3
+          df -h /tmp / 2>/dev/null | tail -3
+          ls -d "$HF_HOME"/hub/models--*Qwen3-VL-8B* >/dev/null 2>&1 \
+            && echo "[preflight] Qwen3-VL-8B cached" \
+            || echo "!!! [preflight WARN] Qwen3-VL-8B NOT under $HF_HOME"
+          python "$SRC/scripts/probe/blind_solvability.py" \
+            --model "${MODEL}" \
+            --n-per-family "${N_PER_FAMILY}" \
+            --families-file "${FAMILIES_FILE}" \
+            --image-px "${IMAGE_PX}" \
+            --max-tokens "${MAX_TOKENS}" \
+            --out "${OUT_JSON}" 2>&1 | tee "${OUT_LOG}"
+          echo "=== BLIND_PROBE_REST_DONE ==="
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        - {name: HF_HOME, value: "/outputs/cache/hf"}
+        - {name: SRC_DIR, value: "/outputs/probe-src-v3"}
+        - {name: MODEL, value: "Qwen/Qwen3-VL-8B-Thinking"}
+        - {name: N_PER_FAMILY, value: "60"}
+        - {name: FAMILIES_FILE, value: "/outputs/analysis/blind_todo.json"}
+        - {name: IMAGE_PX, value: "336"}
+        # 3072, not the 2048 the first sweep used: O-52 still ran out of budget there and
+# only 25% / 12% of its replies parsed, which is why its result was uninterpretable.
+        - {name: MAX_TOKENS, value: "3072"}
+        - {name: OUT_JSON, value: "/outputs/analysis/blind_probe_rest.json"}
+        - {name: OUT_LOG, value: "/outputs/analysis/blind_probe_rest.log"}
+        - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+        # A100 lane. The A6000 lane was tried first (correct per CLAUDE.md for inference)
+        # but sat Pending 2026-08-17: `nvidia.com/rtxa6000` is advertised in allocatable yet
+        # does not schedule, and the generic-gpu + product-affinity form still failed on
+        # "Insufficient memory" even at 16Gi. The namespace holds a dedicated a100 quota
+        # (8, unused) and no training is running, so take that lane for this short probe.
+        # ephemeral-storage must fit the vLLM + torch + CUDA wheel install: a 16Gi limit
+        # got the pod EVICTED ("ephemeral local storage usage exceeds the total limit of
+        # containers 16Gi") ~4 min in, before the model ever loaded. 30Gi with
+        # --no-cache-dir is comfortable. Keep every limit/request ratio <= 1.2 (Nautilus
+        # admission rule).
+        resources:
+          limits: {nvidia.com/a100: "1", cpu: "5", memory: "24Gi", ephemeral-storage: "36Gi"}
+          requests: {nvidia.com/a100: "1", cpu: "5", memory: "20Gi", ephemeral-storage: "30Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: kubernetes.io/hostname, operator: NotIn, values: ["alveo.sdsu.edu"]}
+              - {key: nvidia.com/gpu.product, operator: In, values: ["NVIDIA-A100-SXM4-80GB"]}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

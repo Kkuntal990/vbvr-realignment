@@ -1,0 +1,81 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-vace-a14b-smoke-v100
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: natural-vace-a14b-smoke}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: natural-vace-a14b-smoke}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [Tesla-V100-SXM2-32GB]
+      containers:
+      - name: generate
+        image: pytorch/pytorch:2.7.1-cuda12.8-cudnn9-devel
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg git libgl1 libglib2.0-0 >/tmp/apt.log
+          nvidia-smi
+
+          WORK=/scratch/vace-a14b
+          INPUT=/outputs/theme-smoke/natural-vace-a14b-smoke
+          RUNNER=/outputs/theme-real-v3-workspace/scripts/themes
+          mkdir -p "$WORK" /outputs/cache/diffsynth-a14b
+          test -s "$INPUT/smoke_manifest.json"
+          test -s "$RUNNER/run_vace_a14b_batch.py"
+          test -s "$RUNNER/run_vace_refinement.py"
+
+          git clone -q https://github.com/modelscope/DiffSynth-Studio.git \
+            "$WORK/DiffSynth-Studio"
+          git -C "$WORK/DiffSynth-Studio" checkout -q \
+            6f196ba40c3cdd14e05783acf4d3631a984a42e4
+          pip install -q -e "$WORK/DiffSynth-Studio"
+
+          cd /outputs/cache/diffsynth-a14b
+          python "$RUNNER/run_vace_a14b_batch.py" \
+            --root "$INPUT" \
+            --height 768 --width 768 \
+            --steps 30 --cfg-scale 5.0 --vace-scale 1.0 \
+            --seed 20260824 --vram-buffer-gib 6
+        env:
+        - {name: MODELSCOPE_CACHE, value: /outputs/cache/modelscope}
+        - {name: HF_HOME, value: /outputs/cache/hf}
+        - {name: PYTORCH_CUDA_ALLOC_CONF, value: expandable_segments:True}
+        - name: HUGGING_FACE_HUB_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        resources:
+          limits: {cpu: "2", memory: 64Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "2", memory: 64Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: scratch, mountPath: /scratch}
+        - {name: dev-shm, mountPath: /dev/shm}
+      tolerations:
+      - key: nvidia.com/gpu
+        operator: Exists
+        effect: PreferNoSchedule
+      - key: nautilus.io/issue
+        operator: Exists
+        effect: NoSchedule
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: scratch
+        emptyDir: {sizeLimit: 100Gi}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 32Gi}

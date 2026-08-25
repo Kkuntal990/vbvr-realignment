@@ -1,0 +1,193 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dr-probe
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: dr-probe
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: dr-probe
+    spec:
+      restartPolicy: Never
+      # Phase 1a GO/NO-GO: inverse-render clips we already have, then forward-render them.
+      # Answers "is a neural render of our scene visibly more photoreal than Cycles?" and
+      # its G-buffer dump doubles as the encoding oracle for the exact-AOV work.
+      #
+      # THREE FAILURES FROM THE FIRST ATTEMPT ARE FIXED HERE:
+      #  1. `find ... | head -40` under `set -o pipefail` KILLED the script. head exits at
+      #     40 lines, find takes SIGPIPE and returns non-zero, pipefail propagates it and
+      #     set -e ends the run -- one line before the copy that would have saved 95
+      #     minutes of inverse output. Every preview now goes through peek().
+      #  2. Output went to an emptyDir, so that death destroyed all of it. The inverse now
+      #     writes STRAIGHT TO THE PVC; it is ~200 MB and cephfs handles it comfortably.
+      #  3. The forward renderer needs nvdiffrast, which is absent from the repo's own
+      #     requirements.txt. Installed UP FRONT so both passes run in one job and the
+      #     expensive inverse is never paid for twice.
+      #
+      # NO tolerations (admin policy 2026-06-26) -- target nodes by affinity only.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              # ~27 GB peak (measured 26,469 MiB), so a 24 GB card OOMs.
+              - key: nvidia.com/gpu.product
+                operator: In
+                values:
+                - NVIDIA-L40
+                - NVIDIA-RTX-A6000
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                - alveo.sdsu.edu
+                - uicnrp-fiona2
+                - uicnrp-fiona2.evl.uic.edu
+      containers:
+      - name: probe
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          set -o pipefail
+          # `producer | head` is a normal idiom that pipefail turns into a fatal error.
+          # Route every preview through this instead of piping into head/tail directly.
+          peek() { local n="$1"; shift; "$@" > /tmp/peek.txt 2>&1 || true; head -n "$n" /tmp/peek.txt || true; }
+
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg git build-essential >/tmp/apt.log
+          nvidia-smi || true
+
+          DEST=/outputs/tools/diffusion-renderer
+          SCRATCH=/scratch/dr
+          OUT=/outputs/theme-smoke/dr-probe
+          mkdir -p "$SCRATCH" "$OUT"
+
+          echo "=== restoring env ==="
+          time tar -C "$SCRATCH" -xzf "$DEST/env.tar.gz"
+          time tar -C "$SCRATCH" -xzf "$DEST/repo.tar.gz"
+          ENV_PREFIX="$SCRATCH/env"
+          export PATH="$ENV_PREFIX/bin:$PATH"
+          export CONDA_PREFIX="$ENV_PREFIX"
+          export CUDA_HOME="$ENV_PREFIX"
+          cd "$SCRATCH/repo"
+          export PYTHONPATH=$(pwd)
+
+          # nvdiffrast BEFORE any generation: discovering it missing after the inverse pass
+          # is what split this into two jobs last time.
+          if ! python -c "import nvdiffrast" 2>/dev/null; then
+            echo "=== installing nvdiffrast (absent from their requirements.txt) ==="
+            pip install --no-cache-dir ninja imageio >/dev/null 2>&1 || true
+            # --no-build-isolation is REQUIRED here and nvdiffrast says so itself: its
+            # setup step imports torch to probe CUDA, and build isolation hides the torch
+            # in this env. Note this is the exact OPPOSITE of transformer-engine, which
+            # failed BECAUSE that flag was passed. Read each package's own error.
+            pip install --no-cache-dir --no-build-isolation git+https://github.com/NVlabs/nvdiffrast.git \
+              > "$OUT/nvdiffrast-install.log" 2>&1 || { peek 40 tail -40 "$OUT/nvdiffrast-install.log"; exit 1; }
+            tar -C "$SCRATCH" -czf "$DEST/env.tar.gz.tmp" env && mv "$DEST/env.tar.gz.tmp" "$DEST/env.tar.gz"
+          fi
+          python -c "import torch, transformer_engine, nvdiffrast; print('deps ok', torch.cuda.is_available())"
+
+          # Six clips, not ten: the inverse costs ~9 min/clip (one generation pass PER
+          # G-buffer), and six still spans all five families including the two the owner
+          # rated best and the one rated worst.
+          CLIPS="${CLIPS:-v7-video/G-12/00/variants/construction_yard
+          v7-video/O-15/00/variants/billiards_table
+          v7-video/O-17/00/variants/filter_lightbox
+          v7-video/O-18/00/variants/fog_tank
+          v7-video/O-39/00/variants/corn_maze
+          v7-video/O-39/01/variants/container_yard}"
+
+          FRAMES="${FRAMES:-57}"
+          RES="${RES:-1024x1024}"
+          FRAMEROOT="$SCRATCH/frames"
+          mkdir -p "$FRAMEROOT"
+          echo "=== extracting frames at $RES, $FRAMES frames ==="
+          for c in $CLIPS; do
+            tag=$(echo "$c" | sed 's#/variants/#_#; s#/#_#g')
+            src="/outputs/theme-smoke/$c/ground_truth.mp4"
+            if [ ! -f "$src" ]; then echo "MISSING $src"; continue; fi
+            mkdir -p "$FRAMEROOT/$tag"
+            ffmpeg -loglevel error -y -i "$src" \
+              -vf "scale=${RES%x*}:${RES#*x}:flags=lanczos" \
+              -frames:v "$FRAMES" "$FRAMEROOT/$tag/frame_%04d.png"
+            echo "  $tag -> $(ls "$FRAMEROOT/$tag" | wc -l) frames"
+          done
+
+          # ---- inverse: straight to the PVC so a pod death cannot destroy the output ----
+          INV="$OUT/inverse"
+          mkdir -p "$INV"
+          echo "=== INVERSE (G-buffer estimation) -> $INV ==="
+          python cosmos_predict1/diffusion/inference/inference_inverse_renderer.py \
+            --checkpoint_dir "$DEST/checkpoints" \
+            --diffusion_transformer_dir Diffusion_Renderer_Inverse_Cosmos_7B \
+            --dataset_path="$FRAMEROOT" \
+            --num_video_frames "$FRAMES" \
+            --group_mode folder \
+            --video_save_folder="$INV" > "$OUT/inverse.log" 2>&1
+          peek 30 find "$INV" -maxdepth 2
+
+          # The inverse writes gbuffer_frames/<tag>/NNNN.NNNN.<label>.jpg -- already the
+          # ".<label>." naming VideoGBufferDataset globs for, so no conversion is needed.
+          GBUF="$INV/gbuffer_frames"
+          if [ ! -d "$GBUF" ]; then echo "ERROR: no gbuffer_frames under $INV"; exit 1; fi
+          echo "gbuffer clips: $(ls "$GBUF" | wc -l)"
+
+          echo "=== FORWARD (relight) ==="
+          python cosmos_predict1/diffusion/inference/inference_forward_renderer.py \
+            --checkpoint_dir "$DEST/checkpoints" \
+            --diffusion_transformer_dir Diffusion_Renderer_Forward_Cosmos_7B \
+            --dataset_path="$GBUF" \
+            --num_video_frames "$FRAMES" \
+            --envlight_ind "${ENVLIGHTS:-0}" \
+            --use_custom_envmap=True \
+            --video_save_folder="$OUT/forward" > "$OUT/forward.log" 2>&1
+          peek 30 find "$OUT/forward" -maxdepth 2
+          peek 10 du -sh "$OUT/forward"
+          echo "=== DR PROBE COMPLETE ==="
+        env:
+        - name: ENVLIGHTS
+          value: "0"
+        - name: FRAMES
+          value: "57"
+        - name: HUGGING_FACE_HUB_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        - name: HF_HOME
+          value: "/outputs/cache/hf"
+        resources:
+          limits:
+            cpu: "4"
+            memory: 40Gi
+            ephemeral-storage: 100Gi
+            nvidia.com/gpu: "1"
+          requests:
+            cpu: "4"
+            memory: 40Gi
+            ephemeral-storage: 100Gi
+            nvidia.com/gpu: "1"
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: scratch
+          mountPath: /scratch
+        - name: dev-shm
+          mountPath: /dev/shm
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: scratch
+        emptyDir:
+          sizeLimit: 100Gi
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 16Gi

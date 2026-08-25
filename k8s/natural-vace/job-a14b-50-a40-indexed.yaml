@@ -1,0 +1,94 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-vace-a14b-50-a40
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: natural-vace-a14b-50-a40}
+spec:
+  completions: 7
+  parallelism: 3
+  completionMode: Indexed
+  backoffLimitPerIndex: 3
+  maxFailedIndexes: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: natural-vace-a14b-50-a40}
+    spec:
+      restartPolicy: Never
+      activeDeadlineSeconds: 86400
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A40]
+      containers:
+      - name: generate
+        image: pytorch/pytorch:2.7.1-cuda12.8-cudnn9-devel
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          case "$JOB_COMPLETION_INDEX" in
+            0) FAMILY=O-18 ;;
+            1) FAMILY=O-24 ;;
+            2) FAMILY=O-32 ;;
+            3) FAMILY=O-39 ;;
+            4) FAMILY=O-45 ;;
+            5) FAMILY=O-55 ;;
+            6) FAMILY=O-62 ;;
+            *) echo "Unexpected index: $JOB_COMPLETION_INDEX" >&2; exit 2 ;;
+          esac
+          echo "Starting five-variant A14B batch for $FAMILY on $(hostname)"
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg git libgl1 libglib2.0-0 >/tmp/apt.log
+          nvidia-smi
+          WORK=/scratch/vace-a14b-50
+          INPUT=/outputs/theme-smoke/natural-vace-50
+          RUNNER=/outputs/theme-real-v3-workspace/scripts/themes
+          mkdir -p "$WORK/model-cache"
+          git clone -q https://github.com/modelscope/DiffSynth-Studio.git "$WORK/DiffSynth-Studio"
+          git -C "$WORK/DiffSynth-Studio" checkout -q 6f196ba40c3cdd14e05783acf4d3631a984a42e4
+          pip install -q -e "$WORK/DiffSynth-Studio"
+          cd "$WORK/model-cache"
+          python "$RUNNER/run_vace_a14b_batch.py" \
+            --root "$INPUT" --families "$FAMILY" \
+            --batch-report "$INPUT/vace_batch_report_${FAMILY}.json" \
+            --height 512 --width 512 --steps 16 --cfg-scale 5.0 --vace-scale 1.0 \
+            --seed 20260825 --vram-buffer-gib 4 \
+            --t5-path /outputs/models/Wan2.2-I2V-A14B/models_t5_umt5-xxl-enc-bf16.pth \
+            --vae-path /outputs/models/Wan2.2-I2V-A14B/Wan2.1_VAE.pth \
+            --tokenizer-path /outputs/models/Wan2.2-I2V-A14B/google/umt5-xxl
+        env:
+        - name: JOB_COMPLETION_INDEX
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.annotations['batch.kubernetes.io/job-completion-index']
+        - {name: MODELSCOPE_CACHE, value: /outputs/cache/modelscope}
+        - {name: HF_HOME, value: /outputs/cache/hf}
+        - {name: DIFFSYNTH_DOWNLOAD_SOURCE, value: HuggingFace}
+        - {name: PYTORCH_CUDA_ALLOC_CONF, value: expandable_segments:True}
+        - name: HUGGING_FACE_HUB_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        resources:
+          limits: {cpu: "2", memory: 64Gi, ephemeral-storage: 120Gi, nvidia.com/a40: "1"}
+          requests: {cpu: "2", memory: 64Gi, ephemeral-storage: 10Gi, nvidia.com/a40: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: scratch, mountPath: /scratch}
+        - {name: dev-shm, mountPath: /dev/shm}
+      tolerations:
+      - key: nvidia.com/gpu
+        operator: Exists
+        effect: PreferNoSchedule
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: scratch
+        emptyDir: {sizeLimit: 100Gi}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 32Gi}

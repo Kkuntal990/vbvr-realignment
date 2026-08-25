@@ -1,0 +1,208 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: agent-layer
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: agent-layer
+spec:
+  # One sample, 96 frames of a five-object scene.  There is nothing to shard here: an
+  # Indexed job would only add scheduling latency and a JOB_COMPLETION_INDEX nobody reads.
+  completions: 1
+  parallelism: 1
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: agent-layer
+    spec:
+      restartPolicy: Never
+      # Generic nvidia.com/gpu (A6000/A40/L40S).  Cycles samples and denoises on the GPU,
+      # and this lane sits outside the 8-GPU A100 quota, so it schedules in minutes
+      # instead of queueing behind training.
+      #
+      # NO tolerations (admin policy 2026-06-26) -- target nodes by affinity only.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              # Known-bad: "failed to initialize NVML: Driver/library version mismatch".
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["uicnrp-fiona2.evl.uic.edu"]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+
+          # `ls ... | head` is a landmine under `set -euo pipefail`: head exits after n
+          # lines, the producer takes SIGPIPE, pipefail surfaces 141 and set -e kills the
+          # script.  That has already destroyed one long render in this repo, so every
+          # listing goes through peek(), which absorbs both ends and always succeeds.
+          peek() {
+            local lines="$1"; shift
+            { "$@" 2>&1 || true; } | { head -n "$lines" || true; }
+            return 0
+          }
+
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+          nvidia-smi || true
+
+          # 4.3.2 is not a free choice: the plate this layer composites onto was rendered
+          # by 4.3.2 (render_manifest.json renderer.version), and the agent must be lit by
+          # the same Cycles build and the same AgX view transform or it will read as a
+          # paste-on even with a correct shadow.
+          BLENDER_ROOT=/opt/blender-4.3.2-linux-x64
+          curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+
+          # Scripts AND assets come from the theme workspace, exactly as the theme render
+          # jobs do -- think-gen is a private repo with no in-pod git auth, so the tree is
+          # staged onto the PVC rather than cloned.  The HDRI / PBR / texture roots below
+          # are the same ones recorded in the plate's manifest, which is what keeps the
+          # agent's lighting identical to the background it lands on.
+          WS=/outputs/theme-real-v3-workspace
+          SCRIPT="$WS/scripts/themes/render_agent_layer.py"
+
+          # Overridable inputs.  Defaults point at the O-39 / sample 00 / corn_maze clip
+          # that this layer was built for; a second sample only needs META/MANIFEST/OUTDIR
+          # changed.  SAMPLES is deliberately above the plate's 32: this pass is mostly
+          # soft cast shadow over transparent film, which is the noisiest thing Cycles can
+          # be asked for and the cheapest to over-sample when the scene is five objects.
+          META="${META:-/outputs/theme-smoke/v7-video/O-39/00/variants/corn_maze/metadata.json}"
+          MANIFEST="${MANIFEST:-/outputs/theme-smoke/v7-video/O-39/00/variants/corn_maze/render_manifest.json}"
+          OUTDIR="${OUTDIR:-/outputs/theme-smoke/agent-layer/O-39/00/corn_maze}"
+          SAMPLES="${SAMPLES:-64}"
+          # A 3-frame smoke run first.  Nothing in this renderer has ever executed: the
+          # Blender API surface it uses (is_shadow_catcher, animated hide_viewport, the
+          # noise->alpha rut material) was written against the docs, not against a run.
+          # Three frames exercise every one of those calls for the price of three.
+          MAX_FRAMES="${MAX_FRAMES:-0}"
+
+          echo "=== agent layer inputs ==="
+          echo "  META     : $META"
+          echo "  MANIFEST : $MANIFEST"
+          echo "  OUTDIR   : $OUTDIR"
+          echo "  SAMPLES  : $SAMPLES"
+          echo "--- listing $(dirname "$META")"
+          peek 40 ls -la "$(dirname "$META")"
+
+          # Fail here, loudly, rather than three minutes into a Blender run with an
+          # unreadable traceback.  These paths are the one part of this job that has never
+          # been verified against the PVC.
+          MISSING=0
+          [ -f "$META" ]     || { echo "!!! MISSING metadata.json        : $META"; MISSING=1; }
+          [ -f "$MANIFEST" ] || { echo "!!! MISSING render_manifest.json : $MANIFEST"; MISSING=1; }
+          if [ "$MISSING" -ne 0 ]; then
+            echo "--- listing the variants dir $(dirname "$(dirname "$META")")"
+            peek 40 ls -la "$(dirname "$(dirname "$META")")"
+            echo "!!! agent layer inputs not found; override META/MANIFEST and re-apply."
+            exit 1
+          fi
+          [ -f "$SCRIPT" ] || { echo "!!! MISSING renderer: $SCRIPT -- re-stage think-gen onto $WS"; exit 1; }
+
+          mkdir -p "$OUTDIR"
+
+          # The layer must be path traced by the same engine as the plate, hence the GPU.
+          # The renderer's flag set is still settling, so --device is added only if the
+          # script exposes it: an unknown flag aborts argparse before a single frame is
+          # written, whereas a missing one just falls back to CPU on a tiny scene.
+          DEVICE_ARG=""
+          if grep -q -- "--device" "$SCRIPT"; then
+            DEVICE_ARG="--device optix"
+          fi
+
+          "$BLENDER_ROOT/blender" --background --python-exit-code 1 --python "$SCRIPT" -- \
+            --metadata "$META" \
+            --manifest "$MANIFEST" \
+            --output-dir "$OUTDIR" \
+            --assets-root "$WS/assets/theme-real-v3/textures" \
+            --hdri-root "$WS/assets/theme-real-v3/hdri" \
+            --pbr-root "$WS/assets/theme-real-v3/pbr" \
+            --samples "$SAMPLES" \
+            --max-frames "$MAX_FRAMES" \
+            $DEVICE_ARG
+
+          # The compositor indexes agent_%04d.png by frame, so a short layer silently
+          # freezes the vehicle for the tail of the clip instead of erroring.  Count
+          # against the manifest's own frame_count and refuse to report success.
+          EXPECTED=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("renderer",{}).get("frame_count",0))' "$MANIFEST")
+          if [ "$MAX_FRAMES" -gt 0 ]; then
+            echo "=== SMOKE RUN ($MAX_FRAMES frames): skipping the completeness gate ==="
+            EXPECTED="$MAX_FRAMES"
+          fi
+          WRITTEN=$(find "$OUTDIR" -maxdepth 1 -type f -name 'agent_*.png' | wc -l | tr -d ' ')
+          if [ "$WRITTEN" -eq 0 ]; then
+            echo "!!! no agent_*.png written to $OUTDIR"
+            exit 1
+          fi
+          if [ "$EXPECTED" -gt 0 ] && [ "$WRITTEN" -ne "$EXPECTED" ]; then
+            echo "!!! frame count mismatch: wrote $WRITTEN, manifest says $EXPECTED"
+            exit 1
+          fi
+          # A count alone cannot tell a 0-based layer from a 1-based one -- both are 96
+          # files -- and the compositor indexes strictly by filename, so a layer named
+          # agent_0001..agent_0096 would pass the count and then shift the vehicle a frame
+          # along the route.  Check the endpoints of the contract's naming explicitly.
+          LAST=$(printf 'agent_%04d.png' "$((EXPECTED - 1))")
+          ONE_PAST=$(printf 'agent_%04d.png' "$EXPECTED")
+          for required in agent_0000.png "$LAST"; do
+            if [ ! -s "$OUTDIR/$required" ]; then
+              echo "!!! $required missing or empty; the layer is not zero-based agent_%04d.png"
+              exit 1
+            fi
+          done
+          if [ "$MAX_FRAMES" -eq 0 ] && [ -e "$OUTDIR/$ONE_PAST" ]; then
+            echo "!!! $ONE_PAST exists; the layer runs past the clip's last frame"
+            exit 1
+          fi
+          # ls -la on the directory prints only 'total', '.' and '..' at a depth of 3, so
+          # list the frames themselves -- an operator reading this log is checking that the
+          # PNGs have plausible byte sizes, not that the directory exists.
+          echo "--- first frames"
+          peek 3 sh -c "ls -la '$OUTDIR'/agent_*.png"
+          echo "--- last frames"
+          peek 3 sh -c "ls -la '$OUTDIR'/agent_*.png | tail -n 3"
+          echo "--- sidecar"
+          peek 40 cat "$OUTDIR/agent_layer.json"
+          echo "=== AGENT LAYER COMPLETE ==="
+          echo "frames written: $WRITTEN (expected $EXPECTED) -> $OUTDIR"
+        resources:
+          limits:
+            # Small on purpose.  This is a vehicle, its cast shadow and a rut mesh -- not
+            # the ~2k-object corn maze the theme renderer builds, which is what drives the
+            # 12 CPU / 32Gi shape of job-theme-v8-video.yaml.  Cycles does the sampling on
+            # the GPU; the CPU only builds the scene, denoises the alpha and writes PNGs,
+            # and 16Gi covers the 2K float HDRI, the PBR sets and 96 RGBA 1024-square
+            # frames.  Asking for more just queues longer on a GPU-saturated cluster.
+            cpu: "8"
+            memory: 16Gi
+            nvidia.com/gpu: "1"
+          requests:
+            cpu: "8"
+            memory: 16Gi
+            nvidia.com/gpu: "1"
+        volumeMounts:
+        # Frames go straight to the PVC, never an emptyDir: the compositor reads them in a
+        # separate job, and an emptyDir dies with the pod.
+        - name: outputs
+          mountPath: /outputs
+        - name: dev-shm
+          mountPath: /dev/shm
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 4Gi

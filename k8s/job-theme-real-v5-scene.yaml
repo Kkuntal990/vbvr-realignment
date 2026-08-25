@@ -1,0 +1,70 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: theme-real-v5-scene
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: theme-real-v5-scene
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: theme-real-v5-scene
+    spec:
+      restartPolicy: Never
+      # CPU-only; see job-theme-real-v4-probe.yaml for why.
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+          BLENDER_ROOT=/opt/blender-4.3.2-linux-x64
+          curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          WS=/outputs/theme-real-v3-workspace
+          run() {
+            echo "=== ARM $1 ==="
+            "$BLENDER_ROOT/blender" --background --python-exit-code 1 --python \
+              "$WS/scripts/themes/render_real_variants_blender.py" -- \
+              --input-root "$WS/outputs/theme-smoke/review-v2" \
+              --output-root "/outputs/theme-smoke/review-v5-$1" \
+              --assets-root "$WS/assets/theme-real-v3/textures" \
+              --hdri-root "$WS/assets/theme-real-v3/hdri" \
+              --pbr-root "$WS/assets/theme-real-v3/pbr" \
+              --families O-15 --num-samples 1 --variants billiards_table --resolution 1024 --samples 48 \
+              --engine cycles --device cpu --probe --overwrite "${@:2}"
+          }
+          run tight       --scene-detail real --camera perspective --depth-of-field \
+            --camera-tilt 18 --camera-distance 17 --camera-focal 62
+          run tilted      --scene-detail real --camera perspective --depth-of-field \
+            --camera-tilt 30 --camera-distance 19 --camera-focal 58
+          echo "=== V5 SCENE COMPLETE ==="
+        resources:
+          limits:
+            cpu: "16"
+            memory: 32Gi
+          requests:
+            cpu: "16"
+            memory: 32Gi
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: dev-shm
+          mountPath: /dev/shm
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 8Gi

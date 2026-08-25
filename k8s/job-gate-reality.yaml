@@ -1,0 +1,68 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: gate-reality
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: gate-reality}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: gate-reality}
+    spec:
+      restartPolicy: Never
+      # Qwen3-VL-8B does NOT fit in 24 GB -- target L40/A6000/L40S/A40 by product.
+      # Generic nvidia.com/gpu (eval lane), NO priorityClassName (H100-only exception),
+      # NO tolerations (admin policy 2026-06-26).
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-L40, NVIDIA-L40S, NVIDIA-RTX-A6000, NVIDIA-A40,
+                         NVIDIA-GeForce-RTX-4090]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+      containers:
+      - name: gate
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          set -o pipefail
+          apt-get update -qq && apt-get install -y -qq ffmpeg git >/tmp/apt.log
+          nvidia-smi || true
+          # PIN the versions the working probes use. `pip install -U vllm` pulls a build
+          # whose type hints need a newer Python than this image ships, and it dies with
+          # "type 'array.array' is not subscriptable" -- three runs lost to that.
+          export VLLM_WORKER_MULTIPROC_METHOD=spawn
+          pip install -U pip 2>&1 | tail -1
+          pip install --no-cache-dir "vllm==0.23.0" "transformers>=4.57.1" \
+            "qwen-vl-utils>=0.0.14" pillow 2>&1 | tail -3
+          WS=/outputs/theme-real-v3-workspace
+          export HF_HOME=/outputs/cache/hf
+          python "$WS/scripts/themes/gate_scene_reality.py" \
+            --render-root /outputs/theme-smoke/natural-v9 \
+            --abstract-root "$WS/outputs/theme-smoke/review-v2" \
+            --frames-per-clip 3 --max-tokens 2048 \
+            --out /outputs/analysis/gate_scene_reality.json 2>&1 | tee /outputs/analysis/gate_reality.log
+          echo "=== GATE REALITY COMPLETE ==="
+        env:
+        - name: HUGGING_FACE_HUB_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        resources:
+          limits: {cpu: "8", memory: 32Gi, ephemeral-storage: 40Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "8", memory: 32Gi, ephemeral-storage: 40Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 16Gi}

@@ -1,0 +1,178 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dr-setup
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: dr-setup
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: dr-setup
+    spec:
+      restartPolicy: Never
+      # CPU-ONLY BY DESIGN.  This job spends ~1h on conda solve, pip wheels, a
+      # transformer-engine source build and a 56 GB checkpoint download -- none of which
+      # touch a GPU.  Holding a GPU through that is exactly what tripped the account-wide
+      # low-GPU-utilization admission throttle before (2026-08-21), which then blocks
+      # Jobs AND bare Pods for ~30 min.  The GPU work happens in job-dr-probe.yaml.
+      #
+      # NO tolerations (admin policy 2026-06-26) -- target nodes by affinity only.
+      containers:
+      - name: setup
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          # Without pipefail a failure hidden behind `| tee` reports success.
+          set -o pipefail
+          apt-get update -qq
+          apt-get install -y -qq git curl ffmpeg build-essential >/tmp/apt.log
+
+          DEST=/outputs/tools/diffusion-renderer
+          SCRATCH=/scratch/dr
+          mkdir -p "$DEST" "$SCRATCH"
+
+          # ---------------------------------------------------------------- repo
+          if [ ! -d "$SCRATCH/repo/.git" ]; then
+            git clone --depth 1 \
+              https://github.com/nv-tlabs/cosmos-transfer1-diffusion-renderer.git \
+              "$SCRATCH/repo"
+          fi
+          cd "$SCRATCH/repo"
+          git rev-parse HEAD | tee "$DEST/repo.sha"
+
+          # ------------------------------------------------------------- conda env
+          # Built on node-local scratch, NOT on cephfs.  A conda env is ~100k tiny files
+          # and cephfs collapses on exactly that access pattern (the same reason training
+          # stages clips to node-local NVMe).  It ships to the PVC as one tarball below.
+          ENV_PREFIX="$SCRATCH/env"
+          if [ -f "$DEST/env-base.tar.gz" ]; then
+            # Resume: the conda solve and pip install are ~40 min of work and a pod that
+            # dies later must not repeat them.
+            echo "=== restoring cached base env ==="
+            tar -C "$SCRATCH" -xzf "$DEST/env-base.tar.gz"
+          fi
+          if [ ! -x "$ENV_PREFIX/bin/python" ]; then
+            # Their yaml carries python 3.10 + cuda-toolkit 12.4 + gcc 12.4, which is what
+            # the transformer-engine source build needs.  -p overrides the `name:` field.
+            conda env create --file cosmos-predict1.yaml -p "$ENV_PREFIX"
+            export PATH="$ENV_PREFIX/bin:$PATH"
+            # requirements.txt pins torch==2.6.0 (cu124 wheels on PyPI), so the base
+            # image's torch 2.4 is irrelevant -- this env is self-contained.
+            pip install --no-cache-dir -r requirements.txt 2>&1 | tail -20
+            # CHECKPOINT BEFORE transformer-engine.  TE is the fragile step; the first
+            # attempt lost a completed conda solve and pip install with it, and a fresh
+            # pod starts from an empty scratch dir.
+            tar -C "$SCRATCH" -czf "$DEST/env-base.tar.gz.tmp" env
+            mv "$DEST/env-base.tar.gz.tmp" "$DEST/env-base.tar.gz"
+            echo "=== cached base env ==="
+          fi
+          export PATH="$ENV_PREFIX/bin:$PATH"
+          export CONDA_PREFIX="$ENV_PREFIX"
+          export CUDA_HOME="$ENV_PREFIX"
+          python -VV
+
+          # --------------------------------------------------------- checkpoints (56 GB)
+          # Ahead of transformer-engine on purpose: it needs no TE, and doing it first
+          # means a TE failure still leaves the download banked.
+          export HF_HOME=/outputs/cache/hf
+          CKPT="$DEST/checkpoints"
+          mkdir -p "$CKPT"
+          if [ ! -d "$CKPT/Diffusion_Renderer_Forward_Cosmos_7B" ]; then
+            PYTHONPATH=$(pwd) python scripts/download_diffusion_renderer_checkpoints.py \
+              --checkpoint_dir "$CKPT" 2>&1 | tail -20
+          fi
+          du -sh "$CKPT"/* || true
+
+          # ------------------------------------------------------- transformer-engine
+          # Required for the Cosmos DiT attention path; builds CUDA kernels from source.
+          # Follows the repo's own Dockerfile exactly -- the first attempt dropped the
+          # triton header symlink and added --no-build-isolation, and the build died.
+          if ! python -c "import transformer_engine" 2>/dev/null; then
+            ln -sf "$ENV_PREFIX"/lib/python3.10/site-packages/nvidia/*/include/* "$ENV_PREFIX/include/"
+            ln -sf "$ENV_PREFIX"/lib/python3.10/site-packages/nvidia/*/include/* "$ENV_PREFIX/include/python3.10"
+            ln -sf "$ENV_PREFIX"/lib/python3.10/site-packages/triton/backends/nvidia/include/* "$ENV_PREFIX/include/"
+            export NVTE_FRAMEWORK=pytorch
+            # No GPU on this node, so nvcc cannot detect an architecture and TE links
+            # against a libcuda that only the driver provides.  Name the architectures,
+            # and put the CUDA stub libcuda on the link path -- that is what stubs exist
+            # for, and it is why this can build without a card attached.
+            export TORCH_CUDA_ARCH_LIST="7.0;8.0;8.6;8.9;9.0"
+            export MAX_JOBS=6
+            # NOT `[ -d ... ] && export ...`: under `set -e` a false test is a non-zero
+            # exit status and would kill the script exactly when the stubs are missing.
+            STUBS="$ENV_PREFIX/lib/stubs"
+            if [ -d "$STUBS" ]; then
+              export LDFLAGS="-L$STUBS ${LDFLAGS:-}"
+              ls -la "$STUBS"
+            else
+              echo "NOTE: no CUDA stubs at $STUBS"
+            fi
+            # Full log to the PVC: piping this through `tail` is what hid the compiler
+            # error last time and cost a whole iteration.
+            set +e
+            pip install --no-cache-dir 'transformer-engine[pytorch]==1.12.0' \
+              > "$DEST/te-build.log" 2>&1
+            TE_STATUS=$?
+            set -e
+            tail -40 "$DEST/te-build.log"
+            if [ $TE_STATUS -ne 0 ]; then
+              echo "=== TE BUILD FAILED (full log at $DEST/te-build.log) ==="
+              grep -i -m 20 -E "error|fatal" "$DEST/te-build.log" || true
+              exit 1
+            fi
+          fi
+          python -c "import transformer_engine; print('transformer_engine', transformer_engine.__version__)"
+
+          # ------------------------------------------------------------------ package
+          # One tarball, so the GPU probe job restores the env with a single large
+          # sequential read instead of 100k cephfs stats.
+          tar -C "$SCRATCH" -czf "$DEST/env.tar.gz.tmp" env
+          mv "$DEST/env.tar.gz.tmp" "$DEST/env.tar.gz"
+          tar -C "$SCRATCH" -czf "$DEST/repo.tar.gz.tmp" repo
+          mv "$DEST/repo.tar.gz.tmp" "$DEST/repo.tar.gz"
+          ls -lh "$DEST"
+          echo "=== DR SETUP COMPLETE ==="
+        env:
+        - name: HUGGING_FACE_HUB_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        - name: HF_HOME
+          value: "/outputs/cache/hf"
+        resources:
+          limits:
+            cpu: "16"
+            memory: 48Gi
+            ephemeral-storage: 200Gi
+          requests:
+            cpu: "16"
+            memory: 48Gi
+            ephemeral-storage: 200Gi
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: scratch
+          mountPath: /scratch
+        - name: dev-shm
+          mountPath: /dev/shm
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: scratch
+        emptyDir:
+          sizeLimit: 200Gi
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 8Gi

@@ -1,0 +1,52 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-vace-a14b-shared-cache
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: natural-vace-a14b-shared-cache}
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: natural-vace-a14b-shared-cache}
+    spec:
+      restartPolicy: Never
+      activeDeadlineSeconds: 21600
+      containers:
+      - name: cache
+        image: python:3.11-slim
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          pip install -q 'huggingface_hub>=0.34,<1' hf_transfer
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+
+          target = "/outputs/cache/diffsynth-a14b/models/alibaba-pai/Wan2.2-VACE-Fun-A14B"
+          snapshot_download(
+              repo_id="alibaba-pai/Wan2.2-VACE-Fun-A14B",
+              local_dir=target,
+              allow_patterns=[
+                  "*.json",
+                  "high_noise_model/*",
+                  "low_noise_model/*",
+              ],
+          )
+          print(f"Shared A14B cache ready at {target}", flush=True)
+          PY
+        env:
+        - {name: HF_HOME, value: /outputs/cache/hf}
+        - {name: HF_HUB_ENABLE_HF_TRANSFER, value: "1"}
+        - name: HUGGING_FACE_HUB_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        resources:
+          limits: {cpu: "4", memory: 16Gi, ephemeral-storage: 10Gi}
+          requests: {cpu: "2", memory: 4Gi, ephemeral-storage: 2Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

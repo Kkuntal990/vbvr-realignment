@@ -1,0 +1,74 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: theme-v6-full
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: theme-v6-full
+spec:
+  completions: 10
+  parallelism: 10
+  completionMode: Indexed
+  backoffLimitPerIndex: 2
+  maxFailedIndexes: 3
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: theme-v6-full
+    spec:
+      restartPolicy: Never
+      # CPU-only, no tolerations (admin policy): target nodes by affinity only, and this
+      # job needs no GPU at all.  4 samples x 5 families x 5 variants = 100 items, three
+      # stills each, sharded 10 ways.
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+          BLENDER_ROOT=/opt/blender-4.3.2-linux-x64
+          curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          WS=/outputs/theme-real-v3-workspace
+          echo "=== shard ${JOB_COMPLETION_INDEX}/10 ==="
+          "$BLENDER_ROOT/blender" --background --python-exit-code 1 --python \
+            "$WS/scripts/themes/render_real_variants_blender.py" -- \
+            --input-root "$WS/outputs/theme-smoke/review-v2" \
+            --output-root /outputs/theme-smoke/v6 \
+            --assets-root "$WS/assets/theme-real-v3/textures" \
+            --hdri-root "$WS/assets/theme-real-v3/hdri" \
+            --pbr-root "$WS/assets/theme-real-v3/pbr" \
+            --num-samples 4 \
+            --resolution 1024 --samples 32 \
+            --scene-detail real --camera ortho \
+            --motion-blur --shutter 0.5 --probe \
+            --num-shards 10 --shard-index "${JOB_COMPLETION_INDEX}" \
+            --engine cycles --device cpu --overwrite
+          echo "=== SHARD ${JOB_COMPLETION_INDEX} COMPLETE ==="
+        resources:
+          limits:
+            cpu: "16"
+            memory: 32Gi
+          requests:
+            cpu: "16"
+            memory: 32Gi
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: dev-shm
+          mountPath: /dev/shm
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 8Gi

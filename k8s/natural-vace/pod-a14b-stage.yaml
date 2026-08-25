@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: think-gen-vace-a14b-stage
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: natural-vace-a14b-stage}
+spec:
+  restartPolicy: Never
+  containers:
+  - name: stage
+    image: python:3.11-slim
+    command: [bash, -lc, "sleep infinity"]
+    resources:
+      limits: {cpu: "2", memory: 4Gi}
+      requests: {cpu: "1", memory: 2Gi}
+    volumeMounts:
+    - {name: outputs, mountPath: /outputs}
+  volumes:
+  - name: outputs
+    persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

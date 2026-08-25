@@ -1,0 +1,101 @@
+# Grouped first-frame legibility over EVERY eligible slotted family.
+#
+# Eligible = VBVR-Reorganized never rewrote it (owner scope rule: our work is strictly
+# additive to the human-verified pass) AND its prompts carry at least one instance-varying
+# slot. That is 41 of 100 families - 10 Pure_Reasoning, 31 Instruction_Following - of which
+# only 6 had ever been probed. This job measures the other 35 plus a re-read of the 6.
+#
+# --use-groups masks EVERY occurrence of a value at once. Masking a single occurrence lets a
+# blind reader copy the value from its other mention (measured blind 1.000 on those slots),
+# which made frame legibility unmeasurable for the five worst-leaking families.
+#
+# Two fixes shipped with this run:
+#   * --families-file takes EXACT generator names. The old --families did a substring match,
+#     so asking for "G-16" silently pulled in G-160/G-162/G-165.
+#   * k-way instead of always 4-way. 12 eligible IF families have slots whose entire
+#     vocabulary is 2-3 values; they used to be skipped for want of 3 distractors. Chance is
+#     now 1/k and the verdict thresholds are stated relative to it.
+#
+# A100 lane, NO tolerations (admin policy), NO priorityClassName.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: legibility-eligible
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: legibility-eligible}
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels: {app: think-gen, task: legibility-eligible}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: probe
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -e; set -o pipefail
+          SRC="${SRC_DIR}"
+          export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+          export VLLM_WORKER_MULTIPROC_METHOD=spawn
+          echo "=== legibility-eligible on $(hostname) ==="
+          nvidia-smi -L || true
+          apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 2>&1 | tail -1
+          pip install -U pip 2>&1 | tail -1
+          pip install --no-cache-dir "vllm==0.23.0" "transformers>=4.57.1" \
+            "qwen-vl-utils>=0.0.14" opencv-python-headless pillow 2>&1 | tail -3
+          df -h /tmp / 2>/dev/null | tail -3
+          ls -d "$HF_HOME"/hub/models--*Qwen3-VL-8B* >/dev/null 2>&1 \
+            && echo "[preflight] Qwen3-VL-8B cached" \
+            || echo "!!! [preflight WARN] Qwen3-VL-8B NOT under $HF_HOME"
+          python "$SRC/scripts/probe/first_frame_legibility.py" \
+            --model "${MODEL}" \
+            --masked "${MASKED_JSON}" \
+            --families-file "${FAMILIES_FILE}" --use-groups \
+            --n-per-slot "${N_PER_SLOT}" \
+            --max-slots "${MAX_SLOTS}" \
+            --image-px "${IMAGE_PX}" \
+            --max-tokens "${MAX_TOKENS}" \
+            --out "${OUT_JSON}" 2>&1 | tee "${OUT_LOG}"
+          echo "=== LEGIBILITY_ELIGIBLE_DONE ==="
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        - {name: HF_HOME, value: "/outputs/cache/hf"}
+        - {name: SRC_DIR, value: "/outputs/probe-src-v3"}
+        - {name: MODEL, value: "Qwen/Qwen3-VL-8B-Thinking"}
+        - {name: MASKED_JSON, value: "/outputs/analysis/masked_slots_all.json"}
+        - {name: FAMILIES_FILE, value: "/outputs/analysis/eligible_slotted.json"}
+        - {name: N_PER_SLOT, value: "25"}
+        - {name: MAX_SLOTS, value: "4"}
+        - {name: IMAGE_PX, value: "448"}
+        # 2048, never lower. At 640 the thinking model ran out of budget mid-reply on 19% of
+        # items; those were scored WRONG and pushed two families below the chance floor.
+        - {name: MAX_TOKENS, value: "2048"}
+        - {name: OUT_JSON, value: "/outputs/analysis/legibility_eligible.json"}
+        - {name: OUT_LOG, value: "/outputs/analysis/legibility_eligible.log"}
+        - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+        # ephemeral-storage must fit the vLLM + torch + CUDA wheel install; a 16Gi limit got
+        # an earlier pod EVICTED before the model loaded. Keep every limit/request ratio
+        # <= 1.2 (Nautilus admission rule).
+        resources:
+          limits: {nvidia.com/a100: "1", cpu: "6", memory: "28Gi", ephemeral-storage: "36Gi"}
+          requests: {nvidia.com/a100: "1", cpu: "5", memory: "24Gi", ephemeral-storage: "30Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: kubernetes.io/hostname, operator: NotIn, values: ["alveo.sdsu.edu"]}
+              - {key: nvidia.com/gpu.product, operator: In, values: ["NVIDIA-A100-SXM4-80GB"]}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

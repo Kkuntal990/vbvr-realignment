@@ -1,7 +1,3 @@
-# Cheap PVC-access pod for monitoring / counting / reading results / small scripts.
-# 1 CPU / 2Gi / NO GPU — never use a GPU+large-mem pod (e.g. jupyter-dev) just to
-# ls/cat/wc the PVC or watch a job. No taint tolerations (compliance); nodeAffinity
-# only avoids the known-wedged cephfs node.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -19,20 +15,24 @@ spec:
         - matchExpressions:
           - key: kubernetes.io/hostname
             operator: NotIn
-            values: ["alveo.sdsu.edu"]
+            values:
+            - v100-cc-star-01.noc.ucsb.edu
+            - uicnrp-fiona2.evl.uic.edu
   containers:
   - name: mon
     image: python:3.11-slim
-    command: ["sleep", "infinity"]
+    command:
+    - sleep
+    - infinity
     resources:
       requests:
-        cpu: "1"
-        memory: "2Gi"
-        ephemeral-storage: "2Gi"
+        cpu: '1'
+        memory: 2Gi
+        ephemeral-storage: 2Gi
       limits:
-        cpu: "1"
-        memory: "2Gi"
-        ephemeral-storage: "2Gi"
+        cpu: '1'
+        memory: 2Gi
+        ephemeral-storage: 2Gi
     volumeMounts:
     - name: outputs
       mountPath: /outputs

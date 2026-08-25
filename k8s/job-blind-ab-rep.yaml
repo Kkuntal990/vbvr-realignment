@@ -1,0 +1,111 @@
+# ACCEPTANCE TEST for the v3 prompt rewrite: did blind solvability actually fall?
+#
+# Paired, not a re-run. Same clips, same candidate frames, same positions, same seed, one
+# model load; only the prompt text is swapped between the reorg base and v3. Re-running the
+# standard probe against the new metadata would reseed its sampling and compare different
+# items - the same class of error that made the reorg OOD "+0.059" a hardware artifact.
+#
+# Four arms: blind_a/blind_b (prompt only, before/after) and sighted_a/sighted_b. The
+# sighted arm is the guard - if it falls with the blind arm the rewrite removed the TASK,
+# not the leak. Rows byte-identical across the two files are an unchanged-prompt control
+# and must read 0.000.
+#
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: blind-ab-rep
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: blind-ab-rep}
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels: {app: think-gen, task: blind-ab-rep}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: probe
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -e; set -o pipefail
+          SRC="${SRC_DIR}"
+          export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+          export VLLM_WORKER_MULTIPROC_METHOD=spawn
+          echo "=== blind-probe on $(hostname) ==="
+          nvidia-smi -L || true
+          apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 2>&1 | tail -1
+          pip install -U pip 2>&1 | tail -1
+          # vLLM pulls a torch new enough for recent transformers; a transformers-only
+          # install on this image's torch 2.4.0 dies with "cannot import name 'DTensor'".
+          # --no-cache-dir: the wheel cache alone is several GB of ephemeral storage.
+          pip install --no-cache-dir "vllm==0.23.0" "transformers>=4.57.1" \
+            "qwen-vl-utils>=0.0.14" opencv-python-headless pillow 2>&1 | tail -3
+          df -h /tmp / 2>/dev/null | tail -3
+          ls -d "$HF_HOME"/hub/models--*Qwen3-VL-8B* >/dev/null 2>&1 \
+            && echo "[preflight] Qwen3-VL-8B cached" \
+            || echo "!!! [preflight WARN] Qwen3-VL-8B NOT under $HF_HOME"
+          python "$SRC/scripts/probe/blind_ab.py" \
+            --model "${MODEL}" \
+            --n-per-family "${N_PER_FAMILY}" \
+            --families-file "${FAMILIES_FILE}" \
+            --metadata-a "${METADATA_A}" \
+            --metadata-b "${METADATA_B}" \
+            --image-px "${IMAGE_PX}" \
+            --max-tokens "${MAX_TOKENS}" \
+            --seed "${SEED}" \
+            --out "${OUT_JSON}" 2>&1 | tee "${OUT_LOG}"
+          echo "=== BLIND_AB_REP_DONE ==="
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        - {name: HF_HOME, value: "/outputs/cache/hf"}
+        - {name: SRC_DIR, value: "/outputs/probe-src-v3"}
+        - {name: MODEL, value: "Qwen/Qwen3-VL-8B-Thinking"}
+        - {name: N_PER_FAMILY, value: "60"}
+        - {name: FAMILIES_FILE, value: "/outputs/analysis/edited_families.json"}
+        - {name: METADATA_A, value: "/outputs/vbvr-reorg/Wan2.2-TI2V-5B/metadata.csv"}
+        - {name: METADATA_B, value: "/outputs/vbvr-v3/Wan2.2-TI2V-5B/metadata.csv"}
+        - {name: IMAGE_PX, value: "336"}
+        # A DIFFERENT seed on purpose. The first acceptance run and the earlier blind
+        # sweep disagreed by 0.283 on G-16 with only 3 of 60 items in common, so a
+        # single draw does not establish a per-family effect. The deltas here are
+        # paired within a run, but replication under a fresh draw is what shows the
+        # de-leak is a property of the rewrite and not of the distractors.
+        - {name: SEED, value: "20260821"}
+        # 2048 matches the sweep these deltas are read against; the arms are paired on the
+        # same items so the budget only has to be adequate, not identical to any other run.
+        - {name: MAX_TOKENS, value: "2048"}
+        - {name: OUT_JSON, value: "/outputs/analysis/blind_ab_rep.json"}
+        - {name: OUT_LOG, value: "/outputs/analysis/blind_ab_rep.log"}
+        - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+        # A100 lane. The A6000 lane was tried first (correct per CLAUDE.md for inference)
+        # but sat Pending 2026-08-17: `nvidia.com/rtxa6000` is advertised in allocatable yet
+        # does not schedule, and the generic-gpu + product-affinity form still failed on
+        # "Insufficient memory" even at 16Gi. The namespace holds a dedicated a100 quota
+        # (8, unused) and no training is running, so take that lane for this short probe.
+        # ephemeral-storage must fit the vLLM + torch + CUDA wheel install: a 16Gi limit
+        # got the pod EVICTED ("ephemeral local storage usage exceeds the total limit of
+        # containers 16Gi") ~4 min in, before the model ever loaded. 30Gi with
+        # --no-cache-dir is comfortable. Keep every limit/request ratio <= 1.2 (Nautilus
+        # admission rule).
+        resources:
+          limits: {nvidia.com/a100: "1", cpu: "5", memory: "24Gi", ephemeral-storage: "36Gi"}
+          requests: {nvidia.com/a100: "1", cpu: "5", memory: "20Gi", ephemeral-storage: "30Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: kubernetes.io/hostname, operator: NotIn, values: ["alveo.sdsu.edu"]}
+              - {key: nvidia.com/gpu.product, operator: In, values: ["NVIDIA-A100-SXM4-80GB"]}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

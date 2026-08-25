@@ -1,0 +1,96 @@
+# Recheck of the 4 non-CEILING DISCLOSING families from const_disclosure_v2 (G-13, G-32,
+# G-8, G-163). v2 flagged 3 of them internally incoherent (goal arm BELOW the no-prompt
+# minimal arm, which a goal-preserving rewrite cannot legitimately do): G-13's auto goal
+# arm was broken outright (described the agent at the red END point and stated no task),
+# G-8's was a declarative end-state instead of an instruction. This run supplies
+# hand-authored imperative goal arms for those two and re-draws G-32/G-163 with their v2
+# arms byte-identical, at n=60 instead of 30 to halve the noise.
+#
+# This is NOT more sampling-tuning of the probe (that route is a measured negative for
+# CEILING families) - all 4 families have minimal arms 0.30-0.53, inside the instrument's
+# working range.
+#
+# 48GB generic lane (L40 / RTX-A6000): never competes with the A100/H100 training lanes,
+# and Qwen3-VL-8B needs >24GB. NO tolerations (admin policy), NO priorityClassName.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: const-disclosure-recheck
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: const-disclosure-recheck}
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels: {app: think-gen, task: const-disclosure-recheck}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: probe
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -e; set -o pipefail
+          SRC="${SRC_DIR}"
+          export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+          export VLLM_WORKER_MULTIPROC_METHOD=spawn
+          echo "=== const-disclosure-recheck on $(hostname) ==="
+          nvidia-smi -L || true
+          apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 2>&1 | tail -1
+          pip install -U pip 2>&1 | tail -1
+          pip install --no-cache-dir "vllm==0.23.0" "transformers>=4.57.1" \
+            "qwen-vl-utils>=0.0.14" opencv-python-headless pillow 2>&1 | tail -3
+          ls -d "$HF_HOME"/hub/models--*Qwen3-VL-8B* >/dev/null 2>&1 \
+            && echo "[preflight] Qwen3-VL-8B cached" \
+            || echo "!!! [preflight WARN] Qwen3-VL-8B NOT under $HF_HOME"
+          python "$SRC/scripts/probe/constant_prompt_disclosure.py" \
+            --model "${MODEL}" \
+            --families-file "${FAMILIES_FILE}" \
+            --n-per-family "${N_PER_FAMILY}" \
+            --pool-per-family "${POOL_PER_FAMILY}" \
+            --goal-overrides "${GOAL_OVERRIDES}" \
+            --image-px "${IMAGE_PX}" \
+            --max-tokens "${MAX_TOKENS}" \
+            --rewrite-tokens "${REWRITE_TOKENS}" \
+            --seed "${SEED}" \
+            --out "${OUT_JSON}" 2>&1 | tee "${OUT_LOG}"
+          echo "=== CONST_DISCLOSURE_DONE ==="
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        - {name: HF_HOME, value: "/outputs/cache/hf"}
+        - {name: SRC_DIR, value: "/outputs/probe-src-v3"}
+        - {name: MODEL, value: "Qwen/Qwen3-VL-8B-Thinking"}
+        - {name: FAMILIES_FILE, value: "/outputs/analysis/const_recheck_families.json"}
+        - {name: N_PER_FAMILY, value: "60"}
+        - {name: POOL_PER_FAMILY, value: "300"}
+        - {name: GOAL_OVERRIDES, value: "/outputs/analysis/goal_overrides_recheck.json"}
+        - {name: IMAGE_PX, value: "448"}
+        - {name: MAX_TOKENS, value: "2048"}
+        - {name: REWRITE_TOKENS, value: "8192"}
+        # New seed = an independent item draw, deliberately: the point for G-32/G-163 is
+        # whether the v2 reading survives a fresh draw, not whether the same items rescore.
+        - {name: SEED, value: "20260821"}
+        - {name: OUT_JSON, value: "/outputs/analysis/const_disclosure_recheck.json"}
+        - {name: OUT_LOG, value: "/outputs/analysis/const_disclosure_recheck.log"}
+        - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+        resources:
+          limits: {nvidia.com/gpu: "1", cpu: "6", memory: "28Gi", ephemeral-storage: "36Gi"}
+          requests: {nvidia.com/gpu: "1", cpu: "5", memory: "24Gi", ephemeral-storage: "30Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: kubernetes.io/hostname, operator: NotIn, values: ["alveo.sdsu.edu"]}
+              - {key: nvidia.com/gpu.product, operator: In, values: ["NVIDIA-L40", "NVIDIA-RTX-A6000"]}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

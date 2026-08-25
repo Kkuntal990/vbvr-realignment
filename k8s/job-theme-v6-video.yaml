@@ -1,0 +1,96 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: theme-v6-video
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: theme-v6-video
+spec:
+  completions: 10
+  parallelism: 10
+  completionMode: Indexed
+  backoffLimitPerIndex: 2
+  maxFailedIndexes: 3
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: theme-v6-video
+    spec:
+      restartPolicy: Never
+      # GPU render lane.  Cycles path tracing is what this job spends its time on, so it
+      # belongs on a GPU: the CPU build took ~16 s/frame on 16 cores and 8,195 frames of
+      # clip would have run for hours.  Generic nvidia.com/gpu (A6000/A40/L40S) keeps this
+      # off the 8-GPU A100 quota and schedules quickly.
+      #
+      # NO tolerations (admin policy 2026-06-26) -- target nodes by affinity only.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              # Known-bad: "failed to initialize NVML: Driver/library version mismatch".
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["uicnrp-fiona2.evl.uic.edu"]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+          nvidia-smi || true
+          BLENDER_ROOT=/opt/blender-4.3.2-linux-x64
+          curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          WS=/outputs/theme-real-v3-workspace
+          echo "=== shard ${JOB_COMPLETION_INDEX}/10 ==="
+          # No --overwrite: a completed, probe-valid clip is reused, so a retried shard
+          # resumes instead of re-rendering everything it already finished.
+          "$BLENDER_ROOT/blender" --background --python-exit-code 1 --python \
+            "$WS/scripts/themes/render_real_variants_blender.py" -- \
+            --input-root "$WS/outputs/theme-smoke/review-v2" \
+            --output-root /outputs/theme-smoke/v6-video \
+            --assets-root "$WS/assets/theme-real-v3/textures" \
+            --hdri-root "$WS/assets/theme-real-v3/hdri" \
+            --pbr-root "$WS/assets/theme-real-v3/pbr" \
+            --num-samples 4 \
+            --resolution 1024 --samples 32 \
+            --scene-detail real --camera ortho \
+            --motion-blur --shutter 0.5 \
+            --num-shards 10 --shard-index "${JOB_COMPLETION_INDEX}" \
+            --engine cycles --device optix
+          echo "=== SHARD ${JOB_COMPLETION_INDEX} COMPLETE ==="
+        resources:
+          limits:
+            # Cycles samples and denoises on the GPU; the CPU still does scene build
+            # (largely single threaded), PNG writes and the x264 encode.  12 cores
+            # leaves headroom for those without over-requesting the node.
+            # Memory covers 2K float HDRIs, 20 PBR sets, up to ~2k objects in the corn
+            # maze, and a full clip of 1024-square PNGs staged in a temp dir.
+            cpu: "12"
+            memory: 32Gi
+            nvidia.com/gpu: "1"
+          requests:
+            cpu: "12"
+            memory: 32Gi
+            nvidia.com/gpu: "1"
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: dev-shm
+          mountPath: /dev/shm
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 8Gi

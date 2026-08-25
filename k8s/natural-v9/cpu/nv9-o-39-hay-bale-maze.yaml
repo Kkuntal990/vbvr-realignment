@@ -1,0 +1,64 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nv9-o-39-hay-bale-maze
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: natural-v9-cpu, family: "o-39"}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: natural-v9-cpu, family: "o-39"}
+    spec:
+      restartPolicy: Never
+      # ONE VARIANT PER JOB, on CPU.  The GPU lane queued 4 of 5 family jobs for 10+
+      # minutes; CPU schedules immediately and Cycles here measures 12 s/frame at 32
+      # cores, so fine sharding beats waiting for a GPU slot on wall-clock.
+      # NO tolerations (admin policy 2026-06-26).
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          set -o pipefail
+          peek() { local n="$1"; shift; "$@" > /tmp/peek.txt 2>&1 || true; head -n "$n" /tmp/peek.txt || true; }
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+          nproc
+          BLENDER=/opt/blender-4.3.2-linux-x64/blender
+          curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/b.tar.xz
+          tar -xJf /tmp/b.tar.xz -C /opt
+          WS=/outputs/theme-real-v3-workspace
+          OUT=/outputs/theme-smoke/natural-v9
+          mkdir -p "$OUT/logs"
+          LOG="$OUT/logs/o-39-hay-bale-maze.log"
+
+          time "$BLENDER" --background --python-exit-code 1 --python \
+            "$WS/scripts/themes/render_real_variants_blender.py" -- \
+            --input-root "$WS/outputs/theme-smoke/review-v2" \
+            --assets-root "$WS/assets/theme-real-v3/textures" \
+            --hdri-root "$WS/assets/theme-real-v3/hdri" \
+            --pbr-root "$WS/assets/theme-real-v3/pbr" \
+            --families O-39 --variants hay_bale_maze --num-samples 1 --shard-index 0 \
+            --resolution 1024 --samples 32 --scene-detail real \
+            --overwrite --engine cycles --device cpu \
+            --camera perspective --camera-tilt 0 --sun --camera-response --real-geometry \
+            --output-root "$OUT" 2>&1 | tee "$LOG" || { peek 60 tail -60 "$LOG"; exit 1; }
+
+          peek 5 find "$OUT/O-39" -name "ground_truth.mp4" -path "*hay_bale_maze*"
+          echo "=== O-39/hay_bale_maze COMPLETE ==="
+        resources:
+          limits: {cpu: "32", memory: 32Gi, ephemeral-storage: 40Gi}
+          requests: {cpu: "32", memory: 32Gi, ephemeral-storage: 40Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 4Gi}

@@ -1,0 +1,67 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: theme-real-v3-probe-a6000
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: theme-real-v3-probe
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: theme-real-v3-probe
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          nvidia-smi -L
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+          BLENDER_ROOT=/opt/blender-4.3.2-linux-x64
+          curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          "$BLENDER_ROOT/blender" --background --python-exit-code 1 --python \
+            /outputs/theme-real-v3-workspace/scripts/themes/render_real_variants_blender.py -- \
+            --input-root /outputs/theme-real-v3-workspace/outputs/theme-smoke/review-v2 \
+            --output-root /outputs/theme-smoke/review-v3-probe \
+            --assets-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/textures \
+            --num-samples 1 --resolution 512 --samples 24 \
+            --engine cycles --device optix --probe --overwrite
+        resources:
+          limits:
+            nvidia.com/rtxa6000: "1"
+            cpu: "6"
+            memory: 32Gi
+          requests:
+            nvidia.com/rtxa6000: "1"
+            cpu: "6"
+            memory: 32Gi
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: dev-shm
+          mountPath: /dev/shm
+      tolerations:
+      - key: nautilus.io/hardware
+        operator: Equal
+        value: large-gpu
+      - effect: PreferNoSchedule
+        key: nvidia.com/gpu
+        operator: Exists
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 16Gi
