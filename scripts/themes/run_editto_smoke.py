@@ -405,6 +405,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-frames", type=int, default=MAX_FRAMES)
     parser.add_argument("--fps", type=int, default=16)
     parser.add_argument("--seed", type=int, default=20260825)
+    parser.add_argument(
+        "--index",
+        type=int,
+        default=None,
+        help=(
+            "Process only SMOKE_ITEMS[index]. Used by the indexed Job so the four clips "
+            "run on four GPUs concurrently: at ~50 sampling steps a serial batch is hours, "
+            "and wall time then collapses to the single slowest clip plus model load."
+        ),
+    )
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     return parser.parse_args()
@@ -429,11 +439,23 @@ def main() -> None:
         width=args.width,
         seed=args.seed,
     )
-    for item in SMOKE_ITEMS:
-        report.items.append(run_item(item, args.gallery, args.ditto, args.out, args))
-
+    # The report is rewritten after EVERY item, not once at the end. At ~50 sampling steps
+    # a four-clip batch runs for hours, and a crash or preemption on the last clip would
+    # otherwise discard every clip before it -- the outputs would be on disk with nothing
+    # recording what produced them.
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(json.dumps(report.to_dict(), indent=2))
+    if args.index is None:
+        selected = list(SMOKE_ITEMS)
+    else:
+        if not 0 <= args.index < len(SMOKE_ITEMS):
+            raise SystemExit(f"--index {args.index} out of range 0..{len(SMOKE_ITEMS) - 1}")
+        selected = [SMOKE_ITEMS[args.index]]
+        logger.info("shard %d/%d: %s", args.index, len(SMOKE_ITEMS), selected[0])
+
+    for item in selected:
+        report.items.append(run_item(item, args.gallery, args.ditto, args.out, args))
+        args.report.write_text(json.dumps(report.to_dict(), indent=2))
+        logger.info("report updated after %s/%s", item["family"], item["variant"])
     generated = sum(1 for i in report.items if i.status == "generated_not_gated")
     logger.info("wrote %s (%d/%d generated)", args.report, generated, len(report.items))
     if generated == 0:
