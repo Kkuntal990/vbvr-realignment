@@ -261,10 +261,46 @@ def read_frames(video: Path, samples: int, size: int | None = None) -> np.ndarra
             image = cv2.imread(str(paths[int(index)]), cv2.IMREAD_COLOR)
             if image is None:
                 raise RuntimeError(f"failed to read frame {index} of {video}")
-            if size is not None and image.shape[0] != size:
+            # Compare BOTH axes, not just height. Checking only shape[0] left a
+            # non-square frame whose height already matched entirely unresized -- an
+            # 832x480 candidate sailed through against a square reference and blew up
+            # downstream with a mask/array axis mismatch. Every clip the calibration
+            # battery ever saw was square, so this stayed latent until a model returned
+            # its own default aspect.
+            if size is not None and (image.shape[0] != size or image.shape[1] != size):
                 image = cv2.resize(image, (size, size), interpolation=cv2.INTER_AREA)
             frames.append(cv2.cvtColor(image, cv2.COLOR_BGR2RGB).astype(np.float32))
     return np.stack(frames)
+
+
+def native_shape(video: Path) -> tuple[int, int]:
+    """Return a clip's (width, height) in pixels.
+
+    Args:
+        video: Path to the clip.
+
+    Returns:
+        Tuple of width and height.
+    """
+    result = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=width,height",
+            "-of",
+            "csv=p=0",
+            str(video),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    w, h = result.stdout.strip().split(",")[:2]
+    return int(w), int(h)
 
 
 def native_size(video: Path) -> int:
@@ -480,6 +516,14 @@ def gate_clip(
         candidate_frames = candidate_frames[:count]
         reference_frames = reference_frames[:count]
     verdict.notes.append(f"compared at {size}px, the smaller of the two native resolutions")
+    cand_w, cand_h = native_shape(candidate)
+    ref_w, ref_h = native_shape(reference)
+    if abs(cand_w / cand_h - ref_w / ref_h) > 0.01:
+        verdict.notes.append(
+            f"ASPECT MISMATCH: candidate is {cand_w}x{cand_h} against a {ref_w}x{ref_h} "
+            f"reference; both were squared to {size}px to be comparable, so geometry in "
+            f"the candidate is distorted relative to the reference"
+        )
 
     tube = travel_tube(reference_frames)
     tube_fraction = float(tube.mean())

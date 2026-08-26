@@ -70,6 +70,11 @@ DEFAULT_SIDE = 512
 # 4k+1 that the source actually has.
 MAX_FRAMES = 73
 
+# Ditto's pipeline defaults to 50 sampling steps and does not expose them on the CLI. At
+# 512 square that measured 76 minutes per clip on an A10, so the count is injected by the
+# patch and kept configurable: a conditioning check does not need full-quality sampling.
+DEFAULT_STEPS = 50
+
 
 @dataclass
 class ItemResult:
@@ -205,7 +210,13 @@ def largest_4k_plus_1(available: int, ceiling: int = MAX_FRAMES) -> int:
     return limit - ((limit - 1) % 4)
 
 
-def patch_inference_script(ditto_root: Path, model_root: Path) -> Path:
+def patch_inference_script(
+    ditto_root: Path,
+    model_root: Path,
+    height: int = DEFAULT_SIDE,
+    width: int = DEFAULT_SIDE,
+    steps: int = DEFAULT_STEPS,
+) -> Path:
     """Rewrite Ditto's inference script to load PVC weights instead of pulling them.
 
     The upstream script builds ``ModelConfig`` objects with ``model_id``/
@@ -213,9 +224,19 @@ def patch_inference_script(ditto_root: Path, model_root: Path) -> Path:
     block with explicit ``path=`` entries and pin the tokenizer, which otherwise defaults
     to a different repo entirely.
 
+    It also pins the GENERATION geometry, which is not a nicety. ``infer_ditto.py`` passes
+    ``--height``/``--width`` only to ``VideoData``, i.e. to the input resize, and never to
+    ``pipe()`` -- whose own defaults are 480x832. The first run therefore resized a square
+    control video to 512x512 and then generated at 832x480, and the mismatch made the VACE
+    conditioning inert: the output was a close-up of text on paper with no relation to the
+    control clip. Passing height/width here is what makes the control video actually bind.
+
     Args:
         ditto_root: Checkout of the Ditto repository.
         model_root: Directory holding the staged Wan2.1-VACE-14B files.
+        height: Generation height, forced into the pipe() call.
+        width: Generation width, forced into the pipe() call.
+        steps: Sampling steps; Ditto's pipeline default of 50 is not CLI-exposed.
 
     Returns:
         Path to the patched script.
@@ -241,7 +262,7 @@ def patch_inference_script(ditto_root: Path, model_root: Path) -> Path:
 {marker}
 def _thinkgen_model_configs():
     """Return ModelConfigs bound to PVC paths, never a runtime ModelScope pull."""
-    from diffsynth import ModelConfig
+    from diffsynth.pipelines.wan_video_new import ModelConfig
 
     return [
         ModelConfig(path={shard_literal}, offload_device="cpu"),
@@ -255,7 +276,7 @@ def _thinkgen_model_configs():
 
 def _thinkgen_tokenizer_config():
     """Pin the tokenizer to the staged copy; the default points at another repo."""
-    from diffsynth import ModelConfig
+    from diffsynth.pipelines.wan_video_new import ModelConfig
 
     return ModelConfig(path="{model_root / "google" / "umt5-xxl"}")
 
@@ -292,6 +313,20 @@ def _thinkgen_tokenizer_config():
         "    )"
     )
     source = source[:start] + replacement + source[end:]
+
+    # Force generation geometry and step count into the pipe() call.
+    anchor = "        tiled=True,\n    )"
+    if anchor not in source:
+        raise RuntimeError("could not find the pipe() call's tiled=True argument")
+    source = source.replace(
+        anchor,
+        "        tiled=True,\n"
+        f"        height={height},\n"
+        f"        width={width},\n"
+        f"        num_inference_steps={steps},\n"
+        "    )",
+        1,
+    )
     script.write_text(source)
     logger.info("patched %s for PVC weights", script)
     return script
@@ -362,6 +397,12 @@ def run_item(
     started = time.time()
     process = subprocess.run(command, cwd=ditto_root, capture_output=True, text=True)
     elapsed = time.time() - started
+    # Echo the child's own output. Capturing it and printing only on failure hid whether
+    # the LoRA was loaded at all -- "Loading Ditto LoRA model: ..." never reached the pod
+    # log, so a successful-looking run carried no evidence of what it actually ran.
+    for line in (process.stdout or "").splitlines():
+        if any(k in line for k in ("LoRA", "Loading", "Warning", "Error")):
+            logger.info("[ditto] %s", line)
     if process.returncode != 0 or not output.exists():
         tail = (process.stderr or process.stdout or "").strip().splitlines()[-25:]
         logger.error("%s/%s FAILED after %.0fs", family, variant, elapsed)
@@ -403,6 +444,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--height", type=int, default=DEFAULT_SIDE)
     parser.add_argument("--width", type=int, default=DEFAULT_SIDE)
     parser.add_argument("--max-frames", type=int, default=MAX_FRAMES)
+    parser.add_argument("--steps", type=int, default=DEFAULT_STEPS)
     parser.add_argument("--fps", type=int, default=16)
     parser.add_argument("--seed", type=int, default=20260825)
     parser.add_argument(
@@ -427,7 +469,9 @@ def main() -> None:
     if args.height % 16 or args.width % 16:
         raise SystemExit("height and width must be multiples of 16 for the Wan VAE")
 
-    patch_inference_script(args.ditto, args.model_root)
+    patch_inference_script(
+        args.ditto, args.model_root, height=args.height, width=args.width, steps=args.steps
+    )
     args.out.mkdir(parents=True, exist_ok=True)
 
     report = SmokeReport(
