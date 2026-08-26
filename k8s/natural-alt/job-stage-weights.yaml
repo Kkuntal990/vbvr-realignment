@@ -1,0 +1,137 @@
+# Stage the CCNF+ (Goal Force) weights and code onto the PVC. CPU-ONLY on purpose: a
+# download needs no GPU, and holding a GPU through a long CPU-only phase is what got the
+# whole account throttled at admission on 2026-08-21.
+#
+# What it stages:
+#   /outputs/tools/goal-force                       git clone --depth 1 (MIT), + COMMIT file
+#   /outputs/models/goal-force/step-3000.safetensors  HF brown-palm/goal-force (7.55 GB)
+#   /outputs/models/goal-force/step-3000.sha256     sha256sum record (the runner stamps it
+#                                                    into every gen_report.json)
+#   /outputs/models/sam2.1-hiera-base-plus          facebook/sam2.1-hiera-base-plus (~320 MB,
+#                                                    for the gate readout; best-effort)
+#
+# HF only, via huggingface_hub.snapshot_download with allow_patterns: the CLI
+# `huggingface-cli download` is gone from the current hub release, and ModelScope is never
+# used (1.5 MB/s, cache-lock deadlocks). The base Wan2.2-I2V-A14B is already on the PVC.
+#
+# Idempotent: each artefact is skipped when its sentinel file already exists.
+#
+#   kubectl apply -f k8s/natural-alt/job-stage-weights.yaml
+#   kubectl -n svcl-self-improve logs -f job/stage-natural-alt-weights
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stage-natural-alt-weights
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: stage-natural-alt-weights}
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: stage-natural-alt-weights}
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: stage
+        image: python:3.11-slim
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          LOG=/outputs/logs/natural-alt-stage-weights.log
+          mkdir -p /outputs/logs
+          exec > >(tee -a "$LOG") 2>&1
+          echo "=== stage-natural-alt-weights $(date -u +%FT%TZ) ==="
+          echo "=== deps (slim image has no git) ==="
+          apt-get update -qq && apt-get install -y -qq git ca-certificates 2>&1 | tail -1
+          pip install -q -U huggingface_hub 2>&1 | tail -1
+          mkdir -p /outputs/tools /outputs/models/goal-force
+
+          echo "=== goal-force checkout ==="
+          if [ -f /outputs/tools/goal-force/COMMIT ] && [ -f /outputs/tools/goal-force/setup.py ]; then
+            echo "already present: $(cat /outputs/tools/goal-force/COMMIT)"
+          else
+            rm -rf /outputs/tools/goal-force
+            git clone --depth 1 https://github.com/brown-palm/goal-force /outputs/tools/goal-force
+            git -C /outputs/tools/goal-force rev-parse HEAD | tee /outputs/tools/goal-force/COMMIT
+          fi
+          test -f /outputs/tools/goal-force/src/goal_force/wan_video_new.py
+          test -f /outputs/tools/goal-force/src/goal_force/unified_dataset.py
+          test -f /outputs/tools/goal-force/scripts/inference/inference_goal_force.py
+          test -d /outputs/tools/goal-force/diffsynth
+          echo "requirements.txt:"; cat /outputs/tools/goal-force/requirements.txt
+
+          echo "=== Goal Force ControlNet checkpoint (7.55 GB) ==="
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi, snapshot_download
+
+          target = "/outputs/models/goal-force/step-3000.safetensors"
+          if os.path.isfile(target) and os.path.isfile(target.replace(".safetensors", ".sha256")):
+              print("already present:", target, os.path.getsize(target) / 1e9, "GB")
+          else:
+              info = HfApi().repo_info("brown-palm/goal-force", files_metadata=True)
+              for f in info.siblings:
+                  print(f"  {(f.size or 0) / 1e9:9.3f} GB  {f.rfilename}")
+              path = snapshot_download(
+                  "brown-palm/goal-force",
+                  local_dir="/outputs/models/goal-force",
+                  allow_patterns=["step-3000.safetensors"],
+              )
+              print("goal-force ->", path, flush=True)
+          PY
+          test -f /outputs/models/goal-force/step-3000.safetensors
+          if [ ! -f /outputs/models/goal-force/step-3000.sha256 ]; then
+            echo "sha256 (a few minutes on cephfs) ..."
+            ( cd /outputs/models/goal-force && sha256sum step-3000.safetensors | tee step-3000.sha256 )
+          fi
+          cat /outputs/models/goal-force/step-3000.sha256
+
+          echo "=== SAM 2.1 hiera base+ for the readout gate (best-effort) ==="
+          python - <<'PY' || echo "SAM2 staging failed (non-fatal for generation)"
+          import os
+          from huggingface_hub import snapshot_download
+
+          target = "/outputs/models/sam2.1-hiera-base-plus"
+          if os.path.isdir(target) and any(n.endswith(".pt") for n in os.listdir(target)):
+              print("already present:", target)
+          else:
+              path = snapshot_download(
+                  "facebook/sam2.1-hiera-base-plus",
+                  local_dir=target,
+                  allow_patterns=["*.pt", "*.yaml", "*.json", "README.md"],
+              )
+              print("sam2.1 ->", path, flush=True)
+          PY
+
+          echo "=== base model present? ==="
+          for e in high_noise_model low_noise_model; do
+            for i in 1 2 3 4 5 6; do
+              test -f "/outputs/models/Wan2.2-I2V-A14B/${e}/diffusion_pytorch_model-0000${i}-of-00006.safetensors"
+            done
+          done
+          test -f /outputs/models/Wan2.2-I2V-A14B/models_t5_umt5-xxl-enc-bf16.pth
+          test -f /outputs/models/Wan2.2-I2V-A14B/Wan2.1_VAE.pth
+          test -d /outputs/models/Wan2.2-I2V-A14B/google/umt5-xxl
+          echo "Wan2.2-I2V-A14B: 12 shards + umT5 + VAE + tokenizer OK"
+
+          echo "=== staged ==="
+          du -sh /outputs/tools/goal-force /outputs/models/goal-force /outputs/models/sam2.1-hiera-base-plus 2>/dev/null || true
+          echo "STAGE_COMPLETE"
+        env:
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        - name: HF_HUB_ENABLE_HF_TRANSFER
+          value: "0"
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        resources:
+          limits: {cpu: "2", memory: "8Gi"}
+          requests: {cpu: "2", memory: "8Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

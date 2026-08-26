@@ -1,0 +1,131 @@
+# CCNF+ CPU gate stage: controls (K0) -> gate_ccnf on every candidate -> contract
+# post-process -> report -> gallery. No GPU: everything here is cv2/numpy on 81-frame clips.
+#
+# The FIRST step is the control battery, and it is a hard abort: the spec's K0 rule says no
+# candidate is judged until the positive/negative controls read 100 % correct
+# (docs/natural-route-alt.md section 4.3 / 8). ccnf_controls.py exits non-zero on anything
+# below 100 %, and this job exits 1 with it -- gate_ccnf, post-process and the report never
+# run on an unproven instrument. backoffLimit is 0 on purpose: a K0 failure is a finding, not
+# a transient, and retrying it would only burn a node.
+#
+# NO tolerations: tolerating nautilus.io/issue lands pods on broken nodes (admin policy
+# 2026-06-26). NO priorityClassName: that is the H100-only exception. No GPU resource key at
+# all -- this schedules on any CPU node.
+#
+# The torch image is used for parity with the generation lane (same cv2 / numpy wheels on
+# top of the same base), not for torch. The base has no git; nothing is cloned -- the source
+# is the staged tree /outputs/think-gen-src-natural-alt (git archive of the worktree HEAD).
+# SAM2 + CoTracker3 readout (G3 on O-32/O-15) is the separate 24 GB job
+# job-ccnf-readout-gpu24.yaml; pass GATE_ARGS (e.g. "--cpu-only") if gate_ccnf must skip the
+# GPU readouts here and leave their verdicts to that job.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ccnf-gates-cpu
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: ccnf-gates-cpu}
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: ccnf-gates-cpu}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: gates
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          RUN="${RUN_NAME:-smoke-v1}"
+          SRC=/outputs/think-gen-src-natural-alt
+          NA="$SRC/scripts/natural_alt"
+          INPUT="${INPUT_ROOT:-/outputs/natural-alt/input}"
+          RUN_ROOT="${RUN_ROOT:-/outputs/natural-alt/runs/$RUN}"
+          BENCH="${BENCH_ROOT:-/outputs/vbvr-natural-alt}"
+          CONTROLS="${CONTROLS_REPORT:-/outputs/analysis/natural_alt_controls.json}"
+          REPORT="/outputs/analysis/natural_alt_${RUN}.json"
+          PAGE="/outputs/natural-alt/${RUN}"
+          LOG="/outputs/logs/natural-alt-gates-${RUN}.log"
+          mkdir -p /outputs/logs /outputs/analysis "$PAGE"
+          exec > >(tee -a "$LOG") 2>&1
+
+          echo "=== deps (cv2 + numpy + pillow + ffmpeg only) ==="
+          apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 2>&1 | tail -1
+          # No `| tail` on the pip line: a hidden install failure cost a GPU queue once.
+          pip install "opencv-python-headless>=4.9" "numpy<3" pillow
+          python -c "import cv2, numpy, PIL; print('cv2', cv2.__version__, 'numpy', numpy.__version__)"
+          ffmpeg -version | head -1
+
+          echo "=== inputs present? ==="
+          test -d "$SRC" || { echo "missing staged source $SRC"; exit 1; }
+          test -d "$INPUT" || { echo "missing prepared inputs $INPUT"; exit 1; }
+          test -d "$RUN_ROOT" || { echo "missing run root $RUN_ROOT"; exit 1; }
+          find "$RUN_ROOT" -name candidate_15fps.mp4 | wc -l | xargs echo "candidates:"
+
+          echo "=== K0: control battery (must be 100 % correct) ==="
+          # ccnf_controls.py exits non-zero unless every positive/negative control is right.
+          # Freeze SHA: stage_natural_alt.sh writes SOURCE_COMMIT (and COMMIT); the image has no
+          # git, so the marker is the only provenance. Passed only when it exists -- an explicit
+          # 'unknown' would short-circuit the scripts' own fallbacks.
+          COMMIT_ARGS=""
+          for marker in "$SRC/SOURCE_COMMIT" "$SRC/COMMIT"; do
+            if [ -s "$marker" ]; then COMMIT_ARGS="--source-commit $(head -n1 "$marker")"; break; fi
+          done
+          echo "source commit: ${COMMIT_ARGS:-<no marker file>}"
+          if ! python "$NA/ccnf_controls.py" --input-root "$INPUT" --report "$CONTROLS" ${COMMIT_ARGS} ${CONTROLS_ARGS:-}; then
+            echo "K0: controls are not 100 % correct ($CONTROLS) -- no candidate is judged"
+            echo "GATES_ABORTED_K0"
+            exit 1
+          fi
+          # Second look at the report itself: the exit code above is the authority, but an
+          # explicit all_correct=false in the file is never allowed through.
+          python - "$CONTROLS" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1]))
+          flag = data.get("all_correct")
+          print("controls report:", sys.argv[1], "all_correct =", flag)
+          sys.exit(1 if flag is False else 0)
+          PY
+
+          echo "=== gate_ccnf on every candidate ==="
+          python "$NA/gate_ccnf.py" --run-root "$RUN_ROOT" --input-root "$INPUT" ${GATE_ARGS:-}
+          find "$RUN_ROOT" -name gate_ccnf.json | wc -l | xargs echo "gate reports:"
+
+          echo "=== contract post-process + bench tree ==="
+          python "$NA/ccnf_postprocess.py" --run-root "$RUN_ROOT" --input-root "$INPUT" \
+            --bench-root "$BENCH" --splice --bench-arms cause ${POSTPROCESS_ARGS:-}
+
+          echo "=== report ==="
+          python "$NA/report_ccnf.py" --run-root "$RUN_ROOT" --controls "$CONTROLS" \
+            --out "$REPORT" ${COMMIT_ARGS}
+
+          echo "=== gallery ==="
+          python "$NA/build_ccnf_gallery.py" --run-root "$RUN_ROOT" --input-root "$INPUT" \
+            --out-dir "$PAGE" --report "$REPORT"
+
+          echo "report: $REPORT"
+          echo "page:   $PAGE/index.html"
+          echo "GATES_COMPLETE"
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: RUN_NAME
+          value: "smoke-v1"
+        - name: GATE_ARGS
+          value: ""
+        - name: CONTROLS_ARGS
+          value: ""
+        - name: POSTPROCESS_ARGS
+          value: ""
+        resources:
+          limits: {cpu: "4", memory: 12Gi, ephemeral-storage: 20Gi}
+          requests: {cpu: "4", memory: 12Gi, ephemeral-storage: 20Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

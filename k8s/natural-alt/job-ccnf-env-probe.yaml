@@ -1,0 +1,131 @@
+# CPU-ONLY rehearsal of the CCNF+ smoke job's install + inputs, before any 120Gi pod queues.
+#
+# It runs the IDENTICAL install sequence as job-ccnf-smoke-indexed.yaml (same image, same
+# stripped requirements, same vendored-diffsynth check, same torch-2.5.1 fallback), then
+# imports the vendored goal-force stack and builds the control-signal videos for every
+# family on CPU with `--dry-run` -- which exercises our CSVs, plates and layout files
+# through Goal Force's own ControlSignalDataset_Balls without touching the model. None of
+# apt/git/pip/dataset needs a GPU, so none is requested: the Editto lesson is that a GPU
+# run dying at install costs a three-hour queue to learn a one-line failure.
+#
+# No tolerations, no priorityClassName (admin policy 2026-06-26).
+#
+#   kubectl apply -f k8s/natural-alt/job-ccnf-env-probe.yaml
+#   kubectl -n svcl-self-improve logs -f job/ccnf-env-probe
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ccnf-env-probe
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: ccnf-env-probe}
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: ccnf-env-probe}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: probe
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          LOG=/outputs/logs/natural-alt-env-probe.log
+          mkdir -p /outputs/logs
+          exec > >(tee -a "$LOG") 2>&1
+          echo "=== ccnf-env-probe $(date -u +%FT%TZ) ==="
+          python -V
+          echo "=== deps (base image has no git) ==="
+          apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -1
+
+          echo "=== goal-force env (identical to the smoke job) ==="
+          test -d /outputs/tools/goal-force || { echo "MISSING /outputs/tools/goal-force -- run job-stage-weights first"; exit 1; }
+          cp -r /outputs/tools/goal-force /workspace/goal-force
+          cd /workspace/goal-force
+          # torch/torchvision stripped so pip cannot swap the image's cu124 build; deepspeed,
+          # wandb, openai, datasets, controlnet-aux are training/eval-only extras. There is NO
+          # torch pin in this file (verified). transformers<5: transformers 5 silently disables
+          # torch<2.5 (measured on the Editto run). opencv is imported by unified_dataset.py and
+          # came in through controlnet-aux, so it is installed explicitly. controlnet_aux and
+          # wandb are import-only shimmed by the runner.
+          grep -vE '^(torch|torchvision|deepspeed|wandb|openai|datasets|controlnet-aux)([=<>]|$)' requirements.txt > /tmp/req.txt
+          echo "--- stripped requirements ---"; cat /tmp/req.txt; echo "---"
+          pip install -r /tmp/req.txt "transformers<5" opencv-python-headless
+          # NEVER pip-install upstream DiffSynth-Studio here: it shadows the vendored fork.
+          pip install -e . --no-deps
+          python -c "import diffsynth; print('diffsynth', diffsynth.__file__)"
+
+          RUNNER=/outputs/think-gen-src-natural-alt/scripts/natural_alt/run_ccnf_smoke.py
+          test -f "$RUNNER" || { echo "MISSING $RUNNER -- run scripts/natural_alt/stage_natural_alt.sh (--worktree while uncommitted)"; exit 1; }
+
+          echo "=== import probe (vendored WanVideoPipeline + ControlSignalDataset_Balls) ==="
+          TORCH_FALLBACK=0
+          if python "$RUNNER" --probe-imports --goal-force /workspace/goal-force; then
+            echo "import probe OK on the image's torch 2.4"
+          else
+            echo "import probe FAILED on torch 2.4 -> trying the torch 2.5.1/cu124 fallback ONCE"
+            pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu124
+            TORCH_FALLBACK=1
+            python "$RUNNER" --probe-imports --goal-force /workspace/goal-force
+          fi
+          echo "torch_fallback=${TORCH_FALLBACK}"
+          python -c "import sys; sys.path.insert(0,'/workspace/goal-force'); import torch, diffsynth, transformers; print(torch.__version__, transformers.__version__, diffsynth.__file__)"
+
+          echo "=== dry run: control videos + reports for every staged family (CPU) ==="
+          mkdir -p /outputs/natural-alt/runs
+          python "$RUNNER" --dry-run --index 0 \
+            --goal-force /workspace/goal-force \
+            --input-root /outputs/natural-alt/input \
+            --out /outputs/natural-alt/runs/env-probe \
+            --seeds-cause 1 --seeds-wrong 1 --seeds-nocause 1 \
+            --torch-fallback "$TORCH_FALLBACK"
+          for i in 1 2 3; do
+            python "$RUNNER" --dry-run --index "$i" \
+              --goal-force /workspace/goal-force \
+              --input-root /outputs/natural-alt/input \
+              --out /outputs/natural-alt/runs/env-probe \
+              --seeds-cause 1 --seeds-wrong 1 --seeds-nocause 1 \
+              --torch-fallback "$TORCH_FALLBACK" \
+              || echo "dry run for index $i FAILED (inputs not staged yet?)"
+          done
+          find /outputs/natural-alt/runs/env-probe -type f | sort
+          python - <<'PY'
+          import glob, json
+          reports = sorted(glob.glob("/outputs/natural-alt/runs/env-probe/*/*/*/gen_report.json"))
+          bad = [r for r in reports if json.load(open(r)).get("status") != "dry_run"]
+          print(f"{len(reports)} dry-run reports, {len(bad)} not dry_run")
+          for r in bad:
+              print("  FAILED:", r, json.load(open(r)).get("error", "")[-300:])
+          PY
+
+          echo "=== weights present? (reported, not fatal: staging may still be running) ==="
+          ls -la /outputs/models/goal-force/ || echo "MISSING /outputs/models/goal-force"
+          for e in high_noise_model low_noise_model; do
+            for i in 1 2 3 4 5 6; do
+              f="/outputs/models/Wan2.2-I2V-A14B/${e}/diffusion_pytorch_model-0000${i}-of-00006.safetensors"
+              test -f "$f" || echo "MISSING $f"
+            done
+          done
+          test -f /outputs/models/Wan2.2-I2V-A14B/models_t5_umt5-xxl-enc-bf16.pth || echo "MISSING umT5"
+          test -f /outputs/models/Wan2.2-I2V-A14B/Wan2.1_VAE.pth || echo "MISSING VAE"
+          test -d /outputs/models/Wan2.2-I2V-A14B/google/umt5-xxl || echo "MISSING tokenizer"
+          echo "CCNF_ENV_PROBE_COMPLETE"
+        env:
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: TOKENIZERS_PARALLELISM
+          value: "false"
+        resources:
+          limits: {cpu: "2", memory: "16Gi"}
+          requests: {cpu: "2", memory: "16Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

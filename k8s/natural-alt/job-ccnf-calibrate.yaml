@@ -1,0 +1,137 @@
+# CCNF+ force-convention calibration (route spec step 4): ONE pod, the O-15 billiards plate,
+# six Goal Force clips -- angles 0/90/180 at magnitude 250, then magnitudes 100/250/400 at
+# the item's own CAUSE angle -- plus a VAE round-trip of the fitted plate (the G1 anchor
+# ceiling). Writes the convention table to
+#   /outputs/natural-alt/runs/<RUN_NAME>/O-15/calibrate/convention_table.json
+#   /outputs/analysis/ccnf_force_convention.json
+# The table is FROZEN after this run and never re-tuned per item.
+#
+# Everything else -- lane, memory (120Gi is the scheduling lever, never trimmed), install,
+# vendored-diffsynth rule, torch fallback -- is identical to job-ccnf-smoke-indexed.yaml;
+# read the comment block there. No tolerations, no priorityClassName.
+#
+#   kubectl apply -f k8s/natural-alt/job-ccnf-calibrate.yaml
+#   kubectl -n svcl-self-improve logs -f job/ccnf-calibrate    # or /outputs/logs/natural-alt-calibrate.log
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ccnf-calibrate
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: ccnf-calibrate}
+spec:
+  backoffLimit: 8
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: ccnf-calibrate}
+    spec:
+      restartPolicy: OnFailure
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-RTX-A6000, NVIDIA-L40, NVIDIA-L40S, NVIDIA-A40,
+                         NVIDIA-GeForce-RTX-3090, NVIDIA-A10,
+                         NVIDIA-GeForce-RTX-4090, NVIDIA-RTX-A5000, NVIDIA-L4]
+      containers:
+      - name: ccnf
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          LOG="/outputs/logs/natural-alt-calibrate.log"
+          mkdir -p /outputs/logs /outputs/natural-alt/runs /outputs/analysis
+          echo "=== ccnf-calibrate run ${RUN_NAME} $(date -u +%FT%TZ) ===" | tee -a "$LOG"
+          echo "=== deps (base image has no git) ==="
+          apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -1
+          nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee -a "$LOG"
+
+          echo "=== goal-force env ==="
+          test -d /outputs/tools/goal-force || { echo "MISSING /outputs/tools/goal-force -- run job-stage-weights first"; exit 1; }
+          cp -r /outputs/tools/goal-force /workspace/goal-force
+          cd /workspace/goal-force
+          grep -vE '^(torch|torchvision|deepspeed|wandb|openai|datasets|controlnet-aux)([=<>]|$)' requirements.txt > /tmp/req.txt
+          echo "--- stripped requirements ---"; cat /tmp/req.txt; echo "---"
+          pip install -r /tmp/req.txt "transformers<5" opencv-python-headless
+          # NEVER pip-install upstream DiffSynth-Studio in this env.
+          pip install -e . --no-deps
+          python -c "import diffsynth; print('diffsynth', diffsynth.__file__)" | tee -a "$LOG"
+
+          RUNNER=/outputs/think-gen-src-natural-alt/scripts/natural_alt/run_ccnf_smoke.py
+          test -f "$RUNNER" || { echo "MISSING $RUNNER -- run scripts/natural_alt/stage_natural_alt.sh (--worktree while uncommitted)"; exit 1; }
+
+          echo "=== import probe (torch 2.4 first; torch 2.5.1 fallback once) ==="
+          TORCH_FALLBACK=0
+          if python "$RUNNER" --probe-imports --goal-force /workspace/goal-force; then
+            echo "import probe OK on the image's torch 2.4"
+          else
+            echo "import probe FAILED on torch 2.4 -> installing torch 2.5.1/cu124 ONCE"
+            pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu124
+            TORCH_FALLBACK=1
+            python "$RUNNER" --probe-imports --goal-force /workspace/goal-force
+          fi
+          echo "torch_fallback=${TORCH_FALLBACK}" | tee -a "$LOG"
+
+          echo "=== weights + inputs present? ==="
+          test -f "$CKPT"
+          for e in high_noise_model low_noise_model; do
+            for i in 1 2 3 4 5 6; do
+              test -f "${MODEL_ROOT}/${e}/diffusion_pytorch_model-0000${i}-of-00006.safetensors"
+            done
+          done
+          test -f "${MODEL_ROOT}/models_t5_umt5-xxl-enc-bf16.pth"
+          test -f "${MODEL_ROOT}/Wan2.1_VAE.pth"
+          test -d "${MODEL_ROOT}/google/umt5-xxl"
+          test -f /outputs/natural-alt/input/O-15/images/plate.png
+          test -f /outputs/natural-alt/input/O-15/cause.csv
+
+          echo "=== calibrate (O-15, index 3) ==="
+          python "$RUNNER" \
+            --calibrate --index 3 \
+            --goal-force /workspace/goal-force \
+            --input-root /outputs/natural-alt/input \
+            --model-root "$MODEL_ROOT" \
+            --ckpt "$CKPT" \
+            --out "/outputs/natural-alt/runs/${RUN_NAME}" \
+            --analysis-out /outputs/analysis/ccnf_force_convention.json \
+            --seed-base "${SEED_BASE}" \
+            --steps "${STEPS}" \
+            --cfg "${CFG}" \
+            --torch-fallback "$TORCH_FALLBACK" 2>&1 | tee -a "$LOG"
+          python -c "import json; t=json.load(open('/outputs/analysis/ccnf_force_convention.json')); print(json.dumps({c['calibration_id']: (c['status'], c['measured']) for c in t['clips']}, indent=1)); print('vae_roundtrip', t['vae_roundtrip'])" | tee -a "$LOG"
+          echo "CCNF_CALIBRATE_COMPLETE" | tee -a "$LOG"
+        env:
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: TOKENIZERS_PARALLELISM
+          value: "false"
+        - name: RUN_NAME
+          value: "calib-v1"
+        - name: SEED_BASE
+          value: "20260826"
+        - name: STEPS
+          value: "50"
+        - name: CFG
+          value: "5.0"
+        - name: MODEL_ROOT
+          value: "/outputs/models/Wan2.2-I2V-A14B"
+        - name: CKPT
+          value: "/outputs/models/goal-force/step-3000.safetensors"
+        resources:
+          limits: {cpu: "2", memory: "120Gi", ephemeral-storage: "40Gi", nvidia.com/gpu: "1"}
+          requests: {cpu: "2", memory: "120Gi", ephemeral-storage: "40Gi", nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

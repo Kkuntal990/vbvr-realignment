@@ -1,0 +1,507 @@
+"""Pure-function checks for the CCNF+ Goal Force runner (no torch, no model)."""
+
+from __future__ import annotations
+
+import json
+import sys
+import types
+from pathlib import Path
+from types import SimpleNamespace
+
+import cv2
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "natural_alt"))
+
+import run_ccnf_smoke as runner  # noqa: E402
+
+BASE_ROW = {
+    "image": "plate.png",
+    "projectile_force_angle": "94.9",
+    "projectile_force_magnitude": "350",
+    "projectile_coordx": "138",
+    "projectile_coordy": "145",
+    "projectile_mass": "-1",
+    "target_indirect_force_angle": "-1.0",
+    "target_indirect_force_magnitude": "-1.0",
+    "target_coordx": "-1",
+    "target_coordy": "-1",
+    "target_mass": "-1",
+    "width": "832",
+    "height": "480",
+    "caption": "A green billiard ball on a table, locked camera.",
+}
+
+
+def test_seed_plan_is_canonical_order_and_paired() -> None:
+    plan = runner.build_seed_plan(
+        ["nocause", "cause", "wrong"], 20260826, {"cause": 3, "wrong": 2, "nocause": 2}
+    )
+    assert plan == [
+        ("cause", 20260826),
+        ("cause", 20260827),
+        ("cause", 20260828),
+        ("wrong", 20260826),
+        ("wrong", 20260827),
+        ("nocause", 20260826),
+        ("nocause", 20260827),
+    ]
+    assert runner.build_seed_plan(["cause"], 1, {"cause": 1, "wrong": 4}) == [("cause", 1)]
+    with pytest.raises(ValueError):
+        runner.build_seed_plan(["bogus"], 1, {})
+
+
+def test_clip_dir_contract(tmp_path: Path) -> None:
+    assert runner.clip_dir(tmp_path, "O-24", "cause", 7) == tmp_path / "O-24" / "cause" / "seed_7"
+    multi = runner.clip_dir(tmp_path, "O-24", "wrong", 7, row_index=1, n_rows=2)
+    assert multi == tmp_path / "O-24" / "wrong" / "row1_seed_7"
+
+
+def test_resume_detection_needs_video_and_generated_report(tmp_path: Path) -> None:
+    directory = tmp_path / "seed_1"
+    directory.mkdir()
+    assert not runner.is_complete(directory)
+    (directory / runner.CANDIDATE_NAME).write_bytes(b"\x00" * 16)
+    assert not runner.is_complete(directory)
+    (directory / runner.REPORT_NAME).write_text(json.dumps({"status": "dry_run"}))
+    assert not runner.is_complete(directory)
+    (directory / runner.REPORT_NAME).write_text(json.dumps({"status": "generated"}))
+    assert runner.is_complete(directory)
+    (directory / runner.REPORT_NAME).write_text("{not json")
+    assert not runner.is_complete(directory)
+
+
+def test_csv_round_trip_and_typing(tmp_path: Path) -> None:
+    path = tmp_path / "cause.csv"
+    row = dict(BASE_ROW, caption='Dominoes, "eight" of them,\nlocked camera.')
+    runner.write_csv_rows([row], path)
+    rows = runner.read_csv_rows(path)
+    assert rows == [row]
+    typed = runner.typed_csv_row(rows[0])
+    assert typed["projectile_force_angle"] == 94.9
+    assert typed["projectile_force_magnitude"] == 350 and isinstance(
+        typed["projectile_force_magnitude"], int
+    )
+    assert typed["target_indirect_force_angle"] == -1 and isinstance(
+        typed["target_indirect_force_angle"], int
+    )
+    assert typed["caption"] == row["caption"]
+    assert typed["image"] == "plate.png"
+
+
+def test_read_csv_rejects_missing_columns_and_empty(tmp_path: Path) -> None:
+    path = tmp_path / "bad.csv"
+    path.write_text("image,caption\nplate.png,x\n")
+    with pytest.raises(ValueError, match="missing Goal Force columns"):
+        runner.read_csv_rows(path)
+    empty = tmp_path / "empty.csv"
+    empty.write_text(",".join(runner.CSV_COLUMNS) + "\n")
+    with pytest.raises(ValueError, match="no rows"):
+        runner.read_csv_rows(empty)
+
+
+def test_expected_blob_path_matches_goal_force_convention() -> None:
+    # coordy from the BOTTOM: coordy=480 is the top row; angle 90 moves UP the screen.
+    up = runner.expected_blob_path(
+        dict(BASE_ROW, projectile_coordy="480", projectile_force_angle="90")
+    )
+    assert up["start_xy"] == pytest.approx([138.0, 0.0])
+    assert up["screen_dx"] == pytest.approx(0.0, abs=1e-9)
+    assert up["screen_dy"] < 0
+    right = runner.expected_blob_path(dict(BASE_ROW, projectile_force_angle="0"))
+    assert right["screen_dx"] > 0 and right["screen_dy"] == pytest.approx(0.0, abs=1e-9)
+    # Displacement spans W/8 .. W/2 over the 30..400 magnitude range.
+    weakest = runner.expected_blob_path(dict(BASE_ROW, projectile_force_magnitude="30"))
+    strongest = runner.expected_blob_path(dict(BASE_ROW, projectile_force_magnitude="400"))
+    assert weakest["displacement_px"] == pytest.approx(832 / 8)
+    assert strongest["displacement_px"] == pytest.approx(832 / 2)
+    none = runner.expected_blob_path(dict(BASE_ROW, projectile_force_magnitude="-1"))
+    assert none["direct_force"] is False
+
+
+def test_calibration_rows() -> None:
+    rows = runner.build_calibration_rows(BASE_ROW)
+    ids = [cid for cid, _ in rows]
+    assert ids == ["angle_0", "angle_90", "angle_180", "mag_100", "mag_250", "mag_400"]
+    for cid, row in rows:
+        assert row["image"] == "plate.png" and row["caption"] == BASE_ROW["caption"]
+        assert row["target_indirect_force_magnitude"] == "-1.0"
+    assert rows[0][1]["projectile_force_magnitude"] == "250"
+    assert rows[3][1]["projectile_force_angle"] == "94.9"
+    with pytest.raises(ValueError):
+        runner.build_calibration_rows(dict(BASE_ROW, projectile_force_magnitude="-1"))
+    with pytest.raises(ValueError):
+        runner.build_calibration_rows(dict(BASE_ROW, target_indirect_force_magnitude="200"))
+
+
+def test_frame_contract() -> None:
+    assert runner.frame_contract(81) == 81
+    for bad in (80, 4, 82):
+        with pytest.raises(ValueError):
+            runner.frame_contract(bad)
+
+
+def test_expected_weight_paths() -> None:
+    paths = runner.expected_weight_paths(Path("/m"))
+    assert len(paths) == 14
+    assert paths[0] == Path(
+        "/m/high_noise_model/diffusion_pytorch_model-00001-of-00006.safetensors"
+    )
+    assert paths[11] == Path(
+        "/m/low_noise_model/diffusion_pytorch_model-00006-of-00006.safetensors"
+    )
+    assert paths[12].name == "models_t5_umt5-xxl-enc-bf16.pth"
+    assert paths[13].name == "Wan2.1_VAE.pth"
+
+
+def test_provenance_helpers(tmp_path: Path) -> None:
+    assert runner.goal_force_commit(tmp_path) == "unknown"
+    (tmp_path / "COMMIT").write_text("abc123\n")
+    assert runner.goal_force_commit(tmp_path) == "abc123"
+    ckpt = tmp_path / "step-3000.safetensors"
+    assert runner.checkpoint_sha256(ckpt) is None
+    (tmp_path / "step-3000.sha256").write_text("deadbeef  step-3000.safetensors\n")
+    assert runner.checkpoint_sha256(ckpt) == "deadbeef"
+
+
+def test_shim_only_fills_missing_modules() -> None:
+    fake = "think_gen_definitely_missing_module"
+    sys.modules.pop(fake, None)
+    shimmed = runner.shim_optional_modules(("json", fake))
+    assert shimmed == [fake]
+    assert isinstance(sys.modules[fake], types.ModuleType)
+    assert sys.modules["json"].dumps is json.dumps
+    sys.modules.pop(fake, None)
+
+
+def test_control_unit_guard_skips_none_and_delegates_otherwise() -> None:
+    calls: list[tuple] = []
+
+    class WanVideoUnit_ControlVideoEmbedder:  # noqa: N801 -- mirrors the vendored name
+        def process(self, pipe, control_signal_video, tiled, tile_size, tile_stride):
+            calls.append((control_signal_video, tiled))
+            return {"control_signal_video_latents": "latents"}
+
+    class OtherUnit:
+        def process(self, pipe):
+            return {}
+
+    pipe = SimpleNamespace(units=[OtherUnit(), WanVideoUnit_ControlVideoEmbedder()])
+    runner.guard_control_unit(pipe)
+    unit = pipe.units[1]
+    assert (
+        unit.process(pipe, control_signal_video=None, tiled=True, tile_size=1, tile_stride=1) == {}
+    )
+    assert calls == []
+    out = unit.process(pipe, control_signal_video="video", tiled=True, tile_size=1, tile_stride=1)
+    assert out == {"control_signal_video_latents": "latents"}
+    assert calls == [("video", True)]
+    with pytest.raises(RuntimeError):
+        runner.guard_control_unit(SimpleNamespace(units=[OtherUnit()]))
+
+
+def test_controlnet_disabled_removes_and_restores() -> None:
+    pipe = SimpleNamespace(
+        in_iteration_models=("dit", "motion_controller", "vace", "controlnet"),
+        in_iteration_models_2=("dit2", "motion_controller", "vace", "controlnet2"),
+    )
+    with runner.controlnet_disabled(pipe):
+        assert pipe.in_iteration_models == ("dit", "motion_controller", "vace")
+        assert pipe.in_iteration_models_2 == ("dit2", "motion_controller", "vace")
+    assert pipe.in_iteration_models == ("dit", "motion_controller", "vace", "controlnet")
+    assert pipe.in_iteration_models_2 == ("dit2", "motion_controller", "vace", "controlnet2")
+
+
+def test_measure_travel_reads_upward_motion_as_90_degrees() -> None:
+    frames = []
+    for index in range(runner.TRAVEL_FRAMES):
+        frame = np.full((120, 160, 3), 40, dtype=np.uint8)
+        cv2.circle(frame, (80, 100 - 4 * index), 6, (230, 30, 30), -1)  # RGB red, moving up
+        frames.append(frame)
+    hsv_lo, hsv_hi = [0, 120, 120], [10, 255, 255]
+    measured = runner.measure_travel(frames, hsv_lo, hsv_hi)
+    assert measured["measured"] is True
+    assert measured["coverage"] == 1.0
+    assert measured["screen_dy"] < 0
+    assert measured["angle_deg_ccw_yup"] == pytest.approx(90.0, abs=2.0)
+    assert measured["travel_px"] == pytest.approx(4 * (runner.TRAVEL_FRAMES - 1), abs=1.5)
+    blank = [np.zeros((120, 160, 3), dtype=np.uint8)] * 5
+    assert runner.measure_travel(blank, hsv_lo, hsv_hi)["measured"] is False
+
+
+def test_projectile_hsv() -> None:
+    layout = {
+        "objects": [
+            {"name": "table", "role": "static"},
+            {
+                "name": "ball",
+                "role": "projectile",
+                "hsv_lo": [40, 80, 80],
+                "hsv_hi": [80, 255, 255],
+            },
+        ]
+    }
+    assert runner.projectile_hsv(layout) == ([40, 80, 80], [80, 255, 255])
+    assert runner.projectile_hsv({"objects": [{"role": "projectile"}]}) is None
+
+
+def test_clip_report_round_trip() -> None:
+    report = runner.ClipReport(
+        family="O-24",
+        arm="cause",
+        seed=20260826,
+        csv_row=runner.typed_csv_row(BASE_ROW),
+        caption="c",
+        negative_prompt="n",
+        elapsed_s=12.345,
+        peak_vram_gb=17.1234,
+    )
+    payload = report.to_dict()
+    assert payload["fps"] == 15 and payload["height"] == 480 and payload["width"] == 832
+    assert payload["num_frames"] == 81 and payload["controlnet"] is True
+    assert payload["elapsed_s"] == 12.35 and payload["peak_vram_gb"] == 17.123
+    json.dumps(payload)
+
+
+def test_parse_args_index_and_arms() -> None:
+    args = runner.parse_args(["--index", "3", "--arms", "cause, nocause", "--dry-run"])
+    assert args.families == ["O-15"] and args.arms == ["cause", "nocause"] and args.dry_run
+    args = runner.parse_args([])
+    assert args.families == list(runner.FAMILIES)
+    with pytest.raises(SystemExit):
+        runner.parse_args(["--index", "4"])
+    with pytest.raises(SystemExit):
+        runner.parse_args(["--index", "0", "--family", "O-24"])
+    with pytest.raises(SystemExit):
+        runner.parse_args(["--arms", "cause,bogus"])
+
+
+class _FakeTensor:
+    """Stands in for the (81, 480, 832, 3) bf16 control video."""
+
+    def to(self, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202
+        return self
+
+    def numpy(self) -> np.ndarray:
+        return np.zeros((2, 4, 4, 3), dtype=np.float32)
+
+
+class _FakeDataset:
+    """Mimics ControlSignalDataset_Balls' validation path without torch."""
+
+    def __init__(self, base_path, metadata_path, is_validation_dataset, num_frames, height, width):  # noqa: ANN001, ANN204
+        assert is_validation_dataset and (num_frames, height, width) == (81, 480, 832)
+        images = Path(base_path) / "images"
+        self.rows = [
+            r for r in runner.read_csv_rows(Path(metadata_path)) if (images / r["image"]).is_file()
+        ]
+
+    def __len__(self) -> int:
+        return len(self.rows)
+
+    def __getitem__(self, index: int) -> dict:
+        from PIL import Image
+
+        return {
+            "video": [Image.new("RGB", (832, 480), (10, 20, 30))],
+            "prompt": self.rows[index]["caption"],
+            "control_video": _FakeTensor(),
+        }
+
+
+def _fake_goal_force(*_args, **_kwargs) -> runner.GoalForce:
+    def save_video(frames, path, fps, quality):  # noqa: ANN001, ANN202
+        Path(path).write_bytes(b"stub")
+
+    torch = SimpleNamespace(
+        float32="f32",
+        bfloat16="bf16",
+        __version__="0.0-stub",
+        cuda=SimpleNamespace(is_available=lambda: False),
+    )
+    return runner.GoalForce(
+        torch=torch,
+        pipeline_cls=object,
+        model_config_cls=object,
+        dataset_cls=_FakeDataset,
+        save_video=save_video,
+        diffsynth_file="stub",
+        shimmed=[],
+    )
+
+
+def _input_tree(root: Path, family: str, angle: str = "0") -> Path:
+    family_dir = root / family
+    (family_dir / "images").mkdir(parents=True)
+    from PIL import Image
+
+    Image.new("RGB", (832, 480)).save(family_dir / "images" / "plate.png")
+    for arm, csv_name in runner.ARM_CSV.items():
+        runner.write_csv_rows([dict(BASE_ROW, projectile_force_angle=angle)], family_dir / csv_name)
+    (family_dir / "negative_prompt.txt").write_text("hand, finger, camera motion")
+    (family_dir / "layout.json").write_text(
+        json.dumps(
+            {
+                "objects": [
+                    {"name": "ball", "role": "projectile", "hsv_lo": [0, 0, 0], "hsv_hi": [1, 1, 1]}
+                ]
+            }
+        )
+    )
+    return family_dir
+
+
+def test_dry_run_orchestration_with_stubbed_goal_force(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(runner, "import_goal_force", _fake_goal_force)
+    inputs = tmp_path / "input"
+    _input_tree(inputs, "O-24")
+    out = tmp_path / "runs" / "smoke-test"
+    rc = runner.main(
+        [
+            "--dry-run",
+            "--family",
+            "O-24",
+            "--input-root",
+            str(inputs),
+            "--out",
+            str(out),
+            "--goal-force",
+            str(tmp_path / "gf"),
+            "--ckpt",
+            str(tmp_path / "step-3000.safetensors"),
+            "--seeds-cause",
+            "2",
+            "--seeds-wrong",
+            "1",
+            "--seeds-nocause",
+            "1",
+            "--seed-base",
+            "100",
+        ]
+    )
+    assert rc == 0
+    cause = json.loads((out / "O-24" / "cause" / "seed_101" / runner.REPORT_NAME).read_text())
+    assert cause["status"] == "dry_run" and cause["controlnet"] is True and cause["seed"] == 101
+    assert cause["negative_prompt"] == "hand, finger, camera motion"
+    assert cause["csv_row"]["projectile_force_magnitude"] == 350
+    assert cause["run_name"] == "smoke-test" and cause["fps"] == 15
+    assert (out / "O-24" / "cause" / "seed_101" / runner.CONTROL_NAME).is_file()
+    assert (out / "O-24" / "cause" / "seed_101" / runner.IMAGE_NAME).is_file()
+    nocause = json.loads((out / "O-24" / "nocause" / "seed_100" / runner.REPORT_NAME).read_text())
+    assert nocause["controlnet"] is False and nocause["control_signal"] is None
+    assert not (out / "O-24" / "nocause" / "seed_100" / runner.CONTROL_NAME).exists()
+    summary = json.loads((out / "O-24" / "run_report.json").read_text())
+    assert summary["counts"] == {
+        "cause": {"dry_run": 2},
+        "wrong": {"dry_run": 1},
+        "nocause": {"dry_run": 1},
+    }
+
+
+def test_dry_run_calibration_with_stubbed_goal_force(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(runner, "import_goal_force", _fake_goal_force)
+    inputs = tmp_path / "input"
+    _input_tree(inputs, "O-15", angle="94.9")
+    out = tmp_path / "runs" / "calib-test"
+    analysis = tmp_path / "analysis" / "ccnf_force_convention.json"
+    rc = runner.main(
+        [
+            "--dry-run",
+            "--calibrate",
+            "--index",
+            "3",
+            "--input-root",
+            str(inputs),
+            "--out",
+            str(out),
+            "--goal-force",
+            str(tmp_path / "gf"),
+            "--ckpt",
+            str(tmp_path / "step-3000.safetensors"),
+            "--analysis-out",
+            str(analysis),
+        ]
+    )
+    assert rc == 0
+    table = json.loads(analysis.read_text())
+    assert [c["calibration_id"] for c in table["clips"]] == [
+        "angle_0",
+        "angle_90",
+        "angle_180",
+        "mag_100",
+        "mag_250",
+        "mag_400",
+    ]
+    assert all(c["status"] == "dry_run" and c["measured"] is None for c in table["clips"])
+    assert table["clips"][1]["expected"]["screen_dy"] < 0  # angle 90 = up the screen
+    assert table["clips"][3]["angle_deg"] == 94.9
+    assert len(runner.read_csv_rows(out / "O-15" / "calibrate" / "calibrate.csv")) == 6
+    assert (out / "O-15" / "calibrate" / "mag_400" / runner.REPORT_NAME).is_file()
+    with pytest.raises(SystemExit):
+        runner.main(
+            [
+                "--dry-run",
+                "--calibrate",
+                "--index",
+                "0",
+                "--input-root",
+                str(inputs),
+                "--out",
+                str(out),
+            ]
+        )
+
+
+def test_dry_run_falls_back_to_csv_only_without_the_vendored_stack(tmp_path: Path) -> None:
+    """No diffsynth/torch on the machine: --dry-run still validates inputs and plans."""
+    inputs = tmp_path / "input"
+    _input_tree(inputs, "O-24")
+    out = tmp_path / "runs" / "csv-only"
+    rc = runner.main(
+        [
+            "--dry-run",
+            "--family",
+            "O-24",
+            "--input-root",
+            str(inputs),
+            "--out",
+            str(out),
+            "--goal-force",
+            str(tmp_path / "missing-goal-force"),
+            "--ckpt",
+            str(tmp_path / "step-3000.safetensors"),
+            "--seeds-cause",
+            "1",
+            "--seeds-wrong",
+            "1",
+            "--seeds-nocause",
+            "1",
+            "--seed-base",
+            "7",
+        ]
+    )
+    assert rc == 0
+    cause = json.loads((out / "O-24" / "cause" / "seed_7" / runner.REPORT_NAME).read_text())
+    assert cause["status"] == "dry_run" and cause["torch_version"] == "none"
+    assert cause["control_signal"] is None
+    assert (out / "O-24" / "cause" / "seed_7" / runner.IMAGE_NAME).is_file()
+    with pytest.raises(ImportError):
+        runner.main(
+            [
+                "--family",
+                "O-24",
+                "--input-root",
+                str(inputs),
+                "--out",
+                str(tmp_path / "runs" / "wet"),
+                "--goal-force",
+                str(tmp_path / "missing-goal-force"),
+                "--ckpt",
+                str(tmp_path / "step-3000.safetensors"),
+            ]
+        )
