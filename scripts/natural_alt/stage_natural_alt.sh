@@ -24,6 +24,9 @@
 # Usage:
 #   scripts/natural_alt/stage_natural_alt.sh [--worktree] [--skip-src] [--skip-input]
 set -euo pipefail
+# macOS bsdtar ships ._* AppleDouble sidecars unless told not to; they would land in
+# <fam>/images/ and match the dataset's images/*.png glob.
+export COPYFILE_DISABLE=1
 
 NS=svcl-self-improve
 POD=think-gen-mon
