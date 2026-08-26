@@ -1536,3 +1536,62 @@ be judged with exactly this instrument.
 **Artifacts:** `outputs/analysis/gate_structure_calibration.json`,
 `gate_structure_calibration_o15.json`, `gate_structure_resolution_control.json`,
 `gate_structure_vace_a14b.json`; controls under `outputs/gate-calibration/`.
+
+## 2026-08-26 — Route ALT launched: CCNF+ (physics-CAUSE-conditioned natural-first via Goal Force)
+
+**Why a third line.** Blender, image editing and v2v restyling of the composite are the two
+running lines' territory (Editto Class R, Go-with-the-Track Class M) and all judged "not much
+success" by the owner. A 7-angle literature sweep (physics-grounded I2V, object insertion /
+layered compositing, trajectory world models, natural-first readout, real-footage datasets,
+captured-reality rendering, domain LoRAs) → 3 designed routes → 3 adversarial judges picked
+the only mechanism in which **none of our motion, pixels, tracks or masks enters the
+generator**: **Goal Force** (brown-palm/goal-force, MIT, CVPR'26) — a 10-layer physics-impulse
+ControlNet on Wan2.2-I2V-A14B. The model gets the accepted natural plate + an impulse derived
+from the abstract twin's latent state + an outcome-free caption; the final state is READ OUT
+from the pixels and the clip is natural GT only if it equals the twin's answer. Spec:
+`docs/natural-route-alt.md` (worktree `think-gen-natural-alt`, branch `natural-alt-route`).
+
+**Arms per item** (same plate, same seeds): CAUSE ×8 (true impulse), WRONG-CAUSE ×4
+(counterfactual impulse, same caption), NO-CAUSE ×4 (controlnet off = plain Wan2.2 I2V
+best-of-N — what the cause channel must beat). Items: **O-24** wood_dominoes (primary;
+Goal Force's training domain; answer = chain stops at #2), **O-32** tabletop_raceway (red
+ball endpoint), **G-21** warehouse_door (OOD cause: push a roller door down; permanence),
+**O-15** billiards (pre-declared KILL TEST: 6 frictionless bounces).
+
+**Pre-registered rules** (frozen before any clip is judged): PROMOTE a family iff CAUSE ≥ 2/8
+with WRONG < CAUSE and NO-CAUSE < CAUSE; K1 = 0/16 CAUSE passing G3 on O-24+O-32 closes the
+class; K2 WRONG ≥ CAUSE voids the family (readout blind or cause inert — reported as SUSPECT
+even at CAUSE 0/8); K3 CAUSE ≤ NO-CAUSE everywhere ⇒ the cause channel adds nothing. No GT
+ever from the model under test; a Wan-family GT score is a self-consistency bound until the
+non-Wan Force-Prompting/CogVideoX arm runs. O-17 excluded by construction.
+
+**Instrument, calibrated first.** `scripts/natural_alt/gate_ccnf.py`: G1 anchor SSIM ≥ 0.85
+(pad columns excluded), G2 shadow-aware chroma background (CIELAB a/b MAD ≤ 3 outside the
+declared tube + key-light lobe, no blob > 1000 px), G2b camera lock ≤ 0.5 px (per-axis
+weighted-median phase correlation — the magnitude-median estimator was biased +0.76 px on a
+flat tabletop and would have rejected a locked clip), G2c intruder (≥ 4 REAL frames), G3
+family readout (O-24 per-domino principal-axis angle + persistence + fall order + standing
+crop SSIM; O-32 endpoint/path/at-rest; G-21 door monotone + exit + 3 objects unmoved; O-15
+wall-contact order + endpoint), G4 answer hue. Battery on the real inputs
+(`outputs/analysis/natural_alt_controls.json`, freeze SHA db3abab): **39/39 correct** — plate-
+repeated, abstract GT, natural positive (affine warps of the plate's own crops), shadow-sweep
+all read as they must; shifted_endpoint / time_reversed / bg_drift / bg_recolour / intruder /
+missing_object all caught. **G-21's intruder control is NOT TESTABLE**: its door-sweep tube
+leaves only ~4 % of the frame outside, so G2/G2b/G2c are near-vacuous on that family and the
+report says so (`background_outside_fraction`). One instrument defect caught by the battery:
+the O-15 ball against the top rail splits into two colour fragments 14 px apart and read as
+"two balls" — fragments within 2 r of the main blob are now merged (two real balls cannot be
+closer than one diameter). No threshold was changed to make a control pass.
+
+**Verified conventions (from the goal-force source, not its README):** `coordy` from the
+BOTTOM, angle CCW from +x in y-up space, force 30–400 / mass 1–4 overrides on the validation
+dataset, plates STRETCHED to 832×480 unless pre-fitted (we pre-fit: centre-band crop for the
+1254² plates, BORDER_REPLICATE pad for O-15's square table), 81 frames @ 15 fps. Provisional
+magnitudes 200/250/300/350 (calibration job pending). The O-15 CAUSE blob leaves the frame
+at ~30 % of its travel (recorded per clip as `blob_end_in_frame`).
+
+**Launched:** `stage-goal-force` (ckpt 7.55 GB sha256 e36c14c6…, repo 2d0209d) ✓;
+`ccnf-env-probe` (CPU import + dry-run probe); `ccnf-smoke-idx` (Indexed 4/4, broad bf16
+lane, 120Gi host RAM, run `smoke-v1`, seeds 20260826…). Index 0 (O-24) scheduled within a
+minute. Gates/report/gallery run afterwards via `k8s/natural-alt/job-ccnf-gates-cpu.yaml`
+(aborts unless the control battery is 100 %). Results: to be appended below.
