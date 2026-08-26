@@ -1595,3 +1595,16 @@ at ~30 % of its travel (recorded per clip as `blob_end_in_frame`).
 lane, 120Gi host RAM, run `smoke-v1`, seeds 20260826…). Index 0 (O-24) scheduled within a
 minute. Gates/report/gallery run afterwards via `k8s/natural-alt/job-ccnf-gates-cpu.yaml`
 (aborts unless the control battery is 100 %). Results: to be appended below.
+
+**Env probe (CPU, 2026-08-26 12:12Z) — PASSED, and it earned its keep.** First smoke pod (an
+A10) died at import: the runner's `wandb`/`controlnet_aux` shims were bare `ModuleType`s with
+`__spec__ = None`, and `transformers` calls `importlib.util.find_spec("wandb")` at import ⇒
+`ValueError`. Fixed (`ModuleSpec` on each shim, regression test, commit 015789e). Re-probe:
+vendored diffsynth imports on the image's **torch 2.4.0 / transformers 4.57.6, no fallback**;
+`ControlSignalDataset_Balls` built control videos for 4 families × 3 arms (12/12 dry-run
+reports). **Coordinate convention verified on pixels** by decoding the control videos: O-24
+blob starts (102,202) on domino 1's upper half and travels right to (350,202); G-21 (414,64)
+door centre → (414,396) down; O-32 (284,308) ball → (553,417) along the track tangent; O-15
+starts on the ball (241,156) and leaves the frame by frame ~25 at magnitude 350 (calibration
+job `ccnf-calibrate` queued to sweep angle/magnitude on O-15). Smoke relaunched 12:18Z
+(`ccnf-smoke-idx`, 4 pods pending on the broad bf16 lane).
