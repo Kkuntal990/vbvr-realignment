@@ -1618,3 +1618,16 @@ streams from the 120Gi host RAM; the budget is recorded per clip (`vram_limit_gb
 aborts after 2 consecutive OOMs instead of failing all 16 seeds; `empty_cache()` between
 clips. Relaunched 13:2xZ (`ccnf-smoke-idx` + `ccnf-calibrate`). Expect slower clips on
 24 GB cards (≈8 GB of resident parameters) than on 44 GB (≈28 GB).
+
+**First results, 2026-08-26 23:51Z (11 CAUSE clips across 4 families, all on A10s at ~75 min/clip).**
+**O-24 seed 20260826 is the first ACCEPT: every gate passes** — domino 1 tips into 2, both fall,
+the gap stops the chain, 3–8 stand (readout fallen {1,2}, standing crop-SSIM 0.96–0.99, G1
+0.977, chroma MAD 1.1). A generator that was shown only the plate and an impulse produced the
+twin's answer with natural contact physics. One seed is not a PROMOTE (bar: ≥ 2/8 with WRONG
+and NO-CAUSE strictly lower). **O-32 0/5**: every seed duplicates the ball and ignores the
+dashed tiles — the `tabletop_raceway` plate carries no physical rail, a staging defect for a
+cause-driven model, not a seed effect. **O-15 0/4** (the pre-declared kill test): scene,
+camera and colour hold in every seed, the ball rolls up the cue line and stops — natural
+friction versus the frictionless six-bounce rule, exactly as predicted. **G-21 0/1**: door
+bottom edge non-monotone, door still 42 % visible at the end (OOD cause). Review page with
+every clip: the `CCNF Smoke Review` artifact.
