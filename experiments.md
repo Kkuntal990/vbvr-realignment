@@ -1608,3 +1608,13 @@ door centre → (414,396) down; O-32 (284,308) ball → (553,417) along the trac
 starts on the ball (241,156) and leaves the frame by frame ~25 at magnitude 350 (calibration
 job `ccnf-calibrate` queued to sweep angle/magnitude on O-15). Smoke relaunched 12:18Z
 (`ccnf-smoke-idx`, 4 pods pending on the broad bf16 lane).
+
+**First GPU attempt (L40 46 GB, 12:58–13:10Z) — CUDA OOM on clip 1, root-caused in the vendored
+code.** `enable_vram_management()` with its defaults sets `vram_limit = total − 0.5 GB` and
+fills the card with parameters (two 14B experts + two ControlNet copies), leaving 533 MiB
+when 480p×81 attention asked for 864 MiB. Fix (83ba066): `--vram-reserve-gb` (default 16;
+env `VRAM_RESERVE_GB`) hands DiffSynth `vram_limit = total − reserve` so the overflow
+streams from the 120Gi host RAM; the budget is recorded per clip (`vram_limit_gb`); a family
+aborts after 2 consecutive OOMs instead of failing all 16 seeds; `empty_cache()` between
+clips. Relaunched 13:2xZ (`ccnf-smoke-idx` + `ccnf-calibrate`). Expect slower clips on
+24 GB cards (≈8 GB of resident parameters) than on 44 GB (≈28 GB).
