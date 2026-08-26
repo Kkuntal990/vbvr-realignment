@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import importlib.machinery
 import importlib.util
 import json
 import logging
@@ -155,6 +156,11 @@ def shim_optional_modules(names: Sequence[str] = OPTIONAL_MODULES) -> list[str]:
             continue
         module = types.ModuleType(name)
         module.__doc__ = f"think-gen import-only shim for {name}; not functional."
+        # A bare ModuleType has ``__spec__ = None``, and ``importlib.util.find_spec(name)``
+        # raises ``ValueError: <name>.__spec__ is None`` for a module already in
+        # ``sys.modules`` -- which is exactly what ``transformers`` does for ``wandb`` at
+        # import time (measured 2026-08-26: killed the first smoke pod on an A10).
+        module.__spec__ = importlib.machinery.ModuleSpec(name, None)
 
         class _Unavailable:
             def __init__(self, *args: Any, **kwargs: Any) -> None:

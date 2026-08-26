@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 import types
@@ -171,6 +172,9 @@ def test_shim_only_fills_missing_modules() -> None:
     shimmed = runner.shim_optional_modules(("json", fake))
     assert shimmed == [fake]
     assert isinstance(sys.modules[fake], types.ModuleType)
+    # transformers calls importlib.util.find_spec("wandb") at import; a spec-less shim makes
+    # that raise "wandb.__spec__ is None" (this killed the first smoke pod).
+    assert importlib.util.find_spec(fake) is not None
     assert sys.modules["json"].dumps is json.dumps
     sys.modules.pop(fake, None)
 
