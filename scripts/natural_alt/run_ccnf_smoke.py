@@ -83,6 +83,10 @@ HEIGHT = 480
 WIDTH = 832
 CONTROLNET_NUM_LAYERS = 10
 DEFAULT_STEPS = 50
+DEFAULT_VRAM_RESERVE_GB = 16.0
+MIN_PARAM_VRAM_GB = 2.0
+MAX_CONSECUTIVE_OOM = 2
+
 DEFAULT_CFG = 5.0
 
 # The training-time normalisation the reference inference script hard-codes.  Left at the
@@ -716,6 +720,7 @@ class ClipReport:
     status: str = "pending"
     error: str = ""
     peak_vram_gb: float | None = None
+    vram_limit_gb: float | None = None
     torch_fallback: int = 0
     output: str | None = None
     control_signal: str | None = None
@@ -753,6 +758,7 @@ class ClipReport:
             "status": self.status,
             "error": self.error,
             "peak_vram_gb": None if self.peak_vram_gb is None else round(self.peak_vram_gb, 3),
+            "vram_limit_gb": self.vram_limit_gb,
             "torch_fallback": self.torch_fallback,
             "output": self.output,
             "control_signal": self.control_signal,
@@ -965,7 +971,32 @@ def build_dataset(gf: GoalForce, base_path: Path, csv_path: Path) -> Any:
     return dataset
 
 
-def build_pipeline(gf: GoalForce, model_root: Path, ckpt: Path, device: str) -> Any:
+def vram_limit_gb(total_gb: float, reserve_gb: float) -> float:
+    """Return the parameter budget (GB) handed to DiffSynth's VRAM manager.
+
+    The vendored ``enable_vram_management()`` default keeps only ``vram_buffer=0.5`` GB
+    free and fills the rest of the card with parameters, which OOMs at 832x480x81
+    (measured 2026-08-26 on an L40: 533 MiB free when attention asked for 864 MiB).
+    Parameters above the budget stream from host RAM; the reserve stays free for
+    activations.
+
+    Args:
+        total_gb: Total device memory in GB.
+        reserve_gb: Activation headroom to keep off the parameter budget.
+
+    Returns:
+        The budget, never below ``MIN_PARAM_VRAM_GB``.
+    """
+    return max(MIN_PARAM_VRAM_GB, total_gb - reserve_gb)
+
+
+def build_pipeline(
+    gf: GoalForce,
+    model_root: Path,
+    ckpt: Path,
+    device: str,
+    vram_reserve_gb: float = DEFAULT_VRAM_RESERVE_GB,
+) -> Any:
     """Build the Wan2.2-I2V-A14B + Goal Force pipeline from PVC files only.
 
     Args:
@@ -973,9 +1004,11 @@ def build_pipeline(gf: GoalForce, model_root: Path, ckpt: Path, device: str) -> 
         model_root: ``/outputs/models/Wan2.2-I2V-A14B``.
         ckpt: Goal Force ControlNet checkpoint.
         device: CUDA device string.
+        vram_reserve_gb: Activation headroom kept off DiffSynth's parameter budget.
 
     Returns:
-        The pipeline with VRAM management enabled and the control unit guarded.
+        The pipeline with VRAM management enabled and the control unit guarded; the
+        budget is recorded on it as ``ccnf_vram_limit_gb``.
 
     Raises:
         FileNotFoundError: If any weight file is missing.
@@ -1007,9 +1040,20 @@ def build_pipeline(gf: GoalForce, model_root: Path, ckpt: Path, device: str) -> 
         controlnet_num_layers=CONTROLNET_NUM_LAYERS,
     )
     pipe.load_controlnet_weights(pipe.controlnet, str(ckpt), torch_dtype=torch.bfloat16)
-    pipe.enable_vram_management()
+    total_gb = torch.cuda.get_device_properties(torch.device(device)).total_memory / 1024**3
+    limit = vram_limit_gb(total_gb, vram_reserve_gb)
+    pipe.enable_vram_management(vram_limit=limit)
+    pipe.ccnf_vram_limit_gb = limit
     guard_control_unit(pipe)
-    logger.info("pipeline built in %.0fs (controlnet layers=%d)", time.time() - started, 10)
+    logger.info(
+        "pipeline built in %.0fs (controlnet layers=%d; device %.1f GB, param budget %.1f GB, "
+        "reserve %.1f GB)",
+        time.time() - started,
+        CONTROLNET_NUM_LAYERS,
+        total_gb,
+        limit,
+        vram_reserve_gb,
+    )
     return pipe
 
 
@@ -1125,6 +1169,18 @@ def vae_roundtrip(gf: GoalForce, pipe: Any, plate: Path, out_dir: Path) -> dict[
 # --------------------------------------------------------------------------------------
 
 
+def is_oom(exc: BaseException) -> bool:
+    """Return True for a CUDA out-of-memory failure.
+
+    Args:
+        exc: The caught exception.
+
+    Returns:
+        Whether the message names an out-of-memory condition.
+    """
+    return "out of memory" in str(exc).lower()
+
+
 class Runner:
     """Holds the lazily built pipeline and run-wide provenance."""
 
@@ -1155,6 +1211,7 @@ class Runner:
             run_name=args.out.name,
         )
         self.pipe: Any = None
+        self.consecutive_oom = 0
         logger.info("provenance %s", json.dumps(self.provenance.to_dict()))
         logger.info("diffsynth %s (shimmed: %s)", self.gf.diffsynth_file, self.gf.shimmed)
 
@@ -1163,7 +1220,13 @@ class Runner:
         if self.pipe is None:
             if not self.gf.torch.cuda.is_available():
                 raise RuntimeError("no CUDA device; use --dry-run on CPU")
-            self.pipe = build_pipeline(self.gf, self.args.model_root, self.args.ckpt, self.device)
+            self.pipe = build_pipeline(
+                self.gf,
+                self.args.model_root,
+                self.args.ckpt,
+                self.device,
+                self.args.vram_reserve_gb,
+            )
         return self.pipe
 
     def negative_prompt(self, family_dir: Path) -> str:
@@ -1258,6 +1321,8 @@ class Runner:
                 )
                 report.elapsed_s = elapsed
                 report.peak_vram_gb = peak
+                report.vram_limit_gb = getattr(self.pipeline(), "ccnf_vram_limit_gb", None)
+                self.consecutive_oom = 0
                 report.num_frames_out = len(frames)
                 if len(frames) != NUM_FRAMES:
                     logger.warning(
@@ -1284,6 +1349,13 @@ class Runner:
             report.error = "".join(traceback.format_exception(exc)).strip()[-4000:]
             logger.error("%s/%s seed %d FAILED: %s", report.family, report.arm, report.seed, exc)
             frames = None
+            if is_oom(exc):
+                self.consecutive_oom += 1
+            else:
+                self.consecutive_oom = 0
+        finally:
+            if not self.args.dry_run and self.gf.torch.cuda.is_available():
+                self.gf.torch.cuda.empty_cache()
         write_json(directory / REPORT_NAME, report.to_dict())
         return frames
 
@@ -1324,6 +1396,7 @@ class Runner:
                 logger.error("%s/%s: cannot build dataset: %s", family, arm, exc)
                 datasets[arm] = exc
 
+        aborted = False
         for arm, seed in plan:
             entry = datasets[arm]
             csv_path = family_dir / ARM_CSV[arm]
@@ -1341,12 +1414,25 @@ class Runner:
                 if not args.dry_run and is_complete(directory):
                     logger.info("%s: complete, skipping (resume)", directory)
                     continue
+                if self.consecutive_oom >= MAX_CONSECUTIVE_OOM:
+                    aborted = True
+                    break
                 report = self.new_report(
                     family, arm, seed, row, negative, csv=str(csv_path), row_index=row_index
                 )
                 self.run_one(report, dataset, row_index, directory, use_controlnet=arm != "nocause")
                 write_json(args.out / family / "run_report.json", family_summary(args.out, family))
+            if aborted:
+                break
         summary = family_summary(args.out, family)
+        if aborted:
+            summary["aborted_oom"] = True
+            logger.error(
+                "%s: ABORTED after %d consecutive CUDA OOM failures; remaining clips not "
+                "attempted (raise --vram-reserve-gb or use a bigger card)",
+                family,
+                self.consecutive_oom,
+            )
         write_json(args.out / family / "run_report.json", summary)
         logger.info("%s counts: %s", family, json.dumps(summary["counts"]))
         return summary
@@ -1519,6 +1605,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--seeds-nocause", type=int, default=4)
     parser.add_argument("--seed-base", type=int, default=20260826)
     parser.add_argument("--steps", type=int, default=DEFAULT_STEPS)
+    parser.add_argument(
+        "--vram-reserve-gb",
+        type=float,
+        default=DEFAULT_VRAM_RESERVE_GB,
+        help="activation headroom kept off DiffSynth's parameter budget (GB)",
+    )
     parser.add_argument("--cfg", type=float, default=DEFAULT_CFG)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument(

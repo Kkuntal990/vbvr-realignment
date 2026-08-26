@@ -509,3 +509,17 @@ def test_dry_run_falls_back_to_csv_only_without_the_vendored_stack(tmp_path: Pat
                 str(tmp_path / "step-3000.safetensors"),
             ]
         )
+
+
+def test_vram_limit_keeps_an_activation_reserve() -> None:
+    # L40 (44.4 GB): 28.4 GB of parameters stay resident, 16 GB free for activations.
+    assert runner.vram_limit_gb(44.4, 16.0) == pytest.approx(28.4)
+    # 24 GB card: most of the DiT streams from host RAM.
+    assert runner.vram_limit_gb(24.0, 16.0) == pytest.approx(8.0)
+    # never below the floor, even on a tiny card
+    assert runner.vram_limit_gb(10.0, 16.0) == runner.MIN_PARAM_VRAM_GB
+
+
+def test_is_oom_matches_cuda_messages() -> None:
+    assert runner.is_oom(RuntimeError("CUDA out of memory. Tried to allocate 864.00 MiB"))
+    assert not runner.is_oom(RuntimeError("shape mismatch"))

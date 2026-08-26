@@ -137,7 +137,8 @@ spec:
             --seed-base "${SEED_BASE}" \
             --steps "${STEPS}" \
             --cfg "${CFG}" \
-            --torch-fallback "$TORCH_FALLBACK" 2>&1 | tee -a "$LOG"
+            --torch-fallback "$TORCH_FALLBACK" \
+            --vram-reserve-gb "${VRAM_RESERVE_GB}" 2>&1 | tee -a "$LOG"
           echo "CCNF_SMOKE_COMPLETE" | tee -a "$LOG"
         env:
         - name: HF_TOKEN
@@ -158,6 +159,10 @@ spec:
           value: "4"
         - name: SEED_BASE
           value: "20260826"
+        - name: VRAM_RESERVE_GB
+          # activation headroom kept OFF the parameter budget (measured 2026-08-26: the vendored
+          # default keeps only 0.5 GB free and OOMs on an L40 at 480p x 81 frames)
+          value: "16"
         - name: STEPS
           value: "50"
         - name: CFG
