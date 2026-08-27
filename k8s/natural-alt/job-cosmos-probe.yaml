@@ -1,0 +1,322 @@
+# Cosmos3-Nano ENVIRONMENT SPIKE -- discovery, not a result.
+#
+# This job exists to answer open questions 1 and 2 of docs/model-family-decision.md section 7
+# with measurements instead of argument:
+#   Q1  Does Cosmos3-Nano fit a 48 GB card?  Scouts disagreed (~32 GB computed vs NVIDIA's
+#       recommended-hardware matrix, which lists H100 / RTX Pro 6000 / B200 and omits A100).
+#       Measured here: peak VRAM and wall clock for one 1:1 480p generation.
+#   Q2  Do the Nautilus node drivers support the CUDA build Cosmos wants?  ALREADY ANSWERED
+#       from node labels on 2026-08-27 -- the whole 48 GB lane runs driver 595.71.05 with
+#       CUDA runtime 13.2 (A6000 x10, L40 x17, L40S x4, A40 x3), so cu126/cu128/cu130 are all
+#       inside the driver's range and the driver is NOT the risk.  nvidia-smi is still printed
+#       FIRST here so the pod's own view is on the record rather than inferred from labels.
+#
+# The real risk is the PYTHON/PACKAGE axis, and this manifest is written to DISCOVER where it
+# breaks rather than to assert that it works:
+#
+#   NVIDIA specifies python 3.13 + CUDA 13 (12.8 min) for Cosmos 3.  Our base image is
+#   pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel -- python 3.11, torch 2.4, cu124.  That is a
+#   LARGER jump than the one that killed SeedVR2 on apex.  So the probe walks the cheap route
+#   first and prints exactly which rung it falls off:
+#
+#     S0  nvidia-smi: driver, GPU, VRAM                         (before any install)
+#     S1  apt deps (the image has no git)
+#     S2  plain `pip install diffusers transformers accelerate` on the existing image
+#     S3  does the INSTALLED diffusers export Cosmos3OmniPipeline?  The released wheel's
+#         newest Cosmos pipeline is Cosmos2_5_PredictBasePipeline (verified against the
+#         diffusers docs), so this is expected to fail and to fall through to diffusers main.
+#     S4  cosmos_guardrail: install, then check the GATED checkpoint repo is reachable with
+#         our HF_TOKEN.  nvidia/Cosmos-Guardrail1 is gated.  We NEVER pass
+#         enable_safety_checker=False -- bypassing the guardrail auto-terminates OpenMDW-1.1
+#         and would make every generated clip unshippable.  A denied repo is a REPORTED
+#         RESULT (MAGI-1 then takes the shipped slot), not a reason to disable anything.
+#     S5  backends/cosmos.py --preflight-only: one JSON with a verdict per precondition.
+#         A missing guardrail FAILS here BY DESIGN and S6/S7 never run -- we do not generate
+#         a single frame without it, so a guardrail problem costs us the VRAM number. That is
+#         the intended trade: the licence terminates on bypass regardless of intent.
+#     S6  warm-up generation, 33 frames 480x480 -- proves the whole path end to end cheaply.
+#         --allow-aspect-change is passed BECAUSE the probe deliberately asks 1:1 of a 16:9
+#         plate to test the format claim; the pipeline centre-crops, so a GT run must NOT.
+#     S7  the real number: 189 frames 480x480 @ 35 steps, peak VRAM + wall clock.
+#     S8  optional prefix path: the same item conditioned on 5 analytic frames (`video=`
+#         instead of `image=`).  Non-fatal -- it probes the OTHER conditioning entry point.
+#
+# A FAILED PROBE THAT SAYS WHY IS THE DELIVERABLE.  Every stage prints a `COSMOS_PROBE_S<n>=`
+# line, the report JSON is written even on failure, and the job exits non-zero with the exact
+# import error if the pipeline cannot be constructed.
+#
+# FALLBACK, DELIBERATELY NOT IMPLEMENTED HERE (one change per run): if S3/S6 fail on the
+# python/torch axis, the next probe builds a uv-managed interpreter IN-POD rather than a new
+# image --
+#     pip install uv && uv venv --python 3.13 --seed --managed-python /workspace/cosmos-venv
+#     uv pip install --python /workspace/cosmos-venv/bin/python --torch-backend=cu126 \
+#         "diffusers @ git+https://github.com/huggingface/diffusers.git" \
+#         accelerate av cosmos_guardrail huggingface_hub imageio imageio-ffmpeg \
+#         torch torchvision transformers
+# (uv manages the interpreter, so python 3.11 in the base image is not the blocker; the node
+# driver supports cu130, so cu126 is a conservative floor, not a workaround.)  Do that as a
+# SEPARATE manifest, after this one has said which rung actually broke.
+#
+# Lane: the 48 GB products only -- transformer 30.4 GB + VAE 1.4 + vision encoder 1.15 +
+# sound tokenizer 1.99 = ~35 GB of bf16 weights.  Generic nvidia.com/gpu + product affinity,
+# NOT a dedicated resource key.  No tolerations (admin policy 2026-06-26: tolerating
+# nautilus.io/issue lands pods on broken nodes).  No priorityClassName outside H100, ever.
+# Memory is 120Gi because memory, not CPU, is the scheduling lever for a 30 GB checkpoint
+# streamed off cephfs, and because COSMOS_OFFLOAD=1 would put the whole model in host RAM.
+#
+#   scripts/natural_alt/stage_natural_alt.sh --worktree     # source onto the PVC first
+#   kubectl apply -f k8s/natural-alt/job-cosmos-probe.yaml
+#   kubectl -n svcl-self-improve logs -f job/cosmos-probe   # or /outputs/logs/cosmos-probe.log
+#   kubectl -n svcl-self-improve exec think-gen-mon -- cat /outputs/analysis/cosmos_probe.json
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cosmos-probe
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: cosmos-probe}
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: cosmos-probe}
+    spec:
+      restartPolicy: OnFailure
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            # 48 GB products only: ~35 GB of bf16 weights will not sit on a 24 GB card
+            # without offload, and measuring the RESIDENT footprint is the point of Q1.
+            # Verified from node labels 2026-08-27: A6000 49140 MiB x10, L40 46068 x17,
+            # L40S 46068 x4, A40 46068 x3 -- all on driver 595.71.05 / CUDA runtime 13.2.
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-RTX-A6000, NVIDIA-L40, NVIDIA-L40S, NVIDIA-A40]
+      containers:
+      - name: probe
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          LOG="/outputs/logs/cosmos-probe.log"
+          REPORT_DIR="/outputs/analysis"
+          OUT_DIR="/outputs/natural-alt/runs/${RUN_NAME}"
+          mkdir -p /outputs/logs "$REPORT_DIR" "$OUT_DIR" "$HF_HOME"
+          exec > >(tee -a "$LOG") 2>&1
+          # A failed probe that says WHY is the deliverable, so give tee time to drain the
+          # last lines before the container is torn down on a non-zero exit.
+          trap 'sleep 2' EXIT
+          echo "=== cosmos-probe ${RUN_NAME} $(date -u +%FT%TZ) ==="
+
+          # -- S0: the driver, BEFORE anything is installed --------------------------------
+          echo "--- S0 nvidia-smi ---"
+          nvidia-smi
+          nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
+          DRIVER=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -1)
+          GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1)
+          echo "COSMOS_PROBE_S0=ok driver=${DRIVER} gpu=${GPU} node=${NODE_NAME}"
+          python -c "import sys; print('python', sys.version)"
+          python -c "import torch; print('torch', torch.__version__, 'cuda', torch.version.cuda)"
+
+          # -- S1: deps (the base image has no git) ---------------------------------------
+          echo "--- S1 apt ---"
+          apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -1
+          echo "COSMOS_PROBE_S1=ok"
+
+          # -- S2: the PLAIN route on the existing image -----------------------------------
+          # No `| tail` on installs: a hidden first failure has cost this project a GPU queue.
+          echo "--- S2 pip install diffusers transformers accelerate (released wheels) ---"
+          pip install diffusers transformers accelerate imageio imageio-ffmpeg av huggingface_hub
+          python - <<'PY'
+          import diffusers, transformers, accelerate, torch
+          print("versions", diffusers.__version__, transformers.__version__,
+                accelerate.__version__, torch.__version__)
+          PY
+          echo "COSMOS_PROBE_S2=ok"
+
+          # -- S3: does THIS diffusers have the pipeline? ----------------------------------
+          echo "--- S3 Cosmos3OmniPipeline present? ---"
+          DIFFUSERS_SOURCE="released"
+          if python -c "import diffusers, sys; sys.exit(0 if hasattr(diffusers,'Cosmos3OmniPipeline') else 1)"; then
+            echo "released diffusers exports Cosmos3OmniPipeline (unexpected -- record it)"
+          else
+            echo "released diffusers does NOT export Cosmos3OmniPipeline (expected); trying main"
+            if [ "${ALLOW_DIFFUSERS_MAIN}" = "1" ]; then
+              pip install "diffusers @ git+https://github.com/huggingface/diffusers.git"
+              DIFFUSERS_SOURCE="git-main"
+            else
+              echo "ALLOW_DIFFUSERS_MAIN=0 -- stopping here by configuration"
+            fi
+          fi
+          if ! python -c "import diffusers, sys; sys.exit(0 if hasattr(diffusers,'Cosmos3OmniPipeline') else 1)"; then
+            echo "COSMOS_PROBE_S3=FAIL diffusers_source=${DIFFUSERS_SOURCE}"
+            python - <<'PY'
+          import diffusers, traceback
+          print("diffusers", diffusers.__version__, "at", diffusers.__file__)
+          try:
+              from diffusers.pipelines.cosmos import __all__ as names
+              print("cosmos pipelines exported:", sorted(names))
+          except Exception:
+              traceback.print_exc()
+          PY
+            echo "DIAGNOSIS: this diffusers build has no Cosmos3 pipeline. Cosmos3OmniPipeline"
+            echo "is only in diffusers main. Re-run with ALLOW_DIFFUSERS_MAIN=1, and if the"
+            echo "install itself fails on python 3.11, move to the uv python 3.13 fallback"
+            echo "described in this manifest's header."
+            echo "COSMOS_PROBE_COMPLETE verdict=FAIL stage=S3"
+            exit 1
+          fi
+          python -c "import diffusers; print('diffusers', diffusers.__version__, 'source=${DIFFUSERS_SOURCE}')"
+          echo "COSMOS_PROBE_S3=ok diffusers_source=${DIFFUSERS_SOURCE}"
+
+          # -- S4: guardrail. NEVER disabled; a denied repo is a reported result -----------
+          echo "--- S4 cosmos_guardrail ---"
+          GUARDRAIL_INSTALL="ok"
+          pip install cosmos_guardrail || GUARDRAIL_INSTALL="failed"
+          echo "guardrail_install=${GUARDRAIL_INSTALL}"
+          python - <<'PY' || true
+          import importlib.util, pathlib, re
+          spec = importlib.util.find_spec("cosmos_guardrail")
+          print("COSMOS_GUARDRAIL_IMPORTABLE", spec is not None)
+          if spec and spec.origin:
+              root = pathlib.Path(spec.origin).parent
+              ids = set()
+              for path in root.rglob("*.py"):
+                  ids |= set(re.findall(r"[\"']([A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+)[\"']",
+                                        path.read_text(errors="ignore")))
+              likely = sorted(i for i in ids if not i.endswith((".py", ".json", ".pt", ".safetensors")))
+              print("COSMOS_GUARDRAIL_CANDIDATE_REPO_IDS", likely[:40])
+          PY
+          # Gated-repo reachability with the run's token. Both spellings are checked because
+          # the decision doc names nvidia/Cosmos-1.0-Guardrail while the live gated repo read
+          # on 2026-08-27 was nvidia/Cosmos-Guardrail1 -- discover, do not assume.
+          python - <<'PY' || true
+          import os
+          from huggingface_hub import HfApi
+          api, token = HfApi(), os.environ.get("HF_TOKEN")
+          for repo in ("nvidia/Cosmos-Guardrail1", "nvidia/Cosmos-1.0-Guardrail"):
+              try:
+                  info = api.model_info(repo, token=token)
+                  print(f"GUARDRAIL_REPO_ACCESS {repo} = GRANTED ({len(info.siblings or [])} files)")
+              except Exception as exc:
+                  print(f"GUARDRAIL_REPO_ACCESS {repo} = DENIED {type(exc).__name__}: {exc}")
+          PY
+          echo "COSMOS_PROBE_S4=ok guardrail_install=${GUARDRAIL_INSTALL}"
+
+          # -- S5: preflight -- one verdict per precondition -------------------------------
+          echo "--- S5 preflight ---"
+          BACKEND="${SRC_ROOT}/scripts/natural_alt/backends/cosmos.py"
+          test -f "$BACKEND" || { echo "MISSING $BACKEND -- run scripts/natural_alt/stage_natural_alt.sh --worktree"; exit 1; }
+          test -d "${MODEL_DIR}/transformer" || { echo "MISSING ${MODEL_DIR}/transformer"; exit 1; }
+          python "$BACKEND" --model-dir "$MODEL_DIR" --preflight-only \
+            --report "${REPORT_DIR}/cosmos_preflight.json"
+          echo "COSMOS_PROBE_S5=ok"
+
+          # -- S6: warm-up generation (cheap, proves the whole path) -----------------------
+          echo "--- S6 warm-up 33 frames ${SIZE}x${SIZE} ---"
+          python "$BACKEND" \
+            --model-dir "$MODEL_DIR" \
+            --input-dir "${INPUT_ROOT}/${FAMILY}" \
+            --frames 33 --height "$SIZE" --width "$SIZE" \
+            --steps "$STEPS" --cfg "$CFG" --seed "$SEED" \
+            --allow-aspect-change ${OFFLOAD_FLAG} \
+            --out "${OUT_DIR}/warmup" \
+            --report "${REPORT_DIR}/cosmos_probe_warmup.json"
+          echo "COSMOS_PROBE_S6=ok"
+
+          # -- S7: THE NUMBER -- 189 frames, peak VRAM and wall clock ----------------------
+          echo "--- S7 ${FRAMES} frames ${SIZE}x${SIZE} @ ${STEPS} steps ---"
+          python "$BACKEND" \
+            --model-dir "$MODEL_DIR" \
+            --input-dir "${INPUT_ROOT}/${FAMILY}" \
+            --frames "$FRAMES" --height "$SIZE" --width "$SIZE" \
+            --steps "$STEPS" --cfg "$CFG" --seed "$SEED" \
+            --allow-aspect-change ${OFFLOAD_FLAG} \
+            --out "${OUT_DIR}/plate_only" \
+            --report "${REPORT_DIR}/cosmos_probe.json"
+          echo "COSMOS_PROBE_S7=ok"
+
+          # -- S8: the OTHER conditioning path (video= + 5 analytic frames). Non-fatal ------
+          if [ "${PROBE_PREFIX}" = "1" ]; then
+            echo "--- S8 5-frame analytic prefix ---"
+            if python "$BACKEND" \
+                 --model-dir "$MODEL_DIR" \
+                 --input-dir "${INPUT_ROOT}/${FAMILY}" \
+                 --frames 33 --height "$SIZE" --width "$SIZE" \
+                 --steps "$STEPS" --cfg "$CFG" --seed "$SEED" \
+                 --prefix-frames 5 \
+                 --allow-aspect-change ${OFFLOAD_FLAG} \
+                 --out "${OUT_DIR}/prefix5" \
+                 --report "${REPORT_DIR}/cosmos_probe_prefix.json"; then
+              echo "COSMOS_PROBE_S8=ok"
+            else
+              echo "COSMOS_PROBE_S8=FAIL (non-fatal: the plate path in S7 is the gating result)"
+            fi
+          else
+            echo "COSMOS_PROBE_S8=skipped"
+          fi
+
+          echo "reports: ${REPORT_DIR}/cosmos_preflight.json ${REPORT_DIR}/cosmos_probe.json"
+          echo "COSMOS_PROBE_COMPLETE verdict=PASS diffusers_source=${DIFFUSERS_SOURCE} driver=${DRIVER} gpu=${GPU}"
+        env:
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        - name: HF_HOME
+          # the guardrail checkpoint is the ONE thing this job may fetch; cache it on the PVC
+          value: "/outputs/cache/huggingface"
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: TOKENIZERS_PARALLELISM
+          value: "false"
+        - name: RUN_NAME
+          value: "cosmos-probe-v1"
+        - name: MODEL_DIR
+          value: "/outputs/models/Cosmos3-Nano"
+        - name: SRC_ROOT
+          value: "/outputs/think-gen-src-natural-alt"
+        - name: INPUT_ROOT
+          value: "/outputs/natural-alt/input"
+        - name: FAMILY
+          # O-24 dominoes: the item that already passed every gate on seed 1 under Goal Force,
+          # so a failure here is the environment or the model, not the plate.
+          value: "O-24"
+        - name: SIZE
+          # 1:1 480p. 480 is a multiple of 32 (VAE spatial 16 x latent patch 2), and 1:1 is
+          # one of the card's five supported aspects -- this tests the format claim.
+          value: "480"
+        - name: FRAMES
+          # the card's default duration, 4*47+1; 189/24 fps = 7.875 s exactly
+          value: "189"
+        - name: STEPS
+          value: "35"
+        - name: CFG
+          value: "6.0"
+        - name: SEED
+          value: "20260827"
+        - name: ALLOW_DIFFUSERS_MAIN
+          # 1 = allowed to fall through to diffusers git main when the released wheel has no
+          # Cosmos3 pipeline. Still ONE axis (pip), not a new image or interpreter.
+          value: "1"
+        - name: PROBE_PREFIX
+          value: "1"
+        - name: OFFLOAD_FLAG
+          # empty = resident weights, which is what Q1 asks about. Set to "--offload" only
+          # after a resident run has OOMed, and record which mode produced the number.
+          value: ""
+        - name: NODE_NAME
+          valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+        resources:
+          limits: {cpu: "2", memory: "120Gi", ephemeral-storage: "80Gi", nvidia.com/gpu: "1"}
+          requests: {cpu: "2", memory: "120Gi", ephemeral-storage: "80Gi", nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

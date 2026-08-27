@@ -1,0 +1,579 @@
+"""Checks for the CCNF+ generator seam: the factory, provenance and the arithmetic.
+
+Everything here runs in the local py3.12 venv (cv2 / numpy / PIL only).  That is the
+point: the seam exists so a second, non-Wan ground-truth arm can be added without a GPU in
+the loop, and the parts that decide what a family will actually emit -- frame quantisation,
+resolution multiples, chunk plans -- are pure arithmetic that must be verifiable here
+rather than discovered on a three-hour cluster queue.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "natural_alt"))
+
+import backends  # noqa: E402
+from backends import base as backend_base  # noqa: E402
+from backends import goalforce as goalforce_backend  # noqa: E402
+from backends import magi as magi_backend  # noqa: E402
+
+# Every field MagiConfig requires.  ``MagiConfig._check_missing_fields`` raises on a config
+# that omits ANY of them, so a partial template is a run-time failure 40 minutes into a pod,
+# not a fallback to defaults.  Read off inference/common/config.py.
+MAGI_MODEL_FIELDS = {
+    "model_name",
+    "num_layers",
+    "hidden_size",
+    "ffn_hidden_size",
+    "num_attention_heads",
+    "num_query_groups",
+    "kv_channels",
+    "layernorm_epsilon",
+    "apply_layernorm_1p",
+    "x_rescale_factor",
+    "half_channel_vae",
+    "params_dtype",
+    "patch_size",
+    "t_patch_size",
+    "in_channels",
+    "out_channels",
+    "cond_hidden_ratio",
+    "caption_channels",
+    "caption_max_length",
+    "xattn_cond_hidden_ratio",
+    "cond_gating_ratio",
+    "gated_linear_unit",
+}
+MAGI_RUNTIME_FIELDS = {
+    "cfg_number",
+    "cfg_t_range",
+    "prev_chunk_scales",
+    "text_scales",
+    "noise2clean_kvrange",
+    "clean_chunk_kvrange",
+    "clean_t",
+    "seed",
+    "num_frames",
+    "video_size_h",
+    "video_size_w",
+    "num_steps",
+    "window_size",
+    "fps",
+    "chunk_width",
+    "t5_pretrained",
+    "t5_device",
+    "vae_pretrained",
+    "scale_factor",
+    "temporal_downsample_factor",
+    "load",
+}
+MAGI_ENGINE_FIELDS = {
+    "distributed_backend",
+    "distributed_timeout_minutes",
+    "pp_size",
+    "cp_size",
+    "cp_strategy",
+    "ulysses_overlap_degree",
+    "fp8_quant",
+    "distill_nearly_clean_chunk_threshold",
+    "shortcut_mode",
+    "distill",
+    "kv_offload",
+    "enable_cuda_graph",
+}
+
+
+def _args(**overrides: object) -> SimpleNamespace:
+    """Return a namespace carrying both backends' arguments, as one CLI would."""
+    defaults = dict(
+        goal_force=Path("/nope/goal-force"),
+        model_root=Path("/nope/Wan2.2-I2V-A14B"),
+        ckpt=Path("/nope/step-3000.safetensors"),
+        device="cuda:0",
+        vram_reserve_gb=16.0,
+        steps=50,
+        cfg=5.0,
+        dry_run=True,
+        torch_fallback=0,
+        magi_repo=Path("/nope/MAGI-1"),
+        magi_root=Path("/nope/models/MAGI-1"),
+        magi_variant="base",
+        magi_steps=64,
+        magi_fps=24,
+    )
+    defaults.update(overrides)
+    return SimpleNamespace(**defaults)
+
+
+# --------------------------------------------------------------------------------------
+# Factory
+# --------------------------------------------------------------------------------------
+
+
+def test_factory_resolves_both_families_from_one_namespace() -> None:
+    goalforce = backends.resolve_backend("goalforce", _args())
+    magi = backends.resolve_backend("magi", _args())
+    assert isinstance(goalforce, backends.Backend) and isinstance(magi, backends.Backend)
+    assert (goalforce.name, goalforce.family) == ("goalforce", "wan2.2")
+    assert (magi.name, magi.family) == ("magi", "magi-1")
+    # The families must differ: that is the entire point of the second arm.
+    assert goalforce.family != magi.family
+    assert {"goalforce", "magi"} <= set(backends.backend_names())
+
+
+def test_factory_is_case_insensitive_and_rejects_unknown_names() -> None:
+    assert backends.resolve_backend("  GoalForce ", _args()).name == "goalforce"
+    with pytest.raises(ValueError, match="unknown backend"):
+        backends.resolve_backend("sora", _args())
+    with pytest.raises(ValueError, match="unknown backend"):
+        backends.resolve_backend("", _args())
+
+
+def test_factory_reads_backend_specific_arguments() -> None:
+    magi = backends.resolve_backend("magi", _args(magi_variant="distill", magi_steps=8))
+    assert magi.variant == "distill" and magi.steps == 8
+    assert magi.spec.model_id == "MAGI-1-4.5B-distill"
+    goalforce = backends.resolve_backend("goalforce", _args(steps=12, cfg=3.5))
+    assert goalforce.steps == 12 and goalforce.cfg == 3.5
+
+
+def test_every_registered_backend_is_importable_and_declares_a_known_family() -> None:
+    for name in backends.backend_names():
+        backend = backends.resolve_backend(name, _args())
+        assert backend.spec.family in backends.FAMILIES
+        assert backend.spec.name == name
+        assert backend.spec.size_multiple >= 1 and backend.spec.native_fps > 0
+
+
+# --------------------------------------------------------------------------------------
+# Provenance
+# --------------------------------------------------------------------------------------
+
+
+def test_provenance_carries_the_identity_fields_and_is_json_serialisable() -> None:
+    for name in backends.backend_names():
+        backend = backends.resolve_backend(name, _args())
+        provenance = backend.provenance()
+        assert {"backend", "family", "model_id", "licence", "spec"} <= set(provenance)
+        assert provenance["backend"] == backend.name
+        assert provenance["family"] == backend.family
+        spec = provenance["spec"]
+        assert set(spec) == set(backend.spec.to_dict())
+        # A clip report is written as JSON; anything unserialisable fails on the pod.
+        json.loads(json.dumps(provenance))
+
+
+def test_provenance_names_the_licence_that_must_reach_the_dataset_card() -> None:
+    assert backends.resolve_backend("magi", _args()).provenance()["licence"] == "Apache-2.0"
+    goalforce = backends.resolve_backend("goalforce", _args()).provenance()
+    assert "MIT" in goalforce["licence"] and "Apache-2.0" in goalforce["licence"]
+
+
+def test_last_stats_is_none_before_anything_is_generated() -> None:
+    for name in backends.backend_names():
+        assert backends.resolve_backend(name, _args()).last_stats() is None
+
+
+def test_generation_stats_round_trips_to_a_report_shaped_mapping() -> None:
+    stats = backends.GenerationStats(
+        elapsed_s=12.3456,
+        peak_vram_gb=8.98765,
+        frames_generated=120,
+        frames_returned=96,
+        frames_trimmed=24,
+        extra={"mode": "i2v"},
+    )
+    payload = stats.to_dict()
+    assert payload["elapsed_s"] == 12.35 and payload["peak_vram_gb"] == 8.988
+    assert payload["frames_trimmed"] == 24 and payload["extra"] == {"mode": "i2v"}
+
+
+# --------------------------------------------------------------------------------------
+# Shared arithmetic
+# --------------------------------------------------------------------------------------
+
+
+def test_require_multiple_refuses_rather_than_rounds() -> None:
+    assert backend_base.require_multiple(720, 16, "height", "magi") == 720
+    with pytest.raises(ValueError, match="multiple of 16"):
+        backend_base.require_multiple(721, 16, "height", "magi")
+    with pytest.raises(ValueError, match="positive"):
+        backend_base.require_multiple(0, 16, "height", "magi")
+    # The message names the two legal neighbours so the fix is obvious in a pod log.
+    with pytest.raises(ValueError, match="720 and 736"):
+        backend_base.require_multiple(721, 16, "height", "magi")
+
+
+def test_round_up_to_multiple() -> None:
+    assert backend_base.round_up_to_multiple(0, 16) == 0
+    assert backend_base.round_up_to_multiple(1, 16) == 16
+    assert backend_base.round_up_to_multiple(480, 16) == 480
+    assert backend_base.round_up_to_multiple(481, 16) == 496
+    with pytest.raises(ValueError):
+        backend_base.round_up_to_multiple(10, 0)
+    with pytest.raises(ValueError):
+        backend_base.round_up_to_multiple(-1, 16)
+
+
+# --------------------------------------------------------------------------------------
+# Goal Force arithmetic and guards
+# --------------------------------------------------------------------------------------
+
+
+def test_wan_frame_contract_is_4k_plus_1() -> None:
+    assert goalforce_backend.frame_contract(81) == 81
+    assert goalforce_backend.frame_contract(5) == 5
+    for bad in (0, 4, 80, 82, 83, 84):
+        with pytest.raises(ValueError, match="4k\\+1"):
+            goalforce_backend.frame_contract(bad)
+
+
+def test_goalforce_refuses_a_motion_prefix_before_touching_the_model() -> None:
+    backend = backends.resolve_backend("goalforce", _args())
+    assert backend.spec.max_prefix_frames == 0
+    with pytest.raises(ValueError, match="ONE frame"):
+        backend.generate(
+            plate_png=Path("/nope/plate.png"),
+            prefix_frames=[object()],
+            prompt="p",
+            negative_prompt="",
+            seed=1,
+            num_frames=81,
+            height=480,
+            width=832,
+        )
+
+
+def test_goalforce_refuses_an_unknown_option_rather_than_dropping_it() -> None:
+    backend = backends.resolve_backend("goalforce", _args())
+    with pytest.raises(TypeError, match="unknown option"):
+        backend.generate(
+            plate_png=Path("/nope/plate.png"),
+            prefix_frames=None,
+            prompt="p",
+            negative_prompt="",
+            seed=1,
+            num_frames=81,
+            height=480,
+            width=832,
+            controll_video="typo",
+        )
+
+
+def test_goalforce_refuses_controlnet_without_a_control_signal(tmp_path: Path) -> None:
+    """A silently control-free CAUSE clip would look right and be a wrong result."""
+    from PIL import Image
+
+    plate = tmp_path / "plate.png"
+    Image.new("RGB", (832, 480)).save(plate)
+    backend = backends.resolve_backend("goalforce", _args())
+    with pytest.raises(ValueError, match="no control video"):
+        backend.generate(
+            plate_png=plate,
+            prefix_frames=None,
+            prompt="p",
+            negative_prompt="",
+            seed=1,
+            num_frames=81,
+            height=480,
+            width=832,
+            use_controlnet=True,
+        )
+
+
+def test_vram_limit_never_falls_below_the_floor() -> None:
+    assert goalforce_backend.vram_limit_gb(48.0, 16.0) == 32.0
+    assert goalforce_backend.vram_limit_gb(24.0, 16.0) == 8.0
+    assert goalforce_backend.vram_limit_gb(10.0, 16.0) == goalforce_backend.MIN_PARAM_VRAM_GB
+
+
+# --------------------------------------------------------------------------------------
+# MAGI frame-count quantisation
+# --------------------------------------------------------------------------------------
+
+
+def test_magi_chunk_plan_reproduces_upstream_arithmetic() -> None:
+    # Upstream default: 96 frames requested -> 24 latent + 1 prefix latent = 25 -> 5 chunks
+    # of 6 latent frames -> 30 latent -> 120 pixel frames written, 24 of them past the ask.
+    plan = magi_backend.plan_chunks(96)
+    assert plan.prefix_latent_frames == 1
+    assert (plan.chunks, plan.latent_frames) == (5, 30)
+    assert plan.frames_expected == 120 and plan.frames_trimmed == 24
+    assert plan.to_dict()["num_frames_requested"] == 96
+
+
+@pytest.mark.parametrize(
+    ("num_frames", "chunks", "frames_expected"),
+    [
+        (1, 1, 24),
+        (20, 1, 24),
+        (24, 2, 48),  # 6 latent + 1 prefix = 7 -> spills into a second chunk
+        (96, 5, 120),
+        (120, 6, 144),
+        (209, 9, 216),  # the longest VBVR bench item
+    ],
+)
+def test_magi_chunk_plan_table(num_frames: int, chunks: int, frames_expected: int) -> None:
+    plan = magi_backend.plan_chunks(num_frames)
+    assert (plan.chunks, plan.frames_expected) == (chunks, frames_expected)
+    assert plan.frames_trimmed == frames_expected - num_frames
+
+
+def test_magi_chunk_plan_output_is_always_a_whole_number_of_chunks() -> None:
+    for num_frames in range(1, 260):
+        plan = magi_backend.plan_chunks(num_frames)
+        assert plan.frames_expected % magi_backend.FRAMES_PER_CHUNK == 0
+        assert plan.frames_expected >= num_frames
+        assert plan.frames_trimmed == plan.frames_expected - num_frames
+
+
+def test_magi_rejects_a_non_positive_frame_count() -> None:
+    with pytest.raises(ValueError, match="positive"):
+        magi_backend.plan_chunks(0)
+
+
+def test_magi_prefix_quantisation_kills_the_five_frame_plan() -> None:
+    """The decision doc's '5-frame analytic prefix' is not expressible on this family."""
+    assert magi_backend.prefix_latent_frames(0) == 1
+    assert magi_backend.prefix_latent_frames(1) == 1
+    assert magi_backend.prefix_latent_frames(4) == 1
+    assert magi_backend.prefix_latent_frames(8) == 2
+    assert magi_backend.prefix_latent_frames(32) == 8
+    with pytest.raises(ValueError, match="render 4 or 8"):
+        magi_backend.prefix_latent_frames(5)
+    with pytest.raises(ValueError, match="silently truncated"):
+        magi_backend.prefix_latent_frames(36)
+
+
+def test_magi_prefix_moves_the_chunk_boundary() -> None:
+    plate_only = magi_backend.plan_chunks(96, prefix_pixel_frames=1)
+    with_prefix = magi_backend.plan_chunks(96, prefix_pixel_frames=32)
+    assert with_prefix.prefix_latent_frames == 8
+    assert with_prefix.chunks > plate_only.chunks
+
+
+# --------------------------------------------------------------------------------------
+# MAGI config
+# --------------------------------------------------------------------------------------
+
+
+def test_magi_config_template_carries_every_field_magiconfig_requires() -> None:
+    template = magi_backend.CONFIG_TEMPLATE
+    assert set(template) == {"model_config", "runtime_config", "engine_config"}
+    assert set(template["model_config"]) == MAGI_MODEL_FIELDS
+    assert set(template["runtime_config"]) == MAGI_RUNTIME_FIELDS
+    assert set(template["engine_config"]) == MAGI_ENGINE_FIELDS
+
+
+def test_magi_build_config_patches_paths_size_and_seed() -> None:
+    config = magi_backend.build_config(
+        load_dir=Path("/outputs/models/MAGI-1/ckpt/magi/4.5B_base"),
+        t5_dir=Path("/outputs/models/MAGI-1/ckpt/t5/t5-v1_1-xxl"),
+        vae_dir=Path("/outputs/models/MAGI-1/ckpt/vae"),
+        seed=7,
+        num_frames=48,
+        height=480,
+        width=832,
+        fps=15,
+        steps=16,
+    )
+    runtime = config["runtime_config"]
+    assert runtime["load"].endswith("4.5B_base") and runtime["t5_pretrained"].endswith("xxl")
+    assert (runtime["video_size_h"], runtime["video_size_w"]) == (480, 832)
+    assert (runtime["seed"], runtime["num_frames"], runtime["fps"]) == (7, 48, 15)
+    assert runtime["num_steps"] == 16 and runtime["t5_device"] == "cpu"
+    # The template must not be mutated by a build.
+    assert magi_backend.CONFIG_TEMPLATE["runtime_config"]["seed"] == 1234
+
+
+def test_magi_build_config_pairs_the_variant_with_its_mandatory_cfg_number() -> None:
+    """MagiConfig.from_json asserts cfg_number==3 for base and ==1 for distill."""
+    base = magi_backend.build_config(
+        Path("l"), Path("t"), Path("v"), 1, 96, 720, 720, variant="base"
+    )
+    distill = magi_backend.build_config(
+        Path("l"), Path("t"), Path("v"), 1, 96, 720, 720, variant="distill"
+    )
+    assert base["runtime_config"]["cfg_number"] == 3
+    assert base["engine_config"]["distill"] is False
+    assert distill["runtime_config"]["cfg_number"] == 1
+    assert distill["engine_config"]["distill"] is True
+
+
+def test_magi_build_config_enforces_the_size_multiple_and_rejects_bad_overrides() -> None:
+    with pytest.raises(ValueError, match="multiple of 16"):
+        magi_backend.build_config(Path("l"), Path("t"), Path("v"), 1, 96, 721, 720)
+    with pytest.raises(ValueError, match="unknown variant"):
+        magi_backend.build_config(Path("l"), Path("t"), Path("v"), 1, 96, 720, 720, variant="24B")
+    with pytest.raises(ValueError, match="no key 'chnk_width'"):
+        magi_backend.build_config(
+            Path("l"),
+            Path("t"),
+            Path("v"),
+            1,
+            96,
+            720,
+            720,
+            runtime_overrides={"chnk_width": 8},
+        )
+
+
+def test_magi_peak_vram_is_read_from_the_line_upstream_prints() -> None:
+    log = (
+        "Build DiTModel successfully\n"
+        "Finish MagiPipeline, max memory allocated: 18.42 GB, max memory reserved: 21.00 GB\n"
+    )
+    assert magi_backend.parse_peak_vram_gb(log) == 18.42
+    assert magi_backend.parse_peak_vram_gb("no such line") is None
+
+
+# --------------------------------------------------------------------------------------
+# MAGI paths and guards
+# --------------------------------------------------------------------------------------
+
+
+def _magi_tree(tmp_path: Path) -> tuple[Path, Path]:
+    """Build a minimal MAGI checkout + weights tree so path checks pass."""
+    repo = tmp_path / "MAGI-1"
+    (repo / "inference" / "pipeline").mkdir(parents=True)
+    (repo / "inference" / "pipeline" / "entry.py").write_text("# stub\n")
+    (repo / "example" / "assets").mkdir(parents=True)
+    (repo / "example" / "assets" / "special_tokens.npz").write_bytes(b"stub")
+    root = tmp_path / "models" / "MAGI-1"
+    (root / "ckpt" / "magi" / "4.5B_base" / "inference_weight").mkdir(parents=True)
+    (root / "ckpt" / "t5" / "t5-v1_1-xxl").mkdir(parents=True)
+    (root / "ckpt" / "vae").mkdir(parents=True)
+    return repo, root
+
+
+def test_magi_paths_report_exactly_what_is_missing(tmp_path: Path) -> None:
+    repo, root = _magi_tree(tmp_path)
+    backend = magi_backend.MagiBackend(repo=repo, weights_root=root)
+    assert backend.paths().missing() == []
+    backend.load()  # does not raise
+    (repo / "example" / "assets" / "special_tokens.npz").unlink()
+    missing = backend.paths().missing()
+    assert missing == [str(repo / "example" / "assets" / "special_tokens.npz")]
+    with pytest.raises(FileNotFoundError, match="special_tokens"):
+        backend.load()
+
+
+def test_magi_variant_selects_the_distill_weight_subdir(tmp_path: Path) -> None:
+    repo, root = _magi_tree(tmp_path)
+    (root / "ckpt" / "magi" / "4.5B_distill" / "inference_weight.distill").mkdir(parents=True)
+    paths = magi_backend.MagiBackend(repo=repo, weights_root=root, variant="distill").paths()
+    assert paths.weights.name == "inference_weight.distill"
+    assert paths.load.name == "4.5B_distill"
+    assert magi_backend.MagiBackend(repo=repo, weights_root=root).paths().weights.name == (
+        "inference_weight"
+    )
+
+
+def test_magi_rejects_an_unknown_variant() -> None:
+    with pytest.raises(ValueError, match="unknown variant"):
+        magi_backend.MagiBackend(variant="24B_distill")
+
+
+def test_magi_environment_pins_the_relative_special_token_path(tmp_path: Path) -> None:
+    repo, root = _magi_tree(tmp_path)
+    env = magi_backend.MagiBackend(repo=repo, weights_root=root, device="cuda:0").environment()
+    assert env["SPECIAL_TOKEN_PATH"] == str(repo / "example" / "assets" / "special_tokens.npz")
+    assert env["PYTHONPATH"].split(":")[0] == str(repo)
+    assert env["CUDA_VISIBLE_DEVICES"] == "0"
+    assert env["WORLD_SIZE"] == "1" and env["MASTER_ADDR"] == "localhost"
+    assert env["OFFLOAD_T5_CACHE"] == "true"
+
+
+def test_magi_refuses_to_stretch_the_plate_unless_told_to(tmp_path: Path) -> None:
+    """ffmpeg_i2v('fit') is a bare scale filter -- it distorts, it does not letterbox."""
+    from PIL import Image
+
+    repo, root = _magi_tree(tmp_path)
+    plate = tmp_path / "plate.png"
+    Image.new("RGB", (832, 480)).save(plate)
+    strict = magi_backend.MagiBackend(repo=repo, weights_root=root)
+    with pytest.raises(ValueError, match="STRETCHES"):
+        strict._check_aspect(plate, 720, 720)
+    strict._check_aspect(plate, 480, 832)  # matching aspect is fine
+    lenient = magi_backend.MagiBackend(repo=repo, weights_root=root, allow_aspect_change=True)
+    lenient._check_aspect(plate, 720, 720)  # warns, does not raise
+
+
+def test_magi_refuses_an_unknown_option_rather_than_dropping_it(tmp_path: Path) -> None:
+    repo, root = _magi_tree(tmp_path)
+    backend = magi_backend.MagiBackend(repo=repo, weights_root=root)
+    with pytest.raises(TypeError, match="unknown option"):
+        backend.generate(
+            plate_png=tmp_path / "plate.png",
+            prefix_frames=None,
+            prompt="p",
+            negative_prompt="",
+            seed=1,
+            control_signal_video="not a magi concept",
+        )
+
+
+def test_magi_weight_manifest_is_empty_rather_than_raising_off_a_missing_dir() -> None:
+    assert magi_backend.weight_manifest(Path("/nope/inference_weight")) == []
+
+
+def test_magi_plan_only_cli_prints_a_plan_without_a_model() -> None:
+    rc = magi_backend.main(
+        ["--plate", "/nope/plate.png", "--prompt", "p", "--out", "/nope/out", "--plan-only"]
+    )
+    assert rc == 0
+
+
+# --------------------------------------------------------------------------------------
+# The no-torch contract
+# --------------------------------------------------------------------------------------
+
+
+NO_TORCH_PROBE = """
+import sys
+
+
+class _Blocker:
+    def find_module(self, name, path=None):
+        return self.find_spec(name, path)
+
+    def find_spec(self, name, path=None, target=None):
+        if name == "torch" or name.startswith("torch."):
+            raise AssertionError("importing backends pulled in " + name)
+        return None
+
+
+sys.meta_path.insert(0, _Blocker())
+sys.path.insert(0, "__NATURAL_ALT__")
+
+import backends
+from backends import base, goalforce, magi
+
+# Constructing a backend must not import torch either -- the factory has to work on a
+# laptop so the frame arithmetic and the dry run are testable off-cluster.
+args = type("A", (), {"dry_run": True})()
+for name in backends.backend_names():
+    backends.resolve_backend(name, args).provenance()
+
+assert "torch" not in sys.modules, sorted(m for m in sys.modules if m.startswith("torch"))
+print("NO_TORCH_OK")
+"""
+
+
+def test_importing_backends_never_imports_torch(tmp_path: Path) -> None:
+    """The seam is only useful if it can be exercised without the model stack present."""
+    natural_alt = str(Path(__file__).resolve().parents[1] / "scripts" / "natural_alt")
+    script = tmp_path / "probe.py"
+    script.write_text(NO_TORCH_PROBE.replace("__NATURAL_ALT__", natural_alt))
+    result = subprocess.run(
+        [sys.executable, str(script)], capture_output=True, text=True, check=False
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "NO_TORCH_OK" in result.stdout

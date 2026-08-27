@@ -523,3 +523,142 @@ def test_vram_limit_keeps_an_activation_reserve() -> None:
 def test_is_oom_matches_cuda_messages() -> None:
     assert runner.is_oom(RuntimeError("CUDA out of memory. Tried to allocate 864.00 MiB"))
     assert not runner.is_oom(RuntimeError("shape mismatch"))
+
+
+# --------------------------------------------------------------------------------------
+# The gen_report.json field contract
+#
+# Four jobs generate against a staged copy of this file, and every downstream reader
+# (ccnf_postprocess, report_ccnf, build_ccnf_gallery, report_passk) addresses the report by
+# key.  A rename or a drop therefore corrupts a run that is already in flight, so the field
+# set is pinned here rather than left to review.  Adding a key is allowed; both lists below
+# must be updated together and deliberately.
+# --------------------------------------------------------------------------------------
+
+# Read off /outputs/natural-alt/runs/smoke-v1/O-24/cause/seed_20260826/gen_report.json,
+# generated 2026-08-26 by the pre-seam runner.
+SHIPPED_GEN_REPORT_FIELDS = frozenset(
+    {
+        "arm",
+        "blob_end_in_frame",
+        "calibration_id",
+        "caption",
+        "cfg_scale",
+        "ckpt_sha256",
+        "control_signal",
+        "controlnet",
+        "created_at",
+        "csv",
+        "csv_row",
+        "elapsed_s",
+        "error",
+        "expected_blob_path",
+        "family",
+        "fps",
+        "goal_force_commit",
+        "gpu_product",
+        "height",
+        "image_condition",
+        "negative_prompt",
+        "num_frames",
+        "num_frames_out",
+        "num_inference_steps",
+        "output",
+        "peak_vram_gb",
+        "row_index",
+        "run_name",
+        "seed",
+        "status",
+        "torch_fallback",
+        "torch_version",
+        "vram_limit_gb",
+        "width",
+    }
+)
+
+# Added by the backend seam so the two-arm agreement report can SHOW the model family
+# instead of asserting it.
+SEAM_GEN_REPORT_FIELDS = frozenset({"backend", "backend_family"})
+
+
+def _minimal_report(**kwargs: object) -> runner.ClipReport:
+    """Build a ClipReport with only the fields that have no default."""
+    base = dict(
+        family="O-24",
+        arm="cause",
+        seed=20260826,
+        csv_row=runner.typed_csv_row(BASE_ROW),
+        caption="c",
+        negative_prompt="n",
+    )
+    base.update(kwargs)
+    return runner.ClipReport(**base)  # type: ignore[arg-type]
+
+
+def test_gen_report_keeps_every_shipped_field() -> None:
+    """No field the running jobs write may be renamed or dropped."""
+    keys = set(_minimal_report().to_dict())
+    assert SHIPPED_GEN_REPORT_FIELDS <= keys, sorted(SHIPPED_GEN_REPORT_FIELDS - keys)
+    assert keys == SHIPPED_GEN_REPORT_FIELDS | SEAM_GEN_REPORT_FIELDS, sorted(
+        keys ^ (SHIPPED_GEN_REPORT_FIELDS | SEAM_GEN_REPORT_FIELDS)
+    )
+
+
+def test_a_pre_seam_report_still_rebuilds_and_only_gains_the_seam_fields() -> None:
+    """Resume re-reads reports written before the seam existed; they must still load."""
+    legacy = {
+        k: v for k, v in _minimal_report().to_dict().items() if k not in SEAM_GEN_REPORT_FIELDS
+    }
+    rebuilt = runner.ClipReport(
+        **{k: v for k, v in legacy.items() if k in runner.ClipReport.__dataclass_fields__}
+    )
+    assert rebuilt.backend == "" and rebuilt.backend_family == ""
+    round_tripped = rebuilt.to_dict()
+    assert set(round_tripped) - set(legacy) == set(SEAM_GEN_REPORT_FIELDS)
+    assert not set(legacy) - set(round_tripped)
+
+
+def test_backend_family_is_not_named_family() -> None:
+    """A bare ``family`` key in the provenance would collide and mislabel the model.
+
+    ``ClipReport`` is built as ``ClipReport(family=<item code>, **provenance.to_dict())``,
+    so a provenance key called ``family`` raises TypeError; and ``report_passk`` would read
+    the VBVR item code (``O-24``) as the model family, reporting perfect family
+    independence between two runs of the SAME generator.
+    """
+    provenance = runner.Provenance(
+        goal_force_commit="abc",
+        ckpt_sha256=None,
+        torch_version="2.4.0",
+        gpu_product="NVIDIA A10",
+        torch_fallback=0,
+        run_name="smoke-v1",
+        backend="goalforce",
+        backend_family="wan2.2",
+    )
+    payload = provenance.to_dict()
+    assert "family" not in payload
+    assert payload["backend_family"] == "wan2.2" and payload["backend"] == "goalforce"
+    # The spread that would raise if the key were named ``family``.
+    report = runner.ClipReport(
+        family="O-24",
+        arm="cause",
+        seed=1,
+        csv_row={},
+        caption="c",
+        negative_prompt="n",
+        **payload,
+    )
+    assert report.family == "O-24" and report.backend_family == "wan2.2"
+
+
+def test_backend_family_matches_the_backend_spec() -> None:
+    """The stamped family must be the backend's own, from the closed vocabulary."""
+    import backends
+    from backends.base import FAMILIES, resolve_backend
+
+    assert backends is not None
+    backend = resolve_backend("goalforce", SimpleNamespace())
+    assert backend.family in FAMILIES
+    report = _minimal_report(backend=backend.name, backend_family=backend.family)
+    assert report.to_dict()["backend_family"] == backend.spec.family == "wan2.2"

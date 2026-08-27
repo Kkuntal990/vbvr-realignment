@@ -1642,3 +1642,60 @@ the rule is CAUSE ≥ 2/8 AND WRONG < CAUSE AND NO-CAUSE < CAUSE**, and neither 
 produced a clip — `ccnf-o24-controls` (WRONG idx 0, NO-CAUSE idx 1) has been GPU-pending for ~1 h.
 Running tally: O-24 2/2 · O-32 0/6 (unchanged signature: duplicate ball, track ignored) ·
 O-15 0/5 (friction, as pre-declared) · G-21 0/2 (door barely moves).
+
+## 2026-08-27 01:55Z — CCNF+ PAUSED by owner; jobs deleted, all artifacts preserved
+
+**Final state of run `smoke-v1` (CAUSE arm only — no control arm ever got a GPU):**
+
+| family | gated | accepted | failure signature |
+|---|---|---|---|
+| **O-24** dominoes | 2 | **2** | — correct chain-stop at #2 on both seeds |
+| O-32 rolling ball | 6 | 0 | ball duplicates + ignores the dashed tiles (G2+G2c+G3, one seed also G4) |
+| O-15 billiards | 6 | 0 | rolls up the cue line and stops; ≤1 rail contact, never 6 (G3 only — scene, camera and colour hold in every seed) |
+| G-21 occlusion | 2 | 0 | door creeps a few px, still 42 % in frame at the end (G3) |
+
+**2 of 16 clips, 1 of 4 families. 20.1 GPU-hours, 75.3 min/clip mean, every clip on an A10.**
+Macro pass@1 across families 0.250, family-clustered 95 % CI [0.00, 0.75]. Every family is 0/n or
+n/n, so **best-of-N is UNMEASURED, not refuted** — testing test-time search needs a family with
+acceptance strictly between 0 and 1 and none exists yet. `report_ccnf` reads K0 TRIGGERED (controls
+missing) / K1 NOT_TRIGGERED / K2 NOT_TRIGGERED / K3 PENDING. **No PROMOTE and no kill: the
+pre-registered rules need WRONG and NO-CAUSE, and neither produced a single clip in 100 min of
+GPU-pending.** Nothing here is a verdict on the route.
+
+**The honest read.** The only family that works is Goal Force's own training domain (its card:
+12k Blender dominoes + balls + plants). The three failures have three different causes, and at
+least one is ours: of O-32's five available plates, `physics_ramp` and `wooden_marble_run` have a
+real physical channel and we ran `tabletop_raceway`, one of the three that are blue dashes painted
+on flat ground. G-21 likewise had `theatre_curtain` available and we ran a rigid roller shutter.
+A physics-conditioned generator can only follow a constraint that exists in the pixels. **The
+re-stage test — same items, plates we already hold, no new model — is the cheapest way to learn
+whether 1/4 is the route's ceiling or our staging error, and it is the first thing to run on
+resume.** O-15 stays failed by design and keeps earning its place as the negative control.
+
+**Preserved on the PVC (nothing was deleted but Job objects):** 18 clips under
+`/outputs/natural-alt/runs/` (16 smoke + 2 calibration), fitted inputs for all four families,
+`/outputs/think-gen-src-natural-alt` at 83ba066, and weights — goal-force 7.1 G, **Cosmos3-Nano
+33 G**, **MAGI-1 4.5B 42 G**. Resume is cheap: `run_ccnf_smoke.py` skips any clip that already has
+a candidate plus a `generated` report.
+
+**Two corrections to `docs/model-family-decision.md`, both found by reading the staged checkpoint
+rather than the model card's prose, and both had already been repeated to the owner:**
+1. **Cosmos3-Nano is native 24 fps, not 16** (`transformer/config.json` `base_fps: 24`; every card
+   example uses 24; "16 fps" appears nowhere in its 1007-line README — the survey almost certainly
+   misread the aspect list "16:9, 4:3, 1:1, …").
+2. **Cosmos3-Nano decodes through the VAE of the model under test** — `vae/config.json` reads
+   `"_class_name": "AutoencoderKLWan", "_name_or_path": "Wan-AI/Wan2.2-TI2V-5B-Diffusers"`. The
+   transformer tower is an independent NVIDIA pretrain and that is where the physics prior lives,
+   but **"independent family" is a claim about the generator, not the whole stack**, and the
+   dataset card must say so. The empirical discharge (per-item agreement between two arms) is
+   unaffected.
+
+**Also landed, untested against a GPU:** a `Backend` protocol (`scripts/natural_alt/backends/`)
+with `goalforce` / `magi` / `cosmos` implementations, `render_prefix_frames.py`, `report_passk.py`
+(unbiased pass@k + two-family agreement with Cohen's kappa), and probe manifests. The refactor was
+verified not to change the shipped `gen_report.json` contract: **zero fields renamed or dropped,
+two added** (`backend`, `backend_family`) — the latter fixing a defect where the two-family
+independence claim could never have been discharged because the backend family never reached disk.
+MAGI-1 needs a subprocess wrapper (its pipeline imports flash-attn/flashinfer/triton at module
+scope with no SDPA fallback) and **has no negative-prompt channel**; its VAE's 4x temporal
+compression means the analytic prefix must be 4 or 8 frames, not the 5 the decision doc assumed.

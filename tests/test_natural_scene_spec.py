@@ -169,9 +169,12 @@ def test_o45_protects_the_answer_value_and_order() -> None:
 
     assert invariants["answer_index"] == 4
     assert invariants["answer_value"] == 10
-    assert next(item for item in spec.entities if item.entity_id == "element_4").attributes[
-        "visible_in_first_frame"
-    ] is False
+    assert (
+        next(item for item in spec.entities if item.entity_id == "element_4").attributes[
+            "visible_in_first_frame"
+        ]
+        is False
+    )
 
 
 def test_neural_layer_cannot_own_an_answer_bearing_entity() -> None:

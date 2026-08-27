@@ -15,24 +15,14 @@ Three arms per item, in this order so a partial run is still useful:
 * ``wrong``   -- a counterfactual impulse on the same plate, 4 seeds;
 * ``nocause`` -- the ControlNet removed from the denoiser, 4 seeds (plain Wan2.2 I2V).
 
-Facts about the vendored code that shape this file (all read from the source, not the
-README):
-
-1. ``ControlSignalDataset_Balls`` reads ``coordy`` from the BOTTOM and angles CCW from +x
-   with y UP.  Its validation path leaves ``min_force=0/max_force=1`` unless overridden;
-   the reference inference script overrides to 30/400 and mass 1/4, and so do we.
-2. Passing ``controlnet=False`` to ``pipe()`` is NOT enough to switch the ControlNet off:
-   ``model_fn_wan_video`` decides ``use_controlnet = controlnet is not None`` and the
-   module is handed in through ``pipe.in_iteration_models`` regardless of the flag, and
-   ``WanVideoUnit_ControlVideoEmbedder`` calls ``rearrange(None, ...)`` when no control
-   video is given.  ``controlnet_disabled`` removes the module from the in-iteration set
-   for the NO-CAUSE arm and ``guard_control_unit`` makes the embedder a no-op on ``None``.
-3. ``unified_dataset.py`` imports ``controlnet_aux`` at module level for a Canny detector
-   this route never uses; the job strips that package (it drags in timm/opencv pins), so
-   ``shim_optional_modules`` provides an import-only stand-in.  Same for ``wandb``.
-4. Every ``ModelConfig`` is built with ``path=`` so ``download_if_necessary`` returns at
-   once -- a runtime ModelScope pull is the ~1.5 MB/s path that deadlocks on its cache lock.
-5. ``num_frames`` must be 4k+1.  81 is, and the output frame count is verified, not assumed.
+**The model call lives in :mod:`backends.goalforce`, not here.**  The natural ground truth
+for a released benchmark cannot come from one model family alone (see
+``docs/model-family-decision.md`` section 3), so the generator sits behind
+:class:`backends.base.Backend` and the Goal Force force CSV is that backend's private
+input.  This file keeps everything that is NOT the generator: the arm/seed plan, the
+resumable output layout, the clip reports, the OOM abort and the calibration sweep.  It
+behaves exactly as it did before the seam was cut -- same CLI, same
+``<out>/<fam>/<arm>/seed_<seed>/`` tree, same ``gen_report.json`` fields.
 
 Example (one family, all arms, resumable):
     python scripts/natural_alt/run_ccnf_smoke.py --index 0 \
@@ -46,26 +36,105 @@ Force-convention calibration on the O-15 billiards plate (6 clips + a VAE round-
 from __future__ import annotations
 
 import argparse
-import csv
-import importlib.machinery
-import importlib.util
 import json
 import logging
 import math
-import os
-import subprocess
 import sys
-import time
 import traceback
-import types
-from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterator, Sequence
+from typing import Any, Sequence
 
 import cv2
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from backends.goalforce import (  # noqa: E402
+    CONTROLNET_NUM_LAYERS,
+    CSV_COLUMNS,
+    DEFAULT_CFG,
+    DEFAULT_STEPS,
+    DEFAULT_VRAM_RESERVE_GB,
+    FORCE_MAX,
+    FORCE_MIN,
+    FPS,
+    HEIGHT,
+    MASS_MAX,
+    MASS_MIN,
+    MIN_PARAM_VRAM_GB,
+    NUM_FRAMES,
+    OPTIONAL_MODULES,
+    WAN_NEGATIVE_PROMPT,
+    WIDTH,
+    CsvOnlyDataset,
+    GoalForce,
+    GoalForceBackend,
+    build_dataset,
+    build_pipeline,
+    checkpoint_sha256,
+    controlnet_disabled,
+    csv_only_goal_force,
+    expected_blob_path,
+    expected_weight_paths,
+    frame_contract,
+    generate_clip,
+    goal_force_commit,
+    guard_control_unit,
+    import_goal_force,
+    psnr,
+    read_csv_rows,
+    save_control_signal,
+    shim_optional_modules,
+    vae_roundtrip,
+    vram_limit_gb,
+    write_csv_rows,
+)
+
+# Re-exported so `python run_ccnf_smoke.py` and every existing caller keep seeing one
+# namespace after the generator moved behind the backend seam.
+__all__ = [
+    "CONTROLNET_NUM_LAYERS",
+    "CSV_COLUMNS",
+    "DEFAULT_CFG",
+    "DEFAULT_STEPS",
+    "DEFAULT_VRAM_RESERVE_GB",
+    "FORCE_MAX",
+    "FORCE_MIN",
+    "FPS",
+    "HEIGHT",
+    "MASS_MAX",
+    "MASS_MIN",
+    "MIN_PARAM_VRAM_GB",
+    "NUM_FRAMES",
+    "OPTIONAL_MODULES",
+    "WAN_NEGATIVE_PROMPT",
+    "WIDTH",
+    "CsvOnlyDataset",
+    "GoalForce",
+    "GoalForceBackend",
+    "build_dataset",
+    "build_pipeline",
+    "checkpoint_sha256",
+    "controlnet_disabled",
+    "csv_only_goal_force",
+    "expected_blob_path",
+    "expected_weight_paths",
+    "frame_contract",
+    "generate_clip",
+    "goal_force_commit",
+    "guard_control_unit",
+    "import_goal_force",
+    "main",
+    "psnr",
+    "read_csv_rows",
+    "save_control_signal",
+    "shim_optional_modules",
+    "vae_roundtrip",
+    "vram_limit_gb",
+    "write_csv_rows",
+]
 
 logger = logging.getLogger(__name__)
 
@@ -76,32 +145,8 @@ ARMS: tuple[str, ...] = ("cause", "wrong", "nocause")
 ARM_CSV: dict[str, str] = {"cause": "cause.csv", "wrong": "wrong.csv", "nocause": "nocause.csv"}
 CALIBRATION_FAMILY = "O-15"
 
-# Goal Force hard-codes its geometry: 832x480, 81 frames, saved at 15 fps.
-NUM_FRAMES = 81
-FPS = 15
-HEIGHT = 480
-WIDTH = 832
-CONTROLNET_NUM_LAYERS = 10
-DEFAULT_STEPS = 50
-DEFAULT_VRAM_RESERVE_GB = 16.0
-MIN_PARAM_VRAM_GB = 2.0
 MAX_CONSECUTIVE_OOM = 2
 
-DEFAULT_CFG = 5.0
-
-# The training-time normalisation the reference inference script hard-codes.  Left at the
-# validation defaults (0/1) a magnitude of 250 would be off the scale by 250x.
-FORCE_MIN = 30.0
-FORCE_MAX = 400.0
-MASS_MIN = 1.0
-MASS_MAX = 4.0
-
-# The Wan default negative prompt, verbatim from inference_goal_force.py.
-WAN_NEGATIVE_PROMPT = (
-    "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，"
-    "低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，"
-    "毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走"
-)
 
 # Force-convention calibration (route spec step 4): three angles at one magnitude, three
 # magnitudes at the item's own cause angle.  Frozen after the first run; never re-tuned.
@@ -110,25 +155,6 @@ CALIBRATION_ANGLE_MAGNITUDE = 250.0
 CALIBRATION_MAGNITUDES: tuple[float, ...] = (100.0, 250.0, 400.0)
 TRAVEL_FRAMES = 20
 
-# Modules the vendored code imports at module level but this route never exercises.
-OPTIONAL_MODULES: tuple[str, ...] = ("controlnet_aux", "wandb")
-
-CSV_COLUMNS: tuple[str, ...] = (
-    "image",
-    "projectile_force_angle",
-    "projectile_force_magnitude",
-    "projectile_coordx",
-    "projectile_coordy",
-    "projectile_mass",
-    "target_indirect_force_angle",
-    "target_indirect_force_magnitude",
-    "target_coordx",
-    "target_coordy",
-    "target_mass",
-    "width",
-    "height",
-    "caption",
-)
 
 CANDIDATE_NAME = "candidate_15fps.mp4"
 CONTROL_NAME = "control_signal.mp4"
@@ -139,42 +165,6 @@ REPORT_NAME = "gen_report.json"
 # --------------------------------------------------------------------------------------
 # Pure helpers (unit-tested; no torch)
 # --------------------------------------------------------------------------------------
-
-
-def shim_optional_modules(names: Sequence[str] = OPTIONAL_MODULES) -> list[str]:
-    """Install import-only stand-ins for optional modules that are not installed.
-
-    ``unified_dataset.py`` does ``from controlnet_aux import CannyDetector`` at import and
-    ``utils.py`` imports ``wandb``; neither is used on the goal-force inference path.  A
-    module that IS installed is never shadowed.
-
-    Args:
-        names: Module names to check.
-
-    Returns:
-        The names that were shimmed, in order.
-    """
-    shimmed: list[str] = []
-    for name in names:
-        if name in sys.modules or importlib.util.find_spec(name) is not None:
-            continue
-        module = types.ModuleType(name)
-        module.__doc__ = f"think-gen import-only shim for {name}; not functional."
-        # A bare ModuleType has ``__spec__ = None``, and ``importlib.util.find_spec(name)``
-        # raises ``ValueError: <name>.__spec__ is None`` for a module already in
-        # ``sys.modules`` -- which is exactly what ``transformers`` does for ``wandb`` at
-        # import time (measured 2026-08-26: killed the first smoke pod on an A10).
-        module.__spec__ = importlib.machinery.ModuleSpec(name, None)
-
-        class _Unavailable:
-            def __init__(self, *args: Any, **kwargs: Any) -> None:
-                raise RuntimeError(f"{name} is shimmed by run_ccnf_smoke; it is not installed")
-
-        if name == "controlnet_aux":
-            module.CannyDetector = _Unavailable  # type: ignore[attr-defined]
-        sys.modules[name] = module
-        shimmed.append(name)
-    return shimmed
 
 
 def build_seed_plan(
@@ -257,45 +247,6 @@ def is_complete(directory: Path) -> bool:
     return status == "generated" and video.stat().st_size > 0
 
 
-def read_csv_rows(path: Path) -> list[dict[str, str]]:
-    """Read a Goal Force CSV with the csv module (captions may contain commas/newlines).
-
-    Args:
-        path: CSV path.
-
-    Returns:
-        Rows as string dicts.
-
-    Raises:
-        ValueError: If the header is missing a schema column or the file has no rows.
-    """
-    with path.open(newline="") as handle:
-        reader = csv.DictReader(handle)
-        header = reader.fieldnames or []
-        rows = list(reader)
-    missing = [column for column in CSV_COLUMNS if column not in header]
-    if missing:
-        raise ValueError(f"{path}: missing Goal Force columns {missing}")
-    if not rows:
-        raise ValueError(f"{path}: no rows")
-    return rows
-
-
-def write_csv_rows(rows: Sequence[dict[str, str]], path: Path) -> None:
-    """Write rows in the Goal Force schema (schema columns only, schema order).
-
-    Args:
-        rows: Row dicts; extra keys are dropped.
-        path: Destination.
-    """
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(CSV_COLUMNS), extrasaction="ignore")
-        writer.writeheader()
-        for row in rows:
-            writer.writerow(row)
-
-
 def typed_csv_row(row: dict[str, str]) -> dict[str, Any]:
     """Return a CSV row with numeric fields parsed for the JSON report.
 
@@ -317,53 +268,6 @@ def typed_csv_row(row: dict[str, str]) -> dict[str, Any]:
             continue
         typed[key] = int(number) if number.is_integer() else number
     return typed
-
-
-def expected_blob_path(
-    row: dict[str, Any],
-    force_min: float = FORCE_MIN,
-    force_max: float = FORCE_MAX,
-    width: int = WIDTH,
-    height: int = HEIGHT,
-) -> dict[str, Any]:
-    """Mirror the dataset's direct-force blob trajectory in image coordinates (y down).
-
-    This is the same arithmetic as ``ControlSignalDataset_Balls._generate_control_video``
-    step 2, kept here so the convention table can state what the model was SHOWN without
-    re-decoding the control video: ``coordy`` is measured from the bottom and the angle is
-    CCW from +x with y up, so angle 90 moves the blob UP the screen.
-
-    Args:
-        row: A CSV row (strings or numbers).
-        force_min: Lower end of the magnitude normalisation.
-        force_max: Upper end of the magnitude normalisation.
-        width: Control-signal width.
-        height: Control-signal height.
-
-    Returns:
-        Start/end pixel, displacement and screen-space direction of the blob.
-    """
-    force = float(row["projectile_force_magnitude"])
-    angle = float(row["projectile_force_angle"])
-    x_start = float(row["projectile_coordx"]) / float(row["width"]) * width
-    y_start = (1.0 - float(row["projectile_coordy"]) / float(row["height"])) * height
-    if force <= -1.0:
-        return {"direct_force": False, "start_xy": [x_start, y_start]}
-    percent = (force - force_min) / (force_max - force_min)
-    displacement = width / 8 + (width / 2 - width / 8) * percent
-    x_end = x_start + displacement * math.cos(math.radians(angle))
-    y_end = y_start - displacement * math.sin(math.radians(angle))
-    return {
-        "direct_force": True,
-        "angle_deg": angle,
-        "magnitude": force,
-        "force_percent": percent,
-        "displacement_px": displacement,
-        "start_xy": [x_start, y_start],
-        "end_xy": [x_end, y_end],
-        "screen_dx": x_end - x_start,
-        "screen_dy": y_end - y_start,
-    }
 
 
 def build_calibration_rows(
@@ -403,87 +307,6 @@ def build_calibration_rows(
         row["projectile_force_magnitude"] = f"{magnitude:g}"
         rows.append((f"mag_{magnitude:g}", row))
     return rows
-
-
-def frame_contract(num_frames: int) -> int:
-    """Return ``num_frames`` if it satisfies the Wan ``4k+1`` contract.
-
-    Args:
-        num_frames: Requested frame count.
-
-    Returns:
-        The same count.
-
-    Raises:
-        ValueError: If the count is not congruent to 1 mod 4.
-    """
-    if num_frames < 5 or (num_frames - 1) % 4:
-        raise ValueError(f"num_frames must be 4k+1 (>= 5); got {num_frames}")
-    return num_frames
-
-
-def expected_weight_paths(model_root: Path) -> list[Path]:
-    """List every Wan2.2-I2V-A14B file the pipeline needs, in load order.
-
-    Args:
-        model_root: ``/outputs/models/Wan2.2-I2V-A14B``.
-
-    Returns:
-        12 DiT shards (high then low), the umT5 encoder and the VAE.
-    """
-    shard = "diffusion_pytorch_model-{index:05d}-of-00006.safetensors"
-    high = [model_root / "high_noise_model" / shard.format(index=i) for i in range(1, 7)]
-    low = [model_root / "low_noise_model" / shard.format(index=i) for i in range(1, 7)]
-    return (
-        high + low + [model_root / "models_t5_umt5-xxl-enc-bf16.pth", model_root / "Wan2.1_VAE.pth"]
-    )
-
-
-def goal_force_commit(directory: Path) -> str:
-    """Return the goal-force checkout's commit, from git or the staged COMMIT file.
-
-    Args:
-        directory: Repository directory (a copy is fine).
-
-    Returns:
-        40-hex commit, or ``unknown``.
-    """
-    if (directory / ".git").exists():
-        try:
-            result = subprocess.run(
-                ["git", "-C", str(directory), "rev-parse", "HEAD"],
-                check=True,
-                capture_output=True,
-                text=True,
-            )
-            return result.stdout.strip() or "unknown"
-        except (OSError, subprocess.CalledProcessError):
-            pass
-    commit_file = directory / "COMMIT"
-    if commit_file.is_file():
-        text = commit_file.read_text().strip()
-        if text:
-            return text.split()[0]
-    return "unknown"
-
-
-def checkpoint_sha256(ckpt: Path) -> str | None:
-    """Read the sha256 the staging job wrote next to the checkpoint.
-
-    Hashing 7.55 GB from cephfs on every clip is not worth it; the staging job records the
-    digest once as ``<stem>.sha256`` (``sha256sum`` format).
-
-    Args:
-        ckpt: Checkpoint path.
-
-    Returns:
-        The hex digest, or None when no sidecar exists.
-    """
-    sidecar = ckpt.with_suffix(".sha256")
-    if not sidecar.is_file():
-        return None
-    text = sidecar.read_text().strip()
-    return text.split()[0] if text else None
 
 
 def projectile_hsv(layout: dict[str, Any]) -> tuple[list[int], list[int]] | None:
@@ -551,69 +374,6 @@ def measure_travel(
     }
 
 
-def guard_control_unit(pipe: Any) -> None:
-    """Make the vendored control-video embedder a no-op when no control video is given.
-
-    ``WanVideoUnit_ControlVideoEmbedder.process`` rearranges its input unconditionally, so
-    ``control_signal_video=None`` (the NO-CAUSE arm) raises inside ``einops``.  The unit is
-    matched by class name so the vendored module is never imported here.
-
-    Args:
-        pipe: Anything with a ``units`` list.
-
-    Raises:
-        RuntimeError: If the unit is absent (upstream changed).
-    """
-    for unit in pipe.units:
-        if type(unit).__name__ != "WanVideoUnit_ControlVideoEmbedder":
-            continue
-        original = unit.process
-
-        def process(
-            pipe_: Any,
-            control_signal_video: Any,
-            tiled: Any,
-            tile_size: Any,
-            tile_stride: Any,
-            _original: Any = original,
-        ) -> dict[str, Any]:
-            if control_signal_video is None:
-                return {}
-            return _original(
-                pipe_,
-                control_signal_video,
-                tiled=tiled,
-                tile_size=tile_size,
-                tile_stride=tile_stride,
-            )
-
-        unit.process = process
-        return
-    raise RuntimeError("pipeline has no WanVideoUnit_ControlVideoEmbedder; upstream changed")
-
-
-@contextmanager
-def controlnet_disabled(pipe: Any) -> Iterator[None]:
-    """Run the denoiser without the ControlNet (the NO-CAUSE arm).
-
-    ``pipe()`` builds ``models = {name: getattr(pipe, name) for name in
-    pipe.in_iteration_models}`` and ``model_fn_wan_video`` switches the ControlNet on
-    whenever that mapping carries one, so removing the names is the only honest way to
-    get plain Wan2.2-I2V inference from a pipeline that has loaded the weights.
-
-    Args:
-        pipe: The WanVideoPipeline (or any object with the two tuples).
-    """
-    saved = (tuple(pipe.in_iteration_models), tuple(pipe.in_iteration_models_2))
-    excluded = {"controlnet", "controlnet2"}
-    pipe.in_iteration_models = tuple(n for n in saved[0] if n not in excluded)
-    pipe.in_iteration_models_2 = tuple(n for n in saved[1] if n not in excluded)
-    try:
-        yield
-    finally:
-        pipe.in_iteration_models, pipe.in_iteration_models_2 = saved
-
-
 def read_video_frames(path: Path) -> list[np.ndarray]:
     """Decode a clip to RGB uint8 frames with OpenCV.
 
@@ -634,22 +394,6 @@ def read_video_frames(path: Path) -> list[np.ndarray]:
     finally:
         capture.release()
     return frames
-
-
-def psnr(a: np.ndarray, b: np.ndarray) -> float:
-    """Peak signal-to-noise ratio between two uint8 images.
-
-    Args:
-        a: First image.
-        b: Second image, same shape.
-
-    Returns:
-        PSNR in dB (``inf`` when identical).
-    """
-    mse = float(np.mean((a.astype(np.float64) - b.astype(np.float64)) ** 2))
-    if mse == 0.0:
-        return float("inf")
-    return 10.0 * math.log10(255.0**2 / mse)
 
 
 # --------------------------------------------------------------------------------------
@@ -691,6 +435,9 @@ class ClipReport:
         csv: The CSV the row came from.
         row_index: Row index within that CSV.
         run_name: Run directory name.
+        backend: Registry key of the generator that produced the clip (``goalforce``).
+        backend_family: Model family of that generator (``wan2.2``), the field the two-arm
+            agreement report keys on.  NOT ``family``, which is the VBVR item code.
         calibration_id: Set for calibration clips.
         expected_blob_path: The control blob's start/end on screen for this row (mirrors
             the dataset arithmetic), so the convention table can say what was SHOWN.
@@ -729,6 +476,8 @@ class ClipReport:
     csv: str = ""
     row_index: int = 0
     run_name: str = ""
+    backend: str = ""
+    backend_family: str = ""
     calibration_id: str | None = None
     expected_blob_path: dict[str, Any] | None = None
     blob_end_in_frame: bool | None = None
@@ -767,6 +516,8 @@ class ClipReport:
             "csv": self.csv,
             "row_index": self.row_index,
             "run_name": self.run_name,
+            "backend": self.backend,
+            "backend_family": self.backend_family,
             "calibration_id": self.calibration_id,
             "expected_blob_path": self.expected_blob_path,
             "blob_end_in_frame": self.blob_end_in_frame,
@@ -776,7 +527,17 @@ class ClipReport:
 
 @dataclass
 class Provenance:
-    """Run-wide facts stamped into every clip report."""
+    """Run-wide facts stamped into every clip report.
+
+    ``backend`` and ``backend_family`` are what make the two-arm GT comparison readable:
+    a clip's model FAMILY is the fact the validity argument turns on (see
+    ``docs/model-family-decision.md`` section 3), and ``report_passk.build_agreement_section``
+    reports ``family_independence: UNVERIFIED`` unless it can read that family off the run
+    rather than take the caller's word for it.  The key is ``backend_family``, never a bare
+    ``family``: ``ClipReport`` already uses ``family`` for the VBVR item code (``O-24``), and
+    it is spread as ``ClipReport(family=..., **provenance.to_dict())``, so a bare key would
+    both collide at construction and silently report the item code as the model family.
+    """
 
     goal_force_commit: str
     ckpt_sha256: str | None
@@ -784,6 +545,8 @@ class Provenance:
     gpu_product: str
     torch_fallback: int
     run_name: str
+    backend: str = ""
+    backend_family: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         """Return the provenance as a JSON-serialisable mapping."""
@@ -794,6 +557,8 @@ class Provenance:
             "gpu_product": self.gpu_product,
             "torch_fallback": self.torch_fallback,
             "run_name": self.run_name,
+            "backend": self.backend,
+            "backend_family": self.backend_family,
         }
 
 
@@ -835,336 +600,6 @@ def family_summary(out_root: Path, family: str) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------------------
-# Model-touching code (only runs inside the goal-force env)
-# --------------------------------------------------------------------------------------
-
-
-@dataclass
-class GoalForce:
-    """The vendored symbols this runner needs, imported once."""
-
-    torch: Any
-    pipeline_cls: Any
-    model_config_cls: Any
-    dataset_cls: Any
-    save_video: Any
-    diffsynth_file: str
-    shimmed: list[str]
-
-
-class CsvOnlyDataset:
-    """Dry-run stand-in for ``ControlSignalDataset_Balls`` when torch is unavailable.
-
-    Mirrors the vendored dataset's row filter (the image must exist under ``images/``)
-    and item keys (``prompt``, ``video``) so a local ``--dry-run`` validates the input
-    tree; it never builds a control signal.
-    """
-
-    def __init__(self, base_path: str, metadata_path: str, **_: Any) -> None:
-        """Keep the rows whose image exists, as the vendored dataset does."""
-        from PIL import Image
-
-        self.base = Path(base_path)
-        self.rows = [
-            row
-            for row in read_csv_rows(Path(metadata_path))
-            if (self.base / "images" / row["image"]).is_file()
-        ]
-        self._image = Image
-
-    def __len__(self) -> int:
-        return len(self.rows)
-
-    def __getitem__(self, index: int) -> dict[str, Any]:
-        row = self.rows[index]
-        image = self._image.open(self.base / "images" / row["image"]).convert("RGB")
-        if image.size != (WIDTH, HEIGHT):
-            image = image.resize((WIDTH, HEIGHT))
-        return {"prompt": row["caption"], "video": [image], "control_video": None}
-
-
-def csv_only_goal_force() -> GoalForce:
-    """A ``GoalForce`` with no torch: ``--dry-run`` on a machine without the stack."""
-    return GoalForce(
-        torch=None,
-        pipeline_cls=None,
-        model_config_cls=None,
-        dataset_cls=CsvOnlyDataset,
-        save_video=None,
-        diffsynth_file="none (csv-only dry run)",
-        shimmed=[],
-    )
-
-
-def import_goal_force(goal_force_dir: Path) -> GoalForce:
-    """Import the vendored goal-force code exactly the way its inference script does.
-
-    Args:
-        goal_force_dir: Checkout (or copy) of brown-palm/goal-force.
-
-    Returns:
-        The imported symbols.
-
-    Raises:
-        RuntimeError: If ``diffsynth`` resolves outside the checkout -- i.e. an upstream
-            DiffSynth-Studio is shadowing the vendored fork.
-    """
-    shimmed = shim_optional_modules()
-    sys.path.insert(0, str(goal_force_dir))
-    os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
-    import diffsynth
-    import torch
-    from diffsynth import save_video
-    from src.goal_force.unified_dataset import ControlSignalDataset_Balls
-    from src.goal_force.wan_video_new import ModelConfig, WanVideoPipeline
-
-    diffsynth_file = str(Path(diffsynth.__file__).resolve())
-    if not diffsynth_file.startswith(str(goal_force_dir.resolve())):
-        raise RuntimeError(
-            f"diffsynth resolved to {diffsynth_file}, outside {goal_force_dir}: an upstream "
-            "DiffSynth-Studio is shadowing the vendored fork (never install it in this env)"
-        )
-    return GoalForce(
-        torch=torch,
-        pipeline_cls=WanVideoPipeline,
-        model_config_cls=ModelConfig,
-        dataset_cls=ControlSignalDataset_Balls,
-        save_video=save_video,
-        diffsynth_file=diffsynth_file,
-        shimmed=shimmed,
-    )
-
-
-def build_dataset(gf: GoalForce, base_path: Path, csv_path: Path) -> Any:
-    """Construct the validation dataset with the training-time normalisation.
-
-    Args:
-        gf: Imported symbols.
-        base_path: Directory holding ``images/plate.png``.
-        csv_path: Goal Force CSV.
-
-    Returns:
-        A ``ControlSignalDataset_Balls``.
-
-    Raises:
-        RuntimeError: If the dataset dropped every row (image name not under ``images/``).
-    """
-    dataset = gf.dataset_cls(
-        base_path=str(base_path),
-        metadata_path=str(csv_path),
-        is_validation_dataset=True,
-        num_frames=NUM_FRAMES,
-        height=HEIGHT,
-        width=WIDTH,
-    )
-    dataset.min_mass = MASS_MIN
-    dataset.max_mass = MASS_MAX
-    dataset.min_force = FORCE_MIN
-    dataset.max_force = FORCE_MAX
-    dataset.min_indirect_force = dataset.min_force
-    dataset.max_indirect_force = dataset.max_force
-    if len(dataset) == 0:
-        raise RuntimeError(
-            f"{csv_path}: no row matched an image under {base_path / 'images'} "
-            "(the `image` column must name a file there)"
-        )
-    return dataset
-
-
-def vram_limit_gb(total_gb: float, reserve_gb: float) -> float:
-    """Return the parameter budget (GB) handed to DiffSynth's VRAM manager.
-
-    The vendored ``enable_vram_management()`` default keeps only ``vram_buffer=0.5`` GB
-    free and fills the rest of the card with parameters, which OOMs at 832x480x81
-    (measured 2026-08-26 on an L40: 533 MiB free when attention asked for 864 MiB).
-    Parameters above the budget stream from host RAM; the reserve stays free for
-    activations.
-
-    Args:
-        total_gb: Total device memory in GB.
-        reserve_gb: Activation headroom to keep off the parameter budget.
-
-    Returns:
-        The budget, never below ``MIN_PARAM_VRAM_GB``.
-    """
-    return max(MIN_PARAM_VRAM_GB, total_gb - reserve_gb)
-
-
-def build_pipeline(
-    gf: GoalForce,
-    model_root: Path,
-    ckpt: Path,
-    device: str,
-    vram_reserve_gb: float = DEFAULT_VRAM_RESERVE_GB,
-) -> Any:
-    """Build the Wan2.2-I2V-A14B + Goal Force pipeline from PVC files only.
-
-    Args:
-        gf: Imported symbols.
-        model_root: ``/outputs/models/Wan2.2-I2V-A14B``.
-        ckpt: Goal Force ControlNet checkpoint.
-        device: CUDA device string.
-        vram_reserve_gb: Activation headroom kept off DiffSynth's parameter budget.
-
-    Returns:
-        The pipeline with VRAM management enabled and the control unit guarded; the
-        budget is recorded on it as ``ccnf_vram_limit_gb``.
-
-    Raises:
-        FileNotFoundError: If any weight file is missing.
-    """
-    paths = expected_weight_paths(model_root)
-    missing = [str(p) for p in paths if not p.is_file()]
-    if missing:
-        raise FileNotFoundError(f"missing Wan2.2-I2V-A14B files: {missing}")
-    if not ckpt.is_file():
-        raise FileNotFoundError(f"missing Goal Force checkpoint {ckpt}")
-    tokenizer = model_root / "google" / "umt5-xxl"
-    if not tokenizer.is_dir():
-        raise FileNotFoundError(f"missing tokenizer dir {tokenizer}")
-
-    ModelConfig = gf.model_config_cls
-    torch = gf.torch
-    started = time.time()
-    pipe = gf.pipeline_cls.from_pretrained(
-        torch_dtype=torch.bfloat16,
-        device=device,
-        tokenizer_config=ModelConfig(path=str(tokenizer)),
-        model_configs=[
-            ModelConfig(path=[str(p) for p in paths[0:6]], offload_device="cpu"),
-            ModelConfig(path=[str(p) for p in paths[6:12]], offload_device="cpu"),
-            ModelConfig(path=str(paths[12]), offload_device="cpu"),
-            ModelConfig(path=str(paths[13]), offload_device="cpu"),
-        ],
-        controlnet=True,
-        controlnet_num_layers=CONTROLNET_NUM_LAYERS,
-    )
-    pipe.load_controlnet_weights(pipe.controlnet, str(ckpt), torch_dtype=torch.bfloat16)
-    total_gb = torch.cuda.get_device_properties(torch.device(device)).total_memory / 1024**3
-    limit = vram_limit_gb(total_gb, vram_reserve_gb)
-    pipe.enable_vram_management(vram_limit=limit)
-    pipe.ccnf_vram_limit_gb = limit
-    guard_control_unit(pipe)
-    logger.info(
-        "pipeline built in %.0fs (controlnet layers=%d; device %.1f GB, param budget %.1f GB, "
-        "reserve %.1f GB)",
-        time.time() - started,
-        CONTROLNET_NUM_LAYERS,
-        total_gb,
-        limit,
-        vram_reserve_gb,
-    )
-    return pipe
-
-
-def generate_clip(
-    gf: GoalForce,
-    pipe: Any,
-    item: dict[str, Any],
-    seed: int,
-    use_controlnet: bool,
-    negative_prompt: str,
-    steps: int,
-    cfg: float,
-    device: str,
-) -> tuple[list[Any], float, float]:
-    """Run one ``pipe()`` call.
-
-    Args:
-        gf: Imported symbols.
-        pipe: Built pipeline.
-        item: One dataset item (``video``, ``prompt``, ``control_video``).
-        seed: Sampling seed.
-        use_controlnet: False for the NO-CAUSE arm.
-        negative_prompt: Negative prompt.
-        steps: Sampling steps.
-        cfg: Guidance scale.
-        device: CUDA device.
-
-    Returns:
-        ``(frames, elapsed_seconds, peak_vram_gb)``.
-    """
-    torch = gf.torch
-    image = item["video"][0].convert("RGB")
-    common = dict(
-        prompt=item["prompt"],
-        negative_prompt=negative_prompt,
-        input_image=image,
-        num_frames=frame_contract(NUM_FRAMES),
-        height=HEIGHT,
-        width=WIDTH,
-        seed=seed,
-        tiled=True,
-        cfg_scale=cfg,
-        num_inference_steps=steps,
-    )
-    torch.cuda.reset_peak_memory_stats()
-    started = time.time()
-    if use_controlnet:
-        frames = pipe(
-            controlnet=True, control_signal_video=item["control_video"].to(device), **common
-        )
-    else:
-        with controlnet_disabled(pipe):
-            frames = pipe(controlnet=False, control_signal_video=None, **common)
-    elapsed = time.time() - started
-    peak = torch.cuda.max_memory_allocated() / 2**30
-    return frames, elapsed, peak
-
-
-def save_control_signal(gf: GoalForce, control_video: Any, path: Path) -> None:
-    """Save the 3-channel control signal as the reference script does.
-
-    Args:
-        gf: Imported symbols.
-        control_video: ``(F, H, W, 3)`` bf16 tensor in [0, 1].
-        path: Destination mp4.
-    """
-    array = (control_video.to(gf.torch.float32).numpy() * 255.0).astype(np.uint8)
-    gf.save_video(array, str(path), fps=FPS, quality=5)
-
-
-def vae_roundtrip(gf: GoalForce, pipe: Any, plate: Path, out_dir: Path) -> dict[str, Any]:
-    """Encode/decode the fitted plate through the Wan VAE (the G1 anchor ceiling).
-
-    Args:
-        gf: Imported symbols.
-        pipe: Built pipeline.
-        plate: The 832x480 plate.
-        out_dir: Where to write ``vae_roundtrip.png``.
-
-    Returns:
-        Paths and the PSNR between plate and round-trip.
-    """
-    from PIL import Image
-
-    torch = gf.torch
-    image = Image.open(plate).convert("RGB")
-    array = np.asarray(image).astype(np.float32) / 127.5 - 1.0
-    video = torch.from_numpy(array).permute(2, 0, 1)[None, :, None]  # (1, 3, 1, H, W)
-    pipe.load_models_to_device(["vae"])
-    latents = pipe.vae.encode(
-        video.to(dtype=pipe.torch_dtype, device=pipe.device),
-        device=pipe.device,
-        tiled=True,
-        tile_size=(30, 52),
-        tile_stride=(15, 26),
-    ).to(dtype=pipe.torch_dtype, device=pipe.device)
-    decoded = pipe.vae.decode(
-        latents, device=pipe.device, tiled=True, tile_size=(30, 52), tile_stride=(15, 26)
-    )
-    frames = pipe.vae_output_to_video(decoded)
-    pipe.load_models_to_device([])
-    out_path = out_dir / "vae_roundtrip.png"
-    frames[0].save(out_path)
-    return {
-        "plate": str(plate),
-        "roundtrip": str(out_path),
-        "psnr_db": psnr(np.asarray(image), np.asarray(frames[0].convert("RGB"))),
-    }
-
-
-# --------------------------------------------------------------------------------------
 # Orchestration
 # --------------------------------------------------------------------------------------
 
@@ -1182,52 +617,54 @@ def is_oom(exc: BaseException) -> bool:
 
 
 class Runner:
-    """Holds the lazily built pipeline and run-wide provenance."""
+    """Holds the generator backend and run-wide provenance."""
 
     def __init__(self, args: argparse.Namespace) -> None:
-        """Import the vendored code and gather provenance; the model is built on demand.
+        """Build the backend and gather provenance; the model is built on demand.
+
+        The backend imports the vendored stack on first use, so a ``--dry-run`` on a
+        machine without torch falls back to the CSV-only dataset exactly as before.
 
         Args:
             args: Parsed CLI arguments.
         """
         self.args = args
-        try:
-            self.gf = import_goal_force(args.goal_force)
-        except ImportError as exc:
-            if not args.dry_run:
-                raise
-            logger.warning("vendored stack unavailable (%s): CSV-only dry run", exc)
-            self.gf = csv_only_goal_force()
-        torch = self.gf.torch
-        cuda = bool(torch is not None and torch.cuda.is_available())
-        self.device = args.device if cuda else "cpu"
-        gpu = torch.cuda.get_device_name(0) if cuda else "none"
+        # The import is injected through this module's own ``import_goal_force`` rather
+        # than bound at class-definition time, so a caller that stubs the vendored stack
+        # here still sees the stub through the backend.
+        self.backend = GoalForceBackend.from_args(
+            args, import_fn=lambda directory: import_goal_force(directory)
+        )
+        # Reading ``device`` imports the vendored stack, so an env failure surfaces here
+        # rather than inside the first clip's per-clip exception handler.
+        self.device = self.backend.device
         self.provenance = Provenance(
             goal_force_commit=goal_force_commit(args.goal_force),
             ckpt_sha256=checkpoint_sha256(args.ckpt),
-            torch_version=torch.__version__ if torch is not None else "none",
-            gpu_product=gpu,
+            torch_version=(
+                self.backend.torch.__version__ if self.backend.torch is not None else "none"
+            ),
+            gpu_product=self.backend.gpu_product,
             torch_fallback=int(args.torch_fallback),
             run_name=args.out.name,
+            backend=self.backend.name,
+            backend_family=self.backend.family,
         )
-        self.pipe: Any = None
         self.consecutive_oom = 0
         logger.info("provenance %s", json.dumps(self.provenance.to_dict()))
-        logger.info("diffsynth %s (shimmed: %s)", self.gf.diffsynth_file, self.gf.shimmed)
+        logger.info("backend %s (family %s)", self.backend.name, self.backend.family)
+        logger.info(
+            "diffsynth %s (shimmed: %s)", self.backend.gf.diffsynth_file, self.backend.gf.shimmed
+        )
+
+    @property
+    def gf(self) -> GoalForce:
+        """The vendored symbols, kept as an attribute for callers that predate the seam."""
+        return self.backend.gf
 
     def pipeline(self) -> Any:
         """Return the pipeline, building it on first use."""
-        if self.pipe is None:
-            if not self.gf.torch.cuda.is_available():
-                raise RuntimeError("no CUDA device; use --dry-run on CPU")
-            self.pipe = build_pipeline(
-                self.gf,
-                self.args.model_root,
-                self.args.ckpt,
-                self.device,
-                self.args.vram_reserve_gb,
-            )
-        return self.pipe
+        return self.backend.pipeline()
 
     def negative_prompt(self, family_dir: Path) -> str:
         """Return the family's negative prompt, or the Wan default."""
@@ -1303,25 +740,36 @@ class Runner:
             report.image_condition = str(image_path)
             if use_controlnet and item.get("control_video") is not None:
                 control_path = directory / CONTROL_NAME
-                save_control_signal(self.gf, item["control_video"], control_path)
+                self.backend.save_control_signal(item["control_video"], control_path)
                 report.control_signal = str(control_path)
             if self.args.dry_run:
                 report.status = "dry_run"
             else:
-                frames, elapsed, peak = generate_clip(
-                    self.gf,
-                    self.pipeline(),
-                    item,
-                    report.seed,
-                    use_controlnet,
-                    report.negative_prompt,
-                    self.args.steps,
-                    self.args.cfg,
-                    self.device,
+                # ``item`` already carries the plate the vendored dataset loaded and
+                # fitted, so the backend uses that verbatim and this path is provenance
+                # only -- it names the file the CSV row pointed at.
+                plate_png = (
+                    self.args.input_root
+                    / report.family
+                    / "images"
+                    / str(report.csv_row.get("image", "plate.png"))
                 )
-                report.elapsed_s = elapsed
-                report.peak_vram_gb = peak
-                report.vram_limit_gb = getattr(self.pipeline(), "ccnf_vram_limit_gb", None)
+                frames = self.backend.generate(
+                    plate_png=plate_png,
+                    prefix_frames=None,
+                    prompt=report.caption,
+                    negative_prompt=report.negative_prompt,
+                    seed=report.seed,
+                    num_frames=NUM_FRAMES,
+                    height=HEIGHT,
+                    width=WIDTH,
+                    item=item,
+                    use_controlnet=use_controlnet,
+                )
+                stats = self.backend.last_stats()
+                report.elapsed_s = stats.elapsed_s
+                report.peak_vram_gb = stats.peak_vram_gb
+                report.vram_limit_gb = stats.extra.get("vram_limit_gb")
                 self.consecutive_oom = 0
                 report.num_frames_out = len(frames)
                 if len(frames) != NUM_FRAMES:
@@ -1332,7 +780,7 @@ class Runner:
                         NUM_FRAMES,
                     )
                 output = directory / CANDIDATE_NAME
-                self.gf.save_video(frames, str(output), fps=FPS, quality=5)
+                self.backend.save_video(frames, output, fps=FPS)
                 report.output = str(output)
                 report.status = "generated"
                 logger.info(
@@ -1341,8 +789,8 @@ class Runner:
                     report.arm,
                     report.seed,
                     output,
-                    elapsed,
-                    peak,
+                    stats.elapsed_s,
+                    stats.peak_vram_gb,
                 )
         except Exception as exc:  # noqa: BLE001 -- per-clip isolation is the point
             report.status = "failed"
@@ -1354,8 +802,8 @@ class Runner:
             else:
                 self.consecutive_oom = 0
         finally:
-            if not self.args.dry_run and self.gf.torch.cuda.is_available():
-                self.gf.torch.cuda.empty_cache()
+            if not self.args.dry_run:
+                self.backend.empty_cache()
         write_json(directory / REPORT_NAME, report.to_dict())
         return frames
 
@@ -1386,7 +834,7 @@ class Runner:
             csv_path = family_dir / ARM_CSV[arm]
             try:
                 rows = read_csv_rows(csv_path)
-                dataset = build_dataset(self.gf, family_dir, csv_path)
+                dataset = self.backend.dataset(family_dir, csv_path)
                 if len(dataset) != len(rows):
                     raise RuntimeError(
                         f"{csv_path}: dataset kept {len(dataset)} of {len(rows)} rows"
@@ -1459,7 +907,7 @@ class Runner:
         calib_root = args.out / family / "calibrate"
         csv_path = calib_root / "calibrate.csv"
         write_csv_rows([row for _, row in calibration], csv_path)
-        dataset = build_dataset(self.gf, family_dir, csv_path)
+        dataset = self.backend.dataset(family_dir, csv_path)
         if len(dataset) != len(calibration):
             raise RuntimeError(f"calibration dataset kept {len(dataset)}/{len(calibration)} rows")
 
@@ -1536,7 +984,7 @@ class Runner:
 
         if not args.dry_run:
             try:
-                table["vae_roundtrip"] = vae_roundtrip(self.gf, self.pipeline(), plate, calib_root)
+                table["vae_roundtrip"] = self.backend.vae_roundtrip(plate, calib_root)
             except Exception as exc:  # noqa: BLE001
                 logger.error("VAE round-trip failed: %s", exc)
                 table["vae_roundtrip"] = {"error": str(exc)}

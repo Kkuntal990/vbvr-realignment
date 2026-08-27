@@ -1,0 +1,246 @@
+# MAGI-1 4.5B capability probe -- ONE clip, the first non-Wan ground truth this project has
+# generated. Phase 2 of docs/model-family-decision.md section 5.
+#
+# What this answers and what it does NOT. It answers: does the MAGI stack install on our
+# base image without a source build, does the 4.5B checkpoint fit the 24 GB lane, what does
+# one clip cost in wall clock, and does the chunk arithmetic in scripts/natural_alt/
+# backends/magi.py match what upstream actually writes. It answers NOTHING about physics or
+# about answer preservation -- one clip is a capability probe, not a smoke, and no number
+# from it may be compared with a Goal Force score.
+#
+# 720x720 is upstream's own default and the only resolution with a published reference
+# cost, so it is what a capability probe should measure. It is NOT a GT geometry: the O-24
+# plate is 832x480 and upstream's ffmpeg_i2v("fit") is a bare `scale` filter, so a square
+# target STRETCHES the plate. The backend refuses that by default; --magi-allow-aspect-
+# change opts in HERE and must never appear in a ground-truth job. Set SIDE_H=480 /
+# SIDE_W=832 and drop the flag for a geometry-faithful run.
+#
+# Frame count: MAGI emits whole 24-frame chunks and never trims. 96 frames requested =
+# ceil((96/4 + 1)/6) = 5 chunks = 120 frames written, of which 24 are past the request.
+# The backend trims and records the trim; the probe's gen_report.json is where to read it.
+#
+# Install -- the one real risk in this manifest, and why each line is what it is:
+#   * requirements.txt pins `flash-attn==2.4.2`, which predates torch 2.4 and has NO
+#     prebuilt wheel for it, so pip would fall back to an nvcc source build (the failure
+#     class that killed SeedVR2). inference/model/dit/dit_module.py imports
+#     flash_attn_varlen_func / flash_attn_func / flash_attn.layers.rotary at module level
+#     with NO SDPA fallback, so it cannot simply be dropped. Fix: install the 2.7.4.post1
+#     RELEASE WHEEL built against torch2.4, choosing the C++11-ABI variant and python tag
+#     from the image itself rather than guessing. All three entry points are API-compatible
+#     across 2.4 -> 2.7.
+#   * flashinfer-python==0.2.0.post2 has a cp311/cu124/torch2.4 wheel on flashinfer.ai
+#     (verified 2026-08-27) -- prebuilt, no build.
+#   * MagiAttention is Hopper-only and guarded by a try/except upstream; on this lane
+#     flex_attention stays None and flash_attn takes the path. Do not install it.
+#   * torch/torchvision are stripped so pip cannot swap the image's cu124 build.
+#   * opencv-python-headless is ours, not MAGI's: the backend decodes the written mp4 to
+#     verify the frame count rather than assuming it.
+#
+# Lane and memory: same 130-node generic nvidia.com/gpu pool as the CCNF smoke (every
+# bf16-capable product; Turing/Volta excluded -- MAGI loads bf16 and the config's
+# params_dtype is torch.bfloat16, FP8 only on the quant checkpoints we did not stage).
+# Memory is 120Gi and is THE scheduling lever: t5_device is "cpu", and the staged T5-XXL is
+# 19 GB of fp32 .bin shards, so the encoder is read and held in HOST RAM alongside the
+# 8.9 GB DiT and the 2.3 GB VAE. A smaller pod schedules sooner and then OOMKills, which is
+# worse than waiting. CPU is 2: the job is GPU-bound.
+# No tolerations (tolerating nautilus.io/issue lands pods on broken nodes, admin policy
+# 2026-06-26). No priorityClassName outside H100, ever.
+#
+#   scripts/natural_alt/stage_natural_alt.sh --worktree   # ships scripts/natural_alt/backends
+#   kubectl apply -f k8s/natural-alt/job-magi-probe.yaml
+#   kubectl -n svcl-self-improve logs -f job/magi-probe   # or /outputs/logs/natural-alt-magi-probe.log
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: magi-probe
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: magi-probe}
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: magi-probe}
+    spec:
+      restartPolicy: OnFailure
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-RTX-A6000, NVIDIA-L40, NVIDIA-L40S, NVIDIA-A40,
+                         NVIDIA-GeForce-RTX-3090, NVIDIA-A10,
+                         NVIDIA-GeForce-RTX-4090, NVIDIA-RTX-A5000, NVIDIA-L4]
+      containers:
+      - name: magi
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          LOG="/outputs/logs/natural-alt-magi-probe.log"
+          mkdir -p /outputs/logs "${OUT_DIR}"
+          echo "=== magi-probe ${RUN_NAME} $(date -u +%FT%TZ) ===" | tee -a "$LOG"
+          echo "=== deps (base image has no git) ==="
+          apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -1
+          nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader | tee -a "$LOG"
+
+          echo "=== MAGI-1 checkout (weights are already on the PVC; this is code only) ==="
+          git clone --depth 1 https://github.com/SandAI-org/MAGI-1.git /workspace/MAGI-1 2>&1 | tail -2
+          cd /workspace/MAGI-1
+          git rev-parse HEAD | tee /workspace/MAGI-1/COMMIT | tee -a "$LOG"
+          # 3.3 MB, plain git (no LFS). prompt_process.py np.loads it AT IMPORT.
+          test -f example/assets/special_tokens.npz
+
+          echo "=== install (no source builds; every wheel below is prebuilt) ==="
+          # Strip: torch/torchvision (never swap the image's cu124 build) and the two
+          # attention packages, which are installed explicitly below with wheels that
+          # actually exist for torch 2.4.
+          grep -vE '^(torch|torchvision|flash-attn|flashinfer-python)([=<>[:space:]]|$)' \
+            requirements.txt > /tmp/req.txt
+          echo "--- stripped requirements ---"; cat /tmp/req.txt; echo "---"
+          # No `| tail` on installs: a hidden first failure cost a three-hour GPU queue once.
+          pip install -r /tmp/req.txt
+          pip install opencv-python-headless
+
+          # Pick the flash-attn wheel from the image rather than guessing its ABI/py tag.
+          ABI=$(python -c "import torch; print('TRUE' if torch._C._GLIBCXX_USE_CXX11_ABI else 'FALSE')")
+          PYTAG=$(python -c "import sys; print('cp%d%d' % sys.version_info[:2])")
+          FA_WHL="https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/flash_attn-2.7.4.post1+cu12torch2.4cxx11abi${ABI}-${PYTAG}-${PYTAG}-linux_x86_64.whl"
+          echo "flash-attn wheel: ${FA_WHL}" | tee -a "$LOG"
+          pip install --no-deps "$FA_WHL"
+          pip install flashinfer-python==0.2.0.post2 \
+            --extra-index-url https://flashinfer.ai/whl/cu124/torch2.4/
+
+          echo "=== versions ==="
+          python - <<'PY' 2>&1 | tee -a "$LOG"
+          import flash_attn, flashinfer, torch, transformers, triton
+          import diffusers, numpy
+          print(f"torch {torch.__version__} cuda={torch.cuda.is_available()} "
+                f"cxx11abi={torch._C._GLIBCXX_USE_CXX11_ABI}")
+          print(f"flash_attn {flash_attn.__version__}  flashinfer {flashinfer.__version__}")
+          print(f"triton {triton.__version__}  transformers {transformers.__version__}")
+          print(f"diffusers {diffusers.__version__}  numpy {numpy.__version__}")
+          PY
+
+          echo "=== import the MAGI stack (module-level flash_attn/flashinfer/triton) ==="
+          SPECIAL_TOKEN_PATH=/workspace/MAGI-1/example/assets/special_tokens.npz \
+          PYTHONPATH=/workspace/MAGI-1 python -c "
+          from inference.common import MagiConfig
+          from inference.model.dit import get_dit
+          from inference.pipeline import MagiPipeline
+          print('MAGI_IMPORTS_OK')" 2>&1 | tee -a "$LOG"
+
+          echo "=== weights present? ==="
+          test -d "${MAGI_ROOT}/ckpt/magi/4.5B_base/inference_weight"
+          test -f "${MAGI_ROOT}/ckpt/magi/4.5B_base/inference_weight/model.safetensors.index.json"
+          test -f "${MAGI_ROOT}/ckpt/t5/t5-v1_1-xxl/config.json"
+          test -f "${MAGI_ROOT}/ckpt/vae/diffusion_pytorch_model.safetensors"
+          du -sh "${MAGI_ROOT}/ckpt/magi/4.5B_base" "${MAGI_ROOT}/ckpt/t5" "${MAGI_ROOT}/ckpt/vae" | tee -a "$LOG"
+
+          PROBE=/outputs/think-gen-src-natural-alt/scripts/natural_alt/backends/magi.py
+          test -f "$PROBE" || { echo "MISSING $PROBE -- run scripts/natural_alt/stage_natural_alt.sh (--worktree while uncommitted)"; exit 1; }
+          test -f "${PLATE}" || { echo "MISSING plate ${PLATE} -- stage the natural-alt inputs"; exit 1; }
+          test -f "${CAPTION}" || { echo "MISSING caption ${CAPTION} -- stage the natural-alt inputs"; exit 1; }
+
+          echo "=== chunk plan (no model; states the trim before anything is generated) ==="
+          python "$PROBE" --plate "${PLATE}" --prompt x --out "${OUT_DIR}" \
+            --num-frames "${NUM_FRAMES}" --plan-only 2>&1 | tee -a "$LOG"
+
+          echo "=== generate ONE clip ==="
+          # `|| GEN_RC=$?` keeps set -e from killing the pod on a failed generation: the
+          # cost numbers and the traceback in gen_report.json are the point of a probe, and
+          # they are only readable if the reporting block below runs.
+          GEN_RC=0
+          START=$(date +%s)
+          python "$PROBE" \
+            --plate "${PLATE}" \
+            --caption "${CAPTION}" \
+            --out "${OUT_DIR}" \
+            --magi-repo /workspace/MAGI-1 \
+            --magi-root "${MAGI_ROOT}" \
+            --magi-variant "${MAGI_VARIANT}" \
+            --magi-steps "${STEPS}" \
+            --magi-fps "${FPS}" \
+            --magi-allow-aspect-change \
+            --num-frames "${NUM_FRAMES}" \
+            --height "${SIDE_H}" --width "${SIDE_W}" \
+            --seed "${SEED}" 2>&1 | tee -a "$LOG" || GEN_RC=$?
+          END=$(date +%s)
+
+          echo "=== result ===" | tee -a "$LOG"
+          echo "wall_clock_total_s=$((END - START))" | tee -a "$LOG"
+          # peak_vram_gb is MAGI's own torch.cuda.max_memory_allocated, parsed out of the
+          # line it prints when the pipeline finishes; the nvidia-smi below is the
+          # whole-process figure, which includes the CUDA context and the allocator cache.
+          python - "${OUT_DIR}/gen_report.json" <<'PY' 2>&1 | tee -a "$LOG"
+          import json, sys
+          report = json.load(open(sys.argv[1]))
+          stats = report.get("stats", {})
+          plan = stats.get("extra", {}).get("chunk_plan", {})
+          print(f"status={report['status']}")
+          print(f"output={report.get('output')}")
+          print(f"elapsed_s={stats.get('elapsed_s')}  peak_vram_gb={stats.get('peak_vram_gb')}")
+          print(f"frames_generated={stats.get('frames_generated')} "
+                f"returned={stats.get('frames_returned')} trimmed={stats.get('frames_trimmed')}")
+          print(f"chunk_plan_expected={plan.get('frames_expected')} chunks={plan.get('chunks')}")
+          if report["status"] != "generated":
+              print(report.get("error", "")[-2000:])
+          PY
+          nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader | tee -a "$LOG"
+          ls -la "${OUT_DIR}" | tee -a "$LOG"
+          if [ "$GEN_RC" -ne 0 ]; then
+            echo "MAGI_PROBE_FAILED rc=${GEN_RC}" | tee -a "$LOG"
+            exit "$GEN_RC"
+          fi
+          echo "MAGI_PROBE_COMPLETE" | tee -a "$LOG"
+        env:
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: TOKENIZERS_PARALLELISM
+          value: "false"
+        - name: RUN_NAME
+          value: "magi-probe"
+        - name: MAGI_ROOT
+          value: "/outputs/models/MAGI-1"
+        - name: MAGI_VARIANT
+          # base: cfg_number 3, inference_weight/. `distill` would need cfg_number 1 and
+          # inference_weight.distill/ -- the backend pairs them, MagiConfig asserts on it.
+          value: "base"
+        - name: OUT_DIR
+          value: "/outputs/natural-alt/runs/magi-probe"
+        - name: PLATE
+          value: "/outputs/natural-alt/input/O-24/images/plate.png"
+        - name: CAPTION
+          value: "/outputs/natural-alt/input/O-24/caption.txt"
+        - name: NUM_FRAMES
+          # 96 -> 5 chunks -> 120 frames written, 24 trimmed. Upstream's own default.
+          value: "96"
+        - name: SIDE_H
+          # 720x720 is upstream's default and the reference cost. For a geometry-faithful
+          # run set 480/832 and remove --magi-allow-aspect-change from the args above.
+          value: "720"
+        - name: SIDE_W
+          value: "720"
+        - name: FPS
+          value: "24"
+        - name: STEPS
+          value: "64"
+        - name: SEED
+          value: "20260827"
+        resources:
+          limits: {cpu: "2", memory: "120Gi", ephemeral-storage: "60Gi", nvidia.com/gpu: "1"}
+          requests: {cpu: "2", memory: "120Gi", ephemeral-storage: "60Gi", nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}
