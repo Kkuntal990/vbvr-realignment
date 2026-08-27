@@ -1631,3 +1631,14 @@ camera and colour hold in every seed, the ball rolls up the cue line and stops �
 friction versus the frictionless six-bounce rule, exactly as predicted. **G-21 0/1**: door
 bottom edge non-monotone, door still 42 % visible at the end (OOD cause). Review page with
 every clip: the `CCNF Smoke Review` artifact.
+
+**O-24 reaches 2/2 CAUSE accepts (seed 20260827, 01:05Z) — the CAUSE-side PROMOTE bar is cleared.**
+Second seed is independently correct: domino 1 rotates about its base edge, strikes 2, both land
+flat, 3–8 stand untouched across the gap (readout fallen {1,2} / standing {3..8}, zero ambiguous,
+standing crop-SSIM 0.979–0.988; G1/G2/G2b/G2c/G3 all PASS, G4 not applicable — O-24 has no colour
+answer). Two independent seeds landing exactly on the twin's answer, from a generator given only a
+photograph and an impulse, is the result this route was built to test. **It is not yet a PROMOTE:
+the rule is CAUSE ≥ 2/8 AND WRONG < CAUSE AND NO-CAUSE < CAUSE**, and neither control arm has
+produced a clip — `ccnf-o24-controls` (WRONG idx 0, NO-CAUSE idx 1) has been GPU-pending for ~1 h.
+Running tally: O-24 2/2 · O-32 0/6 (unchanged signature: duplicate ball, track ignored) ·
+O-15 0/5 (friction, as pre-declared) · G-21 0/2 (door barely moves).
