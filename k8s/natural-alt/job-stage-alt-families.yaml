@@ -1,0 +1,76 @@
+# Stage the two non-Wan GT candidates named in docs/model-family-decision.md.
+# CPU-ONLY: a weight download needs no GPU, and holding one through a long download is
+# what got the account throttled at admission on 2026-08-21.
+#
+#   Cosmos3-Nano  35.0 GB (30.4 GB transformer, bf16 only) -- the shipped different-family arm.
+#                 NOT gated (verified via the HF API 2026-08-27); OpenMDW-1.1, which
+#                 affirmatively disclaims outputs, so GT may ship in a released benchmark.
+#   MAGI-1 4.5B   ~9 GB base + 2.5 GB VAE + 24 GB T5 -- Apache-2.0, and its published env
+#                 (py3.10.12 / torch 2.4.0 / cu124) matches our base image, so it produces
+#                 the first non-Wan number without an environment spike.
+#
+# Sizes were read from the HF tree API before writing this, so nothing here is a surprise.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stage-alt-families
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: stage-alt-families}
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: stage-alt-families}
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: stage
+        image: python:3.11-slim
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          LOG=/outputs/logs/natural-alt-stage-families.log
+          mkdir -p /outputs/logs /outputs/models
+          exec > >(tee -a "$LOG") 2>&1
+          echo "=== stage-alt-families $(date -u +%FT%TZ) ==="
+          pip install -q -U huggingface_hub 2>&1 | tail -1
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          jobs = [
+              ("nvidia/Cosmos3-Nano", "/outputs/models/Cosmos3-Nano", None),
+              ("sand-ai/MAGI-1", "/outputs/models/MAGI-1", [
+                  "ckpt/magi/4.5B_base/*", "ckpt/magi/4.5B_distill/*",
+                  "ckpt/vae/*", "ckpt/t5/t5-v1_1-xxl/*",
+                  "*.md", "*.json", "example/**", "inference/**", "configs/**",
+              ]),
+          ]
+          for repo, dest, pats in jobs:
+              print(f"\n=== {repo} -> {dest}", flush=True)
+              p = snapshot_download(repo, local_dir=dest, allow_patterns=pats,
+                                    max_workers=8)
+              print("done:", p, flush=True)
+          PY
+          echo "=== staged sizes ==="
+          du -sh /outputs/models/Cosmos3-Nano /outputs/models/MAGI-1
+          test -d /outputs/models/Cosmos3-Nano/transformer
+          test -d /outputs/models/MAGI-1/ckpt/magi/4.5B_base
+          df -h /outputs | tail -1
+          echo "STAGE_ALT_FAMILIES_COMPLETE"
+        env:
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        - name: HF_HUB_ENABLE_HF_TRANSFER
+          value: "0"
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        resources:
+          limits: {cpu: "4", memory: "8Gi"}
+          requests: {cpu: "4", memory: "8Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
