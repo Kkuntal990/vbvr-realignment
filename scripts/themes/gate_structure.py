@@ -109,6 +109,15 @@ BG_COLOUR_BAR = 6.0
 # Only frame-to-frame inconsistency counts, which is exactly the failure being gated.
 IDENTITY_RATIO_BAR = 1.5
 
+# ...and a LOWER bound, because the bar above only catches damage in one direction. An object
+# that is DELETED and replaced by flat background is not less consistent than the reference, it
+# is far MORE consistent: O-17's erased pigment pools read a ratio of 0.0127, roughly 79x
+# steadier than the reference, and sailed through a bar that only condemns values above 1.5.
+# Total erasure passed exactly as cleanly as a perfect reproduction. A composited sprite does
+# vary frame to frame through shading and antialiasing, so a candidate an order of magnitude
+# steadier than that is not a better object -- it is an absent one.
+IDENTITY_FLOOR_RATIO = 0.25
+
 # Absolute floor for identity drift (mean descriptor deviation, 0-255) below which the
 # ratio is not allowed to condemn a clip.
 IDENTITY_ABS_FLOOR = 4.0
@@ -190,7 +199,7 @@ class StructureVerdict:
         reference: Path to the deterministic composite it is paired against.
         background_verdict: OK / BACKGROUND_DRIFT / BACKGROUND_MISMATCH /
             BACKGROUND_RECOLOUR / UNMEASURABLE.
-        identity_verdict: OK / IDENTITY_DRIFT / UNMEASURABLE.
+        identity_verdict: OK / IDENTITY_DRIFT / IDENTITY_ABSENT / UNMEASURABLE.
         background: The background reading, when one could be taken.
         identity: The identity reading, when one could be taken.
         notes: Why a verdict was withheld or awarded.
@@ -606,7 +615,15 @@ def gate_clip(
             and ratio is not None
             and ratio > IDENTITY_RATIO_BAR
         )
-        if smearing:
+        erased = ratio is not None and ratio < IDENTITY_FLOOR_RATIO
+        if erased:
+            verdict.identity_verdict = "IDENTITY_ABSENT"
+            verdict.notes.append(
+                f"moving object's appearance is {1 / max(ratio, 1e-6):.0f}x MORE constant than "
+                f"the reference ({candidate_drift:.2f} vs {reference_drift:.2f}); a composited "
+                f"sprite is never this steady, so the object is most likely gone"
+            )
+        elif smearing:
             verdict.identity_verdict = "IDENTITY_DRIFT"
             verdict.notes.append(
                 f"moving object's appearance wanders {ratio:.1f}x more than the reference "
@@ -652,6 +669,7 @@ def main() -> None:
             "bg_ssim": BG_SSIM_BAR,
             "bg_colour": BG_COLOUR_BAR,
             "identity_ratio": IDENTITY_RATIO_BAR,
+            "identity_floor_ratio": IDENTITY_FLOOR_RATIO,
             "identity_abs_floor": IDENTITY_ABS_FLOOR,
             "max_tube_fraction": MAX_TUBE_FRACTION,
         },

@@ -75,6 +75,14 @@ MAX_FRAMES = 73
 # patch and kept configurable: a conditioning check does not need full-quality sampling.
 DEFAULT_STEPS = 50
 
+# Ditto's own ComfyUI workflow ships cfg 1.2 / shift 2.0 / vace_strength 0.975, while the
+# DiffSynth pipeline defaults it silently inherits are cfg 5.0 / shift 5.0 / vace 1.0. When
+# the VACE control is doing the work, guidance should be LOW -- cranking it amplifies a
+# prompt that says only "Turn it into the real domain." and has nothing to anchor colour.
+DEFAULT_CFG = 5.0
+DEFAULT_SIGMA_SHIFT = 5.0
+DEFAULT_VACE_SCALE = 1.0
+
 
 @dataclass
 class ItemResult:
@@ -139,6 +147,10 @@ class SmokeReport:
     height: int
     width: int
     seed: int
+    cfg_scale: float = DEFAULT_CFG
+    sigma_shift: float = DEFAULT_SIGMA_SHIFT
+    vace_scale: float = DEFAULT_VACE_SCALE
+    steps: int = DEFAULT_STEPS
     items: list[ItemResult] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -150,6 +162,10 @@ class SmokeReport:
             "lora": self.lora,
             "lora_alpha": self.lora_alpha,
             "prompt": self.prompt,
+            "cfg_scale": self.cfg_scale,
+            "sigma_shift": self.sigma_shift,
+            "vace_scale": self.vace_scale,
+            "steps": self.steps,
             "height": self.height,
             "width": self.width,
             "seed": self.seed,
@@ -216,6 +232,9 @@ def patch_inference_script(
     height: int = DEFAULT_SIDE,
     width: int = DEFAULT_SIDE,
     steps: int = DEFAULT_STEPS,
+    cfg_scale: float = DEFAULT_CFG,
+    sigma_shift: float = DEFAULT_SIGMA_SHIFT,
+    vace_scale: float = DEFAULT_VACE_SCALE,
 ) -> Path:
     """Rewrite Ditto's inference script to load PVC weights instead of pulling them.
 
@@ -237,6 +256,13 @@ def patch_inference_script(
         height: Generation height, forced into the pipe() call.
         width: Generation width, forced into the pipe() call.
         steps: Sampling steps; Ditto's pipeline default of 50 is not CLI-exposed.
+        cfg_scale: Classifier-free guidance. None of these three are CLI-exposed either, so
+            the pipeline's own defaults applied on the first run -- cfg 5.0, shift 5.0 --
+            against Ditto's shipped workflow, which uses 1.2 and 2.0. High guidance with a
+            near-contentless instruction prompt amplifies the text direction and is what
+            produced the oversaturated, bloom-haloed objects we measured.
+        sigma_shift: Noise schedule shift.
+        vace_scale: Strength of the VACE control branch.
 
     Returns:
         Path to the patched script.
@@ -324,6 +350,9 @@ def _thinkgen_tokenizer_config():
         f"        height={height},\n"
         f"        width={width},\n"
         f"        num_inference_steps={steps},\n"
+        f"        cfg_scale={cfg_scale},\n"
+        f"        sigma_shift={sigma_shift},\n"
+        f"        vace_scale={vace_scale},\n"
         "    )",
         1,
     )
@@ -445,6 +474,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--width", type=int, default=DEFAULT_SIDE)
     parser.add_argument("--max-frames", type=int, default=MAX_FRAMES)
     parser.add_argument("--steps", type=int, default=DEFAULT_STEPS)
+    parser.add_argument("--cfg-scale", type=float, default=DEFAULT_CFG)
+    parser.add_argument("--sigma-shift", type=float, default=DEFAULT_SIGMA_SHIFT)
+    parser.add_argument("--vace-scale", type=float, default=DEFAULT_VACE_SCALE)
     parser.add_argument("--fps", type=int, default=16)
     parser.add_argument("--seed", type=int, default=20260825)
     parser.add_argument(
@@ -470,7 +502,14 @@ def main() -> None:
         raise SystemExit("height and width must be multiples of 16 for the Wan VAE")
 
     patch_inference_script(
-        args.ditto, args.model_root, height=args.height, width=args.width, steps=args.steps
+        args.ditto,
+        args.model_root,
+        height=args.height,
+        width=args.width,
+        steps=args.steps,
+        cfg_scale=args.cfg_scale,
+        sigma_shift=args.sigma_shift,
+        vace_scale=args.vace_scale,
     )
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -482,6 +521,10 @@ def main() -> None:
         height=args.height,
         width=args.width,
         seed=args.seed,
+        cfg_scale=args.cfg_scale,
+        sigma_shift=args.sigma_shift,
+        vace_scale=args.vace_scale,
+        steps=args.steps,
     )
     # The report is rewritten after EVERY item, not once at the end. At ~50 sampling steps
     # a four-clip batch runs for hours, and a crash or preemption on the last clip would
