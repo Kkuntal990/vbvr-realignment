@@ -830,10 +830,10 @@ class LayoutBuilder:
 
 def build_layout(item: CcnfItem, input_root: Path) -> dict[str, Any]:
     """Build and write the layout for one item; returns the layout dict."""
-    layout = LayoutBuilder(item, input_root / item.family).build()
+    layout = LayoutBuilder(item, input_root / item.key).build()
     logger.info(
         "%s: %s objects=%s cause=%s wrong=%s checks=%s",
-        item.family,
+        item.key,
         layout["status"],
         [o["name"] for o in layout["objects"]],
         {k: layout["cause"][k] for k in ("target", "projectile_xy", "angle_deg", "magnitude")},
@@ -848,7 +848,9 @@ def build_layout(item: CcnfItem, input_root: Path) -> dict[str, Any]:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--family", nargs="*", help="families to lay out (default: all)")
+    parser.add_argument(
+        "--family", nargs="*", help="registry keys to lay out (default: every staging)"
+    )
     parser.add_argument("--input-root", type=Path, default=INPUT_ROOT)
     return parser.parse_args()
 

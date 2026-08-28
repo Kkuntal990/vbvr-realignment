@@ -217,7 +217,7 @@ def build_item(
     CAUSE-vs-WRONG gap attributable to the control signal.  ``wrong_caption_variant``
     swaps in the item's alternative caption instead (a deliberate, reported confound).
     """
-    input_dir = input_root / item.family
+    input_dir = input_root / item.key
     layout = json.loads((input_dir / "layout.json").read_text())
     caption = str(layout.get("caption") or item.caption)
     wrong_caption = caption
@@ -236,7 +236,7 @@ def build_item(
     for arm, row in rows.items():
         logger.info(
             "%s %-7s angle=%7.2f mag=%6.1f xy_top=(%d,%d) coordy=%d",
-            item.family,
+            item.key,
             arm,
             row.projectile_force_angle,
             row.projectile_force_magnitude,
@@ -249,7 +249,9 @@ def build_item(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--family", nargs="*", help="families to build (default: all)")
+    parser.add_argument(
+        "--family", nargs="*", help="registry keys to build (default: every staging)"
+    )
     parser.add_argument("--input-root", type=Path, default=INPUT_ROOT)
     parser.add_argument(
         "--wrong-caption",

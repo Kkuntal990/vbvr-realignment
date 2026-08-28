@@ -1,0 +1,220 @@
+# CCNF+ RESTAGE: is 1-of-4 the route's ceiling, or was it our plate choice?
+#
+# smoke-v1 produced 2 accepts / 16 clips, 1 family of 4. The diagnosis for two of the three
+# failures is OUR STAGING, not the model: O-32 ran on `tabletop_raceway` (blue dashes PAINTED
+# on flat grey -- a physics-conditioned generator cannot follow a constraint that is not in
+# the pixels, and in all 6 seeds the ball rolled straight past them) and G-21 ran on
+# `warehouse_door` (a rigid roller shutter that crept a few pixels and was still 42 % in
+# frame). This job re-runs those two families on plates that CARRY the constraint:
+#
+#   index 0  O-32__physics_ramp     a real curved aluminium rail; the markers sit ON the rail
+#   index 1  G-21__theatre_curtain  a hanging stage curtain (the owner asked for this one)
+#   index 2  G-21__lab_scanner      a bar above the objects -- nearly a photo of the twin, so
+#                                   a G-21 failure here cannot be pinned on the plate
+#
+# The index -> key map comes from ccnf_items.RESTAGE_KEYS at runtime, NOT from a list written
+# out here, so the two cannot drift. O-15 billiards is a pre-declared negative control
+# (frictionless 6-bounce kinematics are not producible by a physics prior) and is NOT in this
+# run.
+#
+# CAUSE ARM ONLY, 5 seeds. WRONG/NO-CAUSE decide PROMOTION, and nothing can be promoted until
+# a family produces accepts at all -- spending GPU on control arms before that is spending it
+# on a comparison with no left-hand side. Note also that O-32__physics_ramp's CAUSE (322) and
+# WRONG (223) magnitudes differ, so its WRONG arm would be confounded until they are re-frozen
+# to a common magnitude; CAUSE-only sidesteps that entirely.
+#
+# RUN_NAME=restage-v1 writes to /outputs/natural-alt/runs/restage-v1. smoke-v1 is NEVER
+# touched: different run dir, different job name, and no path under runs/smoke-v1 is written.
+# The four original stagings keep their input dirs, their registry entries and their
+# `--index 0..3` addresses; the re-stagings are reachable by `--family <key>` only.
+#
+# CONTROL BATTERY (the standing rule: no candidate is judged until the battery reads 100 %
+# correct on that item) -- outputs/analysis/natural_alt_controls_restage.json, 67/67 over all
+# seven stagings, with the four originals unchanged. Two gate defects were found and fixed by
+# LOGIC, with no threshold loosened; see that report and gate_ccnf._merge_components. Carry one
+# known limit into the reading of THIS run: on G-21__theatre_curtain a curtain parked at 85 %
+# of its descent already reads `door_exited=True` (dark curtain over dark floor is not
+# separable by any colour mask), so a theatre_curtain ACCEPT must be eyeballed for a curtain
+# resting at the bottom of the frame. lab_scanner and warehouse_door hold out to 92 %+.
+#
+# Lane (copied verbatim from job-ccnf-smoke-indexed.yaml): every bf16-capable product reachable
+# through the generic nvidia.com/gpu resource. Turing/Volta stay excluded -- no native bf16 and
+# Wan loads bf16. Generic nvidia.com/gpu + product affinity, NOT a dedicated resource key. No
+# tolerations: tolerating nautilus.io/issue lands pods on broken nodes (admin policy
+# 2026-06-26). No priorityClassName outside H100, ever.
+#
+# Memory is 120Gi and is THE scheduling lever, not a number to trim: every ModelConfig pins
+# offload_device="cpu", so BOTH 14B bf16 experts (~28 GB each), the 7.55 GB ControlNet, umT5
+# (~11 GB) and the VAE live in HOST RAM and stream to the card. CPU is 2: the job is GPU-bound
+# and 4 CPUs rejected 50 otherwise-eligible nodes for the Editto run.
+#
+# Budget: measured ~75 min/clip on a 24 GB A10 at 832x480x81 / 50 steps plus a 30-50 min
+# pipeline build => ~7 h per pod for 5 clips. The runner resumes: a clip with
+# candidate_15fps.mp4 + a `generated` gen_report.json is skipped on restart.
+#
+#   scripts/natural_alt/stage_natural_alt.sh --worktree   # source + inputs onto the PVC
+#   kubectl apply -f k8s/natural-alt/job-ccnf-restage.yaml
+#   kubectl -n svcl-self-improve logs -f job/ccnf-restage  # or /outputs/logs/natural-alt-restage-<i>.log
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ccnf-restage
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: ccnf-restage}
+spec:
+  completionMode: Indexed
+  completions: 3
+  parallelism: 3
+  backoffLimit: 8
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: ccnf-restage}
+    spec:
+      restartPolicy: OnFailure
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-RTX-A6000, NVIDIA-L40, NVIDIA-L40S, NVIDIA-A40,
+                         NVIDIA-GeForce-RTX-3090, NVIDIA-A10,
+                         NVIDIA-GeForce-RTX-4090, NVIDIA-RTX-A5000, NVIDIA-L4]
+      containers:
+      - name: ccnf
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          IDX="${JOB_COMPLETION_INDEX}"
+          LOG="/outputs/logs/natural-alt-restage-${IDX}.log"
+          mkdir -p /outputs/logs /outputs/natural-alt/runs
+          echo "=== ccnf-restage index ${IDX} run ${RUN_NAME} $(date -u +%FT%TZ) ===" | tee -a "$LOG"
+          echo "=== deps (base image has no git) ==="
+          apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -1
+          nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee -a "$LOG"
+
+          SRC=/outputs/think-gen-src-natural-alt
+          RUNNER="$SRC/scripts/natural_alt/run_ccnf_smoke.py"
+          test -f "$RUNNER" || { echo "MISSING $RUNNER -- run scripts/natural_alt/stage_natural_alt.sh (--worktree while uncommitted)"; exit 1; }
+
+          # The index -> staging map is READ FROM THE REGISTRY, never duplicated here, so this
+          # manifest cannot drift from ccnf_items.RESTAGE_KEYS. ccnf_items is stdlib-only.
+          FAMKEY=$(python -c "import sys; sys.path.insert(0, '${SRC}/scripts/natural_alt'); from ccnf_items import RESTAGE_KEYS as K; assert len(K) == 3, K; print(K[int(sys.argv[1])])" "$IDX")
+          echo "index ${IDX} -> staging ${FAMKEY}" | tee -a "$LOG"
+          test -f "/outputs/natural-alt/input/${FAMKEY}/images/plate.png"
+          test -f "/outputs/natural-alt/input/${FAMKEY}/cause.csv"
+
+          echo "=== goal-force env ==="
+          test -d /outputs/tools/goal-force || { echo "MISSING /outputs/tools/goal-force -- run job-stage-weights first"; exit 1; }
+          cp -r /outputs/tools/goal-force /workspace/goal-force
+          cd /workspace/goal-force
+          # deepspeed/wandb/openai/datasets/controlnet-aux are training/eval extras; controlnet_aux
+          # and wandb are import-only shimmed by the runner, opencv (pulled in by controlnet-aux and
+          # imported by unified_dataset.py) is installed explicitly.
+          grep -vE '^(torch|torchvision|deepspeed|wandb|openai|datasets|controlnet-aux)([=<>]|$)' requirements.txt > /tmp/req.txt
+          echo "--- stripped requirements ---"; cat /tmp/req.txt; echo "---"
+          # No `| tail` on installs: a hidden first failure cost a three-hour GPU queue once.
+          pip install -r /tmp/req.txt "transformers<5" opencv-python-headless
+          # NEVER pip-install upstream DiffSynth-Studio in this env -- it shadows the vendored fork.
+          pip install -e . --no-deps
+          python -c "import diffsynth; print('diffsynth', diffsynth.__file__)" | tee -a "$LOG"
+
+          echo "=== import probe (torch 2.4 first; torch 2.5.1 fallback once) ==="
+          TORCH_FALLBACK=0
+          if python "$RUNNER" --probe-imports --goal-force /workspace/goal-force; then
+            echo "import probe OK on the image's torch 2.4"
+          else
+            echo "import probe FAILED on torch 2.4 -> installing torch 2.5.1/cu124 ONCE"
+            pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu124
+            TORCH_FALLBACK=1
+            python "$RUNNER" --probe-imports --goal-force /workspace/goal-force
+          fi
+          echo "torch_fallback=${TORCH_FALLBACK}" | tee -a "$LOG"
+
+          echo "=== weights present? ==="
+          test -f "$CKPT"
+          test -f "${CKPT%.safetensors}.sha256" && cat "${CKPT%.safetensors}.sha256" | tee -a "$LOG"
+          for e in high_noise_model low_noise_model; do
+            for i in 1 2 3 4 5 6; do
+              test -f "${MODEL_ROOT}/${e}/diffusion_pytorch_model-0000${i}-of-00006.safetensors"
+            done
+          done
+          test -f "${MODEL_ROOT}/models_t5_umt5-xxl-enc-bf16.pth"
+          test -f "${MODEL_ROOT}/Wan2.1_VAE.pth"
+          test -d "${MODEL_ROOT}/google/umt5-xxl"
+
+          echo "=== generate (index ${IDX} = ${FAMKEY}, CAUSE arm only) ==="
+          python "$RUNNER" \
+            --family "$FAMKEY" \
+            --goal-force /workspace/goal-force \
+            --input-root /outputs/natural-alt/input \
+            --model-root "$MODEL_ROOT" \
+            --ckpt "$CKPT" \
+            --out "/outputs/natural-alt/runs/${RUN_NAME}" \
+            --arms "${ARMS}" \
+            --seeds-cause "${NUM_SEEDS_CAUSE}" \
+            --seeds-wrong "${NUM_SEEDS_WRONG}" \
+            --seeds-nocause "${NUM_SEEDS_NOCAUSE}" \
+            --seed-base "${SEED_BASE}" \
+            --steps "${STEPS}" \
+            --cfg "${CFG}" \
+            --torch-fallback "$TORCH_FALLBACK" \
+            --vram-reserve-gb "${VRAM_RESERVE_GB}" 2>&1 | tee -a "$LOG"
+          echo "CCNF_RESTAGE_COMPLETE" | tee -a "$LOG"
+        env:
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: TOKENIZERS_PARALLELISM
+          value: "false"
+        - name: RUN_NAME
+          value: "restage-v1"
+        - name: ARMS
+          # CAUSE only: WRONG/NO-CAUSE decide promotion, and nothing is promotable until a
+          # family produces accepts at all.
+          value: "cause"
+        - name: NUM_SEEDS_CAUSE
+          value: "5"
+        - name: NUM_SEEDS_WRONG
+          value: "0"
+        - name: NUM_SEEDS_NOCAUSE
+          value: "0"
+        - name: SEED_BASE
+          # 20260827..20260831. NOT disjoint from smoke-v1: its CAUSE arm ran 20260826..20260833,
+          # so these five seeds are five of those eight. That is deliberate and useful -- for
+          # O-32 the plate is then the ONLY difference against five smoke-v1 clips -- but it is a
+          # partial pairing, not an independent draw, and must be described that way.
+          value: "20260827"
+        - name: VRAM_RESERVE_GB
+          # activation headroom kept OFF the parameter budget (measured 2026-08-26: the vendored
+          # default keeps only 0.5 GB free and OOMs on an L40 at 480p x 81 frames)
+          value: "16"
+        - name: STEPS
+          value: "50"
+        - name: CFG
+          value: "5.0"
+        - name: MODEL_ROOT
+          value: "/outputs/models/Wan2.2-I2V-A14B"
+        - name: CKPT
+          value: "/outputs/models/goal-force/step-3000.safetensors"
+        - name: JOB_COMPLETION_INDEX
+          valueFrom:
+            fieldRef:
+              fieldPath: "metadata.annotations['batch.kubernetes.io/job-completion-index']"
+        resources:
+          limits: {cpu: "2", memory: "120Gi", ephemeral-storage: "40Gi", nvidia.com/gpu: "1"}
+          requests: {cpu: "2", memory: "120Gi", ephemeral-storage: "40Gi", nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

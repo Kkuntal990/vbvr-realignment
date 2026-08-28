@@ -256,3 +256,155 @@ def test_wrong_arm_carries_the_cause_caption_by_default(tmp_path: Path) -> None:
     assert rows["nocause"]["caption"] == item.caption
     rows = csvb.build_item(item, tmp_path, wrong_caption_variant=True)
     assert rows["wrong"]["caption"] == item.wrong_caption != item.caption
+
+
+# --------------------------------------------------------------------------------------
+# 2026-08-27 re-stagings: O-32/physics_ramp, G-21/theatre_curtain, G-21/lab_scanner
+# --------------------------------------------------------------------------------------
+
+# Where ccnf_plate_layout.py put each new CAUSE on 2026-08-27 (fitted px, y from top) and the
+# angle it derived.  The registry magnitudes were chosen against exactly these numbers, so a
+# magnitude edit that pushes a blob out of frame fails here without needing the plates.
+RESTAGE_CAUSE_GEOMETRY: dict[str, tuple[tuple[float, float], float]] = {
+    "O-32__physics_ramp": ((266.520, 310.204), 337.716),
+    "G-21__theatre_curtain": ((415.605, 122.787), 270.0),
+    "G-21__lab_scanner": ((413.317, 125.250), 270.0),
+}
+RESTAGE_FIT = {
+    "O-32__physics_ramp": ("pad", [480, 480], [176, 0, 176, 0], None),
+    "G-21__theatre_curtain": ("crop", [832, 832], None, [0, 3, 832, 483]),
+    "G-21__lab_scanner": ("crop", [832, 832], None, [0, 3, 832, 483]),
+}
+# Words that would hand the model the answer instead of describing the plate and the impulse.
+OUTCOME_WORDS = (
+    "leaves the frame",
+    "out of frame",
+    "off screen",
+    "comes to rest",
+    "at rest",
+    "far end",
+    "top of the rail",
+    "reaches",
+    "ends up",
+    "finally",
+    "blocking",
+    "hidden",
+)
+
+
+def test_restage_keys_extend_the_registry_without_renumbering() -> None:
+    assert items.SMOKE_KEYS == ("O-24", "O-32", "G-21", "O-15")
+    assert items.ITEM_KEYS == items.SMOKE_KEYS + items.RESTAGE_KEYS
+    assert len(set(items.ITEM_KEYS)) == len(items.ITEM_KEYS)
+    for key in items.SMOKE_KEYS:
+        item = items.get_item(key)
+        assert item.key == item.family == key
+        assert item.input_dir == items.INPUT_ROOT / key
+    for key in items.RESTAGE_KEYS:
+        item = items.get_item(key)
+        assert item.key == key == f"{item.family}__{item.variant}"
+        assert item.family in items.SMOKE_KEYS
+        assert item.input_dir == items.INPUT_ROOT / key
+    # The bare family keys still resolve to the ORIGINAL smoke stagings, not the re-stagings.
+    assert items.get_item("O-32").variant == "tabletop_raceway"
+    assert items.get_item("G-21").variant == "warehouse_door"
+    with pytest.raises(KeyError):
+        items.get_item("O-32__no_such_plate")
+
+
+def test_restage_items_declare_the_fit_they_were_built_with() -> None:
+    for key, (mode, scaled, pad, crop) in RESTAGE_FIT.items():
+        item = items.get_item(key)
+        assert item.fit_mode == mode
+        fit = fitp.compute_fit(
+            item.family, item.variant, str(item.plate), item.plate_size, mode, item.crop_y0
+        )
+        assert fit.scaled_size == scaled
+        assert fit.pad == pad
+        assert fit.crop == crop
+
+
+def test_restage_blobs_stay_inside_the_frame() -> None:
+    """Every new CAUSE and WRONG blob ENDS inside 832x480 at its frozen magnitude."""
+    for key, (xy, angle) in RESTAGE_CAUSE_GEOMETRY.items():
+        item = items.get_item(key)
+        for spec in (item.cause, item.wrong_cause):
+            base = angle if spec.angle_rule != "fixed" else float(spec.angle_deg or 0.0)
+            inside, end = csvb.blob_end_in_frame(
+                xy[0], xy[1], (base + spec.angle_offset_deg) % 360.0, spec.magnitude
+            )
+            assert inside, f"{key} {spec.angle_rule} blob ends at {end}, outside 832x480"
+
+
+def test_physics_ramp_magnitude_matches_the_ball_to_endpoint_chord() -> None:
+    """322 delivers exactly the chord the ball must cover, and pad mode is what allows it.
+
+    The rail tangent runs 22 deg below horizontal, so the blob's in-frame run is bounded by
+    the BOTTOM edge.  In a width-fit crop the ball sits at fitted y~398 and that run is only
+    ~216 px -- barely a third of the 608 px chord.  Pad mode lifts the ball to y~310 and
+    shrinks the chord to ~351 px, which magnitude 322 delivers with the blob still inside.
+    """
+    xy, angle = RESTAGE_CAUSE_GEOMETRY["O-32__physics_ramp"]
+    endpoint = (554.2, 108.3)  # layout.json expected.endpoint_xy, 2026-08-27
+    chord = float(np.hypot(endpoint[0] - xy[0], endpoint[1] - xy[1]))
+    cause = items.get_item("O-32__physics_ramp").cause
+    assert csvb.blob_travel_px(cause.magnitude) == pytest.approx(chord, abs=2.0)
+    assert csvb.blob_end_in_frame(xy[0], xy[1], angle, cause.magnitude)[0]
+    # The rejected width-fit crop: same ball, same angle, 608 px chord, blob off the bottom.
+    crop_xy = (157.4, 398.1)
+    crop_chord = float(np.hypot(653.0 - crop_xy[0], 46.0 - crop_xy[1]))
+    assert crop_chord > 600
+    assert not csvb.blob_end_in_frame(crop_xy[0], crop_xy[1], angle, cause.magnitude)[0]
+
+
+def test_g21_restage_wrong_is_sideways_because_up_would_change_the_magnitude() -> None:
+    """From an occluder at fitted y~123 only a magnitude <= 52 keeps an UPWARD blob in frame.
+
+    warehouse_door's +90 WRONG would therefore have to be ~6x weaker than its CAUSE here,
+    confounding direction with magnitude; a sideways push does not.
+    """
+    for key in ("G-21__theatre_curtain", "G-21__lab_scanner"):
+        xy, _ = RESTAGE_CAUSE_GEOMETRY[key]
+        item = items.get_item(key)
+        assert not csvb.blob_end_in_frame(xy[0], xy[1], 90.0, item.cause.magnitude)[0]
+        assert not csvb.blob_end_in_frame(xy[0], xy[1], 90.0, 60.0)[0]
+        assert item.wrong_cause.angle_deg == 0.0
+        assert item.wrong_cause.magnitude == item.cause.magnitude
+        assert csvb.blob_end_in_frame(xy[0], xy[1], 0.0, item.wrong_cause.magnitude)[0]
+
+
+def test_restage_occluders_keep_the_name_the_gate_presets_expect() -> None:
+    """gate_ccnf.ABSTRACT_PRESETS keys the G-21 twin mask on the object name ``door``."""
+    for key in ("G-21__theatre_curtain", "G-21__lab_scanner"):
+        item = items.get_item(key)
+        occluders = [d for d in item.detectors if d.role == "occluder"]
+        assert [d.name for d in occluders] == ["door"]
+        assert item.cause.target == item.wrong_cause.target == "door"
+    ramp = items.get_item("O-32__physics_ramp")
+    assert sorted(d.name for d in ramp.detectors) == ["ball", "track"]
+
+
+def test_restage_captions_describe_the_scene_and_the_push_only() -> None:
+    for key in items.RESTAGE_KEYS:
+        item = items.get_item(key)
+        for caption in (item.caption, item.wrong_caption):
+            lowered = caption.lower()
+            for word in OUTCOME_WORDS:
+                assert word not in lowered, f"{key} caption leaks the outcome: {word!r}"
+        assert item.caption != item.wrong_caption
+
+
+def test_luma_window_separates_both_occluders_from_their_own_ground() -> None:
+    """The one window finds a V~25 curtain on a V~2 stage AND a V~58 bar on a V~230 ground."""
+    lo, hi = items._LUMA_OCCLUDER.lo, items._LUMA_OCCLUDER.hi
+    assert lo[1] == 0, "a saturation floor would make gate_ccnf re-split this as the red wrap"
+    for ground, occluder in ((2, 25), (230, 58)):
+        frame = np.full((480, 832, 3), ground, dtype=np.uint8)
+        frame[40:200, 100:700] = occluder
+        spec = items.DetectorSpec(
+            "door", "occluder", (items._LUMA_OCCLUDER,), min_area=20000, region=(0, 0, 1, 0.52)
+        )
+        comps, _ = layout.find_components(frame, spec)
+        assert len(comps) == 1
+        assert comps[0].bbox == [100, 40, 700, 200]
+    assert lo[2] > 4 and hi[2] > 60

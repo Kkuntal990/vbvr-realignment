@@ -91,6 +91,7 @@ from backends.goalforce import (  # noqa: E402
     vram_limit_gb,
     write_csv_rows,
 )
+from ccnf_items import RESTAGE_KEYS  # noqa: E402
 
 # Re-exported so `python run_ccnf_smoke.py` and every existing caller keep seeing one
 # namespace after the generator moved behind the backend seam.
@@ -139,8 +140,13 @@ __all__ = [
 logger = logging.getLogger(__name__)
 
 # The four smoke items, in --index order.  O-17 is excluded from this route by construction
-# (its mixed colour is not physical) and must never be appended here.
+# (its mixed colour is not physical) and must never be appended here.  A NEW STAGING MUST NOT
+# BE APPENDED EITHER: --index is a frozen address into this tuple and run smoke-v1 can still be
+# resumed by it.  Extra stagings live in ccnf_items.RESTAGE_KEYS and are reached by
+# `--family <key>` only (`--family O-32__physics_ramp`); the key is the input directory name
+# and the run-tree directory name, so they cannot collide with these four.
 FAMILIES: tuple[str, ...] = ("O-24", "O-32", "G-21", "O-15")
+SELECTABLE: tuple[str, ...] = FAMILIES + RESTAGE_KEYS
 ARMS: tuple[str, ...] = ("cause", "wrong", "nocause")
 ARM_CSV: dict[str, str] = {"cause": "cause.csv", "wrong": "wrong.csv", "nocause": "nocause.csv"}
 CALIBRATION_FAMILY = "O-15"
@@ -1043,7 +1049,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--ckpt", type=Path, default=Path("/outputs/models/goal-force/step-3000.safetensors")
     )
     parser.add_argument("--out", type=Path, default=Path("/outputs/natural-alt/runs/smoke-v1"))
-    parser.add_argument("--family", choices=FAMILIES, default=None)
+    parser.add_argument(
+        "--family",
+        choices=SELECTABLE,
+        default=None,
+        help="registry key to run; the four smoke families or a ccnf_items.RESTAGE_KEYS staging",
+    )
     parser.add_argument(
         "--index", type=int, default=None, help=f"0..{len(FAMILIES) - 1} into {FAMILIES}"
     )

@@ -364,7 +364,7 @@ def fit_item(item: CcnfItem, input_root: Path) -> PlateFit:
         if fit.mode == "crop"
         else "pad mode keeps the whole plate; borders are edge-replicated"
     )
-    out_dir = input_root / item.family
+    out_dir = input_root / item.key
     (out_dir / "images").mkdir(parents=True, exist_ok=True)
     fitted = fit_frame(plate, fit)
     cv2.imwrite(str(out_dir / "images" / "plate.png"), fitted)
@@ -374,7 +374,8 @@ def fit_item(item: CcnfItem, input_root: Path) -> PlateFit:
     (out_dir / "fit.json").write_text(json.dumps(fit.to_dict(), indent=2))
     (out_dir / "controls" / "controls.json").write_text(json.dumps(controls, indent=2))
     logger.info(
-        "%s/%s: mode=%s scale=%.5f crop=%s pad=%s -> %s",
+        "%s (%s/%s): mode=%s scale=%.5f crop=%s pad=%s -> %s",
+        item.key,
         item.family,
         item.variant,
         fit.mode,
@@ -393,7 +394,7 @@ def load_fit(input_dir: Path) -> PlateFit:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--family", nargs="*", help="families to fit (default: all)")
+    parser.add_argument("--family", nargs="*", help="registry keys to fit (default: every staging)")
     parser.add_argument("--input-root", type=Path, default=INPUT_ROOT)
     return parser.parse_args()
 

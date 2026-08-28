@@ -112,6 +112,14 @@ FROZEN_THRESHOLDS: dict[str, float | int] = {
     "g21_door_track_min_px": 50,
     "g21_door_track_min_frac": 0.01,
     "g21_drift_area_frac": 0.2,
+    # An occluder leaving the frame loses HEIGHT, not width, so its x-centroid stays exactly
+    # as well determined while its area fraction collapses.  A frame whose door still spans
+    # this fraction of its initial width is therefore admitted to the sideways-drift check
+    # even when the area bar above excludes it.  This only ever ADDS frames to a FAIL test:
+    # measured on the three G-21 positives it raises the drift by <= 0.9 px (0.5 -> 0.6,
+    # 0.9 -> 1.4, 3.2 -> 3.2) while recovering the 55.7 px lateral jump that the
+    # shifted_endpoint corruption puts into G-21/lab_scanner at area fraction 0.199.
+    "g21_drift_width_frac": 0.8,
     "g21_object_tol_frac": 1.0 / 30.0,
     "g21_object_area_frac": 0.5,
     "g21_object_crop_ssim_min": 0.80,
@@ -1496,10 +1504,11 @@ def readout_g21(frames: np.ndarray, inputs: ItemInputs, abstract: bool) -> GateR
         return GateReport(
             "G3", UNMEASURABLE if abstract else FAIL, "declared door absent on frame 0", {}
         )
-    initial = max(comps0, key=lambda c: _bbox_overlap(c["bbox"], box))
+    initial = _merge_components(comps0)
     area0 = initial["area"]
     prev_bbox = list(initial["bbox"])
-    cx0 = initial["centroid"][0]
+    cx0 = initial["cx"]
+    width0 = max(1.0, float(initial["bbox"][2] - initial["bbox"][0]))
     min_area = max(int(thr["g21_door_track_min_px"]), int(thr["g21_door_track_min_frac"] * area0))
     track: list[dict[str, Any] | None] = []
     for frame in frames:
@@ -1508,9 +1517,17 @@ def readout_g21(frames: np.ndarray, inputs: ItemInputs, abstract: bool) -> GateR
         if not comps:
             track.append(None)
             continue
-        best = max(comps, key=lambda c: _bbox_overlap(c["bbox"], prev_bbox))
-        prev_bbox = list(best["bbox"])
-        track.append({"bottom": best["bbox"][3], "area": best["area"], "cx": best["centroid"][0]})
+        merged = _merge_components(comps)
+        prev_bbox = list(merged["bbox"])
+        track.append(
+            {
+                "bottom": merged["bbox"][3],
+                "area": merged["area"],
+                "cx": merged["cx"],
+                "width": float(merged["bbox"][2] - merged["bbox"][0]),
+                "pieces": merged["pieces"],
+            }
+        )
     indices = sampled_indices(len(frames))
     exit_frac = thr["g21_exit_area_frac"]
     nonmonotone = 0
@@ -1533,14 +1550,16 @@ def readout_g21(frames: np.ndarray, inputs: ItemInputs, abstract: bool) -> GateR
     final = track[-1]
     final_area = final["area"] if final else 0
     door_exited = final_area < exit_frac * area0
-    drift = max(
-        (
-            abs(t["cx"] - cx0)
-            for t in track
-            if t is not None and t["area"] >= thr["g21_drift_area_frac"] * area0
-        ),
-        default=0.0,
-    )
+    drift_frames = [
+        index
+        for index, t in enumerate(track)
+        if t is not None
+        and (
+            t["area"] >= thr["g21_drift_area_frac"] * area0
+            or t["width"] >= thr["g21_drift_width_frac"] * width0
+        )
+    ]
+    drift = max((abs(track[i]["cx"] - cx0) for i in drift_frames), default=0.0)
     reasons = []
     if nonmonotone > thr["g21_nonmonotone_max"]:
         reasons.append(f"door bottom edge non-monotone on {nonmonotone} sampled frames")
@@ -1569,6 +1588,9 @@ def readout_g21(frames: np.ndarray, inputs: ItemInputs, abstract: bool) -> GateR
         "door_bottom_sampled": bottoms,
         "door_nonmonotone_frames": nonmonotone,
         "door_x_drift_px": drift,
+        "door_initial_width_px": width0,
+        "door_drift_frames_measured": len(drift_frames),
+        "door_max_pieces": max((t["pieces"] for t in track if t is not None), default=0),
         "door_track": [t if t else None for t in track],
         "objects": object_reports,
     }
@@ -1579,6 +1601,28 @@ def _bbox_overlap(a: Sequence[float], b: Sequence[float]) -> float:
     w = min(a[2], b[2]) - max(a[0], b[0])
     h = min(a[3], b[3]) - max(a[1], b[1])
     return float(max(0.0, w) * max(0.0, h))
+
+
+def _merge_components(comps: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """One silhouette from several components: summed area, area-weighted cx, union bbox.
+
+    An occluder is one object even when its colour mask arrives in pieces -- the frame-0
+    static-dark subtraction punches holes wherever the occluder passes over background that
+    was already inside its colour window, which on the G-21/theatre_curtain plate splits the
+    descending curtain into a left and a right island.  Taking the single largest-overlap
+    piece then reads a purely vertical descent as 71 px of sideways drift.  Merging is also
+    the conservative direction: it can only grow the tracked area, so ``door_exits`` becomes
+    harder to satisfy, never easier.
+    """
+    area = float(sum(c["area"] for c in comps))
+    cx = sum(c["area"] * c["centroid"][0] for c in comps) / max(1.0, area)
+    bbox = [
+        min(c["bbox"][0] for c in comps),
+        min(c["bbox"][1] for c in comps),
+        max(c["bbox"][2] for c in comps),
+        max(c["bbox"][3] for c in comps),
+    ]
+    return {"area": int(area), "cx": float(cx), "bbox": bbox, "pieces": len(comps)}
 
 
 def _static_object_check(

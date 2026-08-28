@@ -700,3 +700,113 @@ def test_domino_pose_fits_both_fall_directions() -> None:
     assert direction == -1 and angle >= 60 and coverage > 0.8
     angle_r, coverage_r, _ = gate.fit_domino_pose(mask.astype(bool), domino, direction=1)
     assert coverage_r < coverage
+
+
+# ---------------------------------------------------------------------------------------
+# G-21 door tracking: the two defects the 2026-08-27 restage plates exposed
+# ---------------------------------------------------------------------------------------
+
+
+def _g21_descent(
+    n: int,
+    dark_strip: tuple[int, int] | None = None,
+    lateral_jump: tuple[float, float] | None = None,
+) -> list[np.ndarray]:
+    """A purely vertical door descent over ``g21_plate``'s geometry.
+
+    Args:
+        n: Frame count.
+        dark_strip: ``(x0, x1)`` of a background column below y=300 painted inside the door's
+            own colour window, i.e. the theatre_curtain plate's dark-floor hazard -- the
+            frame-0 static-dark subtraction then punches that column out of the descending
+            door and splits it in two.
+        lateral_jump: ``(from_fraction, dx)`` -- shift the door sideways from that point on.
+    """
+    frames = []
+    x0, y0, x1, y1 = DOOR_BOX
+    exit_frame = int(round(0.95 * (n - 1)))
+    for t in range(n):
+        frame = g21_plate()
+        cv2.rectangle(
+            frame, (x0, y0), (x1 - 1, y1 - 1), (215, 215, 215), -1
+        )  # erase the plate door
+        if dark_strip is not None:
+            frame[300:, dark_strip[0] : dark_strip[1]] = (30, 28, 28)
+        u = min(1.0, t / exit_frame)
+        dy = int(round((H - y0) * u))
+        dx = int(round(lateral_jump[1])) if lateral_jump and u >= lateral_jump[0] else 0
+        if y0 + dy < H:
+            cv2.rectangle(
+                frame,
+                (x0 + dx, y0 + dy),
+                (x1 - 1 + dx, min(H - 1, y1 - 1 + dy)),
+                (32, 30, 30),
+                -1,
+            )
+        frames.append(frame)
+    return frames
+
+
+def _g21_g3(tmp_path: Path, frames: list[np.ndarray], name: str) -> gate.GateReport:
+    item = write_item(tmp_path / name, frames[0], g21_layout(), g21_abstract_clip(N_FRAMES))
+    result = gate.gate_candidate(
+        item / "images" / "plate.png", item, gates=["G3"], frames=np.stack(frames)
+    )
+    report = result.gate("G3")
+    assert report is not None
+    return report
+
+
+def test_merge_components_sums_area_and_unions_the_bbox() -> None:
+    merged = gate._merge_components(
+        [
+            {"area": 300, "bbox": [10, 20, 40, 60], "centroid": [20.0, 40.0]},
+            {"area": 100, "bbox": [50, 10, 90, 50], "centroid": [70.0, 30.0]},
+        ]
+    )
+    assert merged["area"] == 400 and merged["pieces"] == 2
+    assert merged["bbox"] == [10, 10, 90, 60]
+    assert merged["cx"] == pytest.approx((300 * 20.0 + 100 * 70.0) / 400.0)
+
+
+def test_split_door_is_one_object_not_a_sideways_drift(tmp_path: Path) -> None:
+    """A vertical descent cut in two by the static-dark subtraction is not lateral motion.
+
+    On the theatre_curtain plate the single-largest-component tracker read a purely vertical
+    curtain as drifting 71 px sideways, failing its own positive control.
+    """
+    frames = _g21_descent(N_FRAMES, dark_strip=(395, 425))
+    report = _g21_g3(tmp_path, frames, "g21_split")
+    assert report.measurements["door_max_pieces"] >= 2, "fixture did not actually split the door"
+    tolerance = gate.FROZEN_THRESHOLDS["g21_x_drift_frac"] * gate.FRAME_DIAG
+    assert report.measurements["door_x_drift_px"] < tolerance
+    assert report.status == gate.PASS, report.reason
+
+
+def test_narrow_door_still_reports_a_lateral_jump(tmp_path: Path) -> None:
+    """A full-width but low-area door slab is still a reliable x-centroid, so drift counts.
+
+    On the lab_scanner plate the offending frames sat at area fraction 0.199 against the 0.20
+    area bar, so a 55.7 px lateral jump went unmeasured and a corrupted clip was ACCEPTed.
+    The jump here starts at 0.94 of the descent, where this fixture's door is down to ~0.17 of
+    its initial area -- below the area bar, so only the width admission can see it.
+    """
+    jump = 1.6 * gate.FROZEN_THRESHOLDS["g21_x_drift_frac"] * gate.FRAME_DIAG
+    frames = _g21_descent(N_FRAMES, lateral_jump=(0.94, jump))
+    report = _g21_g3(tmp_path, frames, "g21_jump")
+    jumped = [t for t in report.measurements["door_track"] if t and abs(t["cx"] - 415.0) > 20.0]
+    assert jumped, "fixture never moved the door sideways"
+    assert (
+        max(t["area"] for t in jumped)
+        < gate.FROZEN_THRESHOLDS["g21_drift_area_frac"]
+        * report.measurements["door_initial_area_px"]
+    ), "jump is visible to the area bar alone"
+    assert report.status == gate.FAIL and "drifted sideways" in report.reason
+    assert report.measurements["door_drift_frames_measured"] > 0
+
+
+def test_vertical_descent_alone_reads_no_drift(tmp_path: Path) -> None:
+    """Control for the two tests above: the same builder with neither hazard must PASS."""
+    report = _g21_g3(tmp_path, _g21_descent(N_FRAMES), "g21_clean")
+    assert report.status == gate.PASS, report.reason
+    assert report.measurements["door_max_pieces"] == 1
