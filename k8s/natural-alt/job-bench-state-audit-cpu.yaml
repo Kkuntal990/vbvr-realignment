@@ -1,0 +1,84 @@
+# VBVR-Bench latent-state audit (Task B). CPU-ONLY -- no GPU resource key anywhere.
+#
+# Question: for how many of the 500 bench items can we obtain the generator's latent state,
+# and by what route? The published bench ships four files per item and NO metadata.json, so
+# the audit measures the alternatives directly on the PVC: the real key sets of
+# VBVR-Bench.json / bench_metadata.csv, per-clip state files in the 100k training corpus,
+# regenerated state under theme-smoke + natural-alt, token-aligned prompt slots, and cv2
+# colour clustering on sampled first/final frames.
+#
+# NO tolerations (admin policy 2026-06-26 -- tolerating nautilus.io/issue lands pods on
+# broken nodes). NO priorityClassName (that is the H100-only exception). Source is the
+# ISOLATED staged tree /outputs/think-gen-src-audit-b: /outputs/think-gen-src-natural-alt is
+# the CCNF route's and ccnf-restage rm -rf's it, so this job must never read from there.
+#
+# The hash-match step (bench clip vs training clip byte identity) is size-prefiltered, so a
+# 10k-clip family costs a few hundred md5s rather than 10k full reads. Set AUDIT_ARGS to
+# "--no-hash-match" to skip it entirely.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vbvr-bench-state-audit
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: vbvr-bench-state-audit}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: vbvr-bench-state-audit}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: audit
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          SRC=/outputs/think-gen-src-audit-b
+          OUT="${OUT_JSON:-/outputs/analysis/vbvr_bench_state_audit.json}"
+          LOG=/outputs/logs/vbvr-bench-state-audit.log
+          mkdir -p /outputs/logs /outputs/analysis
+          exec > >(tee -a "$LOG") 2>&1
+
+          echo "=== deps (cv2 + numpy only; no git needed, nothing is cloned) ==="
+          apt-get update -qq && apt-get install -y -qq libgl1 libglib2.0-0 2>&1 | tail -1
+          pip install "opencv-python-headless>=4.9" "numpy<3"
+          python -c "import cv2, numpy; print('cv2', cv2.__version__, 'numpy', numpy.__version__)"
+
+          echo "=== inputs present? ==="
+          test -f "$SRC/scripts/natural_alt/audit_bench_state.py" || { echo "missing staged script under $SRC"; exit 1; }
+          test -d /outputs/vbvr-bench || { echo "missing /outputs/vbvr-bench"; exit 1; }
+          test -d /outputs/vbvr || { echo "missing /outputs/vbvr"; exit 1; }
+          for m in "$SRC/SOURCE_COMMIT" "$SRC/COMMIT"; do
+            [ -s "$m" ] && echo "source commit: $(head -n1 "$m")" && break
+          done
+
+          echo "=== audit ==="
+          python "$SRC/scripts/natural_alt/audit_bench_state.py" \
+            --bench-root /outputs/vbvr-bench \
+            --train-root /outputs/vbvr \
+            --review-root /outputs/theme-smoke \
+            --review-root /outputs/natural-alt/input \
+            --sample-items "${SAMPLE_ITEMS:-2}" \
+            --scan-train-clips "${SCAN_TRAIN_CLIPS:-400}" \
+            --out "$OUT" ${AUDIT_ARGS:-}
+
+          echo "report: $OUT"
+          ls -la "$OUT"
+          echo "AUDIT_COMPLETE"
+        env:
+        - {name: PYTHONUNBUFFERED, value: "1"}
+        - {name: SAMPLE_ITEMS, value: "3"}
+        - {name: SCAN_TRAIN_CLIPS, value: "400"}
+        - {name: AUDIT_ARGS, value: ""}
+        resources:
+          limits: {cpu: "4", memory: 24Gi, ephemeral-storage: 20Gi}
+          requests: {cpu: "4", memory: 24Gi, ephemeral-storage: 20Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

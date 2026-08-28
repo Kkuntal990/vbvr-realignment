@@ -1,0 +1,271 @@
+# TASK C -- the combined VBVR-EvalKit / bench-latent-state audit. CPU-ONLY.
+#
+# Two questions decide whether the masked-composite hypothesis (derive an answer mask from
+# the latent state, let a generative model work only OUTSIDE it, composite the answer
+# deterministically INSIDE it) is buildable at all:
+#
+#   1. What does EvalKit actually read?  run_evaluation.py passes task_specific_only=True,
+#      so only _evaluate_task_specific reaches mean_score.  A family that reads the final
+#      frame alone lets a generator move freely mid-clip; a family that reads trajectories
+#      does not.  scripts/natural_alt/audit_evaluators.py walks the EvalKit AST and answers
+#      this per family, together with a re-derivation of the long-quoted "86 of 100
+#      evaluators hardcode colour".
+#   2. Do we hold generator latent state for the published bench items?  The bench ships
+#      first_frame.png / final_frame.png / ground_truth.mp4 / prompt.txt and no
+#      metadata.json.  scripts/natural_alt/audit_bench_state.py measures which of five
+#      recovery routes is actually available, per family and per item.
+#
+# Both run next to the data on the PVC and emit machine-readable reports; the log carries a
+# readable summary so the findings can be read without pulling 2 MB of JSON.
+#
+# POLICY: NO tolerations (admin policy 2026-06-26 -- tolerating nautilus.io/issue lands pods
+# on broken nodes; target nodes via affinity instead).  NO priorityClassName (the
+# `opportunistic` class is the H100-only exception and this job takes no GPU).  NO GPU
+# resource key of any kind -- this is pure filesystem + AST + cv2 work.
+#
+# SOURCE ISOLATION: reads the staged tree /outputs/think-gen-src-audit.  It must NOT read
+# /outputs/think-gen-src-natural-alt -- the CCNF route's stage script rm -rf's that path and
+# `ccnf-restage` has pods pending against it.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: audit-evalkit
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: audit-evalkit
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: audit-evalkit
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: audit
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          SRC=/outputs/think-gen-src-audit
+          EVAL_OUT=/outputs/analysis/evaluator_audit.json
+          STATE_OUT=/outputs/analysis/bench_state_audit.json
+          LOG=/outputs/logs/audit-evalkit.log
+          mkdir -p /outputs/logs /outputs/analysis
+          exec > >(tee -a "$LOG") 2>&1
+
+          echo "=== $(date -u +%FT%TZ) audit-evalkit start ==="
+
+          echo "=== deps (cv2 headless; nothing is cloned, no git needed) ==="
+          apt-get update -qq && apt-get install -y -qq libgl1 libglib2.0-0 2>&1 | tail -1
+          pip install --quiet "opencv-python-headless>=4.9" "numpy<3"
+          python -c "import cv2, numpy; print('cv2', cv2.__version__, 'numpy', numpy.__version__)"
+
+          echo "=== inputs present? ==="
+          test -f "$SRC/scripts/natural_alt/audit_evaluators.py"  || { echo "MISSING $SRC/scripts/natural_alt/audit_evaluators.py"; exit 1; }
+          test -f "$SRC/scripts/natural_alt/audit_bench_state.py" || { echo "MISSING $SRC/scripts/natural_alt/audit_bench_state.py"; exit 1; }
+          test -d /outputs/tools/VBVR-EvalKit || { echo "MISSING /outputs/tools/VBVR-EvalKit"; exit 1; }
+          test -d /outputs/vbvr-bench        || { echo "MISSING /outputs/vbvr-bench"; exit 1; }
+          test -d /outputs/vbvr              || { echo "MISSING /outputs/vbvr"; exit 1; }
+          for m in "$SRC/SOURCE_COMMIT" "$SRC/COMMIT"; do
+            [ -s "$m" ] && echo "source commit: $(head -n1 "$m")" && break
+          done
+          echo "evalkit evaluator files:"
+          ls -la /outputs/tools/VBVR-EvalKit/vbvr_bench/evaluators/ | tail -n +2
+
+          echo
+          echo "=== 1/3  evaluator audit (what task_specific_only actually reads) ==="
+          python "$SRC/scripts/natural_alt/audit_evaluators.py" \
+            --evalkit-root /outputs/tools/VBVR-EvalKit \
+            --bench-root /outputs/vbvr-bench \
+            --out "$EVAL_OUT"
+
+          echo
+          echo "=== 2/3  bench latent-state audit (can we recover generator state?) ==="
+          python "$SRC/scripts/natural_alt/audit_bench_state.py" \
+            --bench-root /outputs/vbvr-bench \
+            --train-root /outputs/vbvr \
+            --review-root /outputs/theme-smoke \
+            --review-root /outputs/natural-alt/input \
+            --sample-items "${SAMPLE_ITEMS:-3}" \
+            --scan-train-clips "${SCAN_TRAIN_CLIPS:-400}" \
+            --out "$STATE_OUT" ${STATE_ARGS:-}
+
+          echo
+          echo "=== 3/3  readable summary ==="
+          cat > /tmp/summarise.py <<'PYEOF'
+          """Print the decision-relevant numbers out of the two audit reports."""
+
+          import json
+          from collections import Counter
+
+          THEMEABLE = [
+              "O-24", "O-23", "O-87", "O-75", "O-15", "G-35", "G-48", "G-21", "G-36",
+              "O-31", "O-29", "O-18", "O-19", "O-21", "O-25", "O-30", "O-32", "O-55",
+              "O-66", "G-33", "G-34", "G-7", "G-11", "G-1", "G-5", "G-8", "G-2", "G-3",
+              "G-19", "G-165", "O-37", "O-38", "G-27", "G-29", "G-30", "O-34", "G-12",
+              "O-39",
+          ]
+
+          ev = json.load(open("/outputs/analysis/evaluator_audit.json"))
+          st = json.load(open("/outputs/analysis/bench_state_audit.json"))
+
+          ec = ev["corpus"]
+          efam = {f["family"]: f for f in ev["families"]}
+          sfam = {f["family_id"]: f for f in st["families"]}
+          sc = st["corpus"]
+
+          def rule(t):
+              print("\n" + "-" * 78)
+              print(t)
+              print("-" * 78)
+
+          rule("A. FRAME ACCESS -- what the task-specific score reads (generated clip only)")
+          print(f"families audited: {ec['n_families']}")
+          for k, v in ec["frame_class_counts"].items():
+              print(f"  {k:24s} {v:3d}")
+          print("\nincluding the GT reference frames passed alongside:")
+          for k, v in ec["frame_class_including_gt_counts"].items():
+              print(f"  {k:24s} {v:3d}")
+          print(f"\nfamilies reading the GT VIDEO (gt_frames): "
+                f"{len(ec['families_reading_gt_video'])} -> {ec['families_reading_gt_video']}")
+          pix = ec["pixel_identity_check"]
+          print(f"families differencing raw pixels against GT: {pix['n']} -> {pix['families']}")
+          print(f"families whose frame class is UNKNOWN: "
+                f"{len(ec['families_with_unresolved_calls'])} -> "
+                f"{ec['families_with_unresolved_calls']}")
+
+          rule("B. FRAME ACCESS for the themeable set")
+          missing = [f for f in THEMEABLE if f not in efam]
+          present = [f for f in THEMEABLE if f in efam]
+          print(f"themeable names given: {len(THEMEABLE)}; found in EvalKit: {len(present)}"
+                + (f"; NOT FOUND: {missing}" if missing else ""))
+          counts = Counter(efam[f]["frame_class"] for f in present)
+          for k, v in counts.most_common():
+              print(f"  {k:24s} {v:3d}")
+          print()
+          print(f"{'family':8s} {'frame_class':20s} {'incl_gt':20s} {'colour':16s} "
+                f"{'route':16s} items")
+          for f in THEMEABLE:
+              e, s = efam.get(f), sfam.get(f)
+              print(f"{f:8s} "
+                    f"{(e['frame_class'] if e else 'NOT-IN-EVALKIT'):20s} "
+                    f"{(e['frame_class_including_gt'] if e else '-'):20s} "
+                    f"{(e['colour_dependence'] if e else '-'):16s} "
+                    f"{(s['state_route'] if s else 'NOT-IN-BENCH'):16s} "
+                    f"{(s['n_items'] if s else 0)}")
+
+          rule("C. COLOUR HARDCODING -- re-derived against the quoted '86 of 100'")
+          cc = ec["colour_claim_check"]
+          for k in ("claim", "measured_total", "converts_to_colour_space_anywhere_in_class",
+                    "hardcodes_colour_anywhere_in_class",
+                    "hardcodes_colour_reachable_from_score", "verdict"):
+              print(f"  {k}: {cc[k]}")
+          print(f"  method: {cc['method']}")
+          print(f"  reconciliation: {cc['reconciliation']}")
+          print("\n  colour_dependence over all families:")
+          for k, v in ec["colour_dependence_counts"].items():
+              print(f"    {k:20s} {v:3d}")
+          hc_themeable = [f for f in present if efam[f]["hardcodes_colour"]]
+          print(f"\n  themeable families that hardcode colour reachably: "
+                f"{len(hc_themeable)}/{len(present)}")
+          print(f"    {hc_themeable}")
+
+          rule("D. CEILING -- families that cannot reach 1.0 by construction")
+          ch = ec["ceiling_check"]
+          print(f"  n_capped: {ch['n_capped']}")
+          print(f"  families: {ch['families_that_cannot_reach_1.0']}")
+          print(f"  note: {ch['note']}")
+
+          rule("E. REGISTRY vs BENCH ON DISK")
+          rb = ec["registry_vs_bench"]
+          for k, v in rb.items():
+              print(f"  {k}: {v}")
+
+          rule("F. LATENT STATE -- what the bench actually ships")
+          b = sc["bench"]
+          print(f"  root {b['root']}  splits {b['splits']}")
+          print(f"  families {b['n_families']}  items {b['n_items']}")
+          print(f"  per-item file counts: {b['item_file_counts']}")
+          print(f"  items missing an expected file: {b['n_items_missing_expected_files']}")
+          print(f"  items carrying ANY state file (metadata/params/state.json): "
+                f"{b['n_items_with_state_file']}")
+          bi = sc["bench_index"]
+          print(f"  VBVR-Bench.json: {bi.get('keys')}")
+          print(f"    carries generator parameters: {bi.get('carries_parameters')}")
+          bm = sc["bench_metadata_csv"]
+          print(f"  bench_metadata.csv fields: {bm.get('fieldnames')}")
+          print(f"    carries generator parameters: {bm.get('carries_parameters')}")
+
+          rule("G. LATENT STATE -- route distribution")
+          print("  by family:")
+          for k, v in sc["route_counts"].items():
+              print(f"    {k:20s} {v:3d}")
+          print("  by bench ITEM (of 500):")
+          for k, v in sc["items_by_route"].items():
+              print(f"    {k:20s} {v:3d}")
+          tr = sc["train"]
+          print(f"\n  training families carrying metadata.json: "
+                f"{tr['n_families_with_metadata']} of {tr['n_families_seen']} seen")
+          print(f"    {tr['families_with_metadata']}")
+          print(f"  training clips with metadata scanned: {tr['clips_with_metadata_scanned']}")
+          print(f"  bench clips byte-identical to a training clip: "
+                f"{tr['n_bench_clips_matched_to_train']}")
+          print(f"  train_state_exceeds_bench: {tr['train_state_exceeds_bench']}")
+          print(f"  note: {tr['note']}")
+          rv = sc["review"]
+          print(f"\n  regenerated-state roots {rv['roots']}")
+          print(f"    families {rv['families']}  metadata files {rv['n_metadata_files']}")
+          px = sc["pixel"]
+          print(f"\n  pixel route: strict-separable {px['n_families_strict_separable']}, "
+                f"first-frame-separable {px['n_families_first_frame_separable']}")
+          print(f"    blockers: {px['blockers']}")
+
+          rule("H. CROSS-TAB -- frame class x state route, over the 500 items")
+          cross = Counter()
+          items = Counter()
+          for fid, s in sfam.items():
+              e = efam.get(fid)
+              key = ((e["frame_class"] if e else "NOT-IN-EVALKIT"), s["state_route"])
+              cross[key] += 1
+              items[key] += s["n_items"]
+          for (fc, rt), n in sorted(cross.items(), key=lambda kv: -kv[1]):
+              print(f"  {fc:22s} x {rt:18s} {n:3d} families / {items[(fc, rt)]:3d} items")
+          PYEOF
+          python /tmp/summarise.py
+
+          echo
+          echo "=== reports ==="
+          ls -la "$EVAL_OUT" "$STATE_OUT"
+          echo "=== $(date -u +%FT%TZ) done ==="
+          echo "AUDIT_COMPLETE"
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: SAMPLE_ITEMS
+          value: "3"
+        - name: SCAN_TRAIN_CLIPS
+          value: "400"
+        - name: STATE_ARGS
+          value: ""
+        resources:
+          limits:
+            cpu: "4"
+            memory: 16Gi
+            ephemeral-storage: 20Gi
+          requests:
+            cpu: "4"
+            memory: 16Gi
+            ephemeral-storage: 20Gi
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
