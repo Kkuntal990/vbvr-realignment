@@ -55,7 +55,21 @@ POST_NAME = "postprocess.json"
 PSNR_CAP = 99.0  # identical frames have infinite PSNR, which JSON cannot carry.
 
 ARMS = ("cause", "wrong", "nocause")
+# Display/aggregation order for the CCNF arms is ARMS; the endpoint arms are additional
+# seed directories that iter_seed_dirs must enumerate (gate_ccnf.gate_run_tree walks
+# through it), so sorting uses this wider tuple.  ARMS itself is deliberately NOT
+# widened -- report_ccnf/report_passk/build_ccnf_gallery use it as their arm roster and
+# report_endpoint.py owns the endpoint-arm reporting.
+ARM_SORT_ORDER = ("endpoint", "endpoint_cause") + ARMS
 ARM_ALIASES = {
+    # The endpoint arms (run_ccnf_smoke.ARMS) pin the answer frame as the last frame. They
+    # are ordinary seed directories -- gate_ccnf.gate_run_tree, report_ccnf, report_passk and
+    # the gallery all walk through iter_seed_dirs, so leaving them out silently blanks every
+    # one of them on an endpoint run.
+    "endpoint": "endpoint",
+    "endpoint_cause": "endpoint_cause",
+    "endpointcause": "endpoint_cause",
+    "endpoint-cause": "endpoint_cause",
     "cause": "cause",
     "true": "cause",
     "wrong": "wrong",
@@ -174,7 +188,7 @@ def iter_seed_dirs(run_root: Path, families: Iterable[str] | None = None) -> lis
                 if match is None:
                     continue
                 found.append(SeedDir(family, arm, arm_dir.name, int(match.group(1)), seed_dir))
-    found.sort(key=lambda s: (s.family, ARMS.index(s.arm), s.seed))
+    found.sort(key=lambda s: (s.family, ARM_SORT_ORDER.index(s.arm), s.seed))
     return found
 
 

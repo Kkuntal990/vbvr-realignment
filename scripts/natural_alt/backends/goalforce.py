@@ -31,6 +31,16 @@ README):
 4. Every ``ModelConfig`` is built with ``path=`` so ``download_if_necessary`` returns at
    once -- a runtime ModelScope pull is the ~1.5 MB/s path that deadlocks on its cache lock.
 5. ``num_frames`` must be 4k+1.  81 is, and the output frame count is verified, not assumed.
+6. ``WanVideoPipeline.__call__`` takes ``end_image: Optional[Image.Image] = None`` and
+   ``WanVideoUnit_ImageEmbedder.process`` acts on it: it builds
+   ``vae_input = concat([image, zeros(num_frames - 2), end_image])`` and sets
+   ``msk[:, -1:] = 1``, marking the LAST frame as conditioned.  It additionally
+   concatenates ``image_encoder.encode_image([end_image])`` onto ``clip_context`` **only
+   if** ``pipe.dit.has_image_pos_emb``.  **The code path existing is not proof the
+   checkpoint is competent at it** -- Wan2.1 shipped a separate FLF2V checkpoint for
+   first-last-frame conditioning -- so :func:`read_has_image_pos_emb` is read off the
+   built pipeline and recorded per clip, and a clip that ignores the answer frame is the
+   measured answer, not a bug to hide.
 """
 
 from __future__ import annotations
@@ -38,6 +48,7 @@ from __future__ import annotations
 import csv
 import importlib.machinery
 import importlib.util
+import inspect
 import logging
 import math
 import os
@@ -53,13 +64,20 @@ from typing import TYPE_CHECKING, Any, Callable, Iterator, Sequence
 import numpy as np
 
 if __package__:
-    from .base import Backend, BackendSpec, GenerationStats, require_multiple
+    from .base import (
+        Backend,
+        BackendSpec,
+        GenerationStats,
+        require_end_image_support,
+        require_multiple,
+    )
 else:  # run as a file: python scripts/natural_alt/backends/goalforce.py
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from backends.base import (  # noqa: E402
         Backend,
         BackendSpec,
         GenerationStats,
+        require_end_image_support,
         require_multiple,
     )
 
@@ -124,11 +142,14 @@ SPEC = BackendSpec(
     size_multiple=SIZE_MULTIPLE,
     frame_quantum=4,
     max_prefix_frames=0,
+    supports_end_image=True,
     notes=(
         "Wan-lineage: this is the CONTROL arm of the two-family GT comparison, not the "
         "shipped arm. Trained at 832x480 x 81 frames; frame counts must be 4k+1 (the "
         "quantum applies to everything after the anchor frame). The ControlNet consumes a "
-        "force CSV that is private to this backend."
+        "force CSV that is private to this backend. It accepts a terminal-frame "
+        "condition (end_image); whether the checkpoint USES it is recorded per clip as "
+        "has_image_pos_emb, not assumed."
     ),
 )
 
@@ -423,6 +444,49 @@ def controlnet_disabled(pipe: Any) -> Iterator[None]:
         pipe.in_iteration_models, pipe.in_iteration_models_2 = saved
 
 
+def read_has_image_pos_emb(pipe: Any) -> bool | None:
+    """Return ``pipe.dit.has_image_pos_emb``, or None when it cannot be read.
+
+    This is THE diagnostic for endpoint conditioning on this checkpoint.  The vendored
+    image embedder only folds the answer frame into ``clip_context`` when the DiT carries
+    image position embeddings; without them the terminal frame reaches the model through
+    the VAE mask alone.  Either way the number belongs in the clip report, because "the
+    model ignored the end frame" is a result and must be attributable.
+
+    Args:
+        pipe: The built pipeline (or anything, including None).
+
+    Returns:
+        The flag as a bool, or None when there is no ``dit`` or no such attribute.
+    """
+    dit = getattr(pipe, "dit", None)
+    value = getattr(dit, "has_image_pos_emb", None)
+    return None if value is None else bool(value)
+
+
+def pipeline_accepts_end_image(pipe: Any) -> bool | None:
+    """Return whether ``pipe(...)`` takes an ``end_image`` keyword.
+
+    Args:
+        pipe: The built pipeline (or a stub).
+
+    Returns:
+        True / False when the signature can be read, None when it cannot -- a wrapped or
+        C-implemented callable is undeterminable, and an undeterminable answer must not be
+        turned into a refusal.
+    """
+    try:
+        signature = inspect.signature(pipe.__call__ if hasattr(pipe, "__call__") else pipe)
+    except (TypeError, ValueError):  # pragma: no cover - exotic callables only
+        return None
+    parameters = signature.parameters
+    if "end_image" in parameters:
+        return True
+    if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in parameters.values()):
+        return None  # **kwargs could swallow it; not a positive answer either way
+    return False
+
+
 def psnr(a: np.ndarray, b: np.ndarray) -> float:
     """Peak signal-to-noise ratio between two uint8 images.
 
@@ -656,6 +720,7 @@ def generate_clip(
     num_frames: int = NUM_FRAMES,
     height: int = HEIGHT,
     width: int = WIDTH,
+    end_image: Any = None,
 ) -> tuple[list[Any], float, float]:
     """Run one ``pipe()`` call.
 
@@ -672,9 +737,17 @@ def generate_clip(
         num_frames: Frames to generate (4k+1).
         height: Generation height.
         width: Generation width.
+        end_image: The answer frame, or None.  The keyword is added to the call ONLY when
+            it is not None, so a first-frame-only clip is byte-identical to what the
+            pre-endpoint runner produced.
 
     Returns:
         ``(frames, elapsed_seconds, peak_vram_gb)``.
+
+    Raises:
+        ValueError: If an ``end_image`` was given and ``pipe`` demonstrably has no such
+            keyword -- dropping it would file a first-frame-only clip under the endpoint
+            arm.
     """
     torch = gf.torch
     image = item["video"][0].convert("RGB")
@@ -690,6 +763,20 @@ def generate_clip(
         cfg_scale=cfg,
         num_inference_steps=steps,
     )
+    if end_image is not None:
+        if pipeline_accepts_end_image(pipe) is False:
+            raise ValueError(
+                "the vendored WanVideoPipeline takes no end_image keyword; this checkout "
+                "predates first-last-frame conditioning and the answer frame would be "
+                "silently dropped"
+            )
+        common["end_image"] = end_image
+        logger.info(
+            "endpoint conditioning ON: end_image %dx%d, has_image_pos_emb=%s",
+            end_image.size[0],
+            end_image.size[1],
+            read_has_image_pos_emb(pipe),
+        )
     torch.cuda.reset_peak_memory_stats()
     started = time.time()
     if use_controlnet:
@@ -997,6 +1084,7 @@ class GoalForceBackend(Backend):
         num_frames: int = NUM_FRAMES,
         height: int = HEIGHT,
         width: int = WIDTH,
+        end_image: "Image | None" = None,
         **options: Any,
     ) -> list["Image"]:
         """Generate one clip; see :meth:`backends.base.Backend.generate`.
@@ -1011,8 +1099,12 @@ class GoalForceBackend(Backend):
             num_frames: Frames to generate; must satisfy Wan's ``4k+1`` contract.
             height: Generation height (multiple of 16).
             width: Generation width (multiple of 16).
+            end_image: The ANSWER FRAME, pinned as the clip's last frame, or None.  It is
+                converted to RGB and resized to the generation geometry when it does not
+                already match, with a warning -- a silently rescaled answer frame is a
+                moved answer.
             **options: ``item`` -- a prepared dataset item carrying the control signal;
-                ``use_controlnet`` -- False for the NO-CAUSE arm.
+                ``use_controlnet`` -- False for the NO-CAUSE and ENDPOINT arms.
 
         Returns:
             ``num_frames`` PIL images.
@@ -1025,6 +1117,7 @@ class GoalForceBackend(Backend):
         use_controlnet = bool(options.pop("use_controlnet", True))
         if options:
             raise TypeError(f"{self.name}: unknown option(s) {sorted(options)}")
+        require_end_image_support(self.name, self.spec.supports_end_image, end_image)
         if prefix_frames:
             raise ValueError(
                 f"{self.name}: Goal Force conditions on ONE frame (max_prefix_frames=0); "
@@ -1043,6 +1136,18 @@ class GoalForceBackend(Backend):
                 WIDTH,
                 HEIGHT,
             )
+        if end_image is not None:
+            end_image = end_image.convert("RGB")
+            if end_image.size != (width, height):
+                logger.warning(
+                    "%s: answer frame is %dx%d, generating at %dx%d -- resizing",
+                    self.name,
+                    end_image.size[0],
+                    end_image.size[1],
+                    width,
+                    height,
+                )
+                end_image = end_image.resize((width, height))
         if item is None:
             item = self.plate_item(Path(plate_png), prompt)
         if use_controlnet and item.get("control_video") is None:
@@ -1063,6 +1168,7 @@ class GoalForceBackend(Backend):
             num_frames=num_frames,
             height=height,
             width=width,
+            end_image=end_image,
         )
         self._last_stats = GenerationStats(
             elapsed_s=elapsed,
@@ -1072,6 +1178,8 @@ class GoalForceBackend(Backend):
             frames_trimmed=0,
             extra={
                 "controlnet": use_controlnet,
+                "end_image": end_image is not None,
+                "has_image_pos_emb": read_has_image_pos_emb(self._pipe),
                 "vram_limit_gb": getattr(self._pipe, "ccnf_vram_limit_gb", None),
                 "steps": self.steps,
                 "cfg_scale": self.cfg,

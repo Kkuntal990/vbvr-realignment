@@ -577,3 +577,244 @@ def test_importing_backends_never_imports_torch(tmp_path: Path) -> None:
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "NO_TORCH_OK" in result.stdout
+
+
+# --------------------------------------------------------------------------------------
+# Endpoint conditioning: the terminal-frame condition through the seam
+#
+# The technique pins the two frames the benchmark actually scores -- the plate as frame 0
+# and the analytically composited ANSWER FRAME as the last frame -- and lets the generator
+# own everything between.  The open question is whether the Wan2.2-I2V-A14B checkpoint is
+# COMPETENT at last-frame conditioning (Wan2.1 shipped a separate FLF2V checkpoint, so the
+# code path existing is not proof), which is why ``has_image_pos_emb`` is read off the
+# built pipeline rather than assumed, and why a backend that cannot take an ``end_image``
+# must refuse instead of quietly generating a first-frame-only clip.
+# --------------------------------------------------------------------------------------
+
+
+def _end_image(size: tuple[int, int] = (832, 480)):  # noqa: ANN202
+    from PIL import Image
+
+    return Image.new("RGB", size, (12, 200, 34))
+
+
+def test_only_goalforce_declares_a_terminal_frame_condition() -> None:
+    supported = {
+        name: backends.resolve_backend(name, _args()).spec.supports_end_image
+        for name in backends.backend_names()
+    }
+    assert supported["goalforce"] is True
+    assert supported["magi"] is False and supported["cosmos"] is False
+    # The flag must reach the dataset card / clip report, not just live in memory.
+    spec = backends.resolve_backend("goalforce", _args()).provenance()["spec"]
+    assert spec["supports_end_image"] is True
+
+
+def test_require_end_image_support_refuses_rather_than_drops() -> None:
+    # No end image: nothing to refuse, whatever the backend supports.
+    backend_base.require_end_image_support("magi", False, None)
+    backend_base.require_end_image_support("goalforce", True, _end_image())
+    with pytest.raises(NotImplementedError, match="end_image"):
+        backend_base.require_end_image_support("magi", False, _end_image())
+
+
+def test_the_protocol_defaults_end_image_to_none_so_old_call_sites_are_unchanged() -> None:
+    import inspect
+
+    parameter = inspect.signature(backend_base.Backend.generate).parameters["end_image"]
+    assert parameter.default is None
+    # It must sit before **options, or a caller's ``end_image=`` would land in the
+    # backend-private option bag and be reported as an unknown option.
+    names = list(inspect.signature(backend_base.Backend.generate).parameters)
+    assert names.index("end_image") < names.index("options")
+
+
+def test_a_backend_without_end_image_support_fails_loudly(tmp_path: Path) -> None:
+    """A silently dropped answer frame is a first-frame-only clip filed as endpoint evidence.
+
+    MAGI and Cosmos have no terminal-frame channel.  Neither may accept the argument and
+    ignore it: both route it into their private option bag, which they refuse.  The
+    message must NAME ``end_image`` so a pod log says what was rejected.
+    """
+    from PIL import Image
+
+    plate = tmp_path / "plate.png"
+    Image.new("RGB", (832, 480)).save(plate)
+    call = dict(
+        plate_png=plate,
+        prefix_frames=None,
+        prompt="p",
+        negative_prompt="",
+        seed=1,
+        num_frames=96,
+        height=480,
+        width=832,
+        end_image=_end_image(),
+    )
+    for name in ("magi", "cosmos"):
+        backend = backends.resolve_backend(name, _args())
+        with pytest.raises((NotImplementedError, TypeError, ValueError)) as caught:
+            backend.generate(**call)
+        assert "end_image" in str(caught.value), (name, str(caught.value))
+
+
+class _StubPipe:
+    """A pipeline that records its call, standing in for the vendored WanVideoPipeline."""
+
+    def __init__(self, has_image_pos_emb: bool | None = True) -> None:
+        self.dit = (
+            SimpleNamespace()
+            if has_image_pos_emb is None
+            else SimpleNamespace(has_image_pos_emb=has_image_pos_emb)
+        )
+        self.calls: list[dict[str, object]] = []
+        # ``controlnet_disabled`` (the NO-CAUSE / ENDPOINT path) rebinds these two tuples.
+        self.in_iteration_models = ("dit", "controlnet")
+        self.in_iteration_models_2 = ("dit2", "controlnet2")
+
+    def __call__(
+        self,
+        *,
+        prompt: str,
+        negative_prompt: str,
+        input_image: object,
+        num_frames: int,
+        height: int,
+        width: int,
+        seed: int,
+        tiled: bool,
+        cfg_scale: float,
+        num_inference_steps: int,
+        controlnet: object = None,
+        control_signal_video: object = None,
+        end_image: object = None,
+    ) -> list[object]:
+        self.calls.append({"end_image": end_image, "controlnet": controlnet, "seed": seed})
+        return [input_image] * num_frames
+
+
+class _StubPipeWithoutEndImage(_StubPipe):
+    """A checkout that predates first-last-frame conditioning."""
+
+    def __call__(  # type: ignore[override]
+        self,
+        *,
+        prompt: str,
+        negative_prompt: str,
+        input_image: object,
+        num_frames: int,
+        height: int,
+        width: int,
+        seed: int,
+        tiled: bool,
+        cfg_scale: float,
+        num_inference_steps: int,
+        controlnet: object = None,
+        control_signal_video: object = None,
+    ) -> list[object]:
+        self.calls.append({"end_image": None, "controlnet": controlnet, "seed": seed})
+        return [input_image] * num_frames
+
+
+def _stub_gf() -> object:
+    """A ``GoalForce`` whose torch only has to answer the two memory calls."""
+    cuda = SimpleNamespace(
+        reset_peak_memory_stats=lambda: None,
+        max_memory_allocated=lambda: 3 * 2**30,
+        is_available=lambda: False,
+    )
+    return goalforce_backend.GoalForce(
+        torch=SimpleNamespace(cuda=cuda, __version__="0.0-stub"),
+        pipeline_cls=object,
+        model_config_cls=object,
+        dataset_cls=object,
+        save_video=lambda *a, **k: None,
+        diffsynth_file="stub",
+        shimmed=[],
+    )
+
+
+def _stub_item() -> dict[str, object]:
+    from PIL import Image
+
+    return {"prompt": "p", "video": [Image.new("RGB", (832, 480))], "control_video": None}
+
+
+def test_end_image_reaches_the_vendored_pipeline_call() -> None:
+    pipe = _StubPipe()
+    end_image = _end_image()
+    frames, elapsed, peak = goalforce_backend.generate_clip(
+        _stub_gf(),
+        pipe,
+        _stub_item(),
+        seed=7,
+        use_controlnet=False,
+        negative_prompt="",
+        steps=50,
+        cfg=5.0,
+        device="cpu",
+        num_frames=5,
+        end_image=end_image,
+    )
+    assert len(frames) == 5 and elapsed >= 0.0 and peak == 3.0
+    assert pipe.calls[0]["end_image"] is end_image
+
+
+def test_no_end_image_leaves_the_call_byte_identical_to_the_pre_endpoint_runner() -> None:
+    """First-frame-only clips must not gain an ``end_image=None`` keyword.
+
+    ``smoke-v1`` and ``restage-v1`` are resumable, and a keyword the vendored pipeline had
+    to default itself is a difference between arms that is not the intervention.
+    """
+    pipe = _StubPipeWithoutEndImage()
+    frames, _, _ = goalforce_backend.generate_clip(
+        _stub_gf(),
+        pipe,
+        _stub_item(),
+        seed=7,
+        use_controlnet=False,
+        negative_prompt="",
+        steps=50,
+        cfg=5.0,
+        device="cpu",
+        num_frames=5,
+    )
+    assert len(frames) == 5 and pipe.calls[0]["end_image"] is None
+
+
+def test_a_pipeline_that_cannot_take_an_end_image_refuses_instead_of_dropping_it() -> None:
+    with pytest.raises(ValueError, match="no end_image keyword"):
+        goalforce_backend.generate_clip(
+            _stub_gf(),
+            _StubPipeWithoutEndImage(),
+            _stub_item(),
+            seed=7,
+            use_controlnet=False,
+            negative_prompt="",
+            steps=50,
+            cfg=5.0,
+            device="cpu",
+            num_frames=5,
+            end_image=_end_image(),
+        )
+
+
+def test_pipeline_end_image_support_is_read_not_guessed() -> None:
+    assert goalforce_backend.pipeline_accepts_end_image(_StubPipe()) is True
+    assert goalforce_backend.pipeline_accepts_end_image(_StubPipeWithoutEndImage()) is False
+
+    class _Kwargs:
+        def __call__(self, **kwargs: object) -> None:  # pragma: no cover - never called
+            return None
+
+    # ``**kwargs`` could swallow it: undeterminable is None, never a refusal.
+    assert goalforce_backend.pipeline_accepts_end_image(_Kwargs()) is None
+
+
+def test_has_image_pos_emb_is_read_off_the_dit_and_never_invented() -> None:
+    """The key diagnostic: does this checkpoint actually use the terminal frame?"""
+    assert goalforce_backend.read_has_image_pos_emb(_StubPipe(has_image_pos_emb=True)) is True
+    assert goalforce_backend.read_has_image_pos_emb(_StubPipe(has_image_pos_emb=False)) is False
+    # No dit, or a dit without the flag: None, so an unread flag can never read as False.
+    assert goalforce_backend.read_has_image_pos_emb(_StubPipe(has_image_pos_emb=None)) is None
+    assert goalforce_backend.read_has_image_pos_emb(None) is None

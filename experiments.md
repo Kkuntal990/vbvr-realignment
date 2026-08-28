@@ -1699,3 +1699,58 @@ independence claim could never have been discharged because the backend family n
 MAGI-1 needs a subprocess wrapper (its pipeline imports flash-attn/flashinfer/triton at module
 scope with no SDPA fallback) and **has no negative-prompt channel**; its VAE's 4x temporal
 compression means the analytic prefix must be 4 or 8 frames, not the 5 the decision doc assumed.
+
+## 2026-08-28 — ENDPOINT CONDITIONING: the endpoint is solved, the interpolation is a lerp
+
+**restage-v1 first (0 of 13), because it localised the failure.** Re-running the two failing
+families on plates that carry a real physical constraint did NOT rescue cause-conditioning — but on
+`O-32__physics_ramp` (a real curved rail) seed 27 read **max_path_error 98.6px against a 128.07px
+tolerance: the ball followed the rail**, failing only on endpoint (98.6 > 64) and at-rest. Three
+seeds lost the ball entirely; G-21's occluder never exits on either new plate (0.95–0.99 of initial
+area at the end). So a plate that carries the constraint fixes the PATH and cannot fix the FINAL
+STATE — a ball rolling up a curved ramp rolls back, and "at rest at the top" is not a stable state.
+
+**endpoint-v1 pins the two frames EvalKit actually scores.** `render_answer_frame.py` composites the
+answer as a single still (total reuse of `ccnf_make_natural_controls.build_frames(...)[-1]`, asserted
+byte-equal by test) and it is passed as `end_image` to the vendored Wan pipeline. Arms: `endpoint`
+(controlnet OFF, pure first-last-frame) and `endpoint_cause` (both).
+
+| family | arm | endpoint px | path px | rest px | final-vs-answer PSNR | final-vs-plate PSNR |
+|---|---|---|---|---|---|---|
+| O-32__physics_ramp | endpoint ×3 | **0.85 / 0.90 / 0.85** | 17–21 | 29–37 | 37.0 | 27.5 |
+| O-32__physics_ramp | endpoint_cause | **0.59** | 16.6 | 20.3 | 36.5 | 27.5 |
+| O-15 | endpoint ×2 | **1.12 / 0.76** | — | — | 34–35 | 33 |
+
+Tolerances: endpoint 64.04 · path 128.07 · rest 4.80. **Endpoint error collapses 98.6px → 0.59–1.12px
+— ~100× better and ~60× inside tolerance, on every clip, both families, both arms, every seed.**
+G1/G2/G2b/G2c/G4 PASS on all six. `final-vs-answer` beats `final-vs-plate` by 9.5 dB on O-32, and the
+generated final frame reproduces the **TELEA inpaint smear** from the answer frame — an artefact with
+no physical cause, i.e. direct proof the model is copying the pinned frame.
+
+**`has_image_pos_emb=False`**: Wan2.2-I2V-A14B never runs the CLIP image-embedding branch for
+`end_image`; the frame reaches the model **only** through the VAE channel (`vae_input` concat +
+`msk[:,-1:]=1`). That path is competent. The code path existing was not proof — the pixels are.
+
+**What still fails is the same thing in both families, and only G3: the model lerps between the two
+pinned frames instead of doing physics.** O-32's ball glides up the rail and jitters at the top
+(rest_spread 29–37px vs 4.80); adding the impulse cuts that ~40% and gives the best endpoint, so it
+helps without fixing. O-15's ball drifts smoothly diagonally with 0–2 wall contacts where 6 are
+required.
+
+**⚠ THE FAMILY SELECTION WAS WRONG, and this is the finding that governs what to run next.** The
+scoring argument for endpoint conditioning is that 65 of 100 EvalKit families never read a mid-clip
+frame — but **per `evaluator_audit.json` neither O-15 nor O-32 is one of them; both are `all_frames`.**
+`report_endpoint` correctly reports "relaxation applies to 0 of 6 clips". So the technique is
+validated MECHANICALLY on families whose interpolation is scored, which is the hardest possible case
+for it. The seven themeable families that are both endpoint-only and free of a raw-pixel-vs-GT check
+are **G-3, G-29, O-18, O-19, O-38, O-39, O-55** — and we already hold plates or renders for O-18,
+O-39 and O-55. That is the next run.
+
+**Infra notes.** The generic bf16 lane sat saturated for 170 min with zero progress: `kubectl top`
+shows **104.8 GiB RSS** on an identical pod, so the 120Gi request is correctly sized and ~57 lane
+nodes were simply short on memory. Moved to the A100 lane (priority 0, no priorityClassName, no
+tolerations, 3 of 8 idle A100s) — scheduled in 16 min, built in 31. Staged to an isolated
+`/outputs/think-gen-src-endpoint` because `stage_natural_alt.sh` `rm -rf`s a path a live
+`ccnf-restage` pod was reading. And `ccnf_postprocess.ARM_ALIASES` silently dropped the new arms,
+blanking the gate/report/gallery chain with no error — fixed; **an arm the postprocessor does not
+know is invisible rather than failing loudly.**

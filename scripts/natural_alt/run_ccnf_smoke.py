@@ -9,11 +9,30 @@ it the accepted natural plate of a VBVR bench item and a CAUSE derived from the 
 twin's latent state, then leaves the outcome to the model.  Nothing of our motion, pixels
 or masks enters the generator; answer preservation is decided downstream by ``gate_ccnf``.
 
-Three arms per item, in this order so a partial run is still useful:
+Five arms per item, in this order so a partial run is still useful:
 
-* ``cause``   -- the true impulse, 8 seeds;
-* ``wrong``   -- a counterfactual impulse on the same plate, 4 seeds;
-* ``nocause`` -- the ControlNet removed from the denoiser, 4 seeds (plain Wan2.2 I2V).
+* ``endpoint``       -- ENDPOINT CONDITIONING: ControlNet OFF, and the item's ANSWER FRAME
+  pinned as the clip's last frame.  Pure first-last-frame conditioning, isolated from the
+  impulse.  This arm runs first;
+* ``endpoint_cause`` -- both: the true impulse AND the answer frame, so the run can say
+  whether the impulse still adds anything once the endpoint is pinned;
+* ``cause``          -- the true impulse, 8 seeds;
+* ``wrong``          -- a counterfactual impulse on the same plate, 4 seeds;
+* ``nocause``        -- the ControlNet removed from the denoiser, 4 seeds (plain Wan2.2
+  I2V).
+
+**Why the endpoint arms exist.**  The cluster audit of all 100 EvalKit evaluators found
+that under ``task_specific_only=True`` **65 of 100 families never read a mid-clip frame**
+and no family compares trajectories: the score is a function of the endpoints.  Two runs
+of cause conditioning (``smoke-v1`` 2/16, ``restage-v1`` 0/13) localised the failure to
+exactly that -- on the O-32 curved rail the ball FOLLOWED the rail (max path error
+98.6 px against a 128.07 px tolerance) and failed only on the final state.  So pin the two
+frames that carry score and let the generator own everything in between.
+
+``--arms`` still DEFAULTS to the three original arms (:data:`DEFAULT_ARMS`), so resuming
+``smoke-v1`` or ``restage-v1`` with an unchanged command line plans exactly the clips it
+planned before; an endpoint run asks for the new arms explicitly
+(``--arms endpoint,endpoint_cause``).
 
 **The model call lives in :mod:`backends.goalforce`, not here.**  The natural ground truth
 for a released benchmark cannot come from one model family alone (see
@@ -83,8 +102,10 @@ from backends.goalforce import (  # noqa: E402
     goal_force_commit,
     guard_control_unit,
     import_goal_force,
+    pipeline_accepts_end_image,
     psnr,
     read_csv_rows,
+    read_has_image_pos_emb,
     save_control_signal,
     shim_optional_modules,
     vae_roundtrip,
@@ -128,8 +149,10 @@ __all__ = [
     "guard_control_unit",
     "import_goal_force",
     "main",
+    "pipeline_accepts_end_image",
     "psnr",
     "read_csv_rows",
+    "read_has_image_pos_emb",
     "save_control_signal",
     "shim_optional_modules",
     "vae_roundtrip",
@@ -147,9 +170,41 @@ logger = logging.getLogger(__name__)
 # and the run-tree directory name, so they cannot collide with these four.
 FAMILIES: tuple[str, ...] = ("O-24", "O-32", "G-21", "O-15")
 SELECTABLE: tuple[str, ...] = FAMILIES + RESTAGE_KEYS
-ARMS: tuple[str, ...] = ("cause", "wrong", "nocause")
-ARM_CSV: dict[str, str] = {"cause": "cause.csv", "wrong": "wrong.csv", "nocause": "nocause.csv"}
+# Canonical arm order.  ``endpoint`` runs FIRST so a partial run still carries the arm the
+# run was launched to measure, and ``build_seed_plan`` re-imposes this order whatever the
+# CLI listed.  Appending is safe; REORDERING changes which clips a preempted run has.
+ARMS: tuple[str, ...] = ("endpoint", "endpoint_cause", "cause", "wrong", "nocause")
+
+# What ``--arms`` defaults to.  Deliberately NOT ``ARMS``: smoke-v1 and restage-v1 are
+# resumable by their original command lines, and a default that quietly grew two arms would
+# start generating clips those runs never planned.  An endpoint run names them explicitly.
+DEFAULT_ARMS: tuple[str, ...] = ("cause", "wrong", "nocause")
+
+# The two arms that pin the answer frame as the clip's last frame.
+ENDPOINT_ARMS: tuple[str, ...] = ("endpoint", "endpoint_cause")
+
+# The arms that put the impulse ControlNet in the denoiser.  ``endpoint`` is deliberately
+# absent: it isolates first-last-frame conditioning FROM the impulse, so the run can tell
+# the two mechanisms apart instead of confounding them.
+CONTROLNET_ARMS: tuple[str, ...] = ("cause", "wrong", "endpoint_cause")
+
+# ``endpoint`` reads the NO-CAUSE row because its control signal is never built; the row
+# still carries the plate and the caption, which is all a control-free arm needs.
+ARM_CSV: dict[str, str] = {
+    "endpoint": "nocause.csv",
+    "endpoint_cause": "cause.csv",
+    "cause": "cause.csv",
+    "wrong": "wrong.csv",
+    "nocause": "nocause.csv",
+}
 CALIBRATION_FAMILY = "O-15"
+
+# The terminal-frame condition, rendered analytically from the item's stored latent state
+# by ``render_answer_frame.py``.  One STILL image, so the "exact but lifeless" verdict that
+# killed the Arm C composite does not apply to it.  ``render_answer_frame`` writes it to
+# the ITEM directory; ``images/`` is accepted as a second location so a hand-placed frame
+# beside the plate also works.
+ANSWER_FRAME_NAME = "answer_frame.png"
 
 MAX_CONSECUTIVE_OOM = 2
 
@@ -178,10 +233,10 @@ def build_seed_plan(
 ) -> list[tuple[str, int]]:
     """Return the ordered (arm, seed) plan.
 
-    Arms always run in canonical order -- every CAUSE seed, then WRONG, then NO-CAUSE --
-    whatever order the CLI listed them, so a partial run leaves the primary arm complete.
-    Seeds are ``seed_base + i`` in every arm, so WRONG and NO-CAUSE are paired with the
-    first CAUSE seeds on identical noise.
+    Arms always run in :data:`ARMS` order -- every ENDPOINT seed, then ENDPOINT_CAUSE,
+    then CAUSE, WRONG and NO-CAUSE -- whatever order the CLI listed them, so a partial run
+    leaves the arm the run exists to measure complete.  Seeds are ``seed_base + i`` in
+    every arm, so the arms are paired on identical noise.
 
     Args:
         arms: Arms to include.
@@ -203,6 +258,56 @@ def build_seed_plan(
             continue
         plan.extend((arm, seed_base + index) for index in range(int(counts.get(arm, 0))))
     return plan
+
+
+def arm_uses_controlnet(arm: str) -> bool:
+    """Return whether an arm puts the impulse ControlNet in the denoiser.
+
+    Args:
+        arm: Arm name.
+
+    Returns:
+        True for CAUSE, WRONG and ENDPOINT_CAUSE; False for NO-CAUSE, ENDPOINT and the
+        calibration pseudo-arm.
+    """
+    return arm in CONTROLNET_ARMS
+
+
+def arm_uses_end_image(arm: str) -> bool:
+    """Return whether an arm pins the answer frame as the clip's last frame.
+
+    Args:
+        arm: Arm name.
+
+    Returns:
+        True for ENDPOINT and ENDPOINT_CAUSE, False otherwise.
+    """
+    return arm in ENDPOINT_ARMS
+
+
+def answer_frame_path(input_root: Path, family: str, name: str = ANSWER_FRAME_NAME) -> Path:
+    """Return the item's answer-frame path.
+
+    ``render_answer_frame.write_answer_frame`` writes ``answer_frame.png`` to the item
+    directory; a frame placed beside the plate under ``images/`` is accepted too.  The
+    item directory wins when both exist, and is what the path names when NEITHER does, so
+    a missing-answer-frame error points at the canonical location.
+
+    Args:
+        input_root: Root of the staged input tree.
+        family: Registry key (``O-32`` or ``O-32__physics_ramp``).
+        name: File name of the answer frame.
+
+    Returns:
+        The first of ``<input_root>/<family>/<name>`` and
+        ``<input_root>/<family>/images/<name>`` that exists, else the first.
+    """
+    item_dir = Path(input_root) / family
+    primary = item_dir / name
+    beside_plate = item_dir / "images" / name
+    if not primary.is_file() and beside_plate.is_file():
+        return beside_plate
+    return primary
 
 
 def clip_dir(
@@ -430,6 +535,15 @@ class ClipReport:
         gpu_product: ``torch.cuda.get_device_name``.
         elapsed_s: Wall time of the ``pipe()`` call.
         controlnet: Whether the ControlNet was in the denoiser.
+        end_image: Path of the answer frame pinned as the clip's LAST frame, or None when
+            the clip was conditioned on the first frame only.  Never inferred from the arm
+            name -- it is the file the model was actually handed.
+        has_image_pos_emb: ``pipe.dit.has_image_pos_emb``, read off the built pipeline at
+            generation time, or None when it could not be read (dry run, CSV-only mode).
+            This is the diagnostic for whether the Wan2.2-I2V-A14B checkpoint is really
+            competent at last-frame conditioning: the vendored image embedder only folds
+            the answer frame into ``clip_context`` when it is True.  A clip that ignores
+            the end frame is the measured answer, not a bug to hide.
         status: ``generated`` / ``dry_run`` / ``failed``.
         error: Traceback tail when failed.
         peak_vram_gb: ``torch.cuda.max_memory_allocated`` after the call.
@@ -470,6 +584,8 @@ class ClipReport:
     gpu_product: str = ""
     elapsed_s: float = 0.0
     controlnet: bool = True
+    end_image: str | None = None
+    has_image_pos_emb: bool | None = None
     status: str = "pending"
     error: str = ""
     peak_vram_gb: float | None = None
@@ -510,6 +626,8 @@ class ClipReport:
             "gpu_product": self.gpu_product,
             "elapsed_s": round(self.elapsed_s, 2),
             "controlnet": self.controlnet,
+            "end_image": self.end_image,
+            "has_image_pos_emb": self.has_image_pos_emb,
             "status": self.status,
             "error": self.error,
             "peak_vram_gb": None if self.peak_vram_gb is None else round(self.peak_vram_gb, 3),
@@ -679,13 +797,54 @@ class Runner:
             return path.read_text().strip()
         return WAN_NEGATIVE_PROMPT
 
+    def load_end_image(self, path: Path | None) -> Any | None:
+        """Open the answer frame that will be pinned as the clip's last frame.
+
+        Args:
+            path: Answer-frame path, or None for first-frame-only conditioning.
+
+        Returns:
+            An RGB PIL image, or None when ``path`` is None.
+
+        Raises:
+            FileNotFoundError: When the path is given but missing -- an endpoint arm with
+                no answer frame must fail loudly, not fall back to a first-frame-only clip
+                filed under the endpoint arm.
+        """
+        if path is None:
+            return None
+        from PIL import Image
+
+        path = Path(path)
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"{path}: the endpoint arm needs an answer frame; render it first "
+                "(the terminal state, composited from the item's stored latent state)"
+            )
+        image = Image.open(path).convert("RGB")
+        if image.size != (WIDTH, HEIGHT):
+            logger.warning(
+                "%s: answer frame is %dx%d, not %dx%d -- the backend will resize it, "
+                "which MOVES the answer",
+                path,
+                image.size[0],
+                image.size[1],
+                WIDTH,
+                HEIGHT,
+            )
+        return image
+
     def new_report(
         self, family: str, arm: str, seed: int, row: dict[str, str], negative: str, **extra: Any
     ) -> ClipReport:
         """Return a report pre-filled with run-wide provenance."""
-        blob = expected_blob_path(row)
+        # The dataset-build failure path builds a report from an EMPTY row so the run
+        # records which arm could not start; ``expected_blob_path`` raises KeyError on one.
+        # Reported as a defect: before this guard, any dataset-build failure crashed the
+        # whole family instead of writing the failed report it was written to write.
+        blob = expected_blob_path(row) if "projectile_force_magnitude" in row else None
         in_frame: bool | None = None
-        if blob.get("direct_force"):
+        if blob and blob.get("direct_force"):
             end_x, end_y = blob["end_xy"]
             in_frame = 0.0 <= end_x < WIDTH and 0.0 <= end_y < HEIGHT
             if not in_frame:
@@ -720,6 +879,7 @@ class Runner:
         row_index: int,
         directory: Path,
         use_controlnet: bool,
+        end_image_path: Path | None = None,
     ) -> list[Any] | None:
         """Generate (or dry-run) one clip into ``directory`` and write its report.
 
@@ -730,7 +890,10 @@ class Runner:
             dataset: The arm's dataset.
             row_index: Row to generate.
             directory: Clip directory.
-            use_controlnet: False for NO-CAUSE.
+            use_controlnet: False for NO-CAUSE and ENDPOINT.
+            end_image_path: The answer frame to pin as the clip's last frame, or None.
+                It is OPENED even on a dry run, so ``--dry-run`` exercises the endpoint
+                path -- a missing or unreadable answer frame is caught without a GPU.
 
         Returns:
             The generated frames, or None when nothing was generated.
@@ -748,6 +911,9 @@ class Runner:
                 control_path = directory / CONTROL_NAME
                 self.backend.save_control_signal(item["control_video"], control_path)
                 report.control_signal = str(control_path)
+            end_image = self.load_end_image(end_image_path)
+            if end_image is not None:
+                report.end_image = str(end_image_path)
             if self.args.dry_run:
                 report.status = "dry_run"
             else:
@@ -769,6 +935,7 @@ class Runner:
                     num_frames=NUM_FRAMES,
                     height=HEIGHT,
                     width=WIDTH,
+                    end_image=end_image,
                     item=item,
                     use_controlnet=use_controlnet,
                 )
@@ -776,6 +943,7 @@ class Runner:
                 report.elapsed_s = stats.elapsed_s
                 report.peak_vram_gb = stats.peak_vram_gb
                 report.vram_limit_gb = stats.extra.get("vram_limit_gb")
+                report.has_image_pos_emb = stats.extra.get("has_image_pos_emb")
                 self.consecutive_oom = 0
                 report.num_frames_out = len(frames)
                 if len(frames) != NUM_FRAMES:
@@ -790,13 +958,16 @@ class Runner:
                 report.output = str(output)
                 report.status = "generated"
                 logger.info(
-                    "%s/%s seed %d -> %s (%.0fs, peak VRAM %.1f GB)",
+                    "%s/%s seed %d -> %s (%.0fs, peak VRAM %.1f GB, end_image=%s, "
+                    "has_image_pos_emb=%s)",
                     report.family,
                     report.arm,
                     report.seed,
                     output,
                     stats.elapsed_s,
                     stats.peak_vram_gb,
+                    report.end_image is not None,
+                    report.has_image_pos_emb,
                 )
         except Exception as exc:  # noqa: BLE001 -- per-clip isolation is the point
             report.status = "failed"
@@ -828,6 +999,8 @@ class Runner:
             raise FileNotFoundError(f"{family_dir}/images/plate.png is missing; stage the inputs")
         negative = self.negative_prompt(family_dir)
         counts = {
+            "endpoint": args.seeds_endpoint,
+            "endpoint_cause": args.seeds_endpoint_cause,
             "cause": args.seeds_cause,
             "wrong": args.seeds_wrong,
             "nocause": args.seeds_nocause,
@@ -835,10 +1008,25 @@ class Runner:
         plan = build_seed_plan(args.arms, args.seed_base, counts)
         logger.info("%s: %d clips planned: %s", family, len(plan), plan)
 
+        end_image_path = answer_frame_path(args.input_root, family, args.answer_frame_name)
+        wants_end_image = any(arm_uses_end_image(arm) for arm, _ in plan)
+        if wants_end_image and not end_image_path.is_file():
+            # Fail the endpoint arms here rather than per clip, so the run says ONCE what
+            # is missing instead of burying it in n identical tracebacks.
+            logger.error(
+                "%s: no answer frame at %s; the endpoint arms cannot run", family, end_image_path
+            )
+        elif wants_end_image:
+            logger.info("%s: endpoint arms pin %s as the last frame", family, end_image_path)
+
         datasets: dict[str, tuple[Any, list[dict[str, str]]] | Exception] = {}
         for arm in dict.fromkeys(arm for arm, _ in plan):
             csv_path = family_dir / ARM_CSV[arm]
             try:
+                if arm_uses_end_image(arm) and not end_image_path.is_file():
+                    raise FileNotFoundError(
+                        f"{end_image_path}: the {arm} arm needs an answer frame"
+                    )
                 rows = read_csv_rows(csv_path)
                 dataset = self.backend.dataset(family_dir, csv_path)
                 if len(dataset) != len(rows):
@@ -874,7 +1062,14 @@ class Runner:
                 report = self.new_report(
                     family, arm, seed, row, negative, csv=str(csv_path), row_index=row_index
                 )
-                self.run_one(report, dataset, row_index, directory, use_controlnet=arm != "nocause")
+                self.run_one(
+                    report,
+                    dataset,
+                    row_index,
+                    directory,
+                    use_controlnet=arm_uses_controlnet(arm),
+                    end_image_path=end_image_path if arm_uses_end_image(arm) else None,
+                )
                 write_json(args.out / family / "run_report.json", family_summary(args.out, family))
             if aborted:
                 break
@@ -1058,10 +1253,29 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--index", type=int, default=None, help=f"0..{len(FAMILIES) - 1} into {FAMILIES}"
     )
-    parser.add_argument("--arms", default=",".join(ARMS))
+    parser.add_argument(
+        "--arms",
+        default=",".join(DEFAULT_ARMS),
+        help=(
+            f"comma-separated subset of {list(ARMS)}; defaults to {list(DEFAULT_ARMS)} so "
+            "an existing run resumes unchanged. The endpoint arms pin the answer frame as "
+            "the clip's last frame: `endpoint` is that alone (ControlNet OFF), "
+            "`endpoint_cause` is that plus the impulse"
+        ),
+    )
+    parser.add_argument("--seeds-endpoint", type=int, default=4)
+    parser.add_argument("--seeds-endpoint-cause", type=int, default=4)
     parser.add_argument("--seeds-cause", type=int, default=8)
     parser.add_argument("--seeds-wrong", type=int, default=4)
     parser.add_argument("--seeds-nocause", type=int, default=4)
+    parser.add_argument(
+        "--answer-frame-name",
+        default=ANSWER_FRAME_NAME,
+        help=(
+            "file name of the answer frame, looked up in <input-root>/<family>/ and then "
+            "in <input-root>/<family>/images/ (render_answer_frame.py writes the first)"
+        ),
+    )
     parser.add_argument("--seed-base", type=int, default=20260826)
     parser.add_argument("--steps", type=int, default=DEFAULT_STEPS)
     parser.add_argument(

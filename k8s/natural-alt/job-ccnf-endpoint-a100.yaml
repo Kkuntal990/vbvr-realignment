@@ -1,0 +1,311 @@
+# ENDPOINT CONDITIONING: pin the two frames VBVR-EvalKit actually scores.
+#
+# Two runs of cause conditioning failed to LAND THE FINAL STATE. smoke-v1: 2 accepts of 16
+# clips, 1 family of 4. restage-v1 re-ran the two failing families on plates that carry a
+# real physical constraint and returned 0 of 13 -- but it localised the failure precisely:
+# on O-32__physics_ramp seed 27 the ball FOLLOWED THE RAIL (max_path_error 98.6 px against a
+# 128.07 px tolerance) and failed only on `endpoint error 98.6 px > 64.0 px` and `still
+# moving at the end: spread 16.6 px`. A ball rolling up a curved rail rolls back; "at rest at
+# the top" is not a stable physical state, so no impulse prior will ever park it there.
+#
+# So stop asking the generator to DISCOVER the final state and hand it to it:
+#   first frame = the natural plate (we hold it),
+#   last frame  = the natural ANSWER FRAME, composited deterministically from the stored
+#                 latent state (ONE still image -- the "exact but lifeless" verdict that
+#                 killed the Arm C composite is a verdict about MOTION and does not apply),
+#   in between  = the model's job: contact, deceleration, shadow, secondary motion.
+#
+# VERIFIED IN THE VENDORED PIPELINE (/outputs/tools/goal-force,
+# src/goal_force/wan_video_new.py): WanVideoPipeline.__call__ takes `end_image` and
+# WanVideoUnit_ImageEmbedder.process builds vae_input = concat([image, zeros(n-2), end_image])
+# with msk[:, -1:] = 1, and -- ONLY IF pipe.dit.has_image_pos_emb -- also concatenates the
+# CLIP embedding of end_image onto clip_context.
+#
+# THE OPEN QUESTION THIS RUN MUST ANSWER, not assume: whether the Wan2.2-I2V-A14B checkpoint
+# is COMPETENT at last-frame conditioning at all. Wan2.1 shipped a SEPARATE FLF2V checkpoint,
+# so the code path existing is not proof the weights use it. The runner logs
+# `pipe.dit.has_image_pos_emb` per clip; a clip that ignores the end frame is THE MEASURED
+# ANSWER, not a bug to hide.
+#
+# INDEX -> STAGING (3 completions):
+#   0  O-32__physics_ramp   cause conditioning got the motion right and missed the endpoint
+#   1  O-15                 the pre-declared negative control of the cause route (frictionless
+#                           6-bounce kinematics are not in any physics prior); if pinning the
+#                           endpoints rescues it, that is the strongest possible evidence the
+#                           technique carries the answer rather than the prior
+#   2  O-24                 POSITIVE CONTROL. It already produced 2/2 under plain cause
+#                           conditioning. Endpoint conditioning BREAKING O-24 is a red flag
+#                           about the technique, not a win. Read it that way.
+#
+# The index -> key map is READ FROM THE REGISTRY at runtime (ccnf_items.ENDPOINT_KEYS when it
+# exists, otherwise the tuple below VALIDATED against ccnf_items.ITEMS so a renamed staging
+# aborts the job instead of silently generating the wrong one). tests/test_report_endpoint.py
+# asserts this tuple equals report_endpoint.ENDPOINT_KEYS, so the manifest and the reporter
+# cannot drift apart.
+#
+# ARMS: `endpoint` (both frames pinned, ControlNet impulse OFF) and `endpoint_cause` (both
+# frames pinned AND the true impulse), 3 seeds each, SEED_BASE=20260828. The pair separates
+# "the endpoints did it" from "the endpoints plus the cause"; NO-CAUSE/WRONG stay out of this
+# run because nothing is promotable until a family produces accepts at all.
+#
+# RUN_NAME=endpoint-v1 writes to /outputs/natural-alt/runs/endpoint-v1. smoke-v1, restage-v1,
+# calib-v1 and env-probe are NEVER touched: different run dir, different job name, and no
+# path under those roots is written.
+#
+# THE ANSWER FRAME IS A HARD PRECONDITION. The job `test -f`s each staging's answer_frame.png
+# BEFORE any install or model load and exits 1 with the paths it searched. Generating without
+# it would silently degrade to plain I2V and produce clips that look like a technique result
+# and are not one.
+#
+# Lane copied verbatim from job-ccnf-restage.yaml: every bf16-capable product reachable
+# A100 LANE (this file only): the generic-GPU lane was saturated for 2.5 h with zero progress
+# (55 lane nodes short on the 120 Gi the pipeline actually uses -- measured 104.8 GiB RSS on the
+# identical restage pod). A100 = dedicated nvidia.com/a100 key, priority 0 / NO priorityClassName,
+# SXM4-80GB affinity only, NO tolerations. The generic-lane sibling is job-ccnf-endpoint.yaml.
+# Original lane note follows.
+# through the generic nvidia.com/gpu resource (Turing/Volta excluded -- no native bf16 and Wan
+# loads bf16). Generic nvidia.com/gpu + product affinity, NOT a dedicated resource key. NO
+# tolerations (tolerating nautilus.io/issue lands pods on broken nodes, admin policy
+# 2026-06-26). NO priorityClassName outside H100, ever.
+#
+# Memory 120Gi is THE scheduling lever, not a number to trim: every ModelConfig pins
+# offload_device="cpu", so both 14B bf16 experts (~28 GB each), the 7.55 GB ControlNet, umT5
+# (~11 GB) and the VAE live in host RAM and stream to the card. CPU is 2: the job is GPU-bound
+# and 4 CPUs rejected 50 otherwise-eligible nodes for the Editto run.
+#
+# Budget: measured ~75 min/clip on a 24 GB A10 at 832x480x81 / 50 steps plus a 30-50 min
+# pipeline build => ~8 h per pod for 6 clips. The runner resumes: a clip with
+# candidate_15fps.mp4 + a `generated` gen_report.json is skipped on restart.
+#
+#   bash scripts/natural_alt/stage_natural_alt.sh --worktree   # ONLY when no ccnf-* pod is live
+#   kubectl apply -f k8s/natural-alt/job-ccnf-endpoint.yaml
+#   kubectl -n svcl-self-improve logs -f job/ccnf-endpoint   # or /outputs/logs/natural-alt-endpoint-<i>.log
+#
+# Afterwards, gates then the two-column report:
+#   python scripts/natural_alt/gate_ccnf.py --run-root /outputs/natural-alt/runs/endpoint-v1 \
+#       --input-root /outputs/natural-alt/input
+#   python scripts/natural_alt/report_endpoint.py --run-root /outputs/natural-alt/runs/endpoint-v1 \
+#       --audit /outputs/analysis/evaluator_audit.json
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ccnf-endpoint-a100
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: ccnf-endpoint-a100}
+spec:
+  completionMode: Indexed
+  # ONE index only: the A100 lane is a shared 8-GPU namespace budget and this job is a
+  # queue-jumper for the first clip, not the run. Index 0 = O-32__physics_ramp.
+  completions: 1
+  parallelism: 1
+  backoffLimit: 8
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: ccnf-endpoint-a100}
+    spec:
+      restartPolicy: OnFailure
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A100-SXM4-80GB]
+      containers:
+      - name: ccnf
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          IDX="${JOB_COMPLETION_INDEX}"
+          LOG="/outputs/logs/natural-alt-endpoint-a100-${IDX}.log"
+          mkdir -p /outputs/logs /outputs/natural-alt/runs
+          echo "=== ccnf-endpoint-a100 index ${IDX} run ${RUN_NAME} $(date -u +%FT%TZ) ===" | tee -a "$LOG"
+
+          # SRC_ROOT lets this job run off an ISOLATED staging dir while another ccnf job
+          # still holds /outputs/think-gen-src-natural-alt (the project's parallel-run rule:
+          # a shared staged source is rm -rf'd by stage_natural_alt.sh mid-run).
+          SRC="${SRC_ROOT:-/outputs/think-gen-src-natural-alt}"
+          RUNNER="$SRC/scripts/natural_alt/run_ccnf_smoke.py"
+          test -f "$RUNNER" || { echo "MISSING $RUNNER -- run scripts/natural_alt/stage_natural_alt.sh (--worktree while uncommitted)"; exit 1; }
+
+          # ---- everything that can fail cheaply fails BEFORE apt/pip/model load ----
+          # The index -> staging map comes from the registry, never from a list written here.
+          FAMKEY=$(python - "$IDX" <<'PY'
+          import os
+          import sys
+          _src = os.environ.get("SRC_ROOT") or "/outputs/think-gen-src-natural-alt"
+          sys.path.insert(0, os.path.join(_src, "scripts", "natural_alt"))
+          import ccnf_items
+
+          # The reporter's copy is asserted equal to this tuple by tests/test_report_endpoint.py;
+          # it is only reached when the registry does not carry ENDPOINT_KEYS itself.
+          FALLBACK = ("O-32__physics_ramp", "O-15", "O-24")
+          keys = getattr(ccnf_items, "ENDPOINT_KEYS", None)
+          source = "ccnf_items.ENDPOINT_KEYS"
+          if keys is None:
+              keys, source = FALLBACK, "job-ccnf-endpoint.yaml fallback (validated against the registry)"
+          unknown = [k for k in keys if k not in ccnf_items.ITEMS]
+          if unknown:
+              raise SystemExit(f"staging key(s) {unknown} are not in ccnf_items.ITEMS -- registry renamed?")
+          index = int(sys.argv[1])
+          if not 0 <= index < len(keys):
+              raise SystemExit(f"index {index} out of range for {keys}")
+          print(keys[index])
+          print(source, file=sys.stderr)
+          PY
+          )
+          echo "index ${IDX} -> staging ${FAMKEY}" | tee -a "$LOG"
+
+          INPUT="/outputs/natural-alt/input/${FAMKEY}"
+          test -f "${INPUT}/images/plate.png"
+          test -f "${INPUT}/cause.csv"
+
+          # THE ANSWER FRAME IS THE TECHNIQUE. Without it this job is plain I2V wearing the
+          # endpoint run's name, so refuse to generate. Both locations run_ccnf_smoke's
+          # answer_frame_path() accepts are searched, canonical (the item dir, where
+          # render_answer_frame.py writes) first, and both are named in the failure.
+          ANSWER=""
+          for cand in "${INPUT}/answer_frame.png" "${INPUT}/images/answer_frame.png"; do
+            if [ -f "$cand" ]; then ANSWER="$cand"; break; fi
+          done
+          if [ -z "$ANSWER" ]; then
+            echo "FATAL: no answer_frame.png for staging ${FAMKEY}." | tee -a "$LOG"
+            echo "       searched ${INPUT}/answer_frame.png and ${INPUT}/images/answer_frame.png" | tee -a "$LOG"
+            echo "       build it first: python scripts/natural_alt/render_answer_frame.py --key ${FAMKEY}" | tee -a "$LOG"
+            echo "       the endpoint arm PINS THE LAST FRAME; without it this run degrades" | tee -a "$LOG"
+            echo "       silently to plain image-to-video and is not a technique result." | tee -a "$LOG"
+            exit 1
+          fi
+          echo "answer frame: ${ANSWER}" | tee -a "$LOG"
+          python -c "import sys,os; p=sys.argv[1]; print('answer frame bytes', os.path.getsize(p))" "$ANSWER" | tee -a "$LOG"
+
+          # Cheap text probe for the endpoint arms: a runner staged before the endpoint arms
+          # landed would otherwise fail on argparse 40 minutes into the installs.
+          for flag in --seeds-endpoint --seeds-endpoint-cause; do
+            grep -q -- "\"${flag}\"" "$RUNNER" || { echo "FATAL: staged runner has no ${flag} -- re-stage the source (endpoint arms missing)"; exit 1; }
+          done
+
+          echo "=== deps (base image has no git) ==="
+          apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -1
+          nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee -a "$LOG"
+
+          echo "=== goal-force env ==="
+          test -d /outputs/tools/goal-force || { echo "MISSING /outputs/tools/goal-force -- run job-stage-weights first"; exit 1; }
+          cp -r /outputs/tools/goal-force /workspace/goal-force
+          cd /workspace/goal-force
+          # deepspeed/wandb/openai/datasets/controlnet-aux are training/eval extras; controlnet_aux
+          # and wandb are import-only shimmed by the runner, opencv (pulled in by controlnet-aux and
+          # imported by unified_dataset.py) is installed explicitly.
+          grep -vE '^(torch|torchvision|deepspeed|wandb|openai|datasets|controlnet-aux)([=<>]|$)' requirements.txt > /tmp/req.txt
+          echo "--- stripped requirements ---"; cat /tmp/req.txt; echo "---"
+          # No `| tail` on installs: a hidden first failure cost a three-hour GPU queue once.
+          pip install -r /tmp/req.txt "transformers<5" opencv-python-headless
+          # NEVER pip-install upstream DiffSynth-Studio in this env -- it shadows the vendored fork.
+          pip install -e . --no-deps
+          python -c "import diffsynth; print('diffsynth', diffsynth.__file__)" | tee -a "$LOG"
+
+          echo "=== import probe (torch 2.4 first; torch 2.5.1 fallback once) ==="
+          TORCH_FALLBACK=0
+          if python "$RUNNER" --probe-imports --goal-force /workspace/goal-force; then
+            echo "import probe OK on the image's torch 2.4"
+          else
+            echo "import probe FAILED on torch 2.4 -> installing torch 2.5.1/cu124 ONCE"
+            pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu124
+            TORCH_FALLBACK=1
+            python "$RUNNER" --probe-imports --goal-force /workspace/goal-force
+          fi
+          echo "torch_fallback=${TORCH_FALLBACK}" | tee -a "$LOG"
+
+          echo "=== the arms this runner accepts ==="
+          python "$RUNNER" --help | grep -E -- "--arms|--seeds-endpoint" | tee -a "$LOG"
+
+          echo "=== weights present? ==="
+          test -f "$CKPT"
+          test -f "${CKPT%.safetensors}.sha256" && cat "${CKPT%.safetensors}.sha256" | tee -a "$LOG"
+          for e in high_noise_model low_noise_model; do
+            for i in 1 2 3 4 5 6; do
+              test -f "${MODEL_ROOT}/${e}/diffusion_pytorch_model-0000${i}-of-00006.safetensors"
+            done
+          done
+          test -f "${MODEL_ROOT}/models_t5_umt5-xxl-enc-bf16.pth"
+          test -f "${MODEL_ROOT}/Wan2.1_VAE.pth"
+          test -d "${MODEL_ROOT}/google/umt5-xxl"
+
+          echo "=== generate (index ${IDX} = ${FAMKEY}, arms ${ARMS}) ==="
+          python "$RUNNER" \
+            --family "$FAMKEY" \
+            --goal-force /workspace/goal-force \
+            --input-root /outputs/natural-alt/input \
+            --model-root "$MODEL_ROOT" \
+            --ckpt "$CKPT" \
+            --out "/outputs/natural-alt/runs/${RUN_NAME}" \
+            --arms "${ARMS}" \
+            --seeds-endpoint "${NUM_SEEDS_ENDPOINT}" \
+            --seeds-endpoint-cause "${NUM_SEEDS_ENDPOINT_CAUSE}" \
+            --seeds-cause 0 \
+            --seeds-wrong 0 \
+            --seeds-nocause 0 \
+            --seed-base "${SEED_BASE}" \
+            --steps "${STEPS}" \
+            --cfg "${CFG}" \
+            --torch-fallback "$TORCH_FALLBACK" \
+            --vram-reserve-gb "${VRAM_RESERVE_GB}" 2>&1 | tee -a "$LOG"
+          echo "CCNF_ENDPOINT_COMPLETE" | tee -a "$LOG"
+        env:
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        - name: SRC_ROOT
+          # isolated staging: ccnf-restage still owns /outputs/think-gen-src-natural-alt
+          value: "/outputs/think-gen-src-endpoint"
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: TOKENIZERS_PARALLELISM
+          value: "false"
+        - name: RUN_NAME
+          value: "endpoint-v1"
+        - name: ARMS
+          # endpoint = both frames pinned, impulse off; endpoint_cause = both frames pinned
+          # AND the true impulse. The pair separates "the endpoints did it" from "the
+          # endpoints plus the cause".
+          value: "endpoint,endpoint_cause"
+        - name: NUM_SEEDS_ENDPOINT
+          value: "3"
+        - name: NUM_SEEDS_ENDPOINT_CAUSE
+          value: "3"
+        - name: SEED_BASE
+          # 20260828..20260830. DISJOINT from smoke-v1 (20260826..20260833 overlaps, but that
+          # arm is CAUSE) in the sense that matters: no endpoint clip shares a seed with an
+          # endpoint clip elsewhere, because no endpoint arm has ever run.
+          value: "20260828"
+        - name: VRAM_RESERVE_GB
+          # activation headroom kept OFF the parameter budget (measured 2026-08-26: the
+          # vendored default keeps only 0.5 GB free and OOMs on an L40 at 480p x 81 frames)
+          value: "16"
+        - name: STEPS
+          value: "50"
+        - name: CFG
+          value: "5.0"
+        - name: MODEL_ROOT
+          value: "/outputs/models/Wan2.2-I2V-A14B"
+        - name: CKPT
+          value: "/outputs/models/goal-force/step-3000.safetensors"
+        - name: JOB_COMPLETION_INDEX
+          valueFrom:
+            fieldRef:
+              fieldPath: "metadata.annotations['batch.kubernetes.io/job-completion-index']"
+        resources:
+          limits: {cpu: "2", memory: "120Gi", ephemeral-storage: "40Gi", nvidia.com/a100: "1"}
+          requests: {cpu: "2", memory: "120Gi", ephemeral-storage: "40Gi", nvidia.com/a100: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

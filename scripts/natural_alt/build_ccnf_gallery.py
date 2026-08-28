@@ -268,7 +268,9 @@ def family_section(
 
     by_arm: dict[str, list[SeedDir]] = {arm: [] for arm in ARMS}
     for seed in seeds:
-        by_arm[seed.arm].append(seed)
+        # setdefault, not [] -- iter_seed_dirs also yields the endpoint arms, which this
+        # gallery does not render (it iterates ARMS below).  Indexing would KeyError.
+        by_arm.setdefault(seed.arm, []).append(seed)
     control_urls: dict[str, str | None] = {}
     for arm in ("cause", "wrong"):
         control_urls[arm] = None

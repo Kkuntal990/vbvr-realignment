@@ -53,6 +53,69 @@ def test_seed_plan_is_canonical_order_and_paired() -> None:
         runner.build_seed_plan(["bogus"], 1, {})
 
 
+def test_endpoint_runs_first_so_a_preempted_run_still_carries_the_new_arm() -> None:
+    """Ordering is the whole reason ARMS is a tuple: a pod is preempted mid-plan.
+
+    ``endpoint`` is the arm this run exists to measure, so it must be complete before a
+    single CAUSE seed is spent -- 75 min/clip means a partial run is the normal case.
+    """
+    assert runner.ARMS[:2] == ("endpoint", "endpoint_cause")
+    plan = runner.build_seed_plan(
+        ["cause", "nocause", "endpoint_cause", "endpoint"],
+        500,
+        {"endpoint": 2, "endpoint_cause": 1, "cause": 1, "nocause": 1},
+    )
+    assert plan == [
+        ("endpoint", 500),
+        ("endpoint", 501),
+        ("endpoint_cause", 500),
+        ("cause", 500),
+        ("nocause", 500),
+    ]
+    # Arms are paired on identical noise, endpoint arms included.
+    assert plan[0][1] == plan[2][1] == plan[3][1] == plan[4][1] == 500
+
+
+def test_endpoint_isolates_the_answer_frame_from_the_impulse() -> None:
+    """``endpoint`` = end frame only; ``endpoint_cause`` = end frame AND impulse.
+
+    If ``endpoint`` also carried the ControlNet the run could not say which mechanism
+    moved the number -- two failed cause-conditioning runs are exactly why the arms are
+    separated.
+    """
+    assert runner.arm_uses_end_image("endpoint") and runner.arm_uses_end_image("endpoint_cause")
+    assert not any(runner.arm_uses_end_image(a) for a in ("cause", "wrong", "nocause"))
+    assert not runner.arm_uses_controlnet("endpoint")
+    assert runner.arm_uses_controlnet("endpoint_cause")
+    assert runner.arm_uses_controlnet("cause") and runner.arm_uses_controlnet("wrong")
+    assert not runner.arm_uses_controlnet("nocause")
+    # The control-free endpoint arm reads the control-free CSV; every arm has one.
+    assert set(runner.ARM_CSV) == set(runner.ARMS)
+    assert runner.ARM_CSV["endpoint"] == "nocause.csv"
+    assert runner.ARM_CSV["endpoint_cause"] == "cause.csv"
+
+
+def test_answer_frame_is_found_where_render_answer_frame_writes_it(tmp_path: Path) -> None:
+    """``render_answer_frame.write_answer_frame`` writes to the ITEM dir, not ``images/``.
+
+    Both locations resolve, but the item directory wins and is what a missing-frame error
+    names, so the message points at the file the renderer would have produced.
+    """
+    from PIL import Image
+
+    item = tmp_path / "O-32__physics_ramp"
+    (item / "images").mkdir(parents=True)
+    assert runner.answer_frame_path(tmp_path, "O-32__physics_ramp") == item / "answer_frame.png"
+
+    Image.new("RGB", (8, 8)).save(item / "images" / "answer_frame.png")
+    assert runner.answer_frame_path(tmp_path, "O-32__physics_ramp") == (
+        item / "images" / "answer_frame.png"
+    )
+    Image.new("RGB", (8, 8)).save(item / "answer_frame.png")
+    assert runner.answer_frame_path(tmp_path, "O-32__physics_ramp") == item / "answer_frame.png"
+    assert runner.answer_frame_path(tmp_path, "O-32__physics_ramp", "alt.png").name == "alt.png"
+
+
 def test_clip_dir_contract(tmp_path: Path) -> None:
     assert runner.clip_dir(tmp_path, "O-24", "cause", 7) == tmp_path / "O-24" / "cause" / "seed_7"
     multi = runner.clip_dir(tmp_path, "O-24", "wrong", 7, row_index=1, n_rows=2)
@@ -273,12 +336,52 @@ def test_parse_args_index_and_arms() -> None:
     assert args.families == ["O-15"] and args.arms == ["cause", "nocause"] and args.dry_run
     args = runner.parse_args([])
     assert args.families == list(runner.FAMILIES)
+    # --index is a frozen address into the four smoke items and must not have moved.
+    assert [runner.parse_args(["--index", str(i)]).families[0] for i in range(4)] == [
+        "O-24",
+        "O-32",
+        "G-21",
+        "O-15",
+    ]
+    # ...and --family still reaches every registry key, re-stagings included.
+    for key in runner.SELECTABLE:
+        assert runner.parse_args(["--family", key]).families == [key]
     with pytest.raises(SystemExit):
         runner.parse_args(["--index", "4"])
     with pytest.raises(SystemExit):
         runner.parse_args(["--index", "0", "--family", "O-24"])
     with pytest.raises(SystemExit):
         runner.parse_args(["--arms", "cause,bogus"])
+
+
+def test_the_arms_default_did_not_grow_so_smoke_v1_resumes_unchanged() -> None:
+    """Adding an arm to ARMS must not change what an existing command line plans.
+
+    ``smoke-v1`` and ``restage-v1`` are resumed by their original invocation; a default
+    that quietly grew two arms would start generating clips those runs never planned, on a
+    budget of ~75 min/clip.
+    """
+    assert runner.parse_args([]).arms == ["cause", "wrong", "nocause"]
+    assert runner.DEFAULT_ARMS == ("cause", "wrong", "nocause")
+    assert set(runner.DEFAULT_ARMS) < set(runner.ARMS)
+
+
+def test_parse_args_accepts_the_endpoint_arms_and_their_seed_counts() -> None:
+    args = runner.parse_args(
+        [
+            "--arms",
+            "endpoint, endpoint_cause",
+            "--seeds-endpoint",
+            "6",
+            "--seeds-endpoint-cause",
+            "2",
+            "--answer-frame-name",
+            "answer.png",
+        ]
+    )
+    assert args.arms == ["endpoint", "endpoint_cause"]
+    assert args.seeds_endpoint == 6 and args.seeds_endpoint_cause == 2
+    assert args.answer_frame_name == "answer.png"
 
 
 class _FakeTensor:
@@ -580,6 +683,14 @@ SHIPPED_GEN_REPORT_FIELDS = frozenset(
 # instead of asserting it.
 SEAM_GEN_REPORT_FIELDS = frozenset({"backend", "backend_family"})
 
+# Added by endpoint conditioning.  ``end_image`` is the answer frame the model was actually
+# handed (never inferred from the arm name), and ``has_image_pos_emb`` is the diagnostic for
+# whether the Wan2.2-I2V-A14B checkpoint is competent at last-frame conditioning at all --
+# the open question the run exists to answer, so it must reach disk.
+ENDPOINT_GEN_REPORT_FIELDS = frozenset({"end_image", "has_image_pos_emb"})
+
+ADDED_GEN_REPORT_FIELDS = SEAM_GEN_REPORT_FIELDS | ENDPOINT_GEN_REPORT_FIELDS
+
 
 def _minimal_report(**kwargs: object) -> runner.ClipReport:
     """Build a ClipReport with only the fields that have no default."""
@@ -599,22 +710,25 @@ def test_gen_report_keeps_every_shipped_field() -> None:
     """No field the running jobs write may be renamed or dropped."""
     keys = set(_minimal_report().to_dict())
     assert SHIPPED_GEN_REPORT_FIELDS <= keys, sorted(SHIPPED_GEN_REPORT_FIELDS - keys)
-    assert keys == SHIPPED_GEN_REPORT_FIELDS | SEAM_GEN_REPORT_FIELDS, sorted(
-        keys ^ (SHIPPED_GEN_REPORT_FIELDS | SEAM_GEN_REPORT_FIELDS)
+    assert keys == SHIPPED_GEN_REPORT_FIELDS | ADDED_GEN_REPORT_FIELDS, sorted(
+        keys ^ (SHIPPED_GEN_REPORT_FIELDS | ADDED_GEN_REPORT_FIELDS)
     )
 
 
 def test_a_pre_seam_report_still_rebuilds_and_only_gains_the_seam_fields() -> None:
     """Resume re-reads reports written before the seam existed; they must still load."""
     legacy = {
-        k: v for k, v in _minimal_report().to_dict().items() if k not in SEAM_GEN_REPORT_FIELDS
+        k: v for k, v in _minimal_report().to_dict().items() if k not in ADDED_GEN_REPORT_FIELDS
     }
     rebuilt = runner.ClipReport(
         **{k: v for k, v in legacy.items() if k in runner.ClipReport.__dataclass_fields__}
     )
     assert rebuilt.backend == "" and rebuilt.backend_family == ""
+    # A pre-endpoint clip is first-frame-only and its checkpoint flag was never read; both
+    # must default to None rather than to a value that reads as evidence.
+    assert rebuilt.end_image is None and rebuilt.has_image_pos_emb is None
     round_tripped = rebuilt.to_dict()
-    assert set(round_tripped) - set(legacy) == set(SEAM_GEN_REPORT_FIELDS)
+    assert set(round_tripped) - set(legacy) == set(ADDED_GEN_REPORT_FIELDS)
     assert not set(legacy) - set(round_tripped)
 
 
@@ -662,3 +776,175 @@ def test_backend_family_matches_the_backend_spec() -> None:
     assert backend.family in FAMILIES
     report = _minimal_report(backend=backend.name, backend_family=backend.family)
     assert report.to_dict()["backend_family"] == backend.spec.family == "wan2.2"
+
+
+# --------------------------------------------------------------------------------------
+# Endpoint conditioning through the runner
+#
+# The technique pins the two frames the EvalKit audit says carry the score: the plate as
+# frame 0 and the analytically composited ANSWER FRAME as the last frame.  What must hold
+# here is plumbing, and it is worth pinning because the failure mode is silent -- a clip
+# generated WITHOUT the answer frame but filed under the ``endpoint`` arm would read as
+# "endpoint conditioning does not help" when nothing was conditioned.
+# --------------------------------------------------------------------------------------
+
+
+def _write_answer_frame(family_dir: Path, size: tuple[int, int] = (832, 480)) -> Path:
+    from PIL import Image
+
+    path = family_dir / runner.ANSWER_FRAME_NAME
+    Image.new("RGB", size, (200, 30, 30)).save(path)
+    return path
+
+
+def _endpoint_argv(
+    inputs: Path,
+    out: Path,
+    tmp_path: Path,
+    arms: str = "endpoint,endpoint_cause",
+    family: str = "O-32",
+) -> list[str]:
+    """One seed per arm, seed 300, so a test asserts on clips rather than on counts."""
+    return [
+        "--family",
+        family,
+        "--arms",
+        arms,
+        "--input-root",
+        str(inputs),
+        "--out",
+        str(out),
+        "--goal-force",
+        str(tmp_path / "gf"),
+        "--ckpt",
+        str(tmp_path / "step-3000.safetensors"),
+        "--seeds-endpoint",
+        "1",
+        "--seeds-endpoint-cause",
+        "1",
+        "--seeds-cause",
+        "1",
+        "--seeds-wrong",
+        "1",
+        "--seeds-nocause",
+        "1",
+        "--seed-base",
+        "300",
+    ]
+
+
+def test_dry_run_exercises_the_endpoint_path_without_a_model(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(runner, "import_goal_force", _fake_goal_force)
+    inputs = tmp_path / "input"
+    family_dir = _input_tree(inputs, "O-32")
+    answer = _write_answer_frame(family_dir)
+    out = tmp_path / "runs" / "endpoint-test"
+
+    assert runner.main(["--dry-run", *_endpoint_argv(inputs, out, tmp_path)]) == 0
+
+    endpoint = json.loads((out / "O-32" / "endpoint" / "seed_300" / runner.REPORT_NAME).read_text())
+    assert endpoint["status"] == "dry_run"
+    assert endpoint["end_image"] == str(answer)
+    # ControlNet OFF: the endpoint arm isolates first-last-frame conditioning.
+    assert endpoint["controlnet"] is False
+    assert endpoint["control_signal"] is None
+    # Never invented: nothing was built, so the checkpoint flag was never read.
+    assert endpoint["has_image_pos_emb"] is None
+
+    both = json.loads(
+        (out / "O-32" / "endpoint_cause" / "seed_300" / runner.REPORT_NAME).read_text()
+    )
+    assert both["end_image"] == str(answer) and both["controlnet"] is True
+    assert (out / "O-32" / "endpoint_cause" / "seed_300" / runner.CONTROL_NAME).is_file()
+
+    counts = json.loads((out / "O-32" / "run_report.json").read_text())["counts"]
+    assert counts == {"endpoint": {"dry_run": 1}, "endpoint_cause": {"dry_run": 1}}
+
+
+def test_a_missing_answer_frame_fails_the_endpoint_arm_loudly(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No silent fallback to a first-frame-only clip filed as endpoint evidence."""
+    monkeypatch.setattr(runner, "import_goal_force", _fake_goal_force)
+    inputs = tmp_path / "input"
+    _input_tree(inputs, "O-32")  # deliberately no answer_frame.png
+    out = tmp_path / "runs" / "endpoint-missing"
+
+    assert runner.main(["--dry-run", *_endpoint_argv(inputs, out, tmp_path)]) == 1
+
+    report = json.loads((out / "O-32" / "endpoint" / "seed_300" / runner.REPORT_NAME).read_text())
+    assert report["status"] == "failed"
+    assert runner.ANSWER_FRAME_NAME in report["error"] and report["end_image"] is None
+    # The non-endpoint arms are untouched by a missing answer frame.
+    assert runner.main(["--dry-run", *_endpoint_argv(inputs, out, tmp_path, arms="cause")]) == 0
+    cause = json.loads((out / "O-32" / "cause" / "seed_300" / runner.REPORT_NAME).read_text())
+    assert cause["status"] == "dry_run" and cause["end_image"] is None
+
+
+def test_a_dataset_build_failure_writes_its_report_instead_of_killing_the_family() -> None:
+    """The failure path builds a report from an EMPTY csv row; it must survive one.
+
+    Found while wiring the endpoint arms: ``expected_blob_path({})`` raises ``KeyError``,
+    so before the guard ANY dataset-build failure (a missing answer frame, an unreadable
+    CSV) crashed the whole family run instead of recording which arm could not start.
+    """
+    report = _minimal_report(csv_row={})
+    payload = runner.ClipReport(
+        family="O-32",
+        arm="endpoint",
+        seed=1,
+        csv_row={},
+        caption="",
+        negative_prompt="",
+    ).to_dict()
+    assert payload["expected_blob_path"] is None and payload["blob_end_in_frame"] is None
+    assert report.to_dict()["csv_row"] == {}
+
+
+def test_end_image_reaches_the_backend_and_the_checkpoint_flag_reaches_the_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The two facts a reader of ``endpoint-v1`` needs: was it conditioned, and did it count."""
+    from backends.base import GenerationStats
+    from PIL import Image
+
+    monkeypatch.setattr(runner, "import_goal_force", _fake_goal_force)
+    inputs = tmp_path / "input"
+    family_dir = _input_tree(inputs, "O-32")
+    answer = _write_answer_frame(family_dir)
+    out = tmp_path / "runs" / "endpoint-wet"
+    calls: list[dict] = []
+
+    def fake_generate(self, **kwargs):  # noqa: ANN001, ANN003, ANN202
+        calls.append(kwargs)
+        self._last_stats = GenerationStats(
+            elapsed_s=1.0,
+            peak_vram_gb=8.9,
+            frames_generated=runner.NUM_FRAMES,
+            frames_returned=runner.NUM_FRAMES,
+            extra={"has_image_pos_emb": True, "vram_limit_gb": 8.0},
+        )
+        return [Image.new("RGB", (832, 480))] * runner.NUM_FRAMES
+
+    monkeypatch.setattr(runner.GoalForceBackend, "generate", fake_generate)
+    assert runner.main(_endpoint_argv(inputs, out, tmp_path, arms="endpoint,cause")) == 0
+
+    by_arm = {call["use_controlnet"]: call for call in calls}
+    assert len(calls) == 2, calls
+    endpoint_call = by_arm[False]
+    cause_call = by_arm[True]
+    assert endpoint_call["end_image"] is not None
+    assert endpoint_call["end_image"].size == (832, 480)
+    # The impulse arm is unchanged: no end image, so its clips stay comparable to smoke-v1.
+    assert cause_call["end_image"] is None
+
+    report = json.loads((out / "O-32" / "endpoint" / "seed_300" / runner.REPORT_NAME).read_text())
+    assert report["status"] == "generated"
+    assert report["end_image"] == str(answer)
+    assert report["has_image_pos_emb"] is True
+    cause_report = json.loads(
+        (out / "O-32" / "cause" / "seed_300" / runner.REPORT_NAME).read_text()
+    )
+    assert cause_report["end_image"] is None and cause_report["has_image_pos_emb"] is True

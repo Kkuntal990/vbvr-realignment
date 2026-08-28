@@ -90,6 +90,34 @@ def require_multiple(value: int, multiple: int, label: str, backend: str) -> int
     return value
 
 
+def require_end_image_support(backend: str, supports: bool, end_image: Any) -> None:
+    """Refuse a terminal-frame condition a backend cannot deliver.
+
+    Endpoint conditioning is only evidence if the model actually SAW the answer frame.  A
+    family that quietly ignores ``end_image`` would produce first-frame-only clips filed
+    under the ``endpoint`` arm, and the run would read as "endpoint conditioning does not
+    help" when nothing was conditioned at all.  So the seam refuses rather than drops.
+
+    Args:
+        backend: Backend name, for the error message.
+        supports: :attr:`BackendSpec.supports_end_image` of that backend.
+        end_image: Whatever the caller passed; only its None-ness is inspected.
+
+    Returns:
+        None.
+
+    Raises:
+        NotImplementedError: When ``end_image`` is not None and ``supports`` is False.
+    """
+    if end_image is None or supports:
+        return
+    raise NotImplementedError(
+        f"{backend}: this backend has no terminal-frame (end_image) condition; it would "
+        "generate a first-frame-only clip that looks like an endpoint-conditioned one. "
+        "Run the endpoint arm on a backend whose spec sets supports_end_image=True."
+    )
+
+
 def round_up_to_multiple(value: int, multiple: int) -> int:
     """Return the smallest multiple of ``multiple`` that is >= ``value``.
 
@@ -133,6 +161,10 @@ class BackendSpec:
         size_multiple: Generation height and width must both be a multiple of this.
         frame_quantum: Frames the family emits in one indivisible step (1 = arbitrary).
         max_prefix_frames: Conditioning frames the family accepts; 0 means plate-only.
+        supports_end_image: Whether the family accepts a TERMINAL-frame condition (the
+            answer frame).  This is a claim about the code path, not about competence:
+            a checkpoint can accept ``end_image`` and still ignore it, which is why
+            :func:`backends.goalforce.read_has_image_pos_emb` is recorded per clip.
         notes: Anything a reader needs before quoting a number from this backend.
     """
 
@@ -144,6 +176,7 @@ class BackendSpec:
     size_multiple: int
     frame_quantum: int = 1
     max_prefix_frames: int = 0
+    supports_end_image: bool = False
     notes: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -157,6 +190,7 @@ class BackendSpec:
             "size_multiple": self.size_multiple,
             "frame_quantum": self.frame_quantum,
             "max_prefix_frames": self.max_prefix_frames,
+            "supports_end_image": self.supports_end_image,
             "notes": self.notes,
         }
 
@@ -262,6 +296,7 @@ class Backend(ABC):
         num_frames: int,
         height: int,
         width: int,
+        end_image: "Image | None" = None,
         **options: Any,
     ) -> list["Image"]:
         """Generate one clip.
@@ -278,6 +313,15 @@ class Backend(ABC):
                 exactly this many and record the trim in :meth:`last_stats`.
             height: Generation height in pixels.
             width: Generation width in pixels.
+            end_image: The ANSWER FRAME -- the clip's terminal-frame condition, composited
+                deterministically from the item's stored latent state -- or None for
+                first-frame-only conditioning.  It defaults to None so every call site that
+                predates endpoint conditioning is unchanged.  A backend whose
+                :attr:`BackendSpec.supports_end_image` is False MUST raise when this is not
+                None (see :func:`require_end_image_support`): a silently dropped terminal
+                condition is a clip that looks like evidence about endpoint conditioning
+                and is not, which is the exact class of false finding this project has
+                already manufactured once.
             **options: Backend-private inputs (Goal Force's control signal, MAGI's config
                 overrides).  A backend MUST raise on an option it does not recognise --
                 a silently dropped control signal is a wrong clip that looks right.
