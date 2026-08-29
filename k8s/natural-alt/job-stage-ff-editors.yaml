@@ -1,0 +1,39 @@
+# Stage the open first-frame editing stack to the PVC (HF prefetch; CPU only).
+# Qwen-Image-Edit-2511 (Apache-2.0) + DiffSynth blockwise ControlNets (depth/canny) + SAM 2.1 for the gate.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stage-ff-editors
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: stage
+          image: python:3.11-slim
+          env:
+            - name: HF_TOKEN
+              valueFrom: { secretKeyRef: { name: hf-token, key: token } }
+            - name: HF_HUB_ENABLE_HF_TRANSFER
+              value: "1"
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -eo pipefail
+              pip install -q "huggingface_hub[hf_transfer]"
+              for r in Qwen/Qwen-Image-Edit-2511 DiffSynth-Studio/Qwen-Image-Blockwise-ControlNet-Depth \
+                       DiffSynth-Studio/Qwen-Image-Blockwise-ControlNet-Canny facebook/sam2.1-hiera-large; do
+                echo "== $r"; huggingface-cli download "$r" --local-dir "/outputs/models/$r" 2>&1 | tail -1
+              done
+              du -sh /outputs/models/Qwen /outputs/models/DiffSynth-Studio /outputs/models/facebook 2>/dev/null
+          resources:
+            requests: { cpu: "4", memory: "8Gi" }
+            limits: { cpu: "8", memory: "16Gi" }
+          volumeMounts:
+            - { name: outputs, mountPath: /outputs }
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: { claimName: think-gen-outputs-pvc }
