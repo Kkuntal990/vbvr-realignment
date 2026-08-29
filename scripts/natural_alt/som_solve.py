@@ -56,6 +56,14 @@ FELT_ROLLING_LOSS = 0.18
 RAIL_ROLLING_RESISTANCE = 0.02
 # A standing body is never perfectly upright; this is the tip that starts the topple.
 INITIAL_TIP_RAD = 0.06
+# The first body is not released from rest -- something tips it.  Without the push it
+# spends most of the clip barely moving, because an inverted pendulum starting near
+# vertical is slow for a long time and then very fast.
+INITIAL_PUSH_OMEGA = 0.75
+# Share of the striker's angular velocity handed to the body it knocks over.  A struck
+# body starts moving; one released at rest spends most of its fall barely rotating, which
+# is what makes an uncoupled chain read as a row of independent sprites.
+IMPACT_TRANSFER = 0.55
 # Guard on the pendulum integration, in normalised time units.
 MAX_FALL_TIME = 20.0
 # A body has finished toppling when it lies flat.
@@ -213,30 +221,6 @@ def solve_billiard(
     )
 
 
-def _pendulum_sweep(contact: float) -> tuple[np.ndarray, np.ndarray, float]:
-    """Integrate ``theta'' = sin(theta)`` from a small tip to horizontal.
-
-    Returns the time grid, the angle at each step in radians, and the time at which the
-    body first reaches ``contact`` -- the angle at which it touches its neighbour, and so
-    the moment that neighbour is released.  The physical coefficient ``3g/2L`` only
-    rescales time, and time is renormalised onto the frame budget by the caller.
-    """
-    dt = 1e-3
-    theta, omega, t = INITIAL_TIP_RAD, 0.0, 0.0
-    ts, thetas, t_contact = [0.0], [theta], None
-    while theta < FALL_END_ANGLE_RAD and t < MAX_FALL_TIME:
-        omega += math.sin(theta) * dt
-        theta += omega * dt
-        t += dt
-        ts.append(t)
-        thetas.append(min(theta, FALL_END_ANGLE_RAD))
-        if t_contact is None and theta >= contact:
-            t_contact = t
-    if t_contact is None:
-        raise ValueError("body never reaches its neighbour: spacing exceeds height")
-    return np.asarray(ts), np.asarray(thetas), t_contact
-
-
 def solve_cascade(
     n_bodies: int,
     spacing_px: float,
@@ -244,43 +228,88 @@ def solve_cascade(
     n_frames: int,
     fallen: Sequence[int] | None = None,
 ) -> MotionSolution:
-    """A row of toppling bodies, each released by its predecessor's sweep.
+    """A row of toppling bodies, integrated as a coupled chain.
 
-    Each body is a rigid inverted pendulum about its contact edge, so its angle
-    accelerates under gravity and is arrested at horizontal -- it never eases out, which
-    is the tell of the ``smoothstep`` curve this replaces.  A body is released only once
-    the one before it has rotated far enough to reach it, so the stagger is derived from
-    the spacing and the body height rather than assumed.
+    Each body is a rigid inverted pendulum about its base edge, ``theta'' = sin(theta)``
+    in normalised time, so it accelerates under gravity rather than easing in and out of
+    a ``smoothstep``.  Two couplings make it a cascade rather than a set of independent
+    sprites:
+
+    *Release.*  A body is untouched until the one behind it has swept through the contact
+    angle ``asin(spacing / height)``, and it is then *struck*: it inherits a share of its
+    neighbour's angular velocity instead of starting from rest.  That is what makes the
+    front move quickly; a body released at rest from a small tip spends most of its fall
+    barely moving.
+
+    *Blocking.*  A body cannot rotate past the one in front of it.  While its neighbour
+    still stands, it is held at the contact angle and the two move together thereafter.
+    Without this a body sweeps flat straight through an upright neighbour -- geometrically
+    impossible, and invisible to every gate that only reads the final frame.
+
+    The last body in the chain has nothing ahead of it within reach and falls flat.
     """
     if n_bodies < 1:
         raise ValueError("a cascade needs at least one body")
     if spacing_px >= height_px:
         raise ValueError("body never reaches its neighbour: spacing exceeds height")
     contact = math.asin(spacing_px / height_px)
-    ts, thetas, t_contact = _pendulum_sweep(contact)
-    fall_time = float(ts[-1])
     order = [int(b) for b in (fallen if fallen else range(1, n_bodies + 1))]
-    releases = [k * t_contact for k in range(len(order))]
-    span = releases[-1] + fall_time
-    scale = (n_frames - 1) / span if span > 0 else 1.0
-    frames = np.arange(n_frames, dtype=np.float64)
-    angles: dict[int, np.ndarray] = {}
-    for body, release in zip(order, releases):
-        local = (frames - release * scale) / scale
-        series = np.interp(local, ts, np.degrees(thetas), left=0.0, right=FALL_END_ANGLE_DEG)
-        angles[body] = np.clip(series, 0.0, FALL_END_ANGLE_DEG)
-    release_frames = np.asarray([r * scale for r in releases], dtype=np.float64)
+    k = len(order)
+    dt = 1e-3
+    theta = np.zeros(k)
+    omega = np.zeros(k)
+    released = np.zeros(k, dtype=bool)
+    theta[0], omega[0], released[0] = INITIAL_TIP_RAD, INITIAL_PUSH_OMEGA, True
+    history: list[np.ndarray] = [theta.copy()]
+    releases: list[float | None] = [0.0] + [None] * (k - 1)
+    t = 0.0
+    while theta[-1] < FALL_END_ANGLE_RAD and t < MAX_FALL_TIME:
+        omega = np.where(released, omega + np.sin(theta) * dt, omega)
+        theta = np.where(released, theta + omega * dt, theta)
+        for i in range(k - 1):
+            # Release first: the strike hands over a share of the striker's angular
+            # velocity, and must be read before blocking couples the two together --
+            # otherwise the striker's speed is already gone and the struck body gets zero.
+            if not released[i + 1] and theta[i] >= contact:
+                released[i + 1] = True
+                omega[i + 1] = IMPACT_TRANSFER * omega[i]
+                theta[i + 1] = max(theta[i + 1], INITIAL_TIP_RAD)
+                releases[i + 1] = t
+            # Blocking: body i may exceed the contact angle only as far as body i+1 has
+            # itself rotated out of the way.
+            limit = contact + theta[i + 1]
+            if theta[i] > limit:
+                theta[i], omega[i] = limit, omega[i + 1]
+        theta = np.minimum(theta, FALL_END_ANGLE_RAD)
+        t += dt
+        history.append(theta.copy())
+    span = t
+    if span <= 0:
+        raise ValueError("cascade did not advance")
+    ts = np.arange(len(history)) * dt
+    stacked = np.degrees(np.asarray(history))
+    scale = (n_frames - 1) / span
+    frames = np.arange(n_frames, dtype=np.float64) / scale
+    angles = {
+        body: np.clip(np.interp(frames, ts, stacked[:, i]), 0.0, FALL_END_ANGLE_DEG)
+        for i, body in enumerate(order)
+    }
+    release_frames = np.asarray(
+        [(r if r is not None else 0.0) * scale for r in releases], dtype=np.float64
+    )
     return MotionSolution(
         arc_length=release_frames,
-        speed=np.full(len(release_frames), fall_time * scale),
+        speed=np.full(k, span * scale),
         model="cascade",
         params={
             "n_bodies": n_bodies,
-            "bodies_released": len(order),
+            "bodies_released": k,
             "contact_angle_deg": math.degrees(contact),
-            "fall_frames": fall_time * scale,
-            "stagger_frames": t_contact * scale,
-            "free_parameters": 0,
+            "impact_transfer": IMPACT_TRANSFER,
+            "initial_push_omega": INITIAL_PUSH_OMEGA,
+            "fall_frames": span * scale,
+            "stagger_frames": float(release_frames[1]) if k > 1 else 0.0,
+            "free_parameters": 2,
         },
         events=[
             {"kind": "release", "body": int(b), "frame": float(f)}
