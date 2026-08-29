@@ -329,8 +329,18 @@ def build_g21(inputs: ItemInputs, n_frames: int) -> tuple[list[np.ndarray], dict
 
 
 def _slide_ball(
-    inputs: ItemInputs, n_frames: int, ease_out: bool, rest_frames: int
+    inputs: ItemInputs,
+    n_frames: int,
+    ease_out: bool,
+    rest_frames: int,
+    arc_lengths: Sequence[float] | None = None,
 ) -> tuple[list[np.ndarray], dict[str, Any]]:
+    """Composite the projectile along its analytic polyline.
+
+    ``arc_lengths`` overrides the built-in easing with a supplied arc length per frame --
+    the seam solver-owned motion drives.  The polyline itself is never touched, so the
+    answer is identical whichever timing is used.
+    """
     plate = inputs.plate
     shape = plate.shape[:2]
     ball = next(o for o in inputs.objects if o.get("role") == "projectile")
@@ -350,8 +360,11 @@ def _slide_ball(
     frames = []
     positions = []
     for t in range(n_frames):
-        u = min(1.0, t / move_frames)
-        s = total * (1.0 - (1.0 - u) ** 2 if ease_out else u)
+        if arc_lengths is not None:
+            s = float(arc_lengths[min(t, len(arc_lengths) - 1)])
+        else:
+            u = min(1.0, t / move_frames)
+            s = total * (1.0 - (1.0 - u) ** 2 if ease_out else u)
         pos = polyline_position(path, s)
         taper = max(0.0, 1.0 - s / max(1e-6, 0.2 * total))
         pos = pos + residual * taper
@@ -364,6 +377,7 @@ def _slide_ball(
         "move_frames": move_frames,
         "positions": positions,
         "start_residual_px": float(np.linalg.norm(residual)),
+        "timing": "supplied" if arc_lengths is not None else ("ease_out" if ease_out else "linear"),
     }
 
 
