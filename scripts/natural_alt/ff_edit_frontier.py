@@ -13,7 +13,7 @@ family from a fixed lookup.  Nothing here checks geometry -- that is the gate --
 produces candidates.
 
     OPENAI_API_KEY=... python scripts/natural_alt/ff_edit_frontier.py --backend openai \\
-        --model gpt-image-2 --frame .../first_frame.png --family O-15 --n 5 --out outputs/ff-bakeoff/O-15
+        --model gpt-image-2 --frame .../first_frame.png --family O-15 --n 5 --out outputs/ff/O-15
     GEMINI_API_KEY=... python scripts/natural_alt/ff_edit_frontier.py --backend gemini \\
         --model gemini-3-pro-image --frame ... --family O-15 --n 5 --out ...
 """
@@ -109,9 +109,8 @@ def _multipart(fields: dict[str, str], file_field: str, path: Path) -> tuple[byt
     boundary = uuid.uuid4().hex
     buf = io.BytesIO()
     for name, value in fields.items():
-        buf.write(
-            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
-        )
+        head = f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n'
+        buf.write(f"{head}{value}\r\n".encode())
     mime = mimetypes.guess_type(str(path))[0] or "image/png"
     buf.write(
         f'--{boundary}\r\nContent-Disposition: form-data; name="{file_field}"; '
