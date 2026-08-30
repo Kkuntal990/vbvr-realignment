@@ -17,21 +17,19 @@ spec:
           env:
             - name: HF_TOKEN
               valueFrom: { secretKeyRef: { name: hf-token, key: token } }
-            - name: HF_HUB_ENABLE_HF_TRANSFER
-              value: "1"
           command: ["bash", "-lc"]
           args:
             - |
               set -eo pipefail
-              pip install -q "huggingface_hub[hf_transfer]"
+              pip install -q "huggingface_hub>=1.0"
               for r in Qwen/Qwen-Image-Edit-2511 DiffSynth-Studio/Qwen-Image-Blockwise-ControlNet-Depth \
                        DiffSynth-Studio/Qwen-Image-Blockwise-ControlNet-Canny facebook/sam2.1-hiera-large; do
-                echo "== $r"; huggingface-cli download "$r" --local-dir "/outputs/models/$r" 2>&1 | tail -1
+                echo "== $r"; hf download "$r" --local-dir "/outputs/models/$r" --max-workers 8 2>&1 | tail -2
               done
               du -sh /outputs/models/Qwen /outputs/models/DiffSynth-Studio /outputs/models/facebook 2>/dev/null
           resources:
             requests: { cpu: "4", memory: "8Gi" }
-            limits: { cpu: "8", memory: "16Gi" }
+            limits: { cpu: "4", memory: "9Gi" }
           volumeMounts:
             - { name: outputs, mountPath: /outputs }
       volumes:
