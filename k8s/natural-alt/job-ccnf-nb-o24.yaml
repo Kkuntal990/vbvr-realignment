@@ -1,0 +1,104 @@
+# One-pod run: plain Wan2.2-I2V-A14B i2v (nocause arm) from the Nano Banana O-24 plate.
+# The first end-to-end natural-domain clip whose first frame came from a frontier editor.
+# Lane, install and idiom copied from job-ccnf-smoke-indexed.yaml (see its header).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ccnf-nb-o24
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: ccnf-nb-o24}
+spec:
+  backoffLimit: 4
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: ccnf-nb-o24}
+    spec:
+      restartPolicy: OnFailure
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-RTX-A6000, NVIDIA-L40, NVIDIA-L40S, NVIDIA-A40,
+                         NVIDIA-GeForce-RTX-3090, NVIDIA-A10,
+                         NVIDIA-GeForce-RTX-4090, NVIDIA-RTX-A5000, NVIDIA-L4]
+      containers:
+      - name: ccnf
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          LOG="/outputs/logs/natural-alt-nb-o24.log"
+          mkdir -p /outputs/logs /outputs/natural-alt/runs
+          echo "=== ccnf-nb-o24 run ${RUN_NAME} $(date -u +%FT%TZ) ===" | tee -a "$LOG"
+          apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -1
+          nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee -a "$LOG"
+          test -d /outputs/tools/goal-force
+          cp -r /outputs/tools/goal-force /workspace/goal-force
+          cd /workspace/goal-force
+          grep -vE '^(torch|torchvision|deepspeed|wandb|openai|datasets|controlnet-aux)([=<>]|$)' requirements.txt > /tmp/req.txt
+          pip install -r /tmp/req.txt "transformers<5" opencv-python-headless
+          pip install -e . --no-deps
+          RUNNER=/outputs/think-gen-src-natural-alt/scripts/natural_alt/run_ccnf_smoke.py
+          test -f "$RUNNER"
+          TORCH_FALLBACK=0
+          if python "$RUNNER" --probe-imports --goal-force /workspace/goal-force; then
+            echo "import probe OK on torch 2.4"
+          else
+            pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu124
+            TORCH_FALLBACK=1
+            python "$RUNNER" --probe-imports --goal-force /workspace/goal-force
+          fi
+          test -f "/outputs/natural-alt/input/O-24__nb/images/plate.png"
+          python "$RUNNER" \
+            --family O-24__nb \
+            --goal-force /workspace/goal-force \
+            --input-root /outputs/natural-alt/input \
+            --model-root "$MODEL_ROOT" \
+            --ckpt "$CKPT" \
+            --out "/outputs/natural-alt/runs/${RUN_NAME}" \
+            --arms nocause \
+            --seeds-nocause "${NUM_SEEDS_NOCAUSE}" \
+            --seed-base "${SEED_BASE}" \
+            --steps "${STEPS}" \
+            --cfg "${CFG}" \
+            --torch-fallback "$TORCH_FALLBACK" \
+            --vram-reserve-gb "${VRAM_RESERVE_GB}" 2>&1 | tee -a "$LOG"
+          echo "CCNF_NB_COMPLETE" | tee -a "$LOG"
+        env:
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: RUN_NAME
+          value: "nb-v1"
+        - name: NUM_SEEDS_NOCAUSE
+          value: "2"
+        - name: SEED_BASE
+          value: "20260830"
+        - name: VRAM_RESERVE_GB
+          value: "16"
+        - name: STEPS
+          value: "50"
+        - name: CFG
+          value: "5.0"
+        - name: MODEL_ROOT
+          value: "/outputs/models/Wan2.2-I2V-A14B"
+        - name: CKPT
+          value: "/outputs/models/goal-force/step-3000.safetensors"
+        resources:
+          requests: {cpu: "2", memory: "120Gi", nvidia.com/gpu: "1"}
+          limits: {cpu: "2", memory: "120Gi", nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: shm
+        emptyDir: {medium: Memory, sizeLimit: 24Gi}
