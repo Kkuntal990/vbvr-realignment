@@ -1754,3 +1754,23 @@ tolerations, 3 of 8 idle A100s) — scheduled in 16 min, built in 31. Staged to 
 `ccnf-restage` pod was reading. And `ccnf_postprocess.ARM_ALIASES` silently dropped the new arms,
 blanking the gate/report/gallery chain with no error — fixed; **an arm the postprocessor does not
 know is invisible rather than failing loudly.**
+
+## 2026-08-31 — nb-v1: first end-to-end natural-domain eval clips (frontier-editor plate)
+
+**Result: the pipeline closed end-to-end, and the model under test failed the item 2/2 —
+the first scored natural-domain datum.** Wan2.2-I2V-A14B (nocause i2v, 50 steps, cfg 5.0,
+seeds 20260830/31) from the Nano-Banana-edited O-24 plate over-cascades both times: the
+right-hand group of six topples with no cause reaching it (seed 31 even invents extra
+dominoes bridging the 200px gap). Expected: chain stops at #2 (gap 200px > body 170px).
+gate_ccnf G3 rejected both from generated pixels via layout-box detection (wood dominoes,
+no colour key — SAM readout still wanted before scale).
+
+- Plate: `O-24__nb` — Nano Banana web edit of the abstract frame, gated 8/8 dominoes,
+  max residual 27px = 0.7 widths, staging physically realisable (validate_cascade_staging).
+- What worked: motion quality came free with a photographic conditioning frame (VIPE's
+  realism-bias result reproducing here); the outcome gate read a wrong answer out of
+  generated pixels with zero pipeline involvement in the motion.
+- What failed: the model's physics — over-cascade, consistent across seeds.
+- Artifacts: `/outputs/natural-alt/runs/nb-v1/`, job `k8s/natural-alt/job-ccnf-nb-o24.yaml`,
+  commit 62cdfa3..HEAD; billiards candidates 0/5 accepted so far (ball placement drift
+  1.8–6 radii); maze untested.
