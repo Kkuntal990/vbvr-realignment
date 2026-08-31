@@ -500,6 +500,49 @@ ITEMS: dict[str, CcnfItem] = {
     # that carry the constraint physically.  They are ADDITIVE -- the four above keep their
     # keys, their input directories and their --index positions.
     # ---------------------------------------------------------------------------------
+    # -----------------------------------------------------------------------------
+    # 2026-08-30: the first frontier-editor plate.  Nano Banana (web) restyled the O-24
+    # abstract frame; gated 8/8 dominoes, max residual 27 px (0.7 widths), 2->3 gap
+    # 200 px vs 170 px height so the stated answer is physically realisable.  The plate
+    # lives in the input dir itself (no _VACE50 reference); detectors/causes are copied
+    # from O-24 and are BUILD-time only -- the nocause arm reads the staged CSV.
+    # -----------------------------------------------------------------------------
+    "O-24__nb": CcnfItem(
+        key="O-24__nb",
+        family="O-24",
+        variant="nb",
+        plate=INPUT_ROOT / "O-24__nb" / "images" / "plate.png",
+        plate_size=(1024, 512),
+        abstract_dir=_VACE50 / "source" / "O-24",
+        abstract_files={
+            "first_frame": "first_frame.png",
+            "final_frame": "final_frame.png",
+            "ground_truth": "ground_truth.mp4",
+            "prompt": "prompt.txt",
+        },
+        abstract_size=(800, 400),
+        abstract_fps=15.0,
+        abstract_frames=99,
+        fit_mode="pad",
+        crop_y0=None,
+        detectors=(DetectorSpec("domino", "projectile", (_BLUE,), min_area=400, count=8),),
+        cause=ForceSpec(target="domino_1", anchor="upper_half", magnitude=200.0, angle_deg=0.0),
+        wrong_cause=ForceSpec(
+            target="domino_8", anchor="upper_half", magnitude=200.0, angle_deg=180.0
+        ),
+        caption=(
+            "Eight natural wooden dominoes standing upright in a row on a walnut table against "
+            "a plain light-grey wall. The first domino on the left is tipped over to the right."
+            + _LOCKED
+        ),
+        wrong_caption=(
+            "Eight natural wooden dominoes standing upright in a row on a walnut table against "
+            "a plain light-grey wall. The last domino on the right is tipped over to the left."
+            + _LOCKED
+        ),
+        answer="chain stops at domino #2: fallen {1, 2}, dominoes 3-8 standing",
+        notes=("Plate produced by Nano Banana web from the abstract frame, 2026-08-30.",),
+    ),
     "O-32__physics_ramp": CcnfItem(
         key="O-32__physics_ramp",
         family="O-32",
@@ -723,6 +766,7 @@ ITEMS: dict[str, CcnfItem] = {
 SMOKE_KEYS: tuple[str, ...] = ("O-24", "O-32", "G-21", "O-15")
 # The 2026-08-27 re-stagings, selected by `--family <key>`, never by --index.
 RESTAGE_KEYS: tuple[str, ...] = (
+    "O-24__nb",
     "O-32__physics_ramp",
     "G-21__theatre_curtain",
     "G-21__lab_scanner",
