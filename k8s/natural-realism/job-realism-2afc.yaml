@@ -1,0 +1,106 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: realism-2afc
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: realism-2afc}
+spec:
+  backoffLimit: 2
+  completions: 1
+  parallelism: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: realism-2afc}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            # Qwen3-VL-8B in bf16 plus a vLLM KV cache at 0.85 utilisation wants a 40GB+
+            # card. The eval-class list, not the A100 quota.
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A40, NVIDIA-L40, NVIDIA-L40S, NVIDIA-RTX-A6000,
+                         Quadro-RTX-8000, NVIDIA-A10]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+      containers:
+      - name: probe
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        env:
+        - {name: ROOT, value: "/outputs/theme-smoke/realism-v2"}
+        - {name: ANALYSIS, value: "/outputs/analysis"}
+        - {name: REFERENCE, value: "/outputs/theme-smoke/edited-frames/O-39_00_corn_maze/first_frame_edited.png"}
+        - {name: FRAMES_PER_CLIP, value: "3"}
+        - {name: HF_HOME, value: "/outputs/cache/hf"}
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq git ffmpeg libgl1 libglib2.0-0 >/tmp/apt.log
+          nvidia-smi
+          pip install --quiet "vllm==0.11.0" "transformers>=4.57" opencv-python-headless \
+            2>&1 | tail -3
+
+          SRC=/outputs/think-gen-realism-src
+          mkdir -p "$ANALYSIS"
+
+          # 1. Preference: does --wear actually look more photographic? Item-matched over
+          #    all ten clips, both presentation orders. 0.500 is "no difference".
+          echo "=== arm-vs-arm: base vs wear ==="
+          python "$SRC/scripts/probe/realism_2afc.py" \
+            --mode arm-vs-arm \
+            --arm-a "$ROOT/base" --arm-b "$ROOT/wear" \
+            --frames-per-clip "$FRAMES_PER_CLIP" \
+            --out "$ANALYSIS/realism_2afc_base_vs_wear.json"
+
+          # 2. Preference: does Infinigen geometry beat wear alone? O-39 only, because
+          #    that is the only family arm C covers.
+          if [ -d "$ROOT/infinigen" ]; then
+            echo "=== arm-vs-arm: wear vs infinigen (O-39) ==="
+            python "$SRC/scripts/probe/realism_2afc.py" \
+              --mode arm-vs-arm \
+              --arm-a "$ROOT/wear" --arm-b "$ROOT/infinigen" \
+              --families O-39 \
+              --frames-per-clip "$FRAMES_PER_CLIP" \
+              --out "$ANALYSIS/realism_2afc_wear_vs_infinigen.json"
+          else
+            echo "skip wear-vs-infinigen: arm C not rendered yet"
+          fi
+
+          # 3. The absolute anchor. Preference between two renders says which is better;
+          #    only this says how far either is from a photograph. One scene, because the
+          #    hand-edited corn maze is the only photoreal reference we have.
+          if [ -f "$REFERENCE" ]; then
+            for ARM in base wear infinigen; do
+              [ -d "$ROOT/$ARM" ] || continue
+              echo "=== vs-reference: $ARM (O-39 corn_maze) ==="
+              python "$SRC/scripts/probe/realism_2afc.py" \
+                --mode vs-reference \
+                --reference "$REFERENCE" --candidate "$ROOT/$ARM" \
+                --families O-39 \
+                --frames-per-clip "$FRAMES_PER_CLIP" \
+                --out "$ANALYSIS/realism_2afc_ref_${ARM}.json"
+            done
+          else
+            echo "WARN: no reference at $REFERENCE; skipping the absolute anchor"
+          fi
+
+          echo "=== reports ==="
+          ls -la "$ANALYSIS"/realism_2afc_*.json
+        resources:
+          limits: {cpu: "8", memory: 48Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "8", memory: 48Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 16Gi}
