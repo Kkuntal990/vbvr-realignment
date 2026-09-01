@@ -16,45 +16,38 @@ this repository.
 
 ## What this project is
 
-`think-gen` is a research project on **video reasoning** that uses a **video generation
-model (WAN)** as the reasoning substrate. Data is the **VBVR dataset** (arXiv:2602.20159);
-the founding idea, adapted from **arXiv:2603.22281**, replaces that paper's JEPA with WAN.
+`vbvr-realignment` (formerly `think-gen`; folder + GitHub repo renamed 2026-09-01) is the
+**dataset side** of a research programme on **video reasoning** that uses a **video
+generation model (WAN)** as the reasoning substrate. Data is the **VBVR dataset**
+(arXiv:2602.20159). The programme's other half — **VLM→WAN conditioning**, the founding
+idea adapted from arXiv:2603.22281 — was split into its own repo,
+**`../think-gen-conditioning`** (GitHub `Kkuntal990/think-gen-conditioning`), on the same
+date. The two repos share the cluster, the `/outputs` PVC, the VBVR data and the EvalKit
+harness, and nothing else.
 
-The work is organised into **three components** — independent lines of work sharing the
-cluster, data and eval harness. Establish which one a task belongs to before changing
-anything.
+The work was organised into **three components**; the numbering is kept because the docs,
+the run log and the memory files use it. Establish which one a task belongs to before
+changing anything.
 
 | # | Component | Status |
 |---|---|---|
-| 1 | **VLM→WAN conditioning** — a VLM's reasoning output conditions WAN | hidden-state route **closed (negative)**; text route open |
-| 2 | **Training-prompt revision** — rewrite dataset prompts to teach reasoning, not transcription | first A/B run; result **inside the noise band** |
-| 3 | **VBVR-Natural** — transfer the 500-sample VBVR bench into natural visual domains | **active build** |
+| 1 | **VLM→WAN conditioning** — a VLM's reasoning output conditions WAN | **moved to `../think-gen-conditioning`**; hidden-state route closed (negative), perception-text arm open |
+| 2 | **Training-prompt revision** — rewrite dataset prompts to teach reasoning, not transcription | reorg A/B **inside the noise band**; additive de-leak v3→v5 built, 12 families confirmed de-leaked |
+| 3 | **VBVR-Natural** — transfer the 500-sample VBVR bench into natural visual domains | **active build** (on the `natural-*` branches) |
 
-### Component 1 — VLM→WAN conditioning
+### Component 1 — VLM→WAN conditioning (moved)
 
-A VLM (Qwen3-VL) reads the first frame + prompt and emits reasoning output; that
-conditions WAN during training and/or inference.
-
-**Where it stands.** Injecting VLM **hidden states** is a **dead end**, established
-decisively 2026-08-13: Run A (32B hidden states, mechanism demonstrably healthy —
-`between_clip_cos` 0.071, `effrank` 7.65, live dose in all 10 injected blocks) scored
-**0.5350, below plain LoRA (0.5866) and below doing nothing at all**. Conditioning
-*health* and conditioning *utility* are decoupled, so connector collapse was never the
-binding constraint — corroborated by the decodability probe (NO_SIGNAL on all 500
-clips). **Stop iterating on the injection path** (gate reparams, dropout tables, FiLM
-vs cross-attn, taps, planner scale).
-
-**What is still open.** Plan **text** strictly dominates hidden states (Run B 0.6085
-trained; **blind-32B 0.6212 eval-only, no retraining — the best number in the
-project**). Any further work must change the **signal** — what the VLM is asked to
-produce and whether it is verifiably correct — not how it is delivered.
-
-**Where the code lives:** branch **`experiment/vlm-wan-conditioning`**, not `main` —
-`scripts/train/train_vlm_cond.py`, `scripts/train/launch_vlm_cond.sh`,
-`src/think_gen/conditioning.py`, `k8s/job-wan-ti2v-5b-vlm-cond.yaml`. **Parallel runs
-MUST pass `--src-dest <isolated>`** or they overwrite the shared PVC source mid-run.
-The RCA writeup has been deleted from every branch tip; recover it from history with
-`git show 9654dac:docs/vlm-conditioning-rca.md`.
+Lives in **`../think-gen-conditioning`** — its `main` is the former
+`experiment/vlm-wan-conditioning` branch of this repo (that branch, its worktree, docs,
+memories and Claude/Codex conversations were moved out on 2026-09-01; the branch no longer
+exists here or on GitHub). **Do not do conditioning work here.** The two results the dataset
+work still leans on: **injecting VLM hidden states is a measured dead end** (Run A 0.5350 <
+plain LoRA 0.5866, with a demonstrably healthy connector), and the best VBVR number in the
+programme is **eval-time 32B plan text with zero retraining, 0.6212**. Anything that trains
+or evaluates a *conditioned* WAN belongs in that repo; anything that changes the *data* WAN
+is trained or evaluated on belongs here. Shared-PVC rule: that repo stages its source to
+`/outputs/think-gen-vlmcond-src`; this repo stages to `/outputs/think-gen-src`
+(`launch_vbvr_eval.sh --src-dir <isolated>` when two evals run at once).
 
 ### Component 2 — Training-prompt revision
 
@@ -573,7 +566,11 @@ context, CPU 24 / mem 64Gi (the loader is ffmpeg-decode-bound, not compute-bound
 - `uv` + `ruff` + `pytest`; all settings in `pyproject.toml`. Run `ruff format` then
   `ruff check` over `src/ tests/ scripts/`.
 - `k8s/` manifests · `scripts/` helpers · `docs/` deep dives · `experiments.md` run log.
-  **`CLAUDE.md` and `docs/` are gitignored here** — local-only, never committed.
+  Tracking differs by branch: on `main`, `.gitignore` ignores `CLAUDE.md` and `.claude/`,
+  only the six baseline docs are committed and the dataset docs are local, untracked
+  copies of what the `natural-*` branches commit; the `natural-*` branches add
+  `AGENTS.md` and `docs/` to `.gitignore` yet keep `CLAUDE.md`, `AGENTS.md` and `docs/`
+  force-tracked and committed.
 - Imports stdlib → third-party → local, alphabetised. Type hints on every param and
   return. Google-style docstrings. `snake_case` / `PascalCase` / `UPPER_SNAKE_CASE`.
   `logging.getLogger(__name__)`. Entry points end with `if __name__ == "__main__":`.
@@ -587,7 +584,13 @@ context, CPU 24 / mem 64Gi (the loader is ffmpeg-decode-bound, not compute-bound
 
 ## Sibling repos
 
-Standalone git repo sharing cluster and infra patterns with `../vlm-self-reflection`
-(SFT, ms-swift) and `../vlm-self-reflection-RL` (GRPO) — useful precedent for the VLM
-side and cluster mechanics, but WAN is a flow-matching diffusion DiT so the training loop
-and toolkit differ entirely. think-gen is **not** part of their SFT→RL pipeline.
+- **`../think-gen-conditioning`** — the VLM→WAN conditioning half of this programme (see
+  Component 1 above). Same cluster / PVC / data / EvalKit; separate code, docs, run log and
+  memory. GitHub: `Kkuntal990/think-gen-conditioning`.
+- `../vlm-self-reflection` (SFT, ms-swift) and `../vlm-self-reflection-RL` (GRPO) — useful
+  precedent for the VLM side and cluster mechanics, but WAN is a flow-matching diffusion
+  DiT so the training loop and toolkit differ entirely. This repo is **not** part of their
+  SFT→RL pipeline.
+- Worktrees of this repo: `../think-gen-natural-alt` (branch `natural-alt-route`) and
+  `../think-gen-natural-domain-gates` (branch `natural-domain-gates`); their `outputs/` and
+  `.venv` are symlinks into this checkout. (Folder names predate the rename.)
