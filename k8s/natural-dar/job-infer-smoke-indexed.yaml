@@ -75,7 +75,7 @@ spec:
                   fieldPath: metadata.annotations['batch.kubernetes.io/job-completion-index']
             - {name: PYTHONUNBUFFERED, value: "1"}
           resources:
-            requests: {cpu: "6", memory: 48Gi, nvidia.com/gpu: "1"}
+            requests: {cpu: "4", memory: 32Gi, nvidia.com/gpu: "1"}
             limits: {cpu: "6", memory: 96Gi, nvidia.com/gpu: "1"}
           volumeMounts:
             - {name: outputs, mountPath: /outputs}
