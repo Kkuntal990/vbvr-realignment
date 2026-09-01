@@ -613,6 +613,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--assets-root", type=Path, required=True)
     parser.add_argument("--families", default=",".join(FAMILY_VARIANTS))
     parser.add_argument("--num-samples", type=int, default=20)
+    parser.add_argument(
+        "--frame-count",
+        type=int,
+        default=0,
+        help=(
+            "Override the source clip frame count while preserving the same state endpoints; "
+            "0 uses every source frame. This is useful for models with a fixed native length."
+        ),
+    )
     parser.add_argument("--num-shards", type=int, default=1)
     parser.add_argument("--shard-index", type=int, default=0)
     parser.add_argument("--resolution", type=int, default=1024)
@@ -8137,7 +8146,10 @@ def render_item(
     metadata = json.loads(metadata_path.read_text())
     scene_spec = compile_scene_spec(metadata, family) if family in SCENE_SPEC_COMPILERS else None
     source_video = source / "ground_truth.mp4"
-    frame_count = ffprobe_frames(source_video)
+    source_frame_count = ffprobe_frames(source_video)
+    frame_count = args.frame_count or source_frame_count
+    if frame_count < 2:
+        raise ValueError(f"frame count must be at least 2, got {frame_count}")
     texture_path = args.assets_root / TEXTURE_FOR_VARIANT[variant]
     if not texture_path.exists():
         raise FileNotFoundError(texture_path)
@@ -8304,6 +8316,7 @@ def render_item(
                 "enabled_devices": list(enabled_devices),
                 "fps": FPS,
                 "frame_count": frame_count,
+                "source_frame_count": source_frame_count,
                 "realism": {
                     "surface_wear": bool(args.wear) and family not in COLOUR_ANSWER_FAMILIES,
                     "camera_response": lens_chain,
@@ -8326,7 +8339,9 @@ def render_item(
                         "tracking_colours": tracking_colours,
                         "index_encoding": "IndexOB, 1-based; 0 is background",
                         "object_indices": object_indices,
-                        "world_position_encoding": "(world_xyz - scene_min) / (scene_max - scene_min)",
+                        "world_position_encoding": (
+                            "(world_xyz - scene_min) / (scene_max - scene_min)"
+                        ),
                         "world_position_bounds": {
                             "min": list(world_bounds[0]),
                             "max": list(world_bounds[1]),
