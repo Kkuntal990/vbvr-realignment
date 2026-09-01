@@ -1,46 +1,68 @@
-# think-gen
+# vbvr-realignment
 
-Research on **video reasoning**: a VLM extracts long-context, reasoning-level
-information from a video and conditions a **video generation model (WAN)** to
-improve video reasoning — adapting arXiv:2603.22281 by replacing its JEPA model
-with WAN. Trained/evaluated on the **VBVR dataset**
+The **dataset side** of a research programme on **video reasoning** that uses a video
+generation model (**Wan2.2-TI2V-5B**) as the reasoning substrate, on the **VBVR dataset**
 ([Video-Reason/VBVR-Dataset](https://huggingface.co/datasets/Video-Reason/VBVR-Dataset),
-arXiv:2602.20159).
+arXiv:2602.20159). Two lines of work:
 
-> **Status (2026-06-20): baseline measured — Phases 0–5 done.** Using
-> [DiffSynth-Studio](https://github.com/modelscope/DiffSynth-Studio), we fine-tuned
-> **Wan2.2-TI2V-5B** on the balanced 100k VBVR (1 epoch) and scored native-res
-> VBVR-Bench `mean_score` (500 samples):
->
-> | Model (100k) | Overall | In-Domain | Out-of-Domain |
-> |---|---|---|---|
-> | base (zero-shot) | 0.2955 | 0.3339 | 0.2572 |
-> | full-FT | **0.5636** | 0.6594 | 0.4677 |
-> | LoRA r32 | **0.5704** | 0.6631 | 0.4778 |
->
-> Fine-tuning ~doubles the base (+90–93%), and **rank-32 LoRA matches full FT** (161 MB
-> adapter vs 9.3 GB weights). At the matched 100k budget our 5B reaches **~91% of the
-> A14B-LoRA** (paper Table 4 @100k = 0.623) with ~3× fewer active params. **Next:** the
-> VLM→WAN conditioning thesis. See [`experiments.md`](experiments.md) and
-> [`docs/baseline-plan.md`](docs/baseline-plan.md).
+1. **Training-prompt revision (de-leak).** VBVR prompts often hand the model the answer
+   (they narrate the dynamics, script the procedure or state the outcome), so a model
+   trained on them learns transcription rather than reasoning. We measure the leak
+   directly (blind-solvability and first-frame-legibility probes, paired A/B on identical
+   items) and rewrite prompts additively on top of `May-apple/VBVR-Reorganized`, only in
+   families that human pass never touched. Endpoint: **Out-of-Domain** VBVR-Bench, never
+   the edited families' own scores.
+2. **VBVR-Natural.** Re-stage the 500-sample VBVR bench in natural visual domains
+   (billiards instead of a bouncing dot, a hedge maze instead of a grid) as item-matched
+   twins with the answer reconstructed analytically from the stored latent state — so
+   answer preservation is by construction — then measure realism and evaluator transfer.
 
-## Why DiffSynth-Studio (not ms-swift / verl)
+> **Renamed from `think-gen` on 2026-09-01.** The programme's other half — **VLM→WAN
+> conditioning** (a VLM's reasoning output conditioning WAN; the founding idea adapted from
+> arXiv:2603.22281) — was split into its own repo,
+> [`think-gen-conditioning`](https://github.com/Kkuntal990/think-gen-conditioning). The two
+> share the Nautilus cluster, the `/outputs` PVC, the data and the EvalKit harness.
 
-WAN is a flow-matching Diffusion Transformer. ms-swift and verl train only
-autoregressive LLMs/VLMs and cannot train diffusion video models.
-DiffSynth-Studio is the de facto WAN trainer (LoRA + full FT, DeepSpeed ZeRO-3,
-FP8, layer-by-layer offload, sequence parallelism). Full findings + citations:
-[`docs/wan-stack-research.md`](docs/wan-stack-research.md).
+## Where the work is
 
-## Layout
+| Branch | Contents |
+|---|---|
+| `main` | The shared **baseline**: Wan2.2-TI2V-5B full-FT / LoRA r32 and A14B dual-LoRA training jobs, the sharded native-resolution VBVR-Bench eval harness (`scripts/eval/launch_vbvr_eval.sh`), the VBVR-Reorganized matched-prompt A/B. |
+| `natural-domain-gates` → `natural-v2v-smoke` → `natural-alt-route` | The **active** branches (each a superset of the previous): prompt-leak probes and the v3–v5 de-leak builds (`scripts/probe/`, `scripts/data/apply_prompt_edits.py`), the VBVR-Natural renderers, gates and v2v/VACE/Editto/physics-solver routes (`scripts/themes/`, `scripts/natural_alt/`), the `k8s/natural-*` manifests, the committed docs and CLAUDE.md. |
+
+Local worktrees: `../think-gen-natural-alt` (`natural-alt-route`) and
+`../think-gen-natural-domain-gates` (`natural-domain-gates`).
+
+## Baseline numbers (VBVR-Bench `mean_score`, 500 samples, re-scored EvalKit)
+
+| Model (balanced 100k VBVR, 1 epoch) | Overall |
+|---|---|
+| Wan2.2-TI2V-5B base (zero-shot) | 0.3026 |
+| full-FT | 0.5791 |
+| **LoRA r32** (the working baseline) | **0.5866** |
+| LoRA r32 on VBVR-Reorganized prompts (matched A/B) | 0.5927 — +0.0061, inside the ±0.04 clustered noise band |
+| Wan2.2-A14B dual-LoRA | 0.6261 |
+
+Earlier numbers (0.2955 / 0.5636 / 0.5704) predate the 2026-08-03 EvalKit re-score and
+are stale; `experiments.md` entries before that date carry them. EvalKit's ceiling is
+~0.92, not 1.0, and 77–86 of its 100 evaluators hardcode colour — the constraint the
+natural-domain work has to design around. Scores are not comparable across visual domains.
+
+## Layout (`main`)
 
 | Path | Contents |
 |------|----------|
-| `src/think_gen/` | Library: VBVR→DiffSynth data conversion, eval/metrics |
-| `scripts/` | CLI entry points (data prep, eval) |
-| `k8s/` | PVC, helper pod, and training Job manifests (namespace `svcl-self-improve`) |
-| `docs/` | Design + research notes |
-| `experiments.md` | Run log |
+| `src/think_gen/` | VBVR→DiffSynth data conversion (`data.py`) |
+| `scripts/data/` | VBVR download / balanced-100k prep, VBVR-Reorganized prompt swap (+ bench builder) |
+| `scripts/eval/` | sharded native-res VBVR-Bench eval (`launch_vbvr_eval.sh`, `run_vbvr_bench.py`) |
+| `scripts/train/`, `scripts/monitor/` | clean-resume patch for DiffSynth, dataloader smoke, training watcher |
+| `k8s/` | PVC, helper pods, baseline training / eval Job manifests (namespace `svcl-self-improve`) |
+| `docs/` | baseline plan, eval metrics, WAN stack + architecture notes (tracked); dataset plans and surveys (committed on the `natural-*` branches) |
+| `project-slides/` | the ThinkGen deck; the `natural-*` branches extend it with the prompt-revision slides |
+| `experiments.md` | run log (extended on the `natural-*` branches) |
+
+The Python package is still named `think_gen`; the PVC staging path
+`/outputs/think-gen-src` and the imports depend on it.
 
 ## Develop
 
@@ -50,8 +72,11 @@ ruff format src/ tests/ scripts/ && ruff check src/ tests/ scripts/
 uv run pytest tests/ -v
 ```
 
-## Compute
+## Stack and compute
 
-4×A100-80GB on Nautilus. Feasible to train under a ~8B trainable-param budget:
-Wan2.1-T2V-1.3B and Wan2.2-TI2V-5B (full FT). Larger WAN variants
-(Wan2.1-14B, Wan2.2-A14B MoE) are LoRA-only.
+WAN is a flow-matching Diffusion Transformer, trained with
+[DiffSynth-Studio](https://github.com/modelscope/DiffSynth-Studio) (LoRA + full FT, ZeRO-2);
+ms-swift and verl cannot train it ([`docs/wan-stack-research.md`](docs/wan-stack-research.md),
+[`docs/wan2.2-architecture.md`](docs/wan2.2-architecture.md)). Compute is 4–8×A100-80GB
+(priority 0) plus opportunistic H100 and A6000-class eval GPUs on Nautilus; the natural
+renders use Blender and VACE/Editto on the same cluster.

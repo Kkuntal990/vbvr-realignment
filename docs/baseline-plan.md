@@ -11,6 +11,13 @@ the **video's first frame**, so the metadata is just `video,prompt`.
 **Metric = VBVR-Bench `mean_score`** (In-Domain / Out-of-Domain / Overall) via
 VBVR-EvalKit. Reference comparator: VBVR-Wan2.2 (A14B) = 0.685.
 
+> **2026-09-01 note.** This baseline is shared by both halves of the programme. The
+> VLM→WAN conditioning work that followed it lives in the sibling repo
+> `../think-gen-conditioning` (formerly branch `experiment/vlm-wan-conditioning`); the
+> dataset work (prompt de-leak, VBVR-Natural) continues here in `vbvr-realignment`
+> (formerly `think-gen`). The numbers below are pre-re-score (2026-08-03 EvalKit
+> repair): corrected Overall is base 0.3026 / full-FT 0.5791 / LoRA r32 0.5866.
+
 ## Status (2026-06-20): Phases 0–5 DONE — baseline measured
 
 > **Baseline complete.** Wan2.2-TI2V-5B on the balanced 100k VBVR (1 epoch), native-res
