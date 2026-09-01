@@ -2115,3 +2115,30 @@ not proof that this model is a viable ground-truth generator.
   and final RGB-to-X-to-RGB video. Reproducible manifests live in
   `k8s/natural-vrgbx/job-corrected-*.yaml`; preparation and review code live in
   `scripts/vrgbx/`. No H100 was used.
+
+---
+
+## 2026-09-01 — deterministic task layer over appearance-only natural plate
+
+**Result: construction and motion PASS on 5/5; visual quality is mixed and remains REVIEW.**
+This route removes video diffusion entirely. An image editor receives a task-free static
+plate, while every answer-bearing object, identity, geometry and frame state is rendered
+analytically from the matched VBVR item and alpha-composited over the edited plate.
+
+- Families/variants: G-12 allotment plots, O-15 billiards table, O-17 watercolour paper,
+  O-18 aquarium tank, and O-39 corn maze. Layers were rendered at 1024 square and 16 fps
+  on non-H100 GPUs; final lengths are 96, 80, 80, 70 and 96 frames respectively.
+- The fail-closed construction gate passes every clip: family/variant/source identity,
+  task-only foreground scope, plate and encoded resolution, FPS/frame count, layer/render
+  hashes, composition provenance, analytic family invariants, and visible encoded motion.
+  First-to-middle / middle-to-final mean pixel deltas are G-12 0.742/0.502, O-15
+  0.963/0.581, O-17 4.200/4.313, O-18 1.437/1.011 and O-39 1.363/1.202.
+- Visual review: O-15 is the strongest result; G-12 and O-39 are coherent but retain
+  renderer-made grid/plant geometry. O-17 preserves the merge and final colour but its
+  pigment carriers look synthetic. O-18 preserves the ray timeline, yet the interface and
+  apparatus are not visually convincing enough. No clip is automatically admitted.
+- Artifacts: `outputs/deterministic-plate-smoke/index.html` and `gate_report.json`.
+  Reproducible code is in `render_foreground_layer.py`,
+  `compose_plate_foreground.py`, `gate_deterministic_plate_smoke.py`, and
+  `k8s/natural-foreground/job-deterministic-plate-{smoke,compose}.yaml` on branch
+  `natural-alt-route`.

@@ -10,7 +10,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 ROWS = (
     ("G-12", "allotment_plots"),
@@ -72,6 +72,18 @@ def check(name: str, passed: bool, actual: Any, expected: Any) -> dict[str, Any]
     return {"name": name, "pass": bool(passed), "actual": actual, "expected": expected}
 
 
+def timeline_deltas(item: Path) -> list[float]:
+    """Measure visible change across the encoded first, middle, and final frames."""
+    frames = [
+        Image.open(item / name).convert("RGB") for name in ("first.png", "middle.png", "final.png")
+    ]
+    deltas: list[float] = []
+    for first, second in zip(frames, frames[1:]):
+        channel_means = ImageStat.Stat(ImageChops.difference(first, second)).mean[:3]
+        deltas.append(sum(channel_means) / len(channel_means))
+    return deltas
+
+
 def main() -> None:
     """Gate every family and write a review-oriented summary."""
     args = parse_args()
@@ -84,6 +96,7 @@ def main() -> None:
         render = json.loads(render_manifest_path.read_text())
         composition = json.loads((item / "final.composition.json").read_text())
         video = probe(item / "final.mp4")
+        motion_deltas = timeline_deltas(item)
         plate_size = Image.open(item / "natural_plate.png").size
         expected_size = tuple(int(value) for value in render["renderer"]["resolution"])
         expected_frames = int(render["renderer"]["frame_count"])
@@ -122,6 +135,12 @@ def main() -> None:
                 expected_frames,
             ),
             check("fps", abs(video["fps"] - expected_fps) < 1e-6, video["fps"], expected_fps),
+            check(
+                "encoded_motion",
+                max(motion_deltas) > 0.08,
+                [round(value, 4) for value in motion_deltas],
+                "at least one timeline delta > 0.08",
+            ),
             check(
                 "composition_family",
                 composition.get("family") == family,

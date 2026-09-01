@@ -19,6 +19,14 @@ ROWS = (
     ("O-39", "corn_maze", "Preserve maze topology and the exact solution path"),
 )
 
+REVIEW_NOTES = {
+    "G-12": "Coherent collection path; grid and vehicle remain visibly renderer-made.",
+    "O-15": "Strongest result: stable table, cue and ball with a readable bounce sequence.",
+    "O-17": "Correct merge and output colour, but the pigment carriers still look synthetic.",
+    "O-18": "Ray motion is preserved, but the interface and apparatus are not yet visually convincing.",
+    "O-39": "Topology and route are stable; repeated plant geometry still has a CGI appearance.",
+}
+
 
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
@@ -64,13 +72,14 @@ def main() -> None:
         report = verdicts.get(family, {})
         verdict = str(report.get("verdict", "PENDING"))
         detail = str(report.get("detail", "Automated gate has not run yet."))
+        review_note = REVIEW_NOTES.get(family, "Human visual review is still required.")
         sections.append(
             f"""
             <section>
               <header><div><p class="eyebrow">{family} · {variant}</p>
               <h2>{html.escape(task)}</h2></div>
               <span class="badge {html.escape(verdict.lower())}">{html.escape(verdict)}</span></header>
-              <p class="detail">{html.escape(detail)}</p>
+              <p class="detail">{html.escape(detail)} <strong>Smoke review:</strong> {html.escape(review_note)}</p>
               <div class="grid">
                 {media(item / "original_vbvr.mp4", page, "Original abstract VBVR")}
                 {media(item / "layer" / "clean_plate.png", page, "Renderer-safe empty plate", True)}
