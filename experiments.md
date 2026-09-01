@@ -2011,8 +2011,8 @@ no colour key — SAM readout still wanted before scale).
 
 ## 2026-09-01 — DAR smoke: first-frame anchor plus dense state control
 
-**Result: the proposed deterministic-animation-reconstruction route now runs end to end,
-but the 100-step smoke model is not yet a production natural-video translator.** Twelve
+**Result: FAILED — the proposed deterministic-animation-reconstruction route runs end to
+end technically, but the 100-step smoke model ignores the state timeline.** Twelve
 held-out 81-frame clips were generated at 512×512 for four families and three natural
 variants each: O-15 (billiards, air hockey, bowling), O-24 (wooden dominoes, slate tiles,
 brick row), O-17 (ink rollers, watercolour paper, petri dish), and O-39 (corn, hedge, and
@@ -2028,10 +2028,15 @@ hay-bale mazes). Every output decodes as H.264 with exactly 81 frames.
 - **Data/compute:** one matched training state per family/variant (12 clips total), with a
   separate held-out state for every review case. Training and four-way inference used RTX
   A6000 GPUs; inference used 50 denoising steps, CFG 3, and matched seed 42. No H100 was used.
-- **Qualitative verdict:** the model generally retains the broad layout and motion class,
-  but the reproductions are noisy and can alter color, material, or object identity. This
-  is evidence that the control plumbing works, not evidence that DAR has solved faithful
-  natural-domain transfer. The deterministic targets remain the state-faithful reference.
+- **Failure diagnosis:** the 81 frames are distinct because their texture flickers, not
+  because the task state moves. In the O-15 billiards probe the target moving-object signal
+  spans hundreds of pixels, while the generated ball remains within roughly 3×5 px of its
+  starting position. A five-frame strip confirms that the reference ball traverses the
+  table while the generated object stays fixed. The public 24-channel input describes the
+  locked camera and is therefore static; every object-motion signal lives in the nine new,
+  initially zero-weight channels. Twelve training clips and 100 updates were insufficient
+  to make the model use them, so it copied the first-frame layout and produced noisy drift.
+  Do not scale, tune seeds, or present these clips as motion-bearing results.
 - **Artifacts:** local review page `outputs/dar-smoke/index.html`; PVC sources under
   `/outputs/dar-smoke/{data,render}`, checkpoint
   `/outputs/dar-smoke/checkpoints-a6000/dar-adapter-100.safetensors`, LoRA
