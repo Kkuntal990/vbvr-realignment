@@ -6,6 +6,9 @@ metadata:
   labels: {app: think-gen, task: deterministic-plate-compose}
 spec:
   backoffLimit: 1
+  completionMode: Indexed
+  completions: 5
+  parallelism: 5
   ttlSecondsAfterFinished: 172800
   template:
     metadata:
@@ -24,37 +27,37 @@ spec:
           python -m pip install --quiet pillow
           SRC=/outputs/deterministic-plate-src
           ROOT=/outputs/theme-smoke/deterministic-plate-smoke
-
-          while read -r FAMILY VARIANT; do
-            ITEM=$ROOT/$FAMILY/00/variants/$VARIANT
-            test -s "$ITEM/natural_plate.png"
-            test -s "$ITEM/layer/layer_manifest.json"
-            python "$SRC/scripts/themes/compose_plate_foreground.py" \
-              --plate "$ITEM/natural_plate.png" \
-              --layer-dir "$ITEM/layer" \
-              --render-manifest "$ITEM/render_manifest.json" \
-              --output "$ITEM/final.mp4" \
-              --report "$ITEM/final.composition.json"
-            cp "$ITEM/final.mp4" "$ITEM/ground_truth.mp4"
-            FRAMES=$(ffprobe -v error -select_streams v:0 \
-              -show_entries stream=nb_frames -of csv=p=0 "$ITEM/final.mp4")
-            for SPEC in "first:0" "middle:$((FRAMES / 2))" "final:$((FRAMES - 1))"; do
-              NAME=${SPEC%%:*}; IDX=${SPEC##*:}
-              ffmpeg -nostdin -hide_banner -loglevel error -y -i "$ITEM/final.mp4" \
-                -vf "select=eq(n\,$IDX)" -frames:v 1 "$ITEM/$NAME.png"
-            done
-            ffmpeg -v error -i "$ITEM/final.mp4" -f null -
-            echo "COMPOSED $FAMILY/$VARIANT ($FRAMES frames)"
-          done <<'EOF'
-          G-12 allotment_plots
-          O-15 billiards_table
-          O-17 watercolour_paper
-          O-18 aquarium_tank
-          O-39 corn_maze
-          EOF
+          case "${JOB_COMPLETION_INDEX}" in
+            0) FAMILY=G-12; VARIANT=allotment_plots ;;
+            1) FAMILY=O-15; VARIANT=billiards_table ;;
+            2) FAMILY=O-17; VARIANT=watercolour_paper ;;
+            3) FAMILY=O-18; VARIANT=aquarium_tank ;;
+            4) FAMILY=O-39; VARIANT=corn_maze ;;
+            *) echo "invalid completion index: ${JOB_COMPLETION_INDEX}" >&2; exit 2 ;;
+          esac
+          ITEM=$ROOT/$FAMILY/00/variants/$VARIANT
+          echo "COMPOSING $FAMILY/$VARIANT"
+          test -s "$ITEM/natural_plate.png"
+          test -s "$ITEM/layer/layer_manifest.json"
+          python "$SRC/scripts/themes/compose_plate_foreground.py" \
+            --plate "$ITEM/natural_plate.png" \
+            --layer-dir "$ITEM/layer" \
+            --render-manifest "$ITEM/render_manifest.json" \
+            --output "$ITEM/final.mp4" \
+            --report "$ITEM/final.composition.json"
+          cp "$ITEM/final.mp4" "$ITEM/ground_truth.mp4"
+          FRAMES=$(ffprobe -v error -select_streams v:0 \
+            -show_entries stream=nb_frames -of csv=p=0 "$ITEM/final.mp4")
+          for SPEC in "first:0" "middle:$((FRAMES / 2))" "final:$((FRAMES - 1))"; do
+            NAME=${SPEC%%:*}; IDX=${SPEC##*:}
+            ffmpeg -nostdin -hide_banner -loglevel error -y -i "$ITEM/final.mp4" \
+              -vf "select=eq(n\,$IDX)" -frames:v 1 "$ITEM/$NAME.png"
+          done
+          ffmpeg -v error -i "$ITEM/final.mp4" -f null -
+          echo "COMPOSED $FAMILY/$VARIANT ($FRAMES frames)"
         resources:
           requests: {cpu: "2", memory: 6Gi, ephemeral-storage: 10Gi}
-          limits: {cpu: "3", memory: 8Gi, ephemeral-storage: 16Gi}
+          limits: {cpu: "2", memory: 6Gi, ephemeral-storage: 10Gi}
         volumeMounts:
         - {name: outputs, mountPath: /outputs}
       volumes:
