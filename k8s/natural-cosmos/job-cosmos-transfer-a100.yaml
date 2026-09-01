@@ -1,9 +1,9 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: cosmos-transfer-run
+  name: cosmos-transfer-a100
   namespace: svcl-self-improve
-  labels: {app: think-gen, task: cosmos-transfer-run}
+  labels: {app: think-gen, task: cosmos-transfer-a100}
 spec:
   backoffLimit: 2
   completions: 1
@@ -11,12 +11,13 @@ spec:
   ttlSecondsAfterFinished: 172800
   template:
     metadata:
-      labels: {app: think-gen, task: cosmos-transfer-run}
+      labels: {app: think-gen, task: cosmos-transfer-a100}
     spec:
       restartPolicy: Never
-      # Cosmos-Transfer2.5-2B wants 65.4 GB at 720p, so this is an 80 GB card. A100 runs
-      # at priority 0 with NO priorityClassName -- opportunistic is an H100-only exception
-      # under the cluster rule, and tolerations are prohibited outright.
+      # A100 lane, priority 0 with NO priorityClassName. The H100 alternative needs
+      # `opportunistic`, which is preemptible -- a poor fit for a job whose setup alone
+      # runs several minutes. Same 80 GB, which is what Cosmos-Transfer2.5-2B wants at
+      # 720p. Tolerations stay prohibited; the node is targeted by affinity.
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -47,13 +48,22 @@ spec:
         - name: HF_TOKEN
           valueFrom: {secretKeyRef: {name: hf-token, key: token}}
         - {name: HF_HOME, value: /outputs/cache/hf}
+        # Persist uv's WHEEL CACHE, not the venv. `uv sync` re-downloads several GB of
+        # torch on every run otherwise, and this job runs at opportunistic priority where
+        # a long setup is exposed to preemption. The venv itself stays node-local: a
+        # cephfs venv would trade a slow download for slow imports of thousands of small
+        # files, which is the read pattern cephfs is worst at.
+        - {name: UV_CACHE_DIR, value: /outputs/cache/uv}
         - {name: PYTORCH_CUDA_ALLOC_CONF, value: expandable_segments:True}
         command: [bash, -lc]
         args:
         - |
           set -euo pipefail
           apt-get update -qq
-          apt-get install -y -qq git ffmpeg libgl1 libglib2.0-0 >/tmp/apt.log
+          # curl is NOT in the pytorch image and the uv installer needs it. wget and
+          # libx11-dev are what NVIDIA's own setup guide asks for.
+          apt-get install -y -qq git curl wget ffmpeg libgl1 libglib2.0-0 libx11-dev \
+            >/tmp/apt.log
           nvidia-smi --query-gpu=name,memory.total --format=csv
 
           # A SECOND isolated path, distinct from the render job's. Both jobs can be in
@@ -63,8 +73,29 @@ spec:
           CODE=/opt/cosmos-transfer2.5
 
           git clone --depth 1 https://github.com/nvidia-cosmos/cosmos-transfer2.5 "$CODE"
-          pip install --quiet -e "$CODE" || pip install --quiet -r "$CODE/requirements.txt"
-          pip install --quiet opencv-python-headless huggingface_hub
+
+          # uv, NOT pip. The project depends on cosmos-oss==0.1.0, which is not on PyPI
+          # and is resolved only through uv's lockfile -- `pip install -e` fails with
+          # "No matching distribution found", and there is no requirements.txt to fall
+          # back to. Measured, on the first H100 run.
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          # PIN PYTHON 3.10. Left to itself uv builds the venv on CPython 3.13, and
+          # flash-attn==2.7.3+cu128.torch27 publishes ONLY a cp310 wheel -- so the cu128
+          # extra fails to resolve on 3.13.
+          #
+          # And NO fallback to a plain `uv sync`. That is what happened on the previous
+          # run: the extra failed, the fallback installed a CUDA-less environment, and
+          # cosmos_oss refused at import with "CUDA extra not installed" -- ten times,
+          # once per clip, after the model had loaded. A silently degraded install is
+          # worse than a failed one.
+          ( cd "$CODE" && uv python install 3.10 && uv sync --python 3.10 --extra=cu128 )
+          PY_BIN="$CODE/.venv/bin/python"
+          test -x "$PY_BIN"
+          "$PY_BIN" -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+
+          # Our own scripts run on the system interpreter and need only these.
+          pip install --quiet opencv-python-headless huggingface_hub OpenEXR
 
           # Fail loudly and early if the gate is still unaccepted. A 403 here is a
           # one-click accept at huggingface.co/nvidia/Cosmos-Transfer2.5-2B, not a bug.
@@ -87,26 +118,37 @@ spec:
           print("weights at", path)
           PY
 
-          # The base backbone is a separate repo and is not gated.
+          # The backbone is a SEPARATE repo and is SEPARATELY GATED. Note the trap:
+          # https://huggingface.co/api/models/<repo> returns 200 for a gated repo, so an
+          # API-metadata check reports access that a file download does not have. Only
+          # fetching an actual file tells the truth.
           python - <<'PY'
-          import os
+          import os, sys
           from huggingface_hub import snapshot_download
-          print("base at", snapshot_download(
-              "nvidia/Cosmos-Predict2.5-2B",
-              local_dir="/outputs/models/Cosmos-Predict2.5-2B",
-              token=os.environ["HF_TOKEN"],
-          ))
+          try:
+              print("base at", snapshot_download(
+                  "nvidia/Cosmos-Predict2.5-2B",
+                  local_dir="/outputs/models/Cosmos-Predict2.5-2B",
+                  token=os.environ["HF_TOKEN"],
+              ))
+          except Exception as exc:
+              print(f"FAILED to fetch Cosmos-Predict2.5-2B: {exc}", file=sys.stderr)
+              print("Transfer2.5 is built on this backbone and BOTH gates must be "
+                    "accepted. Accept it at "
+                    "https://huggingface.co/nvidia/Cosmos-Predict2.5-2B", file=sys.stderr)
+              raise
           PY
 
           # Rebuild the specs EDGE ONLY for this pass: only edge has a distilled
           # checkpoint, so asking for depth here would silently ask for a branch whose
           # weights were never fetched.
-          python "$SRC/scripts/themes/prepare_cosmos_transfer.py" \
+          python3 "$SRC/scripts/themes/prepare_cosmos_transfer.py" \
             --render-root /outputs/theme-smoke/cosmos-in \
             --output-root "$INPUTS" \
             --families O-15,O-39,O-24,O-17,G-168 \
             --variants-per-family 2 --samples-per-variant 1 \
             --edge-weight 1.0 --depth-weight 0 --seg-weight 0 \
+            --num-steps "$NUM_STEPS" --guidance "$GUIDANCE" \
             --report /outputs/analysis/cosmos_prepare_v1.json
 
           mkdir -p "$OUT"
@@ -119,9 +161,14 @@ spec:
               echo "skip $NAME -- already generated"; continue
             fi
             echo "=== generating $NAME ==="
-            ( cd "$INPUTS" && python "$CODE/examples/inference.py" \
-                -i "$SPEC" -o "$OUT/$NAME" \
-                --num_steps "$NUM_STEPS" --guidance "$GUIDANCE" ) \
+            # The CLI is tyro, and its only documented arguments are -i and -o.
+            # num_steps and guidance are SPEC keys, written by prepare above -- passing
+            # them as flags is what an argparse-shaped guess would do, and it fails.
+            # cwd stays at $INPUTS: control_path and prompt_path in the spec are
+            # relative to it, and running from $CODE would resolve them against the
+            # wrong root.
+            ( cd "$INPUTS" && "$PY_BIN" "$CODE/examples/inference.py" \
+                -i "$SPEC" -o "$OUT/$NAME" ) \
               || echo "FAILED $NAME (continuing)"
             nvidia-smi --query-gpu=memory.used --format=csv,noheader
           done
@@ -134,11 +181,10 @@ spec:
           # O-39 and O-24 carry distributed answers that cannot be repaired, so they are
           # verified and rejected on failure. A family accepting 0 of N is a result about
           # the route, not a threshold to relax.
-          pip install --quiet OpenEXR
-          python "$SRC/scripts/themes/gate_cosmos_output.py" \
+          python3 "$SRC/scripts/themes/gate_cosmos_output.py" \
             --generated "$OUT" \
             --reference "$INPUTS" \
-            --manifest "$INPUTS/prepare_report.json" \
+            --manifest /outputs/analysis/cosmos_prepare_v1.json \
             --output /outputs/cosmos-transfer/final-v1 \
             --report /outputs/analysis/cosmos_gate_v1.json
 

@@ -82,7 +82,16 @@ spec:
           # back to. Measured, on the first H100 run.
           curl -LsSf https://astral.sh/uv/install.sh | sh
           export PATH="$HOME/.local/bin:$PATH"
-          ( cd "$CODE" && (uv sync --extra=cu128 || uv sync) )
+          # PIN PYTHON 3.10. Left to itself uv builds the venv on CPython 3.13, and
+          # flash-attn==2.7.3+cu128.torch27 publishes ONLY a cp310 wheel -- so the cu128
+          # extra fails to resolve on 3.13.
+          #
+          # And NO fallback to a plain `uv sync`. That is what happened on the previous
+          # run: the extra failed, the fallback installed a CUDA-less environment, and
+          # cosmos_oss refused at import with "CUDA extra not installed" -- ten times,
+          # once per clip, after the model had loaded. A silently degraded install is
+          # worse than a failed one.
+          ( cd "$CODE" && uv python install 3.10 && uv sync --python 3.10 --extra=cu128 )
           PY_BIN="$CODE/.venv/bin/python"
           test -x "$PY_BIN"
           "$PY_BIN" -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
@@ -177,7 +186,7 @@ spec:
           python3 "$SRC/scripts/themes/gate_cosmos_output.py" \
             --generated "$OUT" \
             --reference "$INPUTS" \
-            --manifest "$INPUTS/prepare_report.json" \
+            --manifest /outputs/analysis/cosmos_prepare_v1.json \
             --output /outputs/cosmos-transfer/final-v1 \
             --report /outputs/analysis/cosmos_gate_v1.json
 
