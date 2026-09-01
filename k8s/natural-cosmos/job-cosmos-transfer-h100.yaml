@@ -50,6 +50,12 @@ spec:
         - name: HF_TOKEN
           valueFrom: {secretKeyRef: {name: hf-token, key: token}}
         - {name: HF_HOME, value: /outputs/cache/hf}
+        # Persist uv's WHEEL CACHE, not the venv. `uv sync` re-downloads several GB of
+        # torch on every run otherwise, and this job runs at opportunistic priority where
+        # a long setup is exposed to preemption. The venv itself stays node-local: a
+        # cephfs venv would trade a slow download for slow imports of thousands of small
+        # files, which is the read pattern cephfs is worst at.
+        - {name: UV_CACHE_DIR, value: /outputs/cache/uv}
         - {name: PYTORCH_CUDA_ALLOC_CONF, value: expandable_segments:True}
         command: [bash, -lc]
         args:
