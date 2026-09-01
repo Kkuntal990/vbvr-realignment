@@ -36,6 +36,12 @@ spec:
         # strictly 93 frames. Start there -- it is the cheapest way to learn whether the
         # model produces anything coherent for billiards and dominoes, which are far
         # outside its Physical-AI training domain.
+        #
+        # The checkpoints are PER BRANCH -- general/{edge,depth,seg,blur} are separate
+        # files and only edge has a distilled variant -- so this first pass is EDGE ONLY
+        # and the specs are rebuilt with depth weight 0 below. Multi-control means the
+        # non-distilled checkpoints and many more steps; earn that with a coherence
+        # result first rather than paying for it up front.
         - {name: NUM_STEPS, value: "4"}
         - {name: GUIDANCE, value: "3"}
         - name: HF_TOKEN
@@ -77,6 +83,28 @@ spec:
               raise
           print("weights at", path)
           PY
+
+          # The base backbone is a separate repo and is not gated.
+          python - <<'PY'
+          import os
+          from huggingface_hub import snapshot_download
+          print("base at", snapshot_download(
+              "nvidia/Cosmos-Predict2.5-2B",
+              local_dir="/outputs/models/Cosmos-Predict2.5-2B",
+              token=os.environ["HF_TOKEN"],
+          ))
+          PY
+
+          # Rebuild the specs EDGE ONLY for this pass: only edge has a distilled
+          # checkpoint, so asking for depth here would silently ask for a branch whose
+          # weights were never fetched.
+          python "$SRC/scripts/themes/prepare_cosmos_transfer.py" \
+            --render-root /outputs/theme-smoke/cosmos-in \
+            --output-root "$INPUTS" \
+            --families O-15,O-39,O-24,O-17,G-168 \
+            --variants-per-family 2 --samples-per-variant 1 \
+            --edge-weight 1.0 --depth-weight 0 --seg-weight 0 \
+            --report /outputs/analysis/cosmos_prepare_v1.json
 
           mkdir -p "$OUT"
           # One spec per clip; run them in sequence so a single failure does not take the
