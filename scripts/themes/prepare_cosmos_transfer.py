@@ -159,6 +159,12 @@ def parse_args() -> argparse.Namespace:
         "high weight and must never be used alone; hold it at 0 until edge+depth is stable.",
     )
     parser.add_argument("--guidance", type=float, default=3.0)
+    parser.add_argument(
+        "--num-steps",
+        type=int,
+        default=4,
+        help="Sampling steps. The distilled checkpoints require exactly 4.",
+    )
     parser.add_argument("--report", type=Path, default=None)
     return parser.parse_args()
 
@@ -609,10 +615,14 @@ def write_specs(clips: list[ClipInputs], args: argparse.Namespace) -> None:
     spec_dir.mkdir(parents=True, exist_ok=True)
     written = []
     for clip in clips:
+        # num_steps and guidance live in the SPEC, not on the command line: the CLI is
+        # tyro, whose only documented arguments are -i (spec) and -o (output dir), and
+        # the distilled checkpoints REQUIRE num_steps=4.
         spec: dict[str, Any] = {
             "prompt_path": f"prompts/{clip.family}.{clip.variant}.json",
             "video_path": str(clip.video.relative_to(args.output_root)),
             "guidance": args.guidance,
+            "num_steps": args.num_steps,
         }
         for control in clip.controls:
             spec[control.name] = control.to_dict(args.output_root)
