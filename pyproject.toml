@@ -26,6 +26,10 @@ dev = [
 # them all. src/think_gen itself does not use it, hence an extra, not a dep.
 themes = [
     "opencv-python-headless>=4.10",
+    # opencv-python-headless 5.x is built with OpenEXR: NO -- measured -- so cv2.imread
+    # returns None for every .exr. The renderer's index and vector passes are EXR because
+    # PNG would rescale raw integer object ids into [0,1] and merge two objects.
+    "OpenEXR>=3.2",
 ]
 
 [build-system]

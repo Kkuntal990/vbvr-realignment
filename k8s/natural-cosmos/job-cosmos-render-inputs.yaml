@@ -108,7 +108,10 @@ spec:
           done
 
           echo "=== renders complete; building Cosmos control inputs ==="
-          pip install --quiet numpy
+          # OpenEXR, not cv2: opencv-python-headless 5.x is built with OpenEXR: NO, so
+          # cv2.imread returns None for every .exr and the index pass -- the whole reason
+          # this route has exact controls -- would silently fall back to Canny estimates.
+          pip install --quiet numpy OpenEXR
           python "$SRC/scripts/themes/prepare_cosmos_transfer.py" \
             --render-root "$OUT" \
             --output-root /outputs/cosmos-transfer/inputs-v1 \

@@ -39,8 +39,8 @@ spec:
               assert torch.__version__.startswith("2.4."), torch.__version__
               assert transformers.__version__ == "4.51.3", transformers.__version__
               PY
-              export PYTHONPATH="/outputs/think-gen-src-dar-ad1bacf:${PYTHONPATH:-}"
-              python /outputs/think-gen-src-dar-ad1bacf/scripts/dar/patch_videox_fun.py \
+              export PYTHONPATH="/outputs/think-gen-src-dar-runtime:${PYTHONPATH:-}"
+              python /outputs/think-gen-src-dar-runtime/scripts/dar/patch_videox_fun.py \
                 /workspace/VideoX-Fun
               python -m py_compile scripts/wan2.2_fun/train_dar_lora.py \
                 videox_fun/pipeline/pipeline_wan2_2_fun_control.py

@@ -254,11 +254,25 @@ def verify_roundtrip(written: list[np.ndarray], path: Path, label: str) -> str |
         for a, b in zip(written, decoded)
     )
     if label == "seg":
-        # A seg map is flat regions; ANY drift means a boundary moved, so measure the
-        # fraction of pixels that changed at all rather than the peak difference.
-        changed = max(float(np.mean(np.any(a != b, axis=2))) for a, b in zip(written, decoded))
-        if changed > MAX_SEG_BOUNDARY_DRIFT:
-            return f"seg: {changed:.4%} of pixels changed through the codec"
+        # Raw pixel equality is the WRONG test here, measured: the yuv444p CRF 0 path
+        # comes back with a peak drift of 1 on 15% of pixels, which is BGR->YUV rounding
+        # and nothing else, while the lossy path drifts by 5 and genuinely smears
+        # boundaries. Flagging the rounding would have failed every clip and buried the
+        # real failures in noise.
+        #
+        # What matters is whether a pixel still names the SAME OBJECT. Colours are hashed
+        # far apart on purpose, so nearest-colour classification is stable under +/-1 and
+        # moves only when a boundary actually does.
+        palette = np.unique(np.concatenate([f.reshape(-1, 3) for f in written]), axis=0)
+        moved = 0.0
+        for before, after in zip(written, decoded):
+            distances = np.linalg.norm(
+                after.reshape(-1, 1, 3).astype(np.int16) - palette.reshape(1, -1, 3), axis=2
+            )
+            snapped = palette[distances.argmin(axis=1)].reshape(after.shape)
+            moved = max(moved, float(np.mean(np.any(snapped != before, axis=2))))
+        if moved > MAX_SEG_BOUNDARY_DRIFT:
+            return f"seg: {moved:.4%} of pixels changed OBJECT through the codec"
         return None
     if drift > MAX_DEPTH_DRIFT:
         return f"{label}: peak round-trip drift {drift:.1f}/255"
@@ -276,6 +290,45 @@ def index_colour(index: int) -> tuple[int, int, int]:
     digest = hashlib.sha256(f"seg:{index}".encode()).digest()
     # Keep every channel clear of black, which is the background convention.
     return tuple(int(40 + (value / 255.0) * 215) for value in digest[:3])
+
+
+def read_exr(path: Path) -> np.ndarray | None:
+    """Read one channel of an EXR pass as a float array.
+
+    ``cv2`` cannot do this. opencv-python-headless 5.0.0 is built with ``OpenEXR: NO``
+    -- measured, not assumed -- so ``imread`` returns None for every .exr and the exact
+    G-buffers this whole route depends on would silently degrade to Canny estimates. The
+    OpenEXR bindings are the reader that works.
+
+    Blender writes the index into all of R, G and B (they are identical), plus an alpha
+    that is 1.0 everywhere. Reading the first channel alphabetically would therefore pick
+    ``A`` and report a single uniform "index" -- which is exactly what it looks like when
+    the pass is broken, so the channel is named explicitly.
+
+    Args:
+        path: An .exr written by the renderer's File Output node.
+
+    Returns:
+        A float32 HxW array, or None if the file cannot be read.
+    """
+    try:
+        import Imath
+        import OpenEXR
+    except ImportError:
+        logger.error("OpenEXR bindings missing; pip install OpenEXR to read .exr passes")
+        return None
+    try:
+        handle = OpenEXR.InputFile(str(path))
+        header = handle.header()
+        window = header["dataWindow"]
+        width = window.max.x - window.min.x + 1
+        height = window.max.y - window.min.y + 1
+        channel = "R" if "R" in header["channels"] else next(iter(header["channels"]))
+        raw = handle.channel(channel, Imath.PixelType(Imath.PixelType.FLOAT))
+        return np.frombuffer(raw, dtype=np.float32).reshape(height, width)
+    except Exception as exc:  # noqa: BLE001 - any EXR failure is a hard stop for this pass
+        logger.warning("could not read EXR %s: %s", path, exc)
+        return None
 
 
 def load_gbuffer(gbuffer_dir: Path, label: str, count: int) -> list[np.ndarray] | None:
@@ -297,9 +350,7 @@ def load_gbuffer(gbuffer_dir: Path, label: str, count: int) -> list[np.ndarray] 
         return None
     frames = []
     for path in paths[:count]:
-        # EXR carries the raw float/integer passes; cv2 needs to be told not to convert.
-        flags = cv2.IMREAD_UNCHANGED if path.suffix == ".exr" else cv2.IMREAD_COLOR
-        image = cv2.imread(str(path), flags)
+        image = read_exr(path) if path.suffix == ".exr" else cv2.imread(str(path))
         if image is None:
             logger.warning("could not read %s", path)
             return None

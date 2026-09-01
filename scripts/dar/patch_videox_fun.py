@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Patch a pinned VideoX-Fun checkout with the minimal DAR training hooks.
 
-The upstream trainer remains authoritative.  This script makes six auditable changes:
+The upstream trainer remains authoritative.  This script makes auditable changes:
 load the aligned geometry dataset, widen the adapter, unfreeze it alongside PEFT LoRA,
 concatenate geometry after camera temporal packing, and save the adapter with each LoRA.
+It also guards imports for unrelated self-forcing models that require newer PyTorch APIs;
+the pinned Wan control model does not use those classes.
 Every replacement is count-checked so an upstream drift fails before consuming GPUs.
 """
 
@@ -167,10 +169,39 @@ def patch_pipeline(root: Path) -> Path:
     return path
 
 
+def patch_model_imports(root: Path) -> Path:
+    """Make optional, unused self-forcing models genuinely optional on PyTorch 2.4."""
+    path = root / "videox_fun/models/__init__.py"
+    text = path.read_text()
+    text = replace_once(
+        text,
+        "from .wan_transformer3d_lingbot_world_fast import \\\n"
+        "    WanTransformer3DModel_LingbotWorldFast",
+        "try:\n"
+        "    from .wan_transformer3d_lingbot_world_fast import \\\n"
+        "        WanTransformer3DModel_LingbotWorldFast\n"
+        "except ModuleNotFoundError:\n"
+        "    WanTransformer3DModel_LingbotWorldFast = None",
+        "optional LingBot fast import",
+    )
+    text = replace_once(
+        text,
+        "from .wan_transformer3d_self_forcing import WanTransformer3DModel_SelfForcing",
+        "try:\n"
+        "    from .wan_transformer3d_self_forcing import WanTransformer3DModel_SelfForcing\n"
+        "except ModuleNotFoundError:\n"
+        "    WanTransformer3DModel_SelfForcing = None",
+        "optional self-forcing import",
+    )
+    path.write_text(text)
+    return path
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path)
     args = parser.parse_args()
+    print(patch_model_imports(args.checkout))
     print(patch_trainer(args.checkout))
     print(patch_pipeline(args.checkout))
 

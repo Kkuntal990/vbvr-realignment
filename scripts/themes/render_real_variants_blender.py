@@ -8275,7 +8275,10 @@ def render_item(
                 "name": "Blender",
                 "version": bpy.app.version_string,
                 "engine": scene.render.engine,
-                "resolution": [args.resolution, args.resolution],
+                # Read the SCENE, not the args: --resolution-y makes the frame
+                # non-square, and a manifest that reports a square anyway is worse than
+                # one that omits the field -- downstream code maps key points through it.
+                "resolution": [scene.render.resolution_x, scene.render.resolution_y],
                 "samples": args.samples,
                 "lighting": LIGHTING.to_dict(),
                 "camera": CAMERA.to_dict(),
