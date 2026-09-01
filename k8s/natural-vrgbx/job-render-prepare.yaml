@@ -14,7 +14,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: render
-          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+          image: python:3.11-slim-bookworm
           command: ["bash", "-lc"]
           args:
             - |
