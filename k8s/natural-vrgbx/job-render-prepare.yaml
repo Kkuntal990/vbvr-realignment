@@ -1,0 +1,69 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-vrgbx-render-prepare
+  namespace: svcl-self-improve
+  labels: {app: natural-vrgbx, task: render-prepare}
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: natural-vrgbx, task: render-prepare}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values: [NVIDIA-RTX-A6000]
+      containers:
+        - name: render
+          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -euo pipefail
+              apt-get update -qq
+              apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 \
+                libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 \
+                libwayland-client0 >/tmp/apt.log
+              pip install --no-cache-dir 'numpy==1.26.4' 'opencv-python-headless==4.10.0.84'
+              nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+              curl -fL --retry 4 \
+                https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz \
+                -o /tmp/blender.tar.xz
+              tar -xJf /tmp/blender.tar.xz -C /opt
+              SRC=/outputs/think-gen-src-vrgbx
+              ROOT=/outputs/vrgbx-smoke
+              /opt/blender-4.3.2-linux-x64/blender --background --python-exit-code 1 \
+                --python "$SRC/scripts/themes/render_real_variants_blender.py" -- \
+                --input-root /outputs/theme-real-v3-workspace/outputs/theme-smoke/review-v2 \
+                --output-root "$ROOT/render" \
+                --assets-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/textures \
+                --hdri-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/hdri \
+                --pbr-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/pbr \
+                --families O-15 --variants billiards_table --num-samples 1 \
+                --resolution 832 --resolution-y 480 --samples 8 --scene-detail real \
+                --camera perspective --camera-tilt 0 --sun --real-geometry --asset-tier v2 \
+                --aov --normal-space camera --overwrite --engine cycles --device optix \
+                2>&1 | tee "$ROOT/render.log"
+              python "$SRC/scripts/vrgbx/prepare_smoke.py" \
+                --render-dir "$ROOT/render/O-15/00/variants/billiards_table" \
+                --reference /outputs/theme-smoke/natural-realism-gallery/O-15/00/variants/billiards_table/arm_c_first.png \
+                --output-dir "$ROOT/input" --frames 49 --fps 15 --width 832 --height 480 \
+                2>&1 | tee "$ROOT/prepare.log"
+          resources:
+            requests: {cpu: "2", memory: 12Gi, ephemeral-storage: 20Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "4", memory: 20Gi, ephemeral-storage: 20Gi, nvidia.com/gpu: "1"}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: dev-shm
+          emptyDir: {medium: Memory, sizeLimit: 8Gi}

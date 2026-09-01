@@ -1,0 +1,62 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-vrgbx-setup
+  namespace: svcl-self-improve
+  labels: {app: natural-vrgbx, task: setup}
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: natural-vrgbx, task: setup}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: setup
+          image: pytorch/pytorch:2.5.0-cuda12.4-cudnn9-devel
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -euo pipefail
+              apt-get update -qq
+              apt-get install -y -qq git ffmpeg >/tmp/apt.log
+              DEST=/outputs/tools/V-RGBX
+              SCRATCH=/scratch/vrgbx
+              REPO_SHA=4de559b89f3ea469fc4659fc0d4adf47d1b708d3
+              WEIGHTS_SHA=3776946b084d5e89dda0416889bb216f85e350f5
+              mkdir -p "$DEST" "$SCRATCH"
+              git clone https://github.com/Aleafy/V-RGBX.git "$SCRATCH/repo"
+              git -C "$SCRATCH/repo" checkout "$REPO_SHA"
+              test "$(git -C "$SCRATCH/repo" rev-parse HEAD)" = "$REPO_SHA"
+              python -m venv --system-site-packages "$SCRATCH/venv"
+              source "$SCRATCH/venv/bin/activate"
+              pip install --no-cache-dir --upgrade pip wheel
+              pip install --no-cache-dir -e "$SCRATCH/repo"
+              python -c 'import torch, cv2, imageio, transformers, vrgbx; print(torch.__version__)'
+              python -c "from huggingface_hub import hf_hub_download; hf_hub_download(repo_id='aleafy/V-RGBX', filename='vrgbx_forward_renderer.safetensors', revision='$WEIGHTS_SHA', local_dir='$DEST')"
+              test "$(stat -c %s "$DEST/vrgbx_forward_renderer.safetensors")" -eq 2838522864
+              printf '%s\n' "$REPO_SHA" > "$DEST/repo.sha"
+              printf '%s\n' "$WEIGHTS_SHA" > "$DEST/weights.sha"
+              tar -C "$SCRATCH" -czf "$DEST/repo.tar.gz.tmp" repo
+              mv "$DEST/repo.tar.gz.tmp" "$DEST/repo.tar.gz"
+              tar -C "$SCRATCH" -czf "$DEST/venv.tar.gz.tmp" venv
+              mv "$DEST/venv.tar.gz.tmp" "$DEST/venv.tar.gz"
+              ls -lh "$DEST"
+          env:
+            - name: HF_HOME
+              value: /outputs/cache/hf
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef: {name: hf-token, key: token, optional: true}
+          resources:
+            requests: {cpu: "8", memory: 24Gi, ephemeral-storage: 40Gi}
+            limits: {cpu: "8", memory: 32Gi, ephemeral-storage: 40Gi}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: scratch, mountPath: /scratch}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: scratch
+          emptyDir: {sizeLimit: 40Gi}
