@@ -66,9 +66,14 @@ spec:
           MODULES=""
           for F in $FACTORIES; do MODULES="$MODULES ${F%.*}"; done
           for attempt in $(seq 1 12); do
+            # `|| true` is load-bearing under `set -e -o pipefail`: the whole point of this
+            # probe is that the import FAILS, so without it the first missing module kills
+            # the script instead of being installed. The previous pod exited 1 here having
+            # printed nothing past "=== import preflight ===".
             MISSING=$(
               for M in $MODULES; do
-                python -c "import $M" 2>&1 | sed -n "s/.*No module named '\([^']*\)'.*/\1/p"
+                { python -c "import $M" 2>&1 || true; } \
+                  | sed -n "s/.*No module named '\([^']*\)'.*/\1/p"
               done | sort -u | head -1
             )
             [ -z "$MISSING" ] && { echo "preflight clean after $((attempt - 1)) install(s)"; break; }
