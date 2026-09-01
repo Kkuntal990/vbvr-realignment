@@ -52,6 +52,11 @@ class DarImageVideoControlDataset(ImageVideoControlDataset):
         # subject conditioning is enabled, so omit the unused null value.
         if sample.get("subject_image") is None:
             sample.pop("subject_image", None)
+        # The upstream non-bucket loader also omits the reference tensor required by
+        # ``control_camera_ref``; its bucket collator normally derives this same value.
+        # Our smoke fixes the reference policy to the first frame, so construct the
+        # equivalent [1,C,H,W] tensor directly without another decode or transform.
+        sample.setdefault("ref_pixel_values", sample["pixel_values"][:1].clone())
         record = self.dataset[int(sample["idx"]) % len(self.dataset)]
         camera_path = self._resolve(record["camera_file_path"])
         camera = process_pose_file(
