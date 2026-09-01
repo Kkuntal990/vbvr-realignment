@@ -46,6 +46,12 @@ class DarImageVideoControlDataset(ImageVideoControlDataset):
 
     def __getitem__(self, index: int) -> dict[str, Any]:
         sample = super().__getitem__(index)
+        # Upstream always inserts ``subject_image=None`` when subject conditioning is
+        # disabled.  Its trainer uses PyTorch's default collator, which cannot collate
+        # None even at batch size one.  The training path never reads this field unless
+        # subject conditioning is enabled, so omit the unused null value.
+        if sample.get("subject_image") is None:
+            sample.pop("subject_image", None)
         record = self.dataset[int(sample["idx"]) % len(self.dataset)]
         camera_path = self._resolve(record["camera_file_path"])
         camera = process_pose_file(
