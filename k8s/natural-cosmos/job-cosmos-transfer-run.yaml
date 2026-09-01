@@ -1,0 +1,110 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cosmos-transfer-run
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: cosmos-transfer-run}
+spec:
+  backoffLimit: 2
+  completions: 1
+  parallelism: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: cosmos-transfer-run}
+    spec:
+      restartPolicy: Never
+      # Cosmos-Transfer2.5-2B wants 65.4 GB at 720p, so this is an 80 GB card. A100 runs
+      # at priority 0 with NO priorityClassName -- opportunistic is an H100-only exception
+      # under the cluster rule, and tolerations are prohibited outright.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A100-SXM4-80GB]
+      containers:
+      - name: transfer
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        env:
+        - {name: INPUTS, value: /outputs/cosmos-transfer/inputs-v1}
+        - {name: OUT, value: /outputs/cosmos-transfer/out-v1}
+        - {name: MODEL_DIR, value: /outputs/models/Cosmos-Transfer2.5-2B}
+        # The distilled edge checkpoint exists precisely for short clips: 4 steps,
+        # strictly 93 frames. Start there -- it is the cheapest way to learn whether the
+        # model produces anything coherent for billiards and dominoes, which are far
+        # outside its Physical-AI training domain.
+        - {name: NUM_STEPS, value: "4"}
+        - {name: GUIDANCE, value: "3"}
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token}}
+        - {name: HF_HOME, value: /outputs/cache/hf}
+        - {name: PYTORCH_CUDA_ALLOC_CONF, value: expandable_segments:True}
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq git ffmpeg libgl1 libglib2.0-0 >/tmp/apt.log
+          nvidia-smi --query-gpu=name,memory.total --format=csv
+
+          SRC=/outputs/think-gen-cosmos-src
+          CODE=/opt/cosmos-transfer2.5
+
+          git clone --depth 1 https://github.com/nvidia-cosmos/cosmos-transfer2.5 "$CODE"
+          pip install --quiet -e "$CODE" || pip install --quiet -r "$CODE/requirements.txt"
+          pip install --quiet opencv-python-headless huggingface_hub
+
+          # Fail loudly and early if the gate is still unaccepted. A 403 here is a
+          # one-click accept at huggingface.co/nvidia/Cosmos-Transfer2.5-2B, not a bug.
+          mkdir -p "$MODEL_DIR"
+          python - <<'PY'
+          import os, sys
+          from huggingface_hub import snapshot_download
+          try:
+              path = snapshot_download(
+                  "nvidia/Cosmos-Transfer2.5-2B",
+                  local_dir=os.environ["MODEL_DIR"],
+                  allow_patterns=["*.json", "*.md", "distilled/general/edge/*"],
+                  token=os.environ["HF_TOKEN"],
+              )
+          except Exception as exc:
+              print(f"FAILED to fetch Cosmos-Transfer2.5-2B: {exc}", file=sys.stderr)
+              print("If this is a 403, accept the model gate at "
+                    "https://huggingface.co/nvidia/Cosmos-Transfer2.5-2B", file=sys.stderr)
+              raise
+          print("weights at", path)
+          PY
+
+          mkdir -p "$OUT"
+          # One spec per clip; run them in sequence so a single failure does not take the
+          # batch with it and the peak memory reading stays attributable.
+          for SPEC in "$INPUTS"/specs/*.json; do
+            NAME=$(basename "$SPEC" .json)
+            [ "$NAME" = "batch" ] && continue
+            if [ -s "$OUT/$NAME/output.mp4" ]; then
+              echo "skip $NAME -- already generated"; continue
+            fi
+            echo "=== generating $NAME ==="
+            ( cd "$INPUTS" && python "$CODE/examples/inference.py" \
+                -i "$SPEC" -o "$OUT/$NAME" \
+                --num_steps "$NUM_STEPS" --guidance "$GUIDANCE" ) \
+              || echo "FAILED $NAME (continuing)"
+            nvidia-smi --query-gpu=memory.used --format=csv,noheader
+          done
+
+          echo "=== generated clips ==="
+          find "$OUT" -name "*.mp4" | wc -l
+        resources:
+          limits: {cpu: "12", memory: 96Gi, ephemeral-storage: 60Gi, nvidia.com/a100: "1"}
+          requests: {cpu: "8", memory: 64Gi, ephemeral-storage: 40Gi, nvidia.com/a100: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 16Gi}
