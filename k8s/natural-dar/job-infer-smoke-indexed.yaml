@@ -23,7 +23,7 @@ spec:
               - matchExpressions:
                   - key: nvidia.com/gpu.product
                     operator: In
-                    values: [NVIDIA-RTX-A6000, NVIDIA-A40, NVIDIA-L40, NVIDIA-L40S]
+                    values: [NVIDIA-RTX-A6000]
                   - key: kubernetes.io/hostname
                     operator: NotIn
                     values: [uicnrp-fiona2.evl.uic.edu]
@@ -75,8 +75,8 @@ spec:
                   fieldPath: metadata.annotations['batch.kubernetes.io/job-completion-index']
             - {name: PYTHONUNBUFFERED, value: "1"}
           resources:
-            requests: {cpu: "4", memory: 32Gi, nvidia.com/gpu: "1"}
-            limits: {cpu: "6", memory: 96Gi, nvidia.com/gpu: "1"}
+            requests: {cpu: "4", memory: 32Gi, nvidia.com/rtxa6000: "1"}
+            limits: {cpu: "6", memory: 96Gi, nvidia.com/rtxa6000: "1"}
           volumeMounts:
             - {name: outputs, mountPath: /outputs}
             - {name: dev-shm, mountPath: /dev/shm}
