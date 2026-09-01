@@ -138,7 +138,17 @@ def wide_reference(image: np.ndarray, width: int, height: int) -> np.ndarray:
 def tracking_centres(
     frames: list[np.ndarray], colour_rgb: list[float]
 ) -> tuple[list[list[float]], float]:
-    target_bgr = np.asarray(colour_rgb[::-1], dtype=np.float32) * 255.0
+    # The compositor writes a Standard-view PNG. Tracking colours are authored as
+    # linear RGB node values, so the stored PNG bytes are sRGB-encoded even though
+    # the pass is otherwise un-tonemapped. Comparing the linear values directly to
+    # those bytes makes every valid object disappear from the tracker.
+    linear_rgb = np.asarray(colour_rgb, dtype=np.float32)
+    srgb = np.where(
+        linear_rgb <= 0.0031308,
+        linear_rgb * 12.92,
+        1.055 * np.power(linear_rgb, 1.0 / 2.4) - 0.055,
+    )
+    target_bgr = srgb[::-1] * 255.0
     centres: list[list[float]] = []
     areas: list[int] = []
     for frame in frames:
