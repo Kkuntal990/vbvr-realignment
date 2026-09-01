@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import inspect
 import json
 import logging
 import sys
@@ -125,7 +126,16 @@ def bake_one(factory_path: str, index: int, seed: int, out_dir: Path) -> BakedAs
     factory_cls = getattr(module, class_name)
 
     reset_scene()
-    factory = factory_cls(factory_seed=seed)
+    # The factory constructors are not uniform. AssetFactory takes `factory_seed`, but the
+    # tree family takes a positional `seed` -- BushFactory.__init__(self, seed, coarse=...)
+    # -- and passing the wrong one raises before any geometry is built. Measured: all three
+    # BushFactory variants failed with "missing 1 required positional argument: 'seed'"
+    # while MaizeMonocotFactory baked fine in the same run.
+    params = inspect.signature(factory_cls.__init__).parameters
+    if "factory_seed" in params:
+        factory = factory_cls(factory_seed=seed)
+    else:
+        factory = factory_cls(seed)
     # distance=0 is passed explicitly so spawn_asset never reaches
     # detail.scatter_res_distance(), which is gin-configurable and raises when the example
     # scripts' gin files have not been loaded.
@@ -230,8 +240,14 @@ def main() -> None:
 
     # Fail loudly on an empty bake. The first attempt at this step "Completed" green while
     # producing zero files, because every factory failed inside a `|| continue`.
-    if not baked:
-        logger.error("no assets were baked -- failing so this does not read as success")
+    #
+    # Per FACTORY, not just overall: the second attempt baked three maize plants and zero
+    # bushes and still exited 0, which reads as success and leaves the missing half to be
+    # discovered by a downstream job.
+    empty = [f for f in args.factory if not any(a.factory == f for a in baked)]
+    if empty:
+        for factory_path in empty:
+            logger.error("factory produced nothing: %s", factory_path)
         sys.exit(1)
 
 
