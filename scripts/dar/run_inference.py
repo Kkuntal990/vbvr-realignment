@@ -46,20 +46,20 @@ def main() -> None:
     subpath = kwargs.get("transformer_low_noise_model_subpath", "transformer")
     dtype = torch.bfloat16
     transformer = Wan2_2Transformer3DModel.from_pretrained(
-        args.model / subpath,
+        str(args.model / subpath),
         transformer_additional_kwargs=kwargs,
         torch_dtype=dtype,
     )
     load_dar_adapter(transformer, args.adapter)
     vae = AutoencoderKLWan3_8.from_pretrained(
-        args.model / config["vae_kwargs"].get("vae_subpath", "vae"),
+        str(args.model / config["vae_kwargs"].get("vae_subpath", "vae")),
         additional_kwargs=OmegaConf.to_container(config["vae_kwargs"]),
     ).to(dtype)
     tokenizer = AutoTokenizer.from_pretrained(
-        args.model / config["text_encoder_kwargs"].get("tokenizer_subpath", "tokenizer")
+        str(args.model / config["text_encoder_kwargs"].get("tokenizer_subpath", "tokenizer"))
     )
     text_encoder = WanT5EncoderModel.from_pretrained(
-        args.model / config["text_encoder_kwargs"].get("text_encoder_subpath", "text_encoder"),
+        str(args.model / config["text_encoder_kwargs"].get("text_encoder_subpath", "text_encoder")),
         additional_kwargs=OmegaConf.to_container(config["text_encoder_kwargs"]),
         low_cpu_mem_usage=True,
         torch_dtype=dtype,
