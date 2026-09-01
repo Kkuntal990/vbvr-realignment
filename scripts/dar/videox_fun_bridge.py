@@ -58,7 +58,8 @@ class DarImageVideoControlDataset(ImageVideoControlDataset):
                 f"{camera_path}: {camera.shape[0]} camera frames != "
                 f"{sample['pixel_values'].shape[0]} RGB frames"
             )
-        camera_tensor = torch.from_numpy(camera).permute(0, 3, 1, 2).contiguous()
+        camera_tensor = camera if torch.is_tensor(camera) else torch.from_numpy(camera)
+        camera_tensor = camera_tensor.permute(0, 3, 1, 2).contiguous()
         sample["control_camera_values"] = self.video_transforms_camera(camera_tensor)
 
         geometry_path = self._resolve(record["dar_geometry_path"])

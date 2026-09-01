@@ -86,7 +86,10 @@ def main() -> None:
 
     with np.load(args.case / "geometry.npz") as archive:
         geometry = np.asarray(archive["geometry"], dtype=np.float32)
-    plucker = process_pose_file(str(args.case / "camera.txt"), width=args.width, height=args.height)
+    plucker = np.asarray(
+        process_pose_file(str(args.case / "camera.txt"), width=args.width, height=args.height),
+        dtype=np.float32,
+    )
     control = torch.from_numpy(combine_control(plucker, geometry))
     control = control.permute(3, 0, 1, 2).unsqueeze(0).to(dtype=dtype)
     start, mask, _ = get_image_to_video_latent(
