@@ -1,0 +1,81 @@
+# LTX-2.5 across four natural-domain families, plate + caption only.
+#
+# The ONE change against nb-v1 is the generator: same plates, byte-identical captions,
+# same 832x480, same 81 frames.  So a difference in outcome is attributable to the model
+# and nothing else -- which is the whole reason the captions are NOT also being fixed here
+# (the gap-explicit O-24 caption is the next run's single change).
+#
+# Families: O-24__nb dominoes (Nano Banana plate) / O-15 billiards / O-32 ramp /
+# G-21 curtain -- four distinct reasoning types, one of them occlusion rather than physics.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ltx-families-v1
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values:
+                      - NVIDIA-A100-SXM4-80GB
+      containers:
+        - name: gen
+          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+          env:
+            - name: HF_TOKEN
+              valueFrom: { secretKeyRef: { name: hf-token, key: token } }
+            - name: RUN
+              value: "ltx-v1"
+            - name: FRAMES
+              value: "81"
+            - name: SEEDS
+              value: "2"
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -eo pipefail
+              apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -2
+              pip install -q "git+https://github.com/huggingface/diffusers" \
+                             "transformers>=4.57" accelerate imageio imageio-ffmpeg \
+                             opencv-python-headless sentencepiece protobuf 2>&1 | tail -3
+              python - <<'PY'
+              import diffusers, inspect
+              print("diffusers", diffusers.__version__)
+              print("has LTX2Pipeline:", hasattr(diffusers, "LTX2Pipeline"))
+              if hasattr(diffusers, "LTX2Pipeline"):
+                  params = list(inspect.signature(diffusers.LTX2Pipeline.__call__).parameters)
+                  print("call params:", params)
+              PY
+              echo "=== preflight ==="
+              cd /outputs/think-gen-src-natural-alt
+              python scripts/natural_alt/backends/ltx.py
+              echo "=== generate ==="
+              python scripts/natural_alt/run_ltx_families.py \
+                --families O-24__nb O-15 O-32__physics_ramp G-21__theatre_curtain \
+                --seeds "${SEEDS}" --frames "${FRAMES}" \
+                --out "/outputs/natural-alt/runs/${RUN}" \
+                --input-root /outputs/natural-alt/input \
+                --ltx-model-dir /outputs/models/LTX-2.5-Diffusers \
+                2>&1 | tee "/outputs/natural-alt/runs/${RUN}.log"
+              echo "=== done ==="
+              cat "/outputs/natural-alt/runs/${RUN}/run_report.json" | head -40
+          resources:
+            requests: { cpu: "8", memory: "120Gi", nvidia.com/gpu: "1" }
+            limits: { cpu: "8", memory: "120Gi", nvidia.com/gpu: "1" }
+          volumeMounts:
+            - { name: outputs, mountPath: /outputs }
+            - { name: dshm, mountPath: /dev/shm }
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: { claimName: think-gen-outputs-pvc }
+        - name: dshm
+          emptyDir: { medium: Memory, sizeLimit: 32Gi }

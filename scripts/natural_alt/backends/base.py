@@ -47,11 +47,12 @@ BACKEND_REGISTRY: dict[str, tuple[str, str]] = {
     "goalforce": ("goalforce", "GoalForceBackend"),
     "magi": ("magi", "MagiBackend"),
     "cosmos": ("cosmos", "CosmosBackend"),
+    "ltx": ("ltx", "LtxBackend"),
 }
 
 # Model families, for provenance.  A GT clip's family is the ONE fact the two-arm agreement
 # report is keyed on, so it is a closed vocabulary rather than free text.
-FAMILIES: tuple[str, ...] = ("wan2.2", "magi-1", "cosmos-3")
+FAMILIES: tuple[str, ...] = ("wan2.2", "magi-1", "cosmos-3", "ltx-2")
 
 
 # --------------------------------------------------------------------------------------

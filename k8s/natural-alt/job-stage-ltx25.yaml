@@ -1,0 +1,47 @@
+# Stage LTX-2.5 to the PVC (HF prefetch; CPU only).
+# Lightricks/LTX-2.5-Diffusers -- 22B open-weight i2v, LTX-2.x Community Licence
+# (free under $10M ARR).  Replaces the goal-force Wan fine-tune as the strong arm:
+# Wan2.2 does not appear in the current Artificial Analysis i2v top seven, LTX-2.5 does.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stage-ltx25
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: stage
+          image: python:3.11-slim
+          env:
+            - name: HF_TOKEN
+              valueFrom: { secretKeyRef: { name: hf-token, key: token } }
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -eo pipefail
+              pip install -q "huggingface_hub>=1.0"
+              R=Lightricks/LTX-2.5-Diffusers
+              echo "== $R"
+              hf download "$R" --local-dir "/outputs/models/LTX-2.5-Diffusers" --max-workers 8 2>&1 | tail -3
+              echo "== layout"
+              ls -la /outputs/models/LTX-2.5-Diffusers
+              echo "== incomplete shards (must be empty)"
+              find /outputs/models/LTX-2.5-Diffusers -name '*.incomplete' -o -name '*.lock' | head
+              echo "== size"
+              du -sh /outputs/models/LTX-2.5-Diffusers
+              echo "== model_index.json"
+              cat /outputs/models/LTX-2.5-Diffusers/model_index.json 2>/dev/null || echo "MISSING model_index.json"
+              echo "== vae config (size_multiple / temporal quantum come from here)"
+              cat /outputs/models/LTX-2.5-Diffusers/vae/config.json 2>/dev/null | head -40 || echo "no vae/config.json"
+          resources:
+            requests: { cpu: "4", memory: "8Gi" }
+            limits: { cpu: "4", memory: "9Gi" }
+          volumeMounts:
+            - { name: outputs, mountPath: /outputs }
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: { claimName: think-gen-outputs-pvc }
