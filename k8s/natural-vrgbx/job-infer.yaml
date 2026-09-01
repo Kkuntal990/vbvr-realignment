@@ -70,8 +70,8 @@ spec:
               printf '%s\n' "$GATE_STATUS" > "$ROOT/gate_exit_code.txt"
               echo "V-RGBX generation complete; motion gate exit=$GATE_STATUS"
           resources:
-            requests: {cpu: "2", memory: 28Gi, ephemeral-storage: 60Gi, nvidia.com/gpu: "1"}
-            limits: {cpu: "2.4", memory: 32Gi, ephemeral-storage: 60Gi, nvidia.com/gpu: "1"}
+            requests: {cpu: "2", memory: 28Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "2.4", memory: 32Gi, ephemeral-storage: 20Gi, nvidia.com/gpu: "1"}
           volumeMounts:
             - {name: outputs, mountPath: /outputs}
             - {name: scratch, mountPath: /scratch}
@@ -80,6 +80,6 @@ spec:
         - name: outputs
           persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
         - name: scratch
-          emptyDir: {sizeLimit: 60Gi}
+          emptyDir: {sizeLimit: 20Gi}
         - name: dev-shm
           emptyDir: {medium: Memory, sizeLimit: 16Gi}
