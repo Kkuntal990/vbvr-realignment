@@ -1,0 +1,137 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cosmos-render-inputs
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: cosmos-render-inputs}
+spec:
+  backoffLimit: 4
+  completions: 1
+  parallelism: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: cosmos-render-inputs}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A2, NVIDIA-A40, NVIDIA-GeForce-RTX-2080-Ti,
+                         Tesla-V100-PCIE-16GB, Tesla-V100-SXM2-16GB,
+                         Tesla-V100-SXM2-32GB, NVIDIA-L40, NVIDIA-L40S, NVIDIA-A10,
+                         NVIDIA-L4, NVIDIA-GeForce-RTX-3090, NVIDIA-GeForce-RTX-4090,
+                         NVIDIA-RTX-A4000, NVIDIA-RTX-A5000, NVIDIA-RTX-A6000,
+                         NVIDIA-RTX-4000-Ada-Generation, NVIDIA-RTX-5000-Ada-Generation,
+                         Quadro-RTX-6000, Quadro-RTX-8000, NVIDIA-TITAN-RTX, Tesla-T4]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        env:
+        - {name: SAMPLES, value: "1"}
+        # Two variants per family, five families. Deliberately narrow: this run exists to
+        # establish that Cosmos produces anything coherent for our scenes at all.
+        - {name: VARIANT_SPECS, value: "O-15:billiards_table O-15:air_hockey_table O-39:corn_maze O-39:hedge_maze O-24:wooden_dominoes O-24:slate_tiles O-17:watercolour_paper O-17:tie_dye_fabric G-168:packing_crates G-168:paving_slabs"}
+        # Cosmos-Transfer2.5 consumes 1280x720. Rendering natively at 16:9 beats padding a
+        # square clip: letterbox bars would propagate into every control map, and a model
+        # trained on wide footage has no idea what to do with them. The camera fits
+        # VERTICALLY, so the play area keeps the framing every family was calibrated on.
+        - {name: RESOLUTION, value: "1280"}
+        - {name: RESOLUTION_Y, value: "720"}
+        - {name: CYCLES_SAMPLES, value: "32"}
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl jq xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 \
+            libwayland-client0 >/tmp/apt.log
+          nvidia-smi
+          curl -fL --retry 4 \
+            https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz \
+            -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          BLENDER=/opt/blender-4.3.2-linux-x64/blender
+          pip install --quiet opencv-python-headless
+
+          # Isolated source path: a shared one re-staged mid-run by a concurrent job
+          # corrupts this one. See CLAUDE.md's parallel-run rule.
+          SRC=/outputs/think-gen-cosmos-src
+          WS=/outputs/theme-real-v3-workspace
+          OUT=/outputs/theme-smoke/cosmos-in
+
+          for SPEC in $VARIANT_SPECS; do
+            FAMILY=${SPEC%%:*}; VARIANT=${SPEC##*:}
+            # O-24 and G-168 have no generator and no shipped metadata; their state was
+            # recovered from the abstract frames and verified by round trip, so they read
+            # from review-recovered. The other three come from their mirrored generators.
+            case "$FAMILY" in
+              O-24|G-168) IN="$WS/outputs/theme-smoke/review-recovered" ;;
+              *)          IN="$WS/outputs/theme-smoke/review-v2" ;;
+            esac
+            echo "=== $FAMILY / $VARIANT x $SAMPLES samples (in: $IN) ==="
+
+            # Idempotent across preemption. `|| HAVE=0` is load-bearing under pipefail:
+            # a glob matching nothing fails ls, which would kill the whole script.
+            HAVE=$(ls $OUT/$FAMILY/*/variants/$VARIANT/ground_truth.mp4 2>/dev/null | wc -l) || HAVE=0
+            if [ "${HAVE:-0}" -ge "$SAMPLES" ]; then
+              echo "skip $FAMILY/$VARIANT -- already complete"; continue
+            fi
+
+            # --aov is what makes this run different from every earlier render: it emits
+            # the depth and IndexOB passes that become Cosmos's control maps, so nothing
+            # downstream has to ESTIMATE depth with DepthAnything2 or segmentation with
+            # GroundingDINO+SAM2. --motion-blur is deliberately absent; Cycles writes
+            # zeros into the vector pass when it is on and says nothing about it.
+            "$BLENDER" --background --python-exit-code 1 \
+              --python "$SRC/scripts/themes/render_real_variants_blender.py" -- \
+              --input-root "$IN" \
+              --assets-root "$WS/assets/theme-real-v3/textures" \
+              --hdri-root "$WS/assets/theme-real-v3/hdri" \
+              --pbr-root "$WS/assets/theme-real-v3/pbr" \
+              --families "$FAMILY" --variants "$VARIANT" --num-samples "$SAMPLES" \
+              --resolution "$RESOLUTION" --resolution-y "$RESOLUTION_Y" \
+              --samples "$CYCLES_SAMPLES" \
+              --scene-detail real --overwrite \
+              --engine cycles --device optix --camera perspective --camera-tilt 0 \
+              --sun --camera-response --real-geometry --asset-tier v2 \
+              --aov \
+              --output-root "$OUT" </dev/null
+          done
+
+          echo "=== renders complete; building Cosmos control inputs ==="
+          pip install --quiet numpy
+          python "$SRC/scripts/themes/prepare_cosmos_transfer.py" \
+            --render-root "$OUT" \
+            --output-root /outputs/cosmos-transfer/inputs-v1 \
+            --families O-15,O-39,O-24,O-17,G-168 \
+            --variants-per-family 2 --samples-per-variant 1 \
+            --report /outputs/analysis/cosmos_prepare_v1.json
+
+          echo "=== frame geometry check (must read 1280x720) ==="
+          for f in $(find "$OUT" -name ground_truth.mp4 | head -4); do
+            printf '%s ' "$f"
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames \
+              -of csv=p=0 "$f"
+          done
+          echo "=== clip count ==="
+          find "$OUT" -name "ground_truth.mp4" | wc -l
+        resources:
+          limits: {cpu: "6", memory: 24Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "6", memory: 24Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

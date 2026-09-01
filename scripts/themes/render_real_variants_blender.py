@@ -616,6 +616,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--num-shards", type=int, default=1)
     parser.add_argument("--shard-index", type=int, default=0)
     parser.add_argument("--resolution", type=int, default=1024)
+    parser.add_argument(
+        "--resolution-y",
+        type=int,
+        default=0,
+        help="Frame height; 0 keeps the square framing. Set with --resolution to render "
+        "wide -- 1280x720 is what Cosmos-Transfer consumes. A wide frame fits the camera "
+        "VERTICALLY so the play area keeps its existing framing and the extra width shows "
+        "more scene furniture, rather than cropping the task off the top and bottom.",
+    )
     # 32 spp is the measured knee: da Silva et al. 2025 find 32 ~= 256, and a mix of
     # noisy and denoised renders beats pure clean renders.  Going higher buys nothing.
     parser.add_argument("--samples", type=int, default=32)
@@ -805,7 +814,7 @@ def reset_scene() -> None:
 def configure_render(args: argparse.Namespace) -> list[str]:
     scene = bpy.context.scene
     scene.render.resolution_x = args.resolution
-    scene.render.resolution_y = args.resolution
+    scene.render.resolution_y = args.resolution_y or args.resolution
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
@@ -931,6 +940,9 @@ def enable_aov_passes(motion_blur: bool) -> None:
     view_layer.use_pass_diffuse_color = True
     view_layer.use_pass_cryptomatte_object = True
     view_layer.pass_cryptomatte_depth = 2
+    # Cryptomatte is ranked id/coverage pairs -- correct, but awkward to flatten into the
+    # single-colour-per-object map a seg ControlNet wants. IndexOB is that map directly.
+    view_layer.use_pass_object_index = True
     # Cycles cannot produce the vector pass while motion blur is on -- it writes zeros and
     # says nothing.  Exact motion vectors are what a VACE arm would condition on, so a
     # silent all-zero pass would be discovered only after a generation run.  Refuse the
@@ -953,17 +965,24 @@ def enable_aov_passes(motion_blur: bool) -> None:
             aov.type = aov_type
 
 
-def assign_tracking_colours() -> dict[str, list[float]]:
-    """Assign every renderable object a deterministic persistent tracking colour.
+def assign_tracking_colours() -> tuple[dict[str, list[float]], dict[str, int]]:
+    """Assign every renderable object a persistent tracking colour and an object index.
 
     DAR needs identity that follows a surface through motion.  Blender's Object Info
     ``Color`` output is evaluated per object even when many objects share one material,
     so it is a better carrier than material colour or Cryptomatte's opaque hash.
 
+    The same enumeration drives ``pass_index``, so the IndexOB pass and the tracking
+    colours agree object-for-object by construction rather than by a second sort that
+    could drift.  Indices start at 1: IndexOB reports 0 wherever nothing was hit, so a
+    zero-based scheme would make the first object indistinguishable from background.
+
     Returns:
-        Object-name to RGB mapping written to the render manifest.
+        Object-name to RGB mapping, and object-name to integer index. Both are written
+        to the render manifest.
     """
     assigned: dict[str, list[float]] = {}
+    indices: dict[str, int] = {}
     objects = sorted(
         (obj for obj in bpy.context.scene.objects if obj.type == "MESH" and not obj.hide_render),
         key=lambda obj: obj.name,
@@ -973,8 +992,10 @@ def assign_tracking_colours() -> dict[str, list[float]]:
         # Keep every channel away from the all-black background convention.
         colour = tuple(0.18 + 0.80 * channel / 255.0 for channel in digest[:3])
         obj.color = (*colour, 1.0)
+        obj.pass_index = index + 1
         assigned[obj.name] = [round(value, 8) for value in colour]
-    return assigned
+        indices[obj.name] = index + 1
+    return assigned, indices
 
 
 def animated_world_bounds(
@@ -1021,7 +1042,7 @@ def animated_world_bounds(
 
 
 def attach_material_aovs(
-    world_bounds: tuple[tuple[float, float, float], tuple[float, float, float]]
+    world_bounds: tuple[tuple[float, float, float], tuple[float, float, float]],
 ) -> None:
     """Publish PBR values and DAR tracking/world-position controls through AOVs."""
     world_min, world_max = world_bounds
@@ -1051,9 +1072,7 @@ def attach_material_aovs(
             tracking.aov_name = "Tracking"
             tree.links.new(info.outputs["Color"], tracking.inputs["Color"])
 
-        if not any(
-            n.type == "OUTPUT_AOV" and n.aov_name == "WorldPosition" for n in tree.nodes
-        ):
+        if not any(n.type == "OUTPUT_AOV" and n.aov_name == "WorldPosition" for n in tree.nodes):
             geometry = tree.nodes.new("ShaderNodeNewGeometry")
             subtract = tree.nodes.new("ShaderNodeVectorMath")
             subtract.operation = "SUBTRACT"
@@ -1249,15 +1268,16 @@ def setup_aov_compositor(
         beauty = build_camera_response(tree, beauty)
     tree.links.new(beauty, composite.inputs["Image"])
 
-    def file_output(label: str, socket: Any, signed: bool = False) -> None:
+    def file_output(label: str, socket: Any, exr: bool = False) -> None:
         node = tree.nodes.new("CompositorNodeOutputFile")
         node.base_path = str(output_dir / label)
         node.file_slots[0].path = "frame_"
-        if signed:
-            # Motion vectors are SIGNED and unbounded.  An 8-bit PNG clamps every negative
-            # component to zero, which is how a whole motion-vector pass reads as solid
-            # black -- measured, not hypothetical.  EXR is the only honest container, and
-            # nothing that consumes PNG G-buffers wants this pass anyway.
+        if exr:
+            # Two passes cannot live in an 8-bit PNG. Motion vectors are SIGNED and
+            # unbounded, and an 8-bit PNG clamps every negative component to zero -- which
+            # is how a whole motion-vector pass reads as solid black, measured, not
+            # hypothetical. Object indices are RAW INTEGER ids; PNG would rescale them to
+            # [0,1] and two objects would merge. EXR is the only honest container for both.
             node.format.file_format = "OPEN_EXR"
             node.format.color_mode = "RGBA"
             node.format.color_depth = "32"
@@ -1307,7 +1327,14 @@ def setup_aov_compositor(
     file_output("tracking", layers.outputs["Tracking"])
     file_output("world_pos", layers.outputs["WorldPosition"])
     if "Vector" in layers.outputs and layers.outputs["Vector"].enabled:
-        file_output("vector", layers.outputs["Vector"], signed=True)
+        file_output("vector", layers.outputs["Vector"], exr=True)
+    # Per-object integer ids, for the instance-colour map Cosmos-Transfer's seg branch
+    # consumes. Its own pipeline builds that map with GroundingDINO+SAM2 and RANDOMISES
+    # the colours -- they distinguish objects and carry no semantic meaning -- so an
+    # object index is a strictly better source for the same thing, with no detector to
+    # miss an object and no boundary error.
+    if "IndexOB" in layers.outputs:
+        file_output("index", layers.outputs["IndexOB"], exr=True)
 
 
 def finalize_aov_files(output_dir: Path) -> dict[str, int]:
@@ -2372,6 +2399,15 @@ def setup_camera_and_lights(
         # Blender cameras look down their local -Z axis, so the identity rotation is
         # the exact top-down view we want here.
         camera.rotation_euler = (0.0, 0.0, 0.0)
+    # Blender's AUTO sensor fit sizes the frame by its LARGER dimension, so widening to
+    # 1280x720 would keep the horizontal extent and crop the play area off the top and
+    # bottom -- silently removing part of the task. Fitting vertically instead keeps the
+    # framing every family was calibrated against and spends the extra width on scene
+    # furniture. This also preserves ortho_scale's meaning: under VERTICAL it maps to the
+    # frame height, which is the axis the per-family projection was measured on.
+    scene_render = bpy.context.scene.render
+    if scene_render.resolution_x != scene_render.resolution_y:
+        camera.data.sensor_fit = "VERTICAL"
     bpy.context.scene.camera = camera
 
     setup_world_hdri(variant, LIGHTING.hdri_root, LIGHTING.hdri_strength, dark=dark)
@@ -8131,9 +8167,10 @@ def render_item(
 
     aov_dir = destination / "gbuffer"
     tracking_colours: dict[str, list[float]] = {}
+    object_indices: dict[str, int] = {}
     world_bounds: tuple[tuple[float, float, float], tuple[float, float, float]] | None = None
     if args.aov:
-        tracking_colours = assign_tracking_colours()
+        tracking_colours, object_indices = assign_tracking_colours()
         world_bounds = animated_world_bounds(state, frame_count)
         attach_material_aovs(world_bounds)
         if aov_dir.exists():
@@ -8284,6 +8321,8 @@ def render_item(
                         "normal_encoding": "(n + 1) / 2",
                         "tracking_encoding": "persistent per-object RGB; black background",
                         "tracking_colours": tracking_colours,
+                        "index_encoding": "IndexOB, 1-based; 0 is background",
+                        "object_indices": object_indices,
                         "world_position_encoding": "(world_xyz - scene_min) / (scene_max - scene_min)",
                         "world_position_bounds": {
                             "min": list(world_bounds[0]),

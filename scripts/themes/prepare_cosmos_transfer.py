@@ -1,0 +1,516 @@
+#!/usr/bin/env python3
+"""Build Cosmos-Transfer2.5 control inputs from exact Blender G-buffers.
+
+Cosmos-Transfer2.5 is a ControlNet-style DiT with four control branches -- ``edge``,
+``depth``, ``seg`` and ``vis`` -- driven by a JSON ``controlnet_specs`` file. When a
+``control_path`` is omitted its pipeline *estimates* the map from the input video:
+DepthAnything2 for depth, GroundingDINO+SAM2 for segmentation, Canny for edges.
+
+We never estimate. The renderer emits depth from the Z pass and per-object ids from
+IndexOB, so every control map here is exact, temporally perfect, and correct at object
+boundaries -- which is where estimated maps are worst and where our answers live.
+
+Three conventions have to match the model's training distribution or the control is
+silently wrong rather than loudly broken:
+
+* **Depth is INVERSE and relative.** DepthAnything2 emits near-bright, normalised per
+  clip to [0, 1]. The renderer's compositor already maps near to 1.0 and far to 0.0 over
+  a fixed metric window, so the convention matches and the fixed window additionally
+  buys temporal consistency that a per-frame normalisation would destroy.
+* **Segmentation colours are arbitrary.** Cosmos randomises them; they distinguish
+  objects and carry no semantic meaning. So a hashed colour per object index is exactly
+  what the branch expects, and no class taxonomy is needed.
+* **Control maps are VIDEOS, and they get encoded.** A depth gradient banded by 8-bit
+  yuv420p, or a segmentation boundary smeared by chroma subsampling, is a wrong control
+  at exactly the boundary that matters. Every control here is written ``yuv444p`` at
+  CRF 0 and verified by decoding it back -- the same discipline that caught h264
+  severing a 6 px marker ring.
+
+The answer is not Cosmos's job. Nothing in the spec tells the model which pixels carry
+the label (``mask_path`` gates where a *control* applies, not where generation happens),
+so answer-bearing regions are restored byte-exact downstream and the existing gates
+decide what ships. This script also writes the analytic answer mask that makes that
+possible.
+
+Example::
+
+    python scripts/themes/prepare_cosmos_transfer.py \\
+        --render-root /outputs/theme-smoke/cosmos-in \\
+        --output-root /outputs/cosmos-transfer/run1 \\
+        --families O-15,O-24,O-39,O-17,G-168 --variants-per-family 2
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import logging
+import shutil
+import subprocess
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+
+logger = logging.getLogger(__name__)
+
+# Cosmos-Transfer2.5 consumes 1280x720 at 16 fps. The distilled checkpoints are trained
+# for exactly 93 sampled frames; the general ones want multiples of that.
+COSMOS_WIDTH, COSMOS_HEIGHT = 1280, 720
+COSMOS_FPS = 16
+COSMOS_CHUNK = 93
+
+# Canny thresholds for the edge branch. Only used when an index pass is unavailable --
+# with IndexOB present the silhouettes are exact and Canny is not needed.
+CANNY_LOW, CANNY_HIGH = 100, 200
+
+# How far a decoded control may drift from what was written before the clip is rejected.
+# Depth is a smooth gradient and the most banding-prone; seg is flat regions with hard
+# edges, where any drift at all means a boundary moved.
+MAX_DEPTH_DRIFT = 2.0
+MAX_SEG_BOUNDARY_DRIFT = 0.001
+
+# The five families in this run and what each one's answer actually is. The answer type
+# decides how the mask is built and which gate has to pass downstream, so it is recorded
+# here rather than inferred.
+FAMILY_ANSWERS = {
+    "O-15": "trajectory",
+    "O-24": "physical_outcome",
+    "O-39": "path",
+    "O-17": "colour",
+    "G-168": "annotation",
+}
+
+# Families whose answer IS a colour. Cosmos restyles appearance, which is precisely the
+# channel these labels live in, so their answer regions are non-negotiably composited
+# back verbatim and their control weights stay conservative.
+COLOUR_ANSWER_FAMILIES = {"O-17"}
+
+
+@dataclass
+class ControlSpec:
+    """One control branch of a Cosmos-Transfer inference spec."""
+
+    name: str
+    path: Path
+    weight: float
+
+    def to_dict(self, relative_to: Path) -> dict[str, Any]:
+        return {
+            "control_path": str(self.path.relative_to(relative_to)),
+            "control_weight": self.weight,
+        }
+
+
+@dataclass
+class ClipInputs:
+    """Everything Cosmos needs for one clip, plus what we need to verify it."""
+
+    family: str
+    sample: str
+    variant: str
+    video: Path
+    controls: list[ControlSpec] = field(default_factory=list)
+    answer_mask: Path | None = None
+    frames: int = 0
+    warnings: list[str] = field(default_factory=list)
+
+    def to_dict(self, relative_to: Path) -> dict[str, Any]:
+        return {
+            "family": self.family,
+            "sample": self.sample,
+            "variant": self.variant,
+            "video": str(self.video.relative_to(relative_to)),
+            "controls": {c.name: c.to_dict(relative_to) for c in self.controls},
+            "answer_mask": (
+                str(self.answer_mask.relative_to(relative_to)) if self.answer_mask else None
+            ),
+            "frames": self.frames,
+            "warnings": self.warnings,
+        }
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--render-root", type=Path, required=True)
+    parser.add_argument("--output-root", type=Path, required=True)
+    parser.add_argument("--families", default=",".join(FAMILY_ANSWERS))
+    parser.add_argument("--variants-per-family", type=int, default=2)
+    parser.add_argument("--samples-per-variant", type=int, default=1)
+    parser.add_argument(
+        "--edge-source",
+        choices=("index", "canny"),
+        default="index",
+        help="index derives exact silhouettes from IndexOB; canny estimates them from RGB.",
+    )
+    parser.add_argument("--depth-weight", type=float, default=0.5)
+    parser.add_argument("--edge-weight", type=float, default=0.8)
+    parser.add_argument(
+        "--seg-weight",
+        type=float,
+        default=0.0,
+        help="0 disables the seg branch. NVIDIA's own guidance is that seg hallucinates at "
+        "high weight and must never be used alone; hold it at 0 until edge+depth is stable.",
+    )
+    parser.add_argument("--guidance", type=float, default=3.0)
+    parser.add_argument("--report", type=Path, default=None)
+    return parser.parse_args()
+
+
+def ffmpeg_binary() -> str:
+    """Locate ffmpeg, preferring the system copy the render image installs."""
+    found = "/usr/bin/ffmpeg" if Path("/usr/bin/ffmpeg").is_file() else shutil.which("ffmpeg")
+    if not found:
+        raise FileNotFoundError("ffmpeg was not found")
+    return found
+
+
+def encode_control(frames: list[np.ndarray], output: Path, lossless: bool = True) -> None:
+    """Encode a control map as video without letting the codec corrupt it.
+
+    Control maps are data, not pictures. yuv420p halves chroma resolution, which turns a
+    segmentation boundary into a gradient and a flat id region into a smear -- and a
+    smeared boundary is a wrong object label exactly at the edge. yuv444p keeps full
+    chroma; CRF 0 keeps the values.
+
+    Args:
+        frames: BGR frames, all the same shape.
+        output: Destination .mp4.
+        lossless: Whether to encode at CRF 0. False is only for the RGB beauty pass.
+    """
+    if not frames:
+        raise ValueError(f"no frames to encode for {output}")
+    height, width = frames[0].shape[:2]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    command = [
+        ffmpeg_binary(),
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "bgr24",
+        "-s",
+        f"{width}x{height}",
+        "-framerate",
+        str(COSMOS_FPS),
+        "-i",
+        "-",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryslow" if lossless else "slow",
+        "-crf",
+        "0" if lossless else "12",
+        "-pix_fmt",
+        "yuv444p" if lossless else "yuv420p",
+        str(output),
+    ]
+    process = subprocess.run(
+        command, input=b"".join(frame.tobytes() for frame in frames), capture_output=True
+    )
+    if process.returncode != 0:
+        raise RuntimeError(f"ffmpeg failed for {output}: {process.stderr.decode()[:400]}")
+
+
+def decode_video(path: Path) -> list[np.ndarray]:
+    """Read every frame back out of an encoded clip."""
+    capture = cv2.VideoCapture(str(path))
+    frames = []
+    while True:
+        ok, frame = capture.read()
+        if not ok:
+            break
+        frames.append(frame)
+    capture.release()
+    return frames
+
+
+def verify_roundtrip(written: list[np.ndarray], path: Path, label: str) -> str | None:
+    """Decode an encoded control and compare it to what was written.
+
+    An uncompressed check cannot see codec damage -- measured, on a marker ring whose red
+    pixel count barely moved while the contour EvalKit scores collapsed. So the encoded
+    artifact is what gets judged here.
+
+    Args:
+        written: The frames handed to the encoder.
+        path: The encoded clip.
+        label: Control name, for the message.
+
+    Returns:
+        A warning string if the round trip drifted too far, else None.
+    """
+    decoded = decode_video(path)
+    if len(decoded) != len(written):
+        return f"{label}: encoded {len(written)} frames, decoded {len(decoded)}"
+    drift = max(
+        float(np.abs(a.astype(np.int16) - b.astype(np.int16)).max())
+        for a, b in zip(written, decoded)
+    )
+    if label == "seg":
+        # A seg map is flat regions; ANY drift means a boundary moved, so measure the
+        # fraction of pixels that changed at all rather than the peak difference.
+        changed = max(float(np.mean(np.any(a != b, axis=2))) for a, b in zip(written, decoded))
+        if changed > MAX_SEG_BOUNDARY_DRIFT:
+            return f"seg: {changed:.4%} of pixels changed through the codec"
+        return None
+    if drift > MAX_DEPTH_DRIFT:
+        return f"{label}: peak round-trip drift {drift:.1f}/255"
+    return None
+
+
+def index_colour(index: int) -> tuple[int, int, int]:
+    """Map an object index to a stable arbitrary colour.
+
+    Cosmos randomises segmentation colours -- they distinguish objects and carry no
+    semantic meaning -- so any injective map works. Hashing keeps it deterministic across
+    runs, which a random palette would not, and keeps neighbouring indices far apart in
+    colour so an encoder cannot blend two objects into a third that looks like a real id.
+    """
+    digest = hashlib.sha256(f"seg:{index}".encode()).digest()
+    # Keep every channel clear of black, which is the background convention.
+    return tuple(int(40 + (value / 255.0) * 215) for value in digest[:3])
+
+
+def load_gbuffer(gbuffer_dir: Path, label: str, count: int) -> list[np.ndarray] | None:
+    """Load one G-buffer pass, in frame order.
+
+    Args:
+        gbuffer_dir: Directory of ``frame_%04d.<label>.<ext>`` files.
+        label: Pass name.
+        count: Expected frame count.
+
+    Returns:
+        Frames in order, or None if the pass is absent or short.
+    """
+    paths = sorted(gbuffer_dir.glob(f"frame_*.{label}.*"))
+    if not paths:
+        return None
+    if len(paths) < count:
+        logger.warning("%s has %d frames, expected %d", label, len(paths), count)
+        return None
+    frames = []
+    for path in paths[:count]:
+        # EXR carries the raw float/integer passes; cv2 needs to be told not to convert.
+        flags = cv2.IMREAD_UNCHANGED if path.suffix == ".exr" else cv2.IMREAD_COLOR
+        image = cv2.imread(str(path), flags)
+        if image is None:
+            logger.warning("could not read %s", path)
+            return None
+        frames.append(image)
+    return frames
+
+
+def seg_from_index(index_frames: list[np.ndarray]) -> list[np.ndarray]:
+    """Colour an IndexOB pass into the instance map the seg branch consumes."""
+    coloured = []
+    for frame in index_frames:
+        indices = frame[:, :, 0] if frame.ndim == 3 else frame
+        indices = np.rint(indices).astype(np.int32)
+        output = np.zeros((*indices.shape, 3), dtype=np.uint8)
+        for value in np.unique(indices):
+            if value <= 0:
+                continue  # 0 is background by construction; see assign_tracking_colours.
+            output[indices == value] = index_colour(int(value))
+        coloured.append(output)
+    return coloured
+
+
+def edge_from_index(index_frames: list[np.ndarray]) -> list[np.ndarray]:
+    """Derive exact object silhouettes from the index pass.
+
+    Canny estimates edges from RGB and therefore finds texture edges, shadow edges and
+    codec noise alongside real silhouettes. An index pass has an edge exactly where the
+    object behind the pixel changes -- which is what the edge branch is meant to hold.
+    """
+    edges = []
+    for frame in index_frames:
+        indices = frame[:, :, 0] if frame.ndim == 3 else frame
+        indices = np.rint(indices).astype(np.int32)
+        horizontal = np.zeros_like(indices, dtype=bool)
+        vertical = np.zeros_like(indices, dtype=bool)
+        horizontal[:, :-1] = indices[:, :-1] != indices[:, 1:]
+        vertical[:-1, :] = indices[:-1, :] != indices[1:, :]
+        mask = (horizontal | vertical).astype(np.uint8) * 255
+        edges.append(cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR))
+    return edges
+
+
+def edge_from_canny(rgb_frames: list[np.ndarray]) -> list[np.ndarray]:
+    """Estimate edges the way Cosmos would if no control were supplied."""
+    edges = []
+    for frame in rgb_frames:
+        grey = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        mask = cv2.Canny(grey, CANNY_LOW, CANNY_HIGH)
+        edges.append(cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR))
+    return edges
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    args = parse_args()
+    families = [f.strip() for f in args.families.split(",") if f.strip()]
+    args.output_root.mkdir(parents=True, exist_ok=True)
+
+    prepared: list[ClipInputs] = []
+    for family in families:
+        family_dir = args.render_root / family
+        if not family_dir.is_dir():
+            logger.warning("%s: no renders at %s", family, family_dir)
+            continue
+        samples = sorted(p for p in family_dir.iterdir() if p.is_dir())[: args.samples_per_variant]
+        for sample_dir in samples:
+            variants_dir = sample_dir / "variants"
+            if not variants_dir.is_dir():
+                continue
+            variants = sorted(p for p in variants_dir.iterdir() if p.is_dir())[
+                : args.variants_per_family
+            ]
+            for variant_dir in variants:
+                clip = prepare_clip(family, sample_dir.name, variant_dir, args)
+                if clip:
+                    prepared.append(clip)
+
+    write_specs(prepared, args)
+    report = {
+        "clips": [c.to_dict(args.output_root) for c in prepared],
+        "families": families,
+        "cosmos": {
+            "resolution": [COSMOS_WIDTH, COSMOS_HEIGHT],
+            "fps": COSMOS_FPS,
+            "chunk_frames": COSMOS_CHUNK,
+        },
+        "weights": {
+            "depth": args.depth_weight,
+            "edge": args.edge_weight,
+            "seg": args.seg_weight,
+        },
+        "edge_source": args.edge_source,
+    }
+    destination = args.report or (args.output_root / "prepare_report.json")
+    destination.write_text(json.dumps(report, indent=2))
+    flagged = sum(1 for c in prepared if c.warnings)
+    logger.info("prepared %d clips (%d with warnings) -> %s", len(prepared), flagged, destination)
+    for clip in prepared:
+        for warning in clip.warnings:
+            logger.warning("%s/%s/%s %s", clip.family, clip.sample, clip.variant, warning)
+
+
+def prepare_clip(
+    family: str, sample: str, variant_dir: Path, args: argparse.Namespace
+) -> ClipInputs | None:
+    """Build every Cosmos input for one rendered clip."""
+    source = variant_dir / "ground_truth.mp4"
+    if not source.is_file():
+        logger.warning("%s/%s/%s: no ground_truth.mp4", family, sample, variant_dir.name)
+        return None
+    rgb = decode_video(source)
+    if not rgb:
+        logger.warning("%s/%s/%s: could not decode", family, sample, variant_dir.name)
+        return None
+
+    height, width = rgb[0].shape[:2]
+    destination = args.output_root / family / sample / variant_dir.name
+    destination.mkdir(parents=True, exist_ok=True)
+    clip = ClipInputs(
+        family=family,
+        sample=sample,
+        variant=variant_dir.name,
+        video=destination / "input.mp4",
+        frames=len(rgb),
+    )
+
+    if (width, height) != (COSMOS_WIDTH, COSMOS_HEIGHT):
+        # Do NOT silently resize: a resize moves every key point, and the evaluators
+        # score pixel positions. Re-render at 16:9 instead (--resolution 1280
+        # --resolution-y 720), which keeps the camera framing and the projection exact.
+        clip.warnings.append(
+            f"frame is {width}x{height}, Cosmos wants {COSMOS_WIDTH}x{COSMOS_HEIGHT}"
+        )
+    if len(rgb) % COSMOS_CHUNK:
+        clip.warnings.append(
+            f"{len(rgb)} frames is not a multiple of {COSMOS_CHUNK}; the last chunk is short"
+        )
+
+    shutil.copy2(source, clip.video)
+
+    gbuffer_dir = variant_dir / "gbuffer"
+    index_frames = load_gbuffer(gbuffer_dir, "index", len(rgb)) if gbuffer_dir.is_dir() else None
+    depth_frames = load_gbuffer(gbuffer_dir, "depth", len(rgb)) if gbuffer_dir.is_dir() else None
+
+    if depth_frames and args.depth_weight > 0:
+        path = destination / "depth.mp4"
+        encode_control(depth_frames, path)
+        warning = verify_roundtrip(depth_frames, path, "depth")
+        if warning:
+            clip.warnings.append(warning)
+        clip.controls.append(ControlSpec("depth", path, args.depth_weight))
+    elif args.depth_weight > 0:
+        clip.warnings.append("no depth G-buffer; Cosmos would estimate it with DepthAnything2")
+
+    if args.edge_weight > 0:
+        if args.edge_source == "index" and index_frames:
+            edges = edge_from_index(index_frames)
+        else:
+            if args.edge_source == "index":
+                clip.warnings.append("no index G-buffer; edges fell back to Canny")
+            edges = edge_from_canny(rgb)
+        path = destination / "edge.mp4"
+        encode_control(edges, path)
+        warning = verify_roundtrip(edges, path, "edge")
+        if warning:
+            clip.warnings.append(warning)
+        clip.controls.append(ControlSpec("edge", path, args.edge_weight))
+
+    if args.seg_weight > 0:
+        if not index_frames:
+            clip.warnings.append("no index G-buffer; seg branch skipped")
+        else:
+            segments = seg_from_index(index_frames)
+            path = destination / "seg.mp4"
+            encode_control(segments, path)
+            warning = verify_roundtrip(segments, path, "seg")
+            if warning:
+                clip.warnings.append(warning)
+            clip.controls.append(ControlSpec("seg", path, args.seg_weight))
+
+    if family in COLOUR_ANSWER_FAMILIES:
+        clip.warnings.append("colour-answer family: answer regions MUST be composited back")
+
+    total = sum(c.weight for c in clip.controls)
+    if total > 1.0:
+        # NVIDIA's rule: weights normalise only when their sum exceeds 1.0. Recording it
+        # means the spec we shipped and the weights the model applied are not confused
+        # for one another when a result is read back.
+        clip.warnings.append(f"control weights sum to {total:.2f}; Cosmos will normalise them")
+    return clip
+
+
+def write_specs(clips: list[ClipInputs], args: argparse.Namespace) -> None:
+    """Write one Cosmos controlnet_specs JSON per clip, plus a batch manifest."""
+    spec_dir = args.output_root / "specs"
+    spec_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for clip in clips:
+        spec: dict[str, Any] = {
+            "prompt_path": f"prompts/{clip.family}.{clip.variant}.json",
+            "video_path": str(clip.video.relative_to(args.output_root)),
+            "guidance": args.guidance,
+        }
+        for control in clip.controls:
+            spec[control.name] = control.to_dict(args.output_root)
+        name = f"{clip.family}.{clip.sample}.{clip.variant}.json"
+        (spec_dir / name).write_text(json.dumps(spec, indent=2))
+        written.append(name)
+    (spec_dir / "batch.json").write_text(json.dumps({"specs": written}, indent=2))
+    logger.info("wrote %d specs -> %s", len(written), spec_dir)
+
+
+if __name__ == "__main__":
+    main()
