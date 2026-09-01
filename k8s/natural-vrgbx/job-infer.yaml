@@ -19,7 +19,10 @@ spec:
               - matchExpressions:
                   - key: nvidia.com/gpu.product
                     operator: In
-                    values: [NVIDIA-RTX-A6000]
+                    values: [NVIDIA-A100-PCIE-40GB, NVIDIA-A100-80GB-PCIe,
+                             NVIDIA-A100-SXM4-40GB, NVIDIA-A100-SXM4-80GB,
+                             NVIDIA-RTX-A6000, NVIDIA-A40, NVIDIA-L40, NVIDIA-L40S,
+                             NVIDIA-RTX-6000-Ada-Generation]
       containers:
         - name: infer
           image: pytorch/pytorch:2.5.0-cuda12.4-cudnn9-devel
