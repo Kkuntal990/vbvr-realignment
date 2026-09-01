@@ -19,9 +19,7 @@ spec:
               - matchExpressions:
                   - key: nvidia.com/gpu.product
                     operator: In
-                    values: [NVIDIA-RTX-A6000, NVIDIA-A40, NVIDIA-L40, NVIDIA-L40S,
-                             NVIDIA-RTX-6000-Ada-Generation, NVIDIA-GeForce-RTX-4090,
-                             NVIDIA-GeForce-RTX-3090, NVIDIA-RTX-A5000, NVIDIA-A10]
+                    values: [NVIDIA-A100-SXM4-80GB]
       initContainers:
         - name: wait-for-input-and-model
           image: busybox:1.36
@@ -70,8 +68,8 @@ spec:
                 test -s "$ROOT/inverse/target_video_rgb2x_0_49_${CHANNEL}.mp4"
               done
           resources:
-            requests: {cpu: "2", memory: 28Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
-            limits: {cpu: "2.4", memory: 32Gi, ephemeral-storage: 20Gi, nvidia.com/gpu: "1"}
+            requests: {cpu: "2", memory: 28Gi, ephemeral-storage: 12Gi, nvidia.com/a100: "1"}
+            limits: {cpu: "2.4", memory: 32Gi, ephemeral-storage: 20Gi, nvidia.com/a100: "1"}
           volumeMounts:
             - {name: outputs, mountPath: /outputs}
             - {name: scratch, mountPath: /scratch}
