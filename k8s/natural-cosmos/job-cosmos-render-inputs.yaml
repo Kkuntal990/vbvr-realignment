@@ -91,6 +91,13 @@ spec:
             # downstream has to ESTIMATE depth with DepthAnything2 or segmentation with
             # GroundingDINO+SAM2. --motion-blur is deliberately absent; Cycles writes
             # zeros into the vector pass when it is on and says nothing about it.
+            #
+            # --normal-space world is REQUIRED, not cosmetic. O-24 is the side-view family
+            # and its camera is tilted 76 deg; Cycles reports normals in world space and
+            # the compositor cannot rotate a vector by a matrix, so the AOV setup refuses
+            # camera-space normals under a rotated camera rather than shipping them in the
+            # wrong frame. Cosmos consumes depth/edge/seg and never normals, so the space
+            # costs us nothing.
             "$BLENDER" --background --python-exit-code 1 \
               --python "$SRC/scripts/themes/render_real_variants_blender.py" -- \
               --input-root "$IN" \
@@ -103,7 +110,7 @@ spec:
               --scene-detail real --overwrite \
               --engine cycles --device optix --camera perspective --camera-tilt 0 \
               --sun --camera-response --real-geometry --asset-tier v2 \
-              --aov \
+              --aov --normal-space world \
               --output-root "$OUT" </dev/null
           done
 
