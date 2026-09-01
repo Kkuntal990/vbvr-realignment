@@ -6406,14 +6406,20 @@ def build_o39(
             leaf_size = cell * 0.90 * 0.30
             # A hedge leaf is a flat cube plate. Infinigen's bush is branching foliage with
             # real depth, which is the difference the realism plan names for this family.
-            # Reach is held to the plate's own half-extent so the canopy occupies no more
-            # of the corridor than it already did.
+            #
+            # Size by FOOTPRINT, not height. Reach is what the answer depends on -- the
+            # corridors have to stay open -- and from a nadir camera height barely reads at
+            # all. Constraining height instead is measurably wrong: at `leaf_size * 0.55`
+            # the smoke scaled the bush to x0.074, giving a clump 0.064 wide against the
+            # 0.18-wide plate it replaces, i.e. a SPARSER hedge than the arm it is supposed
+            # to improve on. The height budget is therefore deliberately loose so that the
+            # reach cap is the binding constraint.
             leaf = (
                 infinigen_template(
                     INFINIGEN_ROOT,
                     "BushFactory",
                     index=0,
-                    height=leaf_size * 0.55,
+                    height=leaf_size * 2.0,
                     max_reach=leaf_size * 0.5,
                 )
                 if REAL_GEOMETRY and INFINIGEN_ROOT is not None
