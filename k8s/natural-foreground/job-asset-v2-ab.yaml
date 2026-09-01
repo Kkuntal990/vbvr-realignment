@@ -1,0 +1,107 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: armc-asset-v2-ab
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: armc-asset-v2-ab}
+spec:
+  backoffLimit: 1
+  completions: 2
+  parallelism: 2
+  completionMode: Indexed
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: armc-asset-v2-ab}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A2, NVIDIA-A40, NVIDIA-GeForce-RTX-2080-Ti,
+                         Tesla-V100-PCIE-16GB, Tesla-V100-SXM2-16GB,
+                         Tesla-V100-SXM2-32GB, NVIDIA-L40, NVIDIA-L40S, NVIDIA-A10,
+                         NVIDIA-L4, NVIDIA-GeForce-RTX-3090, NVIDIA-GeForce-RTX-4090,
+                         NVIDIA-RTX-A4000, NVIDIA-RTX-A5000, NVIDIA-RTX-A6000,
+                         NVIDIA-RTX-4000-Ada-Generation, NVIDIA-RTX-5000-Ada-Generation,
+                         Quadro-RTX-6000, Quadro-RTX-8000, NVIDIA-TITAN-RTX]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        env:
+        - name: JOB_COMPLETION_INDEX
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.annotations['batch.kubernetes.io/job-completion-index']
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl jq xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 \
+            libwayland-client0 >/tmp/apt.log
+          nvidia-smi
+          curl -fL --retry 4 \
+            https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz \
+            -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          BLENDER=/opt/blender-4.3.2-linux-x64/blender
+
+          # Scripts come from an isolated stage, assets and inputs from the shared
+          # workspace, so this run cannot disturb a concurrent one.
+          SRC=/outputs/armc-assetv2-src
+          WS=/outputs/theme-real-v3-workspace
+          case "$JOB_COMPLETION_INDEX" in
+            0) FAMILY=O-17; VARIANT=watercolour_paper ;;
+            1) FAMILY=O-18; VARIANT=aquarium_tank ;;
+            *) echo "unexpected completion index: $JOB_COMPLETION_INDEX" >&2; exit 2 ;;
+          esac
+
+          SOURCE=/outputs/theme-smoke/natural-v9/$FAMILY/00/variants/$VARIANT
+          PLATE=/outputs/theme-smoke/natural-realism-gallery-plates/$FAMILY/00/variants/$VARIANT/edited_plate.png
+          for TIER in v1 v2; do
+            LAYER=/outputs/theme-smoke/armc-asset-v2/$FAMILY/$TIER/layer
+            OUT=/outputs/theme-smoke/armc-asset-v2/$FAMILY/$TIER
+            mkdir -p "$LAYER"
+            rm -f "$LAYER"/foreground_*.png "$LAYER"/clean_plate.png "$LAYER"/layer_manifest.json
+            "$BLENDER" --background --python-exit-code 1 \
+              --python "$SRC/scripts/themes/render_foreground_layer.py" -- \
+              --input-root "$WS/outputs/theme-smoke/review-v2" \
+              --manifest "$SOURCE/render_manifest.json" \
+              --assets-root "$WS/assets/theme-real-v3/textures" \
+              --hdri-root "$WS/assets/theme-real-v3/hdri" \
+              --pbr-root "$WS/assets/theme-real-v3/pbr" \
+              --output-dir "$LAYER" --samples 32 --device optix \
+              --asset-tier "$TIER" </dev/null
+            python "$SRC/scripts/themes/compose_plate_foreground.py" \
+              --plate "$PLATE" --layer-dir "$LAYER" \
+              --render-manifest "$SOURCE/render_manifest.json" \
+              --output "$OUT/arm_c.mp4" \
+              --report "$OUT/arm_c.composition.json" </dev/null
+            FRAMES=$(jq -r '.frame_count' "$LAYER/layer_manifest.json")
+            for SPEC in "first:0" "middle:$((FRAMES / 2))" "final:$((FRAMES - 1))"; do
+              NAME=${SPEC%%:*}; IDX=${SPEC##*:}
+              /usr/bin/ffmpeg -nostdin -hide_banner -loglevel error -y -i "$OUT/arm_c.mp4" \
+                -vf "select=eq(n\\,$IDX)" -frames:v 1 "$OUT/arm_c_$NAME.png"
+            done
+            echo "done $FAMILY $TIER"
+          done
+        resources:
+          limits: {cpu: "2", memory: 8Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "2", memory: 8Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 4Gi}

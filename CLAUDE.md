@@ -412,14 +412,56 @@ problem, same latent state, same answer, re-staged in a domain WAN's pretraining
 natural item is an **item-matched twin** of its abstract original, which is what makes
 the set an instrument rather than just more test data.
 
-**Where it stands.** The v3 Blender renderer
-(`scripts/themes/render_real_variants_blender.py`) builds 5 families × 3 natural
-variants × 20 matched samples, reconstructing paths, reflections, refraction rays and
-maze solutions **analytically from the stored latent state** — so answer preservation is
-by construction, never estimated from pixels. Families: **G-12** (collection/navigation),
-**O-15** (collision/bouncing), **O-17** (subtractive colour), **O-18** (refraction),
-**O-39** (path planning). Renders are structurally correct but still read as polished
-synthetic rather than natural.
+**Where it stands.** The Blender renderer
+(`scripts/themes/render_real_variants_blender.py`) covers **14 families**, reconstructing
+paths, reflections, refraction rays, maze solutions and topple angles **analytically from
+the stored latent state** — so answer preservation is by construction, never estimated
+from pixels. The original five: **G-12** (collection/navigation), **O-15**
+(collision/bouncing), **O-17** (subtractive colour), **O-18** (refraction), **O-39**
+(path planning). Plus **eight Out-of-Domain annotation families** — G-167, G-218, O-65,
+G-147, G-161, G-168, G-169, G-217 — and **O-24 dominoes**, the first side-view family and
+the first whose answer is a physical outcome.
+
+**The framing correction that governs family choice: of the original five, only O-39 is an
+OOD bench family.** G-12 and O-17 are not bench families at all; O-15 and O-18 are
+In-Domain. The endpoint is the OOD mean, so 4 of those 5 cannot move it. The eight
+annotation families are all OOD and each clip twins an actual bench item. O-24 is
+In-Domain — it buys domain variety and a physical answer type, not endpoint movement.
+
+**Where the latent state comes from**, in descending order of trust: the generator repo (5
+families — only those were ever mirrored); the bench's own `metadata.json` (G-167, G-218,
+O-65); or a parse of the abstract frames that is **verified by round trip**
+(`scripts/themes/recover_bench_state.py`) — recompute the answer from the parsed state and
+compare it to where the generator drew its own marker. That catches a parse which finds the
+shapes but mis-ranks them, which pixel similarity would not. Measured **0.00–1.60 px** for
+G-217/G-168/G-161/G-169 against a 25 px rejection bar; G-147 is checked by answer identity
+because a triangle's centroid is not its marker's centre.
+
+**Verification, on the grader's own detectors** (`scripts/themes/verify_annotation_families.py`):
+105 annotation clips at **max 2.86 px / mean 1.15 px** against EvalKit's 30 px bar; O-24
+**20/20** two independent ways (manifest physics, and per-domino first-vs-final change
+detection that needs no segmentation). Three rules learned the hard way, all reusable:
+
+- **Verify through the codec.** A marker ring at tube = 0.17× radius is ~6 px wide and
+  h264 chroma subsampling **severs the loop** — red pixel count barely moves (1005 vs 977)
+  but the contour area EvalKit scores collapses from 4059 to slivers of 340/270. An
+  uncompressed probe passed it 5/5. Judge on `first_frame.png`/`final_frame.png`, which are
+  extracted from the encoded mp4, never on `probe_*.png`.
+- **Red-keyed detectors survive natural staging; "any saturated pixel" detectors cannot.**
+  O-65's gate fails two opposite ways — a saturated ground becomes the largest contour, and
+  a genuinely neutral one over-segments each figure into head/ears/muzzle. Read its answer
+  from `key_points_pixels`, and anchor to the instrument's own floor (the stock detector
+  finds only 4 of 5 animals in its own abstract GT).
+- **Audit materials by measurement, not by name** (`scripts/themes/audit_material_hazards.py`).
+  `Fabric054` is an 83%-red tartan and put a decoy under G-161; `Wood067` measures V=55 and
+  renders near-black — a dark albedo cannot be rescued by `tint`, which multiplies.
+
+**Selection bias, named by the owner 2026-08-30.** Ranking families by *evaluator
+transferability* silently selects for one visual form: a static scene whose answer is a
+drawn annotation. Eight families built that way had no motion at all. Balance measurability
+against domain variety.
+
+Renders are structurally correct; realism is still asserted rather than measured.
 
 The later VACE smoke uses `Wan2.2-VACE-Fun-A14B` on 10 matched families × 5 natural
 first-frame variants. It improves surface realism but often changes identity, colour,
@@ -431,9 +473,13 @@ The JSON/HTML audit and rendering redesign are documented in
 `docs/natural-domain-quality-gate.md`. This gate is pre-EvalKit validation and does not
 change the benchmark's reasoning criteria.
 
-**Scope reality:** only **~34 of the 100 bench families can be naturally staged**
-(`docs/family-classification.md`, Groups A+B); the other 66 are intrinsically abstract
-form ⇒ **~170 of the 500 samples**. Ship those as abstract-only negative controls, and
+**Scope reality, corrected by measurement 2026-08-28 — the themeable set is 22 families /
+110 items, not 34 / 170.** The larger figure counted names from
+`docs/family-classification.md` that are not bench families at all: 16 of the 38 do not
+appear in the bench, G-12, O-17 and O-8 among them. Worse for the endpoint, **21 of the 22
+survivors are In-Domain**, so the themeable set as classified cannot move the OOD mean —
+which is why the OOD annotation families above matter more than their visual monotony
+suggests. Ship intrinsically abstract families as abstract-only negative controls, and
 re-adjudicate Group D on a *feasibility* axis before freezing scope.
 
 **Unfinished:** realism (measured, not asserted); matched natural GT videos; a

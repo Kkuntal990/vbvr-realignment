@@ -10,7 +10,9 @@ tiered — the scoping input) · [`dataset-realignment-plan.md`](dataset-realign
 [`theme-selection-experiments.md`](theme-selection-experiments.md) (theme design) ·
 [`eval-metrics.md`](eval-metrics.md) ·
 [`natural-domain-quality-gate.md`](natural-domain-quality-gate.md) (current gate and
-50-clip result).
+50-clip result) ·
+[`natural-production-improvement-research.md`](natural-production-improvement-research.md)
+(post-smoke rendering diagnosis and next-method pilot).
 
 **Goal.** Transfer VBVR-Bench into natural visual domains: the same reasoning problem,
 the same latent state, the same answer, re-staged in a domain WAN's pretraining covers.
@@ -177,7 +179,7 @@ ControlNet++'s cycle-consistency idea, arXiv:2404.07987, used as a gate).
 | Route | Geometry guarantee | Notes |
 |---|---|---|
 | **A. 3D-native re-materialization** — Cycles + photogrammetry PBR (Poly Haven / BlenderKit, CC0) + 16K HDRI + camera response (sensor noise, DOF, chromatic aberration, real tone curve); Infinigen (arXiv:2306.09310, BSD) vegetation for hedge/orchard; Material Palette (arXiv:2311.17060) to extract PBR from real reference photos of felt/hedge/concrete | **exact, by construction** | **primary.** One-time per scene family, render time only. Archviz-grade indoor is solved artist practice; Infinigen proves procedural photoreal vegetation in pure Cycles |
-| **B. Structure-pinned diffusion restyle** — FLUX.1-Depth-dev or Qwen-Image-Edit-2509 (built-in depth/edge conditioning), **initialized from our render at SDEdit strength ~0.25–0.4** so the init pins colours/identities while conditions pin geometry | few-pixel; drift is stochastic per seed → reject-resample converges | realism upper rung, behind the gate. LucidSim (arXiv:2411.00083) is precedent that depth-ControlNet imagery preserves task-load-bearing geometry well enough for zero-shot real-robot transfer |
+| **B. Structure-pinned diffusion restyle** — FLUX.1-Depth-dev initialized from our render at SDEdit strength ~0.25–0.4 so the init pins colours/identities while depth pins geometry; or Qwen-Image-Edit-2511 as a separately gated appearance editor | few-pixel; drift is stochastic per seed → reject-resample converges | realism upper rung, behind the gate. The official Qwen release improves drift/geometric consistency but does **not** document native depth/edge control. LucidSim (arXiv:2411.00083) is precedent that depth-ControlNet imagery preserves task-load-bearing geometry well enough for zero-shot real-robot transfer |
 | **C. Instruction editors** — FLUX.1 Kontext dev, Qwen-Image-Edit-2511, FLUX.2 dev | learned, not enforced; documented residual zoom/shift and colour drift | exploration only |
 
 **"ViPE-quality" resolved:** ViPE is NVIDIA's *Video Pose Engine* (arXiv:2508.10934), an
@@ -212,8 +214,10 @@ count and camera, because EvalKit compares generated video against GT pixels.
    Go-with-the-Flow (arXiv:2501.08331) warped-noise init from exact motion vectors.
 4. **Cosmos-Transfer is a comparison arm, not the backbone.** Transfer1
    (arXiv:2503.14492) measures Edge F1 0.20 / depth si-RMSE 0.47; Transfer2.5
-   (arXiv:2511.00062) fits one 80 GB GPU but is 720p/16:9, 93-frame granularity, and its
-   model card lists "disappearing or morphing objects."
+   (arXiv:2511.00062) fits one 80 GB GPU but its current single-view recipe uses
+   720p/93-frame clips. Cosmos 3 now exposes edge/depth/segmentation/blur transfer, but
+   its published modular examples use 121 frames at 30 fps. Both remain useful
+   sim-to-real ceilings with more integration cost than masked VACE.
 
 **Recommendation: route A (3D-native) produces the shipped GT** — trajectories, timing,
 frame count and camera exact by construction, temporal consistency free, evaluator

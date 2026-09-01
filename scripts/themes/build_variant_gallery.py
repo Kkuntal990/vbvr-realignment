@@ -38,6 +38,10 @@ FAMILY_TITLES = {
     "O-17": "Subtractive colour mixing",
     "O-18": "Refraction through a medium",
     "O-39": "Maze solving",
+    "G-167": "Longest polygon side",
+    "G-218": "Largest angle in a triangle",
+    "O-65": "Sorting by size",
+    "O-24": "Domino chain gap analysis",
 }
 
 # Words in the source prompt that name the ABSTRACT rendering rather than the task.
@@ -76,6 +80,10 @@ ABSTRACT_REFERENTS = {
         "green start",
         "red flag end",
     ],
+    "G-167": ["the polygon", "polygon edges", "drawing a small circle"],
+    "G-218": ["triangle", "a red circle"],
+    "O-65": ["Animal faces", "on the canvas", "the bottom baseline"],
+    "O-24": ["dominos", "domino", "the chain"],
 }
 
 # The single fact per family that a reader should be able to check against the images.
@@ -85,6 +93,10 @@ FAMILY_INVARIANTS = {
     "O-17": "Same two source colours, same mixed result, same merge midpoint.",
     "O-18": "Same interface plane, same incident angle, same refracted angle from Snell's law.",
     "O-39": "Same maze grid, same start and goal, same solution path.",
+    "G-167": "Same polygon vertices, same longest edge, marker on that edge's midpoint.",
+    "G-218": "Same triangle vertices, same three angles, marker on the obtuse vertex.",
+    "O-65": "Same animals, same sizes, same left-to-right order on the baseline.",
+    "O-24": "Same domino spacing, same break gap, same set of dominoes left standing.",
 }
 
 

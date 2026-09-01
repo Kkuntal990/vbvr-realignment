@@ -1643,6 +1643,8 @@ produced a clip — `ccnf-o24-controls` (WRONG idx 0, NO-CAUSE idx 1) has been G
 Running tally: O-24 2/2 · O-32 0/6 (unchanged signature: duplicate ball, track ignored) ·
 O-15 0/5 (friction, as pre-declared) · G-21 0/2 (door barely moves).
 
+---
+
 ## 2026-08-27 01:55Z — CCNF+ PAUSED by owner; jobs deleted, all artifacts preserved
 
 **Final state of run `smoke-v1` (CAUSE arm only — no control arm ever got a GPU):**
@@ -1700,6 +1702,74 @@ MAGI-1 needs a subprocess wrapper (its pipeline imports flash-attn/flashinfer/tr
 scope with no SDPA fallback) and **has no negative-prompt channel**; its VAE's 4x temporal
 compression means the analytic prefix must be 4 or 8 frames, not the 5 the decision doc assumed.
 
+---
+
+## 2026-08-27 — Masked natural-proxy VACE smoke: mixed, 1/2 accepted
+
+**Question.** Can VACE improve only nuisance realism around task objects while an accepted
+deterministic natural proxy continues to own trajectory, timing, identity, count, and the
+static scene? This tests the proposed repair to full-frame VACE, not a new trained model.
+
+**Intervention relative to `natural-vace-50`.** The accepted proxy is supplied as VACE's
+video condition, a framewise white halo is the only editable region, the task-object core is
+black/protected, and the generated halo is hard-composited over the exact proxy. Everything
+outside the halo is restored byte-for-byte before encoding. The smoke uses official
+`Wan2.2-VACE-Fun-A14B` / VideoX-Fun commit
+`6f3fb60dad9b6a60ff6f962e62cffa11cafb084b`, one matched seed (`20260827`), 16 steps,
+CFG 5, VACE context scale 1, BF16, 832×480, and A100-SXM4-80GB model CPU offload. Sixteen
+steps deliberately match the prior batch; 50-step A40 sequential offload was aborted after
+measuring **114.4 s/step** (~95 minutes per clip), because that would change compute budget
+and make a two-clip smoke needlessly slow.
+
+| family | frames / fps | generation | verdict | decisive measurements |
+|---|---:|---:|---|---|
+| O-15 billiards | 80 / 16 | 458.448 s | **REJECT** | editable p95 Δ **72** (>48); editable Δ>32 **20.39%** (>10%); core p95 Δ **43**; mask IoU min **0.1777**; extra-mask max **0.7796**; 33 component-count mismatches |
+| O-24 dominoes | 99 / 15 | 649.514 s | **ACCEPT** | editable p95 Δ **21**; editable Δ>32 **3.23%**; core p95 Δ **8**; mask IoU min **0.9868**; coverage min **0.9873**; centroid p95 **2.48 px**; zero component-count mismatches |
+
+Both clips pass the exact H.264/yuv420p resolution, frame-count, and FPS contract. The
+pre-encode hard composite reports zero change outside the mask. A decode/re-encode positive
+control and the exact proxy pass the gate; thresholds therefore are not merely rejecting
+codec noise.
+
+**What worked.** Dominoes remains visually and semantically aligned while gaining local
+shading. The method is viable for larger, slow, separated rigid objects. A gate defect found
+during the run was fixed: selecting the "largest" component makes the centroid jump between
+equal-sized dominoes, so multi-object state now uses the centroid of the complete task mask
+and separately checks component count.
+
+**What failed and why.** Around the small fast billiard ball, VACE paints a broad grey patch
+and extra green pixels. Restoring the original ball core does not remove the generated ghost
+beside it, and H.264 chroma blocks leak the bad halo back into the protected core. Narrow
+masking therefore constrains *where* an error can occur but does not guarantee that the edit
+is a plausible contact shadow. This arm must not be scaled unchanged. Next test: restrict
+generation to a directional contact-shadow band that excludes the object's full perimeter,
+or reject generated pixels by a learned/photometric local-compositing gate before encoding.
+
+**Artifacts:** `outputs/masked-vace-smoke/index.html`, `quality_gate.json`,
+`run_report.json`; code in `scripts/themes/{prepare,run,gate,build}_masked_vace_smoke.py`;
+launch manifests in `k8s/natural-vace/job-masked-vace-smoke-*.yaml`. Branch/worktree:
+`natural-domain-gates` / `think-gen-natural-domain-gates`. No training was performed.
+
+### Human-review correction (same day): 0/2 release accepts
+
+The automated O-24 accept above was overturned in side-by-side human review.  It preserved
+the indexed domino masks but still had a visible generated outline around the pieces, and
+the proxy's interpolated fall looked mechanically implausible.  This is exactly the kind of
+failure that mask IoU and centroid checks cannot certify: those measurements establish
+*where* a blue component is, not whether its boundary, contact, collision, or angular motion
+looks physical.  The release result for this arm is therefore **0/2**, with both clips kept
+only as negative references.
+
+The corrective smoke removes generative pixels from every task-object neighbourhood:
+O-15 is an exact rolling 3D sphere on the stored six-bounce polyline; O-24 keeps photographic
+dominoes 3-8 and gives dominoes 1-2 bottom-edge hinges, gravity-shaped angular motion, and a
+contact-supported non-intersecting final pose. Contact
+shadows are rendered physically rather than synthesized as an editable halo.  Code and job:
+`scripts/themes/{prepare,render,gate,build}_physical_transfer_smoke*` and
+`k8s/natural-foreground/job-physical-transfer-smoke.yaml`.
+
+---
+
 ## 2026-08-28 — ENDPOINT CONDITIONING: the endpoint is solved, the interpolation is a lerp
 
 **restage-v1 first (0 of 13), because it localised the failure.** Re-running the two failing
@@ -1754,6 +1824,168 @@ tolerations, 3 of 8 idle A100s) — scheduled in 16 min, built in 31. Staged to 
 `ccnf-restage` pod was reading. And `ccnf_postprocess.ARM_ALIASES` silently dropped the new arms,
 blanking the gate/report/gallery chain with no error — fixed; **an arm the postprocessor does not
 know is invisible rather than failing loudly.**
+
+---
+
+## 2026-08-28 — No-halo deterministic physical transfer: 2/2 automated provisional passes
+
+**Corrective construction.** No generative model is allowed in a task-object neighbourhood.
+The environment is a clean photographic plate. O-15 is a 3D phenolic ball whose centre
+follows the stored six-bounce polyline exactly and whose rotation is distance/radius (rolling
+without slipping). O-24 keeps the original photographic dominoes 3-8; only 1-2 are 3D. Each
+uses a true bottom-edge pivot and an accelerating fall. After first contact, domino 1's angle
+is solved every frame from
+`gap*cos(theta2) + height*sin(theta2-theta1) - width = 0`, so the cuboids touch but never
+cross. Domino 2 stops at the preserved wide gap. Shadows are Cycles contact shadows, not
+diffusion halos.
+
+Both clips were rendered at 832x480, 64 Cycles samples, CRF 12/yuv420p on the available
+Apple M2 Pro Metal GPU after the non-H100 Kubernetes pool remained pending for 28 minutes.
+The unused queued duplicate was deleted. O-15 took **216.737 s** for 80 frames at 16 fps;
+O-24 took **202.774 s** for 99 frames at 15 fps.
+
+| family | exact contract | halo/static gate | motion/state gate | automated result |
+|---|---|---|---|---|
+| O-15 | endpoint error **0 px**; **6** bounces | coloured-halo fraction **0.000**; static p99 delta **9** versus plate-only codec null **8** | analytic path and roll | **PROVISIONAL PASS** |
+| O-24 | fallen **{1,2}**; standing **{3-8}** | photographic static-region p99 delta **1** | final angles **71.87° / 84.00°**; causal start order; max angular steps **0.115 / 0.294 rad**; settled last-10 step **0 / 0** | **PROVISIONAL PASS** |
+
+"Provisional" is intentional: the final gate still requires a person to reject any visible
+outline, hovering, intersection, or unnatural contact. Review page:
+`outputs/physical-transfer-smoke/index.html`. No training was performed.
+
+---
+
+## 2026-08-29 — Three new OOD families built from bench metadata, not generators
+
+**Why this route exists.** Only five upstream generators were ever cloned
+(`outputs/theme-smoke/repos/`) and `VBVR-DataFactory` now reports `public_repos: 0`, so the
+five-family scope was an accident of what happened to be mirrored, not a decision. The bench
+itself carries complete latent state for **three more families — G-167, O-65, G-218**, five
+samples each, 15 `metadata.json` in total, all under `Out-of-Domain_50`. Fields are complete
+and identical across all five samples of each family, so analytic reconstruction needs no
+generator.
+
+**The framing correction.** Of the five families already built, **only O-39 is an OOD bench
+family**. G-12 and O-17 are not bench families at all; O-15 and O-18 are In-Domain. Since the
+project endpoint is the OOD mean, four-fifths of the existing natural-domain work cannot move
+it. Each of the three new families is OOD and each clip is a twin of an actual bench item.
+
+**G-167 and G-218 are a cheaper class than anything built so far: a static scene whose answer
+is an annotation.** Measured on the abstract GT, **0.16%** and **0.23%** of pixels ever
+change, and all of it is the marker appearing. The marker lands exactly on the metadata-derived
+point — G-167's GT circle at (473,303) is the midpoint of `edges[0]` (473.16, 303.45); G-218's
+at (381,350) is `vertices[2]` with `largest_angle_idx=2`. No physics to re-derive and no edited
+plate, so these render straight to video rather than through the plate/foreground split.
+O-65 is the harder class: 7.9% of pixels move and the answer is the final arrangement.
+
+**Measured: which EvalKit detector survives a natural domain.**
+
+| family | detector key | natural-domain result |
+|---|---|---|
+| G-167 / G-218 | HSV red `S>100,V>100`, largest contour | **survives** — exactly 1 red contour, **3.65 px** from the recorded key point at 1024 (full credit ≤ 30 px) |
+| O-65 | `S>30,V>30`, any contour ≥300 px | **unusable** — the ground becomes the largest contour |
+
+The O-65 number is the general one: the abstract GT has median saturation **3** and passes
+**3.4%** of pixels through that gate; a natural snow plate — the most desaturated real surface
+available — has median **30** and passes **43.3%**. No photographic surface reaches S=3, so no
+staging can satisfy this detector. It is reported `DETECTOR_UNUSABLE` and the answer is read
+from the manifest's `key_points_pixels` instead. Anchoring to the instrument's own floor also
+matters here: the stock detector finds only **4 of the 5 animals in its own abstract GT**,
+missing the near-white panda at S≈14.
+
+**Two build traps, both caught by measurement rather than eyeball.** `pbr_or(..., tint=)`
+MULTIPLIES a scanned albedo, so tinting near-black `Rubber004` rendered an orange fox as a
+black blob and destroyed the very colour the evaluator reads — answer-bearing colour must come
+from `mat_principled` with the metadata RGB, as O-17 already does. And a concave polygon needs
+`bmesh.ops.triangle_fill`: an n-gon renders unreliably and a fan from vertex 0 spills outside
+G-167's arrowhead outlines.
+
+**A third trap, and the one worth carrying forward: verify THROUGH THE CODEC.** The answer
+marker is a thin ring, and at a tube of 0.17x its radius the band is ~6px -- which h264/yuv420p
+chroma subsampling severs. The red pixel count barely moves (1005 vs 977) but the external
+contour area collapses from the whole disc (**4059**) to slivers (**340/270**), and EvalKit
+scores contour area on the mp4. An uncompressed probe still cannot see this: it passed
+hedge_triangle 5/5 while the encoded clips failed 3/5 from the identical source. The
+renderer's `first_frame.png` / `final_frame.png` are `extract_frame`d from the encoded video
+and are the honest source; `probe_*.png` are not. Fixed by taking the tube to 0.30x radius --
+the OUTER radius, which is what the evaluator's `30 < r < 55` spec term measures, is unchanged
+because `add_marker_ring` takes `marker_radius - thickness` as its major radius. The verifier
+now records `frame_source` per clip and warns when any verdict rests on an uncompressed probe.
+
+A second defect the gate caught first: `hedge_triangle` at 0.34 x 0.42 was twice the bulk of
+any other variant, and under the perspective camera (~20 degrees off nadir at the frame edge)
+it occluded a ring sitting 0.02 above it. Marker clearance now scales with the edging height
+(`MARKER_CLEARANCE_FRACTION = 0.55`) instead of a constant, which fixes the whole variant table
+rather than the one entry that happened to fail.
+
+**Correction to the O-65 claim above.** "No photographic surface reaches S=3" is wrong:
+`ceramic_tray` reads **0.018-0.031** gate coverage, BELOW the abstract GT's 0.034. It still
+fails the stock detector, but by the opposite mechanism -- it over-segments each figure into
+head/ears/muzzle and returns 6-9 blobs for 3-5 animals, where `snow_field` returns 13-24 by
+merging the ground. Both are failures of "any saturated pixel" as a key; the conclusion stands
+and the reason first given was incomplete.
+
+**FINAL RESULT — 45/45 clips verified, every one judged on encoded frames:**
+
+| family | verdict | detail |
+|---|---|---|
+| G-167 | **15/15 OK** | marker is the unique red region and lands on the answer |
+| G-218 | **15/15 OK** | ditto, after the clearance and thickness fixes |
+| O-65 | **15/15 OK_VIA_KEY_POINTS** | answer read from the manifest; stock detector unusable |
+
+Across all 30 annotation clips the marker error is **max 2.62 px, mean 1.40 px** against a
+30 px full-credit bar, and the marker radius lands at **35.0-37.8 px** inside EvalKit's
+`30 < r < 55` window. Review page: the `VBVR-Natural: three Out-of-Domain bench families`
+artifact. Code:
+`scripts/themes/render_real_variants_blender.py` (builders `build_g167` / `build_g218` /
+`build_o65`), new `scripts/themes/verify_annotation_families.py`, job
+`k8s/natural-foreground/job-ood-families.yaml`, source staged to the isolated
+`/outputs/think-gen-ood-src` so the concurrent `armc-newfam` job was not disturbed.
+
+---
+
+## 2026-08-30 — Physically rich families: dominoes (O-24) and a real corn maze (O-39)
+
+**Why this was needed.** The eight families built the day before were all selected by
+*evaluator transferability*, and that criterion silently selects for one visual form: a
+static scene whose answer is a drawn annotation. Eight families, all shapes-on-a-ground
+with a red ring, none involving motion. Correct by construction and monotonous to look at.
+
+**O-24 domino chain gap analysis — the first family here whose answer is a physical outcome
+rather than a mark, and the first seen from the side.** It is an In-Domain bench family with
+no shipped metadata, so the state is recovered from the abstract frames: domino positions
+from the blue upright faces, and the break point from the first pivot gap wider than the
+domino height.
+
+- **The verification metric had to change, and the first one was wrong.** Counting FALLEN
+  (red) dominoes read 5/5 as a mismatch, because fallen dominoes topple onto each other and
+  merge into a single contour and the generator's own "TOO FAR!" caption is red as well.
+  Counting the dominoes still STANDING is exact: predicted vs observed is 6/6, 4/4, 4/4,
+  7/7, 3/3 across the five samples.
+- **Resting angles are solved, not tweened.** Working backwards from the last faller through
+  `gap*cos(theta_next) + h*sin(theta_next - theta) - w = 0` gives each domino the angle at
+  which it exactly touches the next. Manifest checks on all five: every break gap exceeds
+  the domino height (1.25-1.40 vs 0.85), every faller rests past 50 deg, every stander sits
+  at exactly 0 deg, and the angles descend correctly from 86 deg at the last faller to
+  ~69 deg at the head of the chain.
+- Variants: wooden dominoes on oak, slate tiles, books, standing bricks.
+
+**Two rendering defects, both diagnosed from the material audit rather than by eye.**
+`Wood067` measures **V=55** — a near-black wood — so tinting it left the first domino renders
+unreadable; `Wood048` at V=176 fixes it. And the standard key rig is aimed for a nadir view,
+so at a 76-degree camera tilt every domino FACE sat in shadow; a camera-side fill is both the
+fix and how a table-top scene is actually lit.
+
+**O-39 maze re-rendered.** The maze clips on the PVC were from `review-v3`: flat green boxes
+on a stone texture at 512px, i.e. the re-skin failure, not a natural scene. Re-rendered as
+corn/hedge/hay-bale at 1024 with `--real-geometry`, which builds actual maize plants; the
+result carries thousands of individual plants with cast shadows over a soil path.
+
+Code: `build_o24` and `domino_rest_angles` in `render_real_variants_blender.py`,
+`recover_domino_chain` + `TWO_FRAME_RECOVERIES` in `recover_bench_state.py`, jobs
+`k8s/natural-foreground/job-domino.yaml` and `job-maze.yaml`.
+
+---
 
 ## 2026-08-31 — nb-v1: first end-to-end natural-domain eval clips (frontier-editor plate)
 

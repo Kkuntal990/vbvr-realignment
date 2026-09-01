@@ -1,0 +1,161 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: armc-newfam
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: armc-newfam}
+spec:
+  backoffLimit: 1
+  completions: 1
+  parallelism: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: armc-newfam}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A2, NVIDIA-A40, NVIDIA-GeForce-RTX-2080-Ti,
+                         Tesla-V100-PCIE-16GB, Tesla-V100-SXM2-16GB,
+                         Tesla-V100-SXM2-32GB, NVIDIA-L40, NVIDIA-L40S, NVIDIA-A10,
+                         NVIDIA-L4, NVIDIA-GeForce-RTX-3090, NVIDIA-GeForce-RTX-4090,
+                         NVIDIA-RTX-A4000, NVIDIA-RTX-A5000, NVIDIA-RTX-A6000,
+                         NVIDIA-RTX-4000-Ada-Generation, NVIDIA-RTX-5000-Ada-Generation,
+                         Quadro-RTX-6000, Quadro-RTX-8000, NVIDIA-TITAN-RTX, Tesla-T4]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        env:
+        - name: SAMPLES
+          value: "10"
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl jq xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 \
+            libwayland-client0 >/tmp/apt.log
+          nvidia-smi
+          curl -fL --retry 4 \
+            https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz \
+            -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          BLENDER=/opt/blender-4.3.2-linux-x64/blender
+
+          SRC=/outputs/armc-assetv2-src
+          WS=/outputs/theme-real-v3-workspace
+          STAGE=/outputs/theme-smoke/natural-v12
+          OUT=/outputs/theme-smoke/armc-newfam
+
+          # One pod walking every remaining variant in turn. Three separate shards spent
+          # 75 minutes queued for three GPUs that never came free at once; one pod that
+          # keeps a single GPU busy finishes sooner than three that never start.
+          # All five variants, re-rendered after the paper-asset fix so the whole set
+          # shares one renderer configuration. Family is derived per variant.
+          # The three families we have not shown yet. G-12 and O-15 both have human
+          # plates for these variants, so no plate work is needed to render them.
+          for VARIANT in allotment_plots market_stalls solar_farm billiards_table air_hockey_table robot_vacuum; do
+          case "$VARIANT" in
+            allotment_plots|market_stalls|solar_farm) FAMILY=G-12 ;;
+            *) FAMILY=O-15 ;;
+          esac
+          echo "=== $FAMILY / $VARIANT x $SAMPLES samples ==="
+
+          # The plate is the STATIC scene, and a variant's static scene does not depend on
+          # the sample: rendering the clean plate at samples 00/03/07 agrees to 0.15% of
+          # pixels on O-17 and 0.03% on O-18, which is render noise. One edited plate per
+          # variant therefore serves every sample of that variant, and stage 4 does not
+          # have to be repeated 50 times.
+          PLATE=/outputs/theme-smoke/natural-realism-gallery-plates/$FAMILY/00/variants/$VARIANT/edited_plate.png
+          test -f "$PLATE" || { echo "missing plate: $PLATE" >&2; exit 3; }
+
+          # Stage A: probe-render every sample to obtain a correct per-sample manifest
+          # (3 stills each, not the whole clip -- only the manifest is needed downstream).
+          # `|| HAVE=0` is load-bearing: `set -o pipefail` is on, and a glob that matches
+          # nothing makes `ls` fail, which fails the whole pipeline and kills the script
+          # under `set -e`. The first run of this guard did exactly that.
+          HAVE=$(ls $STAGE/$FAMILY/*/variants/$VARIANT/render_manifest.json 2>/dev/null | wc -l) || HAVE=0
+          if [ "$HAVE" -ge "$SAMPLES" ]; then
+            echo "stage A already complete for $FAMILY/$VARIANT ($HAVE manifests)"
+          else
+          "$BLENDER" --background --python-exit-code 1 \
+            --python "$SRC/scripts/themes/render_real_variants_blender.py" -- \
+            --input-root "$WS/outputs/theme-smoke/review-v2" \
+            --assets-root "$WS/assets/theme-real-v3/textures" \
+            --hdri-root "$WS/assets/theme-real-v3/hdri" \
+            --pbr-root "$WS/assets/theme-real-v3/pbr" \
+            --families "$FAMILY" --variants "$VARIANT" --num-samples "$SAMPLES" \
+            --resolution 1024 --samples 32 --scene-detail real --overwrite \
+            --engine cycles --device optix --camera perspective --camera-tilt 0 \
+            --sun --camera-response --real-geometry --probe --asset-tier v2 \
+            --output-root "$STAGE" </dev/null
+          fi
+
+          # Stage B: the deliverable -- v2 foreground layer per sample, composited onto the
+          # variant's plate.
+          FAILED=0
+          for i in $(seq 0 $((SAMPLES - 1))); do
+            SS=$(printf "%02d" "$i")
+            SOURCE=$STAGE/$FAMILY/$SS/variants/$VARIANT
+            DEST=$OUT/$FAMILY/$VARIANT/$SS
+            LAYER=$DEST/layer
+            if [ ! -f "$SOURCE/render_manifest.json" ]; then
+              echo "MISSING MANIFEST $FAMILY/$SS/$VARIANT -- skipping" >&2; FAILED=$((FAILED+1)); continue
+            fi
+            # Idempotent: a clip already on the PVC is left alone, so this job can be
+            # re-applied after a preemption without redoing finished samples.
+            if [ -s "$DEST/arm_c.mp4" ] && [ -s "$DEST/arm_c.composition.json" ]; then
+              echo "skip $FAMILY/$VARIANT/$SS -- already present"; continue
+            fi
+            mkdir -p "$LAYER"
+            rm -f "$LAYER"/foreground_*.png "$LAYER"/clean_plate.png "$LAYER"/layer_manifest.json
+            "$BLENDER" --background --python-exit-code 1 \
+              --python "$SRC/scripts/themes/render_foreground_layer.py" -- \
+              --input-root "$WS/outputs/theme-smoke/review-v2" \
+              --manifest "$SOURCE/render_manifest.json" \
+              --assets-root "$WS/assets/theme-real-v3/textures" \
+              --hdri-root "$WS/assets/theme-real-v3/hdri" \
+              --pbr-root "$WS/assets/theme-real-v3/pbr" \
+              --output-dir "$LAYER" --samples 32 --device optix \
+              --asset-tier v2 </dev/null
+            python "$SRC/scripts/themes/compose_plate_foreground.py" \
+              --plate "$PLATE" --layer-dir "$LAYER" \
+              --render-manifest "$SOURCE/render_manifest.json" \
+              --output "$DEST/arm_c.mp4" --report "$DEST/arm_c.composition.json" </dev/null
+            FRAMES=$(jq -r '.frame_count' "$LAYER/layer_manifest.json")
+            for SPEC in "first:0" "middle:$((FRAMES / 2))" "final:$((FRAMES - 1))"; do
+              NAME=${SPEC%%:*}; IDX=${SPEC##*:}
+              /usr/bin/ffmpeg -nostdin -hide_banner -loglevel error -y -i "$DEST/arm_c.mp4" \
+                -vf "select=eq(n\\,$IDX)" -frames:v 1 "$DEST/arm_c_$NAME.png"
+            done
+            # Provenance: the plate is shared across samples, so say so per clip.
+            jq --arg p "$PLATE" --arg n "plate is the variant's sample-00 edited plate; the static scene is sample-invariant" \
+              '. + {shared_plate: $p, shared_plate_note: $n}' \
+              "$DEST/arm_c.composition.json" > "$DEST/tmp.json" && mv "$DEST/tmp.json" "$DEST/arm_c.composition.json"
+            echo "done $FAMILY/$VARIANT/$SS ($FRAMES frames)"
+            rm -f "$LAYER"/foreground_*.png
+          done
+          echo "=== $FAMILY / $VARIANT complete, $FAILED skipped ==="
+          done
+          echo "=== all O-18 variants done ==="
+        resources:
+          limits: {cpu: "4", memory: 12Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "4", memory: 12Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

@@ -4,6 +4,11 @@
 run over the 10-family × 5-variant VACE smoke. Thresholds are provisional until a
 human-labelled corruption set is frozen.
 
+**Next production design:** see
+[`natural-production-improvement-research.md`](natural-production-improvement-research.md)
+for the measured failure diagnosis, ranked alternatives, and 32-clip controlled-method
+pilot.
+
 ## What this gate proves
 
 The construction claim is: **the natural clip is the same VBVR item, with only its
@@ -171,3 +176,48 @@ Before calling the thresholds frozen:
 
 Until this is done, the current two accepts are useful engineering candidates, not
 release-quality certification.
+
+## Masked natural-proxy VACE smoke (2026-08-27)
+
+The first implementation of the controlled-proxy recommendation is
+`scripts/themes/gate_masked_vace_smoke.py`. It applies four fail-closed checks to the native
+encoded output:
+
+1. exact codec, dimensions, FPS, and frame count;
+2. static/outside-halo preservation plus robust task-core preservation;
+3. an in-halo appearance limit, because an editable mask must not legalize a conspicuous
+   generated blob; and
+4. framewise family state (mask IoU/coverage/extras, full-mask centroid, and component
+   count).
+
+The multi-object centroid is computed over the complete task mask. Selecting the largest
+connected component is invalid for equal-sized objects because its identity can jump across
+frames even when the candidate is correct. Core fidelity uses p95 plus the fraction above a
+large-error floor; a p99-only test falsely rejected a visually intact domino clip because a
+small number of H.264 4:2:0 boundary pixels inherit chroma from the edited halo.
+
+At matched 16-step settings, O-24 dominoes passed these four *automated* checks, while O-15
+billiards failed core fidelity, in-halo appearance, and semantic state due to a visible grey
+halo and extra green ghost pixels. Human review then rejected O-24 as well: its outline was
+visibly generated and the fall was not mechanically plausible. The release result is thus
+**0/2 accepted**. Mask/state checks are necessary but cannot certify photometric boundaries
+or natural rigid-body motion; a visual gate remains mandatory. See
+`outputs/masked-vace-smoke/quality_gate.json` and the synchronized negative-reference page at
+`outputs/masked-vace-smoke/index.html`.
+
+## No-halo physical corrective gate (2026-08-28)
+
+The replacement smoke removes the editable halo entirely. Its gate adds family motion
+checks to the exact video contract:
+
+- O-15: exact stored endpoint and bounce count, final ball visibility, coloured-annulus
+  fraction, and frozen-plate p99. The CRF12/yuv420p plate-only null reads p99 8, so the bar is
+  10 rather than the uncalibrated 8.
+- O-24: exact fallen/static ownership, causal fall order, final angles, per-frame angular and
+  translational step limits, last-ten-frame settling, and a frozen region over photographic
+  dominoes 3-8.
+
+Both clips pass automatically, but the emitted status is
+`PROVISIONAL_PASS_REQUIRES_HUMAN_REVIEW`. This directly corrects the false O-24 masked-VACE
+accept: masks and kinematics still cannot decide whether a contact edge looks natural to a
+person. Reports are under `outputs/physical-transfer-smoke/output/*/quality_gate.json`.
