@@ -61,8 +61,14 @@ spec:
               # Pinned to the released 0.40.0 rather than git main: model_index.json was
               # written by 0.40.0.dev0, so this is the matching version and it is
               # reproducible, unlike whatever main happens to be on the day.
+              # `av` (PyAV) is REQUIRED, not optional: the i2v pipeline re-compresses the
+              # conditioning image through H.264 at image_crf before encoding it, and
+              # raises ImportError without it.  Installing it keeps LTX's intended
+              # preprocessing rather than disabling a step with crf=0 -- the compression is
+              # presumably there to match the training distribution, and this project has
+              # already measured that h264 materially changes a conditioning frame.
               pip install -q "diffusers==0.40.0" "huggingface_hub>=1.23,<2.0" \
-                             transformers accelerate imageio imageio-ffmpeg \
+                             transformers accelerate av imageio imageio-ffmpeg \
                              opencv-python-headless sentencepiece protobuf 2>&1 | tail -3
               python - <<'PY'
               import inspect, torch, transformers, diffusers

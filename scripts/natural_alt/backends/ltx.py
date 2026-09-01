@@ -73,7 +73,17 @@ DEFAULT_GUIDANCE = 1.0
 MAX_PREFIX_FRAMES = 0
 
 KNOWN_OPTIONS = frozenset(
-    {"num_inference_steps", "guidance_scale", "frame_rate", "allow_aspect_change"}
+    {
+        "num_inference_steps",
+        "guidance_scale",
+        "frame_rate",
+        "allow_aspect_change",
+        # LTX re-compresses the conditioning image through H.264 at this CRF before
+        # encoding it (PyAV required).  Left at the pipeline default so the plate reaches
+        # the model the way LTX's own training data did; exposed so it can be pinned or
+        # disabled deliberately, and recorded per clip either way.
+        "image_crf",
+    }
 )
 ASPECT_TOLERANCE = 1e-3
 
@@ -382,6 +392,7 @@ class LtxCallRecord:
     enhancer_kwarg: str = ""
     enhancer_disabled: bool = False
     used_distilled_sigmas: bool = False
+    image_crf: int | None = None
     frames: dict[str, Any] = field(default_factory=dict)
     size: dict[str, Any] = field(default_factory=dict)
     aspect: dict[str, Any] = field(default_factory=dict)
@@ -396,6 +407,7 @@ class LtxCallRecord:
             "enhancer_kwarg": self.enhancer_kwarg,
             "enhancer_disabled": self.enhancer_disabled,
             "used_distilled_sigmas": self.used_distilled_sigmas,
+            "image_crf": self.image_crf,
             "frames": self.frames,
             "size": self.size,
             "aspect": self.aspect,
@@ -619,6 +631,8 @@ class LtxBackend(Backend):
         }
         if negative_prompt:
             call["negative_prompt"] = negative_prompt
+        if "image_crf" in options:
+            call["image_crf"] = int(options["image_crf"])
         if self._sigmas is not None:
             call["sigmas"] = self._sigmas
         else:
@@ -647,6 +661,7 @@ class LtxBackend(Backend):
             enhancer_kwarg=self._enhancer_kwarg,
             enhancer_disabled=True,
             used_distilled_sigmas=self._sigmas is not None,
+            image_crf=options.get("image_crf"),
             frames=frame_note,
             size=size_note,
             aspect=aspect_note,
