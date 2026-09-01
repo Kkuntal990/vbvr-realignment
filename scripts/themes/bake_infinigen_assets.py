@@ -134,10 +134,27 @@ def bake_one(factory_path: str, index: int, seed: int, out_dir: Path) -> BakedAs
         logger.warning("%s produced no object at seed %d", factory_path, seed)
         return None
 
-    group = descendants(obj)
-    lo, hi, verts = measure(group)
-    if verts == 0:
+    group = [o for o in descendants(obj) if o.type == "MESH" and o.data is not None]
+    if not group:
         logger.warning("%s seed %d produced no mesh geometry", factory_path, seed)
+        return None
+
+    # JOIN before saving, and this is not tidiness. `bpy.ops.wm.append(filename=...)` on
+    # the consumer side appends the NAMED object and its data dependencies; a child object
+    # is not a dependency of its parent, so a plant saved as stem + leaves would come back
+    # as a bare stem. Collapsing to one object makes append-by-name complete, and matches
+    # the one-joined-mesh contract maize_plant_template already sets for instancing.
+    bpy.ops.object.select_all(action="DESELECT")
+    for node in group:
+        node.select_set(True)
+    bpy.context.view_layer.objects.active = group[0]
+    if len(group) > 1:
+        bpy.ops.object.join()
+    obj = bpy.context.object
+
+    lo, hi, verts = measure([obj])
+    if verts == 0:
+        logger.warning("%s seed %d joined to empty geometry", factory_path, seed)
         return None
 
     name = f"{class_name}_{index:02d}"
@@ -147,8 +164,7 @@ def bake_one(factory_path: str, index: int, seed: int, out_dir: Path) -> BakedAs
     obj_path = out_dir / f"{name}.obj"
 
     bpy.ops.object.select_all(action="DESELECT")
-    for node in group:
-        node.select_set(True)
+    obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
 
     bpy.ops.wm.obj_export(
