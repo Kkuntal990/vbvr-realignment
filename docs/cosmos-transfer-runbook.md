@@ -188,8 +188,14 @@ never a reason to loosen the gate.**
   Reports of ~24 GB at 480p exist but are unverified here. Establishing the floor is the
   single most valuable follow-up — it decides whether this schedules easily or competes
   with training.
-- **Frame count.** Our clips run to 209 frames; the distilled checkpoint takes strictly 93.
-  The first pass will report a short final chunk rather than silently truncating.
+- **Frame count is handled by holding the final frame.** Measured: these clips render **80**
+  frames, and the distilled checkpoint takes **strictly 93**. `hold_final` repeats the last
+  frame up to the next multiple of 93. That is answer-preserving *by construction* — every
+  family's answer is a property of the final state (where the ball ended, which dominoes
+  fell, which rectangle is marked), so holding that state longer cannot change it, and the
+  renderer already ends each clip on a final hold. Truncating would do the opposite: it
+  would cut the outcome. The hold is recorded as `held_from_frames` in the report so a
+  93-frame clip is never mistaken for natively 93 frames.
 - **Realism is still unmeasured.** There is no 2AFC instrument in the repo. Until there is,
   "more natural" is an assertion. The corn-maze photoreal reference (98% cell agreement) is
   the obvious anchor.

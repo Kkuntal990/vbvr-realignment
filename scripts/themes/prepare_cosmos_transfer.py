@@ -116,6 +116,7 @@ class ClipInputs:
     controls: list[ControlSpec] = field(default_factory=list)
     answer_mask: Path | None = None
     frames: int = 0
+    held_from: int | None = None
     warnings: list[str] = field(default_factory=list)
 
     def to_dict(self, relative_to: Path) -> dict[str, Any]:
@@ -129,6 +130,8 @@ class ClipInputs:
                 str(self.answer_mask.relative_to(relative_to)) if self.answer_mask else None
             ),
             "frames": self.frames,
+            # Recorded so nobody reads a 93-frame clip as natively 93 frames.
+            "held_from_frames": self.held_from,
             "warnings": self.warnings,
         }
 
@@ -290,6 +293,41 @@ def index_colour(index: int) -> tuple[int, int, int]:
     digest = hashlib.sha256(f"seg:{index}".encode()).digest()
     # Keep every channel clear of black, which is the background convention.
     return tuple(int(40 + (value / 255.0) * 215) for value in digest[:3])
+
+
+def hold_target(native: int) -> int:
+    """Round a clip length up to the chunk size Cosmos-Transfer accepts.
+
+    Args:
+        native: Frames the renderer produced.
+
+    Returns:
+        The next multiple of ``COSMOS_CHUNK`` at or above ``native``.
+    """
+    if native <= 0:
+        raise ValueError("clip has no frames")
+    chunks = (native + COSMOS_CHUNK - 1) // COSMOS_CHUNK
+    return chunks * COSMOS_CHUNK
+
+
+def hold_final(frames: list[np.ndarray], target: int) -> list[np.ndarray]:
+    """Extend a clip to ``target`` frames by repeating its final frame.
+
+    Answer-preserving by construction: every family's answer is a property of the FINAL
+    state -- where the ball ended, which dominoes fell, which rectangle is marked -- so
+    holding that state longer cannot change it. The renderer already ends each clip on a
+    final hold, so this lengthens an existing hold rather than inventing motion.
+
+    Args:
+        frames: The rendered frames.
+        target: Desired frame count, at least ``len(frames)``.
+
+    Returns:
+        Frames padded to length ``target``.
+    """
+    if target < len(frames):
+        raise ValueError(f"refusing to truncate {len(frames)} frames to {target}")
+    return frames + [frames[-1]] * (target - len(frames))
 
 
 def read_exr(path: Path) -> np.ndarray | None:
@@ -484,16 +522,26 @@ def prepare_clip(
         clip.warnings.append(
             f"frame is {width}x{height}, Cosmos wants {COSMOS_WIDTH}x{COSMOS_HEIGHT}"
         )
-    if len(rgb) % COSMOS_CHUNK:
-        clip.warnings.append(
-            f"{len(rgb)} frames is not a multiple of {COSMOS_CHUNK}; the last chunk is short"
-        )
-
-    shutil.copy2(source, clip.video)
-
     gbuffer_dir = variant_dir / "gbuffer"
     index_frames = load_gbuffer(gbuffer_dir, "index", len(rgb)) if gbuffer_dir.is_dir() else None
     depth_frames = load_gbuffer(gbuffer_dir, "depth", len(rgb)) if gbuffer_dir.is_dir() else None
+
+    native = len(rgb)
+    target = hold_target(native)
+    if target != native:
+        # The distilled checkpoints take STRICTLY 93 frames and our clips render 80, so
+        # something has to give. Holding the FINAL frame is the answer-preserving choice:
+        # every family's answer is a property of the final state, and the renderer already
+        # ends each clip on a final hold, so this extends an existing hold rather than
+        # inventing motion. Truncating would be the opposite -- it would cut the outcome.
+        rgb = hold_final(rgb, target)
+        index_frames = hold_final(index_frames, target) if index_frames else None
+        depth_frames = hold_final(depth_frames, target) if depth_frames else None
+        clip.frames = target
+        clip.held_from = native
+        encode_control(rgb, clip.video, lossless=False)
+    else:
+        shutil.copy2(source, clip.video)
 
     if depth_frames and args.depth_weight > 0:
         path = destination / "depth.mp4"
