@@ -2074,3 +2074,44 @@ there was no training and no H100 use.
 - **Artifacts:** `outputs/vrgbx-smoke/index.html` shows deterministic target and rejected
   candidate side by side; `gate.json` contains the full measurements. Reproducible code is
   in `scripts/vrgbx/` and `k8s/natural-vrgbx/` on branch `natural-alt-route`.
+
+---
+
+## 2026-09-01 — V-RGBX corrected-settings audit and four-channel smoke
+
+**Result: MOTION_PASS but VISUAL REJECT — correcting the invocation makes V-RGBX follow
+the O-15 ball trajectory, but it still does not produce an evaluation-grade natural video.**
+The final clip is useful evidence that the prior near-static failure was partly our setup,
+not proof that this model is a viable ground-truth generator.
+
+- **Two configuration bugs were found and removed.** `--edit_type normal` does not mean
+  "use normal conditioning": it makes frame zero normal and excludes normal from the
+  random choices for the other 48 frames. It was removed. Separately, omitting
+  `--material_path` and `--irradiance_path` silently loaded the repository's Banquet demo
+  videos; the resulting dining-room generation was quarantined under
+  `direct-invalid-defaults`. Empty paths are now explicit for the two-channel arm.
+- **The temporal input was corrected.** The old 80-to-49 linspace sampling compressed the
+  whole trajectory to 37.3 px/frame. This smoke uses native contiguous frames 0-48 at
+  16 fps (20.35 px/frame mean) and therefore asks the model to reproduce a motion closer
+  to its training distribution.
+- **Official sanity check passed.** On the released Banquet sample, the same environment,
+  weights, precision and command reconstruct the scene closely from the four supplied
+  modalities. This rules out a broken installation or incompatible checkpoint.
+- **Corrected direct albedo+normal:** 49 frames at 832x480, BF16, 50 steps, seed 42,
+  reference enabled, no edit type. It improved to 73.47% ball visibility, 7.44 px median
+  trajectory error and 13.16 px endpoint error, but failed the >=80% visibility gate.
+- **Official RGB-to-X then X-to-RGB:** the pinned inverse renderer first predicted albedo,
+  normal, material and irradiance from the deterministic natural target; the forward
+  renderer then consumed exactly those four videos plus the reference image. On one A10,
+  BF16, 50 steps, seed 42, it passed the motion gate: **93.88% visibility, 5.31 px median
+  error, 18.01 px p90, 3.56 px endpoint error, and 0.883 motion-extent ratio**.
+- **Why the final verdict is still reject:** frame inspection shows a persistent white
+  cue/streak attached to the green ball, intermittent deformation, and changes to the
+  table framing and texture. The trajectory detector correctly measures the green object's
+  path, but it cannot certify object identity or artifact-free pixels. This clip must not
+  be treated as natural VBVR ground truth.
+- **Artifacts:** `outputs/vrgbx-corrected-smoke/index.html` contains the official sanity
+  pair, deterministic target, direct result, four inverse modalities, mixed conditioning,
+  and final RGB-to-X-to-RGB video. Reproducible manifests live in
+  `k8s/natural-vrgbx/job-corrected-*.yaml`; preparation and review code live in
+  `scripts/vrgbx/`. No H100 was used.
