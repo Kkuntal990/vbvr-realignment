@@ -138,12 +138,47 @@ plausible-looking clip with a wrong answer.
 # 1. Render the ten clips at 16:9 with G-buffers, then build the control inputs.
 kubectl apply -f k8s/natural-cosmos/job-cosmos-render-inputs.yaml
 
-# 2. Inference (needs the HF gate accepted first).
-kubectl apply -f k8s/natural-cosmos/job-cosmos-transfer-run.yaml
+# 2. Inference. Needs the HF gate accepted; H100 lane, since A100 is contested.
+kubectl apply -f k8s/natural-cosmos/job-cosmos-transfer-h100.yaml
 ```
 
-Source is staged to `/outputs/think-gen-cosmos-src` — an **isolated** path, because a
-shared one re-staged mid-run by a concurrent job corrupts this one.
+Each job stages source to its **own** isolated path (`think-gen-cosmos-src` and
+`-src2`): both can be in flight at once, and re-staging a shared path under a running
+job is how the source gets corrupted mid-run.
+
+### Integration findings — each of these cost a run
+
+Five things about this model's packaging are not guessable, and every one of them fails
+*after* a queue wait rather than during setup:
+
+1. **Install with `uv sync`, never pip.** The project depends on `cosmos-oss==0.1.0`,
+   which is not on PyPI and resolves only through uv's lockfile. `pip install -e` dies
+   with "No matching distribution found", and there is no `requirements.txt` to fall back
+   to. Inference then runs on `$CODE/.venv/bin/python` while our own scripts stay on the
+   system interpreter.
+2. **The CLI is tyro.** Its only documented arguments are `-i` (spec) and `-o` (output
+   dir). `num_steps` and `guidance` are **spec keys**, not flags — passing them as flags
+   is what an argparse-shaped guess produces, and tyro rejects it.
+3. **`prompt_path` is a path, and the file must exist.** A spec that names a prompt file
+   nobody wrote fails after the model has already loaded. `prepare_cosmos_transfer.py`
+   writes one per variant. They describe **materials and lighting only** — never the task
+   or the outcome, because a prompt that narrates what should happen invites the model to
+   render an outcome of its own choosing, which is the exact failure the gate exists to
+   catch.
+4. **Checkpoints are per control branch.** `general/{edge,depth,seg,blur}` are separate
+   files and **only edge has a distilled variant**. Asking for edge+depth while fetching
+   edge alone requests a branch whose weights were never downloaded.
+5. **Run inference from `$INPUTS`.** `control_path` and `prompt_path` in the spec are
+   relative to it.
+
+### Scheduling
+
+A100-SXM4-80GB sat Pending **112 minutes**. Measured cause: 16 A100 nodes had ample spare
+CPU and memory, but every GPU on them was allocated cluster-wide — saturated, not
+misconfigured. H100 is the one lane where the cluster rules permit `opportunistic`
+priority, and it is the same 80 GB (`81559 MiB` confirmed on the node). Also note the
+Nautilus admission webhook caps the limit/request ratio at **1.2**, so requests equal
+limits here.
 
 Outputs: renders at `/outputs/theme-smoke/cosmos-in`, control inputs at
 `/outputs/cosmos-transfer/inputs-v1`, generations at `/outputs/cosmos-transfer/out-v1`.
