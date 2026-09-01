@@ -32,9 +32,8 @@ spec:
       git clone https://github.com/modelscope/DiffSynth-Studio.git /workspace/DiffSynth-Studio && \
         pip install -e /workspace/DiffSynth-Studio 2>&1 | tail -3
       pip install modelscope wandb jupyterlab ipywidgets pandas pyarrow huggingface_hub 2>&1 | tail -3
-      echo "=== Install think-gen ==="
-      git clone https://github.com/Kkuntal990/think-gen.git /workspace/think-gen && \
-        pip install -e /workspace/think-gen 2>&1 | tail -3 || true
+      echo "=== Install think_gen (staged on the PVC; the repo is private) ==="
+      pip install -e /outputs/think-gen-src 2>&1 | tail -3 || true
       echo "=== JupyterLab (background, token=thinkgen) + keep-alive ==="
       cd /outputs
       nohup jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token=thinkgen > /outputs/jupyter.log 2>&1 &
