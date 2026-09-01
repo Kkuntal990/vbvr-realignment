@@ -1,0 +1,77 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-vrgbx-official-sanity
+  namespace: svcl-self-improve
+  labels: {app: natural-vrgbx-corrected, task: official-sanity}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: natural-vrgbx-corrected, task: official-sanity}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values: [NVIDIA-RTX-A6000, NVIDIA-A40, NVIDIA-L40, NVIDIA-L40S,
+                             NVIDIA-RTX-6000-Ada-Generation, NVIDIA-GeForce-RTX-4090,
+                             NVIDIA-GeForce-RTX-3090, NVIDIA-RTX-A5000, NVIDIA-A10]
+      containers:
+        - name: infer
+          image: pytorch/pytorch:2.5.0-cuda12.4-cudnn9-devel
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -euo pipefail
+              apt-get update -qq
+              apt-get install -y -qq ffmpeg >/tmp/apt.log
+              DEST=/outputs/tools/V-RGBX
+              ROOT=/outputs/vrgbx-corrected-smoke/official
+              SCRATCH=/scratch/vrgbx
+              mkdir -p "$ROOT" "$SCRATCH"
+              tar -C "$SCRATCH" -xzf "$DEST/repo.tar.gz"
+              tar -C "$SCRATCH" -xzf "$DEST/venv.tar.gz"
+              source "$SCRATCH/venv/bin/activate"
+              mkdir -p "$SCRATCH/repo/models/V-RGBX" "$SCRATCH/repo/models/Wan-AI"
+              ln -s /outputs/models/Wan2.1-T2V-1.3B "$SCRATCH/repo/models/Wan-AI/Wan2.1-T2V-1.3B"
+              ln -s "$DEST/vrgbx_forward_renderer.safetensors" \
+                "$SCRATCH/repo/models/V-RGBX/vrgbx_forward_renderer.safetensors"
+              nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+              cd "$SCRATCH/repo"
+              python vrgbx_forward_rendering.py \
+                --albedo_path examples/input_intrinsics/Evermotion_Banquet_Albedo.mp4 \
+                --normal_path examples/input_intrinsics/Evermotion_Banquet_Normal.mp4 \
+                --material_path examples/input_intrinsics/Evermotion_Banquet_Material.mp4 \
+                --irradiance_path examples/input_intrinsics/Evermotion_Banquet_Irradiance.mp4 \
+                --use_reference --ref_rgb_path examples/input_intrinsics/Evermotion_Banquet_Ref.png \
+                --height 480 --width 832 --num_frames 49 --fps 15 \
+                --out_dir "$ROOT/run" --quality 5 --seed 42 --n_seeds 1 --tiled --save_mixed \
+                --ckpt_path "$DEST/vrgbx_forward_renderer.safetensors" \
+                2>&1 | tee "$ROOT/infer.log"
+              CANDIDATE=$(find "$ROOT/run" -name '*video_x2rgb_w_ref.mp4' -type f -print -quit)
+              MIXED=$(find "$ROOT/run" -name '*intrinsic_video.mp4' -type f -print -quit)
+              test -n "$CANDIDATE" && test -n "$MIXED"
+              cp "$CANDIDATE" "$ROOT/official-reconstruction.mp4"
+              cp "$MIXED" "$ROOT/official-mixed-conditioning.mp4"
+              cp examples/input_videos/Evermotion_Banquet.mp4 "$ROOT/official-source.mp4"
+              cp examples/input_intrinsics/Evermotion_Banquet_Ref.png "$ROOT/official-reference.png"
+          resources:
+            requests: {cpu: "2", memory: 28Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "2.4", memory: 32Gi, ephemeral-storage: 20Gi, nvidia.com/gpu: "1"}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: scratch, mountPath: /scratch}
+            - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: scratch
+          emptyDir: {sizeLimit: 20Gi}
+        - name: dev-shm
+          emptyDir: {medium: Memory, sizeLimit: 16Gi}

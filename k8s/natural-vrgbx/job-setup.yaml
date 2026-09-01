@@ -35,7 +35,9 @@ spec:
               pip install --no-cache-dir -e "$SCRATCH/repo"
               python -c 'import torch, cv2, imageio, transformers, vrgbx; print(torch.__version__)'
               python -c "from huggingface_hub import hf_hub_download; hf_hub_download(repo_id='aleafy/V-RGBX', filename='vrgbx_forward_renderer.safetensors', revision='$WEIGHTS_SHA', local_dir='$DEST')"
+              python -c "from huggingface_hub import hf_hub_download; hf_hub_download(repo_id='aleafy/V-RGBX', filename='vrgbx_inverse_renderer.safetensors', revision='$WEIGHTS_SHA', local_dir='$DEST')"
               test "$(stat -c %s "$DEST/vrgbx_forward_renderer.safetensors")" -eq 2838522864
+              test "$(stat -c %s "$DEST/vrgbx_inverse_renderer.safetensors")" -eq 2838273936
               printf '%s\n' "$REPO_SHA" > "$DEST/repo.sha"
               printf '%s\n' "$WEIGHTS_SHA" > "$DEST/weights.sha"
               tar -C "$SCRATCH" -czf "$DEST/repo.tar.gz.tmp" repo

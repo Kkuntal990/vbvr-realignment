@@ -19,6 +19,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--frames", type=int, default=49)
+    parser.add_argument("--start-frame", type=int, default=0)
     parser.add_argument("--fps", type=int, default=15)
     parser.add_argument("--width", type=int, default=832)
     parser.add_argument("--height", type=int, default=480)
@@ -187,9 +188,16 @@ def main() -> None:
             f"tracking={len(tracking_paths)}"
         )
     source_count = len(albedo_paths)
-    indices = np.linspace(0, source_count - 1, args.frames).round().astype(int)
-    if len(np.unique(indices)) != args.frames:
-        raise ValueError(f"cannot select {args.frames} distinct frames from {source_count}")
+    stop_frame = args.start_frame + args.frames
+    if args.start_frame < 0 or stop_frame > source_count:
+        raise ValueError(
+            f"requested contiguous frames [{args.start_frame}, {stop_frame}) "
+            f"from a {source_count}-frame render"
+        )
+    # V-RGBX has a native 49-frame window.  Keep a contiguous slice of the
+    # source timeline instead of resampling the complete clip into that window:
+    # resampling made the small billiard ball jump ~37 px per frame.
+    indices = np.arange(args.start_frame, stop_frame, dtype=int)
 
     selected_albedo = read_aov([albedo_paths[index] for index in indices], args.width, args.height)
     selected_normal = read_aov([normal_paths[index] for index in indices], args.width, args.height)
@@ -223,7 +231,7 @@ def main() -> None:
         "family": "O-15",
         "variant": "billiards_table",
         "official_model": "aleafy/V-RGBX",
-        "mode": "forward-only, reference + interleaved exact albedo/camera-normal",
+        "mode": "forward-only, reference + randomly interleaved albedo/camera-normal",
         "source_frames": source_count,
         "selected_indices_zero_based": indices.tolist(),
         "target_frames": args.frames,
@@ -236,7 +244,7 @@ def main() -> None:
         "expected_centres": centres,
         "expected_radius_px": radius,
         "expected_path_extent_px": path_extent,
-        "conditioning_schedule": "frame 0 normal; frames 1..48 albedo",
+        "conditioning_schedule": "random interleave over available modalities; edit_type=None",
     }
     (args.output_dir / "manifest.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
