@@ -42,6 +42,7 @@ FAMILY_TITLES = {
     "G-218": "Largest angle in a triangle",
     "O-65": "Sorting by size",
     "O-24": "Domino chain gap analysis",
+    "G-168": "Rectangle closest to square",
 }
 
 # Words in the source prompt that name the ABSTRACT rendering rather than the task.
@@ -97,6 +98,7 @@ FAMILY_INVARIANTS = {
     "G-218": "Same triangle vertices, same three angles, marker on the obtuse vertex.",
     "O-65": "Same animals, same sizes, same left-to-right order on the baseline.",
     "O-24": "Same domino spacing, same break gap, same set of dominoes left standing.",
+    "G-168": "Same rectangles, same aspect ratios, marker on the one nearest 1:1.",
 }
 
 
