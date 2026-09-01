@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: natural-dar-train-smoke-a6000
+  name: natural-dar-train-smoke-generic48
   namespace: svcl-self-improve
   labels: {app: natural-dar, task: train-smoke-fallback}
 spec:
@@ -12,8 +12,14 @@ spec:
       labels: {app: natural-dar, task: train-smoke-fallback}
     spec:
       restartPolicy: Never
-      nodeSelector:
-        nvidia.com/gpu.product: NVIDIA-RTX-A6000
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values: [NVIDIA-RTX-A6000, NVIDIA-A40, NVIDIA-L40, NVIDIA-L40S]
       containers:
         - name: train
           image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
@@ -38,7 +44,7 @@ spec:
                 /workspace/VideoX-Fun
               python -m py_compile scripts/wan2.2_fun/train_dar_lora.py \
                 videox_fun/pipeline/pipeline_wan2_2_fun_control.py
-              mkdir -p /outputs/dar-smoke/checkpoints-a6000
+              mkdir -p /outputs/dar-smoke/checkpoints-generic48
               accelerate launch --num_processes 1 --mixed_precision bf16 \
                 scripts/wan2.2_fun/train_dar_lora.py \
                 --config_path config/wan2.2/wan_civitai_5b.yaml \
@@ -50,7 +56,7 @@ spec:
                 --train_batch_size 1 --video_repeat 1 --gradient_accumulation_steps 1 \
                 --dataloader_num_workers 1 --max_train_steps 200 --checkpointing_steps 100 \
                 --checkpoints_total_limit 2 --learning_rate 1e-4 --lr_scheduler constant_with_warmup \
-                --lr_warmup_steps 20 --seed 42 --output_dir /outputs/dar-smoke/checkpoints-a6000 \
+                --lr_warmup_steps 20 --seed 42 --output_dir /outputs/dar-smoke/checkpoints-generic48 \
                 --gradient_checkpointing --mixed_precision bf16 --adam_weight_decay 3e-2 \
                 --adam_epsilon 1e-10 --vae_mini_batch 1 --max_grad_norm 0.05 \
                 --uniform_sampling --train_mode control_camera_ref \
@@ -58,13 +64,13 @@ spec:
                 --boundary_type full --rank 256 --network_alpha 256 \
                 --target_name q,k,v,ffn.0,ffn.2 --use_peft_lora --low_vram \
                 --report_to tensorboard \
-                2>&1 | tee /outputs/logs/natural-dar-train-smoke-a6000.log
+                2>&1 | tee /outputs/logs/natural-dar-train-smoke-generic48.log
           env:
             - {name: PYTHONUNBUFFERED, value: "1"}
             - {name: NCCL_DEBUG, value: INFO}
           resources:
-            requests: {cpu: "8", memory: 64Gi, nvidia.com/rtxa6000: "1"}
-            limits: {cpu: "8", memory: 64Gi, nvidia.com/rtxa6000: "1"}
+            requests: {cpu: "8", memory: 64Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "8", memory: 64Gi, nvidia.com/gpu: "1"}
           volumeMounts:
             - {name: outputs, mountPath: /outputs}
             - {name: dev-shm, mountPath: /dev/shm}
