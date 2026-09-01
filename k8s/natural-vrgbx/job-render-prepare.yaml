@@ -45,6 +45,7 @@ spec:
               tar -xJf /tmp/blender.tar.xz -C /opt
               SRC=/outputs/think-gen-src-vrgbx
               ROOT=/outputs/vrgbx-smoke
+              mkdir -p "$ROOT"
               /opt/blender-4.3.2-linux-x64/blender --background --python-exit-code 1 \
                 --python "$SRC/scripts/themes/render_real_variants_blender.py" -- \
                 --input-root /outputs/theme-real-v3-workspace/outputs/theme-smoke/review-v2 \
@@ -55,7 +56,7 @@ spec:
                 --families O-15 --variants billiards_table --num-samples 1 \
                 --resolution 832 --resolution-y 480 --samples 8 --scene-detail real \
                 --camera perspective --camera-tilt 0 --sun --real-geometry --asset-tier v2 \
-                --aov --normal-space camera --overwrite --engine cycles --device optix \
+                --aov --normal-space camera --overwrite --engine cycles --device cuda \
                 2>&1 | tee "$ROOT/render.log"
               python "$SRC/scripts/vrgbx/prepare_smoke.py" \
                 --render-dir "$ROOT/render/O-15/00/variants/billiards_table" \
