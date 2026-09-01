@@ -93,7 +93,10 @@ spec:
                 --ltx-model-dir /outputs/models/LTX-2.5-Diffusers \
                 2>&1 | tee "/outputs/natural-alt/runs/${RUN}.log"
               echo "=== done ==="
-              cat "/outputs/natural-alt/runs/${RUN}/run_report.json" | head -40
+              # NO `| head` under pipefail: head exiting SIGPIPEs cat, which failed this
+              # job AFTER a clean "8 generated, 0 failed" and triggered a pointless full
+              # re-run. Same trap as the staging job. Truncate with a tool that reads to EOF.
+              head -c 4000 "/outputs/natural-alt/runs/${RUN}/run_report.json"
           resources:
             # 2 cores, not 8: this is single-GPU inference, not the ffmpeg-bound training
             # loader, and the 8-core request was the sole thing excluding one otherwise
