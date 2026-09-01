@@ -48,6 +48,7 @@ BACKEND_REGISTRY: dict[str, tuple[str, str]] = {
     "magi": ("magi", "MagiBackend"),
     "cosmos": ("cosmos", "CosmosBackend"),
     "ltx": ("ltx", "LtxBackend"),
+    "ltx_condition": ("ltx_condition", "LtxConditionBackend"),
 }
 
 # Model families, for provenance.  A GT clip's family is the ONE fact the two-arm agreement

@@ -1,0 +1,78 @@
+# GUIDED GROUND TRUTH -- restyle verified Blender renders into photoreal natural video.
+#
+# This job is handed the answer on purpose. It is NOT a model test: motion and object
+# identity come from natural-v9 (Blender 4.3.2 / CYCLES, 1024^2, 32 samples, HDRI + PBR),
+# whose trajectories are reconstructed analytically from each item's stored latent state and
+# verified in-manifest (50/50 pass endpoint_within_tolerance and num_bounces_exact). LTX
+# supplies appearance only, through LTX2ConditionPipeline with frames pinned every 8.
+#
+# Why: across the ltx-v1 i2v runs objects drifted while moving -- dominoes vanished mid-fall,
+# the G-21 disc fell to 0.11 of its area, the curtain grew to 1.96x. That is a property of
+# the generator, and no amount of seeds or scoring touches it. Real 3D geometry cannot morph.
+#
+# Five families available here: G-12, O-15, O-17, O-18, O-39.
+# NOTE O-17: its "mixed" colour patch is NOT a physical blend (4/5 samples have R=0, the
+# value is copied rather than derived), so a photoreal pass may physically correct it and
+# break the label. Its clips must carry that caveat or be dropped.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ltx-guided-v1
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    spec:
+      restartPolicy: Never
+      # MANDATORY on H100 and NOWHERE ELSE: h100-limit is Hard 0 with scope
+      # PriorityClass NotIn [opportunistic, opportunistic2].
+      priorityClassName: opportunistic
+      containers:
+        - name: gen
+          # diffusers 0.40.0 needs torch>=2.6; the project-standard 2.4.0 image cannot even
+          # import the LTX pipelines.
+          image: pytorch/pytorch:2.9.1-cuda12.6-cudnn9-devel
+          env:
+            - name: HF_TOKEN
+              valueFrom: { secretKeyRef: { name: hf-token, key: token } }
+            - name: RUN
+              value: "guided-v1"
+            - name: VARIANTS
+              value: "1"
+            - name: PYTORCH_CUDA_ALLOC_CONF
+              value: "expandable_segments:True"
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -eo pipefail
+              apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -2
+              # `av` is required: LTX re-compresses single-frame conditions through h264.
+              pip install -q "diffusers==0.40.0" "huggingface_hub>=1.23,<2.0" \
+                             transformers accelerate av imageio imageio-ffmpeg \
+                             opencv-python-headless sentencepiece protobuf 2>&1 | tail -3
+              python - <<'PY'
+              import torch, transformers, diffusers
+              from diffusers import LTX2ConditionPipeline, LTX2VideoCondition
+              print("torch", torch.__version__, "| diffusers", diffusers.__version__)
+              print("LTX2ConditionPipeline + LTX2VideoCondition import OK")
+              PY
+              cd /outputs/think-gen-src-natural-alt
+              python scripts/natural_alt/run_ltx_guided.py \
+                --guide-root /outputs/theme-smoke/natural-v9 \
+                --out "/outputs/natural-alt/runs/${RUN}" \
+                --variants-per-family "${VARIANTS}" \
+                2>&1 | tee "/outputs/natural-alt/runs/${RUN}.log"
+              # NO `| head` under pipefail: it SIGPIPEs and fails the job after a clean run.
+              head -c 3000 "/outputs/natural-alt/runs/${RUN}/run_report.json"
+          resources:
+            requests: { cpu: "2", memory: "120Gi", nvidia.com/h100: "1" }
+            limits: { cpu: "2", memory: "120Gi", nvidia.com/h100: "1" }
+          volumeMounts:
+            - { name: outputs, mountPath: /outputs }
+            - { name: dshm, mountPath: /dev/shm }
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: { claimName: think-gen-outputs-pvc }
+        - name: dshm
+          emptyDir: { medium: Memory, sizeLimit: 32Gi }
