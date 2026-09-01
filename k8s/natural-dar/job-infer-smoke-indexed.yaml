@@ -42,10 +42,16 @@ spec:
               cd /workspace/VideoX-Fun
               git checkout --quiet 6f3fb60dad9b6a60ff6f962e62cffa11cafb084b
               test "$(git rev-parse HEAD)" = 6f3fb60dad9b6a60ff6f962e62cffa11cafb084b
-              pip install --no-cache-dir 'diffusers==0.33.1' 'transformers==4.51.3' \
-                'accelerate==1.6.0' 'peft==0.15.2'
               pip install --no-cache-dir -r requirements.txt
               pip install --no-cache-dir -e .
+              pip install --no-cache-dir 'numpy==1.26.4' 'huggingface-hub==0.30.2' \
+                'tokenizers==0.21.1' 'transformers==4.51.3' 'diffusers==0.33.1' \
+                'accelerate==1.6.0' 'peft==0.15.2'
+              python - <<'PY'
+              import torch, transformers
+              assert torch.__version__.startswith("2.4."), torch.__version__
+              assert transformers.__version__ == "4.51.3", transformers.__version__
+              PY
               export PYTHONPATH="/outputs/think-gen-src-dar-runtime:${PYTHONPATH:-}"
               python /outputs/think-gen-src-dar-runtime/scripts/dar/patch_videox_fun.py \
                 /workspace/VideoX-Fun
@@ -56,8 +62,8 @@ spec:
               python /outputs/think-gen-src-dar-runtime/scripts/dar/run_inference.py \
                 --model /outputs/models/Wan2.2-Fun-5B-Control-Camera \
                 --config config/wan2.2/wan_civitai_5b.yaml \
-                --adapter /outputs/dar-smoke/checkpoints/dar-adapter-200.safetensors \
-                --lora /outputs/dar-smoke/checkpoints/checkpoint-200.safetensors \
+                --adapter /outputs/dar-smoke/checkpoints-a6000/dar-adapter-100.safetensors \
+                --lora /outputs/dar-smoke/checkpoints-a6000/checkpoint-100.safetensors \
                 --case "${CASE}" \
                 --output "/outputs/dar-smoke/results/${FAMILY}/${VARIANT}/dar.mp4" \
                 --steps 50 --guidance 3 --seed 42 --frames 81 --height 512 --width 512 --fps 16 \
@@ -69,8 +75,8 @@ spec:
                   fieldPath: metadata.annotations['batch.kubernetes.io/job-completion-index']
             - {name: PYTHONUNBUFFERED, value: "1"}
           resources:
-            requests: {cpu: "6", memory: 64Gi, nvidia.com/gpu: "1"}
-            limits: {cpu: "6", memory: 64Gi, nvidia.com/gpu: "1"}
+            requests: {cpu: "6", memory: 48Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "6", memory: 96Gi, nvidia.com/gpu: "1"}
           volumeMounts:
             - {name: outputs, mountPath: /outputs}
             - {name: dev-shm, mountPath: /dev/shm}
