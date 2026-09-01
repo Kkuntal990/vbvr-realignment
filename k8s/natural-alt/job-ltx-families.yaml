@@ -23,10 +23,19 @@ spec:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
+                  # A100-80GB is LTX's recommended config, but that lane is heavily
+                  # contended at priority 0 (this job sat Pending 60 min).  The 48 GB
+                  # class is added because LTX's own floor is 32 GB VRAM with CPU
+                  # offload, which is enabled here.  24 GB cards (A10/L4/3090/A5000/
+                  # 4090) are deliberately EXCLUDED -- they are below that floor.
                   - key: nvidia.com/gpu.product
                     operator: In
                     values:
                       - NVIDIA-A100-SXM4-80GB
+                      - NVIDIA-RTX-A6000
+                      - NVIDIA-L40
+                      - NVIDIA-L40S
+                      - NVIDIA-A40
       containers:
         - name: gen
           image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
