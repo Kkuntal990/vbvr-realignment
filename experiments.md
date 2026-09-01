@@ -2006,3 +2006,35 @@ no colour key — SAM readout still wanted before scale).
 - Artifacts: `/outputs/natural-alt/runs/nb-v1/`, job `k8s/natural-alt/job-ccnf-nb-o24.yaml`,
   commit 62cdfa3..HEAD; billiards candidates 0/5 accepted so far (ball placement drift
   1.8–6 radii); maze untested.
+
+---
+
+## 2026-09-01 — DAR smoke: first-frame anchor plus dense state control
+
+**Result: the proposed deterministic-animation-reconstruction route now runs end to end,
+but the 100-step smoke model is not yet a production natural-video translator.** Twelve
+held-out 81-frame clips were generated at 512×512 for four families and three natural
+variants each: O-15 (billiards, air hockey, bowling), O-24 (wooden dominoes, slate tiles,
+brick row), O-17 (ink rollers, watercolour paper, petri dish), and O-39 (corn, hedge, and
+hay-bale mazes). Every output decodes as H.264 with exactly 81 frames.
+
+- **Conditioning:** the natural first frame plus a 33-channel timeline: the public
+  VideoX-Fun 24-channel Plücker camera representation and nine deterministic-renderer
+  G-buffer channels (tracking RGB, normalized world position, and surface normal).
+- **Model:** `alibaba-pai/Wan2.2-Fun-5B-Control-Camera`, VideoX-Fun pinned at
+  `6f3fb60dad9b6a60ff6f962e62cffa11cafb084b`. The existing 24-channel adapter slice was
+  copied exactly, the new nine-channel slice was zero-initialized, and the adapter plus
+  rank-256 LoRA (`q,k,v,ffn.0,ffn.2`) was trained for the smoke test.
+- **Data/compute:** one matched training state per family/variant (12 clips total), with a
+  separate held-out state for every review case. Training and four-way inference used RTX
+  A6000 GPUs; inference used 50 denoising steps, CFG 3, and matched seed 42. No H100 was used.
+- **Qualitative verdict:** the model generally retains the broad layout and motion class,
+  but the reproductions are noisy and can alter color, material, or object identity. This
+  is evidence that the control plumbing works, not evidence that DAR has solved faithful
+  natural-domain transfer. The deterministic targets remain the state-faithful reference.
+- **Artifacts:** local review page `outputs/dar-smoke/index.html`; PVC sources under
+  `/outputs/dar-smoke/{data,render}`, checkpoint
+  `/outputs/dar-smoke/checkpoints-a6000/dar-adapter-100.safetensors`, LoRA
+  `/outputs/dar-smoke/checkpoints-a6000/checkpoint-100.safetensors`, and generations under
+  `/outputs/dar-smoke/results`. Code lives in `scripts/dar/` and `k8s/natural-dar/` on
+  branch `natural-alt-route`.
