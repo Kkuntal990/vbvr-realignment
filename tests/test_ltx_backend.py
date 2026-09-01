@@ -223,7 +223,6 @@ def test_resolve_enhancer_prefers_the_real_diffusers_name() -> None:
 def test_to_pil_accepts_float_and_uint8_frames() -> None:
     """LTX can hand back numpy in either range; both must become RGB images."""
     import numpy as np
-
     from backends.ltx import _to_pil
 
     assert _to_pil(np.zeros((4, 4, 3), dtype=np.uint8)).mode == "RGB"
