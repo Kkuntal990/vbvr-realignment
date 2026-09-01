@@ -29,8 +29,14 @@ spec:
               hf download "$R" --local-dir "/outputs/models/LTX-2.5-Diffusers" --max-workers 8 2>&1 | tail -3
               echo "== layout"
               ls -la /outputs/models/LTX-2.5-Diffusers
-              echo "== incomplete shards (must be empty)"
-              find /outputs/models/LTX-2.5-Diffusers -name '*.incomplete' -o -name '*.lock' | head
+              # NOTE: .lock files under .cache/huggingface are normal artefacts, NOT
+              # incomplete downloads -- only *.incomplete means a truncated shard.  And no
+              # `| head` here: SIGPIPE kills find, and with pipefail that fails the job
+              # after a perfectly good 163 GB download (which is exactly what happened).
+              echo "== incomplete shards (must be 0)"
+              find /outputs/models/LTX-2.5-Diffusers -name '*.incomplete' | wc -l
+              echo "== safetensors count"
+              find /outputs/models/LTX-2.5-Diffusers -name '*.safetensors' | wc -l
               echo "== size"
               du -sh /outputs/models/LTX-2.5-Diffusers
               echo "== model_index.json"
