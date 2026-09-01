@@ -38,7 +38,12 @@ spec:
                       - NVIDIA-A40
       containers:
         - name: gen
-          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+          # NOT the project-standard 2.4.0 image: diffusers 0.40.0 (the version this
+          # checkpoint was written by) declares torch>=2.6, and on 2.4.0 the LTX2
+          # pipeline fails at IMPORT -- attention_dispatch registers a custom op whose
+          # PEP-604 string annotations torch 2.4's infer_schema cannot parse.
+          # cuda12.6 is safe here: the candidate nodes report driver major 595.
+          image: pytorch/pytorch:2.9.1-cuda12.6-cudnn9-devel
           env:
             - name: HF_TOKEN
               valueFrom: { secretKeyRef: { name: hf-token, key: token } }
@@ -53,16 +58,20 @@ spec:
             - |
               set -eo pipefail
               apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -2
-              pip install -q "git+https://github.com/huggingface/diffusers" \
-                             "transformers>=4.57" accelerate imageio imageio-ffmpeg \
+              # Pinned to the released 0.40.0 rather than git main: model_index.json was
+              # written by 0.40.0.dev0, so this is the matching version and it is
+              # reproducible, unlike whatever main happens to be on the day.
+              pip install -q "diffusers==0.40.0" "huggingface_hub>=1.23,<2.0" \
+                             transformers accelerate imageio imageio-ffmpeg \
                              opencv-python-headless sentencepiece protobuf 2>&1 | tail -3
               python - <<'PY'
-              import diffusers, inspect
-              print("diffusers", diffusers.__version__)
-              print("has LTX2Pipeline:", hasattr(diffusers, "LTX2Pipeline"))
-              if hasattr(diffusers, "LTX2Pipeline"):
-                  params = list(inspect.signature(diffusers.LTX2Pipeline.__call__).parameters)
-                  print("call params:", params)
+              import inspect, torch, transformers, diffusers
+              print("torch", torch.__version__, "| transformers", transformers.__version__,
+                    "| diffusers", diffusers.__version__)
+              print("Gemma4 available:", hasattr(transformers, "Gemma4Processor"))
+              from diffusers import LTX2Pipeline          # import must not raise
+              params = list(inspect.signature(LTX2Pipeline.__call__).parameters)
+              print("call params:", params)
               PY
               echo "=== preflight ==="
               cd /outputs/think-gen-src-natural-alt
