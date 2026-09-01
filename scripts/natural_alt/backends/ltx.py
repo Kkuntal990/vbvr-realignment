@@ -1,4 +1,4 @@
-"""LTX-2.5 through ``diffusers.LTX2Pipeline``, pinned to the staged weights.
+"""LTX-2.5 through ``diffusers.LTX2ImageToVideoPipeline``, pinned to the staged weights.
 
 Why this backend exists.  The natural-domain items are only a benchmark if a *capable*
 model can be run on them: with a weak generator every item fails, and "the instrument
@@ -30,6 +30,7 @@ from __future__ import annotations
 import inspect
 import json
 import logging
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -37,7 +38,23 @@ from typing import Any, Sequence
 
 from PIL import Image
 
-from .base import Backend, BackendSpec, GenerationStats, require_end_image_support, require_multiple
+if __package__:
+    from .base import (
+        Backend,
+        BackendSpec,
+        GenerationStats,
+        require_end_image_support,
+        require_multiple,
+    )
+else:  # run as a file: python scripts/natural_alt/backends/ltx.py
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from backends.base import (  # noqa: E402
+        Backend,
+        BackendSpec,
+        GenerationStats,
+        require_end_image_support,
+        require_multiple,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -200,7 +217,12 @@ def resolve_enhancer_kwarg(signature_params: Sequence[str]) -> str:
     Raises:
         PromptEnhancerError: If no recognised keyword is present.
     """
-    for candidate in ("enhance_prompt", "use_prompt_enhancer", "prompt_enhancer"):
+    for candidate in (
+        "enable_prompt_enhancement",  # the real name in diffusers 0.40.0, read in-pod
+        "enhance_prompt",
+        "use_prompt_enhancer",
+        "prompt_enhancer",
+    ):
         if candidate in signature_params:
             return candidate
     raise PromptEnhancerError(
@@ -287,11 +309,13 @@ def preflight(model_dir: Path | str = DEFAULT_MODEL_DIR) -> dict[str, Any]:
     try:
         import diffusers  # noqa: PLC0415
 
-        has_class = hasattr(diffusers, "LTX2Pipeline")
+        # The IMAGE-to-video class, not LTX2Pipeline: the latter is text-to-video and
+        # would ignore the plate.  See resolve_pipeline_class.
+        has_class = hasattr(diffusers, "LTX2ImageToVideoPipeline")
         version = getattr(diffusers, "__version__", "unknown")
     except ImportError as exc:  # pragma: no cover - environment-dependent
         has_class, version = False, f"import failed: {exc}"
-    _check("diffusers_LTX2Pipeline", has_class, diffusers_version=version)
+    _check("diffusers_LTX2ImageToVideoPipeline", has_class, diffusers_version=version)
 
     return {
         "model_dir": str(model_dir),
@@ -299,6 +323,52 @@ def preflight(model_dir: Path | str = DEFAULT_MODEL_DIR) -> dict[str, Any]:
         "ok": all(c["ok"] for c in checks),
         "model_index": index,
     }
+
+
+def _to_pil(frame: Any) -> Image.Image:
+    """Convert one numpy frame to RGB PIL, accepting float [0,1] or uint8 [0,255].
+
+    Args:
+        frame: HxWxC array-like.
+
+    Returns:
+        The RGB image.
+    """
+    import numpy as np  # noqa: PLC0415
+
+    array = np.asarray(frame)
+    if array.dtype != np.uint8:
+        array = (np.clip(array, 0.0, 1.0) * 255.0).round().astype(np.uint8)
+    return Image.fromarray(array).convert("RGB")
+
+
+def resolve_pipeline_class() -> Any:
+    """Return the LTX-2 IMAGE-to-video pipeline class from the installed diffusers.
+
+    ``model_index.json`` names ``LTX2Pipeline``, but that class is text-to-video: its
+    ``__call__`` has no ``image`` parameter and would ignore the plate completely, yielding
+    a clip that looks plate-conditioned and is not.  Image-to-video is a separate class,
+    ``LTX2ImageToVideoPipeline`` (``pipeline_ltx2_image2video.py``), and it must be named
+    explicitly -- the same trap the Cosmos backend documents.
+
+    Returns:
+        The pipeline class.
+
+    Raises:
+        LtxEnvironmentError: If the installed diffusers has no such class.
+    """
+    import diffusers  # noqa: PLC0415
+
+    for name in ("LTX2ImageToVideoPipeline", "LTX2ImageToVideoPipe"):
+        cls = getattr(diffusers, name, None)
+        if cls is not None:
+            logger.info("ltx: using %s", name)
+            return cls
+    raise LtxEnvironmentError(
+        f"{BACKEND_NAME}: installed diffusers "
+        f"{getattr(diffusers, '__version__', '?')} exposes no LTX2ImageToVideoPipeline; "
+        "LTX2Pipeline alone is text-to-video and would ignore the plate."
+    )
 
 
 @dataclass
@@ -437,9 +507,15 @@ class LtxBackend(Backend):
             )
 
         import torch  # noqa: PLC0415
-        from diffusers import LTX2Pipeline  # noqa: PLC0415
 
-        params = list(inspect.signature(LTX2Pipeline.__call__).parameters)
+        pipeline_cls = resolve_pipeline_class()
+        params = list(inspect.signature(pipeline_cls.__call__).parameters)
+        if "image" not in params:
+            raise LtxEnvironmentError(
+                f"{BACKEND_NAME}: {pipeline_cls.__name__}.__call__ has no 'image' parameter, "
+                "so it is text-to-video and would ignore the plate entirely -- producing a "
+                "clip that looks conditioned and is not. Use LTX2ImageToVideoPipeline."
+            )
         self._enhancer_kwarg = resolve_enhancer_kwarg(params)
 
         self._sigmas = None
@@ -453,7 +529,7 @@ class LtxBackend(Backend):
             except ImportError:
                 logger.info("ltx: no DISTILLED_SIGMA_VALUES; falling back to step count")
 
-        self.pipe = LTX2Pipeline.from_pretrained(str(self.model_dir), dtype=torch.bfloat16)
+        self.pipe = pipeline_cls.from_pretrained(str(self.model_dir), torch_dtype=torch.bfloat16)
         if self.offload:
             self.pipe.enable_model_cpu_offload()
         else:
@@ -614,13 +690,16 @@ class LtxBackend(Backend):
         frames = getattr(result, "frames", None)
         if frames is None and isinstance(result, dict):
             frames = result.get("frames")
+        if frames is None and isinstance(result, (list, tuple)) and result:
+            # return_dict=False yields (video, audio); the video is first.
+            frames = result[0]
         if frames is None:
             raise RuntimeError(
-                f"{BACKEND_NAME}: pipeline result has no 'frames'; got "
+                f"{BACKEND_NAME}: pipeline result has no video field; got "
                 f"{type(result).__name__} with {dir(result)[:12]}"
             )
-        batch = frames[0] if len(frames) and isinstance(frames[0], (list, tuple)) else frames
-        return list(batch)
+        batch = frames[0] if len(frames) and not isinstance(frames[0], Image.Image) else frames
+        return [f if isinstance(f, Image.Image) else _to_pil(f) for f in batch]
 
     def last_stats(self) -> GenerationStats | None:
         """Return the stats of the most recent :meth:`generate` call."""

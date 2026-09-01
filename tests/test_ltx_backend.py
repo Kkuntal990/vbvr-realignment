@@ -132,7 +132,10 @@ def test_check_aspect_allows_an_approved_change() -> None:
 # ---------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("param", ["enhance_prompt", "use_prompt_enhancer", "prompt_enhancer"])
+@pytest.mark.parametrize(
+    "param",
+    ["enable_prompt_enhancement", "enhance_prompt", "use_prompt_enhancer", "prompt_enhancer"],
+)
 def test_resolve_enhancer_kwarg_finds_each_spelling(param: str) -> None:
     """Diffusers has spelled this differently; the name is discovered, not hard-coded."""
     assert ltx.resolve_enhancer_kwarg(["prompt", "image", param]) == param
@@ -209,3 +212,19 @@ def test_fit_image_is_a_noop_at_target_size() -> None:
     """Resizing a correctly sized plate would cost quality for nothing."""
     image = Image.new("RGB", (832, 480), "grey")
     assert ltx.fit_image(image, 480, 832) is image
+
+
+def test_resolve_enhancer_prefers_the_real_diffusers_name() -> None:
+    """diffusers 0.40.0 spells it enable_prompt_enhancement; that must win."""
+    params = ["prompt", "image", "enable_prompt_enhancement", "enhance_prompt"]
+    assert ltx.resolve_enhancer_kwarg(params) == "enable_prompt_enhancement"
+
+
+def test_to_pil_accepts_float_and_uint8_frames() -> None:
+    """LTX can hand back numpy in either range; both must become RGB images."""
+    import numpy as np
+
+    from backends.ltx import _to_pil
+
+    assert _to_pil(np.zeros((4, 4, 3), dtype=np.uint8)).mode == "RGB"
+    assert _to_pil(np.ones((4, 4, 3), dtype=np.float32)).getpixel((0, 0)) == (255, 255, 255)
