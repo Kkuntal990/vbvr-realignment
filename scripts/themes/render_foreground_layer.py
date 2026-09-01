@@ -66,6 +66,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--samples", type=int, default=32)
     parser.add_argument("--device", choices=("optix", "cuda", "cpu"), default="optix")
     parser.add_argument("--max-frames", type=int, default=0)
+    parser.add_argument(
+        "--no-white-balance",
+        action="store_true",
+        help="Render the environment raw instead of balancing to its illuminant.",
+    )
+    parser.add_argument(
+        "--asset-tier",
+        choices=("v1", "v2"),
+        default="v1",
+        help="Which generation of object authoring the family builder should construct.",
+    )
+    parser.add_argument(
+        "--contact",
+        action="store_true",
+        help=(
+            "Render the moving object's contact shadow and let scattering media glow. "
+            "Off by default so an existing layer reproduces byte-for-byte; the two "
+            "settings are the A and B arms of a controlled comparison."
+        ),
+    )
     return parser.parse_args(blender_args())
 
 
@@ -75,9 +95,7 @@ def matrix_signature(obj: bpy.types.Object) -> tuple[Any, ...]:
     return matrix + (bool(obj.hide_render), bool(obj.hide_viewport))
 
 
-def discover_dynamic_objects(
-    state: rrv.RenderState, frame_count: int
-) -> list[bpy.types.Object]:
+def discover_dynamic_objects(state: rrv.RenderState, frame_count: int) -> list[bpy.types.Object]:
     """Find temporal dynamics plus exact static givens assigned to the foreground."""
     scene = bpy.context.scene
     objects = list(scene.objects)
@@ -141,6 +159,8 @@ def configure_from_manifest(
     rrv.CAMERA.depth_of_field = bool(camera["depth_of_field"])
     rrv.CAMERA.scene_detail = str(camera["scene_detail"])
     rrv.REAL_GEOMETRY = True
+    rrv.ASSET_TIER = str(args.asset_tier)
+    rrv.WHITE_BALANCE = not args.no_white_balance
 
     render_args = SimpleNamespace(
         resolution=resolution,
@@ -198,18 +218,84 @@ def render_clean_plate(
         obj.hide_render = previous[obj.name]
 
 
+def has_volume_shader(obj: bpy.types.Object) -> bool:
+    """True if any of ``obj``'s materials drives the output's Volume input.
+
+    A scattering medium is the reason a light beam is visible at all, so it has to be
+    told apart from ordinary scenery before the foreground pass hides things.
+
+    Args:
+        obj: Object to inspect.
+
+    Returns:
+        Whether a volume shader is connected.
+    """
+    for slot in obj.material_slots:
+        material = slot.material
+        if material is None or not material.use_nodes:
+            continue
+        for node in material.node_tree.nodes:
+            if node.type == "OUTPUT_MATERIAL" and node.inputs["Volume"].is_linked:
+                return True
+    return False
+
+
+def stage_static_objects(
+    scene: bpy.types.Scene, dynamic_names: set[str], contact: bool
+) -> dict[str, list[str]]:
+    """Decide how each non-dynamic mesh takes part in the foreground pass.
+
+    The original rule made every non-dynamic mesh camera-invisible.  That is correct for
+    scenery -- the plate already holds it -- but it also deletes the two things that make
+    a composited object look present rather than pasted on: the surface that would receive
+    its contact shadow, and the medium that would scatter its light.  Measured on the
+    shipped layers, the foreground RGBA carried 0-183 dark soft-alpha pixels per frame,
+    i.e. no contact shadow at all, and O-18's beam rendered as a bare emissive rod.
+
+    With ``contact`` enabled, scenery becomes a Cycles **shadow catcher** instead: still
+    absent from the image, but it now renders the shadow cast onto it into the alpha
+    channel, which alpha-composites onto the plate correctly.  Catchers are also stopped
+    from CASTING, because their own static shadows are already baked into the plate and
+    compositing them a second time would darken it.
+
+    Args:
+        scene: Scene being staged.
+        dynamic_names: Names of the task-dynamic objects, which stay fully visible.
+        contact: Whether to enable shadow catching and scattering media.
+
+    Returns:
+        The names assigned to each role, for the layer manifest.
+    """
+    roles: dict[str, list[str]] = {"catcher": [], "volume": [], "hidden": []}
+    for obj in scene.objects:
+        if obj.type != "MESH" or obj.name in dynamic_names:
+            continue
+        if contact and has_volume_shader(obj):
+            # Left camera-visible on purpose: with only the beam emitting, the medium
+            # glows along the beam and stays clear elsewhere.
+            obj.visible_camera = True
+            roles["volume"].append(obj.name)
+        elif contact:
+            obj.is_shadow_catcher = True
+            obj.visible_shadow = False
+            roles["catcher"].append(obj.name)
+        else:
+            obj.visible_camera = False
+            roles["hidden"].append(obj.name)
+    return roles
+
+
 def render_foreground(
     state: rrv.RenderState,
     dynamic: Sequence[bpy.types.Object],
     output_dir: Path,
     max_frames: int,
-) -> int:
+    contact: bool = False,
+) -> tuple[int, dict[str, list[str]]]:
     """Render analytic task motion over transparent film."""
     scene = bpy.context.scene
     dynamic_names = {obj.name for obj in dynamic}
-    for obj in scene.objects:
-        if obj.type == "MESH" and obj.name not in dynamic_names:
-            obj.visible_camera = False
+    roles = stage_static_objects(scene, dynamic_names, contact)
     scene.render.film_transparent = True
     scene.render.image_settings.color_mode = "RGBA"
     try:
@@ -224,7 +310,7 @@ def render_foreground(
         bpy.context.view_layer.update()
         scene.render.filepath = str(output_dir / f"foreground_{frame:04d}.png")
         bpy.ops.render.render(write_still=True)
-    return count
+    return count, roles
 
 
 def main() -> None:
@@ -237,12 +323,13 @@ def main() -> None:
     dynamic = discover_dynamic_objects(state, state.frame_count)
     realism = manifest["renderer"].get("realism") or {}
     lens_chain = (
-        bool(realism.get("camera_response"))
-        and state.family not in rrv.COLOUR_ANSWER_FAMILIES
+        bool(realism.get("camera_response")) and state.family not in rrv.COLOUR_ANSWER_FAMILIES
     )
     configure_camera_response(lens_chain)
     render_clean_plate(state, dynamic, args.output_dir / "clean_plate.png")
-    frames_written = render_foreground(state, dynamic, args.output_dir, args.max_frames)
+    frames_written, roles = render_foreground(
+        state, dynamic, args.output_dir, args.max_frames, contact=args.contact
+    )
 
     source_hash = manifest.get("source_metadata_sha256")
     report = {
@@ -261,6 +348,15 @@ def main() -> None:
         "samples": args.samples,
         "enabled_devices": devices,
         "construction": "edited static plate + analytic RGBA foreground",
+        "asset_tier": str(args.asset_tier),
+        "white_balance": {
+            "applied": not args.no_white_balance,
+            "gains": list(rrv.WHITE_BALANCE_GAINS.get(state.variant, ())),
+        },
+        "contact_shading": bool(args.contact),
+        "static_roles": {role: len(names) for role, names in roles.items()},
+        "shadow_catchers": roles["catcher"],
+        "scattering_media": roles["volume"],
     }
     (args.output_dir / "layer_manifest.json").write_text(json.dumps(report, indent=2) + "\n")
     logger.info(
