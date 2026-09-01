@@ -20,6 +20,13 @@ dev = [
     "pytest>=8.0.0",
     "pytest-cov>=5.0.0",
 ]
+# 28 scripts under scripts/themes and scripts/data import cv2 -- the render
+# verifiers, the gates and the state recovery among them. It was previously
+# installed ad hoc into the shared venv, so any clean `uv sync` silently broke
+# them all. src/think_gen itself does not use it, hence an extra, not a dep.
+themes = [
+    "opencv-python-headless>=4.10",
+]
 
 [build-system]
 requires = ["hatchling"]
