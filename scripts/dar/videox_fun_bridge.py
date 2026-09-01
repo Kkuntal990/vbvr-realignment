@@ -57,6 +57,7 @@ class DarImageVideoControlDataset(ImageVideoControlDataset):
         # Our smoke fixes the reference policy to the first frame, so construct the
         # equivalent [1,C,H,W] tensor directly without another decode or transform.
         sample.setdefault("ref_pixel_values", sample["pixel_values"][:1].clone())
+        sample.setdefault("clip_idx", 0)
         record = self.dataset[int(sample["idx"]) % len(self.dataset)]
         camera_path = self._resolve(record["camera_file_path"])
         camera = process_pose_file(
