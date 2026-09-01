@@ -1,0 +1,122 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dense-motion-vace-smoke-a100
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: dense-motion-vace-smoke, gpu: a100}
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: dense-motion-vace-smoke, gpu: a100}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A100-SXM4-80GB, NVIDIA-A100-80GB-PCIe]
+      containers:
+      - name: generate
+        image: pytorch/pytorch:2.7.1-cuda12.8-cudnn9-devel
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          ROOT=/outputs/theme-smoke/dense-motion-vace-smoke
+          CACHE=/outputs/cache/masked-vace-smoke
+          SOURCE="$CACHE/VideoX-Fun"
+          RUN_SOURCE=/scratch/VideoX-Fun
+          REMOTE_MODEL=/outputs/cache/diffsynth-a14b/models/alibaba-pai/Wan2.2-VACE-Fun-A14B
+          MODEL=/scratch/Wan2.2-VACE-Fun-A14B
+          CODE="$ROOT/code"
+          COMMIT=6f3fb60dad9b6a60ff6f962e62cffa11cafb084b
+          mkdir -p "$ROOT" "$CACHE" /outputs/cache/pip
+          test -s "$ROOT/input/manifest.json"
+          test -s "$CODE/run_dense_motion_vace_smoke.py"
+          test -s "$CODE/run_masked_vace_smoke.py"
+          test -s "$CODE/build_dense_motion_vace_gallery.py"
+          test -s "$CODE/gate_dense_motion_vace_smoke.py"
+          exec 9>"$ROOT/.gpu.lock"
+          if ! flock -n 9; then
+            echo "another allowed-GPU fallback owns the smoke; exiting cleanly"
+            exit 0
+          fi
+          printf '%s\n' "$HOSTNAME" >"$ROOT/winner_pod.txt"
+
+          export DEBIAN_FRONTEND=noninteractive
+          timeout 600 apt-get update -qq
+          timeout 600 apt-get install -y -qq ffmpeg git libgl1 libglib2.0-0 >/tmp/apt.log
+          nvidia-smi
+
+          git config --global --add safe.directory "$SOURCE"
+          if test -d "$SOURCE/.git"; then
+            git -C "$SOURCE" fetch -q origin "$COMMIT"
+          else
+            rm -rf "$SOURCE"
+            git clone -q https://github.com/aigc-apps/VideoX-Fun.git "$SOURCE"
+          fi
+          git -C "$SOURCE" checkout -q --detach "$COMMIT"
+          mkdir -p "$RUN_SOURCE"
+          cp -a "$SOURCE/." "$RUN_SOURCE/"
+          pip install -q -e "$RUN_SOURCE"
+          pip install -q "librosa>=0.10.2"
+
+          ln -sfn /outputs/models/Wan2.2-I2V-A14B/models_t5_umt5-xxl-enc-bf16.pth \
+            "$REMOTE_MODEL/models_t5_umt5-xxl-enc-bf16.pth"
+          ln -sfn /outputs/models/Wan2.2-I2V-A14B/Wan2.1_VAE.pth \
+            "$REMOTE_MODEL/Wan2.1_VAE.pth"
+          mkdir -p "$MODEL"
+          cp -a "$REMOTE_MODEL/configuration.json" "$MODEL/"
+          cp -a "$REMOTE_MODEL/high_noise_model" "$MODEL/"
+          cp -a "$REMOTE_MODEL/low_noise_model" "$MODEL/"
+          cp -aL "$REMOTE_MODEL/models_t5_umt5-xxl-enc-bf16.pth" "$MODEL/"
+          cp -aL "$REMOTE_MODEL/Wan2.1_VAE.pth" "$MODEL/"
+          cp -a /outputs/models/Wan2.2-I2V-A14B/google "$MODEL/"
+
+          export PYTHONPATH="$RUN_SOURCE:$CODE${PYTHONPATH:+:$PYTHONPATH}"
+          python "$CODE/run_dense_motion_vace_smoke.py" \
+            --root "$ROOT" \
+            --model "$MODEL" \
+            --config "$RUN_SOURCE/config/wan2.2/wan_civitai_t2v.yaml" \
+            --memory-mode model_cpu_offload \
+            --steps 50 --cfg-scale 5.0 --vace-context-scale 1.0 \
+            2>&1 | tee "$ROOT/inference.log"
+
+          python "$CODE/build_dense_motion_vace_gallery.py" --root "$ROOT"
+          python "$CODE/gate_dense_motion_vace_smoke.py" --root "$ROOT" \
+            2>&1 | tee "$ROOT/quality_gate.log"
+          date -u +%FT%TZ >"$ROOT/complete.txt"
+        env:
+        - {name: HF_HOME, value: /outputs/cache/hf}
+        - {name: PIP_CACHE_DIR, value: /outputs/cache/pip}
+        - {name: PYTORCH_CUDA_ALLOC_CONF, value: expandable_segments:True}
+        - name: HUGGING_FACE_HUB_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        resources:
+          limits:
+            cpu: "8"
+            memory: 160Gi
+            ephemeral-storage: 100Gi
+            nvidia.com/a100: "1"
+          requests:
+            cpu: "8"
+            memory: 120Gi
+            ephemeral-storage: 20Gi
+            nvidia.com/a100: "1"
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: scratch, mountPath: /scratch}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: scratch
+        emptyDir: {sizeLimit: 100Gi}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 32Gi}

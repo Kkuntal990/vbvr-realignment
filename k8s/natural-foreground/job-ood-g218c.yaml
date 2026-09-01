@@ -1,0 +1,110 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: armc-ood-g218c
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: armc-ood-g218c}
+spec:
+  backoffLimit: 4
+  completions: 1
+  parallelism: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: armc-ood-g218c}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A2, NVIDIA-A40, NVIDIA-GeForce-RTX-2080-Ti,
+                         Tesla-V100-PCIE-16GB, Tesla-V100-SXM2-16GB,
+                         Tesla-V100-SXM2-32GB, NVIDIA-L40, NVIDIA-L40S, NVIDIA-A10,
+                         NVIDIA-L4, NVIDIA-GeForce-RTX-3090, NVIDIA-GeForce-RTX-4090,
+                         NVIDIA-RTX-A4000, NVIDIA-RTX-A5000, NVIDIA-RTX-A6000,
+                         NVIDIA-RTX-4000-Ada-Generation, NVIDIA-RTX-5000-Ada-Generation,
+                         Quadro-RTX-6000, Quadro-RTX-8000, NVIDIA-TITAN-RTX, Tesla-T4]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        env:
+        - {name: SAMPLES, value: "5"}
+        - {name: VARIANT_SPECS, value: "G-218:timber_truss G-218:hedge_triangle G-218:tape_triangle"}
+        - {name: RESOLUTION, value: "1024"}
+        - {name: CYCLES_SAMPLES, value: "32"}
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl jq xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 \
+            libwayland-client0 >/tmp/apt.log
+          nvidia-smi
+          curl -fL --retry 4 \
+            https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz \
+            -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          BLENDER=/opt/blender-4.3.2-linux-x64/blender
+          pip install --quiet opencv-python-headless
+
+          # Isolated source: the concurrent armc-newfam job renders from
+          # /outputs/armc-assetv2-src, and re-staging a shared path mid-run corrupts it.
+          SRC=/outputs/think-gen-ood-src3
+          WS=/outputs/theme-real-v3-workspace
+          OUT=/outputs/theme-smoke/armc-ood
+
+          # G-167 and G-218 are STATIC scenes whose answer is an annotation, and O-65 needs
+          # no human-edited plate either, so all three render straight to video.  There is
+          # no plate/foreground split here because there is no edited plate to composite
+          # onto -- these are Blender-only clips, and calling them Arm C would overclaim.
+          for SPEC in $VARIANT_SPECS; do
+            FAMILY=${SPEC%%:*}; VARIANT=${SPEC##*:}
+            echo "=== $FAMILY / $VARIANT x $SAMPLES samples ==="
+
+            # Idempotent so a preemption does not redo finished variants.  `|| HAVE=0` is
+            # load-bearing under `set -o pipefail`: a glob matching nothing fails `ls`,
+            # which would kill the whole script.  That exact guard killed two shards once.
+            HAVE=$(ls $OUT/$FAMILY/*/variants/$VARIANT/ground_truth.mp4 2>/dev/null | wc -l) || HAVE=0
+            if [ "${HAVE:-0}" -ge "$SAMPLES" ]; then
+              echo "skip $FAMILY/$VARIANT -- already complete"; continue
+            fi
+
+            "$BLENDER" --background --python-exit-code 1 \
+              --python "$SRC/scripts/themes/render_real_variants_blender.py" -- \
+              --input-root "$WS/outputs/theme-smoke/review-ood" \
+              --assets-root "$WS/assets/theme-real-v3/textures" \
+              --hdri-root "$WS/assets/theme-real-v3/hdri" \
+              --pbr-root "$WS/assets/theme-real-v3/pbr" \
+              --families "$FAMILY" --variants "$VARIANT" --num-samples "$SAMPLES" \
+              --resolution "$RESOLUTION" --samples "$CYCLES_SAMPLES" \
+              --scene-detail real --overwrite \
+              --engine cycles --device optix --camera perspective --camera-tilt 0 \
+              --sun --camera-response --real-geometry --asset-tier v2 \
+              --output-root "$OUT" </dev/null
+          done
+
+          echo "=== rendering complete, verifying with EvalKit's own detectors ==="
+          mkdir -p /outputs/analysis
+          python "$SRC/scripts/themes/verify_annotation_families.py" \
+            --root "$OUT/G-218" --report /outputs/analysis/ood_verify_g218.json
+          echo "=== clip count ==="
+          find "$OUT/G-218" -name "*.mp4" | wc -l
+        resources:
+          limits: {cpu: "4", memory: 12Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "4", memory: 12Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

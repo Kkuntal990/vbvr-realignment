@@ -1,0 +1,107 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: physical-transfer-smoke
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: physical-transfer-smoke}
+spec:
+  backoffLimit: 1
+  completions: 2
+  parallelism: 2
+  completionMode: Indexed
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: physical-transfer-smoke}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A100-PCIE-40GB, NVIDIA-A100-80GB-PCIe,
+                         NVIDIA-A100-SXM4-40GB, NVIDIA-A100-SXM4-80GB,
+                         NVIDIA-RTX-A6000, NVIDIA-A40, NVIDIA-L40, NVIDIA-L40S,
+                         NVIDIA-A10, NVIDIA-A2, NVIDIA-L4, NVIDIA-GeForce-RTX-2080-Ti,
+                         NVIDIA-GeForce-RTX-3090,
+                         NVIDIA-GeForce-RTX-4090, Tesla-V100-SXM2-32GB,
+                         Tesla-V100-SXM2-16GB, Tesla-V100-PCIE-16GB,
+                         NVIDIA-RTX-A4000, NVIDIA-RTX-A5000,
+                         NVIDIA-RTX-4000-Ada-Generation,
+                         NVIDIA-RTX-5000-Ada-Generation, Quadro-RTX-6000,
+                         Quadro-RTX-8000, NVIDIA-TITAN-RTX]
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A100-PCIE-40GB, NVIDIA-A100-80GB-PCIe,
+                         NVIDIA-A100-SXM4-40GB, NVIDIA-A100-SXM4-80GB]
+          - weight: 60
+            preference:
+              matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-RTX-A6000, NVIDIA-A40, NVIDIA-L40, NVIDIA-L40S]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        env:
+        - name: JOB_COMPLETION_INDEX
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.annotations['batch.kubernetes.io/job-completion-index']
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 \
+            libwayland-client0 >/tmp/apt.log
+          nvidia-smi
+          curl -fL --retry 4 \
+            https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz \
+            -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          BLENDER=/opt/blender-4.3.2-linux-x64/blender
+          SRC=/outputs/physical-transfer-smoke-src
+          INPUT=/outputs/physical-transfer-smoke/input
+          case "$JOB_COMPLETION_INDEX" in
+            0) FAMILY=O-15 ;;
+            1) FAMILY=O-24 ;;
+            *) echo "unexpected completion index: $JOB_COMPLETION_INDEX" >&2; exit 2 ;;
+          esac
+          OUT=/outputs/physical-transfer-smoke/output/$FAMILY
+          rm -rf "$OUT/frames"
+          mkdir -p "$OUT/frames"
+          "$BLENDER" --background --python-exit-code 1 \
+            --python "$SRC/scripts/themes/render_physical_transfer_smoke_blender.py" -- \
+            --family "$FAMILY" \
+            --plate "$INPUT/$FAMILY/clean_plate.png" \
+            --layout "$INPUT/$FAMILY/layout.json" \
+            --source-video "$INPUT/$FAMILY/abstract_ground_truth.mp4" \
+            --output-dir "$OUT" --samples 64 --device optix </dev/null
+          /usr/bin/ffmpeg -nostdin -hide_banner -loglevel error -y \
+            -framerate "$(/usr/bin/ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=nw=1:nk=1 "$INPUT/$FAMILY/abstract_ground_truth.mp4")" \
+            -start_number 1 -i "$OUT/frames/%04d.png" -c:v libx264 -preset slow \
+            -crf 12 -pix_fmt yuv420p -movflags +faststart "$OUT/final.mp4"
+          FRAMES=$(find "$OUT/frames" -name '*.png' | wc -l)
+          cp "$OUT/frames/0001.png" "$OUT/first.png"
+          cp "$OUT/frames/$(printf '%04d' "$FRAMES").png" "$OUT/final.png"
+          echo "$FAMILY complete: $FRAMES frames"
+        resources:
+          limits: {cpu: "3", memory: 12Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "3", memory: 12Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 6Gi}
