@@ -95,8 +95,12 @@ spec:
               echo "=== done ==="
               cat "/outputs/natural-alt/runs/${RUN}/run_report.json" | head -40
           resources:
-            requests: { cpu: "8", memory: "120Gi", nvidia.com/gpu: "1" }
-            limits: { cpu: "8", memory: "120Gi", nvidia.com/gpu: "1" }
+            # 2 cores, not 8: this is single-GPU inference, not the ffmpeg-bound training
+            # loader, and the 8-core request was the sole thing excluding one otherwise
+            # eligible A100 node ("1 Insufficient cpu" while 15 others were taint-blocked).
+            # The 120Gi stays -- CPU offload holds the ~38 GB transformer in host RAM.
+            requests: { cpu: "2", memory: "120Gi", nvidia.com/gpu: "1" }
+            limits: { cpu: "2", memory: "120Gi", nvidia.com/gpu: "1" }
           volumeMounts:
             - { name: outputs, mountPath: /outputs }
             - { name: dshm, mountPath: /dev/shm }
