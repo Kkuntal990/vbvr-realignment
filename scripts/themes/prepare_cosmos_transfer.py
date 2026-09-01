@@ -296,38 +296,52 @@ def index_colour(index: int) -> tuple[int, int, int]:
 
 
 def hold_target(native: int) -> int:
-    """Round a clip length up to the chunk size Cosmos-Transfer accepts.
+    """Pick the frame count to submit for a clip of ``native`` length.
+
+    Always ONE chunk. The distilled checkpoints take strictly 93 frames, and rounding a
+    96-frame clip UP to 186 both doubles the inference cost and puts it outside what the
+    distilled model accepts -- measured: O-39 renders 96 frames and O-24 renders 99, so
+    a round-up rule sent exactly the two most interesting families to 186.
 
     Args:
         native: Frames the renderer produced.
 
     Returns:
-        The next multiple of ``COSMOS_CHUNK`` at or above ``native``.
+        ``COSMOS_CHUNK``.
     """
     if native <= 0:
         raise ValueError("clip has no frames")
-    chunks = (native + COSMOS_CHUNK - 1) // COSMOS_CHUNK
-    return chunks * COSMOS_CHUNK
+    return COSMOS_CHUNK
 
 
-def hold_final(frames: list[np.ndarray], target: int) -> list[np.ndarray]:
-    """Extend a clip to ``target`` frames by repeating its final frame.
+def fit_frames(frames: list[np.ndarray], target: int) -> list[np.ndarray]:
+    """Fit a clip to exactly ``target`` frames without losing the outcome.
 
-    Answer-preserving by construction: every family's answer is a property of the FINAL
-    state -- where the ball ended, which dominoes fell, which rectangle is marked -- so
-    holding that state longer cannot change it. The renderer already ends each clip on a
-    final hold, so this lengthens an existing hold rather than inventing motion.
+    Short clips hold their FINAL frame; long clips are resampled uniformly with both
+    endpoints included. Both are answer-preserving, for the same reason: every family's
+    answer is a property of the final state -- where the ball ended, which dominoes fell,
+    which rectangle is marked -- so holding that state cannot change it, and a uniform
+    resample that keeps the last frame cannot drop it. Plain truncation would cut the
+    outcome, which is why nothing here truncates.
+
+    Resampling costs a little timing fidelity (96 frames into 93 runs ~3% fast). That is
+    the right trade against 186 frames, which the distilled model cannot take at all.
 
     Args:
         frames: The rendered frames.
-        target: Desired frame count, at least ``len(frames)``.
+        target: Desired frame count.
 
     Returns:
-        Frames padded to length ``target``.
+        Exactly ``target`` frames.
     """
-    if target < len(frames):
-        raise ValueError(f"refusing to truncate {len(frames)} frames to {target}")
-    return frames + [frames[-1]] * (target - len(frames))
+    count = len(frames)
+    if count == target:
+        return list(frames)
+    if count < target:
+        return list(frames) + [frames[-1]] * (target - count)
+    # Uniform over the closed interval, so index 0 and index count-1 both survive.
+    picks = [round(i * (count - 1) / (target - 1)) for i in range(target)]
+    return [frames[i] for i in picks]
 
 
 def read_exr(path: Path) -> np.ndarray | None:
@@ -529,14 +543,12 @@ def prepare_clip(
     native = len(rgb)
     target = hold_target(native)
     if target != native:
-        # The distilled checkpoints take STRICTLY 93 frames and our clips render 80, so
-        # something has to give. Holding the FINAL frame is the answer-preserving choice:
-        # every family's answer is a property of the final state, and the renderer already
-        # ends each clip on a final hold, so this extends an existing hold rather than
-        # inventing motion. Truncating would be the opposite -- it would cut the outcome.
-        rgb = hold_final(rgb, target)
-        index_frames = hold_final(index_frames, target) if index_frames else None
-        depth_frames = hold_final(depth_frames, target) if depth_frames else None
+        # Fit RGB and every control map TOGETHER, or the controls desynchronise from the
+        # video they condition. Short clips hold their final frame, long ones resample
+        # uniformly with both endpoints kept; neither can lose the outcome.
+        rgb = fit_frames(rgb, target)
+        index_frames = fit_frames(index_frames, target) if index_frames else None
+        depth_frames = fit_frames(depth_frames, target) if depth_frames else None
         clip.frames = target
         clip.held_from = native
         encode_control(rgb, clip.video, lossless=False)

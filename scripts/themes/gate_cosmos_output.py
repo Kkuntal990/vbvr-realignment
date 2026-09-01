@@ -228,7 +228,16 @@ def gate_clip(entry: dict[str, Any], args: argparse.Namespace) -> Verdict:
     mode = "restore" if family in RESTORABLE else "verify"
     result = Verdict(family=family, sample=sample, variant=variant, verdict="REJECT", mode=mode)
 
-    reference_path = args.reference / family / sample / "variants" / variant / "ground_truth.mp4"
+    # Compare against the PREPARED input, not the original render. prepare fits every
+    # clip to Cosmos's 93-frame chunk -- holding a short clip's final frame, resampling a
+    # long one -- so the original and the submitted clip have different lengths and
+    # different frame timing. Gating against the original would fail the frame-count
+    # check on every resampled clip and misalign the footprint comparison on the rest.
+    reference_path = args.reference / family / sample / variant / "input.mp4"
+    if not reference_path.is_file():
+        reference_path = (
+            args.reference / family / sample / "variants" / variant / "ground_truth.mp4"
+        )
     stem = f"{family}.{sample}.{variant}"
     matches = sorted(args.generated.glob(f"{stem}/**/*.mp4"))
     if not reference_path.is_file():

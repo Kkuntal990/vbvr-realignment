@@ -137,7 +137,7 @@ spec:
           pip install --quiet OpenEXR
           python "$SRC/scripts/themes/gate_cosmos_output.py" \
             --generated "$OUT" \
-            --reference /outputs/theme-smoke/cosmos-in \
+            --reference "$INPUTS" \
             --manifest "$INPUTS/prepare_report.json" \
             --output /outputs/cosmos-transfer/final-v1 \
             --report /outputs/analysis/cosmos_gate_v1.json
