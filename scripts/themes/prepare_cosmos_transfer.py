@@ -155,8 +155,12 @@ class ControlSpec:
     weight: float
 
     def to_dict(self, relative_to: Path) -> dict[str, Any]:
+        # ABSOLUTE. inference.py does not resolve a relative control_path against the
+        # shell's cwd -- measured: the prompt file existed at $INPUTS/prompts/... and the
+        # run still failed on the bare relative string. An absolute path cannot be
+        # misread whatever the process chdirs to.
         return {
-            "control_path": str(self.path.relative_to(relative_to)),
+            "control_path": str(self.path.resolve()),
             "control_weight": self.weight,
         }
 
@@ -675,8 +679,10 @@ def write_specs(clips: list[ClipInputs], args: argparse.Namespace) -> None:
         # tyro, whose only documented arguments are -i (spec) and -o (output dir), and
         # the distilled checkpoints REQUIRE num_steps=4.
         spec: dict[str, Any] = {
-            "prompt_path": f"prompts/{clip.family}.{clip.variant}.json",
-            "video_path": str(clip.video.relative_to(args.output_root)),
+            "prompt_path": str(
+                (args.output_root / "prompts" / f"{clip.family}.{clip.variant}.json").resolve()
+            ),
+            "video_path": str(clip.video.resolve()),
             "guidance": args.guidance,
             "num_steps": args.num_steps,
         }
