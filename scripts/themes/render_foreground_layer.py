@@ -279,6 +279,7 @@ def configure_from_manifest(
 
     render_args = SimpleNamespace(
         resolution=resolution,
+        resolution_y=0,
         engine="cycles",
         device=args.device,
         samples=args.samples,
