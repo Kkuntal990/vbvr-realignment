@@ -98,10 +98,15 @@ def shrink(src: Path, dst: Path, width: int, crf: int) -> Path | None:
     return dst
 
 
-def embed(path: Path | None, budget: dict[str, float]) -> str:
-    """Inline a clip as a data URI, or say plainly why it is not there."""
+def embed(path: Path | None, budget: dict[str, float], absent: str = "not rendered") -> str:
+    """Inline a clip as a data URI, or say plainly why it is not there.
+
+    ``absent`` distinguishes "this arm does not cover this family" from "this render
+    failed". They look identical on the page otherwise, and reading a deliberate scope
+    limit as a failure is exactly the kind of misread a review page should not invite.
+    """
     if path is None or not path.is_file():
-        return '<div class="missing">not rendered</div>'
+        return f'<div class="missing">{html.escape(absent)}</div>'
     size_mb = path.stat().st_size / 1e6
     if budget["used"] + size_mb > budget["cap"]:
         return f'<div class="missing">omitted, page budget ({size_mb:.1f} MB)</div>'
@@ -151,6 +156,12 @@ def main() -> None:
     if not every_key:
         raise SystemExit("no clips found under any arm root")
 
+    # Which families each arm rendered at all. An arm that produced nothing for a family
+    # was scoped out of it, not broken on it -- arm C covers O-39 only by design.
+    families_by_arm = {
+        label: {key.split("/")[0] for key in clips} for label, clips in clips_by_arm.items()
+    }
+
     twoafc = load_2afc(args.twoafc)
     budget = {"used": 0.0, "cap": args.max_mb}
     tmp = Path(tempfile.mkdtemp(prefix="realism-gallery-"))
@@ -172,9 +183,14 @@ def main() -> None:
                         args.width,
                         args.crf,
                     )
+                absent = (
+                    "not in this arm's scope"
+                    if family not in families_by_arm[label]
+                    else "not rendered"
+                )
                 cells.append(
                     f"<figure><figcaption>{html.escape(label)}</figcaption>"
-                    f"{embed(small, budget)}</figure>"
+                    f"{embed(small, budget, absent)}</figure>"
                 )
             metric = twoafc.get("per_clip", {}).get(key)
             metric_html = ""
