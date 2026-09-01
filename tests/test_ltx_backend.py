@@ -227,3 +227,36 @@ def test_to_pil_accepts_float_and_uint8_frames() -> None:
 
     assert _to_pil(np.zeros((4, 4, 3), dtype=np.uint8)).mode == "RGB"
     assert _to_pil(np.ones((4, 4, 3), dtype=np.float32)).getpixel((0, 0)) == (255, 255, 255)
+
+
+# ---------------------------------------------------------------------------------------
+# Timing: the ltx-v1 defect this arm exists to fix
+# ---------------------------------------------------------------------------------------
+
+
+def test_frames_for_covers_the_twin_event() -> None:
+    """Each family must be given enough frames to depict its WHOLE event.
+
+    ltx-v1 asked for a fixed 81 frames at 24 fps (3.38 s) against twin events of 4.0-6.6 s.
+    O-32's ball then covered 91% of its analytic path and scored "still moving at the end",
+    because the clip stopped before the deceleration being scored.
+    """
+    import run_ltx_families as R
+
+    for key in ("O-32__physics_ramp", "O-15", "O-24__nb", "G-21__theatre_curtain"):
+        frames, note = R.frames_for(key, 24.0)
+        assert (frames - 1) % 8 == 0, f"{key}: {frames} is not on LTX's 8k+1 grid"
+        assert note["depicted_s"] >= note["twin_duration_s"], (
+            f"{key}: {note['depicted_s']}s depicted < {note['twin_duration_s']}s twin"
+        )
+        assert frames > 81, f"{key}: {frames} is no better than the ltx-v1 default"
+
+
+def test_frames_for_tracks_frame_rate() -> None:
+    """Halving the frame rate must halve the frame count, not the depicted duration."""
+    import run_ltx_families as R
+
+    fast, fast_note = R.frames_for("O-24__nb", 24.0)
+    slow, slow_note = R.frames_for("O-24__nb", 12.0)
+    assert slow < fast
+    assert abs(slow_note["depicted_s"] - fast_note["depicted_s"]) < 0.25

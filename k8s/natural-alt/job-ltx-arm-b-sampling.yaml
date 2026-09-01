@@ -1,0 +1,113 @@
+# ARM B -- TIMING + SAMPLING.  Arm A's frame counts PLUS the sampling change: 30 steps
+# at guidance 3.0 (LTX's own i2v recipe) with the distilled schedule off, and stg_scale 1.0
+# for temporal coherence.  ltx-v1 ran the ~8-step distilled schedule at guidance 1.0, and
+# objects dissolving mid-motion -- dominoes vanishing, the G-21 disc down to 0.11 of its
+# area -- is a classic under-sampling artifact.  Differencing B against A isolates it.
+# (was ARM A -- TIMING ONLY.)  One variable against ltx-v1: the clip now covers the whole
+# twin event (121/121/161/97 frames at 24 fps) instead of a fixed 81 (3.38 s).  Sampling is
+# left exactly as ltx-v1 had it -- distilled sigmas, guidance 1.0 -- so if the O-32 endpoint
+# error collapses here, the physics was right and only the window was wrong.
+# LTX-2.5 across four natural-domain families, plate + caption only.
+#
+# The ONE change against nb-v1 is the generator: same plates, byte-identical captions,
+# same 832x480, same 81 frames.  So a difference in outcome is attributable to the model
+# and nothing else -- which is the whole reason the captions are NOT also being fixed here
+# (the gap-explicit O-24 caption is the next run's single change).
+#
+# Families: O-24__nb dominoes (Nano Banana plate) / O-15 billiards / O-32 ramp /
+# G-21 curtain -- four distinct reasoning types, one of them occlusion rather than physics.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ltx-arm-b-sampling
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    spec:
+      restartPolicy: Never
+      # MANDATORY on H100 and NOWHERE ELSE: h100-limit is Hard 0 with scope
+      # PriorityClass NotIn [opportunistic, opportunistic2].  Never add a priority
+      # class to a non-H100 job -- at priority 0 they are far LESS preemptible.
+      priorityClassName: opportunistic
+      containers:
+        - name: gen
+          # NOT the project-standard 2.4.0 image: diffusers 0.40.0 (the version this
+          # checkpoint was written by) declares torch>=2.6, and on 2.4.0 the LTX2
+          # pipeline fails at IMPORT -- attention_dispatch registers a custom op whose
+          # PEP-604 string annotations torch 2.4's infer_schema cannot parse.
+          # cuda12.6 is safe here: the candidate nodes report driver major 595.
+          image: pytorch/pytorch:2.9.1-cuda12.6-cudnn9-devel
+          env:
+            - name: HF_TOKEN
+              valueFrom: { secretKeyRef: { name: hf-token, key: token } }
+            - name: RUN
+              value: "ltx-b-sampling"
+            # 0 = derive per family from the twin's own duration (frames_for).
+            # ltx-v1 hardcoded 81 at 24 fps = 3.38 s against 4.0-6.6 s events.
+            - name: FRAMES
+              value: "0"
+            - name: SEEDS
+              value: "2"
+              # The OOM message's own suggestion; 1.12 GiB was reserved-but-unallocated.
+            - name: PYTORCH_CUDA_ALLOC_CONF
+              value: "expandable_segments:True"
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -eo pipefail
+              apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -2
+              # Pinned to the released 0.40.0 rather than git main: model_index.json was
+              # written by 0.40.0.dev0, so this is the matching version and it is
+              # reproducible, unlike whatever main happens to be on the day.
+              # `av` (PyAV) is REQUIRED, not optional: the i2v pipeline re-compresses the
+              # conditioning image through H.264 at image_crf before encoding it, and
+              # raises ImportError without it.  Installing it keeps LTX's intended
+              # preprocessing rather than disabling a step with crf=0 -- the compression is
+              # presumably there to match the training distribution, and this project has
+              # already measured that h264 materially changes a conditioning frame.
+              pip install -q "diffusers==0.40.0" "huggingface_hub>=1.23,<2.0" \
+                             transformers accelerate av imageio imageio-ffmpeg \
+                             opencv-python-headless sentencepiece protobuf 2>&1 | tail -3
+              python - <<'PY'
+              import inspect, torch, transformers, diffusers
+              print("torch", torch.__version__, "| transformers", transformers.__version__,
+                    "| diffusers", diffusers.__version__)
+              print("Gemma4 available:", hasattr(transformers, "Gemma4Processor"))
+              from diffusers import LTX2Pipeline          # import must not raise
+              params = list(inspect.signature(LTX2Pipeline.__call__).parameters)
+              print("call params:", params)
+              PY
+              echo "=== preflight ==="
+              cd /outputs/think-gen-src-natural-alt
+              python scripts/natural_alt/backends/ltx.py
+              echo "=== generate ==="
+              python scripts/natural_alt/run_ltx_families.py \
+                --families O-24__nb O-15 O-32__physics_ramp G-21__theatre_curtain \
+                --seeds "${SEEDS}" --frames "${FRAMES}" \
+                --out "/outputs/natural-alt/runs/${RUN}" \
+                --input-root /outputs/natural-alt/input \
+                --ltx-no-distilled-sigmas --ltx-steps 30 --ltx-cfg 3.0 --ltx-stg 1.0 \
+                --ltx-model-dir /outputs/models/LTX-2.5-Diffusers \
+                2>&1 | tee "/outputs/natural-alt/runs/${RUN}.log"
+              echo "=== done ==="
+              # NO `| head` under pipefail: head exiting SIGPIPEs cat, which failed this
+              # job AFTER a clean "8 generated, 0 failed" and triggered a pointless full
+              # re-run. Same trap as the staging job. Truncate with a tool that reads to EOF.
+              head -c 4000 "/outputs/natural-alt/runs/${RUN}/run_report.json"
+          resources:
+            # 2 cores, not 8: this is single-GPU inference, not the ffmpeg-bound training
+            # loader, and the 8-core request was the sole thing excluding one otherwise
+            # eligible A100 node ("1 Insufficient cpu" while 15 others were taint-blocked).
+            # The 120Gi stays -- CPU offload holds the ~38 GB transformer in host RAM.
+            requests: { cpu: "2", memory: "120Gi", nvidia.com/h100: "1" }
+            limits: { cpu: "2", memory: "120Gi", nvidia.com/h100: "1" }
+          volumeMounts:
+            - { name: outputs, mountPath: /outputs }
+            - { name: dshm, mountPath: /dev/shm }
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: { claimName: think-gen-outputs-pvc }
+        - name: dshm
+          emptyDir: { medium: Memory, sizeLimit: 32Gi }

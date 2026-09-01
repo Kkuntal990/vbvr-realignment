@@ -76,6 +76,7 @@ KNOWN_OPTIONS = frozenset(
     {
         "num_inference_steps",
         "guidance_scale",
+        "stg_scale",
         "frame_rate",
         "allow_aspect_change",
         # LTX re-compresses the conditioning image through H.264 at this CRF before
@@ -392,6 +393,7 @@ class LtxCallRecord:
     enhancer_kwarg: str = ""
     enhancer_disabled: bool = False
     used_distilled_sigmas: bool = False
+    stg_scale: float = 0.0
     image_crf: int | None = None
     frames: dict[str, Any] = field(default_factory=dict)
     size: dict[str, Any] = field(default_factory=dict)
@@ -407,6 +409,7 @@ class LtxCallRecord:
             "enhancer_kwarg": self.enhancer_kwarg,
             "enhancer_disabled": self.enhancer_disabled,
             "used_distilled_sigmas": self.used_distilled_sigmas,
+            "stg_scale": self.stg_scale,
             "image_crf": self.image_crf,
             "frames": self.frames,
             "size": self.size,
@@ -422,6 +425,8 @@ class LtxBackend(Backend):
         model_dir: Path | str = DEFAULT_MODEL_DIR,
         steps: int = DEFAULT_STEPS,
         cfg: float = DEFAULT_GUIDANCE,
+        stg: float = 0.0,
+        distilled_sigmas: bool = True,
         fps: int = NATIVE_FPS,
         offload: bool = True,
         sequential_offload: bool = False,
@@ -433,8 +438,17 @@ class LtxBackend(Backend):
         Args:
             model_dir: Staged LTX-2.5-Diffusers directory -- never a Hub id, so no
                 run-time fetch and no gated download inside a training pod.
-            steps: Denoising steps, used only when the checkpoint is not distilled.
-            cfg: Guidance scale; the distilled recipe uses 1.0.
+            steps: Denoising steps. Only consulted when ``distilled_sigmas`` is False --
+                the distilled schedule fixes its own step count.
+            cfg: Guidance scale. The distilled recipe uses 1.0; LTX's own i2v example uses
+                3.0 with 30 steps.
+            stg: Spatio-temporal guidance scale. 0.0 disables it. It exists for temporal
+                coherence, which is the axis on which this checkpoint loses objects
+                mid-motion, so it is the natural knob to raise alongside step count.
+            distilled_sigmas: Use LTX's distilled sigma schedule (few steps, fast). Set
+                False to denoise with ``steps`` instead. Objects dissolving while they
+                move is a classic under-sampling artifact, so this is the first thing to
+                turn off when the answer-bearing object fails to persist.
             fps: Generation frame rate; 24 is native.
             offload: Use accelerate model CPU offload, which swaps whole COMPONENTS.
                 Enough on an 80 GB card; NOT enough on 48 GB, where the ~38 GB bf16
@@ -449,6 +463,8 @@ class LtxBackend(Backend):
         self.model_dir = Path(model_dir)
         self.steps = int(steps)
         self.cfg = float(cfg)
+        self.stg = float(stg)
+        self.distilled_sigmas = bool(distilled_sigmas)
         self.fps = int(fps)
         self.offload = bool(offload)
         self.sequential_offload = bool(sequential_offload)
@@ -475,6 +491,8 @@ class LtxBackend(Backend):
             model_dir=Path(getattr(args, "ltx_model_dir", DEFAULT_MODEL_DIR)),
             steps=int(getattr(args, "ltx_steps", DEFAULT_STEPS)),
             cfg=float(getattr(args, "ltx_cfg", DEFAULT_GUIDANCE)),
+            stg=float(getattr(args, "ltx_stg", 0.0)),
+            distilled_sigmas=not bool(getattr(args, "ltx_no_distilled_sigmas", False)),
             fps=int(getattr(args, "ltx_fps", NATIVE_FPS)),
             offload=bool(getattr(args, "ltx_offload", True)),
             sequential_offload=bool(getattr(args, "ltx_sequential_offload", False)),
@@ -539,7 +557,7 @@ class LtxBackend(Backend):
         self._enhancer_kwarg = resolve_enhancer_kwarg(params)
 
         self._sigmas = None
-        if "sigmas" in params:
+        if "sigmas" in params and self.distilled_sigmas:
             try:
                 from diffusers.pipelines.ltx2.utils import (  # noqa: PLC0415
                     DISTILLED_SIGMA_VALUES,
@@ -621,6 +639,7 @@ class LtxBackend(Backend):
         frame_rate = float(options.get("frame_rate", self.fps))
         steps = int(options.get("num_inference_steps", self.steps))
         guidance = float(options.get("guidance_scale", self.cfg))
+        stg = float(options.get("stg_scale", self.stg))
 
         plate = Image.open(plate_png).convert("RGB")
         size_note = check_size(height, width)
@@ -635,6 +654,7 @@ class LtxBackend(Backend):
             "width": width,
             "frame_rate": frame_rate,
             "guidance_scale": guidance,
+            "stg_scale": stg,
             "generator": torch.Generator(device=self.device).manual_seed(int(seed)),
             "output_type": "pil",
             self._enhancer_kwarg: False,
@@ -671,6 +691,7 @@ class LtxBackend(Backend):
             enhancer_kwarg=self._enhancer_kwarg,
             enhancer_disabled=True,
             used_distilled_sigmas=self._sigmas is not None,
+            stg_scale=stg,
             image_crf=options.get("image_crf"),
             frames=frame_note,
             size=size_note,

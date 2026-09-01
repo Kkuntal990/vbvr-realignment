@@ -59,11 +59,58 @@ class ClipResult:
     height: int = GEN_HEIGHT
     width: int = GEN_WIDTH
     elapsed_s: float = 0.0
+    timing: dict[str, Any] = field(default_factory=dict)
     provenance: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         """Return the result as a JSON-serialisable mapping."""
         return asdict(self)
+
+
+def twin_duration_s(key: str) -> float:
+    """Return the depicted duration of an item's abstract twin, in seconds.
+
+    Args:
+        key: Registry key.
+
+    Returns:
+        ``abstract_frames / abstract_fps``.
+
+    Raises:
+        KeyError: If ``key`` is not registered.
+    """
+    item = ccnf_items.ITEMS[key]
+    return float(item.abstract_frames) / float(item.abstract_fps)
+
+
+def frames_for(key: str, frame_rate: float) -> tuple[int, dict[str, Any]]:
+    """Frames needed to depict a whole item event at ``frame_rate``, on LTX's 8k+1 grid.
+
+    **This is the fix for the ltx-v1 timing defect.**  That run asked for a fixed 81 frames
+    at frame_rate 24 -- 3.38 s of depicted time -- against twin events of 4.0 to 6.6 s.  The
+    O-32 ball covered 91% of its analytic path and was scored "still moving at the end"
+    because the clip stopped two thirds of the way through the event, and the last stretch
+    of that path is exactly the deceleration to rest being scored.  Deriving the count from
+    the registry means it cannot drift out of step with the twin again.
+
+    Args:
+        key: Registry key.
+        frame_rate: Generation frame rate.
+
+    Returns:
+        ``(num_frames, note)``.
+    """
+    duration = twin_duration_s(key)
+    needed = duration * float(frame_rate)
+    steps = -(-(max(1, int(round(needed))) - 1) // 8)
+    frames = steps * 8 + 1
+    return frames, {
+        "twin_duration_s": round(duration, 3),
+        "frame_rate": frame_rate,
+        "frames_needed": round(needed, 1),
+        "frames": frames,
+        "depicted_s": round(frames / float(frame_rate), 3),
+    }
 
 
 def read_text(path: Path, fallback: str = "") -> str:
@@ -174,18 +221,33 @@ def run_one(backend: Any, key: str, seed: int, args: argparse.Namespace) -> Clip
         abandon the rest of the run.
     """
     out_dir = Path(args.out) / key / f"seed_{seed}"
-    result = ClipResult(family=key, seed=seed, num_frames=args.frames)
+    if args.frames > 0:
+        num_frames, timing = args.frames, {"source": "--frames override"}
+    else:
+        num_frames, timing = frames_for(key, args.frame_rate)
+    result = ClipResult(family=key, seed=seed, num_frames=num_frames)
+    result.timing = timing
     try:
         plate, caption, negative = item_inputs(key, Path(args.input_root))
         result.caption = caption
         result.negative_prompt = negative
         started = time.time()
+        options: dict[str, Any] = {"frame_rate": args.frame_rate}
+        if args.ltx_stg:
+            options["stg_scale"] = args.ltx_stg
+        if args.ltx_no_distilled_sigmas:
+            options["num_inference_steps"] = args.ltx_steps
+            options["guidance_scale"] = args.ltx_cfg
         frames = backend.generate(
-            plate, None, caption, negative, seed, args.frames, GEN_HEIGHT, GEN_WIDTH
+            plate, None, caption, negative, seed, num_frames, GEN_HEIGHT, GEN_WIDTH, **options
         )
         result.elapsed_s = round(time.time() - started, 2)
-        video = out_dir / f"candidate_{args.fps}fps.mp4"
-        write_video(frames, video, args.fps)
+        # Stamp at the rate the motion was GENERATED for. ltx-v1 generated at 24 and
+        # stamped 15, so every clip played 1.6x slow -- invisible to the gate, which reads
+        # frames, but it makes a human read the motion as wrong.
+        stamp_fps = int(round(args.frame_rate))
+        video = out_dir / f"candidate_{stamp_fps}fps.mp4"
+        write_video(frames, video, stamp_fps)
         result.output = str(video)
         result.provenance = backend.provenance()
         logger.info("%s seed=%d -> %s (%.0f s)", key, seed, video, result.elapsed_s)
@@ -211,14 +273,30 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--families", nargs="+", required=True, help="registry keys")
     parser.add_argument("--seeds", type=int, default=2, help="seeds per family")
     parser.add_argument("--seed-base", type=int, default=DEFAULT_SEED_BASE)
-    parser.add_argument("--frames", type=int, default=DEFAULT_FRAMES)
-    parser.add_argument("--fps", type=int, default=15, help="fps stamped on the mp4")
+    parser.add_argument(
+        "--frames",
+        type=int,
+        default=0,
+        help="fixed frame count; 0 (default) derives it per family from the twin duration",
+    )
+    parser.add_argument(
+        "--frame-rate",
+        type=float,
+        default=24.0,
+        help="generation frame rate; LTX is native 24 and the mp4 is stamped to match",
+    )
     parser.add_argument("--out", required=True, help="run directory")
     parser.add_argument("--input-root", default="/outputs/natural-alt/input")
     parser.add_argument("--backend", default="ltx", help="generator backend key")
     parser.add_argument("--ltx-model-dir", default="/outputs/models/LTX-2.5-Diffusers")
     parser.add_argument("--ltx-steps", type=int, default=30)
     parser.add_argument("--ltx-cfg", type=float, default=1.0)
+    parser.add_argument("--ltx-stg", type=float, default=0.0, help="spatio-temporal guidance")
+    parser.add_argument(
+        "--ltx-no-distilled-sigmas",
+        action="store_true",
+        help="denoise with --ltx-steps instead of the distilled schedule (Arm B)",
+    )
     parser.add_argument("--ltx-offload", action="store_true", default=True)
     parser.add_argument(
         "--ltx-sequential-offload",
