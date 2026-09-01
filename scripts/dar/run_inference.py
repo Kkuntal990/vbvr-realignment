@@ -82,7 +82,10 @@ def load_pipeline(args: argparse.Namespace, config: object) -> Wan2_2FunControlP
         text_encoder=text_encoder,
         scheduler=scheduler,
     )
-    pipeline = merge_lora(pipeline, str(args.lora), 1.0, device="cpu", dtype=dtype)
+    # Upstream merges 240 rank-256 matrices serially.  Only the current target layer and
+    # its two low-rank factors are moved, so CUDA makes this minutes faster without ever
+    # materializing a second full transformer on the GPU.
+    pipeline = merge_lora(pipeline, str(args.lora), 1.0, device="cuda", dtype=dtype)
     pipeline.to("cuda")
     return pipeline
 
