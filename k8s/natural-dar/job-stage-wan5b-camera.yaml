@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-dar-stage-wan5b-camera
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: natural-dar-stage-wan5b-camera
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: stage
+          image: python:3.11-slim
+          command: ["/bin/bash", "-lc"]
+          args:
+            - |
+              set -e
+              set -o pipefail
+              pip install --no-cache-dir 'huggingface_hub[hf_transfer]>=0.32,<2'
+              python - <<'PY'
+              import os
+              from huggingface_hub import snapshot_download
+
+              destination = "/outputs/models/Wan2.2-Fun-5B-Control-Camera"
+              snapshot_download(
+                  repo_id="alibaba-pai/Wan2.2-Fun-5B-Control-Camera",
+                  local_dir=destination,
+                  token=os.environ["HF_TOKEN"],
+              )
+              print(destination)
+              PY
+          env:
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hf-token
+                  key: token
+            - name: HF_HUB_ENABLE_HF_TRANSFER
+              value: "1"
+          resources:
+            requests:
+              cpu: "4"
+              memory: 8Gi
+            limits:
+              cpu: "8"
+              memory: 16Gi
+          volumeMounts:
+            - name: outputs
+              mountPath: /outputs
+      volumes:
+        - name: outputs
+          persistentVolumeClaim:
+            claimName: think-gen-outputs-pvc

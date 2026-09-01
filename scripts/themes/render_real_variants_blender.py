@@ -907,7 +907,15 @@ def configure_render(args: argparse.Namespace) -> list[str]:
     return enabled_devices
 
 
-AOV_LABELS: tuple[str, ...] = ("basecolor", "normal", "depth", "roughness", "metallic")
+AOV_LABELS: tuple[str, ...] = (
+    "basecolor",
+    "normal",
+    "depth",
+    "roughness",
+    "metallic",
+    "tracking",
+    "world_pos",
+)
 
 
 def enable_aov_passes(motion_blur: bool) -> None:
@@ -930,39 +938,135 @@ def enable_aov_passes(motion_blur: bool) -> None:
     view_layer.use_pass_vector = not motion_blur
     if motion_blur:
         print("WARN: --motion-blur disables the vector pass; re-run without it for VACE.")
-    # Roughness and metallic are shader values, not stock passes, so each material has to
-    # publish them through a named AOV (see attach_material_aovs).
+    # Roughness, metallic and DAR's identity/world-coordinate buffers are shader values,
+    # not stock passes, so each material publishes them through named AOVs.
     existing = {aov.name for aov in view_layer.aovs}
-    for name in ("Roughness", "Metallic"):
+    for name, aov_type in (
+        ("Roughness", "VALUE"),
+        ("Metallic", "VALUE"),
+        ("Tracking", "COLOR"),
+        ("WorldPosition", "COLOR"),
+    ):
         if name not in existing:
             aov = view_layer.aovs.add()
             aov.name = name
-            aov.type = "VALUE"
+            aov.type = aov_type
 
 
-def attach_material_aovs() -> None:
-    """Publish every material's roughness and metallic through AOV output nodes."""
+def assign_tracking_colours() -> dict[str, list[float]]:
+    """Assign every renderable object a deterministic persistent tracking colour.
+
+    DAR needs identity that follows a surface through motion.  Blender's Object Info
+    ``Color`` output is evaluated per object even when many objects share one material,
+    so it is a better carrier than material colour or Cryptomatte's opaque hash.
+
+    Returns:
+        Object-name to RGB mapping written to the render manifest.
+    """
+    assigned: dict[str, list[float]] = {}
+    objects = sorted(
+        (obj for obj in bpy.context.scene.objects if obj.type == "MESH" and not obj.hide_render),
+        key=lambda obj: obj.name,
+    )
+    for index, obj in enumerate(objects):
+        digest = hashlib.sha256(f"{index}:{obj.name}".encode()).digest()
+        # Keep every channel away from the all-black background convention.
+        colour = tuple(0.18 + 0.80 * channel / 255.0 for channel in digest[:3])
+        obj.color = (*colour, 1.0)
+        assigned[obj.name] = [round(value, 8) for value in colour]
+    return assigned
+
+
+def animated_world_bounds(
+    state: Any, frame_count: int, margin_fraction: float = 0.02
+) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    """Measure fixed scene bounds across the entire deterministic animation.
+
+    A per-frame normalization would make a stationary surface change coordinates as a
+    ball moves or a domino falls.  Sampling the analytic callback first gives one fixed
+    normalization window for every frame, matching DAR's scene-normalized world position.
+    """
+    lower = Vector((math.inf, math.inf, math.inf))
+    upper = Vector((-math.inf, -math.inf, -math.inf))
+    scene = bpy.context.scene
+    for frame in range(frame_count):
+        state.dynamic(frame)
+        scene.frame_set(frame + 1)
+        bpy.context.view_layer.update()
+        for obj in scene.objects:
+            if obj.type != "MESH" or obj.hide_render:
+                continue
+            matrix = obj.matrix_world
+            for corner in obj.bound_box:
+                point = matrix @ Vector(corner)
+                lower.x = min(lower.x, point.x)
+                lower.y = min(lower.y, point.y)
+                lower.z = min(lower.z, point.z)
+                upper.x = max(upper.x, point.x)
+                upper.y = max(upper.y, point.y)
+                upper.z = max(upper.z, point.z)
+    state.dynamic(0)
+    scene.frame_set(1)
+    bpy.context.view_layer.update()
+    if not all(math.isfinite(value) for value in (*lower, *upper)):
+        raise RuntimeError("cannot derive DAR world bounds from an empty scene")
+    extent = upper - lower
+    for axis in range(3):
+        padding = max(float(extent[axis]) * margin_fraction, 1e-3)
+        lower[axis] -= padding
+        upper[axis] += padding
+        if upper[axis] - lower[axis] < 1e-3:
+            upper[axis] = lower[axis] + 1e-3
+    return tuple(lower), tuple(upper)
+
+
+def attach_material_aovs(
+    world_bounds: tuple[tuple[float, float, float], tuple[float, float, float]]
+) -> None:
+    """Publish PBR values and DAR tracking/world-position controls through AOVs."""
+    world_min, world_max = world_bounds
+    world_extent = tuple(high - low for low, high in zip(world_min, world_max))
     for material in bpy.data.materials:
         if not material.use_nodes or material.node_tree is None:
             continue
         tree = material.node_tree
         principled = next((n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
-        if principled is None:
-            # Emission, volume and background shaders have no roughness or metallic to
-            # report.  Blender renders an unwritten AOV as black, which is the right
-            # answer for them.
-            continue
-        for label in ("Roughness", "Metallic"):
-            if any(n.type == "OUTPUT_AOV" and n.aov_name == label for n in tree.nodes):
-                continue
-            node = tree.nodes.new("ShaderNodeOutputAOV")
-            node.name = label
-            node.aov_name = label
-            socket = principled.inputs[label]
-            if socket.is_linked:
-                tree.links.new(socket.links[0].from_socket, node.inputs["Value"])
-            else:
-                node.inputs["Value"].default_value = float(socket.default_value)
+        if principled is not None:
+            for label in ("Roughness", "Metallic"):
+                if any(n.type == "OUTPUT_AOV" and n.aov_name == label for n in tree.nodes):
+                    continue
+                node = tree.nodes.new("ShaderNodeOutputAOV")
+                node.name = label
+                node.aov_name = label
+                socket = principled.inputs[label]
+                if socket.is_linked:
+                    tree.links.new(socket.links[0].from_socket, node.inputs["Value"])
+                else:
+                    node.inputs["Value"].default_value = float(socket.default_value)
+
+        if not any(n.type == "OUTPUT_AOV" and n.aov_name == "Tracking" for n in tree.nodes):
+            info = tree.nodes.new("ShaderNodeObjectInfo")
+            tracking = tree.nodes.new("ShaderNodeOutputAOV")
+            tracking.name = "Tracking"
+            tracking.aov_name = "Tracking"
+            tree.links.new(info.outputs["Color"], tracking.inputs["Color"])
+
+        if not any(
+            n.type == "OUTPUT_AOV" and n.aov_name == "WorldPosition" for n in tree.nodes
+        ):
+            geometry = tree.nodes.new("ShaderNodeNewGeometry")
+            subtract = tree.nodes.new("ShaderNodeVectorMath")
+            subtract.operation = "SUBTRACT"
+            subtract.inputs[1].default_value = world_min
+            divide = tree.nodes.new("ShaderNodeVectorMath")
+            divide.operation = "DIVIDE"
+            divide.inputs[1].default_value = world_extent
+            world_position = tree.nodes.new("ShaderNodeOutputAOV")
+            world_position.name = "WorldPosition"
+            world_position.aov_name = "WorldPosition"
+            tree.links.new(geometry.outputs["Position"], subtract.inputs[0])
+            tree.links.new(subtract.outputs["Vector"], divide.inputs[0])
+            tree.links.new(divide.outputs["Vector"], world_position.inputs["Color"])
 
 
 def scene_depth_bounds(camera_height: float, margin: float = 0.05) -> tuple[float, float]:
@@ -1200,6 +1304,8 @@ def setup_aov_compositor(
 
     file_output("roughness", layers.outputs["Roughness"])
     file_output("metallic", layers.outputs["Metallic"])
+    file_output("tracking", layers.outputs["Tracking"])
+    file_output("world_pos", layers.outputs["WorldPosition"])
     if "Vector" in layers.outputs and layers.outputs["Vector"].enabled:
         file_output("vector", layers.outputs["Vector"], signed=True)
 
@@ -8024,8 +8130,12 @@ def render_item(
         print(f"NOTE: skipping camera response for {family}; its answer is a colour.")
 
     aov_dir = destination / "gbuffer"
+    tracking_colours: dict[str, list[float]] = {}
+    world_bounds: tuple[tuple[float, float, float], tuple[float, float, float]] | None = None
     if args.aov:
-        attach_material_aovs()
+        tracking_colours = assign_tracking_colours()
+        world_bounds = animated_world_bounds(state, frame_count)
+        attach_material_aovs(world_bounds)
         if aov_dir.exists():
             shutil.rmtree(aov_dir)
         aov_dir.mkdir(parents=True)
@@ -8172,6 +8282,13 @@ def render_item(
                         "depth_encoding": "near=1.0, far=0.0, clamped",
                         "normal_space": args.normal_space,
                         "normal_encoding": "(n + 1) / 2",
+                        "tracking_encoding": "persistent per-object RGB; black background",
+                        "tracking_colours": tracking_colours,
+                        "world_position_encoding": "(world_xyz - scene_min) / (scene_max - scene_min)",
+                        "world_position_bounds": {
+                            "min": list(world_bounds[0]),
+                            "max": list(world_bounds[1]),
+                        },
                         "view_transform": "Standard",
                     }
                     if args.aov
