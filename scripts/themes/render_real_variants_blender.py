@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 THEME_SCRIPT_DIR = Path(__file__).resolve().parent
@@ -41,6 +42,15 @@ from natural_scene_spec import COMPILERS as SCENE_SPEC_COMPILERS  # noqa: E402
 from natural_scene_spec import compile_scene_spec  # noqa: E402
 
 FAMILY_VARIANTS: dict[str, tuple[str, ...]] = {
+    # O-24 is the first side-view family and the first whose answer is a physical outcome.
+    "O-24": ("wooden_dominoes", "slate_tiles", "book_row", "brick_row"),
+    # Recovered-state families: no generator, no shipped metadata; state parsed from the
+    # abstract frames and verified against the generator's own marker.
+    "G-161": ("stepping_stones", "dinner_plates", "timber_rounds"),
+    "G-168": ("packing_crates", "paving_slabs", "garden_frames"),
+    "G-169": ("timber_battens", "mooring_ropes", "scaffold_poles"),
+    "G-217": ("cobble_line", "bollard_row", "seed_pots"),
+    "G-147": ("egg_tray", "bottle_caps", "floor_tiles"),
     "G-12": (
         "car_park",
         "container_slots",
@@ -102,9 +112,80 @@ FAMILY_VARIANTS: dict[str, tuple[str, ...]] = {
         "refinery_pipes",
         "cattle_pens",
     ),
+    # The three families below come from bench metadata rather than a cached generator;
+    # see the "Annotation families" section for why that route exists at all.
+    "G-167": (
+        "garden_bed",
+        "paddock_fence",
+        "chalk_pitch",
+        "workshop_ply",
+        "warehouse_tape",
+        "gravel_kerb",
+        "snow_trail",
+    ),
+    "G-218": (
+        "timber_truss",
+        "rope_triangle",
+        "steel_frame",
+        "hedge_triangle",
+        "tape_triangle",
+        "chalk_pitch",
+        "workshop_ply",
+    ),
+    "O-65": (
+        "snow_field",
+        "ceramic_tray",
+        "grey_felt",
+        "paper_sheet",
+        "concrete_floor",
+        "terrazzo_tray",
+        "steel_bench",
+        "ice_sheet",
+    ),
 }
 
 VARIANT_LABELS = {
+    "wooden_dominoes": "Wooden dominoes",
+    "slate_tiles": "Slate tiles",
+    "book_row": "Row of books",
+    "brick_row": "Standing bricks",
+    "stepping_stones": "Stepping stones",
+    "dinner_plates": "Dinner plates",
+    "timber_rounds": "Timber rounds",
+    "packing_crates": "Packing crates",
+    "paving_slabs": "Paving slabs",
+    "garden_frames": "Garden frames",
+    "timber_battens": "Crossed timber battens",
+    "mooring_ropes": "Mooring ropes",
+    "scaffold_poles": "Scaffold poles",
+    "cobble_line": "Line of cobbles",
+    "bollard_row": "Row of bollards",
+    "seed_pots": "Row of seed pots",
+    "egg_tray": "Egg tray",
+    "bottle_caps": "Bottle caps",
+    "floor_tiles": "Floor tiles",
+    # G-167 / G-218 -- polygon and triangle outlines staged as physical borders.
+    "garden_bed": "Raised garden bed",
+    "paddock_fence": "Paddock fence",
+    "chalk_pitch": "Chalked pitch",
+    "workshop_ply": "Plywood offcut",
+    "warehouse_tape": "Warehouse floor tape",
+    "gravel_kerb": "Gravel kerb",
+    "snow_trail": "Trodden snow border",
+    "timber_truss": "Timber truss",
+    "rope_triangle": "Rope on gravel",
+    "steel_frame": "Steel angle frame",
+    "hedge_triangle": "Hedge border",
+    "tape_triangle": "Studio floor tape",
+    # O-65 -- animal figures on a deliberately desaturated ground.
+    "snow_field": "Snow field",
+    "ceramic_tray": "Glazed ceramic tray",
+    "grey_felt": "Grey felt board",
+    "paper_sheet": "Paper sheet",
+    "concrete_floor": "Concrete floor",
+    "terrazzo_tray": "Terrazzo tray",
+    "steel_bench": "Steel bench",
+    "ice_sheet": "Ice sheet",
     "car_park": "Car park",
     "container_slots": "Container terminal",
     "seed_tray": "Seed propagation tray",
@@ -159,6 +240,45 @@ VARIANT_LABELS = {
 }
 
 HDRI_FOR_VARIANT = {
+    "wooden_dominoes": "art_studio_2k.hdr",
+    "slate_tiles": "overcast_industrial_courtyard_2k.hdr",
+    "book_row": "lythwood_lounge_2k.hdr",
+    "brick_row": "construction_yard_2k.hdr",
+    "stepping_stones": "alps_field_2k.hdr",
+    "dinner_plates": "art_studio_2k.hdr",
+    "timber_rounds": "farmland_overcast_2k.hdr",
+    "packing_crates": "empty_warehouse_01_2k.hdr",
+    "paving_slabs": "construction_yard_2k.hdr",
+    "garden_frames": "glasshouse_interior_2k.hdr",
+    "timber_battens": "gear_store_2k.hdr",
+    "mooring_ropes": "docklands_01_2k.hdr",
+    "scaffold_poles": "overcast_industrial_courtyard_2k.hdr",
+    "cobble_line": "farmland_overcast_2k.hdr",
+    "bollard_row": "parking_garage_2k.hdr",
+    "seed_pots": "glasshouse_interior_2k.hdr",
+    "egg_tray": "hospital_room_2_2k.hdr",
+    "bottle_caps": "art_studio_2k.hdr",
+    "floor_tiles": "storeroom_2k.hdr",
+    "garden_bed": "alps_field_2k.hdr",
+    "paddock_fence": "farmland_overcast_2k.hdr",
+    "chalk_pitch": "farmland_overcast_2k.hdr",
+    "workshop_ply": "art_studio_2k.hdr",
+    "warehouse_tape": "empty_warehouse_01_2k.hdr",
+    "gravel_kerb": "construction_yard_2k.hdr",
+    "snow_trail": "passendorf_snow_2k.hdr",
+    "timber_truss": "gear_store_2k.hdr",
+    "rope_triangle": "docklands_01_2k.hdr",
+    "steel_frame": "overcast_industrial_courtyard_2k.hdr",
+    "hedge_triangle": "eilenriede_labyrinth_2k.hdr",
+    "tape_triangle": "theater_01_2k.hdr",
+    "snow_field": "passendorf_snow_2k.hdr",
+    "ceramic_tray": "hospital_room_2_2k.hdr",
+    "grey_felt": "school_hall_2k.hdr",
+    "paper_sheet": "art_studio_2k.hdr",
+    "concrete_floor": "empty_warehouse_01_2k.hdr",
+    "terrazzo_tray": "storeroom_2k.hdr",
+    "steel_bench": "vintage_measuring_lab_2k.hdr",
+    "ice_sheet": "passendorf_snow_2k.hdr",
     "car_park": "parking_garage_2k.hdr",
     "container_slots": "docklands_01_2k.hdr",
     "seed_tray": "glasshouse_interior_2k.hdr",
@@ -243,6 +363,45 @@ HDRI_STRENGTH_FOR_VARIANT = {
 COLOUR_ANSWER_FAMILIES = {"O-17"}
 
 TEXTURE_FOR_VARIANT = {
+    "wooden_dominoes": "cork_tray.png",
+    "slate_tiles": "warehouse_concrete.png",
+    "book_row": "cork_tray.png",
+    "brick_row": "garden_stone.png",
+    "stepping_stones": "orchard_ground.png",
+    "dinner_plates": "press_proof_paper.png",
+    "timber_rounds": "orchard_ground.png",
+    "packing_crates": "warehouse_concrete.png",
+    "paving_slabs": "garden_stone.png",
+    "garden_frames": "orchard_ground.png",
+    "timber_battens": "warehouse_concrete.png",
+    "mooring_ropes": "cork_tray.png",
+    "scaffold_poles": "city_asphalt.png",
+    "cobble_line": "garden_stone.png",
+    "bollard_row": "city_asphalt.png",
+    "seed_pots": "cork_tray.png",
+    "egg_tray": "press_proof_paper.png",
+    "bottle_caps": "cork_tray.png",
+    "floor_tiles": "grocery_terrazzo.png",
+    "garden_bed": "orchard_ground.png",
+    "paddock_fence": "orchard_ground.png",
+    "chalk_pitch": "orchard_ground.png",
+    "workshop_ply": "cork_tray.png",
+    "warehouse_tape": "warehouse_concrete.png",
+    "gravel_kerb": "garden_stone.png",
+    "snow_trail": "press_proof_paper.png",
+    "timber_truss": "warehouse_concrete.png",
+    "rope_triangle": "garden_stone.png",
+    "steel_frame": "warehouse_concrete.png",
+    "hedge_triangle": "orchard_ground.png",
+    "tape_triangle": "warehouse_concrete.png",
+    "snow_field": "press_proof_paper.png",
+    "ceramic_tray": "press_proof_paper.png",
+    "grey_felt": "warehouse_concrete.png",
+    "paper_sheet": "press_proof_paper.png",
+    "concrete_floor": "warehouse_concrete.png",
+    "terrazzo_tray": "grocery_terrazzo.png",
+    "steel_bench": "lab_brushed_aluminum.png",
+    "ice_sheet": "press_proof_paper.png",
     "car_park": "city_asphalt.png",
     "container_slots": "city_asphalt.png",
     "seed_tray": "orchard_ground.png",
@@ -308,6 +467,45 @@ SURFACE_FOR_VARIANT: dict[
     str, tuple[tuple[str, ...], float, tuple[int, int, int] | None, float]
 ] = {
     "car_park": (("Asphalt014",), 1.10, (122, 122, 126), 1.0),
+    "wooden_dominoes": (("Wood048", "Planks012"), 2.20, (196, 168, 126), 0.55),
+    "slate_tiles": (("Concrete034", "Concrete033"), 2.20, (150, 150, 154), 0.60),
+    "book_row": (("Wood048", "Planks012"), 1.80, (146, 116, 84), 0.70),
+    "brick_row": (("Gravel022",), 0.55, (162, 154, 144), 1.0),
+    "stepping_stones": (("Grass001", "Grass004"), 1.10, (94, 122, 74), 1.0),
+    "dinner_plates": (("Fabric034",), 1.20, (196, 192, 184), 1.0),
+    "timber_rounds": (("Ground054", "Ground037"), 0.80, (136, 108, 78), 1.0),
+    "packing_crates": (("Concrete034", "Concrete033"), 2.20, (154, 156, 160), 0.55),
+    "paving_slabs": (("Gravel022",), 0.55, (160, 152, 142), 1.0),
+    "garden_frames": (("Ground037", "Ground054"), 0.70, (120, 92, 66), 1.0),
+    "timber_battens": (("Concrete033", "Concrete034"), 2.20, (150, 148, 146), 0.60),
+    "mooring_ropes": (("Planks012", "Wood048"), 1.60, (140, 116, 86), 0.80),
+    "scaffold_poles": (("Asphalt014",), 1.10, (116, 116, 120), 1.0),
+    "cobble_line": (("Gravel022", "Ground054"), 0.60, (170, 160, 144), 1.0),
+    "bollard_row": (("Asphalt014",), 1.10, (110, 110, 114), 1.0),
+    "seed_pots": (("Wood048", "Planks012"), 1.60, (152, 122, 88), 0.85),
+    "egg_tray": (("Marble012",), 2.60, (232, 232, 230), 0.32),
+    "bottle_caps": (("Wood067", "Wood048"), 2.20, (178, 148, 106), 0.55),
+    "floor_tiles": (("Concrete034",), 2.00, (150, 152, 156), 0.55),
+    "garden_bed": (("Ground054", "Ground037"), 0.80, (138, 110, 80), 1.0),
+    "paddock_fence": (("Grass001", "Grass004"), 1.10, (92, 120, 72), 1.0),
+    "chalk_pitch": (("Grass004", "Grass001"), 1.20, (86, 124, 74), 1.0),
+    "workshop_ply": (("Wood067", "Wood048"), 2.20, (176, 146, 104), 0.55),
+    "warehouse_tape": (("Concrete034", "Concrete033"), 2.20, (152, 154, 158), 0.55),
+    "gravel_kerb": (("Gravel022",), 0.55, (162, 154, 144), 1.0),
+    "snow_trail": (("Snow011",), 1.60, (238, 242, 248), 0.75),
+    "timber_truss": (("Concrete033", "Concrete034"), 2.20, (158, 156, 152), 0.60),
+    "rope_triangle": (("Gravel022", "Ground054"), 0.60, (176, 164, 140), 1.0),
+    "steel_frame": (("Concrete034",), 2.00, (146, 148, 152), 0.55),
+    "hedge_triangle": (("Grass001", "Grass004"), 1.10, (96, 124, 76), 1.0),
+    "tape_triangle": (("Concrete033",), 2.40, (92, 92, 96), 0.65),
+    "snow_field": (("Snow011",), 1.60, (240, 244, 250), 0.72),
+    "ceramic_tray": (("Marble012",), 2.60, (238, 238, 236), 0.30),
+    "grey_felt": (("Fabric034",), 1.20, (166, 168, 172), 1.0),
+    "paper_sheet": (("Paper001",), 1.40, (242, 240, 236), 0.85),
+    "concrete_floor": (("Concrete034", "Concrete033"), 2.20, (168, 170, 174), 0.55),
+    "terrazzo_tray": (("Terrazzo004",), 2.00, (226, 226, 224), 0.35),
+    "steel_bench": (("Metal032",), 1.40, (188, 192, 196), 0.45),
+    "ice_sheet": (("Ice003",), 3.00, (234, 242, 248), 0.22),
     "container_slots": (("Asphalt014",), 1.10, (140, 138, 138), 1.0),
     "seed_tray": (("Ground037",), 0.35, (120, 92, 66), 1.0),
     "solar_farm": (("Ground054", "Ground037"), 0.90, (146, 136, 108), 1.0),
@@ -363,6 +561,15 @@ SURFACE_FOR_VARIANT: dict[
 # Visible half-width of the frame, per family, in world units.  Only used by the
 # perspective path; the ortho path frames through ortho_scale to match the abstract twin.
 FAMILY_HALF_WIDTH = {
+    "O-24": 5.30,
+    "G-161": 5.70,
+    "G-168": 5.70,
+    "G-169": 5.70,
+    "G-217": 5.70,
+    "G-147": 5.70,
+    "G-167": 5.70,
+    "G-218": 5.70,
+    "O-65": 5.80,
     "G-12": 6.40,
     "O-15": 5.45,
     "O-17": 7.20,
@@ -465,6 +672,25 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--limit-items", type=int, default=0)
     parser.add_argument("--variants", default="", help="Optional comma-separated variant IDs.")
+    parser.add_argument(
+        "--no-white-balance",
+        action="store_true",
+        help=(
+            "Render the scene's environment raw, without balancing to its illuminant. "
+            "This reproduces the clips made before the balance existed; it is not a "
+            "setting you want for new output."
+        ),
+    )
+    parser.add_argument(
+        "--asset-tier",
+        choices=("v1", "v2"),
+        default="v1",
+        help=(
+            "Which generation of object authoring to build. v1 is every asset as shipped; "
+            "v2 re-authors the answer-carrying object for the families where the object, "
+            "not the plate, is what reads as synthetic."
+        ),
+    )
     parser.add_argument(
         "--aov",
         action="store_true",
@@ -1025,6 +1251,63 @@ MIN_USERS_FOR_INSTANCE_JITTER = 8
 
 # Tier 2: swap primitive stand-ins for real modelled geometry where a builder has it.
 REAL_GEOMETRY = False
+
+# Which generation of object authoring to build.  "v1" is every asset as shipped; "v2"
+# re-authors the answer-carrying object for families where the object -- not the plate --
+# is what reads as synthetic.  Kept as a switch rather than an edit in place so the two
+# are the A and B arms of a controlled comparison: same plate, same camera, same
+# trajectory, same seed, one variable.
+ASSET_TIER = "v1"
+
+# Balance the render to its own illuminant, the way a camera does.  Without this the
+# scene's environment map lands raw in the pixels: art_studio_2k.hdr is tungsten-warm, so
+# a sheet of white watercolour paper whose texture is RGB [230, 228, 227] rendered at
+# [164, 129, 89] -- R x0.71, G x0.56, B x0.39.  That single defect is most of what the
+# neural plate edit was correcting; balanced, the same sheet renders [213, 213, 213]
+# against the human-edited plate's [216, 214, 210].
+WHITE_BALANCE = True
+
+# Gains actually applied, per variant, recorded into the render manifest.
+WHITE_BALANCE_GAINS: dict[str, tuple[float, float, float]] = {}
+
+# O-17 v2 builds its wash in a shader, which needs the metadata RGB rather than a
+# finished material; build_o17 records it here for make_blob to pick up.
+WASH_COLOURS: dict[str, Sequence[float]] = {}
+
+# Where each O-17 wash sits, in world units above the sheet.  The washes are flat discs
+# viewed from directly overhead, so at these separations nothing reads as height -- what
+# they do is fix the draw order.  The abstract source renders the mixed colour ON TOP of
+# both parents in their intersection, and that emerging patch IS the answer being formed;
+# at equal heights the parents win the depth tie and it never appears.  Measured on the
+# first v2 clip: 0 mixed pixels through the whole overlap phase against the abstract's
+# growing lens, then a jump to the full pool when the two parents are switched off.
+WASH_HEIGHTS = {"pigment_a": 0.010, "pigment_b": 0.013, "mixed_region": 0.019}
+
+# Which O-17 variants build their coloured element as a shader-masked stain, and how.  The
+# two differ in what the pigment is sitting in, and that is what the numbers encode: a wash
+# on cold-press paper wicks along the fibres, so its boundary is fine-grained and its edge
+# is crisp where the water stopped; a colony in agar spreads in larger lobes with a softer
+# margin and hides less of what it sits on.
+WASH_PROFILES = {
+    "watercolour_paper": {
+        "coarse": (1.7, 0.42),
+        "fine": (9.0, 0.07),
+        "edge_band": 0.035,
+        "rim_reach": 0.20,
+        "rim_darkness": 0.72,
+        "granulation": 0.36,
+        "alpha": 0.86,
+    },
+    "petri_dish": {
+        "coarse": (2.4, 0.46),
+        "fine": (5.5, 0.05),
+        "edge_band": 0.060,
+        "rim_reach": 0.14,
+        "rim_darkness": 0.80,
+        "granulation": 0.28,
+        "alpha": 0.80,
+    },
+}
 INSTANCE_ROUGHNESS_JITTER = 0.12
 
 
@@ -1743,6 +2026,34 @@ def add_floor(
     return add_box("textured_ground", (0, 0, -0.08), (10.8, 10.8, 0.12), material, bevel=0.02)
 
 
+def hdri_white_balance_gains(image: bpy.types.Image) -> tuple[float, float, float]:
+    """Per-channel gains that neutralise an environment map's own colour cast.
+
+    The map is equirectangular, so each row of pixels subtends a solid angle proportional
+    to sin(theta); weighting by that is what makes this the integrated illuminant rather
+    than a plain pixel average, which over-counts the poles.
+
+    Gains are normalised to preserve mean energy, so this changes the colour of the light
+    and not its amount.
+
+    Args:
+        image: The loaded environment texture.
+
+    Returns:
+        (r, g, b) multipliers.
+    """
+    width, height = image.size
+    buffer = np.empty(width * height * 4, dtype=np.float32)
+    image.pixels.foreach_get(buffer)
+    pixels = buffer.reshape(height, width, 4)[..., :3]
+    theta = (np.arange(height, dtype=np.float64) + 0.5) / height * np.pi
+    weight = np.sin(theta)[:, None, None]
+    mean = (pixels * weight).sum(axis=(0, 1)) / (weight.sum() * width)
+    mean = np.maximum(mean, 1e-6)
+    gains = mean.mean() / mean
+    return tuple(float(g) for g in gains)
+
+
 def setup_world_hdri(
     variant: str,
     hdri_root: Path | None,
@@ -1786,7 +2097,16 @@ def setup_world_hdri(
     # framing brings in more unlit bench, which pulled the optical-bench scene to a mean
     # luminance of 40/255 -- legible, but below the band a reviewer should have to squint at.
     background.inputs["Strength"].default_value = strength * calibration * (0.42 if dark else 1.0)
-    tree.links.new(environment.outputs["Color"], background.inputs["Color"])
+    if WHITE_BALANCE:
+        gains = hdri_white_balance_gains(environment.image)
+        balance = tree.nodes.new("ShaderNodeVectorMath")
+        balance.operation = "MULTIPLY"
+        balance.inputs[1].default_value = gains
+        tree.links.new(environment.outputs["Color"], balance.inputs[0])
+        tree.links.new(balance.outputs["Vector"], background.inputs["Color"])
+        WHITE_BALANCE_GAINS[variant] = gains
+    else:
+        tree.links.new(environment.outputs["Color"], background.inputs["Color"])
     tree.links.new(background.outputs["Background"], output.inputs["Surface"])
     return name
 
@@ -3973,6 +4293,174 @@ def mat_transmissive(name: str, color: Sequence[float], *, density: float = 0.55
     return material
 
 
+def mat_watercolour(
+    name: str, color: Sequence[float], *, alpha: float, radius: float, profile: dict[str, Any]
+) -> bpy.types.Material:
+    """A wash whose SHAPE lives in the shader, not in geometry.
+
+    Two earlier geometric attempts are why this is a material.  Seven identical lobes
+    around a disc give a symmetric scalloped flower; twenty jittered lobes plus a larger
+    darker copy underneath give a ragged outline but still read as a bevelled cut-out,
+    because every lobe is a flattened sphere and a flattened sphere has a dome.  A stain
+    has no thickness to shade, so the shape has to come from an alpha mask on a flat
+    surface instead.
+
+    The mask is a radial threshold displaced by two octaves of noise: a coarse one for the
+    bulges a wash makes as it creeps across the sheet, a fine one for fibre-level
+    raggedness.  The same fine octave modulates alpha inside the pool, which is the
+    granulation of pigment settling unevenly.  Proximity to the boundary drives a mix
+    toward a darker version of the same colour, which is the hard edge a drying wash
+    leaves where pigment migrates outward.
+
+    Only VALUE is scaled for the rim; hue and saturation are untouched, because those are
+    the channels a colour-thresholding evaluator reads to recover the answer.
+
+    Args:
+        name: Material name.
+        color: Pigment 0-255 RGB, exactly as the metadata states it.
+        alpha: Peak opacity. Below one so the plate's paper grain reads through the
+            colour when the layer is composited.
+        radius: Nominal pool radius in the object's local units.
+        profile: An entry from ``WASH_PROFILES`` describing what the pigment is sitting in.
+
+    Returns:
+        The material.
+    """
+    material = bpy.data.materials.new(name)
+    material.use_nodes = True
+    tree = material.node_tree
+    nodes, links = tree.nodes, tree.links
+    bsdf = nodes.get("Principled BSDF")
+    bsdf.inputs["Roughness"].default_value = 0.78
+
+    coords = nodes.new("ShaderNodeTexCoord")
+    length = nodes.new("ShaderNodeVectorMath")
+    length.operation = "LENGTH"
+    links.new(coords.outputs["Object"], length.inputs[0])
+
+    def noise(scale: float, detail: float) -> Any:
+        node = nodes.new("ShaderNodeTexNoise")
+        node.inputs["Scale"].default_value = scale
+        node.inputs["Detail"].default_value = detail
+        node.inputs["Roughness"].default_value = 0.62
+        links.new(coords.outputs["Object"], node.inputs["Vector"])
+        return node
+
+    coarse = noise(profile["coarse"][0], 5.0)
+    fine = noise(profile["fine"][0], 4.0)
+
+    def scaled(source: Any, factor: float) -> Any:
+        node = nodes.new("ShaderNodeMath")
+        node.operation = "MULTIPLY"
+        node.inputs[1].default_value = factor
+        links.new(source, node.inputs[0])
+        return node
+
+    def added(first: Any, second: Any) -> Any:
+        node = nodes.new("ShaderNodeMath")
+        node.operation = "ADD"
+        links.new(first, node.inputs[0])
+        links.new(second, node.inputs[1])
+        return node
+
+    # edge = radius * (0.92 + 0.42*coarse + 0.07*fine): a per-direction boundary.  The
+    # constant is set so the pool's mean area matches the v1 shape it replaces -- the
+    # answer is read off this blob, so its size is not a free parameter.
+    edge = nodes.new("ShaderNodeMath")
+    edge.operation = "ADD"
+    edge.inputs[1].default_value = radius * 0.92
+    links.new(
+        added(
+            scaled(coarse.outputs["Fac"], radius * profile["coarse"][1]).outputs[0],
+            scaled(fine.outputs["Fac"], radius * profile["fine"][1]).outputs[0],
+        ).outputs[0],
+        edge.inputs[0],
+    )
+
+    inside = nodes.new("ShaderNodeMath")
+    inside.operation = "SUBTRACT"
+    links.new(length.outputs["Value"], inside.inputs[0])
+    links.new(edge.outputs[0], inside.inputs[1])
+
+    def ramp(low: float, high: float, start: float, stop: float) -> Any:
+        node = nodes.new("ShaderNodeMapRange")
+        node.clamp = True
+        node.inputs["From Min"].default_value = low
+        node.inputs["From Max"].default_value = high
+        node.inputs["To Min"].default_value = start
+        node.inputs["To Max"].default_value = stop
+        links.new(inside.outputs[0], node.inputs["Value"])
+        return node
+
+    # How fast alpha falls off at the boundary: crisp where a wash dried, softer where a
+    # colony is still spreading.
+    mask = ramp(-radius * profile["edge_band"], 0.0, 1.0, 0.0)
+    rim = ramp(-radius * profile["rim_reach"], -radius * 0.02, 0.0, 0.90)
+
+    granulation = nodes.new("ShaderNodeMath")
+    granulation.operation = "ADD"
+    granulation.inputs[1].default_value = 1.0 - profile["granulation"] / 2
+    links.new(scaled(fine.outputs["Fac"], profile["granulation"]).outputs[0], granulation.inputs[0])
+
+    density = nodes.new("ShaderNodeMath")
+    density.operation = "MULTIPLY"
+    links.new(mask.outputs["Result"], density.inputs[0])
+    links.new(granulation.outputs[0], density.inputs[1])
+
+    opacity = nodes.new("ShaderNodeMath")
+    opacity.operation = "MULTIPLY"
+    opacity.use_clamp = True
+    opacity.inputs[1].default_value = alpha
+    links.new(density.outputs[0], opacity.inputs[0])
+    links.new(opacity.outputs[0], bsdf.inputs["Alpha"])
+
+    tint = nodes.new("ShaderNodeMix")
+    tint.data_type = "RGBA"
+    tint.inputs["A"].default_value = rgb(color)
+    tint.inputs["B"].default_value = tuple(c * profile["rim_darkness"] for c in rgb(color)[:3]) + (
+        1.0,
+    )
+    links.new(rim.outputs["Result"], tint.inputs["Factor"])
+    links.new(tint.outputs["Result"], bsdf.inputs["Base Color"])
+
+    material.diffuse_color = rgb(color, alpha)
+    material.surface_render_method = "DITHERED"
+    return material
+
+
+def watercolour_wash(
+    name: str, radius: float, color: Sequence[float], *, height: float, profile: dict[str, Any]
+) -> list[bpy.types.Object]:
+    """Build one wash as a flat disc carrying the shader above.
+
+    The disc is cut generously wider than the pool so the shader's boundary, not the
+    mesh's, is what the camera sees.
+
+    Args:
+        name: Object and material name.
+        radius: Nominal pool radius in world units.
+        color: Pigment 0-255 RGB.
+        height: World height above the sheet, which sets the draw order against the other
+            washes rather than any visible thickness.
+        profile: An entry from ``WASH_PROFILES``.
+
+    Returns:
+        The single disc, as a list for symmetry with the other blob builders.
+    """
+    disc = add_cylinder(
+        name,
+        (0, 0, height),
+        radius * 1.60,
+        0.004,
+        mat_watercolour(
+            f"{name}_wash", color, alpha=profile["alpha"], radius=radius, profile=profile
+        ),
+        vertices=96,
+    )
+    disc.visible_shadow = False
+    return [disc]
+
+
 def make_blob(
     name: str,
     variant: str,
@@ -4107,6 +4595,16 @@ def make_blob(
                             bevel=0,
                         )
                     )
+    elif ASSET_TIER == "v2" and variant in WASH_PROFILES:
+        pieces.extend(
+            watercolour_wash(
+                name,
+                radius,
+                WASH_COLOURS[name],
+                height=WASH_HEIGHTS.get(name, 0.010),
+                profile=WASH_PROFILES[variant],
+            )
+        )
     elif variant == "watercolour_paper":
         # A wash sits almost flat and bleeds outward with a ragged edge.
         pieces.append(add_sphere(name, (0, 0, 0.03), radius, material, scale=(1.0, 1.0, 0.045)))
@@ -4290,7 +4788,15 @@ def add_studio_bench(variant: str, texture: Path) -> None:
             add_cylinder("sweet_jar", (-5.16, y, 0.42), 0.40, 0.86, jar, vertices=32)
     elif variant == "watercolour_paper":
         paper = pbr_or(
-            ("Paper004", "Paper001"), "cold_press", scale=17.0, tint=(250, 248, 244)
+            # Paper001, not Paper004. pbr_or takes the first folder that exists, and
+            # Paper004's albedo is kraft brown (mean RGB [191, 144, 93]) -- so the
+            # watercolour sheet rendered at [164, 129, 89] against a real sheet's
+            # [216, 214, 210], and the near-white tint below could not pull it back.
+            # The sibling proof_sheet variant four lines up already uses Paper001.
+            ("Paper001",),
+            "cold_press",
+            scale=17.0,
+            tint=(250, 248, 244),
         ) or (mat_principled("cold_press", (248, 246, 242), roughness=0.88))
         add_box("cold_press_sheet", (0, 0, -0.012), (9.7, 9.7, 0.03), paper, bevel=0.004)
         tape = mat_principled("gummed_tape", (222, 214, 196), roughness=0.7)
@@ -4381,7 +4887,14 @@ def build_o17(
         "candy_wrappers",
         "overhead_projector",
     }
-    if real and transmissive:
+    if ASSET_TIER == "v2" and variant in WASH_PROFILES:
+        # make_blob builds the stain's own shader from the metadata RGB, so these carry the
+        # colour for the manifest's verification block and nothing else.
+        stain = dict(roughness=0.62, alpha=WASH_PROFILES[variant]["alpha"])
+        mat1 = mat_principled("pigment_a", first["color"], **stain)
+        mat2 = mat_principled("pigment_b", second["color"], **stain)
+        mixed = mat_principled("mixed_pigment", final["color"], **stain)
+    elif real and transmissive:
         mat1 = mat_transmissive("pigment_a", first["color"])
         mat2 = mat_transmissive("pigment_b", second["color"])
         mixed = mat_transmissive("mixed_pigment", final["color"])
@@ -4390,6 +4903,13 @@ def build_o17(
         mat2 = mat_principled("pigment_b", second["color"], roughness=0.42)
         mixed = mat_principled("mixed_pigment", final["color"], roughness=0.42)
 
+    WASH_COLOURS.update(
+        {
+            "pigment_a": first["color"],
+            "pigment_b": second["color"],
+            "mixed_region": final["color"],
+        }
+    )
     root1, pieces1 = make_blob("pigment_a", variant, r_world, mat1)
     root2, pieces2 = make_blob("pigment_b", variant, r_world, mat2)
     root_mix, pieces_mix = make_blob("mixed_region", variant, r_world, mixed, is_mix=True)
@@ -4454,6 +4974,59 @@ def build_o17(
 MEDIUM_TOP = 0.90
 BEAM_Z = 0.45
 HAZE_TOP = 1.55
+
+
+def beam_glow_sleeves(
+    name: str,
+    start: Sequence[float],
+    end: Sequence[float],
+    radius: float,
+    color: Sequence[float],
+) -> list[bpy.types.Object]:
+    """Wrap a beam in nested emissive shells so it reads as light, not as a rod.
+
+    A laser is only visible because the air scatters it, and the foreground pass cannot
+    use the scene's haze volume for that: the haze is static, so it belongs to the plate,
+    and the plate is a photograph in which no beam exists.  Measured on the shipped
+    layers, O-18's beam carried ZERO dark soft-alpha pixels -- a hard white line with no
+    surround at all.
+
+    Making the haze camera-visible in the foreground pass was tried and rejected: it
+    scatters world light as well as beam light, so it lays a low-alpha milk over the whole
+    frame and tints the plate.  These shells are the local form of the same effect --
+    coaxial, attached to the beam, and dark everywhere the beam is not.
+
+    Alpha falls off shell by shell.  Cycles mixes a Principled shader against a
+    transparent one by its Alpha input, so emission fades with it and each shell
+    contributes both less light and less coverage than the one inside it.
+
+    Args:
+        name: Beam name; shells extend it so semantic-foreground matching still picks
+            them up.
+        start: Beam start in world space.
+        end: Beam end in world space.
+        radius: The beam's own radius.
+        color: Beam 0-255 RGB.
+
+    Returns:
+        The shells, outermost last.
+    """
+    shells = []
+    for index, (scale, alpha, strength) in enumerate(
+        ((2.2, 0.26, 8.0), (3.6, 0.13, 4.0), (5.4, 0.06, 2.0))
+    ):
+        material = mat_principled(
+            f"{name}_glow_mat_{index}",
+            color,
+            roughness=1.0,
+            alpha=alpha,
+            emission=color,
+            emission_strength=strength,
+        )
+        shell = add_segment(f"{name}_glow_{index}", start, end, radius * scale, material)
+        shell.visible_shadow = False
+        shells.append(shell)
+    return shells
 
 
 def mat_haze(name: str, density: float, color: Sequence[float] = (236, 240, 248)):
@@ -4751,6 +5324,33 @@ def build_o18(
     beam_refracted = add_segment(
         "refracted_laser", refracted_start, refracted_end, beam_radius, beam_mat
     )
+    refracted_group = [beam_refracted]
+    if ASSET_TIER == "v2" and real:
+        beam_glow_sleeves("incident_laser", incident_start, incident_end, beam_radius, beam_rgb)
+        for shell in beam_glow_sleeves(
+            "refracted_laser", refracted_start, refracted_end, beam_radius, beam_rgb
+        ):
+            # Parented so the shells inherit the beam's growth; the inverse keeps the
+            # shell where it was built instead of applying the beam's transform twice.
+            shell.parent = beam_refracted
+            shell.matrix_parent_inverse = beam_refracted.matrix_world.inverted()
+            refracted_group.append(shell)
+        # interface_glow is a POINT LAMP, so it lights nothing the foreground pass keeps
+        # and the entry point renders black.  This is its visible counterpart.
+        bloom = add_sphere(
+            "interface_glow_bloom",
+            incident_end,
+            beam_radius * 3.4,
+            mat_principled(
+                "interface_bloom_mat",
+                beam_rgb,
+                roughness=1.0,
+                alpha=0.34,
+                emission=beam_rgb,
+                emission_strength=9.0,
+            ),
+        )
+        bloom.visible_shadow = False
 
     direction = (Vector(incident_end) - Vector(incident_start)).normalized()
     emitter_center = Vector(incident_start) - direction * 0.22
@@ -4797,9 +5397,9 @@ def build_o18(
         else:
             progress = 1.0
         if progress <= 0:
-            set_objects_visible([beam_refracted], False)
+            set_objects_visible(refracted_group, False)
         else:
-            set_objects_visible([beam_refracted], True)
+            set_objects_visible(refracted_group, True)
             current_end = Vector(refracted_start) + full_delta * progress
             beam_refracted.location = (Vector(refracted_start) + current_end) / 2
             # The cylinder's local Z already follows the full refracted ray; scaling that
@@ -5375,6 +5975,66 @@ def build_o39_vehicle(
                 bevel=0.04,
             )
         )
+    elif (
+        variant in {"corn_maze", "hay_bale_maze", "snow_paths", "cattle_pens"}
+        and ASSET_TIER == "v2"
+    ):
+        # A quad bike read from directly overhead is a narrow body between four tyres that
+        # stand PROUD of it, a dark seat, and a handlebar bar across the front. The v1
+        # shape is one bevelled box with four small cylinders tucked under its corners,
+        # which from a nadir camera is a rounded rectangle -- at the ~28 px this agent
+        # occupies, the silhouette is the only cue there is, so it is what this builds.
+        #
+        # Footprint and origin are unchanged on purpose: for O-39 the answer IS the
+        # agent's position along the route, so the object may be re-shaped but not moved
+        # or resized.
+        tyre = mat_principled("quad_tyre", (28, 28, 30), roughness=0.92)
+        seat = mat_principled("quad_seat", (38, 36, 40), roughness=0.55)
+        rack = mat_principled("quad_rack", (150, 152, 158), roughness=0.38, metallic=0.75)
+        vehicle = [
+            add_box("field_quad", (0, 0, 0.17), (cell * 0.34, cell * 0.20, 0.13), red, bevel=0.05),
+            # Nose tapers ahead of the body so the agent reads as pointing somewhere.
+            add_box(
+                "quad_nose",
+                (cell * 0.19, 0, 0.16),
+                (cell * 0.14, cell * 0.15, 0.10),
+                red,
+                bevel=0.04,
+            ),
+            add_box(
+                "quad_seat",
+                (-cell * 0.04, 0, 0.235),
+                (cell * 0.16, cell * 0.13, 0.05),
+                seat,
+                bevel=0.03,
+            ),
+            add_box(
+                "quad_rack",
+                (-cell * 0.21, 0, 0.215),
+                (cell * 0.13, cell * 0.17, 0.02),
+                rack,
+                bevel=0.01,
+            ),
+            add_segment(
+                "quad_handlebar",
+                (cell * 0.13, -cell * 0.17, 0.26),
+                (cell * 0.13, cell * 0.17, 0.26),
+                0.018,
+                rack,
+            ),
+        ]
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                vehicle.append(
+                    add_cylinder(
+                        "quad_wheel",
+                        (sx * cell * 0.17, sy * cell * 0.19, 0.085),
+                        cell * 0.095,
+                        cell * 0.085,
+                        tyre,
+                        vertices=20,
+                    )
+                )
     elif variant in {"corn_maze", "hay_bale_maze", "snow_paths", "cattle_pens"}:
         vehicle = [
             add_box("field_quad", (0, 0, 0.16), (cell * 0.42, cell * 0.30, 0.16), red, bevel=0.06)
@@ -5634,6 +6294,1490 @@ def build_o39(
     )
 
 
+# ---------------------------------------------------------------------------
+# Annotation families (G-167, G-218) and O-65.
+#
+# These three arrive by a different route from the five above.  The upstream
+# VBVR-DataFactory generators are no longer public and only five were ever cloned, so
+# there is no generator to run for these; the bench itself ships the complete latent
+# state (`/outputs/vbvr-bench/Out-of-Domain_50/<family>/<NN>/metadata.json`) and that is
+# what these builders consume.  Five samples per family, which is every bench item for
+# them -- so each natural clip here is a twin of an ACTUAL bench item, unlike G-12 and
+# O-17, which are not bench families at all.
+#
+# All three are Out-of-Domain, which is the endpoint the project reports.
+# ---------------------------------------------------------------------------
+
+# The abstract marker is a 40px ring in a 1024px frame.  The evaluator scores the marker's
+# CENTRE against the GT circle's centre (<30px for full credit), so the ring's radius is
+# free to be whatever the natural staging wants; its centre is not.
+MARKER_RADIUS_PIXELS = 40.0
+
+# G-167 and G-218 both locate the answer with an HSV red mask and then take the LARGEST
+# red contour in the frame.  That makes any large red object in the natural scene an
+# answer-stealing hazard -- a red tractor parked beside the paddock would outvote the
+# marker and score the clip at zero through no fault of the model.  Variants are therefore
+# chosen to be red-free, and scripts/themes/verify_annotation_families.py re-runs the
+# evaluator's own detector on every render rather than trusting that choice.
+RED_ANSWER_FAMILIES = {"G-167", "G-218"}
+
+# Extra height given to the answer marker, as a fraction of the edging it sits on, so the
+# edging cannot occlude it under the perspective camera's maximum off-nadir angle
+# (atan(half_width / working_distance) ~= 20 degrees at the frame edge).
+MARKER_CLEARANCE_FRACTION = 0.55
+
+# Minimum ring tube thickness in world units: ~10 render px at 1024 under the standard
+# framing, which is what a red band needs to survive h264 chroma subsampling without the
+# loop being severed.  Measured, not guessed -- see the codec note in build_outline_family.
+MARKER_TUBE_FLOOR_WORLD = 0.11
+
+
+def polygon_points(parameters: dict[str, Any]) -> list[tuple[float, float]]:
+    """Return a polygon's vertices in world space, in order.
+
+    The metadata stores edges as vertex pairs rather than a vertex list, so the loop is
+    recovered by taking each edge's first endpoint.
+
+    Args:
+        parameters: G-167 metadata parameters.
+
+    Returns:
+        World-space (x, y) vertices.
+    """
+    return [px_to_world(edge[0]) for edge in parameters["edges"]]
+
+
+def longest_edge_midpoint(parameters: dict[str, Any]) -> tuple[float, float]:
+    """Return the world-space midpoint of the polygon's longest edge.
+
+    Computed from the stored `longest_side_index` rather than re-derived from the edge
+    lengths, so the marker lands on the generator's answer even if two edges tie.
+
+    Args:
+        parameters: G-167 metadata parameters.
+
+    Returns:
+        World-space (x, y) midpoint.
+    """
+    start, end = parameters["edges"][int(parameters["longest_side_index"])]
+    return px_to_world(
+        ((float(start[0]) + float(end[0])) / 2.0, (float(start[1]) + float(end[1])) / 2.0)
+    )
+
+
+def add_polygon_fill(
+    name: str,
+    points: Sequence[Sequence[float]],
+    z: float,
+    material: bpy.types.Material,
+) -> bpy.types.Object:
+    """Fill a closed polygon with a flat face, concave shapes included.
+
+    Blender renders a concave n-gon unreliably and a fan triangulation from vertex 0
+    spills outside a concave outline -- G-167's arrowhead polygons are concave, so both
+    shortcuts put surface where the scene has none.  bmesh's triangle_fill respects the
+    boundary.
+
+    Args:
+        name: Object name.
+        points: World-space (x, y) vertices in order.
+        z: Height of the filled face.
+        material: Material to assign.
+
+    Returns:
+        The filled object.
+    """
+    import bmesh
+
+    mesh = bpy.data.meshes.new(name)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+
+    bm = bmesh.new()
+    verts = [bm.verts.new((float(p[0]), float(p[1]), z)) for p in points]
+    for index in range(len(verts)):
+        bm.edges.new((verts[index], verts[(index + 1) % len(verts)]))
+    bmesh.ops.triangle_fill(bm, use_beauty=True, use_dissolve=False, edges=bm.edges[:])
+    bm.to_mesh(mesh)
+    bm.free()
+
+    # A bmesh-built mesh carries NO UV layer, and mat_pbr samples through TexCoord.UV -- so
+    # without this every texel lookup lands on the same point and the fill renders as flat
+    # tonal facets that trace the triangulation.  A planar projection from world XY is the
+    # right map for a horizontal face and keeps the material at the same physical scale as
+    # the surrounding ground.
+    mesh.uv_layers.new(name="UVMap")
+    uv = mesh.uv_layers.active.data
+    for loop in mesh.loops:
+        position = mesh.vertices[loop.vertex_index].co
+        uv[loop.index].uv = (position.x / WORLD_SIZE + 0.5, position.y / WORLD_SIZE + 0.5)
+
+    assign_material(obj, material)
+    return obj
+
+
+def add_outline_border(
+    name: str,
+    points: Sequence[Sequence[float]],
+    material: bpy.types.Material,
+    *,
+    width: float,
+    height: float,
+    z: float = 0.0,
+    post_material: bpy.types.Material | None = None,
+    post_radius: float = 0.0,
+) -> list[bpy.types.Object]:
+    """Build a closed run of physical edging along a polygon outline.
+
+    Each edge becomes one box scaled to that edge's length and rotated to its direction.
+    Corners are covered by an optional post: mitring boxes correctly is fiddly and a
+    visible wedge of missing kerb at every vertex is exactly the sort of detail that reads
+    as CG, whereas a post at each corner is how real edging is actually built.
+
+    Args:
+        name: Base object name.
+        points: World-space (x, y) vertices in order.
+        material: Edging material.
+        width: Cross-section width of the edging.
+        height: Height of the edging above `z`.
+        z: Ground height the edging sits on.
+        post_material: Material for corner posts; falls back to `material`.
+        post_radius: Corner post radius; 0 disables posts.
+
+    Returns:
+        Every object created.
+    """
+    created: list[bpy.types.Object] = []
+    count = len(points)
+    for index in range(count):
+        start = Vector((float(points[index][0]), float(points[index][1]), 0.0))
+        end_point = points[(index + 1) % count]
+        end = Vector((float(end_point[0]), float(end_point[1]), 0.0))
+        delta = end - start
+        length = delta.length
+        if length < 1e-6:
+            continue
+        centre = (start + end) / 2.0
+        beam = add_box(
+            f"{name}_edge_{index}",
+            (centre.x, centre.y, z + height / 2.0),
+            (length, width, height),
+            material,
+            bevel=min(0.02, width * 0.2),
+        )
+        beam.rotation_euler = (0.0, 0.0, math.atan2(delta.y, delta.x))
+        created.append(beam)
+    if post_radius > 0.0:
+        for index, point in enumerate(points):
+            created.append(
+                add_cylinder(
+                    f"{name}_post_{index}",
+                    (float(point[0]), float(point[1]), z + height * 0.62),
+                    post_radius,
+                    height * 1.24,
+                    post_material or material,
+                    vertices=24,
+                )
+            )
+    return created
+
+
+def add_marker_ring(
+    name: str,
+    centre: Sequence[float],
+    radius: float,
+    material: bpy.types.Material,
+    *,
+    z: float,
+    thickness: float,
+) -> bpy.types.Object:
+    """Place a flat ring marking the answer.
+
+    A ring rather than a disc, matching the abstract's open circle: a filled disc hides
+    whatever it marks, and on these two families the thing being marked (an edge midpoint,
+    a vertex) is the evidence a reader needs to check the answer.
+
+    Args:
+        name: Object name.
+        centre: World-space (x, y) centre.
+        radius: Major radius of the ring.
+        material: Ring material.
+        z: Height of the ring's centreline.
+        thickness: Minor radius (tube thickness).
+
+    Returns:
+        The ring object.
+    """
+    bpy.ops.mesh.primitive_torus_add(
+        location=(float(centre[0]), float(centre[1]), z),
+        major_radius=radius,
+        minor_radius=thickness,
+        major_segments=64,
+        minor_segments=16,
+    )
+    obj = bpy.context.object
+    obj.name = name
+    bpy.ops.object.shade_smooth()
+    assign_material(obj, material)
+    return obj
+
+
+# Per-variant staging for the two annotation families: edging width, edging height, the
+# edging material, and whether the polygon interior gets its own surface.
+OUTLINE_STAGING: dict[str, dict[str, Any]] = {
+    "garden_bed": {
+        "edge_rgb": (126, 94, 62),
+        "edge_pbr": ("Planks012", "Wood048"),
+        "width": 0.26,
+        "height": 0.20,
+        "post_radius": 0.16,
+        "fill_rgb": (78, 60, 44),
+        "fill_pbr": ("Ground037",),
+        "marker_rgb": (206, 34, 30),
+        "marker_roughness": 0.52,
+    },
+    "paddock_fence": {
+        "edge_rgb": (146, 122, 92),
+        "edge_pbr": ("Wood048",),
+        "width": 0.14,
+        "height": 0.34,
+        "post_radius": 0.14,
+        "fill_rgb": None,
+        "fill_pbr": None,
+        "marker_rgb": (198, 30, 34),
+        "marker_roughness": 0.60,
+    },
+    "chalk_pitch": {
+        "edge_rgb": (238, 240, 236),
+        "edge_pbr": None,
+        "width": 0.13,
+        "height": 0.012,
+        "post_radius": 0.0,
+        "fill_rgb": None,
+        "fill_pbr": None,
+        "marker_rgb": (204, 26, 30),
+        "marker_roughness": 0.68,
+    },
+    "workshop_ply": {
+        "edge_rgb": (58, 50, 44),
+        "edge_pbr": None,
+        "width": 0.10,
+        "height": 0.055,
+        "post_radius": 0.0,
+        "fill_rgb": (196, 160, 108),
+        "fill_pbr": ("Wood062", "Wood048"),
+        "marker_rgb": (192, 32, 32),
+        "marker_roughness": 0.44,
+    },
+    "warehouse_tape": {
+        "edge_rgb": (226, 186, 42),
+        "edge_pbr": None,
+        "width": 0.12,
+        "height": 0.006,
+        "post_radius": 0.0,
+        "fill_rgb": None,
+        "fill_pbr": None,
+        "marker_rgb": (196, 28, 28),
+        "marker_roughness": 0.38,
+    },
+    "gravel_kerb": {
+        "edge_rgb": (168, 158, 146),
+        "edge_pbr": ("Concrete033", "PavingStones037"),
+        "width": 0.24,
+        "height": 0.16,
+        "post_radius": 0.0,
+        "fill_rgb": (150, 142, 130),
+        "fill_pbr": ("Gravel022",),
+        "marker_rgb": (188, 34, 32),
+        "marker_roughness": 0.56,
+    },
+    "snow_trail": {
+        "edge_rgb": (108, 116, 128),
+        "edge_pbr": None,
+        "width": 0.22,
+        "height": 0.05,
+        "post_radius": 0.0,
+        "fill_rgb": None,
+        "fill_pbr": None,
+        "marker_rgb": (198, 36, 36),
+        "marker_roughness": 0.50,
+    },
+    "timber_truss": {
+        "edge_rgb": (168, 132, 86),
+        "edge_pbr": ("Planks012", "Wood048"),
+        "width": 0.22,
+        "height": 0.18,
+        "post_radius": 0.15,
+        "fill_rgb": None,
+        "fill_pbr": None,
+        "marker_rgb": (196, 30, 30),
+        "marker_roughness": 0.48,
+    },
+    "rope_triangle": {
+        "edge_rgb": (196, 172, 128),
+        "edge_pbr": None,
+        "width": 0.11,
+        "height": 0.10,
+        "post_radius": 0.10,
+        "fill_rgb": None,
+        "fill_pbr": None,
+        "marker_rgb": (190, 30, 32),
+        "marker_roughness": 0.62,
+    },
+    "steel_frame": {
+        "edge_rgb": (128, 134, 142),
+        "edge_pbr": ("Metal032",),
+        "width": 0.16,
+        "height": 0.13,
+        "post_radius": 0.11,
+        "fill_rgb": None,
+        "fill_pbr": None,
+        "marker_rgb": (192, 26, 28),
+        "marker_roughness": 0.40,
+    },
+    "hedge_triangle": {
+        "edge_rgb": (58, 92, 52),
+        "edge_pbr": ("Grass004", "Grass001"),
+        # Deliberately the shortest hedge that still reads as one.  At 0.34 x 0.42 -- twice
+        # the bulk of any other variant -- it occluded the marker ring on 2 of 5 samples
+        # and split it into arcs in the evaluator's mask; see MARKER_CLEARANCE_FRACTION.
+        "width": 0.26,
+        "height": 0.24,
+        "post_radius": 0.0,
+        "fill_rgb": None,
+        "fill_pbr": None,
+        "marker_rgb": (200, 32, 32),
+        "marker_roughness": 0.58,
+    },
+    "tape_triangle": {
+        "edge_rgb": (232, 232, 228),
+        "edge_pbr": None,
+        "width": 0.10,
+        "height": 0.006,
+        "post_radius": 0.0,
+        "fill_rgb": None,
+        "fill_pbr": None,
+        "marker_rgb": (194, 28, 30),
+        "marker_roughness": 0.42,
+    },
+}
+
+
+def build_outline_family(
+    family: str,
+    points: Sequence[Sequence[float]],
+    marker_centre: Sequence[float],
+    variant: str,
+    texture: Path,
+    frame_count: int,
+    verification: dict[str, Any],
+) -> RenderState:
+    """Stage a polygon outline on a natural ground and drop a marker ring on the answer.
+
+    Shared by G-167 and G-218, which differ only in how the outline and the marked point
+    are derived from metadata.  Both are static scenes: in the abstract GT only 0.16% and
+    0.23% of pixels ever change, and all of that is the marker appearing.  So the scene is
+    built once and the only animation is the ring arriving.
+
+    Args:
+        family: VBVR family id.
+        points: World-space outline vertices, in order.
+        marker_centre: World-space (x, y) the ring must be centred on.
+        variant: Variant id.
+        texture: Fallback base-colour image.
+        frame_count: Number of frames in the clip.
+        verification: Family-specific verification facts to record.
+
+    Returns:
+        The render state.
+    """
+    staging = OUTLINE_STAGING[variant]
+    add_ground(variant, texture)
+    setup_camera_and_lights(variant=variant, ortho_scale=11.2)
+
+    if staging["fill_pbr"] or staging["fill_rgb"]:
+        fill_material = None
+        if staging["fill_pbr"]:
+            # Tint matters more than it looks: Ground037 unmodified is an olive-green
+            # albedo that reads as mown grass, not the soil a raised bed is full of.
+            fill_material = pbr_or(
+                staging["fill_pbr"], "outline_fill", scale=6.0, tint=staging["fill_rgb"]
+            )
+        if fill_material is None:
+            fill_material = mat_principled("outline_fill", staging["fill_rgb"], roughness=0.82)
+        add_polygon_fill("outline_fill", points, 0.004, fill_material)
+
+    edge_material = None
+    if staging["edge_pbr"]:
+        edge_material = pbr_or(
+            staging["edge_pbr"], "outline_edge", scale=4.0, tint=staging["edge_rgb"]
+        )
+    if edge_material is None:
+        edge_material = mat_principled("outline_edge", staging["edge_rgb"], roughness=0.74)
+
+    add_outline_border(
+        "outline",
+        points,
+        edge_material,
+        width=staging["width"],
+        height=staging["height"],
+        post_material=edge_material,
+        post_radius=staging["post_radius"],
+    )
+
+    marker_radius = MARKER_RADIUS_PIXELS / IMAGE_SIZE * WORLD_SIZE
+    # A thin ring does not survive h264.  At 0.17 the band is ~6px, and yuv420p chroma
+    # subsampling drops enough of it that the LOOP IS SEVERED -- the red pixel count barely
+    # moves (1005 vs 977) but the external contour area collapses from the whole disc
+    # (4059) to slivers (340/270), and the evaluator reads contour area.  Measured on the
+    # encoded clip, which is what EvalKit actually scores; an uncompressed still cannot see
+    # this failure and wrongly passed it.  Fattening the tube costs nothing: add_marker_ring
+    # takes (marker_radius - thickness) as its major radius, so the OUTER radius the
+    # evaluator measures against its 30-55px window is unchanged.
+    thickness = marker_radius * 0.30
+    # Clearance above the edging, not a token 0.02.  The camera is PERSPECTIVE, so a point
+    # 200px off-centre is viewed ~20 degrees off nadir and tall edging occludes anything
+    # sitting just above it -- which broke the ring into arcs on hedge_triangle 01 and 02.
+    # The ring still looked closed to the eye; only the evaluator's mask showed the gap,
+    # because a broken ring's external contour area collapses from the full disc (~4050)
+    # to a sliver (~300).  Scaling the clearance with the edging height fixes the whole
+    # table at once rather than special-casing the variant that happened to fail.
+    rest_z = staging["height"] * (1.0 + MARKER_CLEARANCE_FRACTION) + thickness + 0.02
+    ring = add_marker_ring(
+        "answer_marker",
+        marker_centre,
+        marker_radius - thickness,
+        mat_principled(
+            "answer_marker_material",
+            staging["marker_rgb"],
+            roughness=staging["marker_roughness"],
+        ),
+        z=rest_z,
+        thickness=thickness,
+    )
+
+    # The abstract holds the unmarked scene, then the answer appears.  Reproducing that
+    # beat matters for a video benchmark: a marker present from frame 0 would let a model
+    # score by copying its first frame forward instead of solving anything.
+    hold = max(2, int(round(frame_count * 0.30)))
+    drop = max(2, int(round(frame_count * 0.22)))
+    drop_from = rest_z + 2.6
+
+    def dynamic(frame: int) -> None:
+        if frame < hold:
+            ring.hide_render = True
+            ring.location = (marker_centre[0], marker_centre[1], drop_from)
+            return
+        ring.hide_render = False
+        progress = min(1.0, (frame - hold) / max(drop - 1, 1))
+        # Ease-out with a small settle, so the ring reads as placed rather than teleported.
+        eased = 1.0 - (1.0 - progress) ** 3
+        overshoot = math.sin(progress * math.pi) * 0.06 * (1.0 - progress)
+        ring.location = (
+            marker_centre[0],
+            marker_centre[1],
+            rest_z + (drop_from - rest_z) * (1.0 - eased) + overshoot,
+        )
+
+    return RenderState(
+        family,
+        variant,
+        frame_count,
+        dynamic,
+        verification,
+        # What an evaluator must sample: the ring's centre is the answer, and the outline
+        # vertices let an adapted detector rebuild the shape without re-deriving the
+        # abstract-to-render projection by hand.
+        key_points={
+            "answer_marker_center": (marker_centre[0], marker_centre[1], rest_z),
+            **{
+                f"vertex_{index}": (float(p[0]), float(p[1]), staging["height"])
+                for index, p in enumerate(points)
+            },
+        },
+        notes={
+            "static_scene": True,
+            "answer_is_annotation": True,
+            "marker_radius_world": round(marker_radius, 5),
+        },
+    )
+
+
+def build_g167(
+    parameters: dict[str, Any], variant: str, texture: Path, frame_count: int
+) -> RenderState:
+    """Stage G-167: mark the midpoint of a polygon's longest side."""
+    points = polygon_points(parameters)
+    marker = longest_edge_midpoint(parameters)
+    lengths = [
+        math.dist((float(edge[0][0]), float(edge[0][1])), (float(edge[1][0]), float(edge[1][1])))
+        for edge in parameters["edges"]
+    ]
+    stored = int(parameters["longest_side_index"])
+    return build_outline_family(
+        "G-167",
+        points,
+        marker,
+        variant,
+        texture,
+        frame_count,
+        {
+            "edge_lengths_pixels": [round(v, 3) for v in lengths],
+            "stored_longest_side_index": stored,
+            "recomputed_longest_side_index": int(max(range(len(lengths)), key=lengths.__getitem__)),
+            # The stored index is what the marker uses; agreement is a check on the source
+            # data, not a condition for rendering.
+            "longest_side_index_agrees": stored
+            == int(max(range(len(lengths)), key=lengths.__getitem__)),
+            "edge_count": len(lengths),
+        },
+    )
+
+
+def build_g218(
+    parameters: dict[str, Any], variant: str, texture: Path, frame_count: int
+) -> RenderState:
+    """Stage G-218: mark the largest (obtuse) angle of a triangle."""
+    points = [px_to_world(v) for v in parameters["vertices"]]
+    stored = int(parameters["largest_angle_idx"])
+    angles = [float(a) for a in parameters["angles"]]
+    marker = points[stored]
+    return build_outline_family(
+        "G-218",
+        points,
+        marker,
+        variant,
+        texture,
+        frame_count,
+        {
+            "angles_degrees": [round(a, 4) for a in angles],
+            "stored_largest_angle_index": stored,
+            "recomputed_largest_angle_index": int(max(range(len(angles)), key=angles.__getitem__)),
+            "largest_angle_index_agrees": stored
+            == int(max(range(len(angles)), key=angles.__getitem__)),
+            "largest_angle_is_obtuse": angles[stored] > 90.0,
+            "angle_sum_degrees": round(sum(angles), 4),
+        },
+    )
+
+
+# O-65's stock evaluator finds its subjects with `cv2.inRange(hsv, [0,30,30], [180,255,255])`
+# -- anything at all saturated -- and then takes external contours above 300px.  On a
+# natural ground that is a catastrophe rather than a degradation: an oak workbench is well
+# above S=30 everywhere, so the whole frame becomes one contour and every animal
+# disappears.  Every O-65 variant therefore stages on a genuinely desaturated surface
+# (snow, glazed white, grey felt, paper, concrete), which keeps the stock detector viable
+# and leaves the adapted natural-domain detector a strictly easier job.  This is the
+# hardcoded-colour trap the project already knows about, met head-on rather than papered
+# over: the constraint drove the variant list, it was not discovered afterwards.
+ANIMAL_KINDS: dict[str, dict[str, Any]] = {
+    #        ear style   ear scale  ear lift  ear spread  muzzle  snout scale
+    "cat": {"ears": "pointed", "ear_scale": 0.52, "spread": 0.62, "muzzle": 0.30},
+    "fox": {"ears": "pointed", "ear_scale": 0.66, "spread": 0.60, "muzzle": 0.38},
+    "rabbit": {"ears": "tall", "ear_scale": 0.95, "spread": 0.34, "muzzle": 0.26},
+    "dog": {"ears": "floppy", "ear_scale": 0.54, "spread": 0.86, "muzzle": 0.42},
+    "panda": {"ears": "round", "ear_scale": 0.40, "spread": 0.80, "muzzle": 0.28},
+    "bear": {"ears": "round", "ear_scale": 0.46, "spread": 0.84, "muzzle": 0.36},
+    "pig": {"ears": "pointed", "ear_scale": 0.42, "spread": 0.66, "muzzle": 0.48},
+    "frog": {"ears": "bulge", "ear_scale": 0.42, "spread": 0.52, "muzzle": 0.34},
+}
+
+# Figure roughness and baseline tone per O-65 variant.  There is deliberately no albedo
+# entry here: a figure's base colour always comes from the metadata RGB, because the colour
+# is part of the item's identity and both the evaluator's detector and its fidelity term
+# read it.
+ANIMAL_STAGING: dict[str, dict[str, Any]] = {
+    "snow_field": {
+        "roughness": 0.68,
+        "baseline_rgb": (150, 158, 168),
+    },
+    "ceramic_tray": {"roughness": 0.22, "baseline_rgb": (176, 178, 182)},
+    "grey_felt": {
+        "roughness": 0.92,
+        "baseline_rgb": (120, 122, 128),
+    },
+    "paper_sheet": {
+        "roughness": 0.80,
+        "baseline_rgb": (158, 156, 150),
+    },
+    "concrete_floor": {
+        "roughness": 0.44,
+        "baseline_rgb": (132, 134, 138),
+    },
+    "terrazzo_tray": {"roughness": 0.30, "baseline_rgb": (146, 146, 150)},
+    "steel_bench": {
+        "roughness": 0.36,
+        "baseline_rgb": (140, 144, 150),
+    },
+    "ice_sheet": {"roughness": 0.58, "baseline_rgb": (152, 164, 176)},
+}
+
+
+def make_animal_figure(
+    name: str,
+    kind: str,
+    radius: float,
+    colour: Sequence[float],
+    variant: str,
+) -> tuple[bpy.types.Object, list[bpy.types.Object]]:
+    """Build one animal figure as a physical object, parented to an empty.
+
+    The abstract draws a stylised face; this stages the same face as a carved figure lying
+    on a surface, so the silhouette a top-down camera sees still carries the species and
+    the size.  Everything is parented to an empty so the animation moves one transform.
+
+    Args:
+        name: Base object name.
+        kind: Animal type from the metadata.
+        radius: World-space head radius.
+        colour: Metadata RGB, which IS the item's identity and is never restyled.
+        variant: Variant id, selecting the figure's surface character.
+
+    Returns:
+        The parent empty and every mesh created under it.
+    """
+    spec = ANIMAL_KINDS.get(kind, ANIMAL_KINDS["cat"])
+    staging = ANIMAL_STAGING[variant]
+
+    # The body albedo is the metadata RGB and nothing else.  Routing it through a scanned
+    # set as a tint was measured wrong: `tint` MULTIPLIES the scanned albedo and Rubber004
+    # is near-black, so an orange fox rendered as a black blob -- the very colour the
+    # evaluator reads to tell the animals apart was destroyed by the material choice.  The
+    # variant contributes surface character through roughness only, as O-17 does for its
+    # pigments.
+    body_material = mat_principled(f"{name}_body", colour, roughness=staging["roughness"])
+
+    # Ears and muzzle are tonal variations of the same albedo rather than new hues: the
+    # metadata gives one colour per animal, and inventing a second would put a colour in
+    # the frame that the source item does not have.
+    darker = [max(0.0, float(c) * 0.72) for c in colour[:3]]
+    lighter = [min(255.0, float(c) * 0.35 + 255.0 * 0.65) for c in colour[:3]]
+    ear_material = mat_principled(f"{name}_ear", darker, roughness=staging["roughness"])
+    muzzle_material = mat_principled(f"{name}_muzzle", lighter, roughness=staging["roughness"])
+    eye_material = mat_principled(f"{name}_eye", (34, 32, 34), roughness=0.28)
+
+    bpy.ops.object.empty_add(location=(0.0, 0.0, 0.0))
+    root = bpy.context.object
+    root.name = name
+
+    pieces: list[bpy.types.Object] = []
+    thickness = radius * 0.62
+    head = add_sphere(
+        f"{name}_head", (0.0, 0.0, thickness * 0.5), radius, body_material, scale=(1.0, 1.0, 0.62)
+    )
+    pieces.append(head)
+
+    ear_scale = spec["ear_scale"] * radius
+    spread = spec["spread"] * radius
+    for side, sign in (("l", -1.0), ("r", 1.0)):
+        ex, ey = sign * spread, radius * 0.62
+        if spec["ears"] == "pointed":
+            bpy.ops.mesh.primitive_cone_add(
+                vertices=24,
+                radius1=ear_scale * 0.62,
+                radius2=0.0,
+                depth=ear_scale * 1.5,
+                location=(ex, ey, thickness * 0.5),
+            )
+            ear = bpy.context.object
+            ear.rotation_euler = (math.radians(90.0), 0.0, 0.0)
+            ear.name = f"{name}_ear_{side}"
+            assign_material(ear, ear_material)
+        elif spec["ears"] == "tall":
+            ear = add_sphere(
+                f"{name}_ear_{side}",
+                (ex, ey + ear_scale * 0.6, thickness * 0.45),
+                ear_scale * 0.46,
+                ear_material,
+                scale=(0.62, 2.1, 0.5),
+            )
+        elif spec["ears"] == "floppy":
+            ear = add_sphere(
+                f"{name}_ear_{side}",
+                (ex, ey * 0.1, thickness * 0.34),
+                ear_scale * 0.86,
+                ear_material,
+                scale=(0.72, 1.15, 0.34),
+            )
+        else:  # "round" and frog's "bulge" differ only in where they sit.
+            lift = thickness * (0.86 if spec["ears"] == "bulge" else 0.5)
+            ear = add_sphere(
+                f"{name}_ear_{side}",
+                (ex, ey * (0.35 if spec["ears"] == "bulge" else 1.0), lift),
+                ear_scale * 0.78,
+                ear_material if spec["ears"] == "round" else body_material,
+                scale=(1.0, 1.0, 0.7),
+            )
+        pieces.append(ear)
+
+    muzzle = add_sphere(
+        f"{name}_muzzle",
+        (0.0, -radius * 0.34, thickness * 0.56),
+        radius * spec["muzzle"],
+        muzzle_material,
+        scale=(1.25, 1.0, 0.42),
+    )
+    pieces.append(muzzle)
+
+    for side, sign in (("l", -1.0), ("r", 1.0)):
+        pieces.append(
+            add_sphere(
+                f"{name}_eye_{side}",
+                (sign * radius * 0.34, radius * 0.10, thickness * 0.60),
+                radius * 0.15,
+                eye_material,
+                scale=(1.0, 1.0, 0.55),
+            )
+        )
+
+    for piece in pieces:
+        piece.parent = root
+    return root, pieces
+
+
+def build_o65(
+    parameters: dict[str, Any], variant: str, texture: Path, frame_count: int
+) -> RenderState:
+    """Stage O-65: sort animal figures by size onto the baseline.
+
+    Unlike the two annotation families, the answer here is a physical rearrangement, so
+    the clip carries real motion (7.9% of pixels move in the abstract GT).  Positions come
+    straight from the metadata's `target_center`, never from re-deriving the sort.
+
+    Args:
+        parameters: O-65 metadata parameters.
+        variant: Variant id.
+        texture: Fallback base-colour image.
+        frame_count: Number of frames in the clip.
+
+    Returns:
+        The render state.
+    """
+    add_ground(variant, texture)
+    setup_camera_and_lights(variant=variant, ortho_scale=11.2)
+    staging = ANIMAL_STAGING[variant]
+
+    objects = parameters["objects"]
+    figures = []
+    for index, spec in enumerate(objects):
+        radius = float(spec["size"]) / IMAGE_SIZE * WORLD_SIZE
+        root, _ = make_animal_figure(
+            f"animal_{index}", str(spec["type"]), radius, spec["color"], variant
+        )
+        figures.append(
+            {
+                "root": root,
+                "start": px_to_world(spec["initial_center"]),
+                "end": px_to_world(spec["target_center"]),
+                "radius": radius,
+                "size": float(spec["size"]),
+                "type": str(spec["type"]),
+            }
+        )
+
+    # The baseline is in the source frame and the prompt names it ("align them ... at the
+    # bottom baseline"), so it has to be staged, not implied.  A shallow rail rather than a
+    # drawn line: a painted line on a natural surface is a diagram annotation, and the
+    # point of the transfer is to remove those.
+    baseline_y = min(f["end"][1] for f in figures) - max(f["radius"] for f in figures) * 1.05
+    add_box(
+        "baseline_rail",
+        (0.0, baseline_y, 0.012),
+        (WORLD_SIZE * 1.6, 0.10, 0.024),
+        mat_principled("baseline_rail_material", staging["baseline_rgb"], roughness=0.62),
+        bevel=0.008,
+    )
+
+    hold = max(2, int(round(frame_count * 0.15)))
+    settle = max(2, int(round(frame_count * 0.12)))
+    travel = max(2, frame_count - hold - settle)
+
+    def dynamic(frame: int) -> None:
+        if frame < hold:
+            progress = 0.0
+        elif frame < hold + travel:
+            progress = (frame - hold) / max(travel - 1, 1)
+        else:
+            progress = 1.0
+        eased = progress * progress * (3.0 - 2.0 * progress)
+        for figure in figures:
+            start, end = figure["start"], figure["end"]
+            # A small lift over the middle of the move: figures being sorted on a surface
+            # are picked up and set down, and sliding them through each other looks wrong
+            # where paths cross -- which they do, because sorting permutes the order.
+            lift = math.sin(min(1.0, max(0.0, eased)) * math.pi) * figure["radius"] * 0.55
+            figure["root"].location = (
+                start[0] + (end[0] - start[0]) * eased,
+                start[1] + (end[1] - start[1]) * eased,
+                lift,
+            )
+
+    order = sorted(range(len(objects)), key=lambda i: figures[i]["end"][0])
+    sizes_left_to_right = [figures[i]["size"] for i in order]
+    ascending = all(b >= a for a, b in zip(sizes_left_to_right, sizes_left_to_right[1:]))
+    descending = all(b <= a for a, b in zip(sizes_left_to_right, sizes_left_to_right[1:]))
+    stated = str(parameters.get("sort_order", ""))
+    return RenderState(
+        "O-65",
+        variant,
+        frame_count,
+        dynamic,
+        {
+            "animal_count": len(objects),
+            "stated_sort_order": stated,
+            "sizes_left_to_right": sizes_left_to_right,
+            "target_order_ascending": ascending,
+            "target_order_descending": descending,
+            # The generator's own word for the order and the geometry of its targets must
+            # agree, or the item is internally inconsistent and must not ship.
+            "sort_order_matches_targets": (ascending if stated == "ascending" else descending),
+            "baseline_y_world": round(baseline_y, 5),
+        },
+        key_points={
+            f"animal_{index}_final": (
+                figures[index]["end"][0],
+                figures[index]["end"][1],
+                figures[index]["radius"] * 0.31,
+            )
+            for index in range(len(figures))
+        },
+        notes={
+            "answer_is_arrangement": True,
+            "desaturated_ground": True,
+            "animal_types": [f["type"] for f in figures],
+        },
+    )
+
+
+# ---------------------------------------------------------------------------
+# Recovered-state families (G-161, G-168, G-169, G-217, G-147).
+#
+# These five have no generator and no shipped metadata; their latent state is recovered
+# from the abstract frames by scripts/themes/recover_bench_state.py and verified by
+# recomputing the answer and comparing it to the marker the generator itself drew (max
+# 1.60px over four families; G-147 is identity-checked because a triangle's centroid is not
+# its ring's centre).  All five are Out-of-Domain bench families.
+#
+# They share one shape: flat objects arranged on a ground, plus a red annotation ring on
+# the answer.  So they share one builder, and a family contributes only its object
+# vocabulary and which object gets marked.
+#
+# **Colour is deliberately NOT carried over.**  The abstract fills each object with a random
+# hue, but none of these five answers depend on colour -- they turn on size, aspect ratio,
+# position, crossing geometry or shape.  A natural staging that invented a matching hue for
+# a paving slab would be importing a cue the task does not use; the objects take a natural
+# material instead.  The one hard constraint is that no material may be red, because the
+# evaluator finds the answer by taking the largest red contour.
+# ---------------------------------------------------------------------------
+
+# Height above the ground for the flat objects, per staging, and the marker's colour.
+RECOVERED_STAGING: dict[str, dict[str, Any]] = {
+    # G-161 -- three objects differing in size.
+    "stepping_stones": {
+        "object_pbr": ("Gravel022", "Concrete033"),
+        "object_rgb": (156, 152, 144),
+        "thickness": 0.16,
+        "roughness": 0.86,
+        "marker_rgb": (198, 32, 30),
+    },
+    "dinner_plates": {
+        "object_pbr": ("Marble012",),
+        "object_rgb": (238, 236, 230),
+        "thickness": 0.08,
+        "roughness": 0.24,
+        "marker_rgb": (196, 28, 30),
+    },
+    "timber_rounds": {
+        "object_pbr": ("Wood062", "Wood048"),
+        "object_rgb": (168, 132, 88),
+        "thickness": 0.22,
+        "roughness": 0.72,
+        "marker_rgb": (192, 30, 32),
+    },
+    # G-168 -- rectangles of varying aspect ratio.
+    "packing_crates": {
+        "object_pbr": ("Wood048", "Planks012"),
+        "object_rgb": (162, 128, 86),
+        "thickness": 0.26,
+        "roughness": 0.74,
+        "marker_rgb": (196, 30, 30),
+    },
+    "paving_slabs": {
+        "object_pbr": ("PavingStones037", "Concrete034"),
+        "object_rgb": (172, 170, 164),
+        "thickness": 0.10,
+        "roughness": 0.88,
+        "marker_rgb": (190, 28, 30),
+    },
+    "garden_frames": {
+        "object_pbr": ("Planks012", "Wood048"),
+        "object_rgb": (126, 96, 64),
+        "thickness": 0.18,
+        "roughness": 0.80,
+        "marker_rgb": (198, 34, 32),
+    },
+    # G-169 -- two crossing linear elements.
+    "timber_battens": {
+        "object_pbr": ("Planks012", "Wood048"),
+        "object_rgb": (176, 142, 96),
+        "thickness": 0.14,
+        "roughness": 0.70,
+        "marker_rgb": (196, 30, 30),
+    },
+    "mooring_ropes": {
+        "object_pbr": ("Fabric034",),
+        "object_rgb": (206, 186, 146),
+        "thickness": 0.13,
+        "roughness": 0.92,
+        "marker_rgb": (192, 28, 32),
+    },
+    "scaffold_poles": {
+        "object_pbr": ("Metal032",),
+        "object_rgb": (168, 172, 178),
+        "thickness": 0.13,
+        "roughness": 0.36,
+        "marker_rgb": (198, 30, 28),
+    },
+    # G-217 -- a line of identical objects, one of which is central.
+    "cobble_line": {
+        "object_pbr": ("Gravel022", "Concrete033"),
+        "object_rgb": (96, 94, 92),
+        "thickness": 0.14,
+        "roughness": 0.88,
+        "marker_rgb": (200, 32, 30),
+    },
+    "bollard_row": {
+        "object_pbr": ("Metal032",),
+        "object_rgb": (74, 78, 84),
+        "thickness": 0.30,
+        "roughness": 0.42,
+        "marker_rgb": (196, 28, 30),
+    },
+    "seed_pots": {
+        "object_pbr": ("Ground037",),
+        "object_rgb": (140, 96, 70),
+        "thickness": 0.20,
+        "roughness": 0.84,
+        "marker_rgb": (196, 30, 30),
+    },
+    # G-147 -- a uniform set with one odd member.
+    "egg_tray": {
+        "object_pbr": ("Paper001",),
+        "object_rgb": (232, 222, 202),
+        "thickness": 0.16,
+        "roughness": 0.78,
+        "marker_rgb": (196, 30, 30),
+    },
+    "bottle_caps": {
+        "object_pbr": ("Metal046A", "Metal032"),
+        "object_rgb": (176, 178, 182),
+        "thickness": 0.07,
+        "roughness": 0.34,
+        "marker_rgb": (194, 28, 30),
+    },
+    "floor_tiles": {
+        "object_pbr": ("Tiles101", "Tiles074"),
+        "object_rgb": (198, 194, 186),
+        "thickness": 0.09,
+        "roughness": 0.42,
+        "marker_rgb": (198, 30, 32),
+    },
+}
+
+# Every marker here is red, because that is the key the evaluators use.  A non-red control
+# was considered and dropped: a blue ring under a red-keyed detector simply is not found,
+# which restates the detector's definition rather than testing anything.
+NON_RED_MARKER_VARIANTS: set[str] = set()
+
+
+def recovered_px_to_world(point: Sequence[float], image_size: float) -> tuple[float, float]:
+    """Map a recovered pixel coordinate into world space.
+
+    The recovered families are not all rendered at 1024: G-168 and G-169 ship at 512, so
+    the module-level IMAGE_SIZE cannot be assumed.  Each sample records the size its state
+    was recovered at and it is applied here.
+
+    Args:
+        point: (x, y) in the abstract frame's pixels.
+        image_size: Width of the frame the state was recovered from.
+
+    Returns:
+        World-space (x, y).
+    """
+    return (
+        (float(point[0]) / image_size - 0.5) * WORLD_SIZE,
+        (0.5 - float(point[1]) / image_size) * WORLD_SIZE,
+    )
+
+
+def add_recovered_object(
+    name: str,
+    spec: dict[str, Any],
+    image_size: float,
+    material: bpy.types.Material,
+    thickness: float,
+) -> bpy.types.Object:
+    """Stage one recovered object as a flat solid of the right footprint.
+
+    Args:
+        name: Object name.
+        spec: A recovered object record.
+        image_size: Frame width the state was recovered at.
+        material: Material to assign.
+        thickness: Height of the solid.
+
+    Returns:
+        The created object.
+    """
+    scale = WORLD_SIZE / image_size
+    centre = recovered_px_to_world(spec["center"], image_size)
+    width = float(spec.get("width", 0.0)) * scale
+    height = float(spec.get("height", 0.0)) * scale
+    kind = str(spec.get("kind", "circle"))
+
+    if kind == "circle":
+        return add_cylinder(
+            name, (*centre, thickness / 2), max(width, height) / 2, thickness, material
+        )
+    if kind == "triangle":
+        # A 3-sided cylinder IS a triangular prism, and its circumradius is 2/3 of the
+        # triangle's height -- matching the drawn footprint rather than the bounding box.
+        obj = add_cylinder(
+            name,
+            (*centre, thickness / 2),
+            max(width, height) * 0.62,
+            thickness,
+            material,
+            vertices=3,
+        )
+        obj.rotation_euler = (0.0, 0.0, math.radians(-90.0))
+        return obj
+    if kind == "polygon":
+        return add_cylinder(
+            name, (*centre, thickness / 2), max(width, height) / 2, thickness, material, vertices=6
+        )
+    return add_box(name, (*centre, thickness / 2), (width, height, thickness), material, bevel=0.02)
+
+
+def build_recovered_family(
+    family: str,
+    parameters: dict[str, Any],
+    variant: str,
+    texture: Path,
+    frame_count: int,
+    verification: dict[str, Any],
+) -> RenderState:
+    """Stage a recovered-state family: objects on a ground, then the answer marker.
+
+    Args:
+        family: VBVR family id.
+        parameters: Recovered parameters.
+        variant: Variant id.
+        texture: Fallback base-colour image.
+        frame_count: Number of frames in the clip.
+        verification: Family-specific facts to record.
+
+    Returns:
+        The render state.
+    """
+    staging = RECOVERED_STAGING[variant]
+    image_size = float(parameters.get("image_size", IMAGE_SIZE))
+    add_ground(variant, texture)
+    setup_camera_and_lights(variant=variant, ortho_scale=11.2)
+
+    material = None
+    if staging["object_pbr"]:
+        material = pbr_or(
+            staging["object_pbr"], "recovered_object", scale=5.0, tint=staging["object_rgb"]
+        )
+    if material is None:
+        material = mat_principled(
+            "recovered_object", staging["object_rgb"], roughness=staging["roughness"]
+        )
+
+    objects = parameters["objects"]
+    thickness = float(staging["thickness"])
+    scale = WORLD_SIZE / image_size
+    for index, spec in enumerate(objects):
+        if spec.get("kind") == "segment":
+            start = recovered_px_to_world(spec["start"], image_size)
+            end = recovered_px_to_world(spec["end"], image_size)
+            delta = (end[0] - start[0], end[1] - start[1])
+            length = math.hypot(*delta)
+            beam = add_box(
+                f"object_{index}",
+                ((start[0] + end[0]) / 2, (start[1] + end[1]) / 2, thickness / 2),
+                (length, thickness * 1.15, thickness),
+                material,
+                bevel=0.02,
+            )
+            beam.rotation_euler = (0.0, 0.0, math.atan2(delta[1], delta[0]))
+        else:
+            add_recovered_object(f"object_{index}", spec, image_size, material, thickness)
+
+    marker_centre = recovered_px_to_world(parameters["answer_point"], image_size)
+    marker_radius = float(parameters["marker_radius"]) * scale
+    # Thickness is an absolute floor, not a fraction of the radius.  These families size the
+    # ring to whatever it encircles, so a fixed 0.30 fraction -- correct for G-167/G-218's
+    # constant 40px marker -- turned a large marker into a doughnut that hid the object it
+    # was pointing at.  The floor is what survives h264 (~10 render px at 1024, which is
+    # 0.11 world units at this framing); above that the ring stays thin and readable.
+    tube = max(MARKER_TUBE_FLOOR_WORLD, marker_radius * 0.14)
+    rest_z = thickness * (1.0 + MARKER_CLEARANCE_FRACTION) + tube + 0.02
+    ring = add_marker_ring(
+        "answer_marker",
+        marker_centre,
+        max(marker_radius - tube, tube * 1.2),
+        mat_principled("answer_marker_material", staging["marker_rgb"], roughness=0.52),
+        z=rest_z,
+        thickness=tube,
+    )
+
+    hold = max(2, int(round(frame_count * 0.30)))
+    drop = max(2, int(round(frame_count * 0.22)))
+    drop_from = rest_z + 2.6
+
+    def dynamic(frame: int) -> None:
+        if frame < hold:
+            ring.hide_render = True
+            ring.location = (marker_centre[0], marker_centre[1], drop_from)
+            return
+        ring.hide_render = False
+        progress = min(1.0, (frame - hold) / max(drop - 1, 1))
+        eased = 1.0 - (1.0 - progress) ** 3
+        ring.location = (
+            marker_centre[0],
+            marker_centre[1],
+            rest_z + (drop_from - rest_z) * (1.0 - eased),
+        )
+
+    key_points = {"answer_marker_center": (marker_centre[0], marker_centre[1], rest_z)}
+    for index, spec in enumerate(objects):
+        if spec.get("kind") == "segment":
+            continue
+        centre = recovered_px_to_world(spec["center"], image_size)
+        key_points[f"object_{index}"] = (centre[0], centre[1], thickness)
+
+    return RenderState(
+        family,
+        variant,
+        frame_count,
+        dynamic,
+        {
+            **verification,
+            "recovered_state": True,
+            "recovery_error_pixels": parameters.get("recovery_error_pixels"),
+            "object_count": len(objects),
+            "image_size": image_size,
+        },
+        key_points=key_points,
+        notes={
+            "static_scene": True,
+            "answer_is_annotation": True,
+            "marker_is_red": variant not in NON_RED_MARKER_VARIANTS,
+            "colour_not_carried_over": True,
+        },
+    )
+
+
+def build_g161(parameters, variant: str, texture: Path, frame_count: int) -> RenderState:
+    """G-161: mark the second largest of three objects."""
+    return build_recovered_family(
+        "G-161",
+        parameters,
+        variant,
+        texture,
+        frame_count,
+        {"answer_index": parameters.get("answer_index"), "areas": parameters.get("areas")},
+    )
+
+
+def build_g168(parameters, variant: str, texture: Path, frame_count: int) -> RenderState:
+    """G-168: mark the rectangle nearest to square."""
+    return build_recovered_family(
+        "G-168",
+        parameters,
+        variant,
+        texture,
+        frame_count,
+        {
+            "answer_index": parameters.get("answer_index"),
+            "aspect_ratios": parameters.get("aspect_ratios"),
+        },
+    )
+
+
+def build_g169(parameters, variant: str, texture: Path, frame_count: int) -> RenderState:
+    """G-169: mark where two segments cross."""
+    return build_recovered_family(
+        "G-169",
+        parameters,
+        variant,
+        texture,
+        frame_count,
+        {"answer_point_pixels": parameters.get("answer_point")},
+    )
+
+
+def build_g217(parameters, variant: str, texture: Path, frame_count: int) -> RenderState:
+    """G-217: mark the central member of a line of objects."""
+    return build_recovered_family(
+        "G-217",
+        parameters,
+        variant,
+        texture,
+        frame_count,
+        {"answer_index": parameters.get("answer_index"), "dot_count": parameters.get("dot_count")},
+    )
+
+
+def build_g147(parameters, variant: str, texture: Path, frame_count: int) -> RenderState:
+    """G-147: mark the odd one out in a uniform set."""
+    return build_recovered_family(
+        "G-147",
+        parameters,
+        variant,
+        texture,
+        frame_count,
+        {"answer_index": parameters.get("answer_index"), "kinds": parameters.get("kinds")},
+    )
+
+
+# ---------------------------------------------------------------------------
+# O-24 -- domino chain gap analysis.  The first family here whose answer is a physical
+# OUTCOME rather than a drawn annotation, and the first seen from the side rather than
+# from above.
+#
+# The chain propagates while a domino can reach its neighbour and stops at the first gap
+# wider than the domino's height.  Which dominoes fall is therefore fixed by the recovered
+# geometry, and the renderer must not "animate until it looks right" -- the resting angles
+# are SOLVED so that a leaning domino touches the next without intersecting it.
+# ---------------------------------------------------------------------------
+
+# A domino that lands on the floor rather than on a neighbour ends flat.  Not 90: real
+# dominoes come to rest slightly past their own thickness, and 86 is what the existing
+# physical-transfer smoke settled on and gated at.
+FLAT_REST_DEGREES = 86.0
+
+# Side-view framing.  These families are photographed level with the table, so the camera
+# is near-horizontal rather than the nadir view every other family uses.
+DOMINO_CAMERA_TILT_DEGREES = 76.0
+
+
+DOMINO_STAGING: dict[str, dict[str, Any]] = {
+    "wooden_dominoes": {
+        "body_pbr": ("Marble012",),
+        "body_rgb": (238, 230, 212),
+        "roughness": 0.42,
+        "depth_ratio": 0.34,
+    },
+    "slate_tiles": {
+        "body_pbr": ("Marble012",),
+        "body_rgb": (118, 124, 134),
+        "roughness": 0.62,
+        "depth_ratio": 0.30,
+    },
+    "book_row": {
+        "body_pbr": ("Paper001",),
+        "body_rgb": (156, 108, 86),
+        "roughness": 0.74,
+        "depth_ratio": 0.62,
+    },
+    "brick_row": {
+        "body_pbr": ("PavingStones037", "Concrete034"),
+        "body_rgb": (166, 150, 134),
+        "roughness": 0.86,
+        "depth_ratio": 0.46,
+    },
+}
+
+
+def domino_rest_angles(
+    gaps: Sequence[float], height: float, width: float, count: int
+) -> list[float]:
+    """Solve each fallen domino's resting angle, back to front.
+
+    The last domino to fall meets the floor, so it is the only one whose angle is free.
+    Every earlier one comes to rest ON its neighbour, at the angle where the two rectangles
+    touch exactly::
+
+        gap * cos(theta_next) + height * sin(theta_next - theta) - width = 0
+
+    Solving backwards from the last faller propagates that constraint up the chain, which
+    is what stops the cuboids from visibly intersecting -- the failure mode a hand-tuned
+    tween falls into immediately.
+
+    Args:
+        gaps: Pivot spacing between consecutive dominoes, in world units.
+        height: Domino height.
+        width: Domino width.
+        count: How many dominoes fall.
+
+    Returns:
+        Resting angle in degrees for every domino, 0 for the ones left standing.
+    """
+    angles = [0.0] * (len(gaps) + 1)
+    if count <= 0:
+        return angles
+    angles[count - 1] = FLAT_REST_DEGREES
+    for index in range(count - 2, -1, -1):
+        next_angle = math.radians(angles[index + 1])
+        argument = (width - gaps[index] * math.cos(next_angle)) / height
+        argument = min(max(argument, -1.0), 1.0)
+        angles[index] = math.degrees(next_angle - math.asin(argument))
+    return angles
+
+
+def build_o24(
+    parameters: dict[str, Any], variant: str, texture: Path, frame_count: int
+) -> RenderState:
+    """Stage O-24: push the first domino and let the chain run to the gap.
+
+    Args:
+        parameters: Recovered parameters.
+        variant: Variant id.
+        texture: Fallback base-colour image.
+        frame_count: Number of frames in the clip.
+
+    Returns:
+        The render state.
+    """
+    staging = DOMINO_STAGING[variant]
+    objects = parameters["objects"]
+    image_size = float(parameters.get("image_size", IMAGE_SIZE))
+    scale = WORLD_SIZE / image_size
+
+    add_ground(variant, texture, span=40.0, z=0.0)
+    # The standard key rig is aimed for a nadir view, where it lights the tops of things.
+    # Seen from the side that leaves every domino FACE in shadow and the table reading
+    # black, so the key is raised and a camera-side fill is added -- which is also how a
+    # table-top scene is actually lit in practice.
+    setup_camera_and_lights(variant=variant, ortho_scale=11.2, key_scale=2.2)
+
+    # Replace the nadir camera with a near-level one: a domino chain read from directly
+    # above is a row of rectangles with no visible toppling at all.
+    camera = bpy.context.scene.camera
+    tilt = math.radians(DOMINO_CAMERA_TILT_DEGREES)
+    height_world = float(np.median([float(o["height"]) for o in objects])) * scale
+    width_world_est = float(np.median([float(o["width"]) for o in objects])) * scale
+
+    # Frame on the ROW, not on WORLD_SIZE.  A domino is under a tenth of the world span, so
+    # framing the world put the whole chain in 8% of the frame on an unlit table.  The span
+    # is the row's own extent plus a margin, which keeps every sample filling the frame
+    # even though they differ in domino count and spacing.
+    xs = [(float(o["center"][0]) / image_size - 0.5) * WORLD_SIZE for o in objects]
+    span = (max(xs) - min(xs)) + 8.0 * width_world_est
+    span = max(span, height_world * 3.0)
+    centre_world = (max(xs) + min(xs)) / 2.0
+    distance = 13.0
+    camera.data.type = "ORTHO"
+    camera.data.ortho_scale = span
+    camera.location = (
+        centre_world,
+        -math.sin(tilt) * distance,
+        math.cos(tilt) * distance + height_world * 0.30,
+    )
+    camera.rotation_euler = (tilt, 0.0, 0.0)
+
+    bpy.ops.object.light_add(type="AREA", location=(centre_world, -6.4, 4.2))
+    fill = bpy.context.object
+    fill.name = "domino_front_fill"
+    fill.data.energy = 900.0
+    fill.data.size = 9.0
+    fill.rotation_euler = (math.radians(56.0), 0.0, 0.0)
+
+    material = None
+    if staging["body_pbr"]:
+        material = pbr_or(staging["body_pbr"], "domino_body", scale=6.0, tint=staging["body_rgb"])
+    if material is None:
+        material = mat_principled(
+            "domino_body", staging["body_rgb"], roughness=staging["roughness"]
+        )
+
+    width_world = width_world_est
+    # Depth is the dimension the side view cannot show, so it comes from the staging rather
+    # than the recovered state: a domino is thin, a book is not.
+    depth_world = height_world * staging["depth_ratio"]
+    pivots: list[bpy.types.Object] = []
+    for index, spec in enumerate(objects):
+        x_world = (float(spec["center"][0]) / image_size - 0.5) * WORLD_SIZE
+        # The hinge is the body's leading bottom edge, so a positive Y rotation carries the
+        # top toward the next domino -- the direction the push travels.
+        bpy.ops.object.empty_add(location=(x_world + width_world / 2, 0.0, 0.0))
+        pivot = bpy.context.object
+        pivot.name = f"domino_{index}_pivot"
+        pivot.rotation_mode = "XYZ"
+        body = add_box(
+            f"domino_{index}",
+            (0.0, 0.0, 0.0),
+            (width_world, depth_world, height_world),
+            material,
+            bevel=min(width_world, depth_world) * 0.06,
+        )
+        body.parent = pivot
+        body.location = (-width_world / 2, 0.0, height_world / 2)
+        pivots.append(pivot)
+
+    gaps = [
+        (float(objects[i + 1]["center"][0]) - float(objects[i]["center"][0])) * scale
+        for i in range(len(objects) - 1)
+    ]
+    stop = int(parameters["chain_stops_at"])
+    rest = domino_rest_angles(gaps, height_world, width_world, stop)
+
+    hold = max(2, int(round(frame_count * 0.12)))
+    per_domino = max(2, int(round((frame_count - hold) / max(stop + 1, 2))))
+
+    def dynamic(frame: int) -> None:
+        for index, pivot in enumerate(pivots):
+            if index >= stop:
+                pivot.rotation_euler[1] = 0.0
+                continue
+            start = hold + index * per_domino
+            span = per_domino * 1.9
+            progress = (frame - start) / span
+            progress = min(1.0, max(0.0, progress))
+            # Toppling is gravity-driven, so it accelerates rather than easing in and out.
+            pivot.rotation_euler[1] = math.radians(rest[index] * progress * progress)
+
+    return RenderState(
+        "O-24",
+        variant,
+        frame_count,
+        dynamic,
+        {
+            "domino_count": len(objects),
+            "chain_stops_at": stop,
+            "fallen_indices": list(range(stop)),
+            "standing_indices": list(range(stop, len(objects))),
+            "rest_angles_degrees": [round(a, 2) for a in rest],
+            "all_fallen_past_50_deg": all(rest[i] >= 50.0 for i in range(stop)),
+            "all_standing_at_zero": all(abs(rest[i]) < 1e-9 for i in range(stop, len(objects))),
+            "gaps_world": [round(g, 4) for g in gaps],
+            "domino_height_world": round(height_world, 4),
+            # The break is exactly the gap the chain cannot cross; recording both makes the
+            # claim checkable from the manifest without re-deriving it.
+            "break_gap_world": round(gaps[stop - 1], 4) if stop <= len(gaps) else None,
+            "break_gap_exceeds_height": (
+                gaps[stop - 1] > height_world if stop <= len(gaps) else None
+            ),
+        },
+        key_points={
+            f"domino_{index}": (
+                (float(spec["center"][0]) / image_size - 0.5) * WORLD_SIZE,
+                0.0,
+                height_world * 0.5,
+            )
+            for index, spec in enumerate(objects)
+        },
+        notes={
+            "answer_is_physical_outcome": True,
+            "side_view": True,
+            "rest_angles_solved_not_tweened": True,
+        },
+    )
+
+
 def build_scene(
     family: str,
     variant: str,
@@ -5655,6 +7799,24 @@ def build_scene(
         return build_o18(parameters, variant, texture_path, frame_count)
     if family == "O-39":
         return build_o39(parameters, variant, texture_path, frame_count, seed)
+    if family == "G-167":
+        return build_g167(parameters, variant, texture_path, frame_count)
+    if family == "G-218":
+        return build_g218(parameters, variant, texture_path, frame_count)
+    if family == "O-65":
+        return build_o65(parameters, variant, texture_path, frame_count)
+    if family == "G-161":
+        return build_g161(parameters, variant, texture_path, frame_count)
+    if family == "G-168":
+        return build_g168(parameters, variant, texture_path, frame_count)
+    if family == "G-169":
+        return build_g169(parameters, variant, texture_path, frame_count)
+    if family == "G-217":
+        return build_g217(parameters, variant, texture_path, frame_count)
+    if family == "G-147":
+        return build_g147(parameters, variant, texture_path, frame_count)
+    if family == "O-24":
+        return build_o24(parameters, variant, texture_path, frame_count)
     raise ValueError(f"Unsupported family: {family}")
 
 
@@ -5831,9 +7993,7 @@ def render_item(
         return {"family": family, "sample": sample_index, "variant": variant, "status": "reused"}
     metadata_path = source / "metadata.json"
     metadata = json.loads(metadata_path.read_text())
-    scene_spec = (
-        compile_scene_spec(metadata, family) if family in SCENE_SPEC_COMPILERS else None
-    )
+    scene_spec = compile_scene_spec(metadata, family) if family in SCENE_SPEC_COMPILERS else None
     source_video = source / "ground_truth.mp4"
     frame_count = ffprobe_frames(source_video)
     texture_path = args.assets_root / TEXTURE_FOR_VARIANT[variant]
@@ -6025,6 +8185,12 @@ def render_item(
                 k: project_world_to_pixel(v) for k, v in (state.key_points or {}).items()
             },
             "probe_only": args.probe,
+            "asset_tier": str(args.asset_tier),
+            "white_balance": (
+                {"applied": True, "gains": list(WHITE_BALANCE_GAINS.get(variant, ()))}
+                if WHITE_BALANCE
+                else {"applied": False}
+            ),
         }
         (destination / "render_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         return {
@@ -6060,8 +8226,10 @@ def main() -> None:
     if not 0 <= args.shard_index < args.num_shards:
         raise ValueError("shard-index must be in [0, num-shards)")
     args.output_root.mkdir(parents=True, exist_ok=True)
-    global REAL_GEOMETRY
+    global REAL_GEOMETRY, ASSET_TIER, WHITE_BALANCE
     REAL_GEOMETRY = args.real_geometry
+    ASSET_TIER = str(args.asset_tier)
+    WHITE_BALANCE = not args.no_white_balance
     LIGHTING.hdri_root = args.hdri_root
     LIGHTING.pbr_root = args.pbr_root
     LIGHTING.hdri_strength = args.hdri_strength
