@@ -56,7 +56,10 @@ spec:
           apt-get install -y -qq git ffmpeg libgl1 libglib2.0-0 >/tmp/apt.log
           nvidia-smi --query-gpu=name,memory.total --format=csv
 
-          SRC=/outputs/think-gen-cosmos-src
+          # A SECOND isolated path, distinct from the render job's. Both jobs can be in
+          # flight at once and re-staging a shared path under a running job is exactly
+          # how the source gets corrupted mid-run.
+          SRC=/outputs/think-gen-cosmos-src2
           CODE=/opt/cosmos-transfer2.5
 
           git clone --depth 1 https://github.com/nvidia-cosmos/cosmos-transfer2.5 "$CODE"
