@@ -45,8 +45,18 @@ spec:
         # and the specs are rebuilt with depth weight 0 below. Multi-control means the
         # non-distilled checkpoints and many more steps; earn that with a coherence
         # result first rather than paying for it up front.
-        - {name: NUM_STEPS, value: "4"}
+        # 35, not 4. The runtime resolves the GENERAL edge checkpoint, not the distilled
+        # one -- read off the log -- and 4 steps is the distilled model's requirement.
+        # Run 1 used 4 on the general checkpoint and produced flat untextured surfaces
+        # with a hallucinated object appearing late in the clip: the signature of
+        # under-sampling, not of a model that cannot render the domain.
+        - {name: NUM_STEPS, value: "35"}
         - {name: GUIDANCE, value: "3"}
+        # Edge alone at 1.0 pins geometry and leaves NO channel through which materials
+        # can change. NVIDIA's guidance is that vis anchors background, lighting and
+        # overall look at 0.4-0.6. Run 1 kept every rectangle exactly in place and
+        # rendered none of them as plywood, which is that failure exactly.
+        - {name: VIS_WEIGHT, value: "0.5"}
         - name: HF_TOKEN
           valueFrom: {secretKeyRef: {name: hf-token, key: token}}
         - {name: HF_HOME, value: /outputs/cache/hf}
@@ -149,7 +159,8 @@ spec:
             --output-root "$INPUTS" \
             --families O-15,O-39,O-24,O-17,G-168 \
             --variants-per-family 2 --samples-per-variant 1 \
-            --edge-weight 1.0 --depth-weight 0 --seg-weight 0 \
+            --edge-weight 0.8 --depth-weight 0 --seg-weight 0 \
+            --vis-weight "$VIS_WEIGHT" \
             --num-steps "$NUM_STEPS" --guidance "$GUIDANCE" \
             --report /outputs/analysis/cosmos_prepare_v1.json
 

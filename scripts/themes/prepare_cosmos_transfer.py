@@ -218,6 +218,15 @@ def parse_args() -> argparse.Namespace:
         help="0 disables the seg branch. NVIDIA's own guidance is that seg hallucinates at "
         "high weight and must never be used alone; hold it at 0 until edge+depth is stable.",
     )
+    parser.add_argument(
+        "--vis-weight",
+        type=float,
+        default=0.0,
+        help="Blur/vis branch weight. It needs no control map -- the pipeline derives one "
+        "from the input video -- and NVIDIA's guidance is 0.4-0.6: it anchors background, "
+        "lighting and overall look, but reverts to the original video if pushed high. "
+        "0 disables it.",
+    )
     parser.add_argument("--guidance", type=float, default=3.0)
     parser.add_argument(
         "--num-steps",
@@ -693,6 +702,12 @@ def write_specs(clips: list[ClipInputs], args: argparse.Namespace) -> None:
         }
         for control in clip.controls:
             spec[control.name] = control.to_dict(args.output_root)
+        if args.vis_weight > 0:
+            # No control_path: vis is built from video_path inside the pipeline. Edge
+            # alone at 1.0 pins geometry with no channel through which materials can
+            # change -- measured on the first real run, which kept every rectangle in
+            # place and rendered none of them as plywood.
+            spec["vis"] = {"control_weight": args.vis_weight}
         # The prompt file has to EXIST -- prompt_path is a path, not a string.
         prompt_dir = args.output_root / "prompts"
         prompt_dir.mkdir(parents=True, exist_ok=True)
