@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a clean static plate and exact dynamic RGBA layer for a natural variant.
+"""Render a clean appearance plate and exact task-authoritative RGBA layer.
 
 This is the general form of the O-39 Arm C construction.  A neural image editor is
 allowed to change only ``clean_plate.png``.  All task-bearing motion is rendered by the
@@ -7,10 +7,11 @@ analytic family builder and written as ``foreground_XXXX.png`` over transparent 
 The edited plate can therefore become photographic without asking a video model to
 reconstruct trajectories, colours, reflections, or refraction angles.
 
-The dynamic set is discovered from rendered world transforms and visibility across the
-timeline.  Family-declared semantic foreground objects may augment that set when a
-reasoning-critical object is intentionally static (for example O-18's incident ray).
-This keeps photographic editing away from both the answer motion and its exact givens.
+The default ``dynamic`` scope discovers motion from rendered world transforms and
+visibility across the timeline.  The stricter ``task`` scope also moves static
+reasoning-critical geometry into the analytic layer: arena boundaries, grid topology,
+colour carriers, optical interfaces, and maze walls.  An image editor may then change
+only scenery which cannot alter the task.
 
 Run through Blender::
 
@@ -48,6 +49,89 @@ SEMANTIC_FOREGROUND_PREFIXES: dict[str, tuple[str, ...]] = {
     "O-18": ("incident_laser", "laser_emitter", "interface_glow"),
 }
 
+# Static objects whose geometry or identity participates in the reasoning problem.  This
+# is deliberately family-wide rather than tied to one smoke-test variant: future plates
+# must not become less safe merely because a new staging is selected.  Descendants of a
+# matching Empty are included automatically, which is how reward and agent assemblies are
+# carried without enumerating every mesh part.
+TASK_FOREGROUND_PREFIXES: dict[str, tuple[str, ...]] = {
+    "G-12": (
+        "start_docking_pad",
+        "end_docking_pad",
+        "reward_root_",
+        "cell_wall",
+        "pv_module",
+        "module_frame",
+        "cup_wall",
+        "shelf_rail",
+        "shelf_divider",
+        "bed_edging",
+        "floor_seam",
+        "floor_pedestal",
+        "grid_line",
+    ),
+    "O-15": (
+        "table_bed",
+        "table_rail",
+        "rail",
+        "end_rail",
+        "cushion",
+        "pocket_",
+        "goal_mouth",
+    ),
+    # O-17's three colour carriers all move or change visibility, so dynamic discovery
+    # already owns every task-bearing pixel.
+    "O-17": (),
+    "O-18": (
+        "optical_medium",
+        "interface_edge",
+        "interface_rim",
+        "incident_laser",
+        "refracted_laser",
+        "laser_emitter",
+        "normal_tick",
+        "interface_glow",
+    ),
+    "O-39": (
+        "hedge_core",
+        "hedge_leaf",
+        "hedge_flank",
+        "hay_bale",
+        "bale_twine",
+        "rack_frame",
+        "rack_beam",
+        "stored_pallet",
+        "corn_stalk",
+        "corn_tassel",
+        "snow_bank",
+        "snow_heap",
+        "stack_end",
+        "shelf_board",
+        "book_spine",
+        "solder_mask",
+        "copper_pour",
+        "pcb_pad_",
+        "pcb_hole_",
+        "rack_leg",
+        "process_pipe_",
+        "pipe_flange_",
+        "pen_rail",
+        "pen_post_",
+        "pen_straw",
+        "shipping_container",
+        "container_door",
+        "start_marker",
+        "goal_marker",
+        "goal_flag",
+        "navigation_agent_root",
+        "garden_path_light_",
+        "floor_led_",
+        "field_stake_",
+        "yard_chevron_",
+        "road_marker_",
+    ),
+}
+
 
 def blender_args() -> list[str]:
     """Return arguments after Blender's ``--`` separator."""
@@ -66,6 +150,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--samples", type=int, default=32)
     parser.add_argument("--device", choices=("optix", "cuda", "cpu"), default="optix")
     parser.add_argument("--max-frames", type=int, default=0)
+    parser.add_argument(
+        "--foreground-scope",
+        choices=("dynamic", "task"),
+        default="dynamic",
+        help=(
+            "dynamic keeps historical Arm-C behavior; task also removes static "
+            "reasoning-critical geometry from the editable plate"
+        ),
+    )
     parser.add_argument(
         "--no-white-balance",
         action="store_true",
@@ -95,8 +188,10 @@ def matrix_signature(obj: bpy.types.Object) -> tuple[Any, ...]:
     return matrix + (bool(obj.hide_render), bool(obj.hide_viewport))
 
 
-def discover_dynamic_objects(state: rrv.RenderState, frame_count: int) -> list[bpy.types.Object]:
-    """Find temporal dynamics plus exact static givens assigned to the foreground."""
+def discover_dynamic_objects(
+    state: rrv.RenderState, frame_count: int, foreground_scope: str = "dynamic"
+) -> list[bpy.types.Object]:
+    """Find temporal dynamics and, optionally, all task-authoritative objects."""
     scene = bpy.context.scene
     objects = list(scene.objects)
     probes = sorted(
@@ -119,6 +214,26 @@ def discover_dynamic_objects(state: rrv.RenderState, frame_count: int) -> list[b
         if prefixes and obj.name.startswith(prefixes) and obj.name not in dynamic_names:
             dynamic.append(obj)
             dynamic_names.add(obj.name)
+
+    if foreground_scope == "task":
+        task_prefixes = TASK_FOREGROUND_PREFIXES.get(state.family, ())
+        task_roots = {
+            obj.name for obj in objects if task_prefixes and obj.name.startswith(task_prefixes)
+        }
+        # Blender makes assembly roots Empties.  Selecting a root is insufficient because
+        # the foreground staging hides individual non-selected meshes; walk parent chains
+        # and promote every child explicitly.
+        for obj in objects:
+            parent = obj.parent
+            inherited = False
+            while parent is not None:
+                if parent.name in task_roots:
+                    inherited = True
+                    break
+                parent = parent.parent
+            if (obj.name in task_roots or inherited) and obj.name not in dynamic_names:
+                dynamic.append(obj)
+                dynamic_names.add(obj.name)
     if not dynamic:
         raise RuntimeError("dynamic discovery found no moving or visibility-changing objects")
     logger.info("discovered %d dynamic objects out of %d", len(dynamic), len(objects))
@@ -320,7 +435,7 @@ def main() -> None:
     manifest = json.loads(args.manifest.read_text())
     args.output_dir.mkdir(parents=True, exist_ok=True)
     state, metadata, devices = configure_from_manifest(manifest, args)
-    dynamic = discover_dynamic_objects(state, state.frame_count)
+    dynamic = discover_dynamic_objects(state, state.frame_count, args.foreground_scope)
     realism = manifest["renderer"].get("realism") or {}
     lens_chain = (
         bool(realism.get("camera_response")) and state.family not in rrv.COLOUR_ANSWER_FAMILIES
@@ -347,7 +462,8 @@ def main() -> None:
         "camera_response": lens_chain,
         "samples": args.samples,
         "enabled_devices": devices,
-        "construction": "edited static plate + analytic RGBA foreground",
+        "construction": "edited safe plate + analytic task-authoritative RGBA foreground",
+        "foreground_scope": str(args.foreground_scope),
         "asset_tier": str(args.asset_tier),
         "white_balance": {
             "applied": not args.no_white_balance,
