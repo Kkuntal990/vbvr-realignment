@@ -35,6 +35,7 @@ spec:
               --render-manifest "$ITEM/render_manifest.json" \
               --output "$ITEM/final.mp4" \
               --report "$ITEM/final.composition.json"
+            cp "$ITEM/final.mp4" "$ITEM/ground_truth.mp4"
             FRAMES=$(ffprobe -v error -select_streams v:0 \
               -show_entries stream=nb_frames -of csv=p=0 "$ITEM/final.mp4")
             for SPEC in "first:0" "middle:$((FRAMES / 2))" "final:$((FRAMES - 1))"; do
