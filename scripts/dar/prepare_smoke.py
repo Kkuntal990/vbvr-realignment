@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
 import subprocess
 from pathlib import Path
@@ -90,6 +91,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--train-samples", default="1,2,3,4")
     parser.add_argument("--heldout-sample", type=int, default=0)
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Number of clips to prepare concurrently (each worker also runs ffmpeg).",
+    )
     return parser.parse_args()
 
 
@@ -175,18 +182,24 @@ def prepare_item(source: Path, destination: Path, prompt: str) -> None:
     (destination / "prepare_manifest.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
+def prepare_job(job: tuple[Path, Path, str]) -> None:
+    """Prepare one clip; kept top-level so it is safe for ProcessPoolExecutor."""
+    prepare_item(*job)
+
+
 def main() -> None:
     args = parse_args()
     train_samples = [int(value) for value in args.train_samples.split(",") if value]
     records: list[dict[str, str]] = []
     cases: list[dict[str, str]] = []
+    jobs: list[tuple[Path, Path, str]] = []
     for family, variants in FAMILY_VARIANTS.items():
         for sample in [args.heldout_sample, *train_samples]:
             for variant in variants:
                 source = args.render_root / family / f"{sample:02d}" / "variants" / variant
                 split = "heldout" if sample == args.heldout_sample else "train"
                 destination = args.output_root / split / family / f"{sample:02d}" / variant
-                prepare_item(source, destination, PROMPTS[variant])
+                jobs.append((source, destination, PROMPTS[variant]))
                 record = {
                     "file_path": str(destination / "target.mp4"),
                     "control_file_path": str(destination / "target.mp4"),
@@ -199,6 +212,17 @@ def main() -> None:
                     records.append(record)
                 else:
                     cases.append({"family": family, "variant": variant, "path": str(destination)})
+    if args.workers < 1:
+        raise ValueError("--workers must be at least 1")
+    if args.workers == 1:
+        for job in jobs:
+            prepare_job(job)
+    else:
+        # Reading thousands of small AOV files is storage-latency bound.  Independent
+        # clip workers overlap that latency and use the CPUs reserved by the K8s job,
+        # without changing any selected frame or output ordering.
+        with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as executor:
+            list(executor.map(prepare_job, jobs))
     args.output_root.mkdir(parents=True, exist_ok=True)
     (args.output_root / "train.json").write_text(json.dumps(records, indent=2) + "\n")
     (args.output_root / "cases.json").write_text(json.dumps(cases, indent=2) + "\n")

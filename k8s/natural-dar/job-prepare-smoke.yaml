@@ -35,6 +35,7 @@ spec:
                 --render-root /outputs/dar-smoke/render \
                 --output-root /outputs/dar-smoke/data \
                 --train-samples 1 \
+                --workers 4 \
                 2>&1 | tee /outputs/logs/natural-dar-prepare-smoke.log
           resources:
             requests: {cpu: "8", memory: 24Gi}
