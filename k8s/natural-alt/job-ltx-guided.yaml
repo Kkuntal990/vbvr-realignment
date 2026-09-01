@@ -40,6 +40,10 @@ spec:
               value: "guided-v1"
             - name: VARIANTS
               value: "1"
+            # PYTORCH_CUDA_ALLOC_CONF is deprecated in torch 2.9; PYTORCH_ALLOC_CONF is
+            # the current name. Both are set so the setting applies either way.
+            - name: PYTORCH_ALLOC_CONF
+              value: "expandable_segments:True"
             - name: PYTORCH_CUDA_ALLOC_CONF
               value: "expandable_segments:True"
           command: ["bash", "-lc"]
@@ -52,10 +56,14 @@ spec:
                              transformers accelerate av imageio imageio-ffmpeg \
                              opencv-python-headless sentencepiece protobuf 2>&1 | tail -3
               python - <<'PY'
-              import torch, transformers, diffusers
-              from diffusers import LTX2ConditionPipeline, LTX2VideoCondition
+              import sys, torch, diffusers
+              sys.path.insert(0, "/outputs/think-gen-src-natural-alt/scripts/natural_alt")
+              from backends.ltx_condition import import_condition_api
               print("torch", torch.__version__, "| diffusers", diffusers.__version__)
-              print("LTX2ConditionPipeline + LTX2VideoCondition import OK")
+              # diffusers 0.40.0 does NOT re-export LTX2VideoCondition at the top level,
+              # only from diffusers.pipelines.ltx2 -- the resolver tries both.
+              pipe_cls, cond_cls = import_condition_api()
+              print("condition API OK:", pipe_cls.__name__, "+", cond_cls.__name__)
               PY
               cd /outputs/think-gen-src-natural-alt
               python scripts/natural_alt/run_ltx_guided.py \

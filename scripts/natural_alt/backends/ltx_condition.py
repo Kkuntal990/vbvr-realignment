@@ -75,6 +75,36 @@ class LtxConditionError(RuntimeError):
     """Raised when the condition pipeline or its guide cannot be used as declared."""
 
 
+def import_condition_api() -> tuple[Any, Any]:
+    """Return ``(LTX2ConditionPipeline, LTX2VideoCondition)`` from wherever they live.
+
+    diffusers 0.40.0 exports both from ``diffusers.pipelines.ltx2`` but does NOT re-export
+    ``LTX2VideoCondition`` at the top level, so the obvious ``from diffusers import ...``
+    fails at runtime with an ImportError that only shows up in a pod.  Try both paths.
+
+    Returns:
+        The pipeline class and the condition dataclass.
+
+    Raises:
+        LtxConditionError: If neither import path yields both names.
+    """
+    errors: list[str] = []
+    for module in ("diffusers", "diffusers.pipelines.ltx2"):
+        try:
+            mod = __import__(module, fromlist=["LTX2ConditionPipeline", "LTX2VideoCondition"])
+            pipeline = getattr(mod, "LTX2ConditionPipeline")
+            condition = getattr(mod, "LTX2VideoCondition")
+        except (ImportError, AttributeError) as exc:
+            errors.append(f"{module}: {exc}")
+            continue
+        logger.info("ltx_condition: condition API from %s", module)
+        return pipeline, condition
+    raise LtxConditionError(
+        f"{BACKEND_NAME}: could not import LTX2ConditionPipeline + LTX2VideoCondition; "
+        + " | ".join(errors)
+    )
+
+
 def read_guide(path: Path, height: int, width: int) -> list[Image.Image]:
     """Load every frame of a guide render, resized to the generation grid.
 
@@ -278,16 +308,8 @@ class LtxConditionBackend(Backend):
             return
         import torch  # noqa: PLC0415
 
-        try:
-            from diffusers import LTX2ConditionPipeline  # noqa: PLC0415
-        except ImportError as exc:  # pragma: no cover - environment-dependent
-            raise LtxConditionError(
-                f"{BACKEND_NAME}: installed diffusers has no LTX2ConditionPipeline ({exc})"
-            ) from exc
-
-        self.pipe = LTX2ConditionPipeline.from_pretrained(
-            str(self.model_dir), torch_dtype=torch.bfloat16
-        )
+        pipeline_cls, _ = import_condition_api()
+        self.pipe = pipeline_cls.from_pretrained(str(self.model_dir), torch_dtype=torch.bfloat16)
         if self.offload:
             self.pipe.enable_model_cpu_offload()
         else:
@@ -349,8 +371,8 @@ class LtxConditionBackend(Backend):
             self.load()
 
         import torch  # noqa: PLC0415
-        from diffusers import LTX2VideoCondition  # noqa: PLC0415
 
+        _, LTX2VideoCondition = import_condition_api()  # noqa: N806
         require_multiple(height, SIZE_MULTIPLE, "height", BACKEND_NAME)
         require_multiple(width, SIZE_MULTIPLE, "width", BACKEND_NAME)
         stride = int(options.get("guide_stride", self.stride))
