@@ -23,19 +23,18 @@ spec:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
-                  # A100-80GB is LTX's recommended config, but that lane is heavily
-                  # contended at priority 0 (this job sat Pending 60 min).  The 48 GB
-                  # class is added because LTX's own floor is 32 GB VRAM with CPU
-                  # offload, which is enabled here.  24 GB cards (A10/L4/3090/A5000/
-                  # 4090) are deliberately EXCLUDED -- they are below that floor.
+                  # A100-80GB ONLY, and this is measured, not cautious.  The 48 GB class
+                  # was tried to dodge A100 queueing and OOMed on all 8 clips: the staged
+                  # transformer is ~38 GB of bf16 (no quantized variant ships in this repo),
+                  # and enable_model_cpu_offload swaps whole COMPONENTS, so it cannot help
+                  # when one component is 38 GB.  42.73 GiB was allocated on a 44.39 GiB
+                  # card.  LTX's advertised 32 GB floor evidently assumes the distilled or
+                  # fp8 checkpoint.  Use --ltx-sequential-offload if a 48 GB card is ever
+                  # the only option; expect it to be far slower.
                   - key: nvidia.com/gpu.product
                     operator: In
                     values:
                       - NVIDIA-A100-SXM4-80GB
-                      - NVIDIA-RTX-A6000
-                      - NVIDIA-L40
-                      - NVIDIA-L40S
-                      - NVIDIA-A40
       containers:
         - name: gen
           # NOT the project-standard 2.4.0 image: diffusers 0.40.0 (the version this
@@ -53,6 +52,9 @@ spec:
               value: "81"
             - name: SEEDS
               value: "2"
+              # The OOM message's own suggestion; 1.12 GiB was reserved-but-unallocated.
+            - name: PYTORCH_CUDA_ALLOC_CONF
+              value: "expandable_segments:True"
           command: ["bash", "-lc"]
           args:
             - |

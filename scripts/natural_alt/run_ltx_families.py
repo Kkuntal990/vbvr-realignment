@@ -220,6 +220,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--ltx-steps", type=int, default=30)
     parser.add_argument("--ltx-cfg", type=float, default=1.0)
     parser.add_argument("--ltx-offload", action="store_true", default=True)
+    parser.add_argument(
+        "--ltx-sequential-offload",
+        action="store_true",
+        help="submodule-level offload: fits a 48GB card, far slower (see backends/ltx.py)",
+    )
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--dry-run", action="store_true", help="resolve inputs, generate nothing")
     return parser.parse_args(argv)

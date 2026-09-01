@@ -424,6 +424,7 @@ class LtxBackend(Backend):
         cfg: float = DEFAULT_GUIDANCE,
         fps: int = NATIVE_FPS,
         offload: bool = True,
+        sequential_offload: bool = False,
         allow_aspect_change: bool = False,
         device: str = "cuda",
     ) -> None:
@@ -435,8 +436,13 @@ class LtxBackend(Backend):
             steps: Denoising steps, used only when the checkpoint is not distilled.
             cfg: Guidance scale; the distilled recipe uses 1.0.
             fps: Generation frame rate; 24 is native.
-            offload: Use accelerate model CPU offload. 22B in bf16 does not leave much
-                room on an 80GB card once the Gemma4 text tower is resident.
+            offload: Use accelerate model CPU offload, which swaps whole COMPONENTS.
+                Enough on an 80 GB card; NOT enough on 48 GB, where the ~38 GB bf16
+                transformer is itself one component and OOMs (measured: 42.73 GiB
+                allocated on a 44.39 GiB card, all 8 clips lost).
+            sequential_offload: Use accelerate SEQUENTIAL offload, which swaps submodules
+                and so fits far less VRAM at a large speed cost. The only way to run this
+                checkpoint on a 48 GB card; ignored unless ``offload`` is also set.
             allow_aspect_change: Default for the per-call aspect guard.
             device: Torch device string.
         """
@@ -445,6 +451,7 @@ class LtxBackend(Backend):
         self.cfg = float(cfg)
         self.fps = int(fps)
         self.offload = bool(offload)
+        self.sequential_offload = bool(sequential_offload)
         self.allow_aspect_change = bool(allow_aspect_change)
         self.device = str(device)
         self.pipe: Any = None
@@ -470,6 +477,7 @@ class LtxBackend(Backend):
             cfg=float(getattr(args, "ltx_cfg", DEFAULT_GUIDANCE)),
             fps=int(getattr(args, "ltx_fps", NATIVE_FPS)),
             offload=bool(getattr(args, "ltx_offload", True)),
+            sequential_offload=bool(getattr(args, "ltx_sequential_offload", False)),
             allow_aspect_change=bool(getattr(args, "ltx_allow_aspect_change", False)),
             device=str(getattr(args, "device", "cuda")),
         )
@@ -542,7 +550,9 @@ class LtxBackend(Backend):
                 logger.info("ltx: no DISTILLED_SIGMA_VALUES; falling back to step count")
 
         self.pipe = pipeline_cls.from_pretrained(str(self.model_dir), torch_dtype=torch.bfloat16)
-        if self.offload:
+        if self.offload and self.sequential_offload:
+            self.pipe.enable_sequential_cpu_offload()
+        elif self.offload:
             self.pipe.enable_model_cpu_offload()
         else:
             self.pipe.to(self.device)
@@ -729,6 +739,7 @@ class LtxBackend(Backend):
         record = self.base_provenance()
         record["model_dir"] = str(self.model_dir)
         record["offload"] = self.offload
+        record["sequential_offload"] = self.sequential_offload
         record["call"] = self._call.to_dict()
         stats = self.last_stats()
         record["stats"] = None if stats is None else stats.to_dict()
