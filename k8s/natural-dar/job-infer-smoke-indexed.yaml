@@ -6,7 +6,7 @@ metadata:
   labels: {app: natural-dar, task: infer-smoke}
 spec:
   completionMode: Indexed
-  completions: 12
+  completions: 4
   parallelism: 4
   backoffLimitPerIndex: 2
   maxFailedIndexes: 2
@@ -55,19 +55,16 @@ spec:
               export PYTHONPATH="/outputs/think-gen-src-dar-runtime:${PYTHONPATH:-}"
               python /outputs/think-gen-src-dar-runtime/scripts/dar/patch_videox_fun.py \
                 /workspace/VideoX-Fun
-              CASE=$(jq -r ".[${JOB_COMPLETION_INDEX}].path" /outputs/dar-smoke/data/cases.json)
-              FAMILY=$(jq -r ".[${JOB_COMPLETION_INDEX}].family" /outputs/dar-smoke/data/cases.json)
-              VARIANT=$(jq -r ".[${JOB_COMPLETION_INDEX}].variant" /outputs/dar-smoke/data/cases.json)
-              mkdir -p "/outputs/dar-smoke/results/${FAMILY}/${VARIANT}"
               python /outputs/think-gen-src-dar-runtime/scripts/dar/run_inference.py \
                 --model /outputs/models/Wan2.2-Fun-5B-Control-Camera \
                 --config config/wan2.2/wan_civitai_5b.yaml \
                 --adapter /outputs/dar-smoke/checkpoints-a6000/dar-adapter-100.safetensors \
                 --lora /outputs/dar-smoke/checkpoints-a6000/checkpoint-100.safetensors \
-                --case "${CASE}" \
-                --output "/outputs/dar-smoke/results/${FAMILY}/${VARIANT}/dar.mp4" \
+                --cases-manifest /outputs/dar-smoke/data/cases.json \
+                --shard-index "${JOB_COMPLETION_INDEX}" --shard-count 4 \
+                --output-root /outputs/dar-smoke/results \
                 --steps 50 --guidance 3 --seed 42 --frames 81 --height 512 --width 512 --fps 16 \
-                2>&1 | tee "/outputs/logs/natural-dar-infer-${FAMILY}-${VARIANT}.log"
+                2>&1 | tee "/outputs/logs/natural-dar-infer-shard-${JOB_COMPLETION_INDEX}.log"
           env:
             - name: JOB_COMPLETION_INDEX
               valueFrom:

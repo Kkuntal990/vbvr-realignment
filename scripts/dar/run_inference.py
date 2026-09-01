@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 from pathlib import Path
 
@@ -27,8 +28,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--adapter", type=Path, required=True)
     parser.add_argument("--lora", type=Path, required=True)
-    parser.add_argument("--case", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--case", type=Path)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--cases-manifest", type=Path)
+    parser.add_argument("--shard-index", type=int, default=0)
+    parser.add_argument("--shard-count", type=int, default=1)
+    parser.add_argument("--output-root", type=Path)
     parser.add_argument("--steps", type=int, default=50)
     parser.add_argument("--guidance", type=float, default=3.0)
     parser.add_argument("--seed", type=int, default=42)
@@ -39,9 +44,8 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> None:
-    args = parse_args()
-    config = OmegaConf.load(args.config)
+def load_pipeline(args: argparse.Namespace, config: object) -> Wan2_2FunControlPipeline:
+    """Load and merge the model once so a worker can generate several cases."""
     kwargs = OmegaConf.to_container(config["transformer_additional_kwargs"])
     subpath = kwargs.get("transformer_low_noise_model_subpath", "transformer")
     dtype = torch.bfloat16
@@ -80,20 +84,35 @@ def main() -> None:
     )
     pipeline = merge_lora(pipeline, str(args.lora), 1.0, device="cpu", dtype=dtype)
     pipeline.to("cuda")
+    return pipeline
 
-    spec = json.loads((args.case / "case.json").read_text())
+
+def generate_case(
+    pipeline: Wan2_2FunControlPipeline,
+    args: argparse.Namespace,
+    config: object,
+    case: Path,
+    output: Path,
+) -> None:
+    """Generate one held-out clip with a freshly reset matched seed."""
+    dtype = torch.bfloat16
+    if output.is_file() and output.stat().st_size > 1024 and output.with_suffix(".json").is_file():
+        print(f"Reusing completed output: {output}")
+        return
+
+    spec = json.loads((case / "case.json").read_text())
     import numpy as np
 
-    with np.load(args.case / "geometry.npz") as archive:
+    with np.load(case / "geometry.npz") as archive:
         geometry = np.asarray(archive["geometry"], dtype=np.float32)
     plucker = np.asarray(
-        process_pose_file(str(args.case / "camera.txt"), width=args.width, height=args.height),
+        process_pose_file(str(case / "camera.txt"), width=args.width, height=args.height),
         dtype=np.float32,
     )
     control = torch.from_numpy(combine_control(plucker, geometry))
     control = control.permute(3, 0, 1, 2).unsqueeze(0).to(dtype=dtype)
     start, mask, _ = get_image_to_video_latent(
-        str(args.case / "reference.png"),
+        str(case / "reference.png"),
         None,
         video_length=args.frames,
         sample_size=[args.height, args.width],
@@ -117,10 +136,39 @@ def main() -> None:
             packed_camera_geometry_control=control,
             boundary=config["transformer_additional_kwargs"].get("boundary", 0.875),
         ).videos
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    save_videos_grid(video, str(args.output), fps=args.fps)
-    report = {**spec, "output": str(args.output), "steps": args.steps, "seed": args.seed}
-    args.output.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    save_videos_grid(video, str(output), fps=args.fps)
+    report = {**spec, "output": str(output), "steps": args.steps, "seed": args.seed}
+    output.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n")
+    del video, control, geometry, plucker, start, mask
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
+def main() -> None:
+    args = parse_args()
+    if args.shard_count < 1 or not 0 <= args.shard_index < args.shard_count:
+        raise ValueError("shard index must be in [0, shard count)")
+    if args.cases_manifest:
+        if args.output_root is None:
+            raise ValueError("--output-root is required with --cases-manifest")
+        records = json.loads(args.cases_manifest.read_text())
+        tasks = [
+            (
+                Path(record["path"]),
+                args.output_root / record["family"] / record["variant"] / "dar.mp4",
+            )
+            for index, record in enumerate(records)
+            if index % args.shard_count == args.shard_index
+        ]
+    else:
+        if args.case is None or args.output is None:
+            raise ValueError("--case and --output are required for single-case inference")
+        tasks = [(args.case, args.output)]
+    config = OmegaConf.load(args.config)
+    pipeline = load_pipeline(args, config)
+    for case, output in tasks:
+        generate_case(pipeline, args, config, case, output)
 
 
 if __name__ == "__main__":
