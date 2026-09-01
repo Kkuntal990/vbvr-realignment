@@ -46,14 +46,14 @@ spec:
                 'accelerate==1.6.0' 'peft==0.15.2'
               pip install --no-cache-dir -r requirements.txt
               pip install --no-cache-dir -e .
-              export PYTHONPATH="/outputs/think-gen-src-dar-33942eb:${PYTHONPATH:-}"
-              python /outputs/think-gen-src-dar-33942eb/scripts/dar/patch_videox_fun.py \
+              export PYTHONPATH="/outputs/think-gen-src-dar-ad1bacf:${PYTHONPATH:-}"
+              python /outputs/think-gen-src-dar-ad1bacf/scripts/dar/patch_videox_fun.py \
                 /workspace/VideoX-Fun
               CASE=$(jq -r ".[${JOB_COMPLETION_INDEX}].path" /outputs/dar-smoke/data/cases.json)
               FAMILY=$(jq -r ".[${JOB_COMPLETION_INDEX}].family" /outputs/dar-smoke/data/cases.json)
               VARIANT=$(jq -r ".[${JOB_COMPLETION_INDEX}].variant" /outputs/dar-smoke/data/cases.json)
               mkdir -p "/outputs/dar-smoke/results/${FAMILY}/${VARIANT}"
-              python /outputs/think-gen-src-dar-33942eb/scripts/dar/run_inference.py \
+              python /outputs/think-gen-src-dar-ad1bacf/scripts/dar/run_inference.py \
                 --model /outputs/models/Wan2.2-Fun-5B-Control-Camera \
                 --config config/wan2.2/wan_civitai_5b.yaml \
                 --adapter /outputs/dar-smoke/checkpoints/dar-adapter-200.safetensors \

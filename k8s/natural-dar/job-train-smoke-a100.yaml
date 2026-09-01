@@ -33,8 +33,8 @@ spec:
                 'accelerate==1.6.0' 'peft==0.15.2'
               pip install --no-cache-dir -r requirements.txt
               pip install --no-cache-dir -e .
-              export PYTHONPATH="/outputs/think-gen-src-dar-33942eb:${PYTHONPATH:-}"
-              python /outputs/think-gen-src-dar-33942eb/scripts/dar/patch_videox_fun.py \
+              export PYTHONPATH="/outputs/think-gen-src-dar-ad1bacf:${PYTHONPATH:-}"
+              python /outputs/think-gen-src-dar-ad1bacf/scripts/dar/patch_videox_fun.py \
                 /workspace/VideoX-Fun
               python -m py_compile scripts/wan2.2_fun/train_dar_lora.py \
                 videox_fun/pipeline/pipeline_wan2_2_fun_control.py
