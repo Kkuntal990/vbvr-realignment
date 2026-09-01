@@ -2043,3 +2043,34 @@ hay-bale mazes). Every output decodes as H.264 with exactly 81 frames.
   `/outputs/dar-smoke/checkpoints-a6000/checkpoint-100.safetensors`, and generations under
   `/outputs/dar-smoke/results`. Code lives in `scripts/dar/` and `k8s/natural-dar/` on
   branch `natural-alt-route`.
+
+---
+
+## 2026-09-01 — V-RGBX forward-renderer smoke: released zero-shot alternative
+
+**Result: FAILED — the released forward renderer produces 49 valid video frames, but it
+does not preserve the answer-bearing ball or its trajectory. Do not expand this route.**
+This was a deliberately single-clip gate on O-15 billiards after the DAR route failed;
+there was no training and no H100 use.
+
+- **Model:** official `aleafy/V-RGBX` forward-renderer checkpoint (2,838,522,864 bytes),
+  repository commit `4de559b89f3ea469fc4659fc0d4adf47d1b708d3`, built on
+  `Wan2.1-T2V-1.3B`. Inference ran for 50 steps on one NVIDIA A10 at the model's native
+  49 frames and 832x480 resolution.
+- **Conditioning:** an existing reviewed Arm-C natural first-frame anchor plus exact
+  deterministic per-frame albedo and camera-normal controls. The Blender renderer was
+  constrained to the same 49-frame start/bounce/end state timeline. An initial perspective
+  control render was rejected before inference because its wide-frame camera cropped
+  boundary bounces; the accepted orthographic input aligned the initial ball to the anchor
+  within about 7 px and kept the final hold visible.
+- **Objective result:** container and timing checks pass (49 frames, 832x480, 15 fps), but
+  the green-ball detector succeeds in only **1/49 frames (2.04%)**. That lone detection is
+  **157.8 px off the expected path**, endpoint error is undefined, and measured motion
+  extent is **0.0x** versus the required >=0.70x. Verdict: `MOTION_REJECT`.
+- **Visual failure:** instead of transporting the small green ball along the supplied
+  trajectory, the output turns it into a large pale vertical artifact that changes position
+  and shape across the table. The natural table appearance is recognizable, but task state,
+  identity, and geometry are not preserved. This is not an evaluation-ready VBVR transfer.
+- **Artifacts:** `outputs/vrgbx-smoke/index.html` shows deterministic target and rejected
+  candidate side by side; `gate.json` contains the full measurements. Reproducible code is
+  in `scripts/vrgbx/` and `k8s/natural-vrgbx/` on branch `natural-alt-route`.
