@@ -105,15 +105,25 @@ spec:
           print("weights at", path)
           PY
 
-          # The base backbone is a separate repo and is not gated.
+          # The backbone is a SEPARATE repo and is SEPARATELY GATED. Note the trap:
+          # https://huggingface.co/api/models/<repo> returns 200 for a gated repo, so an
+          # API-metadata check reports access that a file download does not have. Only
+          # fetching an actual file tells the truth.
           python - <<'PY'
-          import os
+          import os, sys
           from huggingface_hub import snapshot_download
-          print("base at", snapshot_download(
-              "nvidia/Cosmos-Predict2.5-2B",
-              local_dir="/outputs/models/Cosmos-Predict2.5-2B",
-              token=os.environ["HF_TOKEN"],
-          ))
+          try:
+              print("base at", snapshot_download(
+                  "nvidia/Cosmos-Predict2.5-2B",
+                  local_dir="/outputs/models/Cosmos-Predict2.5-2B",
+                  token=os.environ["HF_TOKEN"],
+              ))
+          except Exception as exc:
+              print(f"FAILED to fetch Cosmos-Predict2.5-2B: {exc}", file=sys.stderr)
+              print("Transfer2.5 is built on this backbone and BOTH gates must be "
+                    "accepted. Accept it at "
+                    "https://huggingface.co/nvidia/Cosmos-Predict2.5-2B", file=sys.stderr)
+              raise
           PY
 
           # Rebuild the specs EDGE ONLY for this pass: only edge has a distilled
