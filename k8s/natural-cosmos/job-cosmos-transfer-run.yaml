@@ -145,8 +145,10 @@ spec:
           echo "=== accepted clips ==="
           find /outputs/cosmos-transfer/final-v1 -name "final.mp4" | wc -l
         resources:
-          limits: {cpu: "12", memory: 96Gi, ephemeral-storage: 60Gi, nvidia.com/a100: "1"}
-          requests: {cpu: "8", memory: 64Gi, ephemeral-storage: 40Gi, nvidia.com/a100: "1"}
+          # Requests equal limits: the Nautilus admission webhook caps the limit/request
+          # ratio at 1.2, and 96Gi over 64Gi is 1.5.
+          limits: {cpu: "8", memory: 80Gi, ephemeral-storage: 60Gi, nvidia.com/a100: "1"}
+          requests: {cpu: "8", memory: 80Gi, ephemeral-storage: 60Gi, nvidia.com/a100: "1"}
         volumeMounts:
         - {name: outputs, mountPath: /outputs}
         - {name: dev-shm, mountPath: /dev/shm}
