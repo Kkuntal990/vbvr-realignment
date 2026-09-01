@@ -114,13 +114,27 @@ def test_gate_rejects_a_clip_with_no_motion() -> None:
 def test_restore_is_byte_exact_inside_and_untouched_outside() -> None:
     # O-17's mixed colour is non-physical, so a realism prior erases it. The restore has
     # to bring back the exact value, not an average of it with generated paper.
+    #
+    # The mask is PER FRAME, not the clip-wide footprint: for a moving answer the union
+    # of every position is the swept path, and restoring through it pastes a ragged band
+    # of the reference across a correctly restyled clip. Measured on the real O-17 output,
+    # where that union was 12.6% of the frame.
     reference = _moving_clip()
     footprint = gate.answer_footprint(reference)
     destroyed = [np.full_like(f, 243) for f in reference]
     restored = gate.restore_region(reference, destroyed, footprint)
-    for out, ref, gen in zip(restored, reference, destroyed):
-        assert np.array_equal(out[footprint], ref[footprint])
-        assert np.array_equal(out[~footprint], gen[~footprint])
+    masks = gate.per_frame_masks(reference)
+    for out, ref, gen, mask in zip(restored, reference, destroyed, masks):
+        assert np.array_equal(out[mask], ref[mask])
+        assert np.array_equal(out[~mask], gen[~mask])
+
+
+def test_per_frame_mask_is_smaller_than_the_swept_path() -> None:
+    # The whole point: one frame's answer is a fraction of everywhere it ever goes.
+    reference = _moving_clip()
+    swept = gate.answer_footprint(reference).sum()
+    largest = max(int(m.sum()) for m in gate.per_frame_masks(reference))
+    assert largest < swept, "a per-frame mask must be tighter than the clip-wide union"
 
 
 def test_families_are_split_by_whether_their_answer_can_be_restored() -> None:

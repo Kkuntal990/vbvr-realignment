@@ -121,6 +121,30 @@ def decode(path: Path) -> list[np.ndarray]:
     return frames
 
 
+def background_frames(reference: list[np.ndarray]) -> np.ndarray:
+    """Stack the frames a background median should be estimated from.
+
+    Every clip is padded to Cosmos's 93-frame chunk by REPEATING ITS FINAL FRAME. Left in,
+    that hold dominates a temporal median: the median becomes the final state, the answer
+    in the final frame stops deviating from it, and a median-based mask misses precisely
+    the frame the answer lives in. Measured on the real O-17 output -- the restored disc
+    came back as the generated grey rather than the reference teal.
+
+    So trailing duplicates are dropped first. This is our own padding artifact, not a
+    property of the source render.
+
+    Args:
+        reference: Frames of the deterministic render.
+
+    Returns:
+        The frames to estimate a background from, as an int16 stack.
+    """
+    end = len(reference)
+    while end > 2 and np.array_equal(reference[end - 1], reference[end - 2]):
+        end -= 1
+    return np.stack(reference[:end]).astype(np.int16)
+
+
 def answer_footprint(reference: list[np.ndarray]) -> np.ndarray:
     """Find the pixels the answer occupies, from the REFERENCE clip.
 
@@ -135,7 +159,7 @@ def answer_footprint(reference: list[np.ndarray]) -> np.ndarray:
         A boolean HxW mask, true where anything moved across the clip.
     """
     stack = np.stack(reference).astype(np.int16)
-    background = np.median(stack, axis=0)
+    background = np.median(background_frames(reference), axis=0)
     deviation = np.abs(stack - background).max(axis=3).max(axis=0)
     return deviation > MOVING_PIXEL_DELTA
 
@@ -187,6 +211,28 @@ def compare_footprints(
     return metrics, reasons
 
 
+def per_frame_masks(reference: list[np.ndarray]) -> list[np.ndarray]:
+    """Where the answer sits in EACH frame, rather than anywhere across the clip.
+
+    ``answer_footprint`` returns one mask for the whole clip, which is the union of every
+    position the answer ever occupies. For a static marker that is the answer's outline;
+    for a MOVING answer it is the swept path. Measured on O-17: the travelling disc makes
+    that union 12.6% of the frame, and restoring through it pastes a ragged band of the
+    reference's fabric across a clip that had been restyled correctly.
+
+    So the mask has to be per frame: this frame's deviation from the static background.
+
+    Args:
+        reference: Frames of the deterministic render.
+
+    Returns:
+        One boolean HxW mask per frame.
+    """
+    stack = np.stack(reference).astype(np.int16)
+    background = np.median(background_frames(reference), axis=0)
+    return [(np.abs(frame - background).max(axis=2) > MOVING_PIXEL_DELTA) for frame in stack]
+
+
 def restore_region(
     reference: list[np.ndarray], candidate: list[np.ndarray], footprint: np.ndarray
 ) -> list[np.ndarray]:
@@ -196,18 +242,24 @@ def restore_region(
     pixels with generated ones and shift the very colour being restored, which for O-17
     is the label itself.
 
+    ``footprint`` is accepted for the static case and as a fallback, but the paste is
+    driven by PER-FRAME masks: see ``per_frame_masks`` for why the clip-wide union is the
+    wrong shape once the answer moves.
+
     Args:
         reference: Deterministic render frames.
         candidate: Generated frames, same length.
-        footprint: Where the answer lives.
+        footprint: Clip-wide answer footprint, used only if a frame's own mask is empty.
 
     Returns:
         Candidate frames with the answer region replaced.
     """
     restored = []
-    for source, generated in zip(reference, candidate):
+    for source, generated, mask in zip(reference, candidate, per_frame_masks(reference)):
+        if not mask.any():
+            mask = footprint
         merged = generated.copy()
-        merged[footprint] = source[footprint]
+        merged[mask] = source[mask]
         restored.append(merged)
     return restored
 
