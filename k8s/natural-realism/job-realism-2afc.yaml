@@ -1,3 +1,21 @@
+# 2AFC REALISM PROBE for the render arms.
+#
+# Three reads, all order-balanced:
+#   1. arm-vs-arm base vs wear, all ten clips -- does --wear look more photographic?
+#   2. arm-vs-arm wear vs infinigen, O-39 only -- does real organic geometry beat wear?
+#   3. vs-reference, each arm against the hand-edited corn maze -- how far from a photo?
+#
+# (1) and (2) are preference rates with chance at 0.500. (3) is the judge's accuracy at
+# picking the real photograph: 1.000 means our render is trivially detectable, 0.500 means
+# it has arrived. Only (3) is absolute, and it rests on the single photoreal reference we
+# have, so its n is small and the report says so.
+#
+# Config is copied from job-blind-ab.yaml rather than reasoned from scratch, because that
+# job encodes three measured facts: the A6000 lane does NOT schedule here (rtxa6000 is
+# advertised in allocatable but never binds, and generic-gpu + product-affinity fails on
+# "Insufficient memory"), ephemeral-storage under ~30Gi gets the pod EVICTED mid-install by
+# the vLLM/torch/CUDA wheels, and Nautilus admission requires every limit/request ratio
+# <= 1.2.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -14,93 +32,97 @@ spec:
       labels: {app: think-gen, task: realism-2afc}
     spec:
       restartPolicy: Never
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-            # Qwen3-VL-8B in bf16 plus a vLLM KV cache at 0.85 utilisation wants a 40GB+
-            # card. The eval-class list, not the A100 quota.
-            - matchExpressions:
-              - key: nvidia.com/gpu.product
-                operator: In
-                values: [NVIDIA-A40, NVIDIA-L40, NVIDIA-L40S, NVIDIA-RTX-A6000,
-                         Quadro-RTX-8000, NVIDIA-A10]
-              - key: kubernetes.io/hostname
-                operator: NotIn
-                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
       containers:
       - name: probe
         image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
-        env:
-        - {name: ROOT, value: "/outputs/theme-smoke/realism-v2"}
-        - {name: ANALYSIS, value: "/outputs/analysis"}
-        - {name: REFERENCE, value: "/outputs/theme-smoke/edited-frames/O-39_00_corn_maze/first_frame_edited.png"}
-        - {name: FRAMES_PER_CLIP, value: "3"}
-        - {name: HF_HOME, value: "/outputs/cache/hf"}
-        command: [bash, -lc]
+        command: [bash, -c]
         args:
         - |
-          set -euo pipefail
-          apt-get update -qq
-          apt-get install -y -qq git ffmpeg libgl1 libglib2.0-0 >/tmp/apt.log
-          nvidia-smi
-          pip install --quiet "vllm==0.11.0" "transformers>=4.57" opencv-python-headless \
-            2>&1 | tail -3
+          set -e; set -o pipefail
+          export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+          export VLLM_WORKER_MULTIPROC_METHOD=spawn
+          echo "=== realism-2afc on $(hostname) ==="
+          nvidia-smi -L || true
+          apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 2>&1 | tail -1
+          pip install -U pip 2>&1 | tail -1
+          # vLLM pulls a torch new enough for recent transformers; a transformers-only
+          # install on this image's torch 2.4.0 dies with "cannot import name 'DTensor'".
+          pip install --no-cache-dir "vllm==0.23.0" "transformers>=4.57.1" \
+            "qwen-vl-utils>=0.0.14" opencv-python-headless pillow 2>&1 | tail -3
+          ls -d "$HF_HOME"/hub/models--*Qwen3-VL-8B* >/dev/null 2>&1 \
+            && echo "[preflight] Qwen3-VL-8B cached" \
+            || echo "!!! [preflight WARN] Qwen3-VL-8B NOT under $HF_HOME"
 
-          SRC=/outputs/think-gen-realism-src
-          mkdir -p "$ANALYSIS"
+          run () {
+            echo "=== $1 ==="
+            shift
+            python "$SRC_DIR/scripts/probe/realism_2afc.py" "$@" \
+              --model "$MODEL" --frames-per-clip "$FRAMES_PER_CLIP" \
+              --max-tokens "$MAX_TOKENS"
+          }
 
-          # 1. Preference: does --wear actually look more photographic? Item-matched over
-          #    all ten clips, both presentation orders. 0.500 is "no difference".
-          echo "=== arm-vs-arm: base vs wear ==="
-          python "$SRC/scripts/probe/realism_2afc.py" \
-            --mode arm-vs-arm \
-            --arm-a "$ROOT/base" --arm-b "$ROOT/wear" \
-            --frames-per-clip "$FRAMES_PER_CLIP" \
+          run "arm-vs-arm: base vs wear (all families)" \
+            --mode arm-vs-arm --arm-a "$ROOT/base" --arm-b "$ROOT/wear" \
             --out "$ANALYSIS/realism_2afc_base_vs_wear.json"
 
-          # 2. Preference: does Infinigen geometry beat wear alone? O-39 only, because
-          #    that is the only family arm C covers.
           if [ -d "$ROOT/infinigen" ]; then
-            echo "=== arm-vs-arm: wear vs infinigen (O-39) ==="
-            python "$SRC/scripts/probe/realism_2afc.py" \
-              --mode arm-vs-arm \
-              --arm-a "$ROOT/wear" --arm-b "$ROOT/infinigen" \
+            run "arm-vs-arm: wear vs infinigen (O-39)" \
+              --mode arm-vs-arm --arm-a "$ROOT/wear" --arm-b "$ROOT/infinigen" \
               --families O-39 \
-              --frames-per-clip "$FRAMES_PER_CLIP" \
               --out "$ANALYSIS/realism_2afc_wear_vs_infinigen.json"
           else
             echo "skip wear-vs-infinigen: arm C not rendered yet"
           fi
 
-          # 3. The absolute anchor. Preference between two renders says which is better;
-          #    only this says how far either is from a photograph. One scene, because the
-          #    hand-edited corn maze is the only photoreal reference we have.
           if [ -f "$REFERENCE" ]; then
             for ARM in base wear infinigen; do
               [ -d "$ROOT/$ARM" ] || continue
-              echo "=== vs-reference: $ARM (O-39 corn_maze) ==="
-              python "$SRC/scripts/probe/realism_2afc.py" \
-                --mode vs-reference \
-                --reference "$REFERENCE" --candidate "$ROOT/$ARM" \
+              run "vs-reference: $ARM (O-39)" \
+                --mode vs-reference --reference "$REFERENCE" --candidate "$ROOT/$ARM" \
                 --families O-39 \
-                --frames-per-clip "$FRAMES_PER_CLIP" \
                 --out "$ANALYSIS/realism_2afc_ref_${ARM}.json"
             done
           else
-            echo "WARN: no reference at $REFERENCE; skipping the absolute anchor"
+            echo "!!! WARN: no reference at $REFERENCE; the absolute anchor is SKIPPED"
           fi
 
           echo "=== reports ==="
           ls -la "$ANALYSIS"/realism_2afc_*.json
+          echo "=== REALISM_2AFC_DONE ==="
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        - {name: HF_HOME, value: "/outputs/cache/hf"}
+        - {name: SRC_DIR, value: "/outputs/think-gen-realism-src"}
+        - {name: MODEL, value: "Qwen/Qwen3-VL-8B-Thinking"}
+        - {name: ROOT, value: "/outputs/theme-smoke/realism-v2"}
+        - {name: ANALYSIS, value: "/outputs/analysis"}
+        - {name: REFERENCE, value: "/outputs/theme-smoke/edited-frames/O-39_00_corn_maze/first_frame_edited.png"}
+        - {name: FRAMES_PER_CLIP, value: "3"}
+        # A forced choice needs almost no reasoning, but the Thinking variant emits it
+        # anyway and a truncated chain never reaches the "Answer:" marker. 640 and 2048
+        # have both silently truncated on this project; coverage is reported so a bad
+        # budget is visible rather than being read as a result.
+        - {name: MAX_TOKENS, value: "3072"}
+        - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+        # A100 lane, priority 0 and NO priorityClassName (CLAUDE.md: opportunistic is the
+        # H100-only exception). Never add tolerations.
         resources:
-          limits: {cpu: "8", memory: 48Gi, nvidia.com/gpu: "1"}
-          requests: {cpu: "8", memory: 48Gi, nvidia.com/gpu: "1"}
+          limits: {nvidia.com/a100: "1", cpu: "5", memory: "24Gi", ephemeral-storage: "36Gi"}
+          requests: {nvidia.com/a100: "1", cpu: "5", memory: "20Gi", ephemeral-storage: "30Gi"}
         volumeMounts:
         - {name: outputs, mountPath: /outputs}
         - {name: dev-shm, mountPath: /dev/shm}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: kubernetes.io/hostname, operator: NotIn, values: ["alveo.sdsu.edu"]}
+              - {key: nvidia.com/gpu.product, operator: In, values: ["NVIDIA-A100-SXM4-80GB"]}
       volumes:
       - name: outputs
         persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
       - name: dev-shm
-        emptyDir: {medium: Memory, sizeLimit: 16Gi}
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}
