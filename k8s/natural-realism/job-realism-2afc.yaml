@@ -65,18 +65,23 @@ spec:
             --mode arm-vs-arm --arm-a "$ROOT/base" --arm-b "$ROOT/wear" \
             --out "$ANALYSIS/realism_2afc_base_vs_wear.json"
 
-          if [ -d "$ROOT/infinigen" ]; then
+          # Require arm C COMPLETE, not merely present. This job starts while arm C is
+          # still rendering so the vLLM install overlaps it; a bare -d test would happily
+          # difference against a half-written arm and report the result as if it covered
+          # the family.
+          ARMC=$(find "$ROOT/infinigen" -name ground_truth.mp4 2>/dev/null | wc -l)
+          if [ "${ARMC:-0}" -ge 2 ]; then
             run "arm-vs-arm: wear vs infinigen (O-39)" \
               --mode arm-vs-arm --arm-a "$ROOT/wear" --arm-b "$ROOT/infinigen" \
               --families O-39 \
               --out "$ANALYSIS/realism_2afc_wear_vs_infinigen.json"
           else
-            echo "skip wear-vs-infinigen: arm C not rendered yet"
+            echo "skip wear-vs-infinigen: arm C has $ARMC/2 clips"
           fi
 
           if [ -f "$REFERENCE" ]; then
             for ARM in base wear infinigen; do
-              [ -d "$ROOT/$ARM" ] || continue
+              [ "$(find "$ROOT/$ARM" -name ground_truth.mp4 2>/dev/null | wc -l)" -ge 2 ] || continue
               run "vs-reference: $ARM (O-39)" \
                 --mode vs-reference --reference "$REFERENCE" --candidate "$ROOT/$ARM" \
                 --families O-39 \
