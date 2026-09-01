@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-dar-prepare-smoke
+  namespace: svcl-self-improve
+  labels: {app: natural-dar, task: prepare-smoke}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: natural-dar, task: prepare-smoke}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: prepare
+          image: python:3.11-slim
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -e
+              set -o pipefail
+              apt-get update -qq
+              apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 >/tmp/apt.log
+              pip install --no-cache-dir 'numpy<3' opencv-python-headless
+              cd /outputs/think-gen-src-dar-33942eb
+              python -m scripts.dar.prepare_smoke \
+                --render-root /outputs/dar-smoke/render \
+                --output-root /outputs/dar-smoke/data \
+                2>&1 | tee /outputs/logs/natural-dar-prepare-smoke.log
+          resources:
+            requests: {cpu: "8", memory: 24Gi}
+            limits: {cpu: "8", memory: 24Gi}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
