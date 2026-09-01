@@ -2006,3 +2006,72 @@ no colour key — SAM readout still wanted before scale).
 - Artifacts: `/outputs/natural-alt/runs/nb-v1/`, job `k8s/natural-alt/job-ccnf-nb-o24.yaml`,
   commit 62cdfa3..HEAD; billiards candidates 0/5 accepted so far (ball placement drift
   1.8–6 radii); maze untested.
+
+## 2026-09-01 — CORRECTION to nb-v1, and ltx-v1-h100 (LTX-2.5, 4 families)
+
+### The nb-v1 verdict above is WITHDRAWN: the gate was blind on that item
+
+The entry dated 2026-08-31 reads "the model under test failed the item 2/2". **That is not
+supported.** The CCNF control battery had never been run on these inputs
+(`/outputs/natural-alt/` held only `input` and `runs`). Run 2026-09-01, it reported
+**O-24__nb 7/10 with BOTH positive controls rejected** — `natural_positive`, a clip
+composited to show the EXACT correct answer, got the same G3 message as every generated
+clip. A gate that rejects a known-correct clip cannot distinguish right from wrong, so the
+nb-v1 clips were never evidence about the model.
+
+**Root cause is an ALL-ONES mask, not an empty one.** `readout_o24` does not read the
+layout's detector spec; it calls `hsv_ranges_for`, which reads `hsv_lo`/`hsv_hi` off the
+layout OBJECTS. A photographic plate's objects carry `"hsv": None` (wood has no hue), so
+the fallback `(0,0,0)-(180,255,255)` fires and matches **399360 of 399360 px**. One
+component covers the frame, no pose resolves, every domino reads STANDING. An all-ones mask
+is worse than an empty one: it looks valid.
+
+Fix (`has_colour_key` + `background_body_mask`, commit b805632): LAB distance from a
+domino-free background made by inpainting the bodies out of frame 0 — sound because G2b
+already guarantees a locked camera. **Chosen by measurement against the known answer:**
+background difference recovered `fallen {1,2}` exactly (84/81 deg for the pair, 0.2-0.5 for
+the six standing); Otsu-on-L read all eight as fallen and was rejected.
+
+After: **O-24__nb 9/10, every testable control correct** (remaining failure is a missing
+abstract twin CLIP, not a gate defect). **O-15 / O-32 / G-21 unchanged at 29/29** — they
+declare real colour keys and keep the HSV path. **STILL OPEN:** the `hsv_ranges_for`
+fallback is unguarded for every other family; the next photographic plate hits this trap.
+
+### ltx-v1-h100 — LTX-2.5, 4 families x 2 seeds, 8/8 generated, 0/8 ACCEPT
+
+Model swapped because a benchmark run only on a weak generator cannot separate "the
+instrument works" from "the model is bad". Wan2.2 is absent from the current Artificial
+Analysis i2v top seven; LTX-2.5 is in it. `Lightricks/LTX-2.5-Diffusers`, 832x480x81,
+H100-80GB (opportunistic), ~90-105 s/clip after a ~7 min warmup clip.
+
+| family | plate | camera shift px | failure |
+|---|---|---|---|
+| O-32 ramp | composite | **0.23 / 0.31** | ball rolls but **never comes to rest** — endpoint off 111.5 / 122.4 px, still drifting 24.8 / 30.9 px over the last 8 frames |
+| O-24 dominoes | photo | 0.51 / 0.47 | topples correctly then the falling dominoes **vanish** (area < 50% of initial); 3-8 correctly untouched across the gap |
+| G-21 curtain | composite | 1.56 / 0.78 | curtain **grows to 1.96 / 1.93x** instead of dropping; revealed disc falls to 0.11 of initial area |
+| O-15 billiards | composite | **15.91 / 8.98** | does not attempt the task — pans the camera, reinterprets the scene |
+
+- **Through-line is object non-conservation, not bad physics.** Only O-32 keeps its object
+  intact, and there the error is a clean replicated physics failure of exactly the kind this
+  benchmark exists to measure. Contrast Wan on the same O-24 plate: over-cascade.
+- **Two hypotheses formed during the run and abandoned:** camera drift does NOT track plate
+  realism (the composite ramp held steadier than the photograph), and billiards' instability
+  looks scene-specific, not plate-specific. Do not quote either.
+- **G-21's background gates are near-vacuous** — only 0.083 of the frame lies outside its
+  declared motion tube (bar 0.1). The gate says so itself; do not weight its G2b flag.
+- Every verdict was read from generated pixels by the repaired readout
+  (`detection: layout+bgdiff` on O-24), which did not exist that morning.
+- Artifacts: `/outputs/natural-alt/runs/ltx-v1-h100/` (+ per-clip `gate_ccnf.json`,
+  `gate_summary.json`), `k8s/natural-alt/job-ltx-families-h100.yaml`, commits 93496d6
+  (backend) .. 0239538.
+
+**Bring-up cost, five sequential blockers, ~1 h each:** repo `gated=auto`; torch 2.4.0
+cannot import the pipeline (diffusers 0.40.0 needs `torch>=2.6` — the project-standard
+`pytorch:2.4.0` image is a Wan-era pin that will block every newer family); `LTX2Pipeline`
+is TEXT-to-video and has no `image` param (use `LTX2ImageToVideoPipeline`); PyAV required
+(the i2v path h264-recompresses the plate at `image_crf`); and **48 GB cards OOM** — the
+staged transformer is ~38 GB bf16 with no quantized variant, and `enable_model_cpu_offload`
+swaps whole COMPONENTS, so 42.73 GiB was allocated on a 44.39 GiB card. **A100/H100-80GB
+only**; the opportunistic H100 lane scheduled in ~12 min against 60+ min unscheduled on
+priority-0 A100. Own-goal worth remembering: `cat file | head -N` under `set -o pipefail`
+SIGPIPEs and failed the job AFTER a clean "8 generated, 0 failed", triggering a full re-run.
