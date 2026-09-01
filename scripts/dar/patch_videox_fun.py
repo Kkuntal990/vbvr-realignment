@@ -69,6 +69,15 @@ def patch_trainer(root: Path) -> Path:
     )
     text = replace_once(
         text,
+        '        enable_camera_info=args.train_mode == "control_camera_ref"\n'
+        "    )",
+        '        enable_camera_info=args.train_mode == "control_camera_ref",\n'
+        "        enable_inpaint=args.add_inpaint_info,\n"
+        "    )",
+        "inpaint dataset passthrough",
+    )
+    text = replace_once(
+        text,
         '                if args.train_mode == "control_camera_ref":\n'
         '                    control_camera_values = batch["control_camera_values"].to(weight_dtype)\n',
         '                if args.train_mode == "control_camera_ref":\n'
