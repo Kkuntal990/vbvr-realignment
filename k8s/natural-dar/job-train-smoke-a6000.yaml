@@ -63,8 +63,8 @@ spec:
             - {name: PYTHONUNBUFFERED, value: "1"}
             - {name: NCCL_DEBUG, value: INFO}
           resources:
-            requests: {cpu: "12", memory: 96Gi, nvidia.com/rtxa6000: "1"}
-            limits: {cpu: "12", memory: 96Gi, nvidia.com/rtxa6000: "1"}
+            requests: {cpu: "8", memory: 64Gi, nvidia.com/rtxa6000: "1"}
+            limits: {cpu: "8", memory: 64Gi, nvidia.com/rtxa6000: "1"}
           volumeMounts:
             - {name: outputs, mountPath: /outputs}
             - {name: dev-shm, mountPath: /dev/shm}
