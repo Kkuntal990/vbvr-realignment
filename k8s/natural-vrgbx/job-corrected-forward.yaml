@@ -59,6 +59,7 @@ spec:
               python vrgbx_forward_rendering.py \
                 --albedo_path "$ROOT/input/albedo.mp4" \
                 --normal_path "$ROOT/input/normal.mp4" \
+                --material_path "" --irradiance_path "" \
                 --use_reference --ref_rgb_path "$ROOT/input/reference.png" \
                 --height 480 --width 832 --num_frames 49 --fps 16 \
                 --out_dir "$ROOT/direct/run" --quality 5 --seed 42 --n_seeds 1 \
