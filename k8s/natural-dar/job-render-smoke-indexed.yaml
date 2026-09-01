@@ -70,7 +70,7 @@ spec:
                 --families "${FAMILY}" --variants "${VARIANTS}" --num-samples 5 \
                 --resolution 512 --samples 8 --scene-detail real --camera perspective \
                 --camera-tilt 0 --sun --real-geometry --asset-tier v2 \
-                --aov --normal-space world --overwrite --engine cycles --device cuda \
+                --aov --normal-space world --overwrite --engine cycles --device optix \
                 2>&1 | tee "/outputs/logs/natural-dar-render-${FAMILY}.log"
           env:
             - name: JOB_COMPLETION_INDEX

@@ -23,6 +23,10 @@ spec:
               apt-get update -qq
               apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 >/tmp/apt.log
               pip install --no-cache-dir 'numpy<3' opencv-python-headless
+              while [ "$(find /outputs/dar-smoke/render -name ground_truth.mp4 2>/dev/null | wc -l)" -lt 60 ]; do
+                echo "waiting for 60 deterministic clips"
+                sleep 30
+              done
               cd /outputs/think-gen-src-dar-33942eb
               python -m scripts.dar.prepare_smoke \
                 --render-root /outputs/dar-smoke/render \
