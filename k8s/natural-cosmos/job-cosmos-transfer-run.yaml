@@ -97,6 +97,22 @@ spec:
 
           echo "=== generated clips ==="
           find "$OUT" -name "*.mp4" | wc -l
+
+          # Nothing generated here is trustworthy until the answer has been checked.
+          # O-17 and G-168 get their answer region composited back byte-exact; O-15,
+          # O-39 and O-24 carry distributed answers that cannot be repaired, so they are
+          # verified and rejected on failure. A family accepting 0 of N is a result about
+          # the route, not a threshold to relax.
+          pip install --quiet OpenEXR
+          python "$SRC/scripts/themes/gate_cosmos_output.py" \
+            --generated "$OUT" \
+            --reference /outputs/theme-smoke/cosmos-in \
+            --manifest "$INPUTS/prepare_report.json" \
+            --output /outputs/cosmos-transfer/final-v1 \
+            --report /outputs/analysis/cosmos_gate_v1.json
+
+          echo "=== accepted clips ==="
+          find /outputs/cosmos-transfer/final-v1 -name "final.mp4" | wc -l
         resources:
           limits: {cpu: "12", memory: 96Gi, ephemeral-storage: 60Gi, nvidia.com/a100: "1"}
           requests: {cpu: "8", memory: 64Gi, ephemeral-storage: 40Gi, nvidia.com/a100: "1"}
