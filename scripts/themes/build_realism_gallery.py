@@ -8,8 +8,8 @@ against the arm they judge, because "which looks better" is exactly the question
 will otherwise answer by vibes.
 
 Clips are transcoded down before embedding: a data-URI page has a hard 16 MB ceiling and
-base64 inflates by a third. 640 px at CRF 30 is plenty to judge material, wear and
-silhouette; it is NOT enough to judge fine texture, so the page says so.
+base64 inflates by a third. The default 960 px at CRF 22 keeps surface texture legible,
+which matters because texture is most of what separates these arms.
 
 Example::
 
@@ -63,8 +63,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--twoafc", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--width", type=int, default=640)
-    parser.add_argument("--crf", type=int, default=30)
+    # 960/CRF22 measured at 1.32 MB for ten clips, so three arms sit near 3 MB against a
+    # 14 MB budget. The earlier 640/CRF30 default came in at 0.29 MB -- it left most of the
+    # budget unspent while blurring away the surface texture this page exists to compare.
+    parser.add_argument("--width", type=int, default=960)
+    parser.add_argument("--crf", type=int, default=22)
     parser.add_argument("--max-mb", type=float, default=14.0)
     return parser.parse_args()
 
@@ -264,8 +267,8 @@ video {{ width:100%; border-radius:5px; background:#000; display:block; }}
 <h1>Render Realism Arms</h1>
 <p class="sub">Every arm renders the same scene from the same latent state at the same
 camera. Only the render flags differ, so anything you can see between two clips is the
-flag. Compressed to {args.width}px / CRF {args.crf} to fit an embedded page &mdash; enough
-to judge material, wear and silhouette, not fine texture.</p>
+flag. Compressed to {args.width}px / CRF {args.crf} to fit an embedded page &mdash; surface
+texture stays legible, but judge fine grain from the originals on the PVC.</p>
 <ul class="legend">{legend}</ul>
 {headline}
 {"".join(rows)}
