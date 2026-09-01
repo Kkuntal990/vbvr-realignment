@@ -1,0 +1,124 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: realism-ab-render
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: realism-ab-render}
+spec:
+  backoffLimit: 4
+  completions: 1
+  parallelism: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: realism-ab-render}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A2, NVIDIA-A40, NVIDIA-GeForce-RTX-2080-Ti,
+                         Tesla-V100-PCIE-16GB, Tesla-V100-SXM2-16GB,
+                         Tesla-V100-SXM2-32GB, NVIDIA-L40, NVIDIA-L40S, NVIDIA-A10,
+                         NVIDIA-L4, NVIDIA-GeForce-RTX-3090, NVIDIA-GeForce-RTX-4090,
+                         NVIDIA-RTX-A4000, NVIDIA-RTX-A5000, NVIDIA-RTX-A6000,
+                         NVIDIA-RTX-4000-Ada-Generation, NVIDIA-RTX-5000-Ada-Generation,
+                         Quadro-RTX-6000, Quadro-RTX-8000, NVIDIA-TITAN-RTX, Tesla-T4]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        env:
+        - {name: SAMPLES, value: "1"}
+        - {name: VARIANT_SPECS, value: "O-15:billiards_table O-15:air_hockey_table O-39:corn_maze O-39:hedge_maze O-24:wooden_dominoes O-24:slate_tiles O-17:watercolour_paper O-17:tie_dye_fabric G-168:packing_crates G-168:paving_slabs"}
+        - {name: RESOLUTION, value: "1280"}
+        - {name: RESOLUTION_Y, value: "720"}
+        - {name: CYCLES_SAMPLES, value: "32"}
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl jq xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 \
+            libwayland-client0 >/tmp/apt.log
+          nvidia-smi
+          curl -fL --retry 4 \
+            https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz \
+            -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          BLENDER=/opt/blender-4.3.2-linux-x64/blender
+          pip install --quiet opencv-python-headless
+
+          SRC=/outputs/think-gen-realism-src
+          WS=/outputs/theme-real-v3-workspace
+          ROOT=/outputs/theme-smoke/realism-v2
+
+          # Arm A is RE-RENDERED rather than reusing /outputs/theme-smoke/cosmos-in, even
+          # though that run used these exact flags. The comparison must differ in ONE
+          # thing; reusing an older render would also carry whatever else changed in the
+          # code since. CLAUDE.md: differencing arms that differ in more than the
+          # intervention has already manufactured one false finding on this project.
+          render_arm () {
+            local ARM="$1"; shift
+            local OUT="$ROOT/$ARM"
+            for SPEC in $VARIANT_SPECS; do
+              FAMILY=${SPEC%%:*}; VARIANT=${SPEC##*:}
+              case "$FAMILY" in
+                O-24|G-168) IN="$WS/outputs/theme-smoke/review-recovered" ;;
+                *)          IN="$WS/outputs/theme-smoke/review-v2" ;;
+              esac
+              HAVE=$(ls $OUT/$FAMILY/*/variants/$VARIANT/ground_truth.mp4 2>/dev/null | wc -l) || HAVE=0
+              if [ "${HAVE:-0}" -ge "$SAMPLES" ]; then
+                echo "skip $ARM/$FAMILY/$VARIANT -- already complete"; continue
+              fi
+              echo "=== [$ARM] $FAMILY / $VARIANT (extra: $*) ==="
+              "$BLENDER" --background --python-exit-code 1 \
+                --python "$SRC/scripts/themes/render_real_variants_blender.py" -- \
+                --input-root "$IN" \
+                --assets-root "$WS/assets/theme-real-v3/textures" \
+                --hdri-root "$WS/assets/theme-real-v3/hdri" \
+                --pbr-root "$WS/assets/theme-real-v3/pbr" \
+                --families "$FAMILY" --variants "$VARIANT" --num-samples "$SAMPLES" \
+                --resolution "$RESOLUTION" --resolution-y "$RESOLUTION_Y" \
+                --samples "$CYCLES_SAMPLES" \
+                --scene-detail real --overwrite \
+                --engine cycles --device optix --camera perspective --camera-tilt 0 \
+                --sun --camera-response --real-geometry --asset-tier v2 \
+                "$@" \
+                --output-root "$OUT" </dev/null
+            done
+          }
+
+          # Arm A: exactly the flags that produced the Cosmos inputs.
+          render_arm base
+          # Arm B: the SAME, plus --wear. One flag is the whole difference.
+          render_arm wear --wear
+
+          echo "=== clip counts ==="
+          for ARM in base wear; do
+            printf '%s %s\n' "$ARM" "$(find $ROOT/$ARM -name ground_truth.mp4 | wc -l)"
+          done
+          echo "=== geometry check (must read 1280x720) ==="
+          for f in $(find "$ROOT" -name ground_truth.mp4 | head -4); do
+            printf '%s ' "$f"
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames \
+              -of csv=p=0 "$f"
+          done
+        resources:
+          limits: {cpu: "6", memory: 24Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "6", memory: 24Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}
