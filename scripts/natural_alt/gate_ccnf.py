@@ -72,6 +72,10 @@ COLOUR_FAMILIES = ("O-32", "O-15")
 FROZEN_THRESHOLDS: dict[str, float | int] = {
     "sample_count": 16,
     "g1_ssim_min": 0.85,
+    # LAB distance above which a pixel differs from the domino-free background.  Only
+    # consulted when the colour key finds nothing (photographic plates); calibrated on the
+    # O-24__nb natural_positive control, where it recovers fallen={1,2} exactly.
+    "o24_bgdiff_lab_threshold": 30,
     "g2_tube_dilate_frac": 0.05,
     "g2_shadow_lobe_heights": 3.0,
     "g2_min_outside_frac": 0.03,
@@ -1196,6 +1200,73 @@ def domino_state(measure: dict[str, Any]) -> str:
     return AMBIGUOUS
 
 
+def has_colour_key(obj: dict[str, Any]) -> bool:
+    """Whether ``obj`` declares an HSV key that can actually select it.
+
+    This exists because the fallback in :func:`hsv_ranges_for` is ``(0,0,0)-(180,255,255)``,
+    which matches EVERY pixel.  On the abstract twins and the saturated Blender composites
+    every object carries a real key, so the fallback never fires.  On a photographic plate
+    the objects carry ``"hsv": None`` (a wood domino has no hue to key on) and the fallback
+    silently yields an all-ones mask -- 399360 of 399360 px on O-24__nb.  That is worse than
+    an empty mask: one component covers the whole frame, every pose is unresolvable, and the
+    readout reports STANDING for everything, rejecting even a known-correct clip.
+
+    Args:
+        obj: A layout object.
+
+    Returns:
+        True when a usable colour key is present.
+    """
+    if obj.get("hsv_ranges"):
+        return True
+    return obj.get("hsv_lo") is not None and obj.get("hsv_hi") is not None
+
+
+def domino_background(frame0: np.ndarray, boxes: Sequence[Sequence[int]]) -> np.ndarray:
+    """Estimate the domino-free background by inpainting the dominoes out of frame 0.
+
+    Args:
+        frame0: The clip's first frame (G1 has already tied it to the accepted plate).
+        boxes: Per-domino ``[x0, y0, x1, y1]`` from the layout.
+
+    Returns:
+        A BGR image of the scene with the domino bodies filled in from their surroundings.
+    """
+    hole = np.zeros(frame0.shape[:2], np.uint8)
+    for x0, y0, x1, y1 in boxes:
+        hole[int(y0) : int(y1) + 1, int(x0) : int(x1) + 1] = 255
+    return cv2.inpaint(frame0, hole, 5, cv2.INPAINT_TELEA)
+
+
+def background_body_mask(
+    frame: np.ndarray, background: np.ndarray, band: tuple[int, int], threshold: int
+) -> np.ndarray:
+    """Colour-free domino body mask: LAB distance from the domino-free background.
+
+    The shipped detector keys HSV colour, which is fine on the abstract twins and on the
+    saturated Blender composites but matches **zero pixels** on a photographic plate (wood
+    dominoes on a walnut table).  Differencing works instead because the camera is locked --
+    a guarantee G2b already enforces -- so anything that differs from the empty scene inside
+    the domino band is a body, whatever colour it is.
+
+    Args:
+        frame: Current frame, BGR.
+        background: Output of :func:`domino_background`.
+        band: ``(y0, y1)`` rows the dominoes can occupy, standing or fallen.
+        threshold: Minimum summed LAB channel distance to count as body.
+
+    Returns:
+        A boolean mask, non-zero only inside the band.
+    """
+    distance = cv2.absdiff(
+        cv2.cvtColor(frame, cv2.COLOR_BGR2LAB), cv2.cvtColor(background, cv2.COLOR_BGR2LAB)
+    ).sum(axis=2)
+    mask = np.zeros(frame.shape[:2], np.uint8)
+    y0, y1 = band
+    mask[y0:y1, :] = (distance[y0:y1, :] > threshold).astype(np.uint8) * 255
+    return mask.astype(bool)
+
+
 def readout_o24(frames: np.ndarray, inputs: ItemInputs, abstract: bool) -> GateReport:
     """Dominoes: fallen set, standing set, persistence and fall order vs the twin answer."""
     thr = FROZEN_THRESHOLDS
@@ -1212,14 +1283,41 @@ def readout_o24(frames: np.ndarray, inputs: ItemInputs, abstract: bool) -> GateR
     # the expected direction is recorded for the report only.
     direction = 0
     expected_direction = -1 if str(expected.get("fall_direction", "right")) == "left" else 1
+    # A photographic plate declares no HSV key (wood has no hue to key on), and
+    # hsv_ranges_for's fallback matches EVERY pixel -- so the body mask is all-ones, every
+    # pose is unresolvable and G3 rejects even a known-correct clip (measured on O-24__nb:
+    # the natural_positive control REJECTed).  With no key, switch to a background
+    # difference, which recovered the correct fallen set exactly on that same control.
+    boxes = [d["bbox"] for d in dominoes]
+    layout_objects = [o for o in inputs.objects if str(o.get("name", "")).startswith("domino")]
+    colour_key = bool(layout_objects) and has_colour_key(layout_objects[0])
+    if not abstract and not colour_key:
+        background = domino_background(frames[0], boxes)
+        band = (
+            min(int(b[1]) for b in boxes),
+            int(inputs.expected.get("table_y", max(int(b[3]) for b in boxes))),
+        )
+        threshold = int(thr["o24_bgdiff_lab_threshold"])
+
+        def body_mask(frame: np.ndarray) -> np.ndarray:
+            return background_body_mask(frame, background, band, threshold)
+
+        source = f"{source}+bgdiff"
+        mask0 = body_mask(frames[0])
+        for domino in dominoes:
+            domino["area0"] = int((mask0 & _rect_mask(mask0.shape, domino["bbox"])).sum())
+    else:
+
+        def body_mask(frame: np.ndarray) -> np.ndarray:
+            return cv2.morphologyEx(
+                hsv_mask(frame, ranges).astype(np.uint8), cv2.MORPH_OPEN, _OPEN_KERNEL
+            ).astype(bool)
+
     median_area = float(np.median([d["area0"] for d in dominoes]))
     min_area = max(10, int(thr["o24_min_component_frac"] * median_area))
     per_frame: list[list[dict[str, Any]]] = []
     for frame in frames:
-        mask = cv2.morphologyEx(
-            hsv_mask(frame, ranges).astype(np.uint8), cv2.MORPH_OPEN, _OPEN_KERNEL
-        ).astype(bool)
-        per_frame.append(measure_dominoes(mask, dominoes, min_area, direction))
+        per_frame.append(measure_dominoes(body_mask(frame), dominoes, min_area, direction))
     count = len(dominoes)
     fall_time: list[int | None] = [None] * count
     persist_ok = [True] * count
