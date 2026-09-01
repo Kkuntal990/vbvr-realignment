@@ -57,7 +57,12 @@ spec:
           BLENDER=/opt/blender-4.3.2-linux-x64/blender
           pip install --quiet opencv-python-headless
 
-          SRC=/outputs/think-gen-realism-src
+          # Arm C's OWN staging path. Sharing /outputs/think-gen-realism-src with the A/B
+          # job is not safe while that job runs: re-staging does `rm -rf` on the directory,
+          # and doing exactly that killed the A/B pod mid-run as it started arm B
+          # ("Python file ... could not be opened"). The isolated-source rule in CLAUDE.md
+          # is about concurrent WRITERS, and this session is one of them.
+          SRC=/outputs/think-gen-realism-c-src
           WS=/outputs/theme-real-v3-workspace
           OUT=/outputs/theme-smoke/realism-v2/infinigen
           ASSETS=/outputs/assets/infinigen
