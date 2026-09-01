@@ -23,14 +23,18 @@ spec:
               apt-get update -qq
               apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 >/tmp/apt.log
               pip install --no-cache-dir 'numpy<3' opencv-python-headless
-              while [ "$(find /outputs/dar-smoke/render -name ground_truth.mp4 2>/dev/null | wc -l)" -lt 60 ]; do
-                echo "waiting for 60 deterministic clips"
+              while [ "$(find /outputs/dar-smoke/render/O-15 -name ground_truth.mp4 2>/dev/null | wc -l)" -lt 6 ] \
+                 || [ "$(find /outputs/dar-smoke/render/O-24 -name ground_truth.mp4 2>/dev/null | wc -l)" -lt 6 ] \
+                 || [ "$(find /outputs/dar-smoke/render/O-17 -name ground_truth.mp4 2>/dev/null | wc -l)" -lt 6 ] \
+                 || [ "$(find /outputs/dar-smoke/render/O-39 -name ground_truth.mp4 2>/dev/null | wc -l)" -lt 6 ]; do
+                echo "waiting for six deterministic clips per family"
                 sleep 30
               done
               cd /outputs/think-gen-src-dar-33942eb
               python -m scripts.dar.prepare_smoke \
                 --render-root /outputs/dar-smoke/render \
                 --output-root /outputs/dar-smoke/data \
+                --train-samples 1 \
                 2>&1 | tee /outputs/logs/natural-dar-prepare-smoke.log
           resources:
             requests: {cpu: "8", memory: 24Gi}

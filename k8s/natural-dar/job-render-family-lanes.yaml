@@ -1,0 +1,203 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-dar-render-o15-a6000
+  namespace: svcl-self-improve
+  labels: {app: natural-dar, task: render-family, family: o15}
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: natural-dar, task: render-family, family: o15}
+    spec:
+      restartPolicy: Never
+      nodeSelector: {nvidia.com/gpu.product: NVIDIA-RTX-A6000}
+      containers:
+        - name: render
+          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -e
+              set -o pipefail
+              apt-get update -qq
+              apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+              nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+              curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+              tar -xJf /tmp/blender.tar.xz -C /opt
+              /opt/blender-4.3.2-linux-x64/blender --background --python-exit-code 1 --python /outputs/think-gen-src-dar-33942eb/scripts/themes/render_real_variants_blender.py -- \
+                --input-root /outputs/theme-real-v3-workspace/outputs/theme-smoke/review-v2 --output-root /outputs/dar-smoke/render \
+                --assets-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/textures --hdri-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/hdri --pbr-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/pbr \
+                --families O-15 --variants billiards_table,air_hockey_table,bowling_lane --num-samples 5 --resolution 512 --samples 8 \
+                --scene-detail real --camera perspective --camera-tilt 0 --sun --real-geometry --asset-tier v2 --aov --normal-space world --overwrite --engine cycles --device optix \
+                2>&1 | tee /outputs/logs/natural-dar-render-O-15.log
+          resources:
+            requests: {cpu: "1", memory: 8Gi, nvidia.com/rtxa6000: "1"}
+            limits: {cpu: "1", memory: 8Gi, nvidia.com/rtxa6000: "1"}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: dev-shm
+          emptyDir: {medium: Memory, sizeLimit: 8Gi}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-dar-render-o24-a6000
+  namespace: svcl-self-improve
+  labels: {app: natural-dar, task: render-family, family: o24}
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: natural-dar, task: render-family, family: o24}
+    spec:
+      restartPolicy: Never
+      nodeSelector: {nvidia.com/gpu.product: NVIDIA-RTX-A6000}
+      containers:
+        - name: render
+          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -e
+              set -o pipefail
+              apt-get update -qq
+              apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+              nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+              curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+              tar -xJf /tmp/blender.tar.xz -C /opt
+              /opt/blender-4.3.2-linux-x64/blender --background --python-exit-code 1 --python /outputs/think-gen-src-dar-33942eb/scripts/themes/render_real_variants_blender.py -- \
+                --input-root /outputs/theme-real-v3-workspace/outputs/theme-smoke/review-recovered --output-root /outputs/dar-smoke/render \
+                --assets-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/textures --hdri-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/hdri --pbr-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/pbr \
+                --families O-24 --variants wooden_dominoes,slate_tiles,brick_row --num-samples 5 --resolution 512 --samples 8 \
+                --scene-detail real --camera perspective --camera-tilt 0 --sun --real-geometry --asset-tier v2 --aov --normal-space world --overwrite --engine cycles --device optix \
+                2>&1 | tee /outputs/logs/natural-dar-render-O-24.log
+          resources:
+            requests: {cpu: "1", memory: 8Gi, nvidia.com/rtxa6000: "1"}
+            limits: {cpu: "1", memory: 8Gi, nvidia.com/rtxa6000: "1"}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: dev-shm
+          emptyDir: {medium: Memory, sizeLimit: 8Gi}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-dar-render-o17-generic
+  namespace: svcl-self-improve
+  labels: {app: natural-dar, task: render-family, family: o17}
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: natural-dar, task: render-family, family: o17}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values: [NVIDIA-RTX-A6000, NVIDIA-A40, NVIDIA-L40, NVIDIA-L40S, NVIDIA-GeForce-RTX-3090, NVIDIA-GeForce-RTX-4090, NVIDIA-A10, NVIDIA-RTX-A5000, NVIDIA-L4, NVIDIA-GeForce-RTX-2080-Ti, NVIDIA-TITAN-RTX, Quadro-RTX-6000, Quadro-RTX-8000, Tesla-T4, NVIDIA-RTX-A4000, NVIDIA-RTX-5000-Ada-Generation, NVIDIA-RTX-4000-Ada-Generation, Tesla-V100-SXM2-32GB, Tesla-V100-SXM2-16GB, Tesla-V100-PCIE-16GB, NVIDIA-GeForce-GTX-1080-Ti, NVIDIA-TITAN-Xp, NVIDIA-TITAN-X-Pascal]
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: [uicnrp-fiona2.evl.uic.edu]
+      containers:
+        - name: render
+          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -e
+              set -o pipefail
+              apt-get update -qq
+              apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+              nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+              curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+              tar -xJf /tmp/blender.tar.xz -C /opt
+              /opt/blender-4.3.2-linux-x64/blender --background --python-exit-code 1 --python /outputs/think-gen-src-dar-33942eb/scripts/themes/render_real_variants_blender.py -- \
+                --input-root /outputs/theme-real-v3-workspace/outputs/theme-smoke/review-v2 --output-root /outputs/dar-smoke/render \
+                --assets-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/textures --hdri-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/hdri --pbr-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/pbr \
+                --families O-17 --variants ink_rollers,watercolour_paper,petri_dish --num-samples 5 --resolution 512 --samples 8 \
+                --scene-detail real --camera perspective --camera-tilt 0 --sun --real-geometry --asset-tier v2 --aov --normal-space world --overwrite --engine cycles --device optix \
+                2>&1 | tee /outputs/logs/natural-dar-render-O-17.log
+          resources:
+            requests: {cpu: "1", memory: 8Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "1", memory: 8Gi, nvidia.com/gpu: "1"}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: dev-shm
+          emptyDir: {medium: Memory, sizeLimit: 8Gi}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-dar-render-o39-generic
+  namespace: svcl-self-improve
+  labels: {app: natural-dar, task: render-family, family: o39}
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: natural-dar, task: render-family, family: o39}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values: [NVIDIA-RTX-A6000, NVIDIA-A40, NVIDIA-L40, NVIDIA-L40S, NVIDIA-GeForce-RTX-3090, NVIDIA-GeForce-RTX-4090, NVIDIA-A10, NVIDIA-RTX-A5000, NVIDIA-L4, NVIDIA-GeForce-RTX-2080-Ti, NVIDIA-TITAN-RTX, Quadro-RTX-6000, Quadro-RTX-8000, Tesla-T4, NVIDIA-RTX-A4000, NVIDIA-RTX-5000-Ada-Generation, NVIDIA-RTX-4000-Ada-Generation, Tesla-V100-SXM2-32GB, Tesla-V100-SXM2-16GB, Tesla-V100-PCIE-16GB, NVIDIA-GeForce-GTX-1080-Ti, NVIDIA-TITAN-Xp, NVIDIA-TITAN-X-Pascal]
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: [uicnrp-fiona2.evl.uic.edu]
+      containers:
+        - name: render
+          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -e
+              set -o pipefail
+              apt-get update -qq
+              apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+              nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+              curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+              tar -xJf /tmp/blender.tar.xz -C /opt
+              /opt/blender-4.3.2-linux-x64/blender --background --python-exit-code 1 --python /outputs/think-gen-src-dar-33942eb/scripts/themes/render_real_variants_blender.py -- \
+                --input-root /outputs/theme-real-v3-workspace/outputs/theme-smoke/review-v2 --output-root /outputs/dar-smoke/render \
+                --assets-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/textures --hdri-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/hdri --pbr-root /outputs/theme-real-v3-workspace/assets/theme-real-v3/pbr \
+                --families O-39 --variants corn_maze,hedge_maze,hay_bale_maze --num-samples 5 --resolution 512 --samples 8 \
+                --scene-detail real --camera perspective --camera-tilt 0 --sun --real-geometry --asset-tier v2 --aov --normal-space world --overwrite --engine cycles --device optix \
+                2>&1 | tee /outputs/logs/natural-dar-render-O-39.log
+          resources:
+            requests: {cpu: "1", memory: 8Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "1", memory: 8Gi, nvidia.com/gpu: "1"}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: dev-shm
+          emptyDir: {medium: Memory, sizeLimit: 8Gi}
