@@ -5773,6 +5773,7 @@ def infinigen_template(
     index: int,
     height: float,
     max_reach: float,
+    material: bpy.types.Material | None = None,
 ) -> bpy.types.Object | None:
     """Load a baked Infinigen asset as an instancing template, clamped to a footprint.
 
@@ -5796,6 +5797,13 @@ def infinigen_template(
         index: which baked variant to load.
         height: target height in world units.
         max_reach: hard cap on horizontal extent from the stem axis, in world units.
+        material: our own material to assign in place of whatever the asset carries.
+            MEASURED 2026-09-01: appending with Infinigen's own materials rendered the
+            maize and the hedge foliage near-BLACK while our ground and bark materials in
+            the same frame were correct -- so the asset's shading did not survive the bake
+            and the 4.2 -> 4.3 append, even though its geometry did. Taking geometry from
+            Infinigen and appearance from our own tuned stack is also what the realism plan
+            actually asked Infinigen for: "real geometry rather than bump maps".
 
     Returns:
         A hidden, origin-centred template object, or None when the asset is unavailable --
@@ -5873,6 +5881,15 @@ def infinigen_template(
         print(f"NOTE: {name} still breaches reach cap; falling back to procedural")
         bpy.data.objects.remove(plant, do_unlink=True)
         return None
+
+    # Report what shading arrived, so a future black render is a fact in the log rather
+    # than something to re-derive from a picture.
+    incoming = [s.material.name if s.material else "<none>" for s in plant.material_slots]
+    print(f"NOTE: Infinigen {name} arrived with materials {incoming}")
+
+    if material is not None:
+        plant.data.materials.clear()
+        plant.data.materials.append(material)
 
     plant.name = f"infinigen_{name}_template"
     plant.location = (0.0, 0.0, -50.0)
@@ -6421,6 +6438,7 @@ def build_o39(
                     index=0,
                     height=leaf_size * 2.0,
                     max_reach=leaf_size * 0.5,
+                    material=materials["hedge"],
                 )
                 if REAL_GEOMETRY and INFINIGEN_ROOT is not None
                 else None
@@ -6438,6 +6456,7 @@ def build_o39(
                         index=0,
                         height=1.02,
                         max_reach=cell * 0.25,
+                        material=materials["crop"],
                     )
                     if INFINIGEN_ROOT is not None
                     else None
