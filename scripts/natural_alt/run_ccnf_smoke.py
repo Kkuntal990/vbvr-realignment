@@ -1246,9 +1246,17 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--out", type=Path, default=Path("/outputs/natural-alt/runs/smoke-v1"))
     parser.add_argument(
         "--family",
-        choices=SELECTABLE,
         default=None,
         help="registry key to run; the four smoke families or a ccnf_items.RESTAGE_KEYS staging",
+    )
+    parser.add_argument(
+        "--allow-unregistered-nocause",
+        action="store_true",
+        help=(
+            "Permit a safe input-directory key that is not in the CCNF registry, but only "
+            "when --arms nocause. This is for plain-I2V visual-prompt probes that have no "
+            "force layout and must never enable the ControlNet arms."
+        ),
     )
     parser.add_argument(
         "--index", type=int, default=None, help=f"0..{len(FAMILIES) - 1} into {FAMILIES}"
@@ -1303,6 +1311,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
 
+    args.arms = [arm.strip() for arm in args.arms.split(",") if arm.strip()]
+    unknown = sorted(set(args.arms) - set(ARMS))
+    if unknown:
+        parser.error(f"unknown arm(s) {unknown}")
     if args.index is not None and args.family is not None:
         parser.error("give --family or --index, not both")
     if args.index is not None:
@@ -1310,13 +1322,20 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             parser.error(f"--index {args.index} out of range 0..{len(FAMILIES) - 1}")
         args.families = [FAMILIES[args.index]]
     elif args.family is not None:
+        if args.family not in SELECTABLE:
+            safe_key = Path(args.family).name == args.family and args.family not in {"", ".", ".."}
+            if not args.allow_unregistered_nocause:
+                parser.error(
+                    f"unregistered --family {args.family!r}; pass "
+                    "--allow-unregistered-nocause for a plain-I2V probe"
+                )
+            if args.arms != ["nocause"]:
+                parser.error("an unregistered family is restricted to exactly --arms nocause")
+            if not safe_key:
+                parser.error("an unregistered family must be one safe directory name")
         args.families = [args.family]
     else:
         args.families = list(FAMILIES)
-    args.arms = [arm.strip() for arm in args.arms.split(",") if arm.strip()]
-    unknown = sorted(set(args.arms) - set(ARMS))
-    if unknown:
-        parser.error(f"unknown arm(s) {unknown}")
     return args
 
 

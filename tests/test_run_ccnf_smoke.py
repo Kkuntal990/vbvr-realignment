@@ -354,6 +354,41 @@ def test_parse_args_index_and_arms() -> None:
         runner.parse_args(["--arms", "cause,bogus"])
 
 
+def test_parse_args_allows_unregistered_plain_i2v_only_explicitly() -> None:
+    args = runner.parse_args(
+        [
+            "--family",
+            "O-15__vipe_unconstrained",
+            "--arms",
+            "nocause",
+            "--allow-unregistered-nocause",
+        ]
+    )
+    assert args.families == ["O-15__vipe_unconstrained"]
+    with pytest.raises(SystemExit):
+        runner.parse_args(["--family", "O-15__vipe_unconstrained", "--arms", "nocause"])
+    with pytest.raises(SystemExit):
+        runner.parse_args(
+            [
+                "--family",
+                "O-15__vipe_unconstrained",
+                "--arms",
+                "cause",
+                "--allow-unregistered-nocause",
+            ]
+        )
+    with pytest.raises(SystemExit):
+        runner.parse_args(
+            [
+                "--family",
+                "../escape",
+                "--arms",
+                "nocause",
+                "--allow-unregistered-nocause",
+            ]
+        )
+
+
 def test_the_arms_default_did_not_grow_so_smoke_v1_resumes_unchanged() -> None:
     """Adding an arm to ARMS must not change what an existing command line plans.
 
