@@ -56,7 +56,10 @@ spec:
         - |
           set -euo pipefail
           apt-get update -qq
-          apt-get install -y -qq git ffmpeg libgl1 libglib2.0-0 >/tmp/apt.log
+          # curl is NOT in the pytorch image and the uv installer needs it. wget and
+          # libx11-dev are what NVIDIA's own setup guide asks for.
+          apt-get install -y -qq git curl wget ffmpeg libgl1 libglib2.0-0 libx11-dev \
+            >/tmp/apt.log
           nvidia-smi --query-gpu=name,memory.total --format=csv
 
           # A SECOND isolated path, distinct from the render job's. Both jobs can be in
