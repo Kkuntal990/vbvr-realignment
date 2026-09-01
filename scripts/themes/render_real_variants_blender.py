@@ -729,6 +729,15 @@ def parse_args() -> argparse.Namespace:
         "them (currently O-39 corn_maze: a leafed maize plant in place of a cone).",
     )
     parser.add_argument(
+        "--infinigen-root",
+        type=Path,
+        default=None,
+        help="Directory of Infinigen assets baked by bake_infinigen_assets.py. With "
+        "--real-geometry, O-39's maize and hedge templates are loaded from here instead "
+        "of the hand-authored builders. Falls back to those silently per template if an "
+        "asset is missing or breaches the corridor-reach cap.",
+    )
+    parser.add_argument(
         "--wear",
         action="store_true",
         help="Curvature-driven edge wear, fine scratches and per-instance hue/roughness "
@@ -1393,6 +1402,11 @@ MIN_USERS_FOR_INSTANCE_JITTER = 8
 
 # Tier 2: swap primitive stand-ins for real modelled geometry where a builder has it.
 REAL_GEOMETRY = False
+
+# Tier 2, second source: a directory of Infinigen assets baked by
+# `bake_infinigen_assets.py`. Empty means "use the hand-authored templates", which is what
+# every render before 2026-09-01 did. Only consulted when REAL_GEOMETRY is on.
+INFINIGEN_ROOT: Path | None = None
 
 # Which generation of object authoring to build.  "v1" is every asset as shipped; "v2"
 # re-authors the answer-carrying object for families where the object -- not the plate --
@@ -5753,6 +5767,119 @@ def maize_plant_template(
     return plant
 
 
+def infinigen_template(
+    asset_root: Path,
+    factory: str,
+    index: int,
+    height: float,
+    max_reach: float,
+) -> bpy.types.Object | None:
+    """Load a baked Infinigen asset as an instancing template, clamped to a footprint.
+
+    TIER 2. `maize_plant_template` is our own hand-authored plant and it covers exactly one
+    variant; Infinigen's factories are procedural, BSD-3, pure Cycles, and use real
+    geometry rather than bump maps. The assets are baked offline by
+    ``bake_infinigen_assets.py`` because Infinigen pins ``bpy==4.2.0`` against our Blender
+    4.3.2 -- mesh files cross that version boundary, a live import would not.
+
+    The ``max_reach`` clamp is not cosmetic and is not optional. `maize_plant_template`
+    records what happens without it: unclamped blades of 0.41-0.63 units against a
+    0.667-unit cell arched across the corridors and closed the maze, 87 of 111 corridors
+    read as wall, and cell agreement fell to 11%. An Infinigen bush is far bushier than our
+    cone, so it is MORE likely to breach a corridor, not less. The asset is uniformly scaled
+    until it fits both the height and the reach budget, and a prettier canopy that deletes
+    the answer is a regression.
+
+    Args:
+        asset_root: directory the bake wrote, containing ``<Factory>/<Factory>_NN.blend``.
+        factory: dotted factory path or bare class name, e.g. ``MaizeMonocotFactory``.
+        index: which baked variant to load.
+        height: target height in world units.
+        max_reach: hard cap on horizontal extent from the stem axis, in world units.
+
+    Returns:
+        A hidden, origin-centred template object, or None when the asset is unavailable --
+        the caller then falls back to the procedural template rather than failing the run.
+    """
+    short = factory.rpartition(".")[2]
+    blend = asset_root / short / f"{short}_{index:02d}.blend"
+    if not blend.is_file():
+        print(f"NOTE: no baked Infinigen asset at {blend}; falling back to procedural")
+        return None
+
+    name = f"{short}_{index:02d}"
+    before = set(bpy.data.objects)
+    try:
+        bpy.ops.wm.append(directory=f"{blend}{os.sep}Object{os.sep}", filename=name)
+    except RuntimeError as exc:
+        print(f"NOTE: append failed for {blend}: {exc}; falling back to procedural")
+        return None
+    appended = [o for o in bpy.data.objects if o not in before]
+    meshes = [o for o in appended if o.type == "MESH" and o.data is not None]
+    if not meshes:
+        print(f"NOTE: {blend} contained no mesh; falling back to procedural")
+        for obj in appended:
+            bpy.data.objects.remove(obj, do_unlink=True)
+        return None
+
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in meshes:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    if len(meshes) > 1:
+        # One joined mesh, matching maize_plant_template: a whole field then costs one
+        # datablock and N instances instead of N x the asset's object count.
+        bpy.ops.object.join()
+    plant = bpy.context.object
+
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    corners = [plant.matrix_world @ Vector(c) for c in plant.bound_box]
+    lo = [min(c[i] for c in corners) for i in range(3)]
+    hi = [max(c[i] for c in corners) for i in range(3)]
+    extent_z = hi[2] - lo[2]
+    # Half-extent, because reach is measured from the stem axis outward.
+    reach = max(hi[0] - lo[0], hi[1] - lo[1]) / 2.0
+    if extent_z <= 0.0 or reach <= 0.0:
+        print(f"NOTE: {name} has degenerate bounds; falling back to procedural")
+        bpy.data.objects.remove(plant, do_unlink=True)
+        return None
+
+    # Uniform, and the MINIMUM of the two budgets: satisfying height alone would let a
+    # wide bush breach the corridor, which is the failure this clamp exists to prevent.
+    scale = min(height / extent_z, max_reach / reach)
+    plant.scale = (scale, scale, scale)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+
+    corners = [plant.matrix_world @ Vector(c) for c in plant.bound_box]
+    lo = [min(c[i] for c in corners) for i in range(3)]
+    hi = [max(c[i] for c in corners) for i in range(3)]
+    # Centre horizontally on the stem axis and sit the base at z=0, so the template drops
+    # into build_maze_wall's placement exactly like the procedural ones do.
+    plant.location = (
+        -(lo[0] + hi[0]) / 2.0,
+        -(lo[1] + hi[1]) / 2.0,
+        -lo[2],
+    )
+    bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+
+    final_reach = max(hi[0] - lo[0], hi[1] - lo[1]) / 2.0
+    print(
+        f"NOTE: Infinigen {name} scaled x{scale:.3f} -> height {hi[2] - lo[2]:.3f} "
+        f"reach {final_reach:.3f} (cap {max_reach:.3f})"
+    )
+    if final_reach > max_reach + 1e-4:
+        # Belt and braces: the clamp is the answer-preserving invariant, so it is asserted
+        # after the fact rather than trusted to the arithmetic above.
+        print(f"NOTE: {name} still breaches reach cap; falling back to procedural")
+        bpy.data.objects.remove(plant, do_unlink=True)
+        return None
+
+    plant.name = f"infinigen_{name}_template"
+    plant.location = (0.0, 0.0, -50.0)
+    plant.hide_render = True
+    return plant
+
+
 def build_maze_wall(
     variant: str,
     centre: Sequence[float],
@@ -6276,13 +6403,40 @@ def build_o39(
         }
         templates: dict[str, bpy.types.Object] = {}
         if variant == "hedge_maze":
-            templates["leaf"] = leaf_template(materials["hedge"], cell * 0.90 * 0.30)
+            leaf_size = cell * 0.90 * 0.30
+            # A hedge leaf is a flat cube plate. Infinigen's bush is branching foliage with
+            # real depth, which is the difference the realism plan names for this family.
+            # Reach is held to the plate's own half-extent so the canopy occupies no more
+            # of the corridor than it already did.
+            leaf = (
+                infinigen_template(
+                    INFINIGEN_ROOT,
+                    "BushFactory",
+                    index=0,
+                    height=leaf_size * 0.55,
+                    max_reach=leaf_size * 0.5,
+                )
+                if REAL_GEOMETRY and INFINIGEN_ROOT is not None
+                else None
+            )
+            templates["leaf"] = leaf or leaf_template(materials["hedge"], leaf_size)
         elif variant == "library_stacks":
             templates["book"] = book_template(materials["shelf"], cell * 0.90)
         elif variant == "corn_maze":
             if REAL_GEOMETRY:
                 # Blades are capped to a quarter of a cell so nothing reaches a corridor.
-                templates["stalk"] = maize_plant_template(
+                stalk = (
+                    infinigen_template(
+                        INFINIGEN_ROOT,
+                        "MaizeMonocotFactory",
+                        index=0,
+                        height=1.02,
+                        max_reach=cell * 0.25,
+                    )
+                    if INFINIGEN_ROOT is not None
+                    else None
+                )
+                templates["stalk"] = stalk or maize_plant_template(
                     materials["crop"], materials["crop"], max_reach=cell * 0.25
                 )
             else:
@@ -8400,8 +8554,9 @@ def main() -> None:
     if not 0 <= args.shard_index < args.num_shards:
         raise ValueError("shard-index must be in [0, num-shards)")
     args.output_root.mkdir(parents=True, exist_ok=True)
-    global REAL_GEOMETRY, ASSET_TIER, WHITE_BALANCE
+    global REAL_GEOMETRY, ASSET_TIER, WHITE_BALANCE, INFINIGEN_ROOT
     REAL_GEOMETRY = args.real_geometry
+    INFINIGEN_ROOT = args.infinigen_root
     ASSET_TIER = str(args.asset_tier)
     WHITE_BALANCE = not args.no_white_balance
     LIGHTING.hdri_root = args.hdri_root

@@ -42,11 +42,45 @@ spec:
           pip install --quiet --upgrade pip setuptools wheel
           # Base install only -- the `terrain` extra pulls landlab + pyrender and pins
           # setuptools<81, and we generate individual assets, never a terrain.
-          # gin-config is NOT declared by the base package but infinigen's internals are
-          # decorated with @gin.configurable, so the import fails without it. Measured:
-          # the first attempt died with ModuleNotFoundError: No module named 'gin'.
-          pip install --no-cache-dir "infinigen==2.0.0a1" "gin-config>=0.5" 2>&1 | tail -5
-          python -c "import infinigen, bpy, gin; print('infinigen', infinigen.__version__, '| bpy', bpy.app.version_string)"
+          #
+          pip install --no-cache-dir "infinigen==2.0.0a1" 2>&1 | tail -3
+
+          # The 2.0.0a1 alpha under-declares its dependencies: asset modules import
+          # packages at module scope that pyproject.toml never lists. Measured one failed
+          # pod at a time -- gin, then sklearn, then psutil -- so stop guessing and let
+          # the preflight resolve them. Import the factory modules, read the module name
+          # out of the ModuleNotFoundError, install it, repeat until the import succeeds
+          # or the budget runs out.
+          echo "=== import preflight ==="
+          pip_name () {
+            # A handful of import names differ from their distribution name.
+            case "$1" in
+              sklearn) echo scikit-learn ;;
+              cv2)     echo opencv-python ;;
+              PIL)     echo pillow ;;
+              gin)     echo gin-config ;;
+              OpenGL)  echo PyOpenGL ;;
+              *)       echo "$1" ;;
+            esac
+          }
+          MODULES=""
+          for F in $FACTORIES; do MODULES="$MODULES ${F%.*}"; done
+          for attempt in $(seq 1 12); do
+            MISSING=$(
+              for M in $MODULES; do
+                python -c "import $M" 2>&1 | sed -n "s/.*No module named '\([^']*\)'.*/\1/p"
+              done | sort -u | head -1
+            )
+            [ -z "$MISSING" ] && { echo "preflight clean after $((attempt - 1)) install(s)"; break; }
+            PKG=$(pip_name "$MISSING")
+            echo "attempt $attempt: missing '$MISSING' -> installing $PKG"
+            pip install --quiet --no-cache-dir "$PKG" || {
+              echo "FATAL: cannot install $PKG for missing module $MISSING"; exit 1; }
+          done
+          for M in $MODULES; do
+            python -c "import $M; print('OK', '$M')" || { echo "FATAL preflight $M"; exit 1; }
+          done
+          python -c "import infinigen, bpy; print('infinigen', infinigen.__version__, '| bpy', bpy.app.version_string)"
 
           SRC=/outputs/think-gen-realism-src
           FACTORY_ARGS=""

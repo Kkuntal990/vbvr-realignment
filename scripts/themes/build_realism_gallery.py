@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""Build a side-by-side review page comparing render-realism arms.
+
+One row per clip, one video per arm, every arm showing the SAME scene at the same camera
+and the same frame count -- the arms differ only in the render flags under test, so any
+visible difference is the flag. Where a 2AFC report is supplied its numbers are shown
+against the arm they judge, because "which looks better" is exactly the question a reader
+will otherwise answer by vibes.
+
+Clips are transcoded down before embedding: a data-URI page has a hard 16 MB ceiling and
+base64 inflates by a third. 640 px at CRF 30 is plenty to judge material, wear and
+silhouette; it is NOT enough to judge fine texture, so the page says so.
+
+Example::
+
+    python scripts/themes/build_realism_gallery.py \\
+        --arm base=/outputs/theme-smoke/realism-v2/base \\
+        --arm wear=/outputs/theme-smoke/realism-v2/wear \\
+        --twoafc /outputs/analysis/realism_2afc_base_vs_wear.json \\
+        --output realism-gallery.html
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import html
+import json
+import logging
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+FAMILY_TITLES = {
+    "O-15": "Elastic bouncing",
+    "O-17": "Subtractive colour mixing",
+    "O-24": "Domino chain gap analysis",
+    "O-39": "Maze solving",
+    "G-168": "Rectangle closest to square",
+}
+
+ARM_BLURB = {
+    "base": "Current renderer: sun, camera response, asset tier v2, real geometry.",
+    "wear": "The same, plus --wear: curvature-driven edge wear, scratches, "
+    "per-instance hue and roughness jitter.",
+    "infinigen": "The same as wear, plus Infinigen procedural organics replacing the "
+    "primitive stand-ins.",
+}
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--arm",
+        action="append",
+        required=True,
+        metavar="LABEL=PATH",
+        help="render root for one arm; repeat, order is preserved in the page",
+    )
+    parser.add_argument("--twoafc", type=Path, default=None)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--width", type=int, default=640)
+    parser.add_argument("--crf", type=int, default=30)
+    parser.add_argument("--max-mb", type=float, default=14.0)
+    return parser.parse_args()
+
+
+def shrink(src: Path, dst: Path, width: int, crf: int) -> Path | None:
+    """Transcode one clip small enough to embed. Returns None if ffmpeg fails."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-i",
+        str(src),
+        "-vf",
+        f"scale={width}:-2",
+        "-c:v",
+        "libx264",
+        "-crf",
+        str(crf),
+        "-preset",
+        "veryfast",
+        "-an",
+        str(dst),
+    ]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0 or not dst.is_file():
+        logger.warning("ffmpeg failed for %s: %s", src, result.stderr.strip()[:200])
+        return None
+    return dst
+
+
+def embed(path: Path | None, budget: dict[str, float]) -> str:
+    """Inline a clip as a data URI, or say plainly why it is not there."""
+    if path is None or not path.is_file():
+        return '<div class="missing">not rendered</div>'
+    size_mb = path.stat().st_size / 1e6
+    if budget["used"] + size_mb > budget["cap"]:
+        return f'<div class="missing">omitted, page budget ({size_mb:.1f} MB)</div>'
+    budget["used"] += size_mb
+    data = base64.b64encode(path.read_bytes()).decode()
+    return (
+        f'<video controls muted loop playsinline preload="metadata" '
+        f'src="data:video/mp4;base64,{data}"></video>'
+    )
+
+
+def find_clips(root: Path) -> dict[str, Path]:
+    """Map ``family/sample/variant`` to its clip under a render root."""
+    return {
+        f"{c.parts[-5]}/{c.parts[-4]}/{c.parts[-2]}": c
+        for c in sorted(root.glob("*/*/variants/*/ground_truth.mp4"))
+    }
+
+
+def load_2afc(path: Path | None) -> dict[str, Any]:
+    """Read a 2AFC report into ``{clip_key: metrics}`` plus its overall row."""
+    if path is None or not path.is_file():
+        return {}
+    report = json.loads(path.read_text())
+    per_clip = {row["label"]: row for row in report.get("per_clip", [])}
+    return {
+        "overall": report.get("overall", {}),
+        "per_clip": per_clip,
+        "notes": report.get("notes", []),
+        "mode": report.get("mode", ""),
+    }
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    args = parse_args()
+
+    arms: list[tuple[str, Path]] = []
+    for spec in args.arm:
+        label, _, path = spec.partition("=")
+        if not path:
+            raise SystemExit(f"--arm needs LABEL=PATH, got {spec!r}")
+        arms.append((label, Path(path)))
+
+    clips_by_arm = {label: find_clips(root) for label, root in arms}
+    every_key = sorted({k for m in clips_by_arm.values() for k in m})
+    if not every_key:
+        raise SystemExit("no clips found under any arm root")
+
+    twoafc = load_2afc(args.twoafc)
+    budget = {"used": 0.0, "cap": args.max_mb}
+    tmp = Path(tempfile.mkdtemp(prefix="realism-gallery-"))
+    rows: list[str] = []
+
+    try:
+        for key in every_key:
+            family = key.split("/")[0]
+            title = FAMILY_TITLES.get(family, family)
+            variant = key.split("/")[-1]
+            cells = []
+            for label, _ in arms:
+                src = clips_by_arm[label].get(key)
+                small = None
+                if src is not None:
+                    small = shrink(
+                        src,
+                        tmp / label / f"{key.replace('/', '_')}.mp4",
+                        args.width,
+                        args.crf,
+                    )
+                cells.append(
+                    f"<figure><figcaption>{html.escape(label)}</figcaption>"
+                    f"{embed(small, budget)}</figure>"
+                )
+            metric = twoafc.get("per_clip", {}).get(key)
+            metric_html = ""
+            if metric and metric.get("rate") is not None:
+                metric_html = (
+                    f'<p class="metric">2AFC {metric["rate"]:.3f} '
+                    f"(orders {metric['rate_ab']}/{metric['rate_ba']}, "
+                    f"coverage {metric['coverage']:.2f})</p>"
+                )
+            rows.append(
+                f'<section class="clip">'
+                f'<div class="head"><h3>{html.escape(title)} '
+                f'<span class="variant">{html.escape(variant)}</span></h3></div>'
+                f'<div class="grid">{"".join(cells)}</div>'
+                f"{metric_html}</section>"
+            )
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    legend = "".join(
+        f"<li><b>{html.escape(label)}</b> &mdash; "
+        f"{html.escape(ARM_BLURB.get(label, 'render arm'))}</li>"
+        for label, _ in arms
+    )
+    overall = twoafc.get("overall", {})
+    headline = ""
+    if overall.get("rate") is not None:
+        headline = (
+            f'<p class="headline">2AFC overall <b>{overall["rate"]:.3f}</b> '
+            f"over {overall['n']} judgements, coverage {overall['coverage']:.2f}, "
+            f"position bias {overall.get('position_bias')}. "
+            + html.escape(" ".join(twoafc.get("notes", [])))
+            + "</p>"
+        )
+
+    page = f"""<title>Render Realism Arms</title>
+<style>
+:root {{ --bg:#f2f4f3; --panel:#fff; --ink:#141a18; --ink2:#5b6663; --rule:#d7dedb;
+  --accent:#2f6d52; --accent-bg:rgba(47,109,82,.10); }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
+  --bg:#0e1413; --panel:#161d1b; --ink:#e7edea; --ink2:#9daaa6; --rule:#28322f;
+  --accent:#79c7a0; --accent-bg:rgba(121,199,160,.14); }} }}
+:root[data-theme="dark"] {{ --bg:#0e1413; --panel:#161d1b; --ink:#e7edea; --ink2:#9daaa6;
+  --rule:#28322f; --accent:#79c7a0; --accent-bg:rgba(121,199,160,.14); }}
+* {{ box-sizing:border-box; }}
+body {{ background:var(--bg); color:var(--ink); margin:0; padding:2rem 1.25rem 5rem;
+  font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }}
+.wrap {{ max-width:78rem; margin:0 auto; }}
+h1 {{ font-size:1.9rem; margin:0 0 .3rem; letter-spacing:-.02em; }}
+.sub {{ color:var(--ink2); margin:0 0 1.2rem; max-width:62ch; }}
+ul.legend {{ color:var(--ink2); font-size:.9rem; margin:0 0 1.4rem; padding-left:1.1rem; }}
+ul.legend b {{ color:var(--ink); }}
+.headline {{ background:var(--accent-bg); border-left:3px solid var(--accent);
+  padding:.7rem .9rem; border-radius:0 5px 5px 0; font-size:.9rem; margin:0 0 1.6rem; }}
+.clip {{ background:var(--panel); border:1px solid var(--rule); border-radius:8px;
+  padding:1.1rem 1.25rem; margin-bottom:1.1rem; }}
+.head {{ display:flex; gap:.6rem; align-items:baseline; justify-content:space-between; }}
+h3 {{ margin:0 0 .8rem; font-size:1.05rem; }}
+.variant {{ color:var(--ink2); font-weight:400; font-size:.9rem; }}
+.grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(17rem,1fr)); gap:.8rem; }}
+figure {{ margin:0; }}
+figcaption {{ font-size:.72rem; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--ink2); margin-bottom:.35rem; }}
+video {{ width:100%; border-radius:5px; background:#000; display:block; }}
+.missing {{ padding:2.4rem .8rem; text-align:center; color:var(--ink2); font-size:.85rem;
+  border:1px dashed var(--rule); border-radius:5px; }}
+.metric {{ color:var(--ink2); font-size:.78rem; font-family:ui-monospace,monospace;
+  margin:.7rem 0 0; }}
+</style>
+<div class="wrap">
+<h1>Render Realism Arms</h1>
+<p class="sub">Every arm renders the same scene from the same latent state at the same
+camera. Only the render flags differ, so anything you can see between two clips is the
+flag. Compressed to {args.width}px / CRF {args.crf} to fit an embedded page &mdash; enough
+to judge material, wear and silhouette, not fine texture.</p>
+<ul class="legend">{legend}</ul>
+{headline}
+{"".join(rows)}
+</div>
+"""
+    args.output.write_text(page)
+    logger.info(
+        "wrote %s: %d clips x %d arms, %.2f MB", args.output, len(rows), len(arms), budget["used"]
+    )
+
+
+if __name__ == "__main__":
+    main()
