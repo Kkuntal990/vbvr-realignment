@@ -89,6 +89,62 @@ FAMILY_ANSWERS = {
 # back verbatim and their control weights stay conservative.
 COLOUR_ANSWER_FAMILIES = {"O-17"}
 
+# What each staging should LOOK like. Cosmos needs a text prompt (<300 words) describing
+# the target scene; without one the spec's prompt_path points at nothing and inference
+# fails after the model has already loaded.
+#
+# These describe MATERIALS AND LIGHTING ONLY -- never the task, the answer, or what should
+# happen. A prompt that narrates the outcome would invite the model to render an outcome
+# of its own choosing, which is exactly the failure the gate exists to catch.
+VARIANT_PROMPTS = {
+    "billiards_table": (
+        "A photorealistic overhead shot of a billiards table. Deep green woven felt with "
+        "visible nap, polished dark wood rails, brass pocket fittings, a heavy glossy "
+        "resin ball. Warm overhead lamp light, soft shadows."
+    ),
+    "air_hockey_table": (
+        "A photorealistic overhead shot of an air hockey table. Slick white laminate "
+        "playfield with printed markings, scuffed aluminium side rails, a glossy plastic "
+        "puck. Bright even arcade lighting, crisp specular highlights."
+    ),
+    "corn_maze": (
+        "A photorealistic aerial drone shot of a corn maze in late summer. Tall dense "
+        "maize with broad drooping leaves and tassels, dry soil paths between the rows, "
+        "warm afternoon sunlight and long soft shadows."
+    ),
+    "hedge_maze": (
+        "A photorealistic aerial drone shot of a formal garden hedge maze. Dense clipped "
+        "boxwood with fine leaf texture, mown grass paths, overcast diffuse daylight."
+    ),
+    "wooden_dominoes": (
+        "A photorealistic close side view of wooden dominoes standing on a table. Pale "
+        "oak with visible grain, slightly worn edges, matte varnish. Soft directional "
+        "window light from the side, gentle contact shadows."
+    ),
+    "slate_tiles": (
+        "A photorealistic close side view of thin slate tiles standing on end on a wooden "
+        "surface. Dark grey riven stone with fine layered texture and chipped edges. "
+        "Cool diffuse studio light."
+    ),
+    "watercolour_paper": (
+        "A photorealistic flat overhead shot of heavy cold-pressed watercolour paper. "
+        "Visible cotton fibre tooth and deckled texture, soft even daylight, no glare."
+    ),
+    "tie_dye_fabric": (
+        "A photorealistic flat overhead shot of white cotton fabric. Visible woven "
+        "threads and slight wrinkles, soft even daylight."
+    ),
+    "packing_crates": (
+        "A photorealistic overhead shot of flat plywood packing crate lids on a concrete "
+        "warehouse floor. Birch ply with visible grain and stencilled marks, scuffed "
+        "concrete, cool overhead industrial lighting."
+    ),
+    "paving_slabs": (
+        "A photorealistic overhead shot of rectangular concrete paving slabs. Weathered "
+        "grey aggregate with chipped corners and moss in the joints, overcast daylight."
+    ),
+}
+
 
 @dataclass
 class ControlSpec:
@@ -626,6 +682,16 @@ def write_specs(clips: list[ClipInputs], args: argparse.Namespace) -> None:
         }
         for control in clip.controls:
             spec[control.name] = control.to_dict(args.output_root)
+        # The prompt file has to EXIST -- prompt_path is a path, not a string.
+        prompt_dir = args.output_root / "prompts"
+        prompt_dir.mkdir(parents=True, exist_ok=True)
+        text = VARIANT_PROMPTS.get(clip.variant)
+        if text is None:
+            logger.warning("no prompt for %s; using a neutral one", clip.variant)
+            text = "A photorealistic natural scene with realistic materials and lighting."
+        (prompt_dir / f"{clip.family}.{clip.variant}.json").write_text(
+            json.dumps({"prompt": text}, indent=2)
+        )
         name = f"{clip.family}.{clip.sample}.{clip.variant}.json"
         (spec_dir / name).write_text(json.dumps(spec, indent=2))
         written.append(name)

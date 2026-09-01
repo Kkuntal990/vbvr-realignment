@@ -66,8 +66,20 @@ spec:
           CODE=/opt/cosmos-transfer2.5
 
           git clone --depth 1 https://github.com/nvidia-cosmos/cosmos-transfer2.5 "$CODE"
-          pip install --quiet -e "$CODE" || pip install --quiet -r "$CODE/requirements.txt"
-          pip install --quiet opencv-python-headless huggingface_hub
+
+          # uv, NOT pip. The project depends on cosmos-oss==0.1.0, which is not on PyPI
+          # and is resolved only through uv's lockfile -- `pip install -e` fails with
+          # "No matching distribution found", and there is no requirements.txt to fall
+          # back to. Measured, on the first H100 run.
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          ( cd "$CODE" && (uv sync --extra=cu128 || uv sync) )
+          PY_BIN="$CODE/.venv/bin/python"
+          test -x "$PY_BIN"
+          "$PY_BIN" -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+
+          # Our own scripts run on the system interpreter and need only these.
+          pip install --quiet opencv-python-headless huggingface_hub OpenEXR
 
           # Fail loudly and early if the gate is still unaccepted. A 403 here is a
           # one-click accept at huggingface.co/nvidia/Cosmos-Transfer2.5-2B, not a bug.
@@ -104,7 +116,7 @@ spec:
           # Rebuild the specs EDGE ONLY for this pass: only edge has a distilled
           # checkpoint, so asking for depth here would silently ask for a branch whose
           # weights were never fetched.
-          python "$SRC/scripts/themes/prepare_cosmos_transfer.py" \
+          python3 "$SRC/scripts/themes/prepare_cosmos_transfer.py" \
             --render-root /outputs/theme-smoke/cosmos-in \
             --output-root "$INPUTS" \
             --families O-15,O-39,O-24,O-17,G-168 \
@@ -126,7 +138,10 @@ spec:
             # The CLI is tyro, and its only documented arguments are -i and -o.
             # num_steps and guidance are SPEC keys, written by prepare above -- passing
             # them as flags is what an argparse-shaped guess would do, and it fails.
-            ( cd "$INPUTS" && python "$CODE/examples/inference.py" \
+            # cwd stays at $INPUTS: control_path and prompt_path in the spec are
+            # relative to it, and running from $CODE would resolve them against the
+            # wrong root.
+            ( cd "$INPUTS" && "$PY_BIN" "$CODE/examples/inference.py" \
                 -i "$SPEC" -o "$OUT/$NAME" ) \
               || echo "FAILED $NAME (continuing)"
             nvidia-smi --query-gpu=memory.used --format=csv,noheader
@@ -140,8 +155,7 @@ spec:
           # O-39 and O-24 carry distributed answers that cannot be repaired, so they are
           # verified and rejected on failure. A family accepting 0 of N is a result about
           # the route, not a threshold to relax.
-          pip install --quiet OpenEXR
-          python "$SRC/scripts/themes/gate_cosmos_output.py" \
+          python3 "$SRC/scripts/themes/gate_cosmos_output.py" \
             --generated "$OUT" \
             --reference "$INPUTS" \
             --manifest "$INPUTS/prepare_report.json" \
