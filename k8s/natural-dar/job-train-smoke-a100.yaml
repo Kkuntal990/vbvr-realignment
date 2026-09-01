@@ -29,10 +29,19 @@ spec:
               cd /workspace/VideoX-Fun
               git checkout --quiet 6f3fb60dad9b6a60ff6f962e62cffa11cafb084b
               test "$(git rev-parse HEAD)" = 6f3fb60dad9b6a60ff6f962e62cffa11cafb084b
-              pip install --no-cache-dir 'diffusers==0.33.1' 'transformers==4.51.3' \
-                'accelerate==1.6.0' 'peft==0.15.2'
               pip install --no-cache-dir -r requirements.txt
               pip install --no-cache-dir -e .
+              # Upstream has no upper bounds and currently resolves Transformers 5.x,
+              # which disables PyTorch 2.4 at import time.  Apply the known-compatible
+              # VideoX-Fun stack *after* requirements so pip cannot replace it again.
+              pip install --no-cache-dir 'numpy==1.26.4' 'huggingface-hub==0.30.2' \
+                'tokenizers==0.21.1' 'transformers==4.51.3' 'diffusers==0.33.1' \
+                'accelerate==1.6.0' 'peft==0.15.2'
+              python - <<'PY'
+              import torch, transformers
+              assert torch.__version__.startswith("2.4."), torch.__version__
+              assert transformers.__version__ == "4.51.3", transformers.__version__
+              PY
               export PYTHONPATH="/outputs/think-gen-src-dar-ad1bacf:${PYTHONPATH:-}"
               python /outputs/think-gen-src-dar-ad1bacf/scripts/dar/patch_videox_fun.py \
                 /workspace/VideoX-Fun
