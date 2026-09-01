@@ -675,12 +675,17 @@ def write_specs(clips: list[ClipInputs], args: argparse.Namespace) -> None:
     spec_dir.mkdir(parents=True, exist_ok=True)
     written = []
     for clip in clips:
-        # num_steps and guidance live in the SPEC, not on the command line: the CLI is
-        # tyro, whose only documented arguments are -i (spec) and -o (output dir), and
-        # the distilled checkpoints REQUIRE num_steps=4.
+        # Shape taken from NVIDIA's own assets/robot_example/depth/robot_depth_spec.json,
+        # not inferred: `name` is REQUIRED (InferenceArguments rejects a spec without it)
+        # and `prompt_path` points at a PLAIN TEXT file, not JSON. num_steps and guidance
+        # live here rather than on the command line -- the CLI is tyro, whose only
+        # documented arguments are -i and -o, and the distilled checkpoints need
+        # num_steps=4.
+        stem = f"{clip.family}.{clip.sample}.{clip.variant}"
         spec: dict[str, Any] = {
+            "name": stem,
             "prompt_path": str(
-                (args.output_root / "prompts" / f"{clip.family}.{clip.variant}.json").resolve()
+                (args.output_root / "prompts" / f"{clip.family}.{clip.variant}.txt").resolve()
             ),
             "video_path": str(clip.video.resolve()),
             "guidance": args.guidance,
@@ -695,10 +700,10 @@ def write_specs(clips: list[ClipInputs], args: argparse.Namespace) -> None:
         if text is None:
             logger.warning("no prompt for %s; using a neutral one", clip.variant)
             text = "A photorealistic natural scene with realistic materials and lighting."
-        (prompt_dir / f"{clip.family}.{clip.variant}.json").write_text(
-            json.dumps({"prompt": text}, indent=2)
-        )
-        name = f"{clip.family}.{clip.sample}.{clip.variant}.json"
+        # Plain text, matching robot_prompt.txt -- a JSON object here is read as the
+        # prompt's literal characters, braces and all.
+        (prompt_dir / f"{clip.family}.{clip.variant}.txt").write_text(text + "\n")
+        name = f"{stem}.json"
         (spec_dir / name).write_text(json.dumps(spec, indent=2))
         written.append(name)
     (spec_dir / "batch.json").write_text(json.dumps({"specs": written}, indent=2))
