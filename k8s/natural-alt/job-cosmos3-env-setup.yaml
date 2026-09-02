@@ -1,0 +1,60 @@
+# Build the reusable Cosmos 3 runtime once on the shared PVC.
+# GPU jobs use the same image and venv, avoiding five independent multi-GB installs.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cosmos3-env-setup
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: cosmos3-vipe}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: cosmos3-vipe}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: setup
+        image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq git libgl1 libglib2.0-0 libsm6 libxext6 zstd 2>&1 | tail -1
+          ENV_ARCHIVE=/outputs/envs/cosmos3-20260901.tar.zst
+          BUILD_DIR=/tmp/cosmos3-env
+          rm -rf "$BUILD_DIR"
+          uv venv --python /usr/local/bin/python3.13 --seed "$BUILD_DIR"
+          uv pip install --python "$BUILD_DIR/bin/python" --torch-backend=cu128 \
+            "diffusers @ git+https://github.com/huggingface/diffusers.git" \
+            accelerate av cosmos_guardrail huggingface_hub imageio imageio-ffmpeg \
+            pillow torch torchvision transformers
+          "$BUILD_DIR/bin/python" - <<'PY'
+          import diffusers, torch, transformers
+          import cosmos_guardrail
+          assert hasattr(diffusers, "Cosmos3OmniPipeline")
+          print("diffusers", diffusers.__version__)
+          print("torch", torch.__version__, "cuda", torch.version.cuda)
+          print("transformers", transformers.__version__)
+          print("cosmos_guardrail", cosmos_guardrail.__file__)
+          PY
+          mkdir -p /outputs/envs
+          tar -C /tmp -cf - cosmos3-env | zstd -T0 -3 -o "${ENV_ARCHIVE}.tmp"
+          mv "${ENV_ARCHIVE}.tmp" "$ENV_ARCHIVE"
+          date -u +%FT%TZ > "${ENV_ARCHIVE}.READY"
+          rm -rf /outputs/envs/.cosmos3-20260901.build
+          echo COSMOS3_ENV_READY "$ENV_ARCHIVE"
+        env:
+        # Keep the multi-GB wheel cache on node-local disk. Reading individual CUDA wheel
+        # pages back from Ceph can stall for minutes; only the final tar archive is shared.
+        - {name: UV_CACHE_DIR, value: /tmp/uv-cache}
+        resources:
+          requests: {cpu: "4", memory: 16Gi, ephemeral-storage: 20Gi}
+          limits: {cpu: "4", memory: 16Gi, ephemeral-storage: 32Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

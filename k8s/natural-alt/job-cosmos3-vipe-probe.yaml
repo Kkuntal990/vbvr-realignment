@@ -1,0 +1,77 @@
+# First usable Cosmos3-Nano clip: photographic billiards plate + semantic task text only.
+# No VACE, RGBX, path, mask, endpoint, prefix, depth, edge, or source-video conditioning.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cosmos3-vipe-probe
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: cosmos3-vipe}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: cosmos3-vipe}
+    spec:
+      restartPolicy: OnFailure
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A100-PCIE-40GB]
+      containers:
+      - name: generate
+        image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 libsm6 libxext6 zstd 2>&1 | tail -1
+          GPU_MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -1)
+          nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+          OFFLOAD=()
+          if [ "$GPU_MEM" -lt 70000 ]; then OFFLOAD=(--offload); fi
+          ENV_ARCHIVE=/outputs/envs/cosmos3-20260901.tar.zst
+          ENV_DIR=/workspace/cosmos3-env
+          test -f "${ENV_ARCHIVE}.READY"
+          mkdir -p /workspace
+          zstd -dc "$ENV_ARCHIVE" | tar -xf - -C /workspace
+          test -x "$ENV_DIR/bin/python"
+          RUN=/outputs/natural-alt/runs/cosmos3-vipe-v1/O-15
+          FRAMES="$RUN/frames"
+          mkdir -p "$FRAMES" /outputs/logs
+          "$ENV_DIR/bin/python" \
+            /outputs/think-gen-src-natural-alt/scripts/natural_alt/backends/cosmos.py \
+            --model-dir /outputs/models/Cosmos3-Nano \
+            --input-dir /outputs/natural-alt/input/O-15__vipe_unconstrained \
+            --frames 73 --height 480 --width 832 \
+            --steps 35 --cfg 6.0 --seed 20260901 "${OFFLOAD[@]}" \
+            --out "$FRAMES" --report "$RUN/report.json" \
+            2>&1 | tee /outputs/logs/cosmos3-vipe-O-15.log
+          ffmpeg -y -loglevel error -framerate 24 -i "$FRAMES/frame_%04d.png" \
+            -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart \
+            "$RUN/candidate.mp4"
+          ffprobe -v error -show_entries stream=width,height,nb_frames,r_frame_rate \
+            -of default=noprint_wrappers=1 "$RUN/candidate.mp4"
+          echo COSMOS3_VIPE_COMPLETE O-15
+        env:
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: false}}
+        - {name: HF_HOME, value: /outputs/cache/huggingface}
+        - {name: TOKENIZERS_PARALLELISM, value: "false"}
+        - {name: PYTHONUNBUFFERED, value: "1"}
+        resources:
+          requests: {cpu: "2", memory: 48Gi, ephemeral-storage: 24Gi, nvidia.com/a100: "1"}
+          limits: {cpu: "4", memory: 80Gi, ephemeral-storage: 40Gi, nvidia.com/a100: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: shm
+        emptyDir: {medium: Memory, sizeLimit: 16Gi}
