@@ -1,0 +1,120 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: realism-ef-render
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: realism-ef-render}
+spec:
+  backoffLimit: 3
+  completions: 1
+  parallelism: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: realism-ef-render}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            # Same product arm A drew, so both arms difference against it on one variable.
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [Tesla-V100-SXM2-16GB]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        env:
+        - {name: SAMPLES, value: "1"}
+        # Arm E: translucency only reaches materials named like foliage, so it is a no-op
+        # anywhere but O-39. (O-17 is the family whose PHYSICS most wants translucency --
+        # it is literally about light through paper and fabric -- and the one family the
+        # colour-answer guard forbids it on. Noted, not worked around.)
+        - {name: TRANSLUCENT_SPECS, value: "O-39:corn_maze O-39:hedge_maze"}
+        # Arm F: motion blur only means anything where something moves. G-168 and O-17 are
+        # effectively static, so blurring them would cost GPU to reproduce arm A.
+        - {name: BLUR_SPECS, value: "O-15:billiards_table O-15:air_hockey_table O-24:wooden_dominoes O-24:slate_tiles O-39:corn_maze O-39:hedge_maze"}
+        - {name: RESOLUTION, value: "1280"}
+        - {name: RESOLUTION_Y, value: "720"}
+        - {name: CYCLES_SAMPLES, value: "32"}
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl jq xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 \
+            libwayland-client0 >/tmp/apt.log
+          nvidia-smi
+          curl -fL --retry 4 \
+            https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz \
+            -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          BLENDER=/opt/blender-4.3.2-linux-x64/blender
+          pip install --quiet opencv-python-headless
+
+          SRC=/outputs/think-gen-realism-e-src
+          WS=/outputs/theme-real-v3-workspace
+          ROOT=/outputs/theme-smoke/realism-v2
+
+          render_arm () {
+            local ARM="$1"; local SPECS="$2"; shift 2
+            local OUT="$ROOT/$ARM"
+            for SPEC in $SPECS; do
+              FAMILY=${SPEC%%:*}; VARIANT=${SPEC##*:}
+              case "$FAMILY" in
+                O-24|G-168) IN="$WS/outputs/theme-smoke/review-recovered" ;;
+                *)          IN="$WS/outputs/theme-smoke/review-v2" ;;
+              esac
+              echo "=== [$ARM] $FAMILY / $VARIANT (extra: $*) ==="
+              # Arm A's flags EXACTLY, plus the one technique under test. No --wear:
+              # both arms difference against base, so the technique is the only variable.
+              "$BLENDER" --background --python-exit-code 1 \
+                --python "$SRC/scripts/themes/render_real_variants_blender.py" -- \
+                --input-root "$IN" \
+                --assets-root "$WS/assets/theme-real-v3/textures" \
+                --hdri-root "$WS/assets/theme-real-v3/hdri" \
+                --pbr-root "$WS/assets/theme-real-v3/pbr" \
+                --families "$FAMILY" --variants "$VARIANT" --num-samples "$SAMPLES" \
+                --resolution "$RESOLUTION" --resolution-y "$RESOLUTION_Y" \
+                --samples "$CYCLES_SAMPLES" \
+                --scene-detail real --overwrite \
+                --engine cycles --device optix --camera perspective --camera-tilt 0 \
+                --sun --camera-response --real-geometry --asset-tier v2 \
+                "$@" \
+                --output-root "$OUT" </dev/null 2>&1 | tee /tmp/render.log | tail -25
+            done
+          }
+
+          render_arm translucent "$TRANSLUCENT_SPECS" --translucent-foliage
+          # Fail closed on a silent no-op: apply_foliage_translucency() returns 0 and logs
+          # a NOTE when it matches no material, which would ship a copy of arm A.
+          if ! grep -q "foliage translucency applied to [1-9]" /tmp/render.log; then
+            echo "FATAL: translucency matched no foliage material"
+            grep "NOTE: foliage" /tmp/render.log || true
+            exit 1
+          fi
+          grep "NOTE: foliage" /tmp/render.log
+
+          render_arm motionblur "$BLUR_SPECS" --motion-blur
+
+          echo "=== clip counts ==="
+          for ARM in translucent motionblur; do
+            printf '%s %s\n' "$ARM" "$(find $ROOT/$ARM -name ground_truth.mp4 2>/dev/null | wc -l)"
+          done
+        resources:
+          limits: {cpu: "6", memory: 24Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "6", memory: 24Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}
