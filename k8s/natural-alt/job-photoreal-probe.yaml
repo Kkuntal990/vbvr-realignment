@@ -37,6 +37,24 @@ spec:
       labels: {app: think-gen, task: photoreal-probe}
     spec:
       restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  # Any Ampere-or-later card: Cycles/OptiX runs on all of these, and the
+                  # A6000-only lane was saturated. Nothing here is VRAM-bound -- a 1024^2
+                  # Cycles render is tiny next to a 38 GB transformer.
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values:
+                      - NVIDIA-RTX-A6000
+                      - NVIDIA-A40
+                      - NVIDIA-L40
+                      - NVIDIA-L40S
+                      - NVIDIA-GeForce-RTX-3090
+                      - NVIDIA-GeForce-RTX-4090
+                      - NVIDIA-RTX-A5000
       containers:
         - name: render
           image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
@@ -93,11 +111,14 @@ spec:
                   print("verification:", {k: v[k] for k in list(v)[-3:]})
               PY
           resources:
-            # 40Gi ephemeral blocked scheduling across the whole A6000 pool
-            # ("Insufficient ephemeral", 60 min Pending). Blender's tarball plus the
-            # extracted tree is ~5Gi and frames go straight to the PVC, so 16Gi is ample.
-            requests: {nvidia.com/rtxa6000: "1", cpu: "8", memory: 24Gi, ephemeral-storage: 16Gi}
-            limits: {nvidia.com/rtxa6000: "1", cpu: "8", memory: 24Gi, ephemeral-storage: 16Gi}
+            # NO ephemeral-storage request at all, which is what the v3 render job did and
+            # why it scheduled. The A6000 nodes have 0.6-2.8 TB allocatable but it is
+            # already reserved by other tenants, so ANY request was refused --
+            # "Insufficient ephemeral" at both 40Gi and 16Gi, 60 min Pending each time.
+            # Blender's tarball plus the extracted tree is ~5Gi and frames are written
+            # straight to the PVC.
+            requests: {nvidia.com/gpu: "1", cpu: "8", memory: 24Gi}
+            limits: {nvidia.com/gpu: "1", cpu: "8", memory: 24Gi}
           volumeMounts:
             - {name: outputs, mountPath: /outputs}
             - {name: dev-shm, mountPath: /dev/shm}
