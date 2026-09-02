@@ -754,7 +754,9 @@ def parse_args() -> argparse.Namespace:
         help="Minimum world-space distance from every existing object's footprint. This "
         "is the property that makes set dressing answer-safe; do not lower it casually.",
     )
-    parser.add_argument("--dressing-height-frac", type=float, default=0.018)
+    # 0.018 gave 0.19-0.26 unit props against ~1.5 unit paving slabs -- boulders, not
+    # ground clutter. Halved after looking at the first arm D render.
+    parser.add_argument("--dressing-height-frac", type=float, default=0.009)
     parser.add_argument("--dressing-margin-frac", type=float, default=0.18)
     parser.add_argument(
         "--dressing-max-verts",
@@ -5928,10 +5930,15 @@ def infinigen_template(
 # colour, so a saturated prop is a decoy waiting to happen -- the same failure
 # `audit_material_hazards.py` caught when an 83%-red tartan put a decoy under G-161. Dry
 # olive and grey-brown read as ground clutter without competing for any colour key.
+# MEASURED 2026-09-02: the first pass used mid-greys (128,124,118) and the props rendered
+# almost WHITE -- under a direct sun, a mid-grey albedo sits well above a dark gravel or
+# turf ground, so 140 pebbles read as scattered polystyrene. Ground clutter is almost always
+# DARKER than the surface it lies on, not lighter. These values are roughly half the first
+# pass and stay desaturated for the colour-decoy reason above.
 DRESSING_MATERIALS: dict[str, tuple[tuple[int, int, int], float]] = {
-    "BlenderRockFactory": ((128, 124, 118), 0.85),
-    "GrassTuftFactory": ((118, 122, 86), 0.92),
-    "FernFactory": ((104, 116, 84), 0.90),
+    "BlenderRockFactory": ((74, 71, 67), 0.88),
+    "GrassTuftFactory": ((72, 78, 50), 0.94),
+    "FernFactory": ((64, 74, 48), 0.92),
 }
 
 
@@ -6121,7 +6128,9 @@ def scatter_dressing(
             "dressing",
             (x, y, surface_z),
             (0.0, 0.0, rng.uniform(0.0, math.tau)),
-            tuple([rng.uniform(0.65, 1.35)] * 3),
+            # Wide on purpose. At 0.65-1.35 every prop read as the same object rotated,
+            # which is the cloned-array tell the whole realism stack exists to remove.
+            tuple([rng.uniform(0.40, 1.70)] * 3),
         )
         placed += 1
 
