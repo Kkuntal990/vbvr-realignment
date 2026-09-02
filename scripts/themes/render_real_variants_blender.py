@@ -5930,15 +5930,22 @@ def infinigen_template(
 # colour, so a saturated prop is a decoy waiting to happen -- the same failure
 # `audit_material_hazards.py` caught when an 83%-red tartan put a decoy under G-161. Dry
 # olive and grey-brown read as ground clutter without competing for any colour key.
-# MEASURED 2026-09-02: the first pass used mid-greys (128,124,118) and the props rendered
-# almost WHITE -- under a direct sun, a mid-grey albedo sits well above a dark gravel or
-# turf ground, so 140 pebbles read as scattered polystyrene. Ground clutter is almost always
-# DARKER than the surface it lies on, not lighter. These values are roughly half the first
-# pass and stay desaturated for the colour-decoy reason above.
+# THESE NUMBERS ARE NOT sRGB, AND THAT IS THE TRAP. `rgb()` is a plain v/255 with no
+# sRGB->linear conversion, while Blender reads Base Color as LINEAR. So a value picked as
+# if it were an 8-bit sRGB swatch lands far brighter than intended:
+#
+#     128 -> linear 0.50 -> displays ~0.74  (the first pass; read as white polystyrene)
+#      74 -> linear 0.29 -> displays ~0.58  (the second pass; still too light)
+#      26 -> linear 0.10 -> displays ~0.37  (dark stone, what ground clutter wants)
+#
+# Every material constant in this renderer is authored in the same space and was tuned by
+# eye within it, so the fix belongs here and NOT in rgb(), which would recolour the whole
+# codebase. Ground clutter reads darker than the surface it lies on; these sit just under
+# the gravel and turf they scatter across, and stay desaturated for the colour-decoy reason.
 DRESSING_MATERIALS: dict[str, tuple[tuple[int, int, int], float]] = {
-    "BlenderRockFactory": ((74, 71, 67), 0.88),
-    "GrassTuftFactory": ((72, 78, 50), 0.94),
-    "FernFactory": ((64, 74, 48), 0.92),
+    "BlenderRockFactory": ((26, 25, 23), 0.88),
+    "GrassTuftFactory": ((22, 26, 13), 0.94),
+    "FernFactory": ((18, 22, 12), 0.92),
 }
 
 
