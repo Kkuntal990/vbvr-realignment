@@ -21,6 +21,7 @@ import hashlib
 import json
 import math
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -737,6 +738,24 @@ def parse_args() -> argparse.Namespace:
         "of the hand-authored builders. Falls back to those silently per template if an "
         "asset is missing or breaches the corridor-reach cap.",
     )
+    parser.add_argument(
+        "--dressing-root",
+        type=Path,
+        default=None,
+        help="Directory of Infinigen set-dressing assets (rocks, grass, ferns) baked by "
+        "bake_infinigen_assets.py. Scatters them on the empty ground AROUND the scene, "
+        "never within --dressing-clearance of any answer-bearing object.",
+    )
+    parser.add_argument("--dressing-count", type=int, default=140)
+    parser.add_argument(
+        "--dressing-clearance",
+        type=float,
+        default=0.22,
+        help="Minimum world-space distance from every existing object's footprint. This "
+        "is the property that makes set dressing answer-safe; do not lower it casually.",
+    )
+    parser.add_argument("--dressing-height-frac", type=float, default=0.018)
+    parser.add_argument("--dressing-margin-frac", type=float, default=0.18)
     parser.add_argument(
         "--wear",
         action="store_true",
@@ -5897,6 +5916,201 @@ def infinigen_template(
     return plant
 
 
+# Set dressing is deliberately DESATURATED. 86 of the 100 EvalKit evaluators hardcode
+# colour, so a saturated prop is a decoy waiting to happen -- the same failure
+# `audit_material_hazards.py` caught when an 83%-red tartan put a decoy under G-161. Dry
+# olive and grey-brown read as ground clutter without competing for any colour key.
+DRESSING_MATERIALS: dict[str, tuple[tuple[int, int, int], float]] = {
+    "BlenderRockFactory": ((128, 124, 118), 0.85),
+    "GrassTuftFactory": ((118, 122, 86), 0.92),
+    "FernFactory": ((104, 116, 84), 0.90),
+}
+
+
+def _render_objects() -> list[bpy.types.Object]:
+    """Every mesh that actually appears in the frame.
+
+    Excludes instancing templates, which are parked at z=-50 with ``hide_render`` set and
+    would otherwise drag the scene's bounding box 50 units downward.
+    """
+    return [
+        obj
+        for obj in bpy.context.scene.objects
+        if obj.type == "MESH" and not obj.hide_render and obj.location.z > -10.0
+    ]
+
+
+def dressing_blocked(
+    x: float,
+    y: float,
+    boxes: Sequence[tuple[float, float, float, float]],
+    clearance: float,
+) -> bool:
+    """Whether a prop at ``(x, y)`` comes within ``clearance`` of any footprint.
+
+    Separated out and unit-tested because this predicate IS the answer-safety guarantee for
+    set dressing: everything else about the feature is cosmetic, and a bug here silently
+    puts a rock on top of the thing being measured. Distance is point-to-rectangle, so a
+    prop beside a long wall is judged on its perpendicular gap rather than on the distance
+    to some corner.
+
+    Args:
+        x: candidate world X.
+        y: candidate world Y.
+        boxes: (min_x, min_y, max_x, max_y) footprints to stay away from.
+        clearance: minimum permitted distance.
+
+    Returns:
+        True when the candidate must be rejected.
+    """
+    for min_x, min_y, max_x, max_y in boxes:
+        dx = max(min_x - x, 0.0, x - max_x)
+        dy = max(min_y - y, 0.0, y - max_y)
+        if math.hypot(dx, dy) < clearance:
+            return True
+    return False
+
+
+def _xy_bounds(obj: bpy.types.Object) -> tuple[float, float, float, float]:
+    """World-space (min_x, min_y, max_x, max_y) of one object."""
+    corners = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+    xs = [c[0] for c in corners]
+    ys = [c[1] for c in corners]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def scatter_dressing(
+    family: str,
+    asset_root: Path,
+    seed: int,
+    count: int,
+    clearance: float,
+    height_frac: float,
+    margin_frac: float,
+) -> int:
+    """Scatter Infinigen organics on the ground, never near an answer-bearing object.
+
+    This is the half of the Infinigen idea that cannot damage a task. Arm C replaced the
+    answer objects themselves, which only works for O-39 -- G-168's rectangles ARE its
+    answer (their aspect ratio is the question), O-24's dominoes must stay topple-able
+    slabs, and O-17's answer is a colour. Set dressing instead fills the empty ground those
+    families are mostly made of, and touches nothing that carries meaning.
+
+    Safety rests on three properties, in descending order of importance:
+
+    1. **Clearance.** Every placement is rejected if it comes within ``clearance`` of the
+       XY footprint of ANY render-visible object that existed before this ran. Answer
+       objects are therefore never occluded and never touched.
+    2. **Shape.** Rocks, grass tufts and ferns cannot be mistaken for a rectangle, which is
+       what G-168's evaluator is looking for.
+    3. **Colour.** Desaturated, per ``DRESSING_MATERIALS`` -- most EvalKit evaluators key on
+       colour, so a vivid prop would be a decoy.
+
+    Args:
+        family: VBVR family id, for logging.
+        asset_root: directory written by ``bake_infinigen_assets.py`` for dressing assets.
+        seed: sample seed; placement is a pure function of it.
+        count: how many props to attempt.
+        clearance: minimum world-space distance from any existing object's footprint.
+        height_frac: prop height as a fraction of the play area's diagonal.
+        margin_frac: how far past the play area to scatter, as a fraction of its size.
+
+    Returns:
+        The number of props actually placed.
+    """
+    manifest_path = asset_root / "manifest.json"
+    if not manifest_path.is_file():
+        print(f"NOTE: no dressing manifest at {manifest_path}; skipping set dressing")
+        return 0
+    assets = json.loads(manifest_path.read_text()).get("assets", [])
+    if not assets:
+        print("NOTE: dressing manifest is empty; skipping set dressing")
+        return 0
+
+    existing = _render_objects()
+    ground = next((o for o in existing if o.name.startswith("ground")), None)
+    obstacles = [o for o in existing if o is not ground]
+    if not obstacles:
+        print(f"NOTE: {family} has no non-ground geometry; skipping set dressing")
+        return 0
+
+    boxes = [_xy_bounds(o) for o in obstacles]
+    play_min_x = min(b[0] for b in boxes)
+    play_min_y = min(b[1] for b in boxes)
+    play_max_x = max(b[2] for b in boxes)
+    play_max_y = max(b[3] for b in boxes)
+    span_x = play_max_x - play_min_x
+    span_y = play_max_y - play_min_y
+    diagonal = math.hypot(span_x, span_y)
+    if diagonal <= 0.0:
+        return 0
+
+    # Scatter across the play area PLUS a margin. The camera is framed on the play area, so
+    # this is the visible ground; going wider just puts props outside the shot.
+    pad_x = span_x * margin_frac
+    pad_y = span_y * margin_frac
+    lo_x, hi_x = play_min_x - pad_x, play_max_x + pad_x
+    lo_y, hi_y = play_min_y - pad_y, play_max_y + pad_y
+
+    # Props sit ON the ground's top surface, not at z=0: add_ground drops the plane to
+    # z-0.06 with a 0.12 thickness, so the visible surface is below the world origin.
+    surface_z = (
+        max((ground.matrix_world @ Vector(c))[2] for c in ground.bound_box)
+        if ground is not None
+        else 0.0
+    )
+
+    prop_height = diagonal * height_frac
+    templates: list[bpy.types.Object] = []
+    for asset in assets:
+        short = asset["factory"].rpartition(".")[2]
+        colour, roughness = DRESSING_MATERIALS.get(short, ((124, 124, 118), 0.88))
+        index = int(asset["name"].rpartition("_")[2])
+        template = infinigen_template(
+            asset_root,
+            short,
+            index=index,
+            height=prop_height,
+            # Reach is generous here: a prop is not inside a corridor, and clearance -- not
+            # the prop's own width -- is what keeps it away from anything that matters.
+            max_reach=prop_height,
+            material=mat_principled(f"dressing_{short}", colour, roughness=roughness),
+        )
+        if template is not None:
+            templates.append(template)
+    if not templates:
+        print(f"NOTE: {family} loaded no dressing templates; skipping set dressing")
+        return 0
+
+    rng = random.Random(seed * 7919 + 13)
+    placed = 0
+    # Bounded attempts: a dense scene can reject nearly every candidate, and an unbounded
+    # loop would hang the render rather than simply placing fewer props.
+    for _ in range(count * 40):
+        if placed >= count:
+            break
+        x = rng.uniform(lo_x, hi_x)
+        y = rng.uniform(lo_y, hi_y)
+        if dressing_blocked(x, y, boxes, clearance):
+            continue
+        template = templates[rng.randrange(len(templates))]
+        instance_of(
+            template,
+            "dressing",
+            (x, y, surface_z),
+            (0.0, 0.0, rng.uniform(0.0, math.tau)),
+            tuple([rng.uniform(0.65, 1.35)] * 3),
+        )
+        placed += 1
+
+    print(
+        f"NOTE: set dressing placed {placed}/{count} props for {family} "
+        f"(clearance {clearance:.3f}, height {prop_height:.3f}, "
+        f"area [{lo_x:.2f},{lo_y:.2f}]..[{hi_x:.2f},{hi_y:.2f}])"
+    )
+    return placed
+
+
 def build_maze_wall(
     variant: str,
     centre: Sequence[float],
@@ -8344,6 +8558,19 @@ def render_item(
     scene = bpy.context.scene
     if args.sun:
         add_sun(energy=args.sun_energy)
+    if args.dressing_root is not None:
+        # BEFORE apply_surface_wear, so the dressing materials get the same per-instance
+        # jitter every other material gets, and AFTER build_scene, so the clearance test
+        # can see every answer-bearing object it must stay away from.
+        scatter_dressing(
+            family,
+            args.dressing_root,
+            seed=int(metadata.get("generation", {}).get("seed", 0)),
+            count=args.dressing_count,
+            clearance=args.dressing_clearance,
+            height_frac=args.dressing_height_frac,
+            margin_frac=args.dressing_margin_frac,
+        )
     if args.wear:
         # After build_scene: the materials it created are the ones to wrap.
         apply_surface_wear(family)

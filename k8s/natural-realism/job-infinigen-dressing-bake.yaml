@@ -1,0 +1,92 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: infinigen-dressing-bake
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: infinigen-dressing-bake}
+spec:
+  backoffLimit: 2
+  completions: 1
+  parallelism: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: infinigen-dressing-bake}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: bake
+        image: python:3.11-bookworm
+        env:
+        # Set-dressing organics: things that scatter on a ground plane and cannot be
+        # mistaken for an answer object. Rocks and grass are chosen because they are
+        # unmistakably NOT a rectangle, which matters most for G-168 where the answer is
+        # which rectangle is closest to square.
+        - {name: FACTORIES, value: "infinigen.assets.objects.rocks.BlenderRockFactory infinigen.assets.objects.grassland.GrassTuftFactory infinigen.assets.objects.small_plants.FernFactory"}
+        - {name: VARIANTS, value: "3"}
+        # Its OWN root, so the manifest the arm C bake wrote is not overwritten.
+        - {name: OUT, value: "/outputs/assets/infinigen-dressing"}
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq build-essential git libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 \
+            libwayland-client0 libgomp1 >/tmp/apt.log
+          python -V
+          pip install --quiet --upgrade pip setuptools wheel
+          pip install --no-cache-dir "infinigen==2.0.0a1" 2>&1 | tail -3
+
+          echo "=== import preflight ==="
+          pip_name () {
+            case "$1" in
+              sklearn) echo scikit-learn ;;
+              cv2)     echo opencv-python ;;
+              PIL)     echo pillow ;;
+              gin)     echo gin-config ;;
+              OpenGL)  echo PyOpenGL ;;
+              *)       echo "$1" ;;
+            esac
+          }
+          MODULES=""
+          for F in $FACTORIES; do MODULES="$MODULES ${F%.*}"; done
+          for attempt in $(seq 1 12); do
+            # `|| true` is load-bearing under `set -e -o pipefail`: this probe EXPECTS the
+            # import to fail, and without it the first missing module kills the script.
+            MISSING=$(
+              for M in $MODULES; do
+                { python -c "import $M" 2>&1 || true; } \
+                  | sed -n "s/.*No module named '\([^']*\)'.*/\1/p"
+              done | sort -u | head -1
+            )
+            [ -z "$MISSING" ] && { echo "preflight clean after $((attempt - 1)) install(s)"; break; }
+            PKG=$(pip_name "$MISSING")
+            echo "attempt $attempt: missing '$MISSING' -> installing $PKG"
+            pip install --quiet --no-cache-dir "$PKG" || {
+              echo "FATAL: cannot install $PKG for missing module $MISSING"; exit 1; }
+          done
+          for M in $MODULES; do
+            python -c "import $M; print('OK', '$M')" || { echo "FATAL preflight $M"; exit 1; }
+          done
+
+          SRC=/outputs/think-gen-realism-c-src
+          FACTORY_ARGS=""
+          for F in $FACTORIES; do FACTORY_ARGS="$FACTORY_ARGS --factory $F"; done
+          python "$SRC/scripts/themes/bake_infinigen_assets.py" \
+            $FACTORY_ARGS --variants "$VARIANTS" --output-root "$OUT"
+
+          echo "=== baked ==="
+          find "$OUT" -name "*.blend" | sort
+          du -sh "$OUT"
+        resources:
+          limits: {cpu: "8", memory: 32Gi}
+          requests: {cpu: "8", memory: 32Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}
