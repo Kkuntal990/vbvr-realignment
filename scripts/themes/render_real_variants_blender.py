@@ -757,6 +757,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dressing-height-frac", type=float, default=0.018)
     parser.add_argument("--dressing-margin-frac", type=float, default=0.18)
     parser.add_argument(
+        "--dressing-max-verts",
+        type=int,
+        default=250_000,
+        help="Skip baked dressing assets heavier than this. FernFactory bakes at "
+        "1.3-2.4M verts against ~100 for a rock; loading it costs BVH build time and "
+        "memory for props a few centimetres tall.",
+    )
+    parser.add_argument(
         "--wear",
         action="store_true",
         help="Curvature-driven edge wear, fine scratches and per-instance hue/roughness "
@@ -5987,6 +5995,7 @@ def scatter_dressing(
     clearance: float,
     height_frac: float,
     margin_frac: float,
+    max_vertices: int,
 ) -> int:
     """Scatter Infinigen organics on the ground, never near an answer-bearing object.
 
@@ -6014,6 +6023,8 @@ def scatter_dressing(
         clearance: minimum world-space distance from any existing object's footprint.
         height_frac: prop height as a fraction of the play area's diagonal.
         margin_frac: how far past the play area to scatter, as a fraction of its size.
+        max_vertices: skip any baked asset heavier than this; see the note at the
+            load loop for the measured reason.
 
     Returns:
         The number of props actually placed.
@@ -6063,6 +6074,17 @@ def scatter_dressing(
     prop_height = diagonal * height_frac
     templates: list[bpy.types.Object] = []
     for asset in assets:
+        # MEASURED: BlenderRockFactory bakes at ~100 verts and GrassTuftFactory at ~5.5k,
+        # but FernFactory comes out at 1.3-2.4 MILLION. Loading all three ferns would put
+        # ~5.4M verts of BVH into every render for props a few centimetres tall. Instancing
+        # shares the mesh, so this is a build-time and memory cost, not a per-prop one --
+        # which is exactly why it would be easy to miss until renders started crawling.
+        if asset["vertices"] > max_vertices:
+            print(
+                f"NOTE: skipping dressing asset {asset['name']} "
+                f"({asset['vertices']} verts > cap {max_vertices})"
+            )
+            continue
         short = asset["factory"].rpartition(".")[2]
         colour, roughness = DRESSING_MATERIALS.get(short, ((124, 124, 118), 0.88))
         index = int(asset["name"].rpartition("_")[2])
@@ -8570,6 +8592,7 @@ def render_item(
             clearance=args.dressing_clearance,
             height_frac=args.dressing_height_frac,
             margin_frac=args.dressing_margin_frac,
+            max_vertices=args.dressing_max_verts,
         )
     if args.wear:
         # After build_scene: the materials it created are the ones to wrap.
