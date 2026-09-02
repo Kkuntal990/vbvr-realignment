@@ -49,6 +49,9 @@ ARM_BLURB = {
     "per-instance hue and roughness jitter.",
     "infinigen": "The same as wear, plus Infinigen procedural organics replacing the "
     "primitive stand-ins.",
+    "dressing": "Baseline flags plus Infinigen rocks and grass scattered on the empty "
+    "ground, never within 0.22 units of any answer-bearing object. No --wear, so the "
+    "only difference from baseline is the dressing.",
 }
 
 
