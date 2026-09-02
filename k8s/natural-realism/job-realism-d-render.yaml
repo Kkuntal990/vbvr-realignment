@@ -1,0 +1,115 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: realism-d-render
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: realism-d-render}
+spec:
+  backoffLimit: 3
+  completions: 1
+  parallelism: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: realism-d-render}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            # Same product arm A drew, so arm D differences against it on one variable.
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [Tesla-V100-SXM2-16GB]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        env:
+        - {name: SAMPLES, value: "1"}
+        # The four clips with usable empty ground. O-15's table fills the frame; O-24's
+        # tabletop clutter risks being COUNTED as dominoes; O-17's answer is a colour and
+        # is the highest decoy risk of all. Scoped out on purpose, not for lack of time.
+        - {name: VARIANT_SPECS, value: "G-168:packing_crates G-168:paving_slabs O-39:corn_maze O-39:hedge_maze"}
+        - {name: RESOLUTION, value: "1280"}
+        - {name: RESOLUTION_Y, value: "720"}
+        - {name: CYCLES_SAMPLES, value: "32"}
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl jq xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 \
+            libwayland-client0 >/tmp/apt.log
+          nvidia-smi
+          curl -fL --retry 4 \
+            https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz \
+            -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          BLENDER=/opt/blender-4.3.2-linux-x64/blender
+          pip install --quiet opencv-python-headless
+
+          # Arm D's own staging path: re-staging a shared one rm -rf's the directory a
+          # running job reads its script from, which already killed the A/B pod once.
+          SRC=/outputs/think-gen-realism-d-src
+          WS=/outputs/theme-real-v3-workspace
+          OUT=/outputs/theme-smoke/realism-v2/dressing
+          ASSETS=/outputs/assets/infinigen-dressing
+
+          test -f "$ASSETS/manifest.json" || { echo "FATAL: no dressing bake at $ASSETS"; exit 1; }
+
+          for SPEC in $VARIANT_SPECS; do
+            FAMILY=${SPEC%%:*}; VARIANT=${SPEC##*:}
+            case "$FAMILY" in
+              G-168) IN="$WS/outputs/theme-smoke/review-recovered" ;;
+              *)     IN="$WS/outputs/theme-smoke/review-v2" ;;
+            esac
+            echo "=== [dressing] $FAMILY / $VARIANT ==="
+            # Arm A's flags EXACTLY, plus --dressing-root. Not --wear: arm D is
+            # differenced against arm A, so set dressing has to be the only variable.
+            "$BLENDER" --background --python-exit-code 1 \
+              --python "$SRC/scripts/themes/render_real_variants_blender.py" -- \
+              --input-root "$IN" \
+              --assets-root "$WS/assets/theme-real-v3/textures" \
+              --hdri-root "$WS/assets/theme-real-v3/hdri" \
+              --pbr-root "$WS/assets/theme-real-v3/pbr" \
+              --families "$FAMILY" --variants "$VARIANT" --num-samples "$SAMPLES" \
+              --resolution "$RESOLUTION" --resolution-y "$RESOLUTION_Y" \
+              --samples "$CYCLES_SAMPLES" \
+              --scene-detail real --overwrite \
+              --engine cycles --device optix --camera perspective --camera-tilt 0 \
+              --sun --camera-response --real-geometry --asset-tier v2 \
+              --dressing-root "$ASSETS" \
+              --output-root "$OUT" </dev/null 2>&1 | tee /tmp/render.log | tail -30
+
+            # Fail closed on a silent no-op. Every failure path in scatter_dressing()
+            # returns 0 and logs a NOTE, so a run that placed nothing would otherwise
+            # produce a byte-identical copy of arm A wearing arm D's label.
+            PLACED=$(grep -o "set dressing placed [0-9]*" /tmp/render.log | head -1 | awk '{print $4}')
+            if [ -z "${PLACED:-}" ] || [ "${PLACED:-0}" -lt 1 ]; then
+              echo "FATAL: $FAMILY/$VARIANT placed no dressing props"
+              grep "NOTE:" /tmp/render.log | head -20
+              exit 1
+            fi
+            grep "NOTE: set dressing" /tmp/render.log
+            grep "NOTE: skipping dressing asset" /tmp/render.log || true
+          done
+
+          echo "=== clip count ==="
+          find "$OUT" -name ground_truth.mp4 | wc -l
+        resources:
+          limits: {cpu: "6", memory: 24Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "6", memory: 24Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}
