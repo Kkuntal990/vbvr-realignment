@@ -767,6 +767,14 @@ def parse_args() -> argparse.Namespace:
         "memory for props a few centimetres tall.",
     )
     parser.add_argument(
+        "--translucent-foliage",
+        action="store_true",
+        help="Mix a Translucent BSDF behind every foliage material so leaves are lit "
+        "THROUGH, not just from the sun side. Tier 3 of the realism plan and the only "
+        "item on it with no implementation. Skipped for colour-answer families.",
+    )
+    parser.add_argument("--translucency-strength", type=float, default=FOLIAGE_TRANSLUCENCY)
+    parser.add_argument(
         "--wear",
         action="store_true",
         help="Curvature-driven edge wear, fine scratches and per-instance hue/roughness "
@@ -1627,6 +1635,103 @@ def apply_surface_wear(family: str, per_instance: bool = True) -> None:
         tree.links.new(colour_out, base)
         tree.links.new(rough_out, rough)
         principled["wear_applied"] = True
+
+
+# Which materials are foliage. Matched on name because the builders name their materials
+# semantically ("crop", "hedge", "leaf") and there is no other marker distinguishing a leaf
+# from a wall. Deliberately narrow: translucency on a crate or a paving slab is wrong
+# physics and would lighten objects that should stay opaque.
+FOLIAGE_MATERIAL_HINTS = (
+    "crop",
+    "hedge",
+    "leaf",
+    "foliage",
+    "maize",
+    "grass",
+    "plant",
+    "tassel",
+    "bush",
+    "fern",
+)
+
+# How much of the shading is transmitted rather than reflected. Real leaves transmit
+# roughly 5-20% of incident light depending on species and thickness; the visible effect
+# from a nadir camera is that a sunlit canopy glows from within instead of reading as
+# painted cardboard. Kept at the low end because the transmitted component also washes out
+# the shadow structure that makes maze walls legible.
+FOLIAGE_TRANSLUCENCY = 0.16
+
+
+def apply_foliage_translucency(family: str, strength: float = FOLIAGE_TRANSLUCENCY) -> int:
+    """Let light through leaves instead of stopping at them.
+
+    TIER 3, and the one item on that list with no implementation at all. Every foliage
+    material in this renderer is an opaque Principled BSDF, so a leaf is lit only from the
+    side the sun is on. Real leaves are thin and lit THROUGH: a canopy photographed from
+    above glows where the sun is behind the blades, and that glow is a large part of what
+    separates a photograph of a crop from a render of one. No amount of edge wear or extra
+    geometry substitutes for it, because it is a missing light transport path rather than a
+    missing surface detail.
+
+    The existing shader is WRAPPED, not replaced -- a Mix Shader puts a Translucent BSDF
+    behind whatever the material already had, so PBR maps, wear and instance jitter all
+    survive. The translucent tint is read from the material's own base colour so a green
+    leaf transmits green; a fixed tint would recolour every foliage material to one hue.
+
+    Args:
+        family: VBVR family id, used to protect colour-answer families.
+        strength: Mix factor toward the translucent lobe.
+
+    Returns:
+        The number of materials modified.
+    """
+    if family in COLOUR_ANSWER_FAMILIES:
+        # Same guard as wear and the lens chain. O-17's answer IS the colour of a region,
+        # and transmitted light changes a region's measured hue directly.
+        print(f"NOTE: skipping foliage translucency for {family}; its answer is a colour.")
+        return 0
+
+    modified = 0
+    for material in bpy.data.materials:
+        if not material.use_nodes or material.node_tree is None:
+            continue
+        lowered = material.name.lower()
+        if not any(hint in lowered for hint in FOLIAGE_MATERIAL_HINTS):
+            continue
+        tree = material.node_tree
+        output = next((n for n in tree.nodes if n.type == "OUTPUT_MATERIAL"), None)
+        if output is None or not output.inputs["Surface"].links:
+            continue
+        if material.get("translucency_applied"):
+            continue
+
+        link = output.inputs["Surface"].links[0]
+        existing_socket = link.from_socket
+
+        # Transmit the material's OWN colour. Read from the Principled when it is an
+        # unlinked constant; when a texture drives base colour there is no constant to
+        # read, so fall back to a neutral leaf green rather than guessing at the texture.
+        principled = next((n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        tint = (0.16, 0.26, 0.09, 1.0)
+        if principled is not None and not principled.inputs["Base Color"].links:
+            tint = tuple(principled.inputs["Base Color"].default_value)
+
+        translucent = tree.nodes.new("ShaderNodeBsdfTranslucent")
+        translucent.location = (output.location.x - 200, output.location.y - 220)
+        translucent.inputs["Color"].default_value = tint
+
+        mix = tree.nodes.new("ShaderNodeMixShader")
+        mix.location = (output.location.x - 60, output.location.y)
+        mix.inputs["Fac"].default_value = strength
+        tree.links.new(existing_socket, mix.inputs[1])
+        tree.links.new(translucent.outputs["BSDF"], mix.inputs[2])
+        tree.links.new(mix.outputs["Shader"], output.inputs["Surface"])
+
+        material["translucency_applied"] = True
+        modified += 1
+
+    print(f"NOTE: foliage translucency applied to {modified} material(s) at {strength:.2f}")
+    return modified
 
 
 def add_sun(
@@ -8610,6 +8715,11 @@ def render_item(
             margin_frac=args.dressing_margin_frac,
             max_vertices=args.dressing_max_verts,
         )
+    if args.translucent_foliage:
+        # Before wear: wear wraps the Principled BSDF, translucency wraps the whole
+        # surface output. Running translucency first keeps wear operating on the same
+        # node it always has, so the two stack instead of one hiding the other.
+        apply_foliage_translucency(family, args.translucency_strength)
     if args.wear:
         # After build_scene: the materials it created are the ones to wrap.
         apply_surface_wear(family)
