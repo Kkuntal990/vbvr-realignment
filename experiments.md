@@ -2142,3 +2142,60 @@ analytically from the matched VBVR item and alpha-composited over the edited pla
   `compose_plate_foreground.py`, `gate_deterministic_plate_smoke.py`, and
   `k8s/natural-foreground/job-deterministic-plate-{smoke,compose}.yaml` on branch
   `natural-alt-route`.
+
+---
+
+## 2026-09-01 — render-realism arms A/B/C, and a 2AFC instrument that mostly measured itself
+
+**Result: `--wear` is unmeasurable with this judge; Infinigen organics are a split
+decision — a win on corn maze, a regression on hedge maze.** Three arms rendered from the
+same latent state, same camera, same 1280x720/80 frames; arm A and arm B in ONE pod so
+code and GPU are identical between them, arm C pinned to the same GPU product
+(Tesla V100-SXM2-16GB) read out of the A/B pod's own Cycles banner.
+
+- Arms: `base` (sun, camera response, asset tier v2, real geometry) · `wear` (the same
+  plus `--wear`) · `infinigen` (wear plus Infinigen organics, O-39 only). Outputs under
+  `/outputs/theme-smoke/realism-v2/{base,wear,infinigen}`; 10/10/2 clips.
+- **The 2AFC's main comparison is dominated by position bias and carries no signal.** The
+  judge (Qwen3-VL-8B-Thinking) picked image A in **53 of 60** judgements (88.3%). Eight of
+  ten clips read `ab=0.0, ba=1.0` — picked A in BOTH orders — which balances to exactly
+  0.500 and *looks* like "no difference" while being "no measurement". The overall 0.417
+  must not be quoted. Order balancing is what exposed this; a single-order run would have
+  produced a confident, meaningless number.
+- **The two clips that escaped the bias both preferred `base` over `wear`**, unanimously
+  in both orders: O-24 slate_tiles and wooden_dominoes (rate 0.000). That is the one family
+  where `--wear` visibly changed the render — it removed the wood's varnish sheen. Small
+  (n=6 per clip) but order-consistent, which is what makes it credible.
+- **Absolute anchor, vs the hand-edited corn-maze photo** (accuracy at finding the real
+  photograph; 1.000 = trivially detectable, 0.500 = arrived): base 0.833, wear 0.917,
+  infinigen 0.667, all n=12 coverage 1.000. Only **infinigen** has zero position bias, and
+  on the corn_maze clip alone it reads **0.333 in both orders** — the judge picked our
+  render as the photograph two thirds of the time. Cleanest number in the run; n=6.
+- **A design flaw in the anchor:** the reference is a CORN maze photo, so the hedge_maze
+  comparisons (1.000 in all three arms) confound domain with realism and are not evidence
+  about realism. Only corn_maze is domain-matched.
+- **Arm C's first render came back near-black.** The material log added to
+  `infinigen_template()` showed why: the bush arrived carrying `shader_random_bark_mat` —
+  the bark, not foliage — and the maize a single `shader_monocot` slot, because the bake's
+  join collapses multi-material assets to one slot. Fixed by taking geometry from Infinigen
+  and materials from our own stack, which is what the realism plan wanted from Infinigen.
+- **Infinigen helps where the object IS the plant and hurts where our primitive was a
+  coverage trick.** Corn maze gains real maize blades. Hedge maze regresses to bare brown
+  box tops: `leaf_template` is a flat plate that TILES a box, and a bush scaled to that
+  plate's bounding box covers far less in plan view because much of the bbox is sparse
+  outlying branches.
+- **Open, and blocking any ship of arm C for O-39:** arm C's corn walls read sparser than
+  base. The drawn answer is safe (reconstructed analytically), but whether the scene still
+  poses a legible maze is unmeasured — no cell-agreement checker exists in the repo, and
+  the 2AFC asks about photographic-ness, not solvability.
+- Infra measured: the A100 lane sat **Pending 60 minutes** ("0/529 nodes available", all
+  tainted or out of CPU; tolerations forbidden). Narrowing the generic lane to 48GB cards
+  left ONE candidate that failed on "Insufficient memory". Every card >=24GB plus 16Gi host
+  RAM schedules immediately. Also: re-staging `/outputs/think-gen-realism-src` `rm -rf`s the
+  directory a RUNNING job reads its script from, and killed the A/B pod mid-run — arm C was
+  given its own staging path.
+- Artifacts: gallery `claude.ai/code/artifact/6e21d8b2-35c8-4aaf-b3b1-aa2538349685`;
+  reports `/outputs/analysis/realism_2afc_*.json`; assets `/outputs/assets/infinigen`
+  (3 maize 109-178k verts, 3 bushes 75-108k verts). Code: `realism_2afc.py`,
+  `bake_infinigen_assets.py`, `build_realism_gallery.py`, `infinigen_template()`, and
+  `k8s/natural-realism/*.yaml` on branch `natural-alt-route`.

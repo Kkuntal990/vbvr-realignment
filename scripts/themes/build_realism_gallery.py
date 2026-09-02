@@ -61,6 +61,15 @@ def parse_args() -> argparse.Namespace:
         metavar="LABEL=PATH",
         help="render root for one arm; repeat, order is preserved in the page",
     )
+    parser.add_argument(
+        "--arm-scope",
+        action="append",
+        default=[],
+        metavar="LABEL=FAM,FAM",
+        help="Families an arm is DELIBERATELY limited to. Without this, an arm that is "
+        "merely still rendering is indistinguishable from one that was scoped out, and "
+        "the page would report work-in-progress as a design decision.",
+    )
     parser.add_argument("--twoafc", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True)
     # 960/CRF22 measured at 1.32 MB for ten clips, so three arms sit near 3 MB against a
@@ -159,11 +168,12 @@ def main() -> None:
     if not every_key:
         raise SystemExit("no clips found under any arm root")
 
-    # Which families each arm rendered at all. An arm that produced nothing for a family
-    # was scoped out of it, not broken on it -- arm C covers O-39 only by design.
-    families_by_arm = {
-        label: {key.split("/")[0] for key in clips} for label, clips in clips_by_arm.items()
-    }
+    # Declared scope only. Inferring it from what an arm happens to contain reads a
+    # half-finished render as a deliberate limit.
+    scope_by_arm: dict[str, set[str]] = {}
+    for spec in args.arm_scope:
+        label, _, families = spec.partition("=")
+        scope_by_arm[label] = {f.strip() for f in families.split(",") if f.strip()}
 
     twoafc = load_2afc(args.twoafc)
     budget = {"used": 0.0, "cap": args.max_mb}
@@ -186,10 +196,11 @@ def main() -> None:
                         args.width,
                         args.crf,
                     )
+                scope = scope_by_arm.get(label)
                 absent = (
                     "not in this arm's scope"
-                    if family not in families_by_arm[label]
-                    else "not rendered"
+                    if scope is not None and family not in scope
+                    else "still rendering"
                 )
                 cells.append(
                     f"<figure><figcaption>{html.escape(label)}</figcaption>"
@@ -198,10 +209,21 @@ def main() -> None:
             metric = twoafc.get("per_clip", {}).get(key)
             metric_html = ""
             if metric and metric.get("rate") is not None:
+                # A clip whose two presentation orders disagree almost completely carries
+                # no content signal: the judge picked a POSITION, and balancing those two
+                # numbers lands on 0.500, which reads as "no difference" when it is really
+                # "no measurement". Say which one it is.
+                bias = metric.get("position_bias")
+                dominated = bias is not None and abs(bias) >= 0.5
+                warn = (
+                    ' <b class="warn">position-dominated &mdash; no content signal</b>'
+                    if dominated
+                    else ""
+                )
                 metric_html = (
                     f'<p class="metric">2AFC {metric["rate"]:.3f} '
                     f"(orders {metric['rate_ab']}/{metric['rate_ba']}, "
-                    f"coverage {metric['coverage']:.2f})</p>"
+                    f"coverage {metric['coverage']:.2f}){warn}</p>"
                 )
             rows.append(
                 f'<section class="clip">'
@@ -232,12 +254,12 @@ def main() -> None:
     page = f"""<title>Render Realism Arms</title>
 <style>
 :root {{ --bg:#f2f4f3; --panel:#fff; --ink:#141a18; --ink2:#5b6663; --rule:#d7dedb;
-  --accent:#2f6d52; --accent-bg:rgba(47,109,82,.10); }}
+  --accent:#2f6d52; --accent-bg:rgba(47,109,82,.10); --bad:#8f3428; }}
 @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
   --bg:#0e1413; --panel:#161d1b; --ink:#e7edea; --ink2:#9daaa6; --rule:#28322f;
-  --accent:#79c7a0; --accent-bg:rgba(121,199,160,.14); }} }}
+  --accent:#79c7a0; --accent-bg:rgba(121,199,160,.14); --bad:#e2897c; }} }}
 :root[data-theme="dark"] {{ --bg:#0e1413; --panel:#161d1b; --ink:#e7edea; --ink2:#9daaa6;
-  --rule:#28322f; --accent:#79c7a0; --accent-bg:rgba(121,199,160,.14); }}
+  --rule:#28322f; --accent:#79c7a0; --accent-bg:rgba(121,199,160,.14); --bad:#e2897c; }}
 * {{ box-sizing:border-box; }}
 body {{ background:var(--bg); color:var(--ink); margin:0; padding:2rem 1.25rem 5rem;
   font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }}
@@ -262,6 +284,7 @@ video {{ width:100%; border-radius:5px; background:#000; display:block; }}
   border:1px dashed var(--rule); border-radius:5px; }}
 .metric {{ color:var(--ink2); font-size:.78rem; font-family:ui-monospace,monospace;
   margin:.7rem 0 0; }}
+.warn {{ color:var(--bad); font-weight:600; }}
 </style>
 <div class="wrap">
 <h1>Render Realism Arms</h1>
