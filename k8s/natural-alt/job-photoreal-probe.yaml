@@ -93,8 +93,11 @@ spec:
                   print("verification:", {k: v[k] for k in list(v)[-3:]})
               PY
           resources:
-            requests: {nvidia.com/rtxa6000: "1", cpu: "8", memory: 32Gi, ephemeral-storage: 40Gi}
-            limits: {nvidia.com/rtxa6000: "1", cpu: "8", memory: 32Gi, ephemeral-storage: 40Gi}
+            # 40Gi ephemeral blocked scheduling across the whole A6000 pool
+            # ("Insufficient ephemeral", 60 min Pending). Blender's tarball plus the
+            # extracted tree is ~5Gi and frames go straight to the PVC, so 16Gi is ample.
+            requests: {nvidia.com/rtxa6000: "1", cpu: "8", memory: 24Gi, ephemeral-storage: 16Gi}
+            limits: {nvidia.com/rtxa6000: "1", cpu: "8", memory: 24Gi, ephemeral-storage: 16Gi}
           volumeMounts:
             - {name: outputs, mountPath: /outputs}
             - {name: dev-shm, mountPath: /dev/shm}
