@@ -111,11 +111,18 @@ spec:
         # budget is visible rather than being read as a result.
         - {name: MAX_TOKENS, value: "3072"}
         - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
-        # A100 lane, priority 0 and NO priorityClassName (CLAUDE.md: opportunistic is the
-        # H100-only exception). Never add tolerations.
+        # Generic GPU lane, NOT the A100 lane. MEASURED 2026-09-01: the A100 request sat
+        # Pending for 60 minutes -- "0/529 nodes are available", every A100 node either out
+        # of CPU or carrying a nautilus.io/issue or reservation taint. Tolerating those is
+        # forbidden (admin policy 2026-06-26), so the answer is a different lane, and the
+        # render jobs took the generic lane instantly.
+        #
+        # Priority 0 and NO priorityClassName: opportunistic is the H100-only exception.
+        # ephemeral-storage stays >=30Gi -- a 16Gi limit got a probe pod EVICTED mid-install
+        # by the vLLM/torch/CUDA wheels. Every limit/request ratio <= 1.2 (Nautilus rule).
         resources:
-          limits: {nvidia.com/a100: "1", cpu: "5", memory: "24Gi", ephemeral-storage: "36Gi"}
-          requests: {nvidia.com/a100: "1", cpu: "5", memory: "20Gi", ephemeral-storage: "30Gi"}
+          limits: {nvidia.com/gpu: "1", cpu: "4", memory: "19Gi", ephemeral-storage: "36Gi"}
+          requests: {nvidia.com/gpu: "1", cpu: "4", memory: "16Gi", ephemeral-storage: "30Gi"}
         volumeMounts:
         - {name: outputs, mountPath: /outputs}
         - {name: dev-shm, mountPath: /dev/shm}
@@ -123,9 +130,20 @@ spec:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
+            # Every card with >=24GB. Qwen3-VL-8B in bf16 is ~16GB of weights before any KV
+            # cache, so the 16GB V100s the render jobs used cannot hold it -- but narrowing
+            # to 48GB-class left exactly ONE candidate node and it failed on "Insufficient
+            # memory". 24GB at gpu_memory_utilization 0.85 gives ~20.4GB, enough for the
+            # weights plus a short two-image prompt.
             - matchExpressions:
-              - {key: kubernetes.io/hostname, operator: NotIn, values: ["alveo.sdsu.edu"]}
-              - {key: nvidia.com/gpu.product, operator: In, values: ["NVIDIA-A100-SXM4-80GB"]}
+              - {key: kubernetes.io/hostname, operator: NotIn,
+                 values: ["alveo.sdsu.edu", "uicnrp-fiona2", "uicnrp-fiona2.evl.uic.edu"]}
+              - {key: nvidia.com/gpu.product, operator: In,
+                 values: ["NVIDIA-A40", "NVIDIA-L40", "NVIDIA-L40S", "NVIDIA-RTX-A6000",
+                          "Quadro-RTX-8000", "NVIDIA-A100-SXM4-80GB", "NVIDIA-A10",
+                          "NVIDIA-L4", "NVIDIA-GeForce-RTX-3090", "NVIDIA-GeForce-RTX-4090",
+                          "NVIDIA-RTX-A5000", "NVIDIA-RTX-5000-Ada-Generation",
+                          "Quadro-RTX-6000", "NVIDIA-TITAN-RTX", "Tesla-V100-SXM2-32GB"]}
       volumes:
       - name: outputs
         persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
