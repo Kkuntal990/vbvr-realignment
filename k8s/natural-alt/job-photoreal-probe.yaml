@@ -1,0 +1,105 @@
+# PHOTOREAL PROBE -- re-render two natural-v9 items with the realism flags ON.
+#
+# natural-v9 was rendered with motion_blur FALSE, depth_of_field FALSE and samples 32 (it
+# ran on CPU, which is why the settings were conservative). A moving object with perfectly
+# sharp edges on every frame is the strongest "this is CG" signal there is, and it is
+# exactly the complaint the guided restyle was trying -- and failing -- to fix: that pass
+# destroyed the answer in 4 of 5 clips while chasing realism the renderer can supply for
+# free.
+#
+# Everything changed here is a deterministic Cycles setting over UNCHANGED geometry, so the
+# answer is preserved by construction. There is nothing for an answer check to catch.
+#
+#   --motion-blur --shutter 0.5   180-degree shutter; the renderer bakes transforms to
+#                                 keyframes first, or Cycles silently ignores the flag
+#   --depth-of-field              physical aperture (f/5.6 default)
+#   --samples 128                 up from 32; GPU makes this affordable
+#
+# Two items, chosen because they are where render quality bites hardest: O-15
+# air_hockey_table (fast bouncing puck -> motion blur) and O-18 aquarium_tank (refraction
+# and caustics -> sample count). Both have an existing v9 render to compare against.
+# NO tolerations (admin policy 2026-06-26).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: photoreal-probe
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: photoreal-probe}
+spec:
+  completions: 2
+  parallelism: 2
+  completionMode: Indexed
+  backoffLimitPerIndex: 1
+  maxFailedIndexes: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: photoreal-probe}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: render
+          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+          command: ["bash", "-lc"]
+          args:
+            - |
+              set -euo pipefail
+              set -o pipefail
+              case "$JOB_COMPLETION_INDEX" in
+                0) FAM=O-15; VAR=air_hockey_table ;;
+                1) FAM=O-18; VAR=aquarium_tank ;;
+                *) echo "unexpected index"; exit 1 ;;
+              esac
+              echo "=== photoreal probe: $FAM/$VAR on $(hostname) ==="
+              nvidia-smi -L
+              apt-get update -qq
+              apt-get install -y -qq ffmpeg curl xz-utils libx11-6 libxi6 libxrender1 \
+                libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 \
+                libwayland-client0 >/tmp/apt.log
+              BLENDER=/opt/blender-4.3.2-linux-x64/blender
+              curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/b.tar.xz
+              tar -xJf /tmp/b.tar.xz -C /opt
+              WS=/outputs/theme-real-v3-workspace
+              OUT=/outputs/theme-smoke/photoreal-probe
+              mkdir -p "$OUT/logs"
+              LOG="$OUT/logs/${FAM}-${VAR}.log"
+
+              # Flags match the natural-v9 invocation EXACTLY except the three realism ones,
+              # so any visible difference is attributable to those and nothing else.
+              time "$BLENDER" --background --python-exit-code 1 --python \
+                "$WS/scripts/themes/render_real_variants_blender.py" -- \
+                --input-root "$WS/outputs/theme-smoke/review-v2" \
+                --assets-root "$WS/assets/theme-real-v3/textures" \
+                --hdri-root "$WS/assets/theme-real-v3/hdri" \
+                --pbr-root "$WS/assets/theme-real-v3/pbr" \
+                --families "$FAM" --variants "$VAR" --num-samples 1 --shard-index 0 \
+                --resolution 1024 --samples 128 --scene-detail real \
+                --motion-blur --shutter 0.5 --depth-of-field \
+                --overwrite --engine cycles --device optix \
+                --camera perspective --camera-tilt 0 --sun --camera-response --real-geometry \
+                --output-root "$OUT" 2>&1 | tee "$LOG" || { tail -60 "$LOG"; exit 1; }
+
+              echo "=== rendered ==="
+              find "$OUT/$FAM" -name "ground_truth.mp4"
+              python3 - <<PY
+              import json, glob
+              for p in glob.glob("$OUT/$FAM/*/variants/$VAR/render_manifest.json"):
+                  d = json.load(open(p))
+                  r = d.get("renderer", {})
+                  print("samples:", r.get("samples"),
+                        "| motion_blur:", d.get("motion_blur"),
+                        "| dof:", (r.get("camera") or {}).get("depth_of_field"))
+                  v = d.get("verification") or {}
+                  print("verification:", {k: v[k] for k in list(v)[-3:]})
+              PY
+          resources:
+            requests: {nvidia.com/rtxa6000: "1", cpu: "8", memory: 32Gi, ephemeral-storage: 40Gi}
+            limits: {nvidia.com/rtxa6000: "1", cpu: "8", memory: 32Gi, ephemeral-storage: 40Gi}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: dev-shm
+          emptyDir: {medium: Memory, sizeLimit: 8Gi}
