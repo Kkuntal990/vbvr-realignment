@@ -51,6 +51,10 @@ FAMILY_VARIANTS: dict[str, tuple[str, ...]] = {
         "brick_row",
         "lego_bricks",
         "circuit_cards",
+        "roof_tiles",
+        "vinyl_records",
+        "photo_frames",
+        "chocolate_bars",
     ),
     # Recovered-state families: no generator, no shipped metadata; state parsed from the
     # abstract frames and verified against the generator's own marker.
@@ -73,17 +77,15 @@ FAMILY_VARIANTS: dict[str, tuple[str, ...]] = {
     ),
     "O-15": (
         "billiards_table",
-        "pinball_playfield",
-        "robot_vacuum",
-        "bowling_lane",
         "air_hockey_table",
-        "squash_court",
         "ice_rink",
-        "foosball_pitch",
+        "squash_court",
         "bumper_car_arena",
-        "parcel_sorter",
-        "factory_floor",
-        "lego_arena",
+        "bowling_lane",
+        "drained_lido",
+        "pcb_shield_can",
+        "carrom_board",
+        "baking_tray",
     ),
     "O-17": (
         "filter_lightbox",
@@ -91,7 +93,6 @@ FAMILY_VARIANTS: dict[str, tuple[str, ...]] = {
         "lighting_gels",
         "ink_rollers",
         "petri_dish",
-        "microscope_slide",
         "candy_wrappers",
         "watercolour_paper",
         "tie_dye_fabric",
@@ -118,8 +119,6 @@ FAMILY_VARIANTS: dict[str, tuple[str, ...]] = {
         "hay_bale_maze",
         "snow_paths",
         "library_stacks",
-        "circuit_board",
-        "refinery_pipes",
         "cattle_pens",
         "lego_maze",
         "aquarium_maze",
@@ -155,6 +154,159 @@ FAMILY_VARIANTS: dict[str, tuple[str, ...]] = {
         "ice_sheet",
     ),
 }
+
+# ---------------------------------------------------------------------------
+# PHYSICAL AFFORDANCES.
+#
+# A natural staging is not free to be any real scene that looks right; it has to be a scene
+# in which the family's dynamics COULD ACTUALLY HAPPEN.  This was learned by shipping a
+# counter-example: `lego_arena` staged O-15's elastically rebounding ball on a LEGO
+# baseplate, and a studded plate permits neither straight-line travel nor specular rebound.
+# The render was pretty and the scene contradicted the trajectory drawn on it -- a defect no
+# amount of realism work fixes, and one that no gate in this file could see, because every
+# existing check asks whether the ANSWER survived, not whether the WORLD makes sense.
+#
+# Each family declares what its dynamics need of the staging; each variant declares what it
+# provides.  tests/test_variant_tables.py refuses any variant that does not cover its
+# family's requirements, so the next `lego_arena` fails offline instead of on the page.
+FAMILY_REQUIRES: dict[str, frozenset[str]] = {
+    # A ball or puck travels in straight lines and reflects specularly off four walls.
+    "O-15": frozenset({"smooth_level_surface", "rigid_rebounding_wall", "free_rolling_body"}),
+    # Thin rigid bodies stand unsupported and topple into one another.
+    "O-24": frozenset({"firm_level_surface", "free_standing_rigid_body"}),
+    # An agent traverses corridors of constant width between impassable walls.
+    "O-39": frozenset({"traversable_corridor", "impassable_wall"}),
+    # Two coloured media overlap and their transmittances multiply.
+    "O-17": frozenset({"overlapping_colourant"}),
+    # A beam crosses a flat interface into a medium of different refractive index.
+    "O-18": frozenset({"refracting_medium", "flat_interface"}),
+}
+
+# What each variant's real-world domain actually provides.  The justification is the point:
+# a variant earns its entry by naming the real thing that does the work, not by asserting a
+# capability.
+VARIANT_PROVIDES: dict[str, frozenset[str]] = {
+    # -- O-15. Every one is an enclosure that hosts a rebounding object NATIVELY: the walls
+    # exist for their own reasons and the surface is one a ball genuinely runs across.
+    "billiards_table": frozenset(
+        {"smooth_level_surface", "rigid_rebounding_wall", "free_rolling_body"}
+    ),
+    "air_hockey_table": frozenset(
+        {"smooth_level_surface", "rigid_rebounding_wall", "free_rolling_body"}
+    ),
+    "ice_rink": frozenset({"smooth_level_surface", "rigid_rebounding_wall", "free_rolling_body"}),
+    "squash_court": frozenset(
+        {"smooth_level_surface", "rigid_rebounding_wall", "free_rolling_body"}
+    ),
+    "bumper_car_arena": frozenset(
+        {"smooth_level_surface", "rigid_rebounding_wall", "free_rolling_body"}
+    ),
+    # Bumper bowling, explicitly: a bare lane has GUTTERS, which absorb rather than rebound.
+    "bowling_lane": frozenset(
+        {"smooth_level_surface", "rigid_rebounding_wall", "free_rolling_body"}
+    ),
+    "drained_lido": frozenset(
+        {"smooth_level_surface", "rigid_rebounding_wall", "free_rolling_body"}
+    ),
+    "pcb_shield_can": frozenset(
+        {"smooth_level_surface", "rigid_rebounding_wall", "free_rolling_body"}
+    ),
+    "carrom_board": frozenset(
+        {"smooth_level_surface", "rigid_rebounding_wall", "free_rolling_body"}
+    ),
+    "baking_tray": frozenset(
+        {"smooth_level_surface", "rigid_rebounding_wall", "free_rolling_body"}
+    ),
+    # -- O-24. Thin rigid objects people genuinely stand in rows and topple.
+    "wooden_dominoes": frozenset({"firm_level_surface", "free_standing_rigid_body"}),
+    "slate_tiles": frozenset({"firm_level_surface", "free_standing_rigid_body"}),
+    "book_row": frozenset({"firm_level_surface", "free_standing_rigid_body"}),
+    "brick_row": frozenset({"firm_level_surface", "free_standing_rigid_body"}),
+    "lego_bricks": frozenset({"firm_level_surface", "free_standing_rigid_body"}),
+    "circuit_cards": frozenset({"firm_level_surface", "free_standing_rigid_body"}),
+    "roof_tiles": frozenset({"firm_level_surface", "free_standing_rigid_body"}),
+    "vinyl_records": frozenset({"firm_level_surface", "free_standing_rigid_body"}),
+    "photo_frames": frozenset({"firm_level_surface", "free_standing_rigid_body"}),
+    "chocolate_bars": frozenset({"firm_level_surface", "free_standing_rigid_body"}),
+    # -- O-39. Corridors something actually walks, drives, swims or is herded along.
+    "corn_maze": frozenset({"traversable_corridor", "impassable_wall"}),
+    "container_yard": frozenset({"traversable_corridor", "impassable_wall"}),
+    "warehouse_aisles": frozenset({"traversable_corridor", "impassable_wall"}),
+    "hedge_maze": frozenset({"traversable_corridor", "impassable_wall"}),
+    "hay_bale_maze": frozenset({"traversable_corridor", "impassable_wall"}),
+    "snow_paths": frozenset({"traversable_corridor", "impassable_wall"}),
+    "library_stacks": frozenset({"traversable_corridor", "impassable_wall"}),
+    "cattle_pens": frozenset({"traversable_corridor", "impassable_wall"}),
+    "lego_maze": frozenset({"traversable_corridor", "impassable_wall"}),
+    "aquarium_maze": frozenset({"traversable_corridor", "impassable_wall"}),
+    # -- O-17. Two colourants that physically overlap and multiply.
+    "filter_lightbox": frozenset({"overlapping_colourant"}),
+    "stained_glass": frozenset({"overlapping_colourant"}),
+    "lighting_gels": frozenset({"overlapping_colourant"}),
+    "ink_rollers": frozenset({"overlapping_colourant"}),
+    "petri_dish": frozenset({"overlapping_colourant"}),
+    "candy_wrappers": frozenset({"overlapping_colourant"}),
+    "watercolour_paper": frozenset({"overlapping_colourant"}),
+    "tie_dye_fabric": frozenset({"overlapping_colourant"}),
+    "overhead_projector": frozenset({"overlapping_colourant"}),
+    "lego_plates": frozenset({"overlapping_colourant"}),
+    # -- O-18. A medium with a real refractive index behind a flat face.
+    "fog_tank": frozenset({"refracting_medium", "flat_interface"}),
+    "pool_surface": frozenset({"refracting_medium", "flat_interface"}),
+    "projector_block": frozenset({"refracting_medium", "flat_interface"}),
+    "optical_bench": frozenset({"refracting_medium", "flat_interface"}),
+    "aquarium_tank": frozenset({"refracting_medium", "flat_interface"}),
+    "gelatin_block": frozenset({"refracting_medium", "flat_interface"}),
+    "oil_layer": frozenset({"refracting_medium", "flat_interface"}),
+    "gemstone_table": frozenset({"refracting_medium", "flat_interface"}),
+    "window_pane": frozenset({"refracting_medium", "flat_interface"}),
+    "car_windscreen": frozenset({"refracting_medium", "flat_interface"}),
+}
+
+# Withdrawn from the shipping set because the staging contradicts the physics, or because
+# the domain does not host the dynamics at the scale drawn.  Their staging code and table
+# entries are kept so the decision stays reviewable and reversible; only FAMILY_VARIANTS
+# stops listing them, so nothing renders them.
+RETIRED_VARIANTS: dict[str, str] = {
+    "lego_arena": (
+        "O-15 needs straight-line travel and specular rebound. A studded baseplate permits "
+        "neither: the studs deflect a rolling ball at every pitch and absorb the rebound."
+    ),
+    "pinball_playfield": (
+        "A real playfield is INCLINED and the ball accelerates down it. Staged flat, the "
+        "domain contradicts itself; staged inclined, the trajectory is no longer the "
+        "family's straight-line reflection."
+    ),
+    "robot_vacuum": (
+        "A vacuum is self-propelled and turns under firmware. Its wall behaviour is a "
+        "control policy, not an elastic collision, and real units do not reflect specularly."
+    ),
+    "foosball_pitch": (
+        "A billiards_table in another colourway -- felt plane, four rails, a ball. Four "
+        "correlated samples, not four domains."
+    ),
+    "parcel_sorter": (
+        "A parcel on a driven roller bed is carried, not launched, and guide walls deflect "
+        "it along the bed rather than rebounding it."
+    ),
+    "factory_floor": (
+        "A tote on concrete has far too much friction to run a multi-bounce trajectory, and "
+        "a moulded crate does not rebound elastically off a guide."
+    ),
+    "microscope_slide": (
+        "Near-duplicate of petri_dish -- stained specimens under glass on a lit stage. "
+        "Physically sound, dropped only to keep the set at ten distinct domains."
+    ),
+    "circuit_board": (
+        "O-39 needs a corridor an agent traverses. A PCB trace carries a signal, not a "
+        "vehicle; nothing navigates a board at the scale the grid is drawn at."
+    ),
+    "refinery_pipes": (
+        "The gaps between pipes in a rack are not a navigable plan grid. Real refinery "
+        "walkways exist, but they are not what this staging renders."
+    ),
+}
+
 
 VARIANT_LABELS = {
     "wooden_dominoes": "Wooden dominoes",
@@ -210,6 +362,14 @@ VARIANT_LABELS = {
     "market_stalls": "Market stalls",
     # LEGO / aquarium / factory -- the domains added on the rendering-route branch.
     "lego_bricks": "LEGO brick run",
+    "roof_tiles": "Clay roof tiles on edge",
+    "vinyl_records": "Sleeved LPs in a crate",
+    "photo_frames": "Row of picture frames",
+    "chocolate_bars": "Wrapped chocolate bars",
+    "drained_lido": "Drained lido, drone nadir",
+    "pcb_shield_can": "Reflow bead in an EMI fence",
+    "carrom_board": "Carrom board",
+    "baking_tray": "Marble in a sheet pan",
     "circuit_cards": "Circuit boards in a rack",
     "lego_maze": "LEGO baseplate maze",
     "aquarium_maze": "Planted aquarium maze",
@@ -309,6 +469,14 @@ HDRI_FOR_VARIANT = {
     "allotment_plots": "alps_field_2k.hdr",
     "market_stalls": "leadenhall_market_2k.hdr",
     "lego_bricks": "lythwood_lounge_2k.hdr",
+    "roof_tiles": "construction_yard_2k.hdr",
+    "vinyl_records": "lythwood_lounge_2k.hdr",
+    "photo_frames": "lythwood_lounge_2k.hdr",
+    "chocolate_bars": "storeroom_2k.hdr",
+    "drained_lido": "alps_field_2k.hdr",
+    "pcb_shield_can": "vintage_measuring_lab_2k.hdr",
+    "carrom_board": "art_studio_2k.hdr",
+    "baking_tray": "hospital_room_2_2k.hdr",
     "circuit_cards": "vintage_measuring_lab_2k.hdr",
     "lego_maze": "lythwood_lounge_2k.hdr",
     "aquarium_maze": "art_studio_2k.hdr",
@@ -441,6 +609,14 @@ TEXTURE_FOR_VARIANT = {
     "pinball_playfield": "air_hockey_surface.png",
     "robot_vacuum": "grocery_terrazzo.png",
     "lego_bricks": "cork_tray.png",
+    "roof_tiles": "orchard_ground.png",
+    "vinyl_records": "cork_tray.png",
+    "photo_frames": "cork_tray.png",
+    "chocolate_bars": "archival_card.png",
+    "drained_lido": "water_lab_mat.png",
+    "pcb_shield_can": "water_lab_mat.png",
+    "carrom_board": "cork_tray.png",
+    "baking_tray": "water_lab_mat.png",
     "circuit_cards": "water_lab_mat.png",
     "lego_maze": "cork_tray.png",
     "aquarium_maze": "orchard_ground.png",
@@ -549,6 +725,16 @@ SURFACE_FOR_VARIANT: dict[
     # The LEGO grounds are baseplates, so their "surface" is smooth moulded ABS: a low
     # roughness boost and a plastic base map, never a scanned stone or fabric.
     "lego_bricks": (("Plastic010",), 2.40, (198, 202, 206), 0.30),
+    "roof_tiles": (("Gravel022",), 0.55, (168, 158, 146), 1.0),
+    "vinyl_records": (("Wood048", "Planks012"), 1.80, (150, 120, 88), 0.72),
+    "photo_frames": (("Wood067", "Wood048"), 2.00, (182, 150, 108), 0.55),
+    "chocolate_bars": (("Marble012",), 2.60, (228, 228, 226), 0.32),
+    # A drained pool is tile, and the tile library has two sets -- neither is used anywhere
+    # else, so there is no risk of the Fabric054 class of hazard here.
+    "drained_lido": (("Tiles074", "Tiles101"), 1.60, (208, 214, 210), 0.44),
+    "pcb_shield_can": (("Plastic010",), 3.20, (36, 92, 62), 0.30),
+    "carrom_board": (("Wood067", "Wood048"), 1.40, (206, 172, 118), 0.30),
+    "baking_tray": (("Metal032",), 1.20, (176, 178, 182), 0.42),
     "circuit_cards": (("Metal032",), 1.40, (150, 154, 160), 0.45),
     "lego_maze": (("Plastic010",), 2.40, (108, 152, 96), 0.30),
     "aquarium_maze": (("Gravel022",), 0.42, (168, 158, 140), 0.95),
@@ -4210,51 +4396,217 @@ def add_table_scene(variant: str, texture: Path, boundary: float) -> None:
     outer = boundary + rail_w
     surface = surface_material(variant, texture, "play_surface", span=outer * 2)
 
-    if variant == "lego_arena":
-        # A baseplate with a brick wall around it.  The walls ARE the reflecting boundary,
-        # so they are built exactly on it rather than near it -- their inner face is the
-        # surface the trajectory was solved against, and moving it in or out by a brick's
-        # width would make the rebound geometry disagree with the answer.
-        plate = lego_material("lego_arena_plate", (108, 152, 96))
-        add_box("lego_baseplate", (0.0, 0.0, -0.05), (outer * 2, outer * 2, 0.10), plate, bevel=0)
-        # Stud pitch is set from the play area rather than from a constant so the plate
-        # reads at the same relative scale whatever the sample's boundary works out to.
-        add_lego_studs(
-            "arena_plate",
-            (0.0, 0.0),
-            0.0,
-            (outer * 2, outer * 2),
-            plate,
-            boundary * 0.115,
-            max_studs=700,
-        )
-        courses = 3
-        brick_h = 0.19
-        for course in range(courses):
-            z = brick_h * (course + 0.5)
-            run = boundary * 0.5
-            offset = (course % 2) * run * 0.5
-            for sign in (-1.0, 1.0):
-                count = max(1, int(round((boundary * 2 - offset) / run)))
-                step = (boundary * 2 - offset) / count
-                for index in range(count):
-                    along = -boundary + offset + step * (index + 0.5)
-                    colour = LEGO_COLOURS[(course * 2 + index) % len(LEGO_COLOURS)]
-                    brick = lego_material(f"arena_brick_{sign:+.0f}_{course}_{index}", colour)
-                    add_box(
-                        "arena_wall_x",
-                        (sign * (boundary + 0.16), along, z),
-                        (0.32, step * 0.98, brick_h),
-                        brick,
-                        bevel=0.006,
-                    )
-                    add_box(
-                        "arena_wall_y",
-                        (along, sign * (boundary + 0.16), z),
-                        (step * 0.98, 0.32, brick_h),
-                        brick,
-                        bevel=0.006,
-                    )
+    if variant == "drained_lido":
+        # A drained municipal pool, shot from a drone at nadir.
+        #
+        # The enclosure is load-bearing architecture poured for its own reasons, not a rail
+        # assembly borrowed to bound a play area, and a ball loose in a drained pool
+        # genuinely rebounds off all four walls and cannot leave -- which is why drained
+        # pools show up in real footage of things rolling around in them.  That is the
+        # affordance test this family imposes and the reason `lego_arena` was withdrawn:
+        # a studded baseplate does not permit straight-line travel or specular rebound, so
+        # the scene contradicted the trajectory drawn on it.
+        tile = pbr_or(("Tiles074", "Tiles101"), "lido_tile", scale=2.2, tint=(214, 218, 214))
+        coping = pbr_or(
+            ("Concrete034", "Concrete033"), "lido_coping", scale=2.0, tint=(186, 182, 172)
+        ) or mat_principled("lido_coping", (176, 172, 162), roughness=0.78)
+        floor = tile or mat_principled("lido_tile", (206, 212, 208), roughness=0.42)
+        add_box("pool_floor", (0.0, 0.0, -0.05), (outer * 2, outer * 2, 0.10), floor, bevel=0)
+        wall_h = 0.86
+        # The wall's INNER face sits exactly on the boundary and the wall grows OUTWARD.
+        # Centring it on the boundary would move the reflecting surface inward by half its
+        # thickness and every bounce point with it.
+        wall_t = 0.34
+        for sign in (-1.0, 1.0):
+            add_box(
+                "pool_wall_x",
+                (sign * (boundary + wall_t / 2), 0.0, wall_h / 2),
+                (wall_t, boundary * 2 + wall_t * 2, wall_h),
+                floor,
+                bevel=0.02,
+            )
+            add_box(
+                "pool_wall_y",
+                (0.0, sign * (boundary + wall_t / 2), wall_h / 2),
+                (boundary * 2 + wall_t * 2, wall_t, wall_h),
+                floor,
+                bevel=0.02,
+            )
+            add_box(
+                "pool_coping_x",
+                (sign * (boundary + wall_t + 0.20), 0.0, wall_h + 0.05),
+                (0.48, boundary * 2 + wall_t * 2 + 0.96, 0.10),
+                coping,
+                bevel=0.015,
+            )
+            add_box(
+                "pool_coping_y",
+                (0.0, sign * (boundary + wall_t + 0.20), wall_h + 0.05),
+                (boundary * 2 + wall_t * 2 + 0.96, 0.48, 0.10),
+                coping,
+                bevel=0.015,
+            )
+        return
+
+    if variant == "pcb_shield_can":
+        # A macro of a populated circuit board: a loose reflow bead skittering inside a
+        # soldered EMI shield fence.
+        #
+        # A shield fence is a thin metal wall soldered to the board in a CLOSED rectangle --
+        # a real, rigid, vertical-walled enclosure standing on a flat plane, present for its
+        # own reasons rather than as a prop -- and an entrapped solder ball is a documented
+        # assembly defect, so a bead rebounding off the fence walls is behaviour the domain
+        # genuinely produces.  Solder mask is glossy and flat, which is what lets the bead
+        # travel in a straight line at all.
+        mask = mat_principled("solder_mask_field", (22, 78, 52), roughness=0.24)
+        brass = mat_principled("shield_fence", (176, 156, 104), roughness=0.30, metallic=0.82)
+        pad = mat_principled("tinned_pad", (188, 190, 196), roughness=0.26, metallic=0.75)
+        add_box("pcb_substrate", (0.0, 0.0, -0.05), (outer * 2, outer * 2, 0.10), mask, bevel=0)
+        # Tinned pads OUTSIDE the fence only. Anything inside is something for the bead to
+        # catch on, and a pad under the bead is also what a colour check would sample.
+        for index in range(28):
+            side = index % 4
+            along = (index // 4 - 3.0) * (boundary * 0.26)
+            offset = boundary + 0.55 + (index % 3) * 0.14
+            x, y = (
+                (offset if side == 0 else -offset, along)
+                if side < 2
+                else (along, offset if side == 2 else -offset)
+            )
+            add_box(f"tinned_pad_{index}", (x, y, 0.006), (0.16, 0.09, 0.012), pad, bevel=0)
+        fence_h = 0.30
+        fence_t = 0.06
+        for sign in (-1.0, 1.0):
+            # Inner face on the boundary, wall outward -- same rule as the pool, and the
+            # reason the fence foot fillet may only spread outward.
+            add_box(
+                "shield_wall_x",
+                (sign * (boundary + fence_t / 2), 0.0, fence_h / 2),
+                (fence_t, boundary * 2 + fence_t * 2, fence_h),
+                brass,
+                bevel=0.004,
+            )
+            add_box(
+                "shield_wall_y",
+                (0.0, sign * (boundary + fence_t / 2), fence_h / 2),
+                (boundary * 2 + fence_t * 2, fence_t, fence_h),
+                brass,
+                bevel=0.004,
+            )
+            add_box(
+                "fence_fillet_x",
+                (sign * (boundary + fence_t + 0.045), 0.0, 0.014),
+                (0.09, boundary * 2 + fence_t * 2, 0.028),
+                brass,
+                bevel=0.004,
+            )
+            add_box(
+                "fence_fillet_y",
+                (0.0, sign * (boundary + fence_t + 0.045), 0.014),
+                (boundary * 2 + fence_t * 2, 0.09, 0.028),
+                brass,
+                bevel=0.004,
+            )
+        return
+
+    if variant == "carrom_board":
+        # A carrom board is the purest real instance of this task: a polished plywood bed
+        # with a hardwood frame on all four sides, and a striker that is flicked, slides in
+        # a straight line and rebounds off the frame. The rebound is the game, not a side
+        # effect, which is exactly the "hosts the dynamics natively" test.
+        bed = pbr_or(
+            ("Wood067", "Wood048"), "carrom_bed", scale=1.4, tint=(214, 178, 122)
+        ) or mat_principled("carrom_bed", (204, 168, 116), roughness=0.22)
+        frame = pbr_or(
+            ("Wood048", "Planks012"), "carrom_frame", scale=1.8, tint=(126, 84, 48)
+        ) or mat_principled("carrom_frame", (116, 78, 44), roughness=0.34)
+        line = mat_principled("carrom_line", (46, 44, 52), roughness=0.5)
+        add_box("carrom_bed", (0.0, 0.0, -0.05), (outer * 2, outer * 2, 0.10), bed, bevel=0)
+        rail_h = 0.34
+        rail_t = 0.46
+        for sign in (-1.0, 1.0):
+            # Inner face on the boundary, growing outward: the frame's inside edge IS the
+            # cushion the striker rebounds from, and centring the rail on the boundary would
+            # move that surface in by half a rail and shift every bounce point.
+            add_box(
+                "carrom_rail_x",
+                (sign * (boundary + rail_t / 2), 0.0, rail_h / 2),
+                (rail_t, boundary * 2 + rail_t * 2, rail_h),
+                frame,
+                bevel=0.03,
+            )
+            add_box(
+                "carrom_rail_y",
+                (0.0, sign * (boundary + rail_t / 2), rail_h / 2),
+                (boundary * 2 + rail_t * 2, rail_t, rail_h),
+                frame,
+                bevel=0.03,
+            )
+            # Baulk lines, printed INSIDE the bed the way a real board carries them. Kept
+            # well away from the centre: a dark line under the disc is what a colour check
+            # would sample.
+            add_box(
+                "carrom_baulk_x",
+                (sign * boundary * 0.74, 0.0, 0.004),
+                (0.035, boundary * 1.45, 0.008),
+                line,
+                bevel=0,
+            )
+            add_box(
+                "carrom_baulk_y",
+                (0.0, sign * boundary * 0.74, 0.004),
+                (boundary * 1.45, 0.035, 0.008),
+                line,
+                bevel=0,
+            )
+        return
+
+    if variant == "baking_tray":
+        # A marble loose in a steel sheet pan. The most ordinary enclosure on this list and
+        # one of the most defensible: a pan is pressed from one piece, so its walls are
+        # rigid, vertical and continuous, its floor is flat and hard, and a marble put in one
+        # genuinely runs and rebounds until it stops. No game, no venue, no furniture.
+        steel = pbr_or(
+            ("Metal032", "Metal046B"), "pan_steel", scale=1.1, tint=(188, 190, 194)
+        ) or mat_principled("pan_steel", (180, 182, 188), roughness=0.34, metallic=0.72)
+        bench = pbr_or(
+            ("Concrete034", "Concrete033"), "pan_bench", scale=2.4, tint=(158, 160, 164)
+        ) or mat_principled("pan_bench", (150, 152, 158), roughness=0.62)
+        # The bench the pan stands on, so the frame is not wall-to-wall steel.
+        add_box("prep_bench", (0.0, 0.0, -0.16), (outer * 3.2, outer * 3.2, 0.14), bench, bevel=0)
+        add_box("pan_floor", (0.0, 0.0, -0.04), (outer * 2, outer * 2, 0.08), steel, bevel=0)
+        wall_h = 0.42
+        wall_t = 0.10
+        for sign in (-1.0, 1.0):
+            add_box(
+                "pan_wall_x",
+                (sign * (boundary + wall_t / 2), 0.0, wall_h / 2),
+                (wall_t, boundary * 2 + wall_t * 2, wall_h),
+                steel,
+                bevel=0.02,
+            )
+            add_box(
+                "pan_wall_y",
+                (0.0, sign * (boundary + wall_t / 2), wall_h / 2),
+                (boundary * 2 + wall_t * 2, wall_t, wall_h),
+                steel,
+                bevel=0.02,
+            )
+            # The rolled lip a pressed pan has, outside the wall so it cannot intrude.
+            add_box(
+                "pan_lip_x",
+                (sign * (boundary + wall_t + 0.05), 0.0, wall_h),
+                (0.14, boundary * 2 + wall_t * 2 + 0.28, 0.07),
+                steel,
+                bevel=0.03,
+            )
+            add_box(
+                "pan_lip_y",
+                (0.0, sign * (boundary + wall_t + 0.05), wall_h),
+                (boundary * 2 + wall_t * 2 + 0.28, 0.14, 0.07),
+                steel,
+                bevel=0.03,
+            )
         return
 
     if variant == "robot_vacuum":
@@ -8988,6 +9340,39 @@ DOMINO_STAGING: dict[str, dict[str, Any]] = {
         # is GIVEN.  Top studs read from the elevated camera while the brick stands, and
         # swing toward the viewer as it topples.
         "lego": {"pitch_ratio": 0.55, "baseplate": (108, 152, 96)},
+    },
+    # Builders stand clay tiles on edge along a batten while stripping or laying a roof, and
+    # a knocked one takes the row with it. Thin, rigid, tall relative to its spacing.
+    "roof_tiles": {
+        "body_pbr": ("Bricks031", "PavingStones037"),
+        "body_rgb": (168, 96, 62),
+        "roughness": 0.82,
+        "depth_ratio": 0.26,
+    },
+    # LPs stood in a crate. The sleeve is card, the record inside makes it rigid, and a
+    # crate of records genuinely topples as a chain when the front one is pulled.
+    "vinyl_records": {
+        "body_pbr": ("Paper001",),
+        "body_rgb": (54, 56, 64),
+        "roughness": 0.66,
+        "depth_ratio": 0.90,
+    },
+    # Standing picture frames on a shelf: a real domino chain, and the one staging here
+    # whose faces are reflective, which changes what the topple looks like rather than only
+    # what it is made of.
+    "photo_frames": {
+        "body_pbr": ("Wood067", "Wood048"),
+        "body_rgb": (152, 118, 82),
+        "roughness": 0.38,
+        "depth_ratio": 0.34,
+    },
+    # Wrapped bars stood on edge on a counter. Foil is specular and creased, which is a
+    # different surface register from every other O-24 body.
+    "chocolate_bars": {
+        "body_pbr": (),
+        "body_rgb": (96, 62, 40),
+        "roughness": 0.30,
+        "depth_ratio": 0.44,
     },
     "circuit_cards": {
         "body_pbr": (),

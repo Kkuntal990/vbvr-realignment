@@ -1,0 +1,140 @@
+# The eight variants added when the five smoke families were rebuilt around a PHYSICAL
+# AFFORDANCE requirement rather than around visual variety.
+#
+# The trigger: `lego_arena` staged O-15's elastically rebounding ball on a studded LEGO
+# baseplate, which permits neither straight-line travel nor specular rebound. It rendered
+# cleanly and passed every gate in the repo, because all of them ask whether the ANSWER
+# survived, not whether the scene could physically produce it. FAMILY_REQUIRES /
+# VARIANT_PROVIDES and tests/test_variant_tables.py now close that hole.
+#
+# Four O-15 enclosures that host a rebounding object natively, and four O-24 objects people
+# genuinely stand in rows and topple.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: physical-affordance-set
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: physical-affordance-set}
+spec:
+  backoffLimit: 2
+  completions: 1
+  parallelism: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: physical-affordance-set}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A2, NVIDIA-A40, NVIDIA-GeForce-RTX-2080-Ti,
+                         Tesla-V100-PCIE-16GB, Tesla-V100-SXM2-16GB,
+                         Tesla-V100-SXM2-32GB, NVIDIA-L40, NVIDIA-L40S, NVIDIA-A10,
+                         NVIDIA-L4, NVIDIA-GeForce-RTX-3090, NVIDIA-GeForce-RTX-4090,
+                         NVIDIA-RTX-A4000, NVIDIA-RTX-A5000, NVIDIA-RTX-A6000,
+                         NVIDIA-RTX-4000-Ada-Generation, NVIDIA-RTX-5000-Ada-Generation,
+                         Quadro-RTX-6000, Quadro-RTX-8000, NVIDIA-TITAN-RTX, Tesla-T4]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        env:
+        - {name: SAMPLES, value: "1"}
+        # The six new domains. O-24 and O-15 read from review-recovered / review-v2 exactly
+        # as the existing variants of those families do.
+        - {name: NEW_SPECS, value: "O-15:drained_lido O-15:pcb_shield_can O-15:carrom_board O-15:baking_tray O-24:roof_tiles O-24:vinyl_records O-24:photo_frames O-24:chocolate_bars"}
+        # The A/B pair, rendered once per arm.
+        - {name: AB_SPECS, value: ""}
+        - {name: RESOLUTION, value: "1280"}
+        - {name: RESOLUTION_Y, value: "720"}
+        - {name: CYCLES_SAMPLES, value: "32"}
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg curl jq xz-utils libx11-6 libxi6 libxrender1 \
+            libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 \
+            libwayland-client0 >/tmp/apt.log
+          nvidia-smi
+          curl -fL --retry 4 \
+            https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz \
+            -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /opt
+          BLENDER=/opt/blender-4.3.2-linux-x64/blender
+          pip install --quiet opencv-python-headless
+
+          # Its own staging path. Re-staging a shared one rm -rf's the directory a RUNNING
+          # job reads its script from, which has already killed a render mid-run here.
+          SRC=/outputs/think-gen-rendering-src
+          WS=/outputs/theme-real-v3-workspace
+          NEW_OUT=/outputs/theme-smoke/affordance-set
+          AB_UP=/outputs/theme-smoke/render-ab-upgraded-v2
+          AB_BASE=/outputs/theme-smoke/render-ab-baseline-v2
+
+          # PREFLIGHT. Every node type this round adds, instantiated before any render.
+          # CompositorNodeTexNoise does not exist in Blender 4.3 -- only the shader-side
+          # ShaderNodeTexNoise does -- and finding that out cost a full image pull, apt
+          # install, Blender download and one scene build. Ten seconds here instead.
+          "$BLENDER" --background --python-exit-code 1 \
+            --python "$SRC/scripts/themes/preflight_blender_nodes.py"
+          echo "=== preflight passed ==="
+
+          input_root () {
+            case "$1" in
+              O-24) echo "$WS/outputs/theme-smoke/review-recovered" ;;
+              *)    echo "$WS/outputs/theme-smoke/review-v2" ;;
+            esac
+          }
+
+          render () {
+            FAMILY=$1; VARIANT=$2; OUT=$3; shift 3
+            "$BLENDER" --background --python-exit-code 1 \
+              --python "$SRC/scripts/themes/render_real_variants_blender.py" -- \
+              --input-root "$(input_root "$FAMILY")" \
+              --assets-root "$WS/assets/theme-real-v3/textures" \
+              --hdri-root "$WS/assets/theme-real-v3/hdri" \
+              --pbr-root "$WS/assets/theme-real-v3/pbr" \
+              --families "$FAMILY" --variants "$VARIANT" --num-samples "$SAMPLES" \
+              --resolution "$RESOLUTION" --resolution-y "$RESOLUTION_Y" \
+              --samples "$CYCLES_SAMPLES" \
+              --scene-detail real --overwrite \
+              --engine cycles --device optix --camera perspective --camera-tilt 0 \
+              --sun --camera-response --real-geometry --asset-tier v2 \
+              --output-root "$OUT" "$@" </dev/null 2>&1 | tail -20
+          }
+
+          for SPEC in $NEW_SPECS; do
+            echo "=== NEW ${SPEC} ==="
+            render "${SPEC%%:*}" "${SPEC##*:}" "$NEW_OUT" --back-light --micro-bevel
+          done
+
+          for SPEC in $AB_SPECS; do
+            echo "=== A/B upgraded ${SPEC} ==="
+            render "${SPEC%%:*}" "${SPEC##*:}" "$AB_UP" --back-light --micro-bevel
+            echo "=== A/B baseline ${SPEC} ==="
+            render "${SPEC%%:*}" "${SPEC##*:}" "$AB_BASE"
+          done
+
+          echo "=== counts (expect 8 / 0 / 0) ==="
+          find "$NEW_OUT" -name ground_truth.mp4 | wc -l
+          find "$AB_UP" -name ground_truth.mp4 | wc -l
+          find "$AB_BASE" -name ground_truth.mp4 | wc -l
+        resources:
+          limits: {cpu: "6", memory: 24Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "6", memory: 24Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}
