@@ -637,6 +637,6 @@ context, CPU 24 / mem 64Gi (the loader is ffmpeg-decode-bound, not compute-bound
   precedent for the VLM side and cluster mechanics, but WAN is a flow-matching diffusion
   DiT so the training loop and toolkit differ entirely. This repo is **not** part of their
   SFT→RL pipeline.
-- Worktrees of this repo: `../think-gen-natural-alt` (branch `natural-alt-route`) and
+- Worktrees of this repo: `../think-gen-natural-alt` (branch `rendering-route`) and
   `../think-gen-natural-domain-gates` (branch `natural-domain-gates`); their `outputs/` and
   `.venv` are symlinks into this checkout. (Folder names predate the rename.)

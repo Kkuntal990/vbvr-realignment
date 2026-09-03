@@ -1549,7 +1549,7 @@ generator**: **Goal Force** (brown-palm/goal-force, MIT, CVPR'26) — a 10-layer
 ControlNet on Wan2.2-I2V-A14B. The model gets the accepted natural plate + an impulse derived
 from the abstract twin's latent state + an outcome-free caption; the final state is READ OUT
 from the pixels and the clip is natural GT only if it equals the twin's answer. Spec:
-`docs/natural-route-alt.md` (worktree `think-gen-natural-alt`, branch `natural-alt-route`).
+`docs/natural-route-alt.md` (worktree `think-gen-natural-alt`, branch `rendering-route`).
 
 **Arms per item** (same plate, same seeds): CAUSE ×8 (true impulse), WRONG-CAUSE ×4
 (counterfactual impulse, same caption), NO-CAUSE ×4 (controlnet off = plain Wan2.2 I2V
@@ -2042,7 +2042,7 @@ hay-bale mazes). Every output decodes as H.264 with exactly 81 frames.
   `/outputs/dar-smoke/checkpoints-a6000/dar-adapter-100.safetensors`, LoRA
   `/outputs/dar-smoke/checkpoints-a6000/checkpoint-100.safetensors`, and generations under
   `/outputs/dar-smoke/results`. Code lives in `scripts/dar/` and `k8s/natural-dar/` on
-  branch `natural-alt-route`.
+  branch `rendering-route`.
 
 ---
 
@@ -2073,7 +2073,7 @@ there was no training and no H100 use.
   identity, and geometry are not preserved. This is not an evaluation-ready VBVR transfer.
 - **Artifacts:** `outputs/vrgbx-smoke/index.html` shows deterministic target and rejected
   candidate side by side; `gate.json` contains the full measurements. Reproducible code is
-  in `scripts/vrgbx/` and `k8s/natural-vrgbx/` on branch `natural-alt-route`.
+  in `scripts/vrgbx/` and `k8s/natural-vrgbx/` on branch `rendering-route`.
 
 ---
 
@@ -2141,7 +2141,7 @@ analytically from the matched VBVR item and alpha-composited over the edited pla
   Reproducible code is in `render_foreground_layer.py`,
   `compose_plate_foreground.py`, `gate_deterministic_plate_smoke.py`, and
   `k8s/natural-foreground/job-deterministic-plate-{smoke,compose}.yaml` on branch
-  `natural-alt-route`.
+  `rendering-route`.
 
 ---
 
@@ -2198,4 +2198,4 @@ code and GPU are identical between them, arm C pinned to the same GPU product
   reports `/outputs/analysis/realism_2afc_*.json`; assets `/outputs/assets/infinigen`
   (3 maize 109-178k verts, 3 bushes 75-108k verts). Code: `realism_2afc.py`,
   `bake_infinigen_assets.py`, `build_realism_gallery.py`, `infinigen_template()`, and
-  `k8s/natural-realism/*.yaml` on branch `natural-alt-route`.
+  `k8s/natural-realism/*.yaml` on branch `rendering-route`.

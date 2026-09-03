@@ -28,10 +28,12 @@ arXiv:2602.20159). Two lines of work:
 | Branch | Contents |
 |---|---|
 | `main` | The shared **baseline**: Wan2.2-TI2V-5B full-FT / LoRA r32 and A14B dual-LoRA training jobs, the sharded native-resolution VBVR-Bench eval harness (`scripts/eval/launch_vbvr_eval.sh`), the VBVR-Reorganized matched-prompt A/B. |
-| `natural-domain-gates` → `natural-v2v-smoke` → `natural-alt-route` | The **active** branches (each a superset of the previous): prompt-leak probes and the v3–v5 de-leak builds (`scripts/probe/`, `scripts/data/apply_prompt_edits.py`), the VBVR-Natural renderers, gates and v2v/VACE/Editto/physics-solver routes (`scripts/themes/`, `scripts/natural_alt/`), the `k8s/natural-*` manifests, the committed docs and CLAUDE.md. |
+| `natural-domain-gates` → `natural-v2v-smoke` → `rendering-route` | The **active** branches (each a superset of the previous): prompt-leak probes and the v3–v5 de-leak builds (`scripts/probe/`, `scripts/data/apply_prompt_edits.py`), the VBVR-Natural renderers, gates and v2v/VACE/Editto/physics-solver routes (`scripts/themes/`, `scripts/natural_alt/`), the `k8s/natural-*` manifests, the committed docs and CLAUDE.md. |
 
-Local worktrees: `../think-gen-natural-alt` (`natural-alt-route`) and
-`../think-gen-natural-domain-gates` (`natural-domain-gates`).
+Local worktrees: `../think-gen-natural-alt` (`rendering-route`) and
+`../think-gen-natural-domain-gates` (`natural-domain-gates`). `rendering-route` was renamed
+from `natural-alt-route` on 2026-09-03; the remote still carries the old name until it is
+pushed, so `origin/natural-alt-route` is its upstream.
 
 ## Baseline numbers (VBVR-Bench `mean_score`, 500 samples, re-scored EvalKit)
 
