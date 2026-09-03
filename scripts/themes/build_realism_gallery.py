@@ -41,6 +41,7 @@ FAMILY_TITLES = {
     "O-24": "Domino chain gap analysis",
     "O-39": "Maze solving",
     "G-168": "Rectangle closest to square",
+    "O-18": "Refraction at an angled interface",
 }
 
 ARM_BLURB = {
@@ -54,8 +55,10 @@ ARM_BLURB = {
     "only difference from baseline is the dressing.",
     "translucent": "Baseline flags plus a Translucent BSDF mixed behind every foliage "
     "material, so leaves are lit through rather than only from the sun side.",
-    "motionblur": "Baseline flags plus Cycles motion blur. Final frames are unchanged "
-    "(zero pixels differ above threshold), so the answer is preserved.",
+    "motionblur": "Baseline flags plus Cycles motion blur. WITHDRAWN as unsafe: it "
+    "re-times the animation and corrupts the FIRST frame, which is the model's input.",
+    "render": "Baseline renderer: sun, camera response, asset tier v2, real geometry. "
+    "No motion blur, no wear.",
 }
 
 
@@ -77,6 +80,15 @@ def parse_args() -> argparse.Namespace:
         "merely still rendering is indistinguishable from one that was scoped out, and "
         "the page would report work-in-progress as a design decision.",
     )
+    parser.add_argument(
+        "--title",
+        type=str,
+        default="Render Realism Arms",
+        help="Page name. The <title> tag is what names a published artifact -- the tag "
+        "always wins over the publish parameter, so a hardcoded one silently mislabels "
+        "every page built from this script.",
+    )
+    parser.add_argument("--subtitle", type=str, default="")
     parser.add_argument("--twoafc", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True)
     # 960/CRF22 measured at 1.32 MB for ten clips, so three arms sit near 3 MB against a
@@ -247,6 +259,12 @@ def main() -> None:
         f"{html.escape(ARM_BLURB.get(label, 'render arm'))}</li>"
         for label, _ in arms
     )
+    default_sub = (
+        "Every arm renders the same scene from the same latent state at the same camera. "
+        "Only the render flags differ, so anything you can see between two clips is the "
+        f"flag. Compressed to {args.width}px / CRF {args.crf} to fit an embedded page."
+    )
+    subtitle_html = html.escape(args.subtitle or default_sub)
     overall = twoafc.get("overall", {})
     headline = ""
     if overall.get("rate") is not None:
@@ -258,7 +276,7 @@ def main() -> None:
             + "</p>"
         )
 
-    page = f"""<title>Render Realism Arms</title>
+    page = f"""<title>{html.escape(args.title)}</title>
 <style>
 :root {{ --bg:#f2f4f3; --panel:#fff; --ink:#141a18; --ink2:#5b6663; --rule:#d7dedb;
   --accent:#2f6d52; --accent-bg:rgba(47,109,82,.10); --bad:#8f3428; }}
@@ -294,11 +312,12 @@ video {{ width:100%; border-radius:5px; background:#000; display:block; }}
 .warn {{ color:var(--bad); font-weight:600; }}
 </style>
 <div class="wrap">
-<h1>Render Realism Arms</h1>
-<p class="sub">Every arm renders the same scene from the same latent state at the same
+<h1>{html.escape(args.title)}</h1>
+<p class="sub">{subtitle_html}</p>
+<!--
 camera. Only the render flags differ, so anything you can see between two clips is the
 flag. Compressed to {args.width}px / CRF {args.crf} to fit an embedded page &mdash; surface
-texture stays legible, but judge fine grain from the originals on the PVC.</p>
+-->
 <ul class="legend">{legend}</ul>
 {headline}
 {"".join(rows)}
