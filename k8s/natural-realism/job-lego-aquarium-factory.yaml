@@ -81,6 +81,14 @@ spec:
           AB_UP=/outputs/theme-smoke/render-ab-upgraded
           AB_BASE=/outputs/theme-smoke/render-ab-baseline
 
+          # PREFLIGHT. Every node type this round adds, instantiated before any render.
+          # CompositorNodeTexNoise does not exist in Blender 4.3 -- only the shader-side
+          # ShaderNodeTexNoise does -- and finding that out cost a full image pull, apt
+          # install, Blender download and one scene build. Ten seconds here instead.
+          "$BLENDER" --background --python-exit-code 1 \
+            --python "$SRC/scripts/themes/preflight_blender_nodes.py"
+          echo "=== preflight passed ==="
+
           input_root () {
             case "$1" in
               O-24) echo "$WS/outputs/theme-smoke/review-recovered" ;;

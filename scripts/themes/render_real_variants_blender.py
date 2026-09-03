@@ -1336,17 +1336,28 @@ def build_camera_response(tree: Any, source: Any) -> Any:
     # floor, and a uniform absence of it across every frame is the same class of tell as the
     # missing chromatic aberration this chain already corrects for.
     #
-    # Deliberately static rather than per-frame: the compositor has no cheap frame-varying
-    # noise source, and a fixed pattern reads as fixed-pattern sensor noise, which is a real
-    # thing.  Animated grain would be better and is not worth a per-frame texture bake.
-    grain = tree.nodes.new("CompositorNodeTexNoise")
+    # The compositor has NO procedural noise node -- `CompositorNodeTexNoise` does not exist
+    # in 4.3, only the shader-side `ShaderNodeTexNoise` does.  The compositor's route to a
+    # procedural pattern is `CompositorNodeTexture` reading a legacy texture datablock, and
+    # the legacy NOISE type is per-pixel white noise, which is what grain is.
+    #
+    # Guarded rather than assumed: legacy texture types have been trimmed across releases,
+    # and losing grain is a far smaller loss than losing the whole lens chain -- the
+    # aberration, bloom and vignette above it are the parts that were already measured.
+    try:
+        noise_texture = bpy.data.textures.new("sensor_grain", type="NOISE")
+        grain = tree.nodes.new("CompositorNodeTexture")
+        grain.texture = noise_texture
+    except (RuntimeError, TypeError) as exc:
+        print(f"WARN: sensor grain unavailable ({exc}); lens chain continues without it.")
+        return vignette.outputs["Image"]
     grain_scale = tree.nodes.new("CompositorNodeMixRGB")
     grain_scale.blend_type = "SUBTRACT"
     # Centre the noise on zero so it adds and removes light equally: an unsigned overlay
     # would raise the whole frame's mean and lift the blacks, which is a lift, not grain.
     grain_scale.inputs[0].default_value = 1.0
     grain_scale.inputs[2].default_value = (0.5, 0.5, 0.5, 1.0)
-    tree.links.new(grain.outputs["Color"], grain_scale.inputs[1])
+    tree.links.new(grain.outputs["Value"], grain_scale.inputs[1])
     grained = tree.nodes.new("CompositorNodeMixRGB")
     grained.blend_type = "ADD"
     # 3.5% amplitude: visible as texture under a loupe, invisible as a change in tone.
