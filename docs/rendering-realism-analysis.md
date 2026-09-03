@@ -93,10 +93,12 @@ Three passes, all shading- or lighting-side, none of which can move a silhouette
 
 ### `--micro-bevel`
 A `ShaderNodeBevel` chained *ahead of* whatever already drives each Principled BSDF's
-Normal input, so a scanned material's normal map keeps working and the two compose. Default
-radius 0.006 world units — about half a pixel at the standard framing, i.e. a highlight
-rather than a visible chamfer. Chosen over a Bevel *modifier* specifically because it
-**cannot move a silhouette**, so answer-bearing geometry keeps its exact pixel footprint.
+Normal input, so a scanned material's normal map keeps working and the two compose. Chosen
+over a Bevel *modifier* specifically because it **cannot move a silhouette**, so
+answer-bearing geometry keeps its exact pixel footprint.
+
+Radius is given in **rendered pixels** (default 2.5), not world units — see §7, where the
+original world-space default turned out to be sub-pixel and measured as no effect.
 
 ### `--back-light`
 Two fixtures, because "behind" means different things to a near-nadir camera:
@@ -166,7 +168,73 @@ Implementation notes worth keeping:
   buys the same tint, specular and caustics for 1.35 px, and keeps objects out of the medium
   so nested-dielectric artifacts do not arise.
 
-## 7. How the new passes are being judged
+## 7. What round 1 measured
+
+Both new passes were rendered against a matched baseline. **The A/B caught two flaws in the
+instrument before it measured anything about the renderer**, which is the case for building
+it at all.
+
+### The colour mask was measuring the ground
+
+At a saturation floor of 40 the mask claimed **28.8% of an O-17 frame**. The "desaturated"
+tile ground sits at saturation 48&ndash;56, so background outnumbered the coloured disc
+about twelve to one and the 90th percentile never reached the element. Both arms read
+p90 = 56 &mdash; the ground's saturation &mdash; while the disc had visibly gone from muted
+teal to glowing cyan.
+
+The floor is now **80**, chosen from a plateau rather than picked: the masked fraction is
+2.3% at 80, 2.3% at 120 and 2.2% at 160, so the threshold sits in a gap with nothing in it.
+A masked-fraction guard now reports when the mask has stopped isolating the elements; it
+fires on `gemstone_table` at 54.9%, whose numbers are therefore **uninterpretable and are
+not quoted**.
+
+### The bevel radius was sub-pixel
+
+0.006 world units is **0.69 px** at O-39's framing and 1.2 px at O-24's, and the code
+described it as "about half a pixel &mdash; a highlight". Half a pixel is not a highlight.
+The one A/B clip whose edge reading was not confounded by a brightness change measured
+**&times;0.988: no effect**.
+
+The radius is now specified in **rendered pixels** (default 2.5) and converted against the
+camera actually in the scene, measured by projecting two points through it rather than
+derived from focal length and sensor fit &mdash; those differ between the ortho and
+perspective paths in ways that produce a plausible wrong answer.
+
+### What the light table actually does
+
+Re-measured on the corrected instrument, `stained_glass`:
+
+| metric | baseline | upgraded | delta |
+|---|---|---|---|
+| saturation p90 | 232 | 238 | **+6** |
+| brightness p90 | &mdash; | &mdash; | **+69** |
+| hue shift | &mdash; | &mdash; | **1.75** of 180 |
+
+**It works, but by brightening, not by saturating** &mdash; a different claim from the one
+the feature was built on. The disc reads vivid because it is brighter. That is also exactly
+why it washed out two of three plates in `lego_plates` and why the emission dropped from 2.6
+to 0.9 and the panel from 1.7&times; to 0.75&times; half-width. Hue moved 1.75 of 180, so it
+is **not** corrupting the label &mdash; which was the risk worth checking on a colour-answer
+family.
+
+## 8. Five staging bugs the first renders exposed
+
+Three of six domains rendered well; `lego_maze` is the best natural clip the project has
+produced. The rest were found by looking at frames, not by reading code.
+
+| symptom | cause |
+|---|---|
+| A bright dome across every side-view frame | The kicker **photographed its own inverse-square pool**. Attributed directly: the earlier O-24 renders, which had no kicker, show no dome. Now a distant sun, which cannot pool. |
+| Eight identical red bricks wearing correctly-coloured studs | `assign_material` **appends** a slot rather than replacing, so the per-brick colour landed in slot 1 and the original red rendered from slot 0 |
+| Floating rows of studs with no plate | Baseplate centred at &minus;thickness/2, so it sat entirely inside the ground |
+| `aquarium_maze` nearly black and very noisy | The four tank walls closed a **glass box**; paths crossed several dielectric interfaces and exhausted the 12-bounce budget returning black, and 32 samples nowhere near converges through glass |
+| `circuit_cards` read as green dominoes | At this scale a board is identified by contrast structure on its face, not by hue |
+
+The aquarium fix is **strictly better** than what it replaces, not a workaround: an alpha
+overlay buys every cue that reads from a nadir camera and takes the refraction displacement
+from 1.35 px to **zero**.
+
+## 9. How the new passes are being judged
 
 `scripts/themes/measure_render_upgrades.py`, on paired renders differing only in the flags:
 
@@ -180,7 +248,7 @@ Both read `final_frame.png`, never a probe render: an earlier verification here 
 uncompressed probe and failed through h264, because chroma subsampling severs thin features
 that survive in the source.
 
-## 8. What is still not done
+## 10. What is still not done
 
 - **Realism is still asserted, not measured, at the whole-image level.** The 2AFC probe is
   position-dominated arm-vs-arm and needs either a stronger judge or a vs-reference design
