@@ -6749,7 +6749,14 @@ def build_o39(
             "crop": pbr_or(("Grass004",), "corn_crop", scale=6.0, tint=(148, 148, 74))
             or mat_principled("corn_crop", (128, 130, 62), roughness=0.9),
             "tassel": mat_principled("corn_tassel", (156, 140, 88), roughness=0.9),
-            "hay": pbr_or(("Fabric054", "Grass004"), "hay_bale", scale=5.0, tint=(206, 176, 104))
+            # Fabric054 was FIRST here and it is the 83%-red tartan audit_material_hazards.py
+            # exists to catch. MEASURED on its own colour map: BGR(17.9, 17.0, 122.3),
+            # saturation 208/255, 90.7% of pixels red-dominant -- red is seven times green.
+            # `tint` MULTIPLIES, so tinting that toward straw kept the red and only darkened
+            # it, and hay_bale_maze rendered as a maze of dark red barrels. Grass004 measures
+            # BGR(48.5, 108.7, 96.5) at 1.4% red-dominant, which tints to a dry khaki.
+            # The hazard was documented and the material was still first in the list.
+            "hay": pbr_or(("Grass004", "Grass001"), "hay_bale", scale=5.0, tint=(206, 176, 104))
             or mat_principled("hay_bale", (190, 162, 96), roughness=0.94),
             "twine": mat_principled("bale_twine", (216, 210, 190), roughness=0.8),
             "container_a": pbr_or(
