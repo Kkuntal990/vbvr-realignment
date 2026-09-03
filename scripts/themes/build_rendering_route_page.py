@@ -185,18 +185,31 @@ def measurement_rows(measurements: list[dict]) -> str:
     rows = []
     for item in measurements:
         delta = float(item["saturation_delta"])
+        value = float(item["value_delta"])
         ratio = float(item["edge_contrast_ratio"])
-        # A verdict class per row rather than a single headline: the two passes are
-        # independent claims and can land differently on the same clip.
-        sat_class = "up" if delta >= 8 else "flat" if delta > -8 else "down"
-        edge_class = "up" if ratio >= 1.03 else "flat" if ratio > 0.97 else "down"
+        masked = float(item.get("masked_fraction", 0.0))
+        # A row whose mask has stopped isolating the coloured elements is measuring the
+        # ground, and it says so rather than printing numbers. Showing an uninterpretable
+        # measurement as though it were a null is the specific mistake this page is about.
+        if masked > 0.10:
+            cells = (
+                f'<td class="warn" colspan="4">mask claims {masked * 100:.0f}% of the '
+                "frame &mdash; measuring the ground, not the elements. Not interpretable."
+                "</td>"
+            )
+        else:
+            sat_class = "up" if delta >= 5 else "flat" if delta > -5 else "down"
+            val_class = "up" if value >= 5 else "flat" if value > -5 else "down"
+            edge_class = "up" if ratio >= 1.03 else "flat" if ratio > 0.97 else "down"
+            cells = (
+                f'<td class="num {sat_class}">{delta:+.0f}</td>'
+                f'<td class="num {val_class}">{value:+.0f}</td>'
+                f'<td class="num">{item["hue_shift"]:.2f}</td>'
+                f'<td class="num {edge_class}">&times;{ratio:.3f}</td>'
+            )
         rows.append(
             f'<tr><th scope="row">{html.escape(item["family"])}'
-            f"<span>{html.escape(item['variant'])}</span></th>"
-            f'<td class="num">{item["saturation_p90_baseline"]:.0f}</td>'
-            f'<td class="num">{item["saturation_p90_upgraded"]:.0f}</td>'
-            f'<td class="num {sat_class}">{delta:+.0f}</td>'
-            f'<td class="num {edge_class}">&times;{ratio:.3f}</td></tr>'
+            f"<span>{html.escape(item['variant'])}</span></th>{cells}</tr>"
         )
     return "\n".join(rows)
 
@@ -382,6 +395,16 @@ family=IBM+Plex+Mono:wght@400;500&display=swap">
   .pair-grid figcaption {{
     font: 500 12px/1.4 "IBM Plex Mono", monospace; color: var(--muted); padding-top: 8px;
   }}
+  .verdicts {{ display: grid; gap: 16px; margin-top: 28px; }}
+  .verdict-card {{
+    background: var(--card); border: 1px solid var(--line); border-left-width: 3px;
+    border-radius: 0 12px 12px 0; padding: 18px 22px;
+  }}
+  .verdict-card.ok {{ border-left-color: var(--accent); }}
+  .verdict-card.warn-card {{ border-left-color: var(--warm); }}
+  .verdict-card.null-card {{ border-left-color: var(--muted); }}
+  .verdict-card p {{ color: var(--muted); max-width: 70ch; margin: 8px 0 0; }}
+  td.warn {{ color: var(--warm); font-size: 14px; }}
   .missing {{
     display: grid; place-items: center; min-height: 160px; color: var(--muted);
     background: var(--accent-soft); border-radius: 10px; font-size: 14px;
@@ -440,24 +463,76 @@ family=IBM+Plex+Mono:wght@400;500&display=swap">
 
   <section>
     <div class="section-head">
-      <h2>Did it work?</h2>
+      <h2>Did it work? Partly, and not the way I claimed</h2>
       <p>Two paired renders, identical in every respect except the two new flags. This is
       the step <code>--wear</code> and <code>--translucent-foliage</code> both skipped, and
       both turned out to be null.</p>
+    </div>
+    <div class="finding">
+      <p><strong>The A/B caught two faults in the instrument before it measured anything
+      about the renderer</strong>, which is the case for building it at all.</p>
+      <p><strong>The colour mask was measuring the ground.</strong> At a saturation floor of
+      40 it claimed 28.8% of the frame &mdash; the &ldquo;desaturated&rdquo; tile ground sits
+      at 48&ndash;56, so background outnumbered the coloured disc about twelve to one and the
+      90th percentile never reached the element. Both arms read the ground's saturation while
+      the disc had visibly gone from muted teal to glowing cyan. The floor is now 80, chosen
+      from a plateau: masked fraction is 2.3% at 80, 2.3% at 120, 2.2% at 160 &mdash; a gap
+      with nothing in it.</p>
+      <p><strong>The bevel radius was sub-pixel.</strong> 0.006 world units is 0.69&nbsp;px at
+      this framing, and the code called it &ldquo;about half a pixel &mdash; a highlight&rdquo;.
+      Half a pixel is not a highlight. It is now specified in <em>rendered pixels</em> and
+      converted against the camera actually in the scene, measured by projecting two points
+      through it rather than derived from focal length and sensor fit.</p>
     </div>
     <div class="tablewrap">
       <table>
         <caption>Saturation over coloured pixels, and local contrast in a narrow band
         around detected edges. Measured on <code>final_frame.png</code>, through the codec,
         never on a probe render.</caption>
-        <thead><tr><th>clip</th><th class="num">base</th><th class="num">upgraded</th>
-          <th class="num">&Delta; sat</th><th class="num">edge contrast</th></tr></thead>
+        <thead><tr><th>clip</th><th class="num">&Delta; saturation</th>
+          <th class="num">&Delta; brightness</th><th class="num">hue shift</th>
+          <th class="num">edge contrast</th></tr></thead>
         <tbody>
 {rows}
         </tbody>
       </table>
     </div>
 {pairs}
+    <div class="verdicts">
+      <div class="verdict-card ok">
+        <h3>Light table &mdash; works, by brightening</h3>
+        <p>On <code>stained_glass</code> at the original setting: <strong>+69
+        brightness</strong> against <strong>+6 saturation</strong>. The disc reads vivid
+        because it is brighter, which is a different claim from the one the feature was
+        built on. Hue moved 1.75 of 180, so it is not corrupting the label &mdash; the risk
+        worth checking on a colour-answer family.</p>
+        <p>That setting also clipped the surround to white, so it was dimmed to 0.9 and
+        shrunk to 0.75&times; half-width, which cut the effect to +8 brightness. <strong>The
+        useful setting is between the two and has not been swept.</strong></p>
+      </div>
+      <div class="verdict-card warn-card">
+        <h3>Light table &mdash; and it almost never places</h3>
+        <p>Across the eight clips rendered with <code>--back-light</code>, the table placed
+        on <strong>exactly one</strong>. <code>gemstone_table</code> and
+        <code>lego_plates</code> both <em>refused</em>: their transmissive geometry has no
+        clearance beneath it, and the pass declines rather than moving an answer-bearing
+        element to fit a light.</p>
+        <p>That refusal is the design working. It also means the
+        <code>gemstone_table</code> arm was <strong>never testing the light table at
+        all</strong> &mdash; its only changes were the kicker and the bevel, so its flat
+        reading is expected, not evidence.</p>
+      </div>
+      <div class="verdict-card null-card">
+        <h3>Micro-bevel &mdash; no effect this metric can see</h3>
+        <p>&times;1.054 on one clip, &times;0.941 on the other. Net null at 2.5&nbsp;px,
+        as it was at 0.69&nbsp;px.</p>
+        <p>But the metric may have the wrong sign expectation: a bevel both <em>adds</em> a
+        specular highlight along an edge and <em>softens</em> the normal discontinuity, and
+        those push edge-band contrast in opposite directions. <strong>Recorded as
+        inconclusive, not as a null</strong> &mdash; a better test needs a highlight-specific
+        measure, not a contrast one.</p>
+      </div>
+    </div>
   </section>
 
   <section>
