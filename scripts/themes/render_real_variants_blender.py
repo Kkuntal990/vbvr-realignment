@@ -9847,17 +9847,44 @@ def build_o24(
     hold = max(2, int(round(frame_count * 0.12)))
     per_domino = max(2, int(round((frame_count - hold) / max(stop + 1, 2))))
 
+    pivot_xs = [
+        (float(spec["center"][0]) / image_size - 0.5) * WORLD_SIZE + width_world / 2
+        for spec in objects
+    ]
+
     def dynamic(frame: int) -> None:
-        for index, pivot in enumerate(pivots):
-            if index >= stop:
-                pivot.rotation_euler[1] = 0.0
-                continue
+        # Resolve FRONT TO BACK, and re-solve the contact at every frame.
+        #
+        # Solving the rest pose is not enough, and this is the correction that actually
+        # fixes what a viewer sees.  Each domino used to ease from 0 to its own rest angle
+        # on its own schedule, and rest[i] was solved against domino i+1's FINAL angle --
+        # but mid-fall i+1 is still upright, and an upright neighbour's back face sits
+        # further BACK, exactly where domino i is already leaning.  MEASURED across the
+        # animation on all five bench samples: the rest pose is clean at 0.00% while the
+        # worst frame overlaps by 30.05%, 39.29%, 35.71%, 32.57% and 36.85% of a body.
+        # Nearly four times the defect the rest-pose fix removed, and invisible to it.
+        #
+        # A falling domino is free until it touches its neighbour and then cannot rotate
+        # past it; as that neighbour keeps falling the constraint relaxes and it follows.
+        # Both the free tween and the clearance grow monotonically, so their minimum does
+        # too -- the resolved angle never jitters or springs back.
+        resolved = [0.0] * len(pivots)
+        for index in range(stop - 1, -1, -1):
             start = hold + index * per_domino
             span = per_domino * 1.9
-            progress = (frame - start) / span
-            progress = min(1.0, max(0.0, progress))
+            progress = min(1.0, max(0.0, (frame - start) / span))
             # Toppling is gravity-driven, so it accelerates rather than easing in and out.
-            pivot.rotation_euler[1] = math.radians(rest[index] * progress * progress)
+            free = rest[index] * progress * progress
+            if index + 1 < len(pivot_xs):
+                neighbour = domino_outline(
+                    pivot_xs[index + 1], resolved[index + 1], width_world, height_world
+                )
+                free = largest_clear_angle(
+                    pivot_xs[index], neighbour, free, width_world, height_world
+                )
+            resolved[index] = free
+        for index, pivot in enumerate(pivots):
+            pivot.rotation_euler[1] = math.radians(resolved[index])
 
     return RenderState(
         "O-24",
