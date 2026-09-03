@@ -4411,7 +4411,11 @@ def add_table_scene(variant: str, texture: Path, boundary: float) -> None:
         # affordance test this family imposes and the reason `lego_arena` was withdrawn:
         # a studded baseplate does not permit straight-line travel or specular rebound, so
         # the scene contradicted the trajectory drawn on it.
-        tile = pbr_or(("Tiles074", "Tiles101"), "lido_tile", scale=2.2, tint=(214, 218, 214))
+        # Tiles101 ONLY, and no Tiles074 fallback. Correcting SURFACE_FOR_VARIANT was not
+        # enough: this branch builds its own material and I left the chequer tile first
+        # here, so the second render came back byte-identical to the first. A "fix"
+        # that changes one of two call sites is not a fix.
+        tile = pbr_or(("Tiles101",), "lido_tile", scale=0.5, tint=(216, 222, 218))
         coping = pbr_or(
             ("Concrete034", "Concrete033"), "lido_coping", scale=2.0, tint=(186, 182, 172)
         ) or mat_principled("lido_coping", (176, 172, 162), roughness=0.78)
@@ -4466,7 +4470,25 @@ def add_table_scene(variant: str, texture: Path, boundary: float) -> None:
         mask = mat_principled("solder_mask_field", (22, 78, 52), roughness=0.24)
         brass = mat_principled("shield_fence", (176, 156, 104), roughness=0.30, metallic=0.82)
         pad = mat_principled("tinned_pad", (188, 190, 196), roughness=0.26, metallic=0.75)
-        add_box("pcb_substrate", (0.0, 0.0, -0.05), (outer * 2, outer * 2, 0.10), mask, bevel=0)
+        # The board has to run off-frame. At outer * 2 it stopped short and the surround
+        # rendered black, which reads as a floating tile rather than as a macro of a board.
+        add_box("pcb_substrate", (0.0, 0.0, -0.05), (outer * 5.0, outer * 5.0, 0.10), mask, bevel=0)
+        # Silkscreen outlines and part designators, outside the fence only. Plastic010 has a
+        # value standard deviation of 0.5 -- it is perfectly uniform -- so tinting it green
+        # gives a flat plane and nothing in this domain reads as dense or high-frequency
+        # without geometry to carry it.
+        silk = mat_principled("silkscreen", (228, 230, 226), roughness=0.62)
+        for index in range(24):
+            side = index % 4
+            along = (index // 4 - 2.5) * (boundary * 0.42)
+            offset = boundary + 1.15 + (index % 2) * 0.42
+            x, y = (
+                (offset if side == 0 else -offset, along)
+                if side < 2
+                else (along, offset if side == 2 else -offset)
+            )
+            add_box(f"silk_outline_{index}", (x, y, 0.008), (0.30, 0.20, 0.004), silk, bevel=0)
+            add_box(f"silk_tick_{index}", (x, y - 0.20, 0.008), (0.11, 0.03, 0.004), silk, bevel=0)
         # Tinned pads OUTSIDE the fence only. Anything inside is something for the bead to
         # catch on, and a pad under the bead is also what a colour check would sample.
         for index in range(28):
@@ -9359,10 +9381,16 @@ DOMINO_STAGING: dict[str, dict[str, Any]] = {
     # LPs stood in a crate. The sleeve is card, the record inside makes it rigid, and a
     # crate of records genuinely topples as a chain when the front one is pulled.
     "vinyl_records": {
-        "body_pbr": ("Paper001",),
-        "body_rgb": (54, 56, 64),
+        # No PBR map. Paper001 measures mean V 244.5 -- near-white -- and `tint` MULTIPLIES,
+        # so (54, 56, 64) over it lands at linear 0.20, which the display transform lifts to
+        # a mid grey. The render came out as pale blue-grey slabs on a wooden table. A record
+        # sleeve is dark card; authoring it directly is both simpler and correct, and the
+        # value has to be low in LINEAR terms because rgb() does no sRGB conversion.
+        "body_pbr": (),
+        "body_rgb": (18, 18, 24),
         "roughness": 0.66,
         "depth_ratio": 0.90,
+        "spine": (196, 168, 96),
     },
     # Standing picture frames on a shelf: a real domino chain, and the one staging here
     # whose faces are reflective, which changes what the topple looks like rather than only
@@ -9587,6 +9615,19 @@ def build_o24(
                     world_y,
                     world_z,
                 )
+        elif staging.get("spine") is not None:
+            # A printed spine. Without it a dark sleeve is just a dark rectangle: the stripe
+            # is what makes a row of them read as records in a crate.
+            spine = mat_principled(f"record_spine_{index}", staging["spine"], roughness=0.62)
+            stripe = add_box(
+                f"record_spine_{index}",
+                (0.0, 0.0, 0.0),
+                (width_world * 1.01, depth_world * 0.30, height_world * 0.16),
+                spine,
+                bevel=0,
+            )
+            stripe.parent = pivot
+            stripe.location = (-width_world / 2, 0.0, height_world * 0.62)
         elif staging.get("edge_connector") is not None:
             # A green rectangle is a green rectangle.  The first render read as green
             # dominoes because the only board-specific feature was a gold band at the very
