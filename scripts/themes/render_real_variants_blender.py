@@ -9446,6 +9446,127 @@ DOMINO_STAGING: dict[str, dict[str, Any]] = {
 }
 
 
+def domino_outline(
+    pivot_x: float, angle_degrees: float, width: float, height: float
+) -> list[tuple[float, float]]:
+    """Return one domino's four x-z corners at a given rest angle.
+
+    Mirrors build_o24's construction exactly: the pivot empty sits at the body's leading
+    bottom edge, the body hangs at local (-width/2, 0, height/2), and Blender's Y rotation
+    maps (x, z) to (x cos t + z sin t, -x sin t + z cos t), which carries the top toward
+    the next domino.
+
+    Args:
+        pivot_x: World x of the pivot.
+        angle_degrees: Rotation from upright.
+        width: Domino width along the chain.
+        height: Domino height.
+
+    Returns:
+        Four (x, z) corners, counter-clockwise.
+    """
+    angle = math.radians(angle_degrees)
+    cos_a, sin_a = math.cos(angle), math.sin(angle)
+    return [
+        (pivot_x + x * cos_a + z * sin_a, -x * sin_a + z * cos_a)
+        for x, z in ((-width, 0.0), (0.0, 0.0), (0.0, height), (-width, height))
+    ]
+
+
+def convex_overlap_area(
+    first: Sequence[tuple[float, float]], second: Sequence[tuple[float, float]]
+) -> float:
+    """Area shared by two convex polygons, by Sutherland-Hodgman clipping.
+
+    Args:
+        first: Convex polygon, counter-clockwise.
+        second: Convex polygon, counter-clockwise.
+
+    Returns:
+        The overlap area, 0.0 when they do not overlap.
+    """
+    clipped = list(first)
+    for edge_start, edge_end in zip(second, list(second[1:]) + [second[0]]):
+        if not clipped:
+            return 0.0
+        source, clipped = clipped, []
+        dx = edge_end[0] - edge_start[0]
+        dy = edge_end[1] - edge_start[1]
+
+        def side(point: tuple[float, float]) -> float:
+            return dx * (point[1] - edge_start[1]) - dy * (point[0] - edge_start[0])
+
+        for index, current in enumerate(source):
+            previous = source[index - 1]
+            side_current, side_previous = side(current), side(previous)
+            if side_current >= 0:
+                if side_previous < 0:
+                    ratio = side_previous / (side_previous - side_current)
+                    clipped.append(
+                        (
+                            previous[0] + ratio * (current[0] - previous[0]),
+                            previous[1] + ratio * (current[1] - previous[1]),
+                        )
+                    )
+                clipped.append(current)
+            elif side_previous >= 0:
+                ratio = side_previous / (side_previous - side_current)
+                clipped.append(
+                    (
+                        previous[0] + ratio * (current[0] - previous[0]),
+                        previous[1] + ratio * (current[1] - previous[1]),
+                    )
+                )
+    if len(clipped) < 3:
+        return 0.0
+    total = 0.0
+    for a, b in zip(clipped, clipped[1:] + clipped[:1]):
+        total += a[0] * b[1] - b[0] * a[1]
+    return abs(total) / 2.0
+
+
+def largest_clear_angle(
+    pivot_x: float,
+    neighbour: Sequence[tuple[float, float]],
+    ceiling_degrees: float,
+    width: float,
+    height: float,
+    tolerance_degrees: float = 0.01,
+) -> float:
+    """Return the largest rest angle at or below `ceiling` that does not enter `neighbour`.
+
+    Bisection on the measured overlap rather than another closed form.  There are TWO
+    contact modes between consecutive dominoes -- this one's top-front corner against the
+    neighbour's back face, and the neighbour's bottom-back corner (which lifts off the
+    ground as it rotates) against this one's front face -- and which one binds depends on
+    both angles.  Solving either analytically and calling it the answer is what produced
+    the interpenetration; asking the polygons is correct for both, and for any contact mode
+    a future staging introduces.
+
+    Args:
+        pivot_x: This domino's pivot x.
+        neighbour: The next domino's outline, already placed.
+        ceiling_degrees: The angle physics wants, before the neighbour is considered.
+        width: Domino width.
+        height: Domino height.
+        tolerance_degrees: Bisection resolution.
+
+    Returns:
+        A rest angle in degrees, never above `ceiling_degrees`.
+    """
+    if convex_overlap_area(domino_outline(pivot_x, ceiling_degrees, width, height), neighbour) <= 0:
+        return ceiling_degrees
+    low, high = 0.0, ceiling_degrees
+    while high - low > tolerance_degrees:
+        middle = (low + high) / 2.0
+        outline = domino_outline(pivot_x, middle, width, height)
+        if convex_overlap_area(outline, neighbour) > 0:
+            high = middle
+        else:
+            low = middle
+    return low
+
+
 def domino_rest_angles(
     gaps: Sequence[float], height: float, width: float, count: int
 ) -> list[float]:
@@ -9473,12 +9594,38 @@ def domino_rest_angles(
     angles = [0.0] * (len(gaps) + 1)
     if count <= 0:
         return angles
+
+    # Pivot x for each domino, relative to the first: build_o24 places pivot i at the
+    # running sum of the gaps, and only differences matter here.
+    pivots = [0.0]
+    for gap in gaps:
+        pivots.append(pivots[-1] + gap)
+
+    # The last faller lies flat -- unless a STANDING domino is in front of it, in which case
+    # it comes to rest against that one.  This case was previously unhandled: the angle was
+    # set to FLAT_REST_DEGREES unconditionally, and a flat domino reaches almost a full
+    # height forward, so it drove straight through an upright neighbour.
     angles[count - 1] = FLAT_REST_DEGREES
+    if count < len(angles):
+        standing = domino_outline(pivots[count], 0.0, width, height)
+        angles[count - 1] = largest_clear_angle(
+            pivots[count - 1], standing, FLAT_REST_DEGREES, width, height
+        )
+
     for index in range(count - 2, -1, -1):
         next_angle = math.radians(angles[index + 1])
+        # The analytic touching angle, which is the RIGHT answer whenever the binding
+        # contact is this domino's top-front corner on its neighbour's back face.
         argument = (width - gaps[index] * math.cos(next_angle)) / height
         argument = min(max(argument, -1.0), 1.0)
-        angles[index] = math.degrees(next_angle - math.asin(argument))
+        analytic = math.degrees(next_angle - math.asin(argument))
+        analytic = min(max(analytic, 0.0), FLAT_REST_DEGREES)
+        # ...then clamped against the neighbour's actual polygon, because it is not always
+        # the binding contact. MEASURED on real O-24 metadata before this clamp existed:
+        # consecutive bodies overlapped by 4.6% of a domino's area, with each one's corner
+        # inside the other -- solid objects sharing space.
+        neighbour = domino_outline(pivots[index + 1], angles[index + 1], width, height)
+        angles[index] = largest_clear_angle(pivots[index], neighbour, analytic, width, height)
     return angles
 
 
