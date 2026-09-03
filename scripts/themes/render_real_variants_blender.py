@@ -2411,9 +2411,22 @@ def add_lego_studs(
     count_u = max(1, int(round(span[0] / pitch)))
     count_v = max(1, int(round(span[1] / pitch)))
     if count_u * count_v > max_studs:
-        # Coarsen rather than truncate: a partially studded face is a visible defect,
-        # a slightly-too-large stud is not.
+        # Coarsen rather than truncate: a partially studded face is a visible defect, a
+        # slightly-too-large stud is not.
+        #
+        # But coarsening CHANGES THE PITCH, and pitch is the one proportion that makes this
+        # domain read as itself -- a baseplate whose studs sit at a different spacing from
+        # the bricks standing on it is not a baseplate.  COMPUTED for O-24's actual
+        # geometry: the plate wants 31x18 = 558 studs, so a 420 cap would have coarsened by
+        # sqrt(558/420) = 1.15 and put the plate's studs 15% wider than the bricks'.  Every
+        # caller whose pitch must match another object's therefore passes a cap above what
+        # it needs, and this warns when one does not.
         factor = math.sqrt(count_u * count_v / max_studs)
+        print(
+            f"WARN: {name} studs coarsened by x{factor:.2f} to stay under {max_studs}; "
+            f"pitch no longer matches any object sharing it.",
+            flush=True,
+        )
         count_u = max(1, int(count_u / factor))
         count_v = max(1, int(count_v / factor))
     step_u = span[0] / count_u
@@ -4155,7 +4168,7 @@ def add_table_scene(variant: str, texture: Path, boundary: float) -> None:
             (outer * 2, outer * 2),
             plate,
             boundary * 0.115,
-            max_studs=440,
+            max_studs=700,
         )
         courses = 3
         brick_h = 0.19
@@ -9064,7 +9077,9 @@ def build_o24(
             (span * 1.05, span * 0.62),
             plate_material,
             width_world_est * lego["pitch_ratio"] * 2.0,
-            max_studs=420,
+            # Above the 558 the O-24 framing actually asks for, so the plate keeps the
+            # bricks' pitch. 12-vertex cylinders are nothing for Cycles at this count.
+            max_studs=700,
         )
 
     material = None

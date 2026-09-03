@@ -71,6 +71,9 @@ class PairMeasurement:
         edge_contrast_baseline: Mean local contrast in the edge band, baseline.
         edge_contrast_upgraded: The same for the upgraded arm.
         edge_contrast_ratio: Upgraded over baseline; 1.0 is no change.
+        hue_baseline: Circular mean hue over coloured pixels, baseline.
+        hue_upgraded: The same for the upgraded arm.
+        hue_shift: Shortest angular distance between the two, 0-90.
     """
 
     family: str
@@ -83,6 +86,9 @@ class PairMeasurement:
     edge_contrast_baseline: float
     edge_contrast_upgraded: float
     edge_contrast_ratio: float
+    hue_baseline: float
+    hue_upgraded: float
+    hue_shift: float
 
     def to_dict(self) -> dict[str, object]:
         """Return the measurement as a plain dict."""
@@ -109,6 +115,44 @@ def saturation_p90(image: np.ndarray) -> tuple[float, int]:
     if count == 0:
         return 0.0, 0
     return float(np.percentile(saturation[mask], 90)), count
+
+
+def mean_hue(image: np.ndarray) -> float:
+    """Return the circular mean hue over coloured pixels, in OpenCV's 0-179 units.
+
+    Circular, not arithmetic: hue wraps, so a plain mean of reds straddling 0/179 returns
+    cyan. This matters more than it sounds -- red is the single most common answer colour in
+    VBVR and it is exactly the hue that sits on the wrap point.
+
+    Args:
+        image: BGR image.
+
+    Returns:
+        Mean hue, or -1.0 when no pixel clears the colour floor.
+    """
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    mask = hsv[:, :, 1] >= COLOUR_MASK_SATURATION
+    if not mask.any():
+        return -1.0
+    angles = hsv[:, :, 0][mask].astype(np.float64) * (2.0 * np.pi / 180.0)
+    mean = np.arctan2(np.sin(angles).mean(), np.cos(angles).mean())
+    return float((mean % (2.0 * np.pi)) * (180.0 / (2.0 * np.pi)))
+
+
+def hue_distance(first: float, second: float) -> float:
+    """Return the shortest angular distance between two hues, in 0-179 units.
+
+    Args:
+        first: First hue, or -1.0 if undefined.
+        second: Second hue, or -1.0 if undefined.
+
+    Returns:
+        Distance in 0-90, or -1.0 when either hue is undefined.
+    """
+    if first < 0 or second < 0:
+        return -1.0
+    delta = abs(first - second) % 180.0
+    return min(delta, 180.0 - delta)
 
 
 def edge_band_contrast(image: np.ndarray) -> float:
@@ -183,6 +227,8 @@ def measure(upgraded_root: Path, baseline_root: Path) -> list[PairMeasurement]:
         base_sat, base_count = saturation_p90(base)
         up_edge = edge_band_contrast(up)
         base_edge = edge_band_contrast(base)
+        up_hue = mean_hue(up)
+        base_hue = mean_hue(base)
         results.append(
             PairMeasurement(
                 family=family,
@@ -195,6 +241,9 @@ def measure(upgraded_root: Path, baseline_root: Path) -> list[PairMeasurement]:
                 edge_contrast_baseline=round(base_edge, 3),
                 edge_contrast_upgraded=round(up_edge, 3),
                 edge_contrast_ratio=round(up_edge / base_edge, 4) if base_edge else 0.0,
+                hue_baseline=round(base_hue, 2),
+                hue_upgraded=round(up_hue, 2),
+                hue_shift=round(hue_distance(base_hue, up_hue), 2),
             )
         )
     return results
@@ -210,7 +259,10 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
     results = measure(args.upgraded, args.baseline)
-    header = f"{'variant':22s} {'sat p90 base':>12s} {'up':>7s} {'delta':>8s} {'edge x':>8s}"
+    header = (
+        f"{'variant':22s} {'sat p90 base':>12s} {'up':>7s} {'delta':>8s} "
+        f"{'edge x':>8s} {'hue shift':>10s}"
+    )
     print(header)
     print("-" * len(header))
     for item in results:
@@ -219,7 +271,8 @@ def main() -> None:
             f"{item.saturation_p90_baseline:12.1f} "
             f"{item.saturation_p90_upgraded:7.1f} "
             f"{item.saturation_delta:+8.1f} "
-            f"{item.edge_contrast_ratio:8.3f}"
+            f"{item.edge_contrast_ratio:8.3f} "
+            f"{item.hue_shift:10.2f}"
         )
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
