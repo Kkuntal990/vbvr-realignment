@@ -190,10 +190,13 @@ def find_clips(root: Path) -> dict[tuple[str, str], Path]:
     found: dict[tuple[str, str], Path] = {}
     for frame in sorted(root.rglob("final_frame.png")):
         parts = frame.parent.parts
-        # Layout is <root>/<family>/<variant>/<sample>/final_frame.png.
-        if len(parts) < 4:
+        # VERIFIED against a real render root, not assumed: the layout is
+        # <root>/<family>/<sample>/variants/<variant>/final_frame.png. Reading it as
+        # <family>/<variant>/<sample> instead simply finds nothing, and "no variant appears
+        # in both arms" looks exactly like a failed render.
+        if len(parts) < 4 or parts[-2] != "variants":
             continue
-        family, variant = parts[-3], parts[-2]
+        family, variant = parts[-4], parts[-1]
         found.setdefault((family, variant), frame.parent)
     return found
 

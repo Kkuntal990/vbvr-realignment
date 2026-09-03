@@ -168,7 +168,8 @@ def find_clip(root: Path, family: str, variant: str) -> Path | None:
     Returns:
         The clip path, or None when the render is absent.
     """
-    matches = sorted((root / family / variant).rglob("ground_truth.mp4"))
+    # VERIFIED against a real render root: <root>/<family>/<sample>/variants/<variant>/.
+    matches = sorted((root / family).glob(f"*/variants/{variant}/ground_truth.mp4"))
     return matches[0] if matches else None
 
 
