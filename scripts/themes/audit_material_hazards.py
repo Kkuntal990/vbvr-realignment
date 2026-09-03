@@ -60,6 +60,13 @@ DARK_FRACTION_WATCH = 0.05
 # its extremes matter more than its mean.
 VALUE_SPREAD_HAZARD = 45.0
 
+# A map this saturated is DECORATIVE -- a printed motif rather than a surface. Tiles101 is
+# the case that added this: pale (mean V 222.6, 0.0% dark, so both value gates passed it)
+# and covered in a large blue delft motif, which turned a drained swimming pool into a
+# piece of porcelain. Its mean saturation is 52.7, and this file already measured that and
+# printed it without gating on it. Measuring a signal is not the same as using it.
+DECORATIVE_SATURATION = 45.0
+
 
 def albedo_path(directory: Path) -> Path | None:
     """Pick a material's base-colour map.
@@ -140,7 +147,10 @@ def main() -> None:
             verdict = "RED_HAZARD"
         elif stats["dark_fraction"] > DARK_FRACTION_HAZARD:
             verdict = "DARK_HAZARD"
-        elif stats["value_spread"] > VALUE_SPREAD_HAZARD:
+        elif (
+            stats["value_spread"] > VALUE_SPREAD_HAZARD
+            or stats["mean_saturation"] > DECORATIVE_SATURATION
+        ):
             verdict = "PATTERN_HAZARD"
         elif stats["red_fraction"] > WATCH_FRACTION or stats["dark_fraction"] > DARK_FRACTION_WATCH:
             verdict = "WATCH"

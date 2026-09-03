@@ -736,7 +736,7 @@ SURFACE_FOR_VARIANT: dict[
     # name. Tiles101 measures mean V 222.6 with 0.0% dark: an actually pale tile.
     # The 1.60 tile size was also wrong by roughly four times; a pool tile is small, and at
     # 1.60 world units each square filled a third of the frame.
-    "drained_lido": (("Tiles101",), 0.42, (214, 220, 216), 0.44),
+    "drained_lido": (("Concrete034",), 1.10, (212, 220, 216), 0.44),
     "pcb_shield_can": (("Plastic010",), 3.20, (36, 92, 62), 0.30),
     "carrom_board": (("Wood048", "Planks012"), 1.40, (216, 182, 126), 0.30),
     "baking_tray": (("Metal032",), 1.20, (176, 178, 182), 0.42),
@@ -4423,11 +4423,19 @@ def add_table_scene(variant: str, texture: Path, boundary: float) -> None:
         # affordance test this family imposes and the reason `lego_arena` was withdrawn:
         # a studded baseplate does not permit straight-line travel or specular rebound, so
         # the scene contradicted the trajectory drawn on it.
-        # Tiles101 ONLY, and no Tiles074 fallback. Correcting SURFACE_FOR_VARIANT was not
-        # enough: this branch builds its own material and I left the chequer tile first
-        # here, so the second render came back byte-identical to the first. A "fix"
-        # that changes one of two call sites is not a fix.
-        tile = pbr_or(("Tiles101",), "lido_tile", scale=0.5, tint=(216, 222, 218))
+        # Concrete, not tile, and this is the third material this variant has been through.
+        #
+        # The library has no plain pale tile. Tiles074 is a chequer (49.0% of its map below
+        # V=60, so tinting it pale leaves the black squares black) and Tiles101 is a
+        # decorative delft tile -- pale, which is why a value-only check passed it, but
+        # carrying a large blue motif that rendered the pool as a piece of porcelain.
+        # Measuring VALUE was not enough; the signal that would have caught Tiles101 is its
+        # mean SATURATION of 52.7, which the auditor reported and did not gate on.
+        #
+        # Concrete034 measures V 184.3, spread 5.5, saturation 0.0 and 0.0% dark: the one
+        # genuinely neutral pale surface in the set. It is also the honest answer for the
+        # domain, because a drained municipal lido is very often painted concrete.
+        tile = pbr_or(("Concrete034",), "lido_floor", scale=1.1, tint=(212, 220, 216))
         coping = pbr_or(
             ("Concrete034", "Concrete033"), "lido_coping", scale=2.0, tint=(186, 182, 172)
         ) or mat_principled("lido_coping", (176, 172, 162), roughness=0.78)
