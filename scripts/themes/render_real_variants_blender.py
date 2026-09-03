@@ -727,13 +727,18 @@ SURFACE_FOR_VARIANT: dict[
     "lego_bricks": (("Plastic010",), 2.40, (198, 202, 206), 0.30),
     "roof_tiles": (("Gravel022",), 0.55, (168, 158, 146), 1.0),
     "vinyl_records": (("Wood048", "Planks012"), 1.80, (150, 120, 88), 0.72),
-    "photo_frames": (("Wood067", "Wood048"), 2.00, (182, 150, 108), 0.55),
+    "photo_frames": (("Wood048", "Planks012"), 2.00, (182, 150, 108), 0.55),
     "chocolate_bars": (("Marble012",), 2.60, (228, 228, 226), 0.32),
-    # A drained pool is tile, and the tile library has two sets -- neither is used anywhere
-    # else, so there is no risk of the Fabric054 class of hazard here.
-    "drained_lido": (("Tiles074", "Tiles101"), 1.60, (208, 214, 210), 0.44),
+    # MEASURED, after the first render came out as a giant black-and-cream chequerboard.
+    # Tiles074 is a chequer tile: mean V 86.0, sd 67.7, and 48.3% of its colour map darker
+    # than V=60. `tint` MULTIPLIES, so tinting that toward pale leaves the black squares
+    # black -- the identical failure to Fabric054, which this file already documents by
+    # name. Tiles101 measures mean V 222.6 with 0.0% dark: an actually pale tile.
+    # The 1.60 tile size was also wrong by roughly four times; a pool tile is small, and at
+    # 1.60 world units each square filled a third of the frame.
+    "drained_lido": (("Tiles101",), 0.42, (214, 220, 216), 0.44),
     "pcb_shield_can": (("Plastic010",), 3.20, (36, 92, 62), 0.30),
-    "carrom_board": (("Wood067", "Wood048"), 1.40, (206, 172, 118), 0.30),
+    "carrom_board": (("Wood048", "Planks012"), 1.40, (216, 182, 126), 0.30),
     "baking_tray": (("Metal032",), 1.20, (176, 178, 182), 0.42),
     "circuit_cards": (("Metal032",), 1.40, (150, 154, 160), 0.45),
     "lego_maze": (("Plastic010",), 2.40, (108, 152, 96), 0.30),
@@ -4514,8 +4519,10 @@ def add_table_scene(variant: str, texture: Path, boundary: float) -> None:
         # with a hardwood frame on all four sides, and a striker that is flicked, slides in
         # a straight line and rebounds off the frame. The rebound is the game, not a side
         # effect, which is exactly the "hosts the dynamics natively" test.
+        # Wood048 first: Wood067 measures mean V 55.4 with 55.8% of its map below V=60, so
+        # it renders near-black however it is tinted, and a carrom bed is pale honey ply.
         bed = pbr_or(
-            ("Wood067", "Wood048"), "carrom_bed", scale=1.4, tint=(214, 178, 122)
+            ("Wood048", "Planks012"), "carrom_bed", scale=1.4, tint=(224, 190, 136)
         ) or mat_principled("carrom_bed", (204, 168, 116), roughness=0.22)
         frame = pbr_or(
             ("Wood048", "Planks012"), "carrom_frame", scale=1.8, tint=(126, 84, 48)
@@ -9361,7 +9368,11 @@ DOMINO_STAGING: dict[str, dict[str, Any]] = {
     # whose faces are reflective, which changes what the topple looks like rather than only
     # what it is made of.
     "photo_frames": {
-        "body_pbr": ("Wood067", "Wood048"),
+        # Wood048, not Wood067. MEASURED: Wood067 is mean V 55.4 with 55.8% of its map below
+        # V=60 and saturation 192 -- a dark, strongly-coloured wood that renders near-black,
+        # and `tint` cannot lift it. CLAUDE.md documents this material by name and I reached
+        # for it anyway. Wood048 measures mean V 175.9 with 0.0% dark.
+        "body_pbr": ("Wood048", "Planks012"),
         "body_rgb": (152, 118, 82),
         "roughness": 0.38,
         "depth_ratio": 0.34,

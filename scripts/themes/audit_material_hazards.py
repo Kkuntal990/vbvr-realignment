@@ -40,6 +40,26 @@ WATCH_FRACTION = 0.0005
 # alongside because a material can be safe for red and still wreck a saturation detector.
 SATURATION_GATE = 30
 
+# THE SECOND HAZARD CLASS: an albedo too dark to be tinted anywhere useful.
+#
+# `tint` MULTIPLIES the base colour, so a dark map cannot be lifted -- tinting a near-black
+# wood toward honey yields a slightly-less-black wood. This file already existed when
+# CLAUDE.md recorded "Wood067 measures V=55 and renders near-black", and it did not catch
+# it, because it only ever asked about RED. It has now let the same class through twice
+# more: Wood067 chosen first for a carrom bed and a picture frame, and Tiles074 -- 48.3% of
+# its map below V=60 -- chosen for a pale pool floor, which rendered as a black-and-cream
+# chequerboard.
+#
+# Two separate reads, because the failures differ. A uniformly dark map is unusable at any
+# tint; a HIGH-VARIANCE map is a pattern (chequer, tartan) whose dark half survives tinting
+# even when the mean looks acceptable.
+DARK_VALUE_GATE = 60
+DARK_FRACTION_HAZARD = 0.20
+DARK_FRACTION_WATCH = 0.05
+# A map whose value standard deviation exceeds this is patterned rather than textured, and
+# its extremes matter more than its mean.
+VALUE_SPREAD_HAZARD = 45.0
+
 
 def albedo_path(directory: Path) -> Path | None:
     """Pick a material's base-colour map.
@@ -50,7 +70,16 @@ def albedo_path(directory: Path) -> Path | None:
     Returns:
         Path to the albedo image, or None.
     """
-    images = [p for p in directory.iterdir() if p.suffix.lower() in {".jpg", ".jpeg", ".png"}]
+    # Skip macOS AppleDouble stubs. `._Tiles101_1K-JPG_Color.jpg` is a 163-byte resource
+    # fork that sorts BEFORE the real file and carries a .jpg suffix, so it is picked first
+    # and cv2.imread returns None -- which then fails inside cv2.resize with an assertion
+    # about an empty size, several frames removed from the actual cause. The renderer
+    # already filters these; this script did not.
+    images = [
+        p
+        for p in directory.iterdir()
+        if p.suffix.lower() in {".jpg", ".jpeg", ".png"} and not p.name.startswith("._")
+    ]
     if not images:
         return None
     preferred = [
@@ -69,14 +98,21 @@ def measure(path: Path, size: int = 256) -> dict[str, float]:
     Returns:
         Measured fractions.
     """
-    image = cv2.resize(cv2.imread(str(path)), (size, size))
+    raw = cv2.imread(str(path))
+    if raw is None:
+        raise ValueError(f"{path} is not a readable image")
+    image = cv2.resize(raw, (size, size))
     hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
     red = cv2.inRange(hsv, RED_LOWER_1, RED_UPPER_1) | cv2.inRange(hsv, RED_LOWER_2, RED_UPPER_2)
     saturated = (hsv[:, :, 1] > SATURATION_GATE) & (hsv[:, :, 2] > SATURATION_GATE)
+    value = hsv[:, :, 2].astype(float)
     return {
         "red_fraction": round(float(red.mean()) / 255.0, 6),
         "saturated_fraction": round(float(saturated.mean()), 4),
         "mean_saturation": round(float(hsv[:, :, 1].mean()), 1),
+        "mean_value": round(float(value.mean()), 1),
+        "value_spread": round(float(value.std()), 1),
+        "dark_fraction": round(float((value < DARK_VALUE_GATE).mean()), 4),
     }
 
 
@@ -99,27 +135,37 @@ def main() -> None:
         if path is None:
             continue
         stats = measure(path)
-        verdict = (
-            "RED_HAZARD"
-            if stats["red_fraction"] > HAZARD_FRACTION
-            else "WATCH"
-            if stats["red_fraction"] > WATCH_FRACTION
-            else "OK"
-        )
+        # Red first: it steals an answer outright, which is worse than looking wrong.
+        if stats["red_fraction"] > HAZARD_FRACTION:
+            verdict = "RED_HAZARD"
+        elif stats["dark_fraction"] > DARK_FRACTION_HAZARD:
+            verdict = "DARK_HAZARD"
+        elif stats["value_spread"] > VALUE_SPREAD_HAZARD:
+            verdict = "PATTERN_HAZARD"
+        elif stats["red_fraction"] > WATCH_FRACTION or stats["dark_fraction"] > DARK_FRACTION_WATCH:
+            verdict = "WATCH"
+        else:
+            verdict = "OK"
         rows.append({"material": directory.name, "verdict": verdict, **stats})
 
-    rows.sort(key=lambda r: -r["red_fraction"])
+    # Sorted by severity then by how dark, so the unusable materials head the list rather
+    # than being buried under every material with a red fleck in it.
+    order = {"RED_HAZARD": 0, "DARK_HAZARD": 1, "PATTERN_HAZARD": 2, "WATCH": 3, "OK": 4}
+    rows.sort(key=lambda r: (order[r["verdict"]], -r["dark_fraction"], -r["red_fraction"]))
     for row in rows:
         if row["verdict"] != "OK":
             logger.warning(
-                "%-18s %-11s red=%.3f%%  saturated=%.1f%%",
+                "%-18s %-14s red=%.3f%%  dark=%.1f%%  V=%.0f+-%.0f  saturated=%.1f%%",
                 row["material"],
                 row["verdict"],
                 100 * row["red_fraction"],
+                100 * row["dark_fraction"],
+                row["mean_value"],
+                row["value_spread"],
                 100 * row["saturated_fraction"],
             )
-    hazards = [r["material"] for r in rows if r["verdict"] == "RED_HAZARD"]
-    logger.info("%d materials audited, %d RED_HAZARD: %s", len(rows), len(hazards), hazards)
+    hazards = [r["material"] for r in rows if r["verdict"].endswith("HAZARD")]
+    logger.info("%d materials audited, %d unusable: %s", len(rows), len(hazards), hazards)
 
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
