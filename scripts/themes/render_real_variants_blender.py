@@ -1945,7 +1945,17 @@ BACKLIT_FAMILIES = {"O-17", "O-18"}
 # surface rather than a blown-out white hole: the transmissive elements sit directly over
 # it, so anything higher clips their colour toward white and would corrupt exactly the
 # label this is meant to recover.
-LIGHT_TABLE_EMISSION = 2.6
+# MEASURED on the first render: at 2.6 over a half_width * 1.7 panel the table filled the
+# frame as a white square and washed the transmissive elements out with it -- only one of
+# O-17's three coloured plates was still readable.  That is the failure mode this feature
+# was most at risk of: a light table bright enough to raise saturation is also bright enough
+# to clip the channels and take the hue with them, on the one family whose LABEL is the hue.
+# Dropped to a value that lights the elements from beneath without becoming the subject.
+LIGHT_TABLE_EMISSION = 0.9
+
+# Panel size as a multiple of the play-area half-width.  Was 1.7, which made the panel the
+# largest bright object in shot; a real light table is the size of the samples on it.
+LIGHT_TABLE_SPAN = 0.75
 
 # Minimum gap between the ground and the lowest transmissive surface for a diffuser panel
 # to fit underneath.  The panel is 10 mm thick and needs clearance on both sides; below
@@ -2021,27 +2031,29 @@ def add_back_light(family: str, *, energy_scale: float = 1.0) -> dict[str, Any]:
     record: dict[str, Any] = {"kicker": False, "light_table": False}
     half_width = FAMILY_HALF_WIDTH.get(family, 5.0)
 
-    # The camera sits on -Y (see setup_camera_and_lights), so +Y is behind the subject.
-    # Low elevation is what makes it a kicker rather than a second key: at 20 deg it rakes
-    # across the scene instead of pouring down onto it.
-    elevation = math.radians(20.0)
-    reach = half_width * 2.1
-    bpy.ops.object.light_add(
-        type="AREA",
-        location=(0.0, math.cos(elevation) * reach, math.sin(elevation) * reach),
-    )
+    # A SUN, not an area light.  MEASURED on the first render: an area light at
+    # half_width * 2.1 behind the subject put a hard-edged bright hemisphere across the
+    # ground of every side-view frame -- its own inverse-square pool, photographed.  The
+    # earlier O-24 renders, which had no kicker, show no such dome, so the attribution is
+    # direct.  A sun has no falloff and therefore cannot produce a pool at all, which is
+    # also the physically right model: a kicker is a distant source, not a lamp on a stand.
+    #
+    # The camera sits on -Y (see setup_camera_and_lights) and the key sun runs at azimuth
+    # 135, so azimuth 315 is the opposite side -- behind the subject, raking across it.
+    bpy.ops.object.light_add(type="SUN", location=(0.0, 0.0, 14.0))
     kicker = bpy.context.object
     kicker.name = "kicker"
-    kicker.data.energy = LIGHTING.key_energy * 0.85 * energy_scale
-    kicker.data.shape = "DISK"
-    kicker.data.size = half_width * 1.3
-    kicker.rotation_mode = "QUATERNION"
-    kicker.rotation_quaternion = (Vector((0, 0, 0)) - kicker.location).to_track_quat("-Z", "Y")
-    # Same reason the key and fill are hidden: the wider per-family framing brings fixtures
-    # into shot, and a photograph of a light panel is not part of any task.
-    kicker.visible_camera = False
+    # Well below add_sun's 1.6-3.2: this separates edges from the ground, it does not
+    # relight the scene, and a kicker that reads as a second key is a lighting error.
+    kicker.data.energy = 0.85 * energy_scale
+    # Far wider than the real sun's 0.526 deg. A rim from a distant window or an overcast
+    # sky is soft, and a hard-edged second shadow set would read worse than no kicker.
+    kicker.data.angle = math.radians(9.0)
+    elevation = math.radians(18.0)
+    kicker.rotation_euler = (math.radians(90.0) - elevation, 0.0, math.radians(315.0))
     record["kicker"] = True
     record["kicker_energy"] = kicker.data.energy
+    record["kicker_type"] = "SUN"
 
     if family in BACKLIT_FAMILIES:
         floor = transmissive_floor()
@@ -2068,7 +2080,7 @@ def add_back_light(family: str, *, energy_scale: float = 1.0) -> dict[str, Any]:
             panel = add_box(
                 "light_table",
                 (0.0, 0.0, panel_z),
-                (half_width * 1.7, half_width * 1.7, thickness),
+                (half_width * LIGHT_TABLE_SPAN, half_width * LIGHT_TABLE_SPAN, thickness),
                 diffuser,
                 bevel=0,
             )
@@ -7501,45 +7513,28 @@ def build_o39(
     add_cylinder("goal_flagpole", (end_xy[0], end_xy[1], 0.34), 0.025, 0.62, steel)
     add_box("goal_flag", (end_xy[0] + 0.12, end_xy[1], 0.56), (0.23, 0.025, 0.17), red, bevel=0.01)
     if variant == "aquarium_maze" and real:
-        # The water column, added LAST so it encloses everything already staged.  This is
-        # the cue that makes the domain read: an aquascape photographed from above without
-        # water in shot is just wet rocks, and a nadir camera has no horizon to show the
-        # surface against.  A shallow transmissive slab with a slight blue-green absorption
-        # gives the tint, the surface specular and the refraction all at once.
+        # A TINTED TRANSPARENT OVERLAY, not glass.
         #
-        # It is deliberately NOT a colour-answer risk: O-39's answer is a route through the
-        # grid, read from marker positions, and a uniform tint over the whole frame moves
-        # no marker.  Applying the same slab to O-17 would be the opposite -- see
-        # COLOUR_ANSWER_FAMILIES.
+        # The first attempt was physically honest -- a refractive slab plus four tank walls,
+        # transmission 0.98 -- and it rendered nearly black and extremely noisy.  Two causes,
+        # both structural rather than tunable.  The four walls closed a glass BOX around the
+        # scene, so camera and light paths crossed several dielectric interfaces and ran out
+        # of the 12-bounce budget, returning black.  And a scene seen entirely through glass
+        # needs far more than 32 samples before the transmission integrator converges, so
+        # what light did arrive came with the noise floor of a fraction of the paths.
         #
-        # THICKNESS IS AN ANSWER-PRESERVATION PARAMETER, not a look parameter.  Refraction
-        # through a flat slab displaces everything seen through it laterally by
-        # t*(tan(theta) - tan(asin(sin(theta)/n))), and O-39's markers are scored on their
-        # PIXEL positions.  COMPUTED at this framing (ortho_scale 11.2 over 1280 px) for the
-        # worst incidence the frame corner reaches, ~20 deg:
-        #
-        #     t = 0.12  ->  1.35 px      t = 0.90  ->  10.13 px     t = 1.50  ->  16.89 px
-        #
-        # EvalKit's bar is 30 px, so a full-depth water column would not fail outright -- it
-        # would spend a third of the tolerance on a decoration.  A thin surface slab above
-        # the tallest planting buys the same tint, specular and caustics for 1.35 px.  The
-        # objects are then not INSIDE the medium, which also avoids nested-dielectric
-        # artifacts where a plant intersects the glass.
+        # Alpha blending buys every cue that actually reads from a nadir camera -- the
+        # colour cast, the slight loss of contrast with depth, a surface sheen -- for none
+        # of the cost.  It also removes the refraction entirely, so the 1.35 px lateral
+        # displacement the thin slab was budgeted for goes to ZERO: strictly better for
+        # answer preservation than the version it replaces.
         water = mat_principled(
             "aquarium_water",
-            (186, 214, 206),
-            roughness=0.04,
-            transmission=0.98,
+            (150, 196, 186),
+            roughness=0.06,
+            alpha=0.16,
         )
-        add_box("aquarium_water", (0.0, 0.0, 1.30), (26.0, 26.0, 0.12), water, bevel=0)
-        # Tank walls, kept outside the maze footprint and thin for the same reason.
-        for sign in (-1, 1):
-            add_box(
-                "aquarium_glass", (sign * 12.9, 0.0, 0.70), (0.16, 26.0, 1.4), water, bevel=0.02
-            )
-            add_box(
-                "aquarium_glass", (0.0, sign * 12.9, 0.70), (26.0, 0.16, 1.4), water, bevel=0.02
-            )
+        add_box("aquarium_water", (0.0, 0.0, 1.30), (26.0, 26.0, 0.05), water, bevel=0)
 
     vehicle = build_o39_vehicle(variant, cell, red, dark, green=green)
     root = bpy.data.objects.new("navigation_agent_root", None)
@@ -9063,9 +9058,12 @@ def build_o24(
         # ground rather than replacing it, so nothing about the row's geometry moves.
         plate_material = lego_material("lego_baseplate", lego["baseplate"])
         plate_thickness = height_world * 0.10
+        # ON the ground, not in it. Centred at -thickness/2 the plate spanned
+        # -thickness..0, entirely at or below the ground plane, and the render showed
+        # floating rows of studs with no plate under them.
         add_box(
             "lego_baseplate",
-            (centre_world, 0.0, -plate_thickness / 2),
+            (centre_world, 0.0, plate_thickness / 2),
             (span * 1.05, span * 0.62, plate_thickness),
             plate_material,
             bevel=0,
@@ -9073,7 +9071,7 @@ def build_o24(
         add_lego_studs(
             "baseplate",
             (centre_world, 0.0),
-            0.0,
+            plate_thickness,
             (span * 1.05, span * 0.62),
             plate_material,
             width_world_est * lego["pitch_ratio"] * 2.0,
@@ -9103,29 +9101,34 @@ def build_o24(
         pivot = bpy.context.object
         pivot.name = f"domino_{index}_pivot"
         pivot.rotation_mode = "XYZ"
+        # One colour per brick, cycled rather than random: a LEGO run is built from whatever
+        # is in the box, and a repeating sequence reads as exactly that while staying
+        # deterministic across re-renders.  The colour is passed to add_box rather than
+        # assigned afterwards because assign_material APPENDS a slot -- an assignment after
+        # construction leaves the original material in slot 0 and renders that instead,
+        # which is why the first render came out as eight identical red bricks wearing
+        # correctly-coloured studs.
+        body_material = material
+        if lego is not None:
+            body_material = lego_material(
+                f"lego_brick_{index}", LEGO_COLOURS[index % len(LEGO_COLOURS)]
+            )
         body = add_box(
             f"domino_{index}",
             (0.0, 0.0, 0.0),
             (width_world, depth_world, height_world),
-            material,
+            body_material,
             bevel=min(width_world, depth_world) * 0.06,
         )
         body.parent = pivot
         body.location = (-width_world / 2, 0.0, height_world / 2)
         if lego is not None:
-            # One colour per brick, cycled rather than random: a LEGO run is built from
-            # whatever is in the box, and a repeating sequence reads as exactly that while
-            # staying deterministic across re-renders.
-            brick_material = lego_material(
-                f"lego_brick_{index}", LEGO_COLOURS[index % len(LEGO_COLOURS)]
-            )
-            assign_material(body, brick_material)
             for stud in add_lego_studs(
                 f"brick_{index}",
                 (x_world, 0.0),
                 height_world,
                 (width_world, depth_world),
-                brick_material,
+                body_material,
                 width_world * lego["pitch_ratio"] * 2.0,
                 max_studs=12,
             ):
@@ -9143,23 +9146,45 @@ def build_o24(
                     world_z,
                 )
         elif staging.get("edge_connector") is not None:
-            # The gold fingers along a board's bottom edge. Thin, bright and metallic, they
-            # are what stops a green rectangle from reading as a painted tile.
+            # A green rectangle is a green rectangle.  The first render read as green
+            # dominoes because the only board-specific feature was a gold band at the very
+            # bottom edge, where the contact shadow hides it.  What identifies a board at
+            # this size is the CONTRAST STRUCTURE on its face: a bright metallic stripe and
+            # a couple of near-black packages, against the mask green.
             gold = mat_principled(
                 f"card_fingers_{index}",
                 staging["edge_connector"],
-                roughness=0.26,
-                metallic=0.88,
+                roughness=0.24,
+                metallic=0.9,
             )
-            fingers = add_box(
-                f"card_fingers_{index}",
-                (0.0, 0.0, 0.0),
-                (width_world * 1.01, depth_world * 0.62, height_world * 0.09),
-                gold,
-                bevel=0,
-            )
-            fingers.parent = pivot
-            fingers.location = (-width_world / 2, 0.0, height_world * 0.045)
+            package = mat_principled(f"card_package_{index}", (24, 24, 28), roughness=0.46)
+            face = -depth_world / 2 - 0.002
+            extras = [
+                # Edge connector, lifted clear of the contact shadow and given enough height
+                # to survive at this scale.
+                add_box(
+                    f"card_fingers_{index}",
+                    (0.0, 0.0, 0.0),
+                    (width_world * 0.82, depth_world * 1.02, height_world * 0.055),
+                    gold,
+                    bevel=0,
+                ),
+            ]
+            extras[0].location = (-width_world / 2, 0.0, height_world * 0.10)
+            for slot, (height_fraction, width_fraction) in enumerate(
+                ((0.42, 0.52), (0.66, 0.34), (0.84, 0.44))
+            ):
+                chip = add_box(
+                    f"card_package_{index}_{slot}",
+                    (0.0, 0.0, 0.0),
+                    (width_world * width_fraction, 0.006, height_world * 0.075),
+                    package,
+                    bevel=0,
+                )
+                chip.location = (-width_world / 2, face, height_world * height_fraction)
+                extras.append(chip)
+            for extra in extras:
+                extra.parent = pivot
         pivots.append(pivot)
 
     gaps = [
