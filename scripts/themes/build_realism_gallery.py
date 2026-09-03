@@ -52,6 +52,10 @@ ARM_BLURB = {
     "dressing": "Baseline flags plus Infinigen rocks and grass scattered on the empty "
     "ground, never within 0.22 units of any answer-bearing object. No --wear, so the "
     "only difference from baseline is the dressing.",
+    "translucent": "Baseline flags plus a Translucent BSDF mixed behind every foliage "
+    "material, so leaves are lit through rather than only from the sun side.",
+    "motionblur": "Baseline flags plus Cycles motion blur. Final frames are unchanged "
+    "(zero pixels differ above threshold), so the answer is preserved.",
 }
 
 
