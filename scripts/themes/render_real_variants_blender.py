@@ -44,7 +44,14 @@ from natural_scene_spec import compile_scene_spec  # noqa: E402
 
 FAMILY_VARIANTS: dict[str, tuple[str, ...]] = {
     # O-24 is the first side-view family and the first whose answer is a physical outcome.
-    "O-24": ("wooden_dominoes", "slate_tiles", "book_row", "brick_row"),
+    "O-24": (
+        "wooden_dominoes",
+        "slate_tiles",
+        "book_row",
+        "brick_row",
+        "lego_bricks",
+        "circuit_cards",
+    ),
     # Recovered-state families: no generator, no shipped metadata; state parsed from the
     # abstract frames and verified against the generator's own marker.
     "G-161": ("stepping_stones", "dinner_plates", "timber_rounds"),
@@ -76,6 +83,7 @@ FAMILY_VARIANTS: dict[str, tuple[str, ...]] = {
         "bumper_car_arena",
         "parcel_sorter",
         "factory_floor",
+        "lego_arena",
     ),
     "O-17": (
         "filter_lightbox",
@@ -88,6 +96,7 @@ FAMILY_VARIANTS: dict[str, tuple[str, ...]] = {
         "watercolour_paper",
         "tie_dye_fabric",
         "overhead_projector",
+        "lego_plates",
     ),
     "O-18": (
         "fog_tank",
@@ -112,6 +121,8 @@ FAMILY_VARIANTS: dict[str, tuple[str, ...]] = {
         "circuit_board",
         "refinery_pipes",
         "cattle_pens",
+        "lego_maze",
+        "aquarium_maze",
     ),
     # The three families below come from bench metadata rather than a cached generator;
     # see the "Annotation families" section for why that route exists at all.
@@ -197,6 +208,13 @@ VARIANT_LABELS = {
     "data_centre_floor": "Data-centre floor",
     "allotment_plots": "Allotment plots",
     "market_stalls": "Market stalls",
+    # LEGO / aquarium / factory -- the domains added on the rendering-route branch.
+    "lego_bricks": "LEGO brick run",
+    "circuit_cards": "Circuit boards in a rack",
+    "lego_maze": "LEGO baseplate maze",
+    "aquarium_maze": "Planted aquarium maze",
+    "lego_plates": "Translucent LEGO plates",
+    "lego_arena": "LEGO brick arena",
     "billiards_table": "Billiards table",
     "pinball_playfield": "Pinball playfield",
     "robot_vacuum": "Robot vacuum",
@@ -290,6 +308,12 @@ HDRI_FOR_VARIANT = {
     "data_centre_floor": "storeroom_2k.hdr",
     "allotment_plots": "alps_field_2k.hdr",
     "market_stalls": "leadenhall_market_2k.hdr",
+    "lego_bricks": "lythwood_lounge_2k.hdr",
+    "circuit_cards": "vintage_measuring_lab_2k.hdr",
+    "lego_maze": "lythwood_lounge_2k.hdr",
+    "aquarium_maze": "art_studio_2k.hdr",
+    "lego_plates": "art_studio_2k.hdr",
+    "lego_arena": "lythwood_lounge_2k.hdr",
     "billiards_table": "billiard_hall_2k.hdr",
     "pinball_playfield": "abandoned_games_room_02_2k.hdr",
     "robot_vacuum": "lythwood_lounge_2k.hdr",
@@ -416,6 +440,12 @@ TEXTURE_FOR_VARIANT = {
     "billiards_table": "billiard_felt.png",
     "pinball_playfield": "air_hockey_surface.png",
     "robot_vacuum": "grocery_terrazzo.png",
+    "lego_bricks": "cork_tray.png",
+    "circuit_cards": "water_lab_mat.png",
+    "lego_maze": "cork_tray.png",
+    "aquarium_maze": "orchard_ground.png",
+    "lego_plates": "archival_card.png",
+    "lego_arena": "cork_tray.png",
     "bowling_lane": "cork_tray.png",
     "air_hockey_table": "air_hockey_surface.png",
     "squash_court": "cork_tray.png",
@@ -516,6 +546,14 @@ SURFACE_FOR_VARIANT: dict[
     "data_centre_floor": (("Concrete034",), 1.00, (150, 154, 160), 0.50),
     "allotment_plots": (("Ground054", "Ground037"), 0.80, (140, 112, 82), 1.0),
     "market_stalls": (("PavingStones037", "Gravel022"), 0.85, (168, 162, 152), 1.0),
+    # The LEGO grounds are baseplates, so their "surface" is smooth moulded ABS: a low
+    # roughness boost and a plastic base map, never a scanned stone or fabric.
+    "lego_bricks": (("Plastic010",), 2.40, (198, 202, 206), 0.30),
+    "circuit_cards": (("Metal032",), 1.40, (150, 154, 160), 0.45),
+    "lego_maze": (("Plastic010",), 2.40, (108, 152, 96), 0.30),
+    "aquarium_maze": (("Gravel022",), 0.42, (168, 158, 140), 0.95),
+    "lego_plates": (("Plastic010",), 2.40, (216, 218, 222), 0.28),
+    "lego_arena": (("Plastic010",), 2.40, (120, 158, 104), 0.30),
     "billiards_table": (("Fabric034",), 1.15, (74, 132, 96), 1.05),
     "pinball_playfield": (("Plastic010",), 2.40, (198, 192, 182), 0.40),
     "robot_vacuum": (("Wood048",), 1.40, (150, 118, 84), 0.85),
@@ -784,8 +822,26 @@ def parse_args() -> argparse.Namespace:
         "--camera-response",
         action="store_true",
         help="Filter the beauty pass through a lens/sensor chain: chromatic aberration, "
-        "a trace of barrel distortion, highlight bloom and a vignette.",
+        "a trace of barrel distortion, highlight bloom, a vignette and sensor grain.",
     )
+    parser.add_argument(
+        "--micro-bevel",
+        action="store_true",
+        help="Round every hard edge at shading level with a Bevel node, so edges catch a "
+        "specular highlight the way a moulded or machined one does. Shading only -- no "
+        "silhouette moves, so answer geometry keeps its exact pixel footprint. Costs "
+        "roughly 20%% render time.",
+    )
+    parser.add_argument("--bevel-radius", type=float, default=MICRO_BEVEL_RADIUS)
+    parser.add_argument(
+        "--back-light",
+        action="store_true",
+        help="Add the third light this rig has never had: a low kicker behind the subject "
+        "for every family, plus an emissive light-table diffuser under the transmissive "
+        "families (O-17, O-18), whose carriers MEASURED at under half the saturation of "
+        "their reflective siblings because every existing light is a front light.",
+    )
+    parser.add_argument("--back-light-scale", type=float, default=1.0)
     parser.add_argument(
         "--sun",
         action="store_true",
@@ -1273,7 +1329,31 @@ def build_camera_response(tree: Any, source: Any) -> Any:
     vignette.inputs[0].default_value = 0.22
     tree.links.new(glare.outputs["Image"], vignette.inputs[1])
     tree.links.new(blur.outputs["Image"], vignette.inputs[2])
-    return vignette.outputs["Image"]
+
+    # Sensor grain.  A denoised path trace is not merely clean, it is cleaner than any
+    # photograph can be -- OIDN removes the sampling noise AND leaves nothing in its place,
+    # so flat regions come out at literally zero variance.  Every real sensor has a noise
+    # floor, and a uniform absence of it across every frame is the same class of tell as the
+    # missing chromatic aberration this chain already corrects for.
+    #
+    # Deliberately static rather than per-frame: the compositor has no cheap frame-varying
+    # noise source, and a fixed pattern reads as fixed-pattern sensor noise, which is a real
+    # thing.  Animated grain would be better and is not worth a per-frame texture bake.
+    grain = tree.nodes.new("CompositorNodeTexNoise")
+    grain_scale = tree.nodes.new("CompositorNodeMixRGB")
+    grain_scale.blend_type = "SUBTRACT"
+    # Centre the noise on zero so it adds and removes light equally: an unsigned overlay
+    # would raise the whole frame's mean and lift the blacks, which is a lift, not grain.
+    grain_scale.inputs[0].default_value = 1.0
+    grain_scale.inputs[2].default_value = (0.5, 0.5, 0.5, 1.0)
+    tree.links.new(grain.outputs["Color"], grain_scale.inputs[1])
+    grained = tree.nodes.new("CompositorNodeMixRGB")
+    grained.blend_type = "ADD"
+    # 3.5% amplitude: visible as texture under a loupe, invisible as a change in tone.
+    grained.inputs[0].default_value = 0.035
+    tree.links.new(vignette.outputs["Image"], grained.inputs[1])
+    tree.links.new(grain_scale.outputs["Image"], grained.inputs[2])
+    return grained.outputs["Image"]
 
 
 def setup_aov_compositor(
@@ -1637,6 +1717,71 @@ def apply_surface_wear(family: str, per_instance: bool = True) -> None:
         principled["wear_applied"] = True
 
 
+# The one geometric cue this renderer has never carried.  Every hard edge in the scene is
+# either mathematically sharp or wears a chunky `add_box(bevel=0.05)` chamfer that reads as
+# a design choice rather than as manufacturing.  Nothing physical is infinitely sharp: a
+# moulded brick, a cut tile, a rolled steel section all carry a 0.2-2 mm radius that catches
+# a thin specular highlight, and it is that highlight -- not the silhouette -- which tells a
+# viewer they are looking at an object rather than a polygon.  Both realism references
+# converge on this ("razor-sharp edges look artificial no matter how good the textures are";
+# "rounded edges introduce highlights that define planes and divide surfaces").
+#
+# The shader Bevel node is the right instrument rather than a modifier: it perturbs only the
+# shading normal, so it costs no geometry, needs no clean topology, and -- decisively for us
+# -- CANNOT MOVE A SILHOUETTE.  Answer-bearing geometry keeps its exact pixel footprint,
+# which a bevel modifier at this radius would not guarantee.  Blender's own manual prices it
+# at roughly +20% render time, which is the whole reason it is a flag and not the default.
+MICRO_BEVEL_RADIUS = 0.006
+MICRO_BEVEL_SAMPLES = 4
+
+
+def apply_micro_bevel(
+    radius: float = MICRO_BEVEL_RADIUS, samples: int = MICRO_BEVEL_SAMPLES
+) -> int:
+    """Round every hard edge in the scene at shading level only.
+
+    Chains ahead of whatever already drives each Principled BSDF's Normal input, so a PBR
+    material's normal map keeps working and the bevel composes with it rather than
+    replacing it -- feeding the existing normal into the Bevel node's own Normal input is
+    what makes the two stack.
+
+    Args:
+        radius: Bevel radius in world units. At the standard ~11-unit framing, 0.006 is
+            about half a pixel at 1024 -- a highlight, not a visible chamfer.
+        samples: Rays per shade point. 4 is Blender's default and is enough at this radius;
+            more only matters for large radii on dense geometry.
+
+    Returns:
+        How many materials were modified.
+    """
+    if radius <= 0:
+        return 0
+    touched = 0
+    for material in bpy.data.materials:
+        if not material.use_nodes or material.node_tree is None:
+            continue
+        tree = material.node_tree
+        principled = next((n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if principled is None or principled.get("micro_bevel_applied"):
+            continue
+        normal_input = principled.inputs.get("Normal")
+        if normal_input is None:
+            continue
+        bevel = tree.nodes.new("ShaderNodeBevel")
+        bevel.samples = samples
+        bevel.inputs["Radius"].default_value = radius
+        # Compose rather than overwrite: a scanned PBR material drives Normal from a Normal
+        # Map node, and replacing that link would trade every surface's measured microrelief
+        # for an edge highlight.  Feeding it into the Bevel node keeps both.
+        if normal_input.is_linked:
+            tree.links.new(normal_input.links[0].from_socket, bevel.inputs["Normal"])
+        tree.links.new(bevel.outputs["Normal"], normal_input)
+        principled["micro_bevel_applied"] = True
+        touched += 1
+    print(f"Micro-bevel: {touched} materials at radius {radius}", flush=True)
+    return touched
+
+
 # Which materials are foliage. Matched on name because the builders name their materials
 # semantically ("crop", "hedge", "leaf") and there is no other marker distinguishing a leaf
 # from a wall. Deliberately narrow: translucency on a crate or a paving slab is wrong
@@ -1769,6 +1914,161 @@ def add_sun(
     elevation = math.radians(elevation_degrees)
     azimuth = math.radians(azimuth_degrees)
     sun.rotation_euler = (math.radians(90.0) - elevation, 0.0, azimuth)
+
+
+# Families whose answer is carried by a TRANSMISSIVE medium, so the light that reaches the
+# camera has passed through the thing being measured rather than bounced off it.
+#
+# MEASURED 2026-08-31 on the five-family renders, 90th-percentile HSV saturation of the
+# frame: the two reflective O-17 carriers read 121 (watercolour paper) and 140 (tie-dye
+# fabric); the two transmissive ones read 52 (stained glass) and 63 (lighting gels).  Less
+# than half.  The cause is the rig, not the materials: `add_sun` sits at 54 deg elevation on
+# the camera's side and the key and fill area lights are both above and in front, so every
+# light in the scene is a FRONT light.  A stained-glass roundel front-lit is a dark disc;
+# the same roundel with a lamp behind it is the saturated colour the evaluator looks for.
+# This is also why `--translucent-foliage` measured null -- correct physics with no light on
+# the far side has nothing to transmit.
+BACKLIT_FAMILIES = {"O-17", "O-18"}
+
+# Emission strength of the diffuser panel, in W/m^2.  Set so the panel reads as a lit
+# surface rather than a blown-out white hole: the transmissive elements sit directly over
+# it, so anything higher clips their colour toward white and would corrupt exactly the
+# label this is meant to recover.
+LIGHT_TABLE_EMISSION = 2.6
+
+# Minimum gap between the ground and the lowest transmissive surface for a diffuser panel
+# to fit underneath.  The panel is 10 mm thick and needs clearance on both sides; below
+# this we refuse rather than intersect answer-bearing geometry.  MEASURED: O-17's roundels
+# sit at z=0.05 with 0.03 thickness, so their underside is at 0.035 and the panel fits.
+LIGHT_TABLE_MIN_CLEARANCE = 0.020
+
+
+def transmissive_floor() -> float | None:
+    """Return the lowest z of any transmissive surface in the scene.
+
+    Found by material response rather than by object name: what matters is whether light
+    passes through a thing, and that is exactly what Transmission Weight records.  Name
+    matching would miss a carrier a future variant introduces under a different word.
+
+    Returns:
+        The minimum world-space z over every mesh using a transmissive material, or None
+        if the scene has no transmissive surfaces.
+    """
+    transmissive_names = set()
+    for material in bpy.data.materials:
+        if not material.use_nodes or material.node_tree is None:
+            continue
+        principled = next(
+            (n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None
+        )
+        if principled is None:
+            continue
+        weight = principled.inputs.get("Transmission Weight")
+        if weight is not None and float(weight.default_value) > 0.1:
+            transmissive_names.add(material.name)
+    if not transmissive_names:
+        return None
+    floor: float | None = None
+    for obj in bpy.data.objects:
+        if obj.type != "MESH":
+            continue
+        if not any(
+            slot.material is not None and slot.material.name in transmissive_names
+            for slot in obj.material_slots
+        ):
+            continue
+        for corner in obj.bound_box:
+            z = (obj.matrix_world @ Vector(corner)).z
+            floor = z if floor is None else min(floor, z)
+    return floor
+
+
+def add_back_light(family: str, *, energy_scale: float = 1.0) -> dict[str, Any]:
+    """Light the scene from behind as well as in front.
+
+    Two distinct fixtures, because "behind" means different things to a near-nadir camera
+    depending on what is being lit:
+
+    - A **kicker** on the far side of the subject at low elevation, for every family.  It
+      grazes the tops and far edges of upright geometry and separates objects from the
+      ground plane -- the third light of the standard three-point rig, and the one this
+      renderer has never had.
+    - A **light table** for the transmissive families: a thin emissive diffuser slipped
+      under the coloured elements, which is what a real stained-glass or gel sample is
+      photographed on.  Placed from the MEASURED underside of the transmissive geometry,
+      and refused outright if the clearance is not there -- moving an answer-bearing
+      element to make room for a light would be the corruption this pipeline exists to
+      avoid.
+
+    Args:
+        family: VBVR family id.
+        energy_scale: Multiplier on both fixtures' power.
+
+    Returns:
+        What was actually added, for the render record.
+    """
+    record: dict[str, Any] = {"kicker": False, "light_table": False}
+    half_width = FAMILY_HALF_WIDTH.get(family, 5.0)
+
+    # The camera sits on -Y (see setup_camera_and_lights), so +Y is behind the subject.
+    # Low elevation is what makes it a kicker rather than a second key: at 20 deg it rakes
+    # across the scene instead of pouring down onto it.
+    elevation = math.radians(20.0)
+    reach = half_width * 2.1
+    bpy.ops.object.light_add(
+        type="AREA",
+        location=(0.0, math.cos(elevation) * reach, math.sin(elevation) * reach),
+    )
+    kicker = bpy.context.object
+    kicker.name = "kicker"
+    kicker.data.energy = LIGHTING.key_energy * 0.85 * energy_scale
+    kicker.data.shape = "DISK"
+    kicker.data.size = half_width * 1.3
+    kicker.rotation_mode = "QUATERNION"
+    kicker.rotation_quaternion = (Vector((0, 0, 0)) - kicker.location).to_track_quat("-Z", "Y")
+    # Same reason the key and fill are hidden: the wider per-family framing brings fixtures
+    # into shot, and a photograph of a light panel is not part of any task.
+    kicker.visible_camera = False
+    record["kicker"] = True
+    record["kicker_energy"] = kicker.data.energy
+
+    if family in BACKLIT_FAMILIES:
+        floor = transmissive_floor()
+        record["transmissive_floor"] = floor
+        if floor is None:
+            print(f"NOTE: {family} has no transmissive surfaces; no light table.", flush=True)
+        elif floor < LIGHT_TABLE_MIN_CLEARANCE:
+            print(
+                f"REFUSED: light table for {family} needs {LIGHT_TABLE_MIN_CLEARANCE} of "
+                f"clearance, measured {floor:.4f}. Not moving answer geometry to fit a light.",
+                flush=True,
+            )
+        else:
+            thickness = 0.010
+            panel_z = max(thickness / 2 + 0.002, floor / 2)
+            diffuser = bpy.data.materials.new("light_table_diffuser")
+            diffuser.use_nodes = True
+            tree = diffuser.node_tree
+            output = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
+            emission = tree.nodes.new("ShaderNodeEmission")
+            emission.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+            emission.inputs["Strength"].default_value = LIGHT_TABLE_EMISSION * energy_scale
+            tree.links.new(emission.outputs["Emission"], output.inputs["Surface"])
+            panel = add_box(
+                "light_table",
+                (0.0, 0.0, panel_z),
+                (half_width * 1.7, half_width * 1.7, thickness),
+                diffuser,
+                bevel=0,
+            )
+            record["light_table"] = True
+            record["light_table_z"] = panel_z
+            print(
+                f"Light table: panel at z={panel_z:.4f} under transmissive floor "
+                f"{floor:.4f} ({panel.name})",
+                flush=True,
+            )
+    return record
 
 
 def mat_principled(
@@ -2000,6 +2300,131 @@ def add_cylinder(
     bevel.width = min(radius * 0.14, depth * 0.2)
     bevel.segments = 3
     return obj
+
+
+# ---------------------------------------------------------------------------
+# LEGO staging.
+#
+# A construction-toy domain earns its place here for a reason the abstract families cannot
+# match: it is simultaneously highly saturated, hard-edged and geometric -- the visual
+# register the ABSTRACT frames already sit in -- while being an unambiguously real,
+# photographed, mass-produced object with enormous coverage in any video model's
+# pretraining.  Every other natural staging we have built moves away from the abstract
+# frame's look to buy realism.  This one keeps the look and buys realism anyway, which
+# makes it the cheapest domain transfer in the set and a useful control against the
+# hypothesis that our gains come from "looking more like a photograph" in general.
+#
+# The proportions below are the real part numbers in millimetres.  They matter more than
+# the materials do: "reads as LEGO" is carried almost entirely by stud pitch relative to
+# brick size, and getting that ratio wrong produces something that reads as generic
+# knobbly plastic no matter how good the ABS shader is.
+LEGO_STUD_PITCH_MM = 8.0
+LEGO_STUD_DIAMETER_MM = 4.8
+LEGO_STUD_HEIGHT_MM = 1.8
+
+# Ratios, which is how they are actually used: everything is expressed against the stud
+# pitch so a caller only has to decide how big one stud is in world units.
+LEGO_STUD_RADIUS_RATIO = LEGO_STUD_DIAMETER_MM / LEGO_STUD_PITCH_MM / 2.0
+LEGO_STUD_HEIGHT_RATIO = LEGO_STUD_HEIGHT_MM / LEGO_STUD_PITCH_MM
+
+# ABS is injection-moulded and glossy but not a mirror, and it is not metallic at all.
+# These two constants are what separate it from the "shiny plastic" default.
+LEGO_ABS_ROUGHNESS = 0.22
+
+# The classic palette, in the same 0-255 convention every other colour in this file uses.
+# Note rgb() divides by 255 with no sRGB->linear conversion, so these are LINEAR values and
+# read lighter on screen than the same numbers would in an image editor -- the whole file is
+# authored in that space and these follow it.
+LEGO_COLOURS: tuple[tuple[int, int, int], ...] = (
+    (196, 40, 28),  # red
+    (13, 105, 172),  # blue
+    (245, 205, 48),  # yellow
+    (75, 151, 74),  # green
+    (242, 243, 242),  # white
+    (27, 42, 52),  # black
+    (218, 133, 65),  # orange
+)
+
+
+def lego_material(name: str, colour: Sequence[int], *, transmissive: bool = False):
+    """A moulded-ABS material in the LEGO register.
+
+    Args:
+        name: Material name.
+        colour: Base colour, 0-255.
+        transmissive: True for the translucent parts, which are the same ABS with a
+            transmission weight rather than a different plastic.
+
+    Returns:
+        The material.
+    """
+    if transmissive:
+        return mat_principled(
+            name,
+            colour,
+            roughness=0.10,
+            transmission=0.86,
+            alpha=1.0,
+        )
+    return mat_principled(name, colour, roughness=LEGO_ABS_ROUGHNESS)
+
+
+def add_lego_studs(
+    name: str,
+    centre: Sequence[float],
+    top_z: float,
+    span: Sequence[float],
+    material,
+    pitch: float,
+    *,
+    max_studs: int = 600,
+) -> list[bpy.types.Object]:
+    """Cover a box's top face with studs on the real 8 mm pitch.
+
+    Top faces only, deliberately: every caller here stages for a camera that is above the
+    subject, and a side-face variant would be an untested code path shipped for symmetry.
+
+    Args:
+        name: Base name for the studs.
+        centre: (x, y) centre of the face in world space.
+        top_z: World z of the face the studs sit on.
+        span: (width, depth) of the face in world units.
+        material: Stud material, normally the same one as the body.
+        pitch: Stud pitch in world units. Everything else is derived from it.
+        max_studs: Refuse to emit more than this. A full baseplate at fine pitch is
+            thousands of cylinders, and BVH build time is not free.
+
+    Returns:
+        The stud objects, so a caller can parent them to the body.
+    """
+    count_u = max(1, int(round(span[0] / pitch)))
+    count_v = max(1, int(round(span[1] / pitch)))
+    if count_u * count_v > max_studs:
+        # Coarsen rather than truncate: a partially studded face is a visible defect,
+        # a slightly-too-large stud is not.
+        factor = math.sqrt(count_u * count_v / max_studs)
+        count_u = max(1, int(count_u / factor))
+        count_v = max(1, int(count_v / factor))
+    step_u = span[0] / count_u
+    step_v = span[1] / count_v
+    radius = pitch * LEGO_STUD_RADIUS_RATIO
+    height = pitch * LEGO_STUD_HEIGHT_RATIO
+    studs: list[bpy.types.Object] = []
+    for iu in range(count_u):
+        u = centre[0] - span[0] / 2 + step_u * (iu + 0.5)
+        for iv in range(count_v):
+            v = centre[1] - span[1] / 2 + step_v * (iv + 0.5)
+            studs.append(
+                add_cylinder(
+                    f"{name}_stud_{iu}_{iv}",
+                    (u, v, top_z + height / 2),
+                    radius,
+                    height,
+                    material,
+                    vertices=12,
+                )
+            )
+    return studs
 
 
 def add_sphere(
@@ -3703,6 +4128,53 @@ def add_table_scene(variant: str, texture: Path, boundary: float) -> None:
     outer = boundary + rail_w
     surface = surface_material(variant, texture, "play_surface", span=outer * 2)
 
+    if variant == "lego_arena":
+        # A baseplate with a brick wall around it.  The walls ARE the reflecting boundary,
+        # so they are built exactly on it rather than near it -- their inner face is the
+        # surface the trajectory was solved against, and moving it in or out by a brick's
+        # width would make the rebound geometry disagree with the answer.
+        plate = lego_material("lego_arena_plate", (108, 152, 96))
+        add_box("lego_baseplate", (0.0, 0.0, -0.05), (outer * 2, outer * 2, 0.10), plate, bevel=0)
+        # Stud pitch is set from the play area rather than from a constant so the plate
+        # reads at the same relative scale whatever the sample's boundary works out to.
+        add_lego_studs(
+            "arena_plate",
+            (0.0, 0.0),
+            0.0,
+            (outer * 2, outer * 2),
+            plate,
+            boundary * 0.115,
+            max_studs=440,
+        )
+        courses = 3
+        brick_h = 0.19
+        for course in range(courses):
+            z = brick_h * (course + 0.5)
+            run = boundary * 0.5
+            offset = (course % 2) * run * 0.5
+            for sign in (-1.0, 1.0):
+                count = max(1, int(round((boundary * 2 - offset) / run)))
+                step = (boundary * 2 - offset) / count
+                for index in range(count):
+                    along = -boundary + offset + step * (index + 0.5)
+                    colour = LEGO_COLOURS[(course * 2 + index) % len(LEGO_COLOURS)]
+                    brick = lego_material(f"arena_brick_{sign:+.0f}_{course}_{index}", colour)
+                    add_box(
+                        "arena_wall_x",
+                        (sign * (boundary + 0.16), along, z),
+                        (0.32, step * 0.98, brick_h),
+                        brick,
+                        bevel=0.006,
+                    )
+                    add_box(
+                        "arena_wall_y",
+                        (along, sign * (boundary + 0.16), z),
+                        (step * 0.98, 0.32, brick_h),
+                        brick,
+                        bevel=0.006,
+                    )
+        return
+
     if variant == "robot_vacuum":
         # A room, not a table: boards on the floor, skirting as the boundary, a rug and
         # furniture feet in the border.  The "walls" the vacuum rebounds off are skirting.
@@ -4810,6 +5282,27 @@ def make_blob(
                         bevel=0,
                     )
                 )
+    elif variant == "lego_plates":
+        # A translucent round plate.  LEGO's transparent parts are the same ABS with a
+        # transmission weight, so overlapping two of them IS subtractive mixing in the
+        # domain's own idiom -- which is what O-17 asks for, staged as a toy rather than as
+        # a laboratory filter.  The plate is square-ish and thin, and it carries its own
+        # studs, which is what stops it reading as a generic coloured disc.
+        plate_side = radius * 1.62
+        pieces.append(
+            add_box(name, (0, 0, 0.048), (plate_side, plate_side, 0.026), material, bevel=0.004)
+        )
+        pieces.extend(
+            add_lego_studs(
+                name,
+                (0.0, 0.0),
+                0.061,
+                (plate_side, plate_side),
+                material,
+                radius * 0.54,
+                max_studs=16,
+            )
+        )
     elif variant == "stained_glass":
         pieces.append(add_cylinder(name, (0, 0, 0.05), radius * 0.93, 0.03, material, vertices=64))
         if not is_mix:
@@ -5178,6 +5671,7 @@ def build_o17(
     # Transmissive stagings colour the light passing through them; the flat ones colour the
     # light bouncing off them.  Either way the element carries the metadata RGB.
     transmissive = variant in {
+        "lego_plates",
         "filter_lightbox",
         "stained_glass",
         "lighting_gels",
@@ -6316,6 +6810,84 @@ def build_maze_wall(
                     ((seed % 7) * 0.28, ((seed // 7) % 7) * 0.28, ((seed // 49) % 13) * 0.48),
                     (0.93, 0.93, 0.93),
                 )
+    elif variant == "lego_maze":
+        # A wall run built the way it would actually be built: whole bricks laid end to end
+        # in courses, each course offset half a brick so the joints stagger.  Running bond
+        # is not decoration -- a stack of aligned joints reads instantly as a repeated
+        # texture rather than as assembled parts, and the offset is the entire difference.
+        courses = 3
+        brick_height = 0.185
+        brick_span = width * 1.5
+        for course in range(courses):
+            z = brick_height * (course + 0.5)
+            offset = (course % 2) * brick_span * 0.5
+            count = max(1, int(round((length - offset) / brick_span)))
+            actual = (length - offset) / count
+            for index in range(count):
+                x = cx - length / 2 + offset + actual * (index + 0.5)
+                colour = LEGO_COLOURS[(run_index * 3 + course * 2 + index) % len(LEGO_COLOURS)]
+                brick = lego_material(f"lego_wall_{run_index}_{course}_{index}", colour)
+                add_box(
+                    "lego_wall_brick",
+                    (x, cy, z),
+                    (actual * 0.98, width * 0.86, brick_height),
+                    brick,
+                    bevel=0.006,
+                )
+                if course == courses - 1:
+                    add_lego_studs(
+                        f"lego_wall_{run_index}_{course}_{index}",
+                        (x, cy),
+                        brick_height * courses,
+                        (actual * 0.98, width * 0.86),
+                        brick,
+                        width * 0.43,
+                        max_studs=8,
+                    )
+    elif variant == "aquarium_maze":
+        # Planted aquascape: a low rock wall with stem plants rising out of it.  The rocks
+        # carry the wall's footprint exactly -- they are what makes the corridor a corridor
+        # -- and the planting is scattered strictly inside that footprint, so the maze the
+        # solver walks is the same maze in every variant.
+        height = 0.30
+        stones = max(2, int(length / (width * 0.72)))
+        for index in range(stones):
+            x = cx - length / 2 + (index + 0.5) * (length / stones)
+            seed = (jitter + index * 17) % 97
+            add_box(
+                "aquascape_stone",
+                (x, cy + ((seed % 5) - 2) * width * 0.03, height * 0.42),
+                (
+                    (length / stones) * 0.96,
+                    width * (0.78 + (seed % 4) * 0.04),
+                    height * (0.72 + (seed % 3) * 0.10),
+                ),
+                materials["stone"],
+                bevel=0.045,
+            )
+        blades = max(4, int(length / 0.13))
+        for index in range(blades):
+            x = cx - length / 2 + (index + 0.5) * (length / blades)
+            seed = (jitter + index * 29) % 211
+            # Blades taper, so they are cones rather than plates: from the nadir camera a
+            # tapered blade catches light along its length the way a flat plate cannot.
+            # Instanced off one shared mesh, like every other scattered element here --
+            # a few hundred unique cone datablocks per frame is not worth the memory.
+            instance_of(
+                templates["blade"],
+                "aquascape_plant",
+                (
+                    x + ((seed % 5) - 2) * 0.012,
+                    cy + ((seed // 5 % 7) - 3) * width * 0.09,
+                    height * 0.86 + (seed % 5) * 0.035,
+                ),
+                (
+                    ((seed % 9) - 4) * 0.06,
+                    ((seed // 9 % 9) - 4) * 0.06,
+                    (seed % 13) * 0.48,
+                ),
+                (1.0, 1.0, 0.82 + (seed % 6) * 0.09),
+            )
     elif variant == "hay_bale_maze":
         # A bale maze is a line of round bales laid on their sides, twine bands showing.
         diameter = min(width * 0.94, 0.78)
@@ -6781,6 +7353,14 @@ def build_o39(
             or mat_principled("process_pipe", (176, 180, 188), roughness=0.34, metallic=0.7),
             "galv": mat_principled("galvanised", (176, 180, 186), roughness=0.36, metallic=0.72),
             "bedding": mat_principled("pen_bedding", (206, 182, 122), roughness=0.94),
+            # Aquascape. The stone is wet, so its roughness is far below any dry rock in
+            # this table -- a submerged surface carries a specular sheen that a dry one
+            # does not, and that sheen is most of what says "underwater" from above.
+            "stone": pbr_or(
+                ("Gravel022", "Concrete033"), "aquascape_stone", scale=1.8, tint=(126, 118, 108)
+            )
+            or mat_principled("aquascape_stone", (112, 106, 98), roughness=0.28),
+            "weed": mat_principled("aquascape_weed", (46, 122, 62), roughness=0.34),
         }
         templates: dict[str, bpy.types.Object] = {}
         if variant == "hedge_maze":
@@ -6810,6 +7390,8 @@ def build_o39(
             templates["leaf"] = leaf or leaf_template(materials["hedge"], leaf_size)
         elif variant == "library_stacks":
             templates["book"] = book_template(materials["shelf"], cell * 0.90)
+        elif variant == "aquarium_maze":
+            templates["blade"] = cone_template(materials["weed"], cell * 0.055, 0.38, 6)
         elif variant == "corn_maze":
             if REAL_GEOMETRY:
                 # Blades are capped to a quarter of a cell so nothing reaches a corridor.
@@ -6894,6 +7476,47 @@ def build_o39(
     add_cylinder("goal_marker", (*end_xy, 0.06), cell * 0.25, 0.08, red)
     add_cylinder("goal_flagpole", (end_xy[0], end_xy[1], 0.34), 0.025, 0.62, steel)
     add_box("goal_flag", (end_xy[0] + 0.12, end_xy[1], 0.56), (0.23, 0.025, 0.17), red, bevel=0.01)
+    if variant == "aquarium_maze" and real:
+        # The water column, added LAST so it encloses everything already staged.  This is
+        # the cue that makes the domain read: an aquascape photographed from above without
+        # water in shot is just wet rocks, and a nadir camera has no horizon to show the
+        # surface against.  A shallow transmissive slab with a slight blue-green absorption
+        # gives the tint, the surface specular and the refraction all at once.
+        #
+        # It is deliberately NOT a colour-answer risk: O-39's answer is a route through the
+        # grid, read from marker positions, and a uniform tint over the whole frame moves
+        # no marker.  Applying the same slab to O-17 would be the opposite -- see
+        # COLOUR_ANSWER_FAMILIES.
+        #
+        # THICKNESS IS AN ANSWER-PRESERVATION PARAMETER, not a look parameter.  Refraction
+        # through a flat slab displaces everything seen through it laterally by
+        # t*(tan(theta) - tan(asin(sin(theta)/n))), and O-39's markers are scored on their
+        # PIXEL positions.  COMPUTED at this framing (ortho_scale 11.2 over 1280 px) for the
+        # worst incidence the frame corner reaches, ~20 deg:
+        #
+        #     t = 0.12  ->  1.35 px      t = 0.90  ->  10.13 px     t = 1.50  ->  16.89 px
+        #
+        # EvalKit's bar is 30 px, so a full-depth water column would not fail outright -- it
+        # would spend a third of the tolerance on a decoration.  A thin surface slab above
+        # the tallest planting buys the same tint, specular and caustics for 1.35 px.  The
+        # objects are then not INSIDE the medium, which also avoids nested-dielectric
+        # artifacts where a plant intersects the glass.
+        water = mat_principled(
+            "aquarium_water",
+            (186, 214, 206),
+            roughness=0.04,
+            transmission=0.98,
+        )
+        add_box("aquarium_water", (0.0, 0.0, 1.30), (26.0, 26.0, 0.12), water, bevel=0)
+        # Tank walls, kept outside the maze footprint and thin for the same reason.
+        for sign in (-1, 1):
+            add_box(
+                "aquarium_glass", (sign * 12.9, 0.0, 0.70), (0.16, 26.0, 1.4), water, bevel=0.02
+            )
+            add_box(
+                "aquarium_glass", (0.0, sign * 12.9, 0.70), (26.0, 0.16, 1.4), water, bevel=0.02
+            )
+
     vehicle = build_o39_vehicle(variant, cell, red, dark, green=green)
     root = bpy.data.objects.new("navigation_agent_root", None)
     bpy.context.collection.objects.link(root)
@@ -6902,7 +7525,10 @@ def build_o39(
     lights: list[bpy.types.Object] = []
     for index, point in enumerate(path):
         x, y = grid_to_world(point, size)
-        if variant == "hedge_maze":
+        if variant in {"hedge_maze", "lego_maze", "aquarium_maze"}:
+            # A round marker rather than a floor chevron. On the LEGO baseplate it reads as
+            # a 1x1 round plate, in the aquarium as a lit pebble; in both cases a rectangle
+            # would be the one object in shot that belongs to no domain.
             marker = add_cylinder(
                 f"garden_path_light_{index}", (x, y, 0.08), cell * 0.105, 0.10, amber, vertices=32
             )
@@ -8283,6 +8909,31 @@ DOMINO_STAGING: dict[str, dict[str, Any]] = {
         "roughness": 0.86,
         "depth_ratio": 0.46,
     },
+    # No PBR folder: moulded ABS has no scanned microrelief worth having, and every stone
+    # or timber map in the library would put grain on a surface that has none.  The look is
+    # carried by gloss, the stud pitch and the palette instead.
+    "lego_bricks": {
+        "body_pbr": (),
+        "body_rgb": (196, 40, 28),
+        "roughness": LEGO_ABS_ROUGHNESS,
+        "depth_ratio": 0.52,
+        # Studs on the TOP face rather than a side one.  A LEGO brick stood on its end
+        # carries its studs sideways, but O-24's camera looks along -Y at the row's narrow
+        # faces, so side studs would be hidden at frame 0 -- and frame 0 is what the model
+        # is GIVEN.  Top studs read from the elevated camera while the brick stands, and
+        # swing toward the viewer as it topples.
+        "lego": {"pitch_ratio": 0.55, "baseplate": (108, 152, 96)},
+    },
+    "circuit_cards": {
+        "body_pbr": (),
+        "body_rgb": (18, 74, 48),
+        "roughness": 0.38,
+        "depth_ratio": 0.16,
+        # A board is thin, and that thinness is the point: it topples like a card rather
+        # than like a block, which is a visibly different dynamic from every other O-24
+        # staging even though the solved rest angles are identical.
+        "edge_connector": (196, 158, 88),
+    },
 }
 
 
@@ -8380,6 +9031,31 @@ def build_o24(
     fill.data.size = 9.0
     fill.rotation_euler = (math.radians(56.0), 0.0, 0.0)
 
+    lego = staging.get("lego")
+    if lego is not None:
+        # A baseplate, sized to the framing rather than to the world, is the single cue that
+        # says LEGO before a viewer has read anything else in the frame -- and unlike the
+        # bricks' own studs it is guaranteed to be in shot at frame 0.  It sits ON the
+        # ground rather than replacing it, so nothing about the row's geometry moves.
+        plate_material = lego_material("lego_baseplate", lego["baseplate"])
+        plate_thickness = height_world * 0.10
+        add_box(
+            "lego_baseplate",
+            (centre_world, 0.0, -plate_thickness / 2),
+            (span * 1.05, span * 0.62, plate_thickness),
+            plate_material,
+            bevel=0,
+        )
+        add_lego_studs(
+            "baseplate",
+            (centre_world, 0.0),
+            0.0,
+            (span * 1.05, span * 0.62),
+            plate_material,
+            width_world_est * lego["pitch_ratio"] * 2.0,
+            max_studs=420,
+        )
+
     material = None
     if staging["body_pbr"]:
         material = pbr_or(staging["body_pbr"], "domino_body", scale=6.0, tint=staging["body_rgb"])
@@ -8410,6 +9086,54 @@ def build_o24(
         )
         body.parent = pivot
         body.location = (-width_world / 2, 0.0, height_world / 2)
+        if lego is not None:
+            # One colour per brick, cycled rather than random: a LEGO run is built from
+            # whatever is in the box, and a repeating sequence reads as exactly that while
+            # staying deterministic across re-renders.
+            brick_material = lego_material(
+                f"lego_brick_{index}", LEGO_COLOURS[index % len(LEGO_COLOURS)]
+            )
+            assign_material(body, brick_material)
+            for stud in add_lego_studs(
+                f"brick_{index}",
+                (x_world, 0.0),
+                height_world,
+                (width_world, depth_world),
+                brick_material,
+                width_world * lego["pitch_ratio"] * 2.0,
+                max_studs=12,
+            ):
+                # Parent to the PIVOT, not the body, so a stud travels with its brick
+                # through the topple instead of hanging in the air where the brick used to
+                # stand.  Blender makes location parent-relative on assignment, so each
+                # stud's own world position has to be re-expressed against the pivot
+                # origin -- writing one shared offset here would stack every stud of a
+                # brick at the same point.
+                world_x, world_y, world_z = stud.location
+                stud.parent = pivot
+                stud.location = (
+                    world_x - (x_world + width_world / 2),
+                    world_y,
+                    world_z,
+                )
+        elif staging.get("edge_connector") is not None:
+            # The gold fingers along a board's bottom edge. Thin, bright and metallic, they
+            # are what stops a green rectangle from reading as a painted tile.
+            gold = mat_principled(
+                f"card_fingers_{index}",
+                staging["edge_connector"],
+                roughness=0.26,
+                metallic=0.88,
+            )
+            fingers = add_box(
+                f"card_fingers_{index}",
+                (0.0, 0.0, 0.0),
+                (width_world * 1.01, depth_world * 0.62, height_world * 0.09),
+                gold,
+                bevel=0,
+            )
+            fingers.parent = pivot
+            fingers.location = (-width_world / 2, 0.0, height_world * 0.045)
         pivots.append(pivot)
 
     gaps = [
@@ -8708,6 +9432,13 @@ def render_item(
     scene = bpy.context.scene
     if args.sun:
         add_sun(energy=args.sun_energy)
+    back_light_record: dict[str, Any] = {}
+    if args.back_light:
+        # AFTER add_sun, which demotes every pre-existing area light by 0.35 to avoid
+        # double-exposing a sun-lit scene. Adding the kicker first would have it demoted
+        # too, which is wrong: the sun is a front light and the kicker is the correction
+        # for exactly that, so it has to survive at full power.
+        back_light_record = add_back_light(family, energy_scale=args.back_light_scale)
     if args.dressing_root is not None:
         # BEFORE apply_surface_wear, so the dressing materials get the same per-instance
         # jitter every other material gets, and AFTER build_scene, so the clearance test
@@ -8730,6 +9461,12 @@ def render_item(
     if args.wear:
         # After build_scene: the materials it created are the ones to wrap.
         apply_surface_wear(family)
+    bevelled = 0
+    if args.micro_bevel:
+        # LAST of the material passes. Wear and translucency both rewire the BSDF, and the
+        # bevel has to chain onto whatever ends up driving Normal after they have finished
+        # -- running it first would leave it upstream of a link one of them replaced.
+        bevelled = apply_micro_bevel(args.bevel_radius)
     # The lens chain is NOT safe for every family.  Its dispersion splits R/G/B
     # spatially, its bloom lightens and its vignette darkens by position -- and for O-17
     # the answer IS the colour of a region, so all three move the label.  This is the same
@@ -8855,6 +9592,12 @@ def render_item(
                 "resolution": [scene.render.resolution_x, scene.render.resolution_y],
                 "samples": args.samples,
                 "lighting": LIGHTING.to_dict(),
+                "back_light": back_light_record,
+                "micro_bevel": (
+                    {"radius": args.bevel_radius, "materials": bevelled}
+                    if args.micro_bevel
+                    else None
+                ),
                 "camera": CAMERA.to_dict(),
                 "motion_blur": bool(getattr(scene.render, "use_motion_blur", False)),
                 "shutter": scene.render.motion_blur_shutter,
