@@ -46,9 +46,25 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 # Saturation floor for a pixel to count as part of a coloured element rather than as
-# background.  The natural grounds here are deliberately desaturated, so this cleanly
-# separates the answer-bearing region without needing a per-variant mask.
-COLOUR_MASK_SATURATION = 40
+# background.
+#
+# MEASURED, after 40 produced a false null.  At 40 the mask admitted 28.8% of an O-17 frame
+# -- the "desaturated" tile ground sits at saturation 48-56, so the background outnumbered
+# the coloured disc roughly twelve to one and the 90th percentile never reached the element
+# at all.  Both arms read p90 = 56, which is the ground's saturation, and the light table
+# looked like it had done nothing while the disc had visibly gone from muted teal to cyan.
+#
+# 80 is chosen from a plateau rather than picked: the masked fraction is 2.3% at 80, 2.3% at
+# 120 and 2.2% at 160, i.e. the threshold sits in a gap with nothing in it, which is what a
+# real separation between element and ground looks like.  MASKED_FRACTION_CEILING below is
+# the guard that makes the same mistake self-announcing next time.
+COLOUR_MASK_SATURATION = 80
+
+# Above this fraction of the frame, the mask is picking up the background rather than the
+# coloured elements and every statistic over it is about the ground.  Reported, not
+# silently corrected: the right response is to look at the frame, not to move the floor
+# until the number changes.
+MASKED_FRACTION_CEILING = 0.10
 
 # Half-width in pixels of the band around a detected edge that the bevel metric looks at.
 # Wide enough to contain a highlight at this resolution, narrow enough to exclude the
@@ -68,6 +84,12 @@ class PairMeasurement:
         saturation_delta: Upgraded minus baseline.
         colour_pixels_baseline: How many pixels cleared the saturation floor, baseline.
         colour_pixels_upgraded: The same for the upgraded arm.
+        value_p90_baseline: 90th-percentile brightness over coloured pixels, baseline.
+        value_p90_upgraded: The same for the upgraded arm.
+        value_delta: Upgraded minus baseline.
+        masked_fraction: Largest share of either frame the colour mask claimed. Above
+            MASKED_FRACTION_CEILING the mask is measuring the background, not the elements,
+            and every other number in this row is about the ground.
         edge_contrast_baseline: Mean local contrast in the edge band, baseline.
         edge_contrast_upgraded: The same for the upgraded arm.
         edge_contrast_ratio: Upgraded over baseline; 1.0 is no change.
@@ -83,6 +105,10 @@ class PairMeasurement:
     saturation_delta: float
     colour_pixels_baseline: int
     colour_pixels_upgraded: int
+    value_p90_baseline: float
+    value_p90_upgraded: float
+    value_delta: float
+    masked_fraction: float
     edge_contrast_baseline: float
     edge_contrast_upgraded: float
     edge_contrast_ratio: float
@@ -95,26 +121,31 @@ class PairMeasurement:
         return asdict(self)
 
 
-def saturation_p90(image: np.ndarray) -> tuple[float, int]:
-    """Return 90th-percentile saturation over coloured pixels, and how many there were.
+def colour_stats(image: np.ndarray) -> tuple[float, float, int]:
+    """Return saturation, brightness and size of the coloured region.
 
-    Restricted to pixels above the colour floor so a change in how much of the frame the
-    background occupies cannot masquerade as a change in how saturated the elements are.
+    Brightness is measured alongside saturation because they are separable and the
+    intervention under test moves them differently: a backlit filter reads as more vivid
+    mostly because it is BRIGHTER, and HSV saturation of a bright cyan and a mid teal can
+    be nearly identical.  Reporting only saturation would have called a large visible
+    change a null.
 
     Args:
         image: BGR image.
 
     Returns:
-        (90th-percentile saturation, count of pixels above the floor). The percentile is
-        0.0 when nothing clears the floor.
+        (90th-percentile saturation, 90th-percentile value, pixel count above the floor).
     """
     hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-    saturation = hsv[:, :, 1]
-    mask = saturation >= COLOUR_MASK_SATURATION
+    mask = hsv[:, :, 1] >= COLOUR_MASK_SATURATION
     count = int(mask.sum())
     if count == 0:
-        return 0.0, 0
-    return float(np.percentile(saturation[mask], 90)), count
+        return 0.0, 0.0, 0
+    return (
+        float(np.percentile(hsv[:, :, 1][mask], 90)),
+        float(np.percentile(hsv[:, :, 2][mask], 90)),
+        count,
+    )
 
 
 def mean_hue(image: np.ndarray) -> float:
@@ -226,8 +257,19 @@ def measure(upgraded_root: Path, baseline_root: Path) -> list[PairMeasurement]:
         if up is None or base is None:
             logger.warning("unreadable frame for %s/%s; skipping", family, variant)
             continue
-        up_sat, up_count = saturation_p90(up)
-        base_sat, base_count = saturation_p90(base)
+        up_sat, up_value, up_count = colour_stats(up)
+        base_sat, base_value, base_count = colour_stats(base)
+        pixels = float(up.shape[0] * up.shape[1])
+        masked_fraction = max(up_count, base_count) / pixels
+        if masked_fraction > MASKED_FRACTION_CEILING:
+            logger.warning(
+                "%s/%s: colour mask claims %.1f%% of the frame; it is measuring the "
+                "background, not the elements. Look at the frame before reading these "
+                "numbers.",
+                family,
+                variant,
+                masked_fraction * 100,
+            )
         up_edge = edge_band_contrast(up)
         base_edge = edge_band_contrast(base)
         up_hue = mean_hue(up)
@@ -239,6 +281,10 @@ def measure(upgraded_root: Path, baseline_root: Path) -> list[PairMeasurement]:
                 saturation_p90_baseline=round(base_sat, 2),
                 saturation_p90_upgraded=round(up_sat, 2),
                 saturation_delta=round(up_sat - base_sat, 2),
+                value_p90_baseline=round(base_value, 2),
+                value_p90_upgraded=round(up_value, 2),
+                value_delta=round(up_value - base_value, 2),
+                masked_fraction=round(masked_fraction, 4),
                 colour_pixels_baseline=base_count,
                 colour_pixels_upgraded=up_count,
                 edge_contrast_baseline=round(base_edge, 3),
@@ -264,7 +310,7 @@ def main() -> None:
     results = measure(args.upgraded, args.baseline)
     header = (
         f"{'variant':22s} {'sat p90 base':>12s} {'up':>7s} {'delta':>8s} "
-        f"{'edge x':>8s} {'hue shift':>10s}"
+        f"{'edge x':>8s} {'d val':>7s} {'hue sh':>7s} {'mask%':>7s}"
     )
     print(header)
     print("-" * len(header))
@@ -275,7 +321,9 @@ def main() -> None:
             f"{item.saturation_p90_upgraded:7.1f} "
             f"{item.saturation_delta:+8.1f} "
             f"{item.edge_contrast_ratio:8.3f} "
-            f"{item.hue_shift:10.2f}"
+            f"{item.value_delta:+7.1f} "
+            f"{item.hue_shift:7.2f} "
+            f"{item.masked_fraction * 100:6.1f}%"
         )
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)

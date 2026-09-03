@@ -832,7 +832,7 @@ def parse_args() -> argparse.Namespace:
         "silhouette moves, so answer geometry keeps its exact pixel footprint. Costs "
         "roughly 20%% render time.",
     )
-    parser.add_argument("--bevel-radius", type=float, default=MICRO_BEVEL_RADIUS)
+    parser.add_argument("--bevel-radius-pixels", type=float, default=MICRO_BEVEL_RADIUS_PIXELS)
     parser.add_argument(
         "--back-light",
         action="store_true",
@@ -1742,12 +1742,48 @@ def apply_surface_wear(family: str, per_instance: bool = True) -> None:
 # -- CANNOT MOVE A SILHOUETTE.  Answer-bearing geometry keeps its exact pixel footprint,
 # which a bevel modifier at this radius would not guarantee.  Blender's own manual prices it
 # at roughly +20% render time, which is the whole reason it is a flag and not the default.
-MICRO_BEVEL_RADIUS = 0.006
+# IN PIXELS, not world units, and that is the whole correction.
+#
+# The first version took a world-space radius of 0.006 and described it as "about half a
+# pixel ... a highlight, not a visible chamfer".  Half a pixel is not a highlight, it is
+# nothing: MEASURED edge-band contrast ratio on the one A/B clip where the reading was not
+# confounded by a brightness change was x0.988, i.e. no effect at all.  A bevel's job is to
+# put a specular highlight where the camera can RESOLVE it, which is a requirement in image
+# space; expressing it in world units means the same flag lands at 0.69 px on O-39's framing
+# and 1.2 px on O-24's, and neither was ever checked.
+#
+# 2.5 px is wide enough to carry a highlight through h264 and narrow enough to read as
+# manufacturing rather than as a chamfer.
+MICRO_BEVEL_RADIUS_PIXELS = 2.5
 MICRO_BEVEL_SAMPLES = 4
 
 
+def world_units_per_pixel() -> float:
+    """Measure how much world space one rendered pixel covers at the subject plane.
+
+    Projected rather than derived.  The ortho and perspective paths size their framing
+    differently, `sensor_fit` flips to VERTICAL on non-square frames which changes which
+    sensor dimension is in play, and getting any of that subtly wrong yields a number that
+    looks plausible and is wrong.  Projecting two known points through the actual camera
+    asks Blender the question directly and is correct for both projections.
+
+    Returns:
+        World units per pixel at z = 0, or 0.0 if the camera cannot be measured.
+    """
+    from bpy_extras.object_utils import world_to_camera_view
+
+    scene = bpy.context.scene
+    camera = scene.camera
+    if camera is None:
+        return 0.0
+    origin = world_to_camera_view(scene, camera, Vector((0.0, 0.0, 0.0)))
+    offset = world_to_camera_view(scene, camera, Vector((1.0, 0.0, 0.0)))
+    span = abs(offset.x - origin.x) * scene.render.resolution_x
+    return 1.0 / span if span > 1e-9 else 0.0
+
+
 def apply_micro_bevel(
-    radius: float = MICRO_BEVEL_RADIUS, samples: int = MICRO_BEVEL_SAMPLES
+    radius_pixels: float = MICRO_BEVEL_RADIUS_PIXELS, samples: int = MICRO_BEVEL_SAMPLES
 ) -> int:
     """Round every hard edge in the scene at shading level only.
 
@@ -1757,16 +1793,22 @@ def apply_micro_bevel(
     what makes the two stack.
 
     Args:
-        radius: Bevel radius in world units. At the standard ~11-unit framing, 0.006 is
-            about half a pixel at 1024 -- a highlight, not a visible chamfer.
+        radius_pixels: Bevel radius in RENDERED PIXELS, converted to world units against
+            the camera actually in the scene, so one value means the same visible thing
+            across families whose framings differ by 3x.
         samples: Rays per shade point. 4 is Blender's default and is enough at this radius;
             more only matters for large radii on dense geometry.
 
     Returns:
         How many materials were modified.
     """
-    if radius <= 0:
+    if radius_pixels <= 0:
         return 0
+    scale = world_units_per_pixel()
+    if scale <= 0:
+        print("WARN: cannot measure the camera; skipping micro-bevel.", flush=True)
+        return 0
+    radius = radius_pixels * scale
     touched = 0
     for material in bpy.data.materials:
         if not material.use_nodes or material.node_tree is None:
@@ -1789,7 +1831,11 @@ def apply_micro_bevel(
         tree.links.new(bevel.outputs["Normal"], normal_input)
         principled["micro_bevel_applied"] = True
         touched += 1
-    print(f"Micro-bevel: {touched} materials at radius {radius}", flush=True)
+    print(
+        f"Micro-bevel: {touched} materials at {radius_pixels} px "
+        f"= {radius:.5f} world units ({scale:.5f} world/px)",
+        flush=True,
+    )
     return touched
 
 
@@ -9517,7 +9563,7 @@ def render_item(
         # LAST of the material passes. Wear and translucency both rewire the BSDF, and the
         # bevel has to chain onto whatever ends up driving Normal after they have finished
         # -- running it first would leave it upstream of a link one of them replaced.
-        bevelled = apply_micro_bevel(args.bevel_radius)
+        bevelled = apply_micro_bevel(args.bevel_radius_pixels)
     # The lens chain is NOT safe for every family.  Its dispersion splits R/G/B
     # spatially, its bloom lightens and its vignette darkens by position -- and for O-17
     # the answer IS the colour of a region, so all three move the label.  This is the same
@@ -9645,7 +9691,7 @@ def render_item(
                 "lighting": LIGHTING.to_dict(),
                 "back_light": back_light_record,
                 "micro_bevel": (
-                    {"radius": args.bevel_radius, "materials": bevelled}
+                    {"radius_pixels": args.bevel_radius_pixels, "materials": bevelled}
                     if args.micro_bevel
                     else None
                 ),
