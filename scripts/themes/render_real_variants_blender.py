@@ -3263,6 +3263,18 @@ def setup_camera_and_lights(
     scene_render = bpy.context.scene.render
     if scene_render.resolution_x != scene_render.resolution_y:
         camera.data.sensor_fit = "VERTICAL"
+        # ...and sensor_HEIGHT then governs, which defaults to 24 mm while
+        # working_distance() sizes the camera against 36 mm (`half_width * focal / 18.0`,
+        # where 18 is half of 36). The two disagreed by exactly 24/36, so the vertical
+        # field was two thirds of the framing every family was calibrated for and the play
+        # area ran off the top and bottom -- the crop this block was written to PREVENT.
+        #
+        # COMPUTED for O-15 at the shipped 1280x720: working distance 19.289, visible half
+        # extent 5.600 on a 36 mm axis but 3.733 on a 24 mm one. Its answer sits at world
+        # y = +4.616, between the two -- so the ball's final position, which IS the answer
+        # and is what the final frame is scored on, was outside the rendered frame. Verified
+        # on renders predating this branch: bowling_lane's final frame has no ball in it.
+        camera.data.sensor_height = 36.0
     bpy.context.scene.camera = camera
 
     setup_world_hdri(variant, LIGHTING.hdri_root, LIGHTING.hdri_strength, dark=dark)
