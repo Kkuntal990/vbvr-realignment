@@ -1,0 +1,565 @@
+#!/usr/bin/env python3
+"""Google Gemini API client for the natural-domain pipeline: images, video, and a key check.
+
+One API key reaches three things this project wants, and they sit at different stages:
+
+* **Nano Banana Pro** (``gemini-3-pro-image``) -- stage 1, editing the abstract first frame
+  into a photographic plate.  This is the unambiguous win and the reason to wire the key up.
+* **Gemini Omni Flash** (``gemini-omni-1.1-flash``) -- stage 2 *candidate*.  Its video input
+  is documented as "editing and extension", which is the same capability class as Runway
+  Aleph's in-context edit: upload a clip, describe the change, get the clip back with its
+  motion intact.  It is NOT structure control -- there is no depth/pose conditioning and no
+  adherence parameter -- so whether it holds our answer is an empirical question, not a
+  documented guarantee.  That is exactly what ``run_api_restyle.py`` measures.
+* **Gemini** text/vision -- a judge, for anything a rule-based gate cannot read.
+
+Two limits shape the video path and both are handled here rather than discovered at 3am:
+
+1. **Uploaded input must be <= 10 s.**  Our natural-v9 guides are 80 frames at 16 fps = 5.00 s,
+   comfortably inside it -- but the check is enforced, because a longer guide would fail
+   server-side after the upload has already been paid for.
+2. **Output is 16:9 or 9:16 only; our guides are square (1024x1024).**  A square clip sent to a
+   16:9 model comes back cropped or letterboxed, and either one moves every pixel -- which
+   silently invalidates ``check_guided_answer.py``, since it reads the answer at the guide's
+   own ``key_points_pixels``.  So the pad is done here, deterministically and reversibly:
+   :func:`pad_to_aspect` before upload, :func:`crop_to_original` after download.
+
+Editing or extending *uploaded* video is unavailable in the EEA, Switzerland and the UK;
+editing model-generated video is available everywhere.  A 403 from that restriction is
+reported as itself rather than as a generic failure.
+
+Example:
+    export GOOGLE_API_KEY=...
+    python scripts/natural_alt/google_client.py --check
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import logging
+import os
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+IMAGE_MODEL = "gemini-3-pro-image"  # Nano Banana Pro
+VIDEO_MODEL = "gemini-omni-1.1-flash"  # Gemini Omni Flash
+TEXT_MODEL = "gemini-3-pro"
+
+MAX_UPLOAD_SECONDS = 10.0
+VIDEO_ASPECTS: tuple[str, ...] = ("16:9", "9:16")
+VIDEO_RESOLUTIONS: tuple[str, ...] = ("360p", "720p", "1080p", "4k")
+IMAGE_SIZES: tuple[str, ...] = ("1K", "2K", "4K")
+
+# Knobs the Interactions API does not accept for video. Naming them lets the caller be
+# refused loudly instead of wondering why a seed had no effect -- the same discipline the
+# generator seam applies to end_image.
+UNSUPPORTED_VIDEO_KNOBS: tuple[str, ...] = (
+    "seed",
+    "negative_prompt",
+    "temperature",
+    "top_p",
+    "system_instruction",
+    "stop_sequences",
+)
+
+
+class GoogleApiError(RuntimeError):
+    """Raised when the Google API cannot be reached or refuses a request."""
+
+
+@dataclass
+class PadBox:
+    """How a square frame was padded into a wide one, so the pad can be undone exactly.
+
+    Attributes:
+        left: Pixels added on the left.
+        top: Pixels added on the top.
+        width: Width of the original content inside the padded frame.
+        height: Height of the original content inside the padded frame.
+        padded_width: Full width after padding.
+        padded_height: Full height after padding.
+    """
+
+    left: int
+    top: int
+    width: int
+    height: int
+    padded_width: int
+    padded_height: int
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return the box as a JSON-serialisable mapping."""
+        return asdict(self)
+
+
+@dataclass
+class VideoResult:
+    """One Omni video-edit result and everything needed to interpret it.
+
+    Attributes:
+        path: Where the mp4 was written.
+        model: Model id that produced it.
+        interaction_id: Server-side id, for multi-turn follow-ups.
+        resolution: Requested output resolution.
+        aspect_ratio: Requested output aspect ratio.
+        pad: The pad applied to the input, or None when the input was already wide.
+        elapsed_s: Wall-clock seconds for upload plus generation.
+        extra: Provenance that does not deserve its own field.
+    """
+
+    path: str
+    model: str
+    interaction_id: str = ""
+    resolution: str = "720p"
+    aspect_ratio: str = "16:9"
+    pad: dict[str, Any] | None = None
+    elapsed_s: float = 0.0
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return the result as a JSON-serialisable mapping."""
+        return asdict(self)
+
+
+def api_key(explicit: str | None = None) -> str:
+    """Return the Google API key, preferring an explicit value.
+
+    Args:
+        explicit: A key passed on the command line, or None.
+
+    Returns:
+        The key.
+
+    Raises:
+        GoogleApiError: When no key is available.
+    """
+    key = explicit or os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise GoogleApiError(
+            "no Google API key: set GOOGLE_API_KEY (or GEMINI_API_KEY), or pass --api-key. "
+            "In-cluster, create the secret first: kubectl create secret generic "
+            "google-api-key -n svcl-self-improve --from-literal=key=<KEY>"
+        )
+    return key
+
+
+def make_client(explicit_key: str | None = None) -> Any:
+    """Construct a ``google.genai`` client.
+
+    Args:
+        explicit_key: A key passed on the command line, or None to read the environment.
+
+    Returns:
+        The client.
+
+    Raises:
+        GoogleApiError: When the SDK is missing or too old for the Interactions API.
+    """
+    try:
+        from google import genai  # noqa: PLC0415
+    except ImportError as exc:  # pragma: no cover - environment-dependent
+        raise GoogleApiError("google-genai is not installed: pip install google-genai") from exc
+    client = genai.Client(api_key=api_key(explicit_key))
+    if not hasattr(client, "interactions"):
+        raise GoogleApiError(
+            "this google-genai build has no `interactions` API, which is what Omni Flash and "
+            "Nano Banana Pro use. Upgrade: pip install -U google-genai"
+        )
+    return client
+
+
+def video_duration_seconds(path: Path) -> float:
+    """Return a video's duration in seconds, via cv2 rather than a subprocess.
+
+    Args:
+        path: Video file.
+
+    Returns:
+        Duration in seconds; 0.0 when it cannot be determined.
+    """
+    import cv2  # noqa: PLC0415
+
+    capture = cv2.VideoCapture(str(path))
+    fps = capture.get(cv2.CAP_PROP_FPS) or 0.0
+    count = capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0.0
+    capture.release()
+    return float(count / fps) if fps > 0 else 0.0
+
+
+def video_size(path: Path) -> tuple[int, int]:
+    """Return a video's ``(width, height)`` in pixels.
+
+    Args:
+        path: Video file.
+
+    Returns:
+        Width and height.
+    """
+    import cv2  # noqa: PLC0415
+
+    capture = cv2.VideoCapture(str(path))
+    width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    capture.release()
+    return width, height
+
+
+def aspect_pad_box(width: int, height: int, aspect: str) -> PadBox | None:
+    """Return the letterbox needed to fit ``width x height`` into ``aspect``, or None.
+
+    The pad is centred and rounded so both padded dimensions stay even, which every H.264
+    encoder requires and which ``yuv420p`` would otherwise silently fix by resampling.
+
+    Args:
+        width: Source width.
+        height: Source height.
+        aspect: Target aspect as ``"W:H"``.
+
+    Returns:
+        A :class:`PadBox`, or None when the source already has that aspect.
+
+    Raises:
+        ValueError: If ``aspect`` is not ``"W:H"`` with positive integers.
+    """
+    try:
+        aw_s, ah_s = aspect.split(":")
+        aw, ah = int(aw_s), int(ah_s)
+    except (AttributeError, ValueError) as exc:
+        raise ValueError(f"aspect must look like '16:9'; got {aspect!r}") from exc
+    if aw <= 0 or ah <= 0:
+        raise ValueError(f"aspect components must be positive; got {aspect!r}")
+
+    target = aw / ah
+    source = width / height
+    if abs(target - source) < 1e-6:
+        return None
+    if source < target:
+        padded_h = height
+        padded_w = int(round(height * target))
+    else:
+        padded_w = width
+        padded_h = int(round(width / target))
+    padded_w += padded_w % 2
+    padded_h += padded_h % 2
+    return PadBox(
+        left=(padded_w - width) // 2,
+        top=(padded_h - height) // 2,
+        width=width,
+        height=height,
+        padded_width=padded_w,
+        padded_height=padded_h,
+    )
+
+
+def pad_to_aspect(source: Path, dest: Path, box: PadBox) -> Path:
+    """Letterbox a video into ``box`` with black bars, preserving frame rate and duration.
+
+    Args:
+        source: Input video.
+        dest: Output video.
+        box: The pad to apply.
+
+    Returns:
+        ``dest``.
+
+    Raises:
+        GoogleApiError: If ffmpeg fails.
+    """
+    import subprocess  # noqa: PLC0415
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    pad = f"pad={box.padded_width}:{box.padded_height}:{box.left}:{box.top}:black"
+    command = [
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(source),
+        "-vf", pad, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", str(dest),
+    ]  # fmt: skip
+    if subprocess.run(command, check=False).returncode != 0:
+        raise GoogleApiError(f"ffmpeg failed padding {source} -> {dest}")
+    return dest
+
+
+def crop_to_original(source: Path, dest: Path, box: PadBox) -> Path:
+    """Undo :func:`pad_to_aspect`, rescaling first when the model changed the resolution.
+
+    The model returns 720p/1080p, not the padded resolution it was given, so the crop is
+    expressed against the padded geometry and applied after a scale back to the padded size.
+    Cropping absolute pixels off a resized frame is how key points end up 100 px out.
+
+    Args:
+        source: The model's output video.
+        dest: Output video.
+        box: The pad that was applied on the way in.
+
+    Returns:
+        ``dest``.
+
+    Raises:
+        GoogleApiError: If ffmpeg fails.
+    """
+    import subprocess  # noqa: PLC0415
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    chain = (
+        f"scale={box.padded_width}:{box.padded_height},"
+        f"crop={box.width}:{box.height}:{box.left}:{box.top}"
+    )
+    command = [
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(source),
+        "-vf", chain, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", str(dest),
+    ]  # fmt: skip
+    if subprocess.run(command, check=False).returncode != 0:
+        raise GoogleApiError(f"ffmpeg failed cropping {source} -> {dest}")
+    return dest
+
+
+def upload_and_wait(client: Any, path: Path, timeout_s: float = 300.0) -> Any:
+    """Upload a file and block until the server finishes processing it.
+
+    Args:
+        client: A ``google.genai`` client.
+        path: File to upload.
+        timeout_s: Give up after this many seconds.
+
+    Returns:
+        The processed file handle.
+
+    Raises:
+        GoogleApiError: On processing failure or timeout.
+    """
+    handle = client.files.upload(file=str(path))
+    deadline = time.time() + timeout_s
+    while time.time() < deadline:
+        state = str(getattr(getattr(handle, "state", None), "name", "") or "")
+        if state in {"ACTIVE", "READY", ""}:
+            return handle
+        if state == "FAILED":
+            raise GoogleApiError(f"upload processing FAILED for {path}: {handle}")
+        time.sleep(3.0)
+        handle = client.files.get(name=handle.name)
+    raise GoogleApiError(f"upload of {path} did not become ACTIVE within {timeout_s:.0f}s")
+
+
+def edit_image(
+    client: Any,
+    image: Path,
+    instruction: str,
+    dest: Path,
+    image_size: str = "2K",
+    aspect_ratio: str | None = None,
+) -> Path:
+    """Edit one image with Nano Banana Pro and write the result.
+
+    Args:
+        client: A ``google.genai`` client.
+        image: Source image.
+        instruction: What to change. Describe only the change, not what to keep.
+        dest: Where to write the edited image.
+        image_size: One of ``1K``/``2K``/``4K``.
+        aspect_ratio: Output aspect, or None to let the model follow the input.
+
+    Returns:
+        ``dest``.
+
+    Raises:
+        GoogleApiError: If the request fails or returns no image.
+        ValueError: If ``image_size`` is not a supported value.
+    """
+    if image_size not in IMAGE_SIZES:
+        raise ValueError(f"image_size must be one of {IMAGE_SIZES}; got {image_size!r}")
+    mime = "image/png" if image.suffix.lower() == ".png" else "image/jpeg"
+    payload = base64.b64encode(image.read_bytes()).decode("ascii")
+    response_format: dict[str, Any] = {
+        "type": "image",
+        "mime_type": "image/png",
+        "image_size": image_size,
+    }
+    if aspect_ratio:
+        response_format["aspect_ratio"] = aspect_ratio
+    try:
+        interaction = client.interactions.create(
+            model=IMAGE_MODEL,
+            input=[
+                {"type": "text", "text": instruction},
+                {"type": "image", "data": payload, "mime_type": mime},
+            ],
+            response_format=response_format,
+        )
+    except Exception as exc:  # noqa: BLE001 - the SDK raises many concrete types
+        raise GoogleApiError(f"{IMAGE_MODEL} edit failed: {type(exc).__name__}: {exc}") from exc
+
+    data = getattr(getattr(interaction, "output_image", None), "data", None)
+    if not data:
+        raise GoogleApiError(f"{IMAGE_MODEL} returned no image for {image}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(base64.b64decode(data))
+    return dest
+
+
+def restyle_video(
+    client: Any,
+    guide: Path,
+    instruction: str,
+    dest: Path,
+    resolution: str = "720p",
+    aspect_ratio: str = "16:9",
+    workdir: Path | None = None,
+    **unsupported: Any,
+) -> VideoResult:
+    """Restyle an existing clip with Omni Flash, keeping its geometry recoverable.
+
+    The guide is padded to the model's aspect on the way in and cropped back on the way out,
+    so the returned clip is pixel-comparable to the guide and ``check_guided_answer.py`` can
+    read the answer at the guide's own ``key_points_pixels``.
+
+    Args:
+        client: A ``google.genai`` client.
+        guide: The verified Blender render to restyle.
+        instruction: Appearance-only prompt. Never state the task or the outcome.
+        dest: Where to write the restyled mp4.
+        resolution: One of ``360p``/``720p``/``1080p``/``4k``.
+        aspect_ratio: ``16:9`` or ``9:16``.
+        workdir: Scratch directory for the padded upload and the raw download.
+        **unsupported: Rejected explicitly; see :data:`UNSUPPORTED_VIDEO_KNOBS`.
+
+    Returns:
+        A :class:`VideoResult`.
+
+    Raises:
+        GoogleApiError: On any API failure, or when the guide is too long to upload.
+        ValueError: On an unsupported resolution, aspect, or knob.
+    """
+    for knob in unsupported:
+        if knob in UNSUPPORTED_VIDEO_KNOBS:
+            raise ValueError(
+                f"{VIDEO_MODEL} does not accept {knob!r} -- the Interactions API supports no "
+                "seed, negative prompt, temperature, top_p or system instruction for video. "
+                "Passing it would change nothing while looking like a controlled variable."
+            )
+        raise ValueError(f"unknown option {knob!r}")
+    if resolution not in VIDEO_RESOLUTIONS:
+        raise ValueError(f"resolution must be one of {VIDEO_RESOLUTIONS}; got {resolution!r}")
+    if aspect_ratio not in VIDEO_ASPECTS:
+        raise ValueError(f"aspect_ratio must be one of {VIDEO_ASPECTS}; got {aspect_ratio!r}")
+
+    duration = video_duration_seconds(guide)
+    if duration > MAX_UPLOAD_SECONDS:
+        raise GoogleApiError(
+            f"{guide} is {duration:.2f}s; uploaded video for editing must be "
+            f"<= {MAX_UPLOAD_SECONDS:.0f}s. Trim it or use multi-turn extension."
+        )
+
+    work = workdir or dest.parent / "_work"
+    work.mkdir(parents=True, exist_ok=True)
+    started = time.time()
+
+    width, height = video_size(guide)
+    box = aspect_pad_box(width, height, aspect_ratio)
+    upload_src = guide if box is None else pad_to_aspect(guide, work / f"{guide.stem}_pad.mp4", box)
+
+    handle = upload_and_wait(client, upload_src)
+    try:
+        interaction = client.interactions.create(
+            model=VIDEO_MODEL,
+            input=[
+                {"type": "document", "uri": handle.uri},
+                {"type": "text", "text": instruction},
+            ],
+            response_format={
+                "type": "video",
+                "resolution": resolution,
+                "aspect_ratio": aspect_ratio,
+            },
+        )
+    except Exception as exc:  # noqa: BLE001 - the SDK raises many concrete types
+        message = f"{type(exc).__name__}: {exc}"
+        if "403" in message or "location" in message.lower():
+            message += (
+                " -- note: editing UPLOADED video is unavailable in the EEA, Switzerland "
+                "and the UK. Editing model-generated video is available everywhere."
+            )
+        raise GoogleApiError(f"{VIDEO_MODEL} restyle failed: {message}") from exc
+
+    data = getattr(getattr(interaction, "output_video", None), "data", None)
+    if not data:
+        raise GoogleApiError(f"{VIDEO_MODEL} returned no video for {guide}")
+    raw = work / f"{guide.stem}_raw.mp4"
+    raw.write_bytes(base64.b64decode(data))
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if box is None:
+        dest.write_bytes(raw.read_bytes())
+    else:
+        crop_to_original(raw, dest, box)
+
+    return VideoResult(
+        path=str(dest),
+        model=VIDEO_MODEL,
+        interaction_id=str(getattr(interaction, "id", "") or ""),
+        resolution=resolution,
+        aspect_ratio=aspect_ratio,
+        pad=box.to_dict() if box else None,
+        elapsed_s=round(time.time() - started, 2),
+        extra={"guide_duration_s": round(duration, 3), "guide_size": [width, height]},
+    )
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse the command line.
+
+    Args:
+        argv: Argument vector, or None to read ``sys.argv``.
+
+    Returns:
+        The parsed namespace.
+    """
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify the key and exit")
+    parser.add_argument("--api-key", default=None)
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Verify the API key and report which of the three model surfaces it reaches.
+
+    Args:
+        argv: Argument vector, or None to read ``sys.argv``.
+
+    Returns:
+        Process exit code; 1 when the key cannot be used at all.
+    """
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    args = parse_args(argv)
+    if not args.check:
+        logger.info("nothing to do; pass --check to verify the key")
+        return 0
+    try:
+        client = make_client(args.api_key)
+    except GoogleApiError as exc:
+        logger.error("%s", exc)
+        return 1
+
+    reachable = 0
+    try:
+        names = [m.name for m in client.models.list()]
+        logger.info("key OK -- %d models visible", len(names))
+        for wanted in (IMAGE_MODEL, VIDEO_MODEL, TEXT_MODEL):
+            hit = any(wanted in n for n in names)
+            logger.info("  %-26s %s", wanted, "available" if hit else "NOT LISTED")
+            reachable += int(hit)
+    except Exception as exc:  # noqa: BLE001 - any SDK/transport error is a failed check
+        logger.error("key rejected or unreachable: %s: %s", type(exc).__name__, exc)
+        return 1
+    if reachable == 0:
+        logger.warning(
+            "the key authenticates but lists none of the wanted models -- it may be a "
+            "Vertex AI key rather than a Gemini API key, or the project lacks access"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
