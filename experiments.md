@@ -18,6 +18,37 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 - **Result:** worked / failed + root cause
 -->
 
+## 2026-09-04 — Google first-frame editing + Omni V2V: five-family smoke
+
+- **Goal/config:** Transfer the established G-12, O-15, O-17, O-18 and O-39
+  diagnostic fixtures into their existing natural variants using only the Google
+  API. Gemini 3 Pro Image edits the initial frame; Gemini Omni 1.1 Flash edits the
+  full source video. Compare A (abstract + reference), C (Arm C + its own reference),
+  and C0 (Arm C without reference), one video per family/arm.
+- **Execution:** 14 successful stills including four correction attempts, 15
+  successful videos, three rejected API-shape probes. The endpoint requires JPEG
+  image output and rejects explicit duration/aspect ratio for video edits. Source
+  video plus a separately tagged image reference works. Source pairs match both
+  parameter hashes and dictionaries. A/C framing differs, so their anchors are
+  source-specific.
+- **Result:** 13 visible semantic failures, two requiring full semantic review,
+  zero certified benchmark replacements. Failures include duplicate balls/quads,
+  incorrect collection states, paint colors, ray angles and maze progress.
+  O-15/C and O-39/C0 are the remaining review candidates; this single-item-per-family
+  smoke does not establish yield or a global winning arm.
+- **Validation/accounting:** All 15 raw videos and five comparison MP4s decode;
+  raw outputs are 1280×720 at 24 fps. O-18 outputs are 41.667 ms shorter than their
+  4.375-second sources; other durations match. Nine offline tests and Ruff pass;
+  64 local gallery links return HTTP 200. Browser automation was unavailable.
+  Reservations total $41.50 of $60, not actual invoice cost; returned usage is saved.
+- **Artifacts:** Separate worktree `vbvr-natural-omni-v2v-codex`, branch
+  `natural-omni-v2v-codex`, base `97024d6`. Local
+  `outputs/natural-omni-smoke/index.html`, `comparisons/*.mp4`, raw attempts and
+  reviews. [Detailed results](docs/natural-omni-smoke-results.md),
+  [machine-readable provenance](docs/natural-omni-smoke-results.json), and
+  [runner](scripts/natural_omni/README.md). Existing WAN/VACE remains a historical
+  baseline; no fresh non-Google inference ran.
+
 ## 2026-08-02 — CONTROL (matched prompts): Knowledge does NOT recover → the rewrite is a real trade, not a mismatch artifact
 
 - **Question this answers.** The stock-prompt eval left the Knowledge collapse confounded: reorg-trained model, stock-prompt bench. So we re-scored the SAME checkpoint (`step-24990`) on the SAME 500 samples and SAME ground truth, swapping only the prompts to VBVR-Reorganized's own test prompts.
@@ -223,4 +254,3 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 - **Result:** worked — full pipeline proven. Not yet done: full 500-sample **base** VBVR-Bench number (subset only so far), and the actual TI2V-5B fine-tune (Phase 4) + its eval (Phase 5).
 
 <!-- next: record Phase 4 results (loss/VRAM/throughput + checkpoints) and the native-res base mean_score, then Phase 5 eval of the fine-tuned ckpt vs base -->
-

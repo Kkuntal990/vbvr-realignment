@@ -1,0 +1,153 @@
+{
+  "checked_on": "2026-09-04",
+  "scope": "Initial read-only repository/literature review, followed by owner-authorized Google generation smoke. Initial review findings below retain their original scope.",
+  "worktree": "/Users/kuntalkokate/svcl-projects/vbvr-natural-omni-v2v-codex",
+  "branch": "natural-omni-v2v-codex",
+  "base_commit": "97024d6854b00cd0ad7703a152f3a69721d3ed86",
+  "source_worktrees": [
+    {
+      "path": "/Users/kuntalkokate/svcl-projects/vbvr-natural-frontier",
+      "branch": "natural-frontier-v2v",
+      "head": "f9680c6bf649f58b62ff0ba358078010d5619dd3"
+    },
+    {
+      "path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/.claude/worktrees/natural-alt-ff",
+      "branch": "natural-alt-ff",
+      "head": "88204b9914e7aeea6a161391a4c33aac6c5c2bcc"
+    }
+  ],
+  "source_files": [
+    {
+      "worktree": "/Users/kuntalkokate/svcl-projects/vbvr-natural-frontier",
+      "relative_path": "scripts/themes/prepare_vace_a14b_50.py",
+      "sha256": "d795f127bba937e2c1ab4496130c7ab4a1a7c994ae8af44f0e4b3e88cf186998",
+      "tracked_in_worktree_index": true
+    },
+    {
+      "worktree": "/Users/kuntalkokate/svcl-projects/vbvr-natural-frontier",
+      "relative_path": "scripts/themes/run_vace_a14b_batch.py",
+      "sha256": "cbe572580b771b2619b5b82628916e485c96df8a5a76936deef886ace91519d6",
+      "tracked_in_worktree_index": true
+    },
+    {
+      "worktree": "/Users/kuntalkokate/svcl-projects/vbvr-natural-frontier",
+      "relative_path": "scripts/natural_frontier/prepare_vace_control_smoke.py",
+      "sha256": "a7cfac244e4dead19705e5cf980abb237998078ab4a9a08ff959aaef133517a2",
+      "tracked_in_worktree_index": false
+    },
+    {
+      "worktree": "/Users/kuntalkokate/svcl-projects/vbvr-natural-frontier",
+      "relative_path": "docs/natural-domain-quality-gate.md",
+      "sha256": "09334407f3bb882a8b31a0c3ceffa627fbeff6470a3338fa2357b3a0d52cb128",
+      "tracked_in_worktree_index": true
+    },
+    {
+      "worktree": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/.claude/worktrees/natural-alt-ff",
+      "relative_path": "scripts/natural_alt/google_client.py",
+      "sha256": "5bfb29abbb14ca9a42342760f61099307296c3ca1000a68171e5f404a675edcc",
+      "tracked_in_worktree_index": true
+    },
+    {
+      "worktree": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/.claude/worktrees/natural-alt-ff",
+      "relative_path": "scripts/natural_alt/ff_edit_frontier.py",
+      "sha256": "fbe1dd359ff95f6b11f0811c8fe392dce6cf305916ab59697b9d0a4f76b952c1",
+      "tracked_in_worktree_index": true
+    },
+    {
+      "worktree": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/.claude/worktrees/natural-alt-ff",
+      "relative_path": "docs/natural-v2v-plan-2026-09.md",
+      "sha256": "cac3df9d24d080da94783b27d5ec371d13cfef93e735168f3253252fa2c275b7",
+      "tracked_in_worktree_index": true
+    }
+  ],
+  "vace_audit": {
+    "path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/natural-vace-50/batch/quality_gate.json",
+    "sha256": "083fe0f237fbb48fa23a81c435097ee4bd9fee0932c846a84c41690c1ddd3cb7",
+    "summary": {
+      "items": 50,
+      "verdicts": {
+        "ACCEPT": 2,
+        "REVIEW": 13,
+        "REJECT": 35
+      },
+      "gate_failures": {
+        "unexpected_background": 23,
+        "semantic_state": 12,
+        "first_frame_anchor": 17
+      },
+      "gate_unmeasurable": {
+        "semantic_state": 35,
+        "unexpected_background": 10
+      }
+    },
+    "threshold_status": "provisional until the corruption battery is frozen",
+    "acceptance_rule": "ACCEPT only when every applicable gate passes; any failure rejects; any unmeasured invariant requires review and cannot enter the benchmark"
+  },
+  "google_read_only_preflight": {
+    "credential_source": "~/.config/gemini.key",
+    "credential_value_recorded": false,
+    "request": "GET https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000",
+    "http_status": 200,
+    "model_count": 52,
+    "next_page": false,
+    "recommended_models_observed": [
+      "models/gemini-3-pro-image",
+      "models/gemini-3.1-flash-image",
+      "models/gemini-omni-1.1-flash"
+    ],
+    "shared_virtualenv_google_genai_version": "2.22.0",
+    "generation_or_edit_access_tested": false,
+    "combined_video_image_request_tested": false
+  },
+  "proposed_pilot": {
+    "item_variant_pairs": 8,
+    "image_candidates_per_pair": 3,
+    "video_arms": [
+      "A",
+      "C",
+      "C0"
+    ],
+    "attempts_per_arm": 2,
+    "max_image_candidates": 24,
+    "max_video_candidates": 48,
+    "assumed_average_seconds_for_estimate": 5,
+    "pro_image_output_usd": 0.134,
+    "omni_720p_video_output_usd_per_second": 0.10136,
+    "estimated_image_video_output_subtotal_usd_at_5_seconds": 27.54,
+    "estimated_image_video_output_subtotal_usd_at_10_seconds": 51.87,
+    "proposed_cap_usd": 60,
+    "exclusions_from_subtotal": [
+      "capability probes",
+      "input tokens",
+      "other output tokens including thinking",
+      "retries"
+    ],
+    "executed": false
+  },
+  "primary_sources": [
+    "https://ai.google.dev/gemini-api/docs/omni",
+    "https://ai.google.dev/gemini-api/docs/models/gemini-omni-flash",
+    "https://ai.google.dev/gemini-api/docs/image-generation",
+    "https://ai.google.dev/gemini-api/docs/veo",
+    "https://ai.google.dev/gemini-api/docs/pricing",
+    "https://arxiv.org/abs/2403.14468",
+    "https://arxiv.org/abs/2503.07598",
+    "https://arxiv.org/abs/2506.07713",
+    "https://arxiv.org/abs/2603.02175",
+    "https://arxiv.org/abs/2607.25537",
+    "https://arxiv.org/html/2608.05049v1"
+  ],
+  "execution_constraints": {
+    "source": "Owner clarification in this conversation",
+    "available_model_api_providers": [
+      "Google"
+    ],
+    "pilot_image_generation": "Google API",
+    "pilot_video_generation": "Google API",
+    "model_assisted_review": "Google API or existing local model",
+    "non_google_generation_models": "Additional open-weight models require downloading weights and self-hosted inference; outside this pilot.",
+    "historical_baselines": "Reuse existing WAN/VACE artifacts.",
+    "evaluation_models": "Local inference; inventory any uncached tracking or segmentation weights."
+  },
+  "execution_results": "natural-omni-smoke-results.json"
+}
