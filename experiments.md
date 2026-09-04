@@ -2075,3 +2075,61 @@ swaps whole COMPONENTS, so 42.73 GiB was allocated on a 44.39 GiB card. **A100/H
 only**; the opportunistic H100 lane scheduled in ~12 min against 60+ min unscheduled on
 priority-0 A100. Own-goal worth remembering: `cat file | head -N` under `set -o pipefail`
 SIGPIPEs and failed the job AFTER a clean "8 generated, 0 failed", triggering a full re-run.
+
+---
+
+## 2026-09-04 — Google-only two-stage natural pipeline (gpipe-v1): 3/5 answers survive, up from 0/5
+
+**Result: the owner's recipe — first-frame edit → reference-guided v2v — holds the answer
+on 3 of the 5 smoke families when the inputs are built the way plan C1–C4 says, versus
+0/5 for the same video model six hours earlier with a generation-style caption and no
+reference.** The model did not change. The inputs did. Code on `natural-alt-ff`:
+`scripts/natural_alt/{edit_prompts,run_google_pipeline,google_client}.py`; outputs local
+under `/tmp/gpipe-v1/` (plates, `omni/`, `sbs/`, `reports/`, `answer_check.json`).
+
+**Recipe.** Stage 1: `gemini-3-pro-image` (Nano Banana Pro) edits the natural-v9 render's
+`first_frame.png` — NOT the abstract frame — into a photographic plate; 2 candidates,
+ranked by dilated-Canny edge IoU against the render and by the manifest's
+`key_points_pixels` measured with the video gate's own patch arithmetic. Stage 2:
+`gemini-omni-1.1-flash` receives the render clip (padded 16:9, cropped back after) as the
+edit target, the chosen plate padded identically as `<IMAGE_REF_0>`, and a four-clause
+prompt (change materials → keep camera/layout/objects → protect the named answer marks →
+add nothing) with framing and task vocabularies banned by test. 1080p requested so the
+square content is not downsampled to 720². Gate: `check_guided_answer.py`, SSIM ≥ 0.50 /
+colour Δ ≤ 40 on 48-px patches at the final-frame key points. Cost ≈ $4.50.
+
+| family | verdict | structure / colour Δ per key point | 09-04 morning, no reference |
+|---|---|---|---|
+| O-18 aquarium_tank | **SURVIVED** | entry 0.63 / 17 · end 0.94 / 13 | ray deleted; 0.03 / 110 |
+| O-15 air_hockey_table | **SURVIVED** | 0.93 / 6 · 0.94 / 9 | 0.05 / 78 · 0.07 / 101 |
+| O-39 cattle_pens | **SURVIVED** | 0.88 / 29 · 0.84 / 6 | layout redrawn; 0.09 / 16 · 0.56 / 76 |
+| G-12 allotment_plots | LOST | start 0.32 / 47 · goal 0.84 / 62 | 0.04 / 116 · −0.08 / 91 |
+| O-17 candy_wrappers | LOST (negative control) | 0.74 / 198 | 0.70 / 122 |
+
+- **O-18 is the finding.** The refraction ray, which the reference-free run deleted
+  outright, holds entry point, angle, bend at the surface and endpoint, while the tank
+  gains real glass walls and reflections. The protect clause named it "the most important
+  thing in the image"; the plate pinned frame 0. Both were absent this morning.
+- **O-17 failed exactly as predicted**: the non-physical cyan merged ball became a single
+  pink wrapped candy — a realistic editor physically corrected the label. The gate caught
+  it at colour Δ 198. It stays in the set as the control that proves the gate can fail.
+- **G-12 is a near-miss with a known cause.** My `EditSpec` described the start pad as "a
+  green disc"; the render has a green **square**, and the model faithfully made it a disc
+  (structure 0.32). The goal-cell miss is a brightness shift on the white cart sitting on
+  the pink target, not a moved answer. Spec corrected in this commit; not re-run.
+- **Stage 1 was conservative.** The chosen plates barely differ from the renders (warmer
+  wood, more texture) — the strict keep clause holds geometry but caps the realism gain.
+  That is the right dial to loosen next, because a plate is gated before any video spend.
+  O-39's runner-up plate added tyre-track mud through the corridors: better realism, but
+  it traces walkable lanes; the edge-IoU ranking happened to prefer the safe one.
+- **What this does not say.** n=5, one draw, no seed control (Omni has none). The gate
+  reads the final-frame answer only; motion correctness needs `gate_structure` and paired
+  CoTracker, not yet run on these clips. 1080p output means the crop-back upscales
+  1080→1024 content, so residual softness is not the model's.
+- Two API facts learned: `gemini-3-pro-image` returns `image/jpeg` only (a `png`
+  `mime_type` is a 400); and an Omni interaction accepts video + image documents + text in
+  one input list, refs addressed as `<IMAGE_REF_0>` — the recipe is native on the API.
+
+**Next:** re-run G-12 with the corrected spec (~$1); loosen the stage-1 change clause one
+notch and re-gate the plates; run `gate_structure` + paired CoTracker on the 3 survivors;
+then O-24 and the annotation families under the same recipe.

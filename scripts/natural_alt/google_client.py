@@ -283,6 +283,40 @@ def pad_to_aspect(source: Path, dest: Path, box: PadBox) -> Path:
     return dest
 
 
+def pad_image_to_box(source: Path, dest: Path, box: PadBox) -> Path:
+    """Letterbox a still image exactly as :func:`pad_to_aspect` letterboxes the video.
+
+    The reference plate must sit at the same pixels as frame 0 of the padded clip, or the
+    model is shown a "first frame" that does not line up with the first frame.
+
+    Args:
+        source: Input image.
+        dest: Output image (PNG).
+        box: The pad applied to the video.
+
+    Returns:
+        ``dest``.
+
+    Raises:
+        GoogleApiError: If the image cannot be read or its size does not match the box.
+    """
+    import cv2  # noqa: PLC0415
+    import numpy as np  # noqa: PLC0415
+
+    image = cv2.imread(str(source), cv2.IMREAD_COLOR)
+    if image is None:
+        raise GoogleApiError(f"cannot read reference image {source}")
+    h, w = image.shape[:2]
+    if (w, h) != (box.width, box.height):
+        image = cv2.resize(image, (box.width, box.height), interpolation=cv2.INTER_AREA)
+    canvas = np.zeros((box.padded_height, box.padded_width, 3), dtype=np.uint8)
+    canvas[box.top : box.top + box.height, box.left : box.left + box.width] = image
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if not cv2.imwrite(str(dest), canvas):
+        raise GoogleApiError(f"cannot write padded reference {dest}")
+    return dest
+
+
 def crop_to_original(source: Path, dest: Path, box: PadBox) -> Path:
     """Undo :func:`pad_to_aspect`, rescaling first when the model changed the resolution.
 
@@ -373,9 +407,11 @@ def edit_image(
         raise ValueError(f"image_size must be one of {IMAGE_SIZES}; got {image_size!r}")
     mime = "image/png" if image.suffix.lower() == ".png" else "image/jpeg"
     payload = base64.b64encode(image.read_bytes()).decode("ascii")
+    # The image model returns JPEG only ("Supported values: 'image/jpeg'", measured
+    # 2026-09-04); the bytes are decoded and re-encoded to whatever ``dest`` asks for.
     response_format: dict[str, Any] = {
         "type": "image",
-        "mime_type": "image/png",
+        "mime_type": "image/jpeg",
         "image_size": image_size,
     }
     if aspect_ratio:
@@ -395,8 +431,15 @@ def edit_image(
     data = getattr(getattr(interaction, "output_image", None), "data", None)
     if not data:
         raise GoogleApiError(f"{IMAGE_MODEL} returned no image for {image}")
+    import cv2  # noqa: PLC0415
+    import numpy as np  # noqa: PLC0415
+
+    decoded = cv2.imdecode(np.frombuffer(base64.b64decode(data), np.uint8), cv2.IMREAD_COLOR)
+    if decoded is None:
+        raise GoogleApiError(f"{IMAGE_MODEL} returned undecodable image bytes for {image}")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_bytes(base64.b64decode(data))
+    if not cv2.imwrite(str(dest), decoded):
+        raise GoogleApiError(f"cannot write {dest}")
     return dest
 
 
@@ -408,6 +451,7 @@ def restyle_video(
     resolution: str = "720p",
     aspect_ratio: str = "16:9",
     workdir: Path | None = None,
+    reference: Path | None = None,
     **unsupported: Any,
 ) -> VideoResult:
     """Restyle an existing clip with Omni Flash, keeping its geometry recoverable.
@@ -416,14 +460,21 @@ def restyle_video(
     so the returned clip is pixel-comparable to the guide and ``check_guided_answer.py`` can
     read the answer at the guide's own ``key_points_pixels``.
 
+    With ``reference`` set, the stage-1 plate is padded identically, uploaded, and placed in
+    the input as an image document -- addressable from the instruction as ``<IMAGE_REF_0>``.
+    This is the owner's recipe (edited first frame + source clip + instruction) expressed on
+    the Interactions API; without it the model has only words to anchor appearance to, and
+    on 2026-09-04 it invented the appearance and re-synthesised the scene.
+
     Args:
         client: A ``google.genai`` client.
         guide: The verified Blender render to restyle.
-        instruction: Appearance-only prompt. Never state the task or the outcome.
+        instruction: Four-clause edit prompt from ``edit_prompts.video_prompt``.
         dest: Where to write the restyled mp4.
         resolution: One of ``360p``/``720p``/``1080p``/``4k``.
         aspect_ratio: ``16:9`` or ``9:16``.
         workdir: Scratch directory for the padded upload and the raw download.
+        reference: The accepted stage-1 plate, or None for a text-only edit.
         **unsupported: Rejected explicitly; see :data:`UNSUPPORTED_VIDEO_KNOBS`.
 
     Returns:
@@ -462,13 +513,26 @@ def restyle_video(
     upload_src = guide if box is None else pad_to_aspect(guide, work / f"{guide.stem}_pad.mp4", box)
 
     handle = upload_and_wait(client, upload_src)
+    inputs: list[dict[str, Any]] = [{"type": "document", "uri": handle.uri}]
+    reference_used = ""
+    if reference is not None:
+        if box is None:
+            ref_src = reference
+        else:
+            ref_src = pad_image_to_box(reference, work / f"{reference.stem}_pad.png", box)
+        ref_handle = upload_and_wait(client, ref_src)
+        inputs.append({"type": "document", "uri": ref_handle.uri})
+        reference_used = str(reference)
+        if "<IMAGE_REF_0>" not in instruction:
+            raise ValueError(
+                "a reference plate was supplied but the instruction never mentions "
+                "<IMAGE_REF_0>; the model would have no idea what the image is for"
+            )
+    inputs.append({"type": "text", "text": instruction})
     try:
         interaction = client.interactions.create(
             model=VIDEO_MODEL,
-            input=[
-                {"type": "document", "uri": handle.uri},
-                {"type": "text", "text": instruction},
-            ],
+            input=inputs,
             response_format={
                 "type": "video",
                 "resolution": resolution,
@@ -503,7 +567,12 @@ def restyle_video(
         aspect_ratio=aspect_ratio,
         pad=box.to_dict() if box else None,
         elapsed_s=round(time.time() - started, 2),
-        extra={"guide_duration_s": round(duration, 3), "guide_size": [width, height]},
+        extra={
+            "guide_duration_s": round(duration, 3),
+            "guide_size": [width, height],
+            "reference": reference_used,
+            "instruction": instruction,
+        },
     )
 
 
