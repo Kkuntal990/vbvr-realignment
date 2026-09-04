@@ -11,7 +11,7 @@ SCR = pathlib.Path(
     "/private/tmp/claude-501/-Users-kuntalkokate-svcl-projects-think-gen/"
     "38118df3-1ecc-4453-bf97-e0e7c655ba0b/scratchpad"
 )
-AFTER = SCR / "dom/domino-contact"
+AFTER = SCR / "tw/domino-tween"
 OUT = SCR / "dominoes.html"
 
 # variant, title, before-clip root (None when there is no matching earlier render)
@@ -24,12 +24,15 @@ CLIPS = [
     ("lego_bricks", "LEGO brick run", SCR / "v2/lego-aquarium-factory-v2"),
 ]
 
+# (sample, worst overlap at REST before the first fix, worst overlap over ALL 96 FRAMES
+# before the second). The rest column is what the first fix removed; the animation column
+# is what a viewer was actually seeing, and it is nearly four times larger.
 MEASURED = [
-    ("00", 4.61),
-    ("01", 10.99),
-    ("02", 8.41),
-    ("03", 6.23),
-    ("04", 5.73),
+    ("00", 4.61, 30.05),
+    ("01", 10.99, 39.29),
+    ("02", 8.41, 35.71),
+    ("03", 6.23, 32.57),
+    ("04", 5.73, 36.85),
 ]
 
 
@@ -97,9 +100,9 @@ def main():
             )
         print(f"inlined {budget['used']:.1f} MB")
     table = "\n".join(
-        f'<tr><th scope="row">sample {s}</th><td class="num down">{b:.2f}%</td>'
-        f'<td class="num up">0.00%</td></tr>'
-        for s, b in MEASURED
+        f'<tr><th scope="row">sample {s}</th><td class="num down">{rest:.2f}%</td>'
+        f'<td class="num down">{anim:.2f}%</td><td class="num up">0.00%</td></tr>'
+        for s, rest, anim in MEASURED
     )
     OUT.write_text(TEMPLATE.replace("{{PAIRS}}", "\n".join(rows)).replace("{{ROWS}}", table))
     print(f"wrote {OUT} ({OUT.stat().st_size / 1e6:.2f} MB)")
@@ -174,27 +177,32 @@ family=IBM+Plex+Mono:wght@400;500&display=swap">
 
   <section>
     <div class="finding">
-      <p><strong>One contact mode, used for two.</strong> The solver placed each faller's
-      top-front corner exactly on its neighbour's back face &mdash; a correct derivation
-      that is not always the binding contact. As the front domino rotates toward flat, its
-      bottom-back corner <em>lifts off the ground</em> (at 86&deg; it stands a full body
-      width up) and drives into the face of the one behind it. Testing vertex containment
-      showed both at once: each domino had a corner inside the other.</p>
-      <p><strong>And a case never handled.</strong> The last faller was set flat regardless
-      of what stood in front of it. A flat domino reaches almost its full height forward, so
-      wherever a chain stopped beside a still-standing domino, the faller passed straight
-      through it. Those were the largest overlaps in the set.</p>
-      <p><strong>The fix does not pick a mode.</strong> The solver seeds with the analytic
-      angle, then clamps it by bisection against the neighbour's actual polygon &mdash;
-      correct for both modes, and for any contact a future staging introduces.</p>
+      <p><strong>The rest pose was the wrong frame to fix.</strong> The solver placed each
+      faller's top-front corner on its neighbour's back face &mdash; a correct derivation
+      that is not always the binding contact, because as the front domino rotates toward
+      flat its bottom-back corner <em>lifts off the ground</em> and drives into the face
+      behind it. Fixing that took the resting pose to 0.00% on every sample. The renders
+      still merged.</p>
+      <p><strong>The merging was in the tween.</strong> Each domino eased to its own rest
+      angle on its own schedule, and rest[i] had been solved against domino i+1's
+      <em>final</em> angle. Mid-fall, i+1 is still upright, and an upright neighbour's back
+      face sits further back &mdash; exactly where i is already leaning. Measured across all
+      96 frames, the worst frame overlapped by up to 39% of a body while the rest pose read
+      zero: <strong>nearly four times the defect the first fix removed, and invisible to
+      it.</strong></p>
+      <p><strong>The fix resolves contact at every frame.</strong> Each domino falls freely
+      until it touches its neighbour <em>at that neighbour's current pose</em>, then follows
+      it down as the constraint relaxes. Both the free fall and the clearance grow
+      monotonically, so the angle never springs back.</p>
     </div>
     <div class="tablewrap">
       <table>
         <caption style="text-align:left;color:var(--muted);font-size:14px;padding-bottom:10px">
-        Shared area between consecutive bodies, as a fraction of one domino, on all five
-        real O-24 bench samples.</caption>
-        <thead><tr><th>bench sample</th><th class="num">before</th>
-          <th class="num">after</th></tr></thead>
+        Shared area between consecutive bodies, as a fraction of one domino, on all five real
+        O-24 bench samples. The rest pose was fixed first; the animation is where the
+        merging actually was.</caption>
+        <thead><tr><th>bench sample</th><th class="num">at rest</th>
+          <th class="num">worst frame</th><th class="num">after</th></tr></thead>
         <tbody>
 {{ROWS}}
         </tbody>
@@ -213,10 +221,15 @@ family=IBM+Plex+Mono:wght@400;500&display=swap">
       <li><strong>The answer is untouched.</strong> O-24's label is <em>which</em> dominoes
       fall, not their rest angles, and no domino past the stop index moves. The fix changes
       staging only.</li>
-      <li><strong>The test measures the property, not the implementation.</strong> Seven
-      chain shapes, asserting zero shared area &mdash; and the overlap routine is itself
-      checked against six known-answer polygon pairs first, because an overlap test that
-      cannot measure overlap proves nothing. Reverting the solver fails 8 of its 25 cases.</li>
+      <li><strong>The test now measures the animation.</strong> Seven chain shapes checked
+      at every frame for shared area, for any domino rotating backwards, and for the clamp
+      still binding at the end &mdash; and the overlap routine is itself checked against six
+      known-answer polygon pairs first, because an overlap test that cannot measure overlap
+      proves nothing. Disabling the per-frame clamp fails 6 cases.</li>
+      <li><strong>A rest-pose test passed a broken render.</strong> That is the whole lesson
+      here: the first fix was real, measured, and verified on the frame it was aimed at,
+      and it did not fix what anyone could see. Checking the end state of an animation says
+      nothing about the animation.</li>
       <li><strong>Why nothing caught it.</strong> Every existing O-24 check verifies the
       answer in metadata space. None of them looks at whether the bodies occupy disjoint
       volumes, so a chain could be self-intersecting and still report a perfect score.</li>
