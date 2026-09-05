@@ -87,6 +87,32 @@ class FamilyRun:
         return asdict(self)
 
 
+def select_spec_variants(
+    guides: list[tuple[str, str, str, Path]],
+) -> list[tuple[str, str, str, Path]]:
+    """Keep, per family, only the variant its ``EditSpec`` describes.
+
+    A spec that says "an ice rink with boards" handed an air-hockey render would be an
+    inaccurate scene description, and an inaccurate description is exactly what made G-12's
+    green square come back as a disc.
+
+    Args:
+        guides: ``(family, sample, variant, guide)`` tuples from ``discover_guides``.
+
+    Returns:
+        One tuple per family whose spec variant was found, sorted by family.
+    """
+    wanted = {f: s.variant for f, s in edit_prompts.EDIT_SPECS.items()}
+    chosen: dict[str, tuple[str, str, str, Path]] = {}
+    for family, sample, variant, guide in guides:
+        if wanted.get(family) == variant and family not in chosen:
+            chosen[family] = (family, sample, variant, guide)
+    for family, variant in wanted.items():
+        if family not in chosen:
+            logger.warning("%s: spec variant %r not found among verified guides", family, variant)
+    return [chosen[f] for f in sorted(chosen)]
+
+
 def edge_map(path: Path) -> Any:
     """Return a Canny edge map of an image at :data:`EDGE_SIDE`.
 
@@ -317,10 +343,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     out_root = Path(args.out)
 
-    guides = discover_guides(Path(args.guide_root), per_family=1)
+    # Every verified variant is discovered, then exactly the variant each EditSpec describes
+    # is kept: the prompt names what is in the frame, so it must be handed that frame.
+    guides = select_spec_variants(discover_guides(Path(args.guide_root), per_family=100))
     if args.families:
         guides = [g for g in guides if g[0] in set(args.families)]
-    guides = [g for g in guides if g[0] in edit_prompts.EDIT_SPECS]
     n_img = len(guides) * args.plate_candidates
     logger.info(
         "%d families: %d plate edits (~$%.2f) + %d videos (~$%.2f)",

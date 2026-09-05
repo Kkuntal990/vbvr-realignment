@@ -2133,3 +2133,52 @@ colour Δ ≤ 40 on 48-px patches at the final-frame key points. Cost ≈ $4.50.
 **Next:** re-run G-12 with the corrected spec (~$1); loosen the stage-1 change clause one
 notch and re-gate the plates; run `gate_structure` + paired CoTracker on the 3 survivors;
 then O-24 and the annotation families under the same recipe.
+
+---
+
+## 2026-09-04 — gpipe-v2: v2 prompt grammar + re-staged variants: gate 4/5, but the gate is blind to two failures it should see
+
+**Result: 4/5 by `check_guided_answer` (was 3/5), realism visibly up, and two semantic
+failures the key-point gate cannot see.** Same recipe as gpipe-v1 (NB Pro plate of the
+render's first frame → Omni Flash with the plate as `<IMAGE_REF_0>`), three inputs changed:
+the prompts, three stagings, and the runner now hands each spec exactly the variant it
+describes. Outputs `/tmp/gpipe-v2/`; code on `natural-alt-ff`.
+
+**What changed and why.** (1) The abstract VBVR originals were watched frame by frame
+before writing a word — v1's prompts had never looked at them. (2) Prompts follow Google's
+own guidance for each model: Nano Banana Pro's "Using the provided image, change only X to
+Y. Keep everything else exactly the same"; Omni's stated input roles, **timed motion
+clauses** (`[0.2-4.8s] …`), an explicit **final-frame clause**, and the closing "Keep
+everything else the same" — with their warning that over-description causes unintended
+changes, so one sentence per clause. The v1 task-word ban became an *instruction*-word ban
+("simulate", "predict", "Snell"): describing motion and end state is now required, not
+banned. (3) Owner's staging rules applied: O-15 air_hockey_table → **ice_rink** (named
+tabletop trap; boards are an intrinsic boundary), O-18 aquarium_tank → **optical_bench**
+(the experiment the abstract depicts), O-17 candy_wrappers → **filter_lightbox** (wrappers
+do not merge; overlapping colour filters on a light table are the one real process where
+an overlap takes a new colour). Cost ≈ $4.50.
+
+| family (variant) | gate | structure / colour Δ | what the eye sees that the gate does not |
+|---|---|---|---|
+| O-18 optical_bench | SURVIVED | 0.93 / 24 · 0.88 / 31 | best clip so far: laser body, real glass edges, beam glow; refracted segment holds angle and endpoint |
+| O-15 ice_rink | SURVIVED | 0.85 / 34 · 0.87 / 36 | skate scratches, six rebounds, correct rest point; the centre line's black gap was filled |
+| O-39 cattle_pens | SURVIVED | 0.94 / 10 · 0.87 / 2 | trail present but looser than the guide's; start marker recoloured green (my scene text said green; the render's is pink at frame 0 — matches the guide's *final* frame, which is what the gate reads) |
+| G-12 allotment_plots | **SURVIVED — wrongly** | 0.93 / 18 · 0.96 / 9 | cart goes green pad → pink plot, BUT **all three white markers are still present in the last frame**. The collect events never happened. The gate has only start/goal key points and cannot see it. |
+| O-17 filter_lightbox | LOST (control) | 0.94 / 171 | colour corrected to brown as a real filter would (expected); AND the discs stop **partially overlapped**, not merged at the midpoint — a motion-endpoint failure the prompt explicitly forbade |
+
+**Readings.**
+- The v2 grammar and the re-stagings are a real improvement on appearance and on the
+  things the gate measures — G-12's disc/square error is gone, O-18 is convincing.
+- **The key-point gate is now the bottleneck, not the model.** It certifies final-frame
+  patches at two points. It cannot see a marker that should have vanished (G-12), a merge
+  that stopped short (O-17), or a trail that is roughly-but-not-exactly right (O-39).
+  Exactly the class of miss `experiments.md` already records for masked-VACE ("mask IoU
+  and centroid checks cannot certify … whether motion looks physical").
+- Timed clauses did not force event timing: "each white marker vanishes the moment the
+  cart reaches its plot" was ignored outright. Omni has no adherence knob to turn.
+
+**Next, in order.** (a) Extend `key_points_pixels` per family with *absence* points (G-12
+reward cells must read as background at the end) and *event* points (O-17 midpoint must
+read as one disc) — cheap, and it makes the gate honest for these two. (b) Run
+`gate_structure` + paired CoTracker on all five for motion fidelity. (c) Only then judge
+realism, on clips that are semantically right.
