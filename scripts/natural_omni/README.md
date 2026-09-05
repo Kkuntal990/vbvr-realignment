@@ -1,5 +1,33 @@
 # Google natural-video smoke
 
+The follow-up comparison uses **two references with the same abstract video**:
+the original abstract first frame versus its naturalized image edit. Its prompts
+specify initial state, intermediate events and final picture for each fixture.
+See [prompt research](../../docs/natural-omni-detailed-prompting.md) and
+[executed results](../../docs/natural-omni-detailed-results.md).
+
+```bash
+python -m scripts.natural_omni.detailed prepare
+python -m scripts.natural_omni.detailed images
+# Inspect stills and record the chosen reference for each family.
+python -m scripts.natural_omni.detailed videos
+python -m scripts.natural_omni.detailed_report
+python -m http.server 8768 --bind 127.0.0.1 --directory outputs/natural-omni-detailed
+```
+
+These commands describe a fresh follow-up run after the original smoke inputs
+have been prepared. The completed run uses spotlight video attempt 02; resuming
+that pair requires `videos --families O-17 --attempt 2`. Changed prompts require
+a new attempt number. Do not run `prepare` over an existing experiment because
+it writes the prompt files. In this comparison, `reference_review.json` is keyed
+directly by family, with `decision`, `path`, `sha256` and `note` for each chosen
+image. `video_review.json` is keyed by family and reference arm, with `decision`
+and `note`. This runner has a separate $30 reservation ceiling. Its gallery has
+two separate players per family and validates identical abstract-video hashes,
+one reference image per request, full decoding and byte-identical delivery copies.
+
+## Original A/C/C0 smoke
+
 Five existing diagnostic items: G-12/solar_farm, O-15/billiards_table,
 O-17/watercolour_paper, O-18/aquarium_tank, O-39/corn_maze. These are smoke
 fixtures, not a representative sample of the full VBVR test set.

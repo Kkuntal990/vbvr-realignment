@@ -18,6 +18,34 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 - **Result:** worked / failed + root cause
 -->
 
+## 2026-09-04 — Google Omni: abstract versus naturalized reference, detailed event prompts
+
+- **Goal/config:** Two videos for each of the same five smoke fixtures. Both
+  conditions use the identical abstract video with one image: its abstract first
+  frame or its naturalized edit. Gemini 3 Pro Image and Omni 1.1 Flash via Google
+  API. Source inspection informs initial state, timed events and exact final
+  picture. O-17 becomes programmed stage projections with immediate teal overlap.
+- **Execution:** Eleven successful stills including repairs, twelve successful
+  video requests, ten selected outputs. Both spotlight videos use attempt 02
+  after coordinates appeared as visible text; other selected videos use attempt
+  01. Prior attempts are retained. Local reservation total $29.50 of $30, not
+  actual invoice cost.
+- **Result:** Eight observed semantic rejections, two needing further review,
+  zero certified replacements. Extra objects, changed routes and rendered
+  annotations persist. O-17 natural-reference output preserves final segmented
+  area within 0.3% versus 36.1% oversize with abstract reference; both transition
+  approximately 62.5 ms early under exploratory color masks. O-15 natural-reference
+  output needs full bounce/trajectory verification and has cushion geometry drift.
+  This small run cannot isolate prompt effects or establish a general winning arm.
+- **Validation:** Ten outputs fully decode; identical source and single-reference
+  hashes verified, delivery copies byte-identical. All 48 local gallery links
+  return HTTP 200. Ten offline tests and Ruff pass. Browser automation unavailable.
+- **Artifacts:** Same separate worktree and branch `natural-omni-v2v-codex`,
+  parent `d0ab715`. Local `outputs/natural-omni-detailed/index.html`, ten
+  `delivery/*.mp4`, all attempts, prompts and reviews. [Results](docs/natural-omni-detailed-results.md),
+  [provenance](docs/natural-omni-detailed-results.json),
+  [prompt research](docs/natural-omni-detailed-prompting.md).
+
 ## 2026-09-04 — Google first-frame editing + Omni V2V: five-family smoke
 
 - **Goal/config:** Transfer the established G-12, O-15, O-17, O-18 and O-39
