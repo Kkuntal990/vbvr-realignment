@@ -1,5 +1,15 @@
 # Google natural-video smoke
 
+The [VIPE revision](../../docs/natural-omni-vipe-revision.md) records the next
+construction plan and a completed two-call O-17 input-role probe. The probe
+changes only the reference declaration; the experimental combined first-frame
+and video-source role is not treated as a supported motion lock. Reproduce with
+`python -m scripts.natural_omni.role_probe prepare`, then `generate --role reference`
+and `generate --role first_frame`. It reuses prior inputs and has a separate $4
+reservation ceiling. `spotlight_audit` compares all decoded frames, using numpy
+and opencv-python in addition to the runner dependencies. The proposed strict
+candidate selection and natural motion-guide construction are not implemented yet.
+
 The follow-up comparison uses **two references with the same abstract video**:
 the original abstract first frame versus its naturalized image edit. Its prompts
 specify initial state, intermediate events and final picture for each fixture.

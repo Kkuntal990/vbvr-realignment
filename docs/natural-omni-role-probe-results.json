@@ -1,0 +1,372 @@
+{
+  "experiment_date_local": "2026-09-04",
+  "branch": "natural-omni-v2v-codex",
+  "parent_commit": "0517078",
+  "manifest": {
+    "family": "O-17",
+    "source_sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+    "reference_sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+    "changed_variable": "Only the media-role declaration; all body text is identical",
+    "combined_role_status": "Undocumented combination; requires behavioral evaluation",
+    "reservation_ceiling_usd": 4,
+    "reference_limitation": "Previously inspected natural anchor; narrow edge glow remains"
+  },
+  "records": [
+    {
+      "role": "reference",
+      "request": {
+        "model": "gemini-omni-1.1-flash",
+        "input": [
+          {
+            "type": "video",
+            "mime_type": "video/mp4",
+            "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+            "bytes": 166251
+          },
+          {
+            "type": "image",
+            "mime_type": "image/png",
+            "sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+            "bytes": 532182
+          },
+          {
+            "type": "text",
+            "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nUse the photographic stage appearance in Image1 to restyle Video1.\nThe two source circles become circular pools of projected light on the same matte\ncharcoal stage. Preserve their exact outlines, positions, sizes and movement\nthroughout Video1. Keep the camera, stage and side bars stationary in one continuous shot.\nThe overlapping lens is teal from its first appearance; uncovered regions retain\ntheir source red and coral colors. Programmable stage projection mapping produces\nthis color rule. As the circles move together, the teal intersection grows while\nthe uncovered crescents shrink. Finish with one stationary teal circle at the\nsource midpoint, the same diameter as either initial circle, for the source's\nfinal hold. Preserve all other source timing and geometry. Show only the floor and\nlight footprints, with no text or additional objects. Silent scene."
+          }
+        ],
+        "response_format": {
+          "type": "video",
+          "resolution": "720p",
+          "delivery": "inline"
+        },
+        "generation_config": {
+          "video_config": {
+            "task": "edit"
+          }
+        },
+        "store": true,
+        "background": false
+      },
+      "response": {
+        "request_sha256": "ecc25dd3f03bcc428b43e2e77d8332c4467f07a90adbf88d44688d9855d24f7b",
+        "status": "completed",
+        "model": "gemini-omni-1.1-flash",
+        "kind": "video",
+        "started_at_utc": "2026-09-05T01:31:40Z",
+        "interaction_id": "v1_ChdJbkdiYW9PbEhaR2RxdHNQNVBuWXlBaxIXSW5HYmFvT2xIWkdkcXRzUDVQbll5QWs",
+        "api_status": "completed",
+        "usage": {
+          "total_tokens": 59156,
+          "total_input_tokens": 28898,
+          "input_tokens_by_modality": [
+            {
+              "modality": "image",
+              "tokens": 1100
+            },
+            {
+              "modality": "text",
+              "tokens": 198
+            },
+            {
+              "modality": "video",
+              "tokens": 27600
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 29730,
+          "output_tokens_by_modality": [
+            {
+              "modality": "video",
+              "tokens": 28960
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 528,
+          "raw_prompt_token": 38584,
+          "model_invocation_token_counts": [
+            {
+              "prompt_tokens_details": [
+                {
+                  "modality": "text",
+                  "tokens": 2009
+                },
+                {
+                  "modality": "image",
+                  "tokens": 1100
+                }
+              ],
+              "candidates_tokens_details": [
+                {
+                  "modality": "text",
+                  "tokens": 776
+                }
+              ],
+              "thoughts_tokens_details": [
+                {
+                  "modality": "text",
+                  "tokens": 528
+                }
+              ]
+            }
+          ]
+        },
+        "elapsed_s": 38.5,
+        "output": "/Users/kuntalkokate/svcl-projects/vbvr-natural-omni-v2v-codex/outputs/natural-omni-role-probe/reference/raw.mp4",
+        "output_sha256": "819923802e4e04f265f537a03d8a6ff55fb3a8d86bc74a9cf010cdc23d10598c",
+        "output_bytes": 474946,
+        "output_mime_type": "video/mp4"
+      },
+      "stream": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration": 5.0,
+        "frames": 120,
+        "codec": "h264",
+        "pixel_format": "yuv420p"
+      },
+      "audit": {
+        "frames": 120,
+        "fps": 24.0,
+        "duration_s": 5.0,
+        "first_teal_time": 2.75,
+        "first_teal_only_time": 4.375,
+        "final": {
+          "time": 4.958333333333333,
+          "warm_pixels": 0,
+          "teal_pixels": 21987,
+          "teal_center": [
+            502.0456178651021,
+            398.561377177423
+          ],
+          "foreground_iou": 0.990878976267187,
+          "teal_iou": 0.990878976267187
+        },
+        "sha256": "819923802e4e04f265f537a03d8a6ff55fb3a8d86bc74a9cf010cdc23d10598c",
+        "opening": {
+          "foreground_iou_with_reference": 0.977767578483569,
+          "central_square_mae_to_reference_0_255": 3.22723058127572
+        },
+        "duration_delta_s": 0.0,
+        "mean_foreground_iou": 0.8515309882791786,
+        "min_foreground_iou": 0.8159859954932306,
+        "final_area_ratio": 1.004614822260806,
+        "final_center_error_px": 0.2142199515418823
+      },
+      "full_decode": true
+    },
+    {
+      "role": "first_frame",
+      "request": {
+        "model": "gemini-omni-1.1-flash",
+        "input": [
+          {
+            "type": "video",
+            "mime_type": "video/mp4",
+            "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+            "bytes": 166251
+          },
+          {
+            "type": "image",
+            "mime_type": "image/png",
+            "sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+            "bytes": 532182
+          },
+          {
+            "type": "text",
+            "text": "[# Sources <VIDEO_0>@Video1 <FIRST_FRAME>@Image1]\nUse the photographic stage appearance in Image1 to restyle Video1.\nThe two source circles become circular pools of projected light on the same matte\ncharcoal stage. Preserve their exact outlines, positions, sizes and movement\nthroughout Video1. Keep the camera, stage and side bars stationary in one continuous shot.\nThe overlapping lens is teal from its first appearance; uncovered regions retain\ntheir source red and coral colors. Programmable stage projection mapping produces\nthis color rule. As the circles move together, the teal intersection grows while\nthe uncovered crescents shrink. Finish with one stationary teal circle at the\nsource midpoint, the same diameter as either initial circle, for the source's\nfinal hold. Preserve all other source timing and geometry. Show only the floor and\nlight footprints, with no text or additional objects. Silent scene."
+          }
+        ],
+        "response_format": {
+          "type": "video",
+          "resolution": "720p",
+          "delivery": "inline"
+        },
+        "generation_config": {
+          "video_config": {
+            "task": "edit"
+          }
+        },
+        "store": true,
+        "background": false
+      },
+      "response": {
+        "request_sha256": "f3d81feb7acdc0fcd483cbd96b861e36f576c8fae1c85323ff976c88fe9cc892",
+        "status": "completed",
+        "model": "gemini-omni-1.1-flash",
+        "kind": "video",
+        "started_at_utc": "2026-09-05T01:31:40Z",
+        "interaction_id": "v1_ChdIWEdiYXJ1X09vYlJ6N0lQcWRha29RRRIXSFhHYmFydV9Pb2JSejdJUHFkYWtvUUU",
+        "api_status": "completed",
+        "usage": {
+          "total_tokens": 58958,
+          "total_input_tokens": 28893,
+          "input_tokens_by_modality": [
+            {
+              "modality": "video",
+              "tokens": 27600
+            },
+            {
+              "modality": "text",
+              "tokens": 193
+            },
+            {
+              "modality": "image",
+              "tokens": 1100
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 29668,
+          "output_tokens_by_modality": [
+            {
+              "modality": "video",
+              "tokens": 28960
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 397,
+          "raw_prompt_token": 38358,
+          "model_invocation_token_counts": [
+            {
+              "prompt_tokens_details": [
+                {
+                  "modality": "text",
+                  "tokens": 2004
+                },
+                {
+                  "modality": "image",
+                  "tokens": 1100
+                }
+              ],
+              "candidates_tokens_details": [
+                {
+                  "modality": "text",
+                  "tokens": 714
+                }
+              ],
+              "thoughts_tokens_details": [
+                {
+                  "modality": "text",
+                  "tokens": 397
+                }
+              ]
+            }
+          ]
+        },
+        "elapsed_s": 33.96,
+        "output": "/Users/kuntalkokate/svcl-projects/vbvr-natural-omni-v2v-codex/outputs/natural-omni-role-probe/first_frame/raw.mp4",
+        "output_sha256": "d522b6dd8c99a278b33042082a46eccc46b0d3f493ee28012040cf11f7c80672",
+        "output_bytes": 470610,
+        "output_mime_type": "video/mp4"
+      },
+      "stream": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration": 5.0,
+        "frames": 120,
+        "codec": "h264",
+        "pixel_format": "yuv420p"
+      },
+      "audit": {
+        "frames": 120,
+        "fps": 24.0,
+        "duration_s": 5.0,
+        "first_teal_time": 2.75,
+        "first_teal_only_time": 4.375,
+        "final": {
+          "time": 4.958333333333333,
+          "warm_pixels": 0,
+          "teal_pixels": 22010,
+          "teal_center": [
+            502.1601999091322,
+            398.50308950477057
+          ],
+          "foreground_iou": 0.9904774860563189,
+          "teal_iou": 0.9904774860563189
+        },
+        "sha256": "d522b6dd8c99a278b33042082a46eccc46b0d3f493ee28012040cf11f7c80672",
+        "opening": {
+          "foreground_iou_with_reference": 0.9571965185524508,
+          "central_square_mae_to_reference_0_255": 13.389940200617284
+        },
+        "duration_delta_s": 0.0,
+        "mean_foreground_iou": 0.8669168939498558,
+        "min_foreground_iou": 0.8290880145553786,
+        "final_area_ratio": 1.0056657223796035,
+        "final_center_error_px": 0.18619131066162936
+      },
+      "full_decode": true
+    }
+  ],
+  "source_audit": {
+    "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+    "frames": 80,
+    "fps": 16.0,
+    "duration_s": 5.0,
+    "first_teal_time": 2.8125,
+    "first_teal_only_time": 4.4375,
+    "final": {
+      "time": 4.9375,
+      "warm_pixels": 0,
+      "teal_pixels": 21886,
+      "teal_center": [
+        502.22571506899385,
+        398.6773736635292
+      ]
+    }
+  },
+  "reference_audit": {
+    "sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+    "initial_foreground_iou_with_source": 0.8063892112971868
+  },
+  "audit_method": {
+    "purpose": "Exploratory O-17 color/footprint diagnostics, not semantic certification",
+    "source_matching": "Source frame visible at each output timestamp (floor(t*source_fps)); final source frame after source end",
+    "teal_mask": "G and B > 1.35*R+10, G and B > 40",
+    "warm_mask": "R > 1.35*G+10, R > 1.35*B+10, R > 55",
+    "event_thresholds": "Onset: >35 teal pixels; teal-only: >100 teal pixels and <20 warm pixels",
+    "limitations": "Frame-grid quantization, glow and compression affect masks. IoU does not establish physical correctness, object identity or realism."
+  },
+  "previous_detailed_output_audit": {
+    "frames": 120,
+    "fps": 24.0,
+    "duration_s": 5.0,
+    "first_teal_time": 2.75,
+    "first_teal_only_time": 4.375,
+    "final": {
+      "time": 4.958333333333333,
+      "warm_pixels": 0,
+      "teal_pixels": 21954,
+      "teal_center": [
+        501.99512617290696,
+        398.53484558622574
+      ],
+      "foreground_iou": 0.9916409231328366,
+      "teal_iou": 0.9916409231328366
+    },
+    "sha256": "2238238ba447518722385f3309b9003617a3e7c1f18b348ae6dc917733c0dfde",
+    "opening": {
+      "foreground_iou_with_reference": 0.974430932335516,
+      "central_square_mae_to_reference_0_255": 3.0953079989711934
+    },
+    "duration_delta_s": 0.0,
+    "mean_foreground_iou": 0.8562737974233203,
+    "min_foreground_iou": 0.8178288786023593,
+    "final_area_ratio": 1.0031070090468792,
+    "final_center_error_px": 0.2710820757969504
+  },
+  "reservation_total_usd": 4,
+  "measured_invoice_cost": null,
+  "conclusion": "Combined role request succeeded but does not prove either role was enforced. No demonstrated preservation fix from one stochastic pair; both transitions remain early.",
+  "tests_passed": 11,
+  "ruff": "passed",
+  "gallery_validation": {
+    "gallery_url": "http://127.0.0.1:8769/",
+    "local_links_checked": 7,
+    "all_http_200": true,
+    "output_players": 2,
+    "source_players": 1,
+    "browser_playback_automated": false
+  }
+}

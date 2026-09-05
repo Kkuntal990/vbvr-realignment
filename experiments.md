@@ -18,6 +18,35 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 - **Result:** worked / failed + root cause
 -->
 
+## 2026-09-04 — VIPE review and Google Omni image-role probe
+
+- **Question/config:** Does declaring the naturalized image as `FIRST_FRAME`
+  alongside `VIDEO_0` improve preservation over `IMAGE_REF_0`? Same O-17 abstract
+  video and natural reference as the preceding run; identical shorter prompt
+  body in both requests. Only the media declaration changes. The combined role
+  is not a documented edit configuration, so this is a behavioral probe.
+- **Result:** Both calls return five-second videos. No demonstrated preservation
+  fix: both overlap transitions remain approximately 62.5 ms early. Mean
+  source-foreground mask IoU is 0.852 (reference) / 0.867 (first-frame role), while
+  opening-image MAE against the reference worsens from 3.23 to 13.39 out of 255.
+  Final segmented area is within 0.6% in both. One stochastic pair and exploratory
+  color masks cannot establish role enforcement or a general winner.
+- **Finding:** The reused reference itself has only 0.806 foreground-mask IoU
+  with the abstract opening, affected by edge glow. A smoke-review acceptance
+  cannot serve as an exact geometry gate. Proposed next changes: stricter image
+  candidate filtering, direct correspondence for accumulating maze marks, and
+  per-frame source controls. Natural motion-guide construction remains proposed.
+- **Validation/accounting:** Both raw videos fully decode; exact source, image
+  and prompt-body equivalence verified. Eleven tests and Ruff pass, including
+  detecting an incorrect intermediate trajectory despite a matching endpoint.
+  Two successful Google video calls reserve $4 of a separate $4 ceiling, not
+  measured billing. Previous experiments are unchanged.
+- **Artifacts:** `outputs/natural-omni-role-probe/`,
+  [revision and reproduction](docs/natural-omni-vipe-revision.md),
+  [requests and measurements](docs/natural-omni-role-probe-results.json),
+  `scripts/natural_omni/role_probe.py`, `spotlight_audit.py`. Same branch and
+  worktree `natural-omni-v2v-codex`, parent `0517078`.
+
 ## 2026-09-04 — Google Omni: abstract versus naturalized reference, detailed event prompts
 
 - **Goal/config:** Two videos for each of the same five smoke fixtures. Both
