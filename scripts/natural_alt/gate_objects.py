@@ -180,6 +180,13 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path | None) -> GateReport
 
     reports: list[FrameReport] = []
     n_a, n_v = len(a_frames), len(v_frames)
+    split_cache: dict[int, list[tuple[abstract_state.Component, np.ndarray]]] = {}
+
+    def splits_for(idx: int) -> list[tuple[abstract_state.Component, np.ndarray]]:
+        if idx not in split_cache:
+            split_cache[idx] = abstract_state.split_components(a_frames[idx])
+        return split_cache[idx]
+
     for ta in range(0, n_a, CHECK_EVERY_FRAMES):
         tv = min(n_v - 1, int(round(ta / max(n_a - 1, 1) * (n_v - 1))))
         vf = v_frames[tv]
@@ -201,14 +208,14 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path | None) -> GateReport
                     continue
                 c = t.centroids[ta]
                 if c is not None:
-                    m = _mask_at(a_frames[ta], c)
+                    m = _mask_at(a_frames[ta], c, splits=splits_for(ta))
                     if m.any() and diff_bg[m].mean() < PRESENCE_MIN_FRAC:
                         missing.append(t.track_id)
                 elif t.first_frame < ta and t.last_frame < ta:
                     last_c = t.centroids[t.last_frame]
                     if last_c is None:
                         continue
-                    m = _mask_at(a_frames[t.last_frame], last_c)
+                    m = _mask_at(a_frames[t.last_frame], last_c, splits=splits_for(t.last_frame))
                     # "Lingering" is judged against the abstract clip's own truth: only where
                     # the abstract now shows NOTHING may the natural clip show nothing.
                     truly_empty = m.any() and abstract_now[m].mean() < 0.2
@@ -235,32 +242,24 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path | None) -> GateReport
     )
 
 
-def _mask_at(frame: np.ndarray, centroid: tuple[float, float], near_px: float = 12.0) -> np.ndarray:
-    """Component of the abstract object mask at ``centroid``; empty if none is within reach.
+def _mask_at(
+    frame: np.ndarray,
+    centroid: tuple[float, float],
+    near_px: float = 14.0,
+    splits: list[tuple[abstract_state.Component, np.ndarray]] | None = None,
+) -> np.ndarray:
+    """Hue-split component at ``centroid``; empty if none is within reach.
 
     Args:
         frame: Abstract BGR frame.
-        centroid: Point inside, or within ``near_px`` of, the component.
-        near_px: Reach for an off-mask point (an object's centroid can sit in its own hole).
+        centroid: The track's centroid in this frame.
+        near_px: Maximum centroid distance to accept.
+        splits: Precomputed ``split_components(frame)``.
 
     Returns:
         Boolean mask.
     """
-    m = abstract_state.object_mask(frame)
-    n, labels = cv2.connectedComponents(m.astype(np.uint8), connectivity=8)
-    x = min(max(int(round(centroid[0])), 0), m.shape[1] - 1)
-    y = min(max(int(round(centroid[1])), 0), m.shape[0] - 1)
-    lab = labels[y, x]
-    if lab == 0:
-        ys, xs = np.nonzero(m)
-        if len(xs) == 0:
-            return np.zeros_like(m)
-        d2 = (xs - x) ** 2 + (ys - y) ** 2
-        k = int(np.argmin(d2))
-        if d2[k] > near_px**2:
-            return np.zeros_like(m)
-        lab = labels[ys[k], xs[k]]
-    return labels == lab
+    return abstract_state.mask_near(frame, centroid, near_px, splits)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

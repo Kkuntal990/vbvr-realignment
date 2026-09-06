@@ -74,6 +74,39 @@ def soft_mask(mask: np.ndarray, pad: int = SPRITE_PAD_PX, feather: int = FEATHER
     return m.astype(np.float32) / 255.0
 
 
+def plate_diff(plate: np.ndarray, bg: np.ndarray, threshold: int = 40) -> np.ndarray:
+    """Pixels where a plate differs from the object-free background plate: its objects.
+
+    Args:
+        plate: BGR plate with objects.
+        bg: BGR background plate.
+        threshold: Summed |BGR| difference.
+
+    Returns:
+        Boolean mask, lightly opened to drop texture noise.
+    """
+    d = np.abs(plate.astype(np.int16) - bg.astype(np.int16)).sum(-1) > threshold
+    d = cv2.morphologyEx(d.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    d = cv2.morphologyEx(d, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    return d.astype(bool)
+
+
+def grow(mask: np.ndarray, frac: float = 0.6, floor_px: int = 8) -> np.ndarray:
+    """Dilate an abstract object mask by a fraction of its own radius, so the plate's
+    (larger) real object fits inside the search region.
+
+    Args:
+        mask: Boolean mask.
+        frac: Fraction of the equivalent radius to grow by.
+        floor_px: Minimum growth.
+
+    Returns:
+        Boolean mask.
+    """
+    r = int(max(floor_px, frac * np.sqrt(mask.sum() / np.pi)))
+    return cv2.dilate(mask.astype(np.uint8), np.ones((2 * r + 1, 2 * r + 1), np.uint8)).astype(bool)
+
+
 def paste(canvas: np.ndarray, sprite: np.ndarray, alpha: np.ndarray, dx: int, dy: int) -> None:
     """Alpha-composite ``sprite`` onto ``canvas`` shifted by ``(dx, dy)``, in place.
 
@@ -119,37 +152,25 @@ def shadow(canvas: np.ndarray, alpha: np.ndarray, dx: int, dy: int) -> None:
 
 
 def track_mask(
-    frame: np.ndarray, centroid: tuple[float, float], near_px: float | None = 12.0
+    frame: np.ndarray,
+    centroid: tuple[float, float],
+    near_px: float | None = 14.0,
+    splits: list[tuple[abstract_state.Component, np.ndarray]] | None = None,
 ) -> np.ndarray:
-    """Return the object-mask component at ``centroid`` in an abstract frame.
+    """Return the hue-split object component at ``centroid`` in an abstract frame.
 
     Args:
         frame: Abstract BGR frame.
-        centroid: A point inside, or very near, the wanted component.
-        near_px: If the point is not on a component, accept the nearest one only within this
-            many pixels; None accepts the nearest at any distance. A vanished object must
-            return an EMPTY mask, never its neighbour -- returning the neighbour is how the
-            O-15 ball was painted over with background on 2026-09-05.
+        centroid: The track's centroid in this frame.
+        near_px: Maximum centroid distance to accept; None means 14 px.
 
     Returns:
-        Boolean mask of that component (empty if none qualifies).
+        Boolean mask of that component (empty if none is within reach). A vanished object
+        must return an EMPTY mask, never its neighbour.
     """
-    m = abstract_state.object_mask(frame)
-    n, labels = cv2.connectedComponents(m.astype(np.uint8), connectivity=8)
-    x, y = int(round(centroid[0])), int(round(centroid[1]))
-    h, w = m.shape
-    x, y = min(max(x, 0), w - 1), min(max(y, 0), h - 1)
-    lab = labels[y, x]
-    if lab == 0:
-        ys, xs = np.nonzero(m)
-        if len(xs) == 0:
-            return np.zeros_like(m)
-        d2 = (xs - x) ** 2 + (ys - y) ** 2
-        k = int(np.argmin(d2))
-        if near_px is not None and d2[k] > near_px**2:
-            return np.zeros_like(m)
-        lab = labels[ys[k], xs[k]]
-    return labels == lab
+    return abstract_state.mask_near(
+        frame, centroid, near_px if near_px is not None else 14.0, splits
+    )
 
 
 def hue_match(hsv: np.ndarray, hue: float, tol: float) -> np.ndarray:
@@ -209,22 +230,58 @@ def compose(
     tracks = abstract_state.track_objects(frames)
     starters = [t for t in tracks if t.present_at_start and t.centroids[0] is not None]
     appearing = [t for t in tracks if not t.present_at_start]
+    splits = [abstract_state.split_components(f) for f in frames]
 
-    # Sprites for objects present at the start: plate_first under their frame-0 mask.
-    start_sprites = []
-    hsv0 = cv2.cvtColor(frames[0], cv2.COLOR_BGR2HSV)
+    # A plate object is whatever differs from the object-free background plate near where
+    # the abstract clip says the object is. The abstract mask only says WHERE; the plate
+    # decides the footprint -- a box-shaped robot is larger than the disc it replaced, and
+    # cutting the disc out of it leaves most of the robot behind on its start pad.
+    diff_first = plate_diff(first, bg)
+    diff_final = plate_diff(final, bg)
+    last = len(frames) - 1
+    regions: list[tuple[abstract_state.Track, np.ndarray]] = []
     for t in starters:
-        m0 = track_mask(frames[0], t.centroids[0])  # type: ignore[arg-type]
-        # Restrict the sprite to the track's own hue: an annotation arrow touching the ball,
-        # or an agent standing on its start pad, is a different hue and must not travel.
-        start_sprites.append((t, soft_mask(m0 & hue_match(hsv0, t.hue, HUE_TOL))))
+        m0 = track_mask(frames[0], t.centroids[0], splits=splits[0])  # type: ignore[arg-type]
+        regions.append((t, grow(m0)))
+
+    # Contested pixels (an agent standing on its pad) go to the object that MOVES, else to
+    # the smaller one; the other keeps only what is left.
+    def _moves(t: abstract_state.Track) -> bool:
+        c0 = t.centroids[0]
+        return any(
+            c is not None and np.hypot(c[0] - c0[0], c[1] - c0[1]) > 6
+            for c in t.centroids  # type: ignore[index]
+        )
+
+    order = sorted(
+        range(len(regions)), key=lambda i: (not _moves(regions[i][0]), regions[i][0].areas[0])
+    )
+    claimed = np.zeros(frames[0].shape[:2], bool)
+    start_sprites = []
+    for i in order:
+        t, region = regions[i]
+        survives = t.last_frame == last and not _moves(t)
+        # A surviving static object cut from the final plate needs no exclusion: the mover
+        # that stood on it at frame 0 is not in that plate, and movers are pasted on top.
+        own = region if survives else region & ~claimed
+        # A surviving static object is cut from the final plate (clean of any mover that
+        # stood on it at the start) -- unless the final plate hides it under something, in
+        # which case the first plate's cut is used, from the FIRST plate.
+        src, src_diff = (final, diff_final) if survives else (first, diff_first)
+        mask = own & src_diff
+        if survives and mask.sum() < 0.5 * (own & diff_first).sum():
+            src, mask = first, own & diff_first
+        if not mask.any():
+            src, mask = first, own & (diff_first | diff_final)
+        claimed |= mask
+        start_sprites.append((t, soft_mask(mask, pad=2), src))
 
     final_objects = abstract_state.object_mask(frames[-1])
     out_frames: list[np.ndarray] = []
     for i, af in enumerate(frames):
         canvas = bg.copy()
         # Objects present at the start, translated along their track.
-        for t, alpha in start_sprites:
+        for t, alpha, src in sorted(start_sprites, key=lambda item: _moves(item[0])):
             c = t.centroids[i]
             if c is None:
                 continue
@@ -233,7 +290,7 @@ def compose(
             dx, dy = int(round(c[0] - c0[0])), int(round(c[1] - c0[1]))
             if add_shadow and (dx or dy):
                 shadow(canvas, alpha, dx, dy)
-            paste(canvas, first, alpha, dx, dy)
+            paste(canvas, src, alpha, dx, dy)
         # Objects that appear during the clip: plate_final revealed under this frame's mask.
         # A growing line or a laid trail keeps its pixels in place, so the final plate is
         # sampled at zero offset; a moving overlap region (two discs sliding together) is
@@ -242,12 +299,12 @@ def compose(
             c = t.centroids[i]
             if c is None:
                 continue
-            m_now = track_mask(af, c)
+            m_now = track_mask(af, c, splits=splits[i])
             if not m_now.any():
                 continue
             in_place = (m_now & final_objects).sum() / m_now.sum() >= 0.8
             if in_place:
-                paste(canvas, final, soft_mask(m_now), 0, 0)
+                paste(canvas, final, soft_mask(grow(m_now) & diff_final, pad=2), 0, 0)
             else:
                 cf = next((p for p in reversed(t.centroids) if p is not None), c)
                 dx, dy = int(round(c[0] - cf[0])), int(round(c[1] - cf[1]))

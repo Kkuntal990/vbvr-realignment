@@ -44,6 +44,7 @@ MATCH_MAX_DIST = 220.0  # px; a moving object never jumps further than this in o
 HUE_TOL = 18  # degrees on OpenCV's 0-180 scale
 HUE_BIN_DEG = 15  # hue histogram bin width for splitting multi-colour components
 SPLIT_MIN_AREA = 60  # px; a hue mode smaller than this is antialiasing, not an object
+PEAK_MIN_SEP = 8.0  # degrees (0-180 scale); hue peaks closer than this are one colour
 STATIC_TOL = 10.0  # px; a static object's centroid jitter across frames
 STATIC_MIN_FRAMES = 4  # frames a track must sit still before it is treated as static
 
@@ -151,7 +152,9 @@ def object_mask(frame: np.ndarray) -> np.ndarray:
     return (hsv[..., 1] > SAT_MIN) & (hsv[..., 2] > VAL_MIN)
 
 
-def components(frame: np.ndarray, mask: np.ndarray | None = None) -> list[Component]:
+def split_components(
+    frame: np.ndarray, mask: np.ndarray | None = None
+) -> list[tuple[Component, np.ndarray]]:
     """Split the object mask into connected components, splitting multi-colour ones by hue.
 
     Two touching objects of different colours -- an agent standing on its start pad, an
@@ -166,43 +169,44 @@ def components(frame: np.ndarray, mask: np.ndarray | None = None) -> list[Compon
         mask: Precomputed object mask, or None to compute it.
 
     Returns:
-        Components larger than :data:`MIN_AREA`, largest first.
+        ``(component, mask)`` pairs for components larger than :data:`MIN_AREA`, largest first.
     """
     m = object_mask(frame) if mask is None else mask
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
     hue = hsv[..., 0].astype(int)
     n, labels = cv2.connectedComponents(m.astype(np.uint8), connectivity=8)
-    out: list[Component] = []
+    out: list[tuple[Component, np.ndarray]] = []
     next_label = 1
     for k in range(1, n):
         region = labels == k
         if int(region.sum()) < MIN_AREA:
             continue
-        hist = np.bincount(
-            (hue[region] // HUE_BIN_DEG) % (180 // HUE_BIN_DEG), minlength=180 // HUE_BIN_DEG
-        )
-        modes = [i for i, cnt in enumerate(hist) if cnt >= SPLIT_MIN_AREA]
-        # merge adjacent bins into one mode (a saturated colour spans a bin boundary)
-        n_bins = 180 // HUE_BIN_DEG
-        merged: list[list[int]] = []
-        for i in modes:
-            if merged and (i - merged[-1][-1]) % n_bins == 1:
-                merged[-1].append(i)
-            else:
-                merged.append([i])
-        # hue is circular: red sits on both sides of 0/180, so the last group joins the first
-        if len(merged) > 1 and (merged[0][0] - merged[-1][-1]) % n_bins == 1:
-            merged[0] = merged.pop() + merged[0]
+        # Hue peaks: 3-degree bins, a peak is a local maximum with at least SPLIT_MIN_AREA
+        # pixels, and peaks closer than PEAK_MIN_SEP degrees are one colour (antialiasing
+        # spreads a flat colour by a few degrees; red at 0 and orange at 19 stay distinct).
+        fine = np.bincount((hue[region] // 3) % 60, minlength=60).astype(float)
+        smooth = fine + np.roll(fine, 1) + np.roll(fine, -1)
+        peaks = [
+            i
+            for i in range(60)
+            if smooth[i] >= SPLIT_MIN_AREA
+            and smooth[i] >= smooth[(i - 1) % 60]
+            and smooth[i] >= smooth[(i + 1) % 60]
+            and smooth[i] > smooth[(i - 2) % 60]
+            and smooth[i] > smooth[(i + 2) % 60]
+        ]
+        peaks.sort(key=lambda i: -smooth[i])
+        merged: list[list[float]] = []
+        for i in peaks:
+            deg = i * 3 + 1.5
+            if not any(
+                min(abs(deg - grp[0]), 180 - abs(deg - grp[0])) < PEAK_MIN_SEP for grp in merged
+            ):
+                merged.append([deg])
         if len(merged) <= 1:
             parts = [region]
         else:
-            # circular mean of each group's bin centres
-            centres = []
-            for grp in merged:
-                ang = np.array([(b + 0.5) * HUE_BIN_DEG for b in grp]) * (2 * np.pi / 180)
-                centres.append(
-                    (np.arctan2(np.sin(ang).mean(), np.cos(ang).mean()) * 180 / (2 * np.pi)) % 180
-                )
+            centres = [grp[0] for grp in merged]
             ys, xs = np.nonzero(region)
             px_hue = hue[ys, xs]
             dists = np.stack(
@@ -227,18 +231,67 @@ def components(frame: np.ndarray, mask: np.ndarray | None = None) -> list[Compon
             bgr = tuple(float(v) for v in frame[piece].reshape(-1, 3).mean(0))
             x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())
             out.append(
-                Component(
-                    next_label,
-                    area,
-                    (float(xs.mean()), float(ys.mean())),
-                    (x0, y0, x1 - x0 + 1, y1 - y0 + 1),
-                    med_hue,
-                    bgr,  # type: ignore[arg-type]
+                (
+                    Component(
+                        next_label,
+                        area,
+                        (float(xs.mean()), float(ys.mean())),
+                        (x0, y0, x1 - x0 + 1, y1 - y0 + 1),
+                        med_hue,
+                        bgr,  # type: ignore[arg-type]
+                    ),
+                    piece,
                 )
             )
             next_label += 1
-    out.sort(key=lambda c: -c.area)
+    out.sort(key=lambda c: -c[0].area)
     return out
+
+
+def components(frame: np.ndarray, mask: np.ndarray | None = None) -> list[Component]:
+    """Split the object mask into components (see :func:`split_components`), without masks.
+
+    Args:
+        frame: BGR frame.
+        mask: Precomputed object mask, or None to compute it.
+
+    Returns:
+        Components larger than :data:`MIN_AREA`, largest first.
+    """
+    return [c for c, _ in split_components(frame, mask)]
+
+
+def mask_near(
+    frame: np.ndarray,
+    centroid: tuple[float, float],
+    near_px: float = 14.0,
+    splits: list[tuple[Component, np.ndarray]] | None = None,
+) -> np.ndarray:
+    """Mask of the hue-split component whose centroid is nearest ``centroid``, else empty.
+
+    The abstract clip's tracks are built from these very components, so a track's centroid
+    lands on its own component's centroid to sub-pixel accuracy; ``near_px`` only absorbs
+    codec jitter. Two touching objects of different colours are different components here,
+    which is the whole reason this exists.
+
+    Args:
+        frame: Abstract BGR frame.
+        centroid: The track's centroid in this frame.
+        near_px: Maximum centroid distance to accept.
+        splits: Precomputed ``split_components(frame)``; computing it per call is what makes
+            a 90-track maze take minutes, so callers loop over frames once and pass it.
+
+    Returns:
+        Boolean mask (all-False when nothing is within reach).
+    """
+    best, best_d = None, float("inf")
+    for comp, piece in splits if splits is not None else split_components(frame):
+        d = float(np.hypot(comp.centroid[0] - centroid[0], comp.centroid[1] - centroid[1]))
+        if d < best_d:
+            best, best_d = piece, d
+    if best is None or best_d > near_px:
+        return np.zeros(frame.shape[:2], bool)
+    return best
 
 
 def hue_distance(a: float, b: float) -> float:
