@@ -2182,3 +2182,66 @@ reward cells must read as background at the end) and *event* points (O-17 midpoi
 read as one disc) — cheap, and it makes the gate honest for these two. (b) Run
 `gate_structure` + paired CoTracker on all five for motion fidelity. (c) Only then judge
 realism, on clips that are semantically right.
+
+---
+
+## 2026-09-05/06 — Three approaches over 50 stagings: the pipeline, the pilot, and what Google's outage left
+
+**Owner asks (2026-09-05):** stop invented / non-physical objects; follow VIPE's
+piece-by-piece first-frame editing; 10 very different stagings per family (50); use the
+abstract clip as the video guide and find better control; finalise three approaches and
+produce 150 videos (50 each). Branch `natural-alt-ff`, commits c604ccc..b757318.
+
+**Built.** `abstract_state.py` (the abstract clip as state: saturation mask, hue-peak
+component splitting, tracks with movers-claim-first, the motion tube), `vipe_plate.py`
+(VIPE's verbatim element-wise template + a HARD gate: edge IoU, vision-model count + box
+vs expected centroids assigned by colour set and pick rule; three plates per staging;
+final plate = first plate + flat final shapes retextured), `compose_deterministic.py` (A2:
+plates + abstract masks/tracks, plate-derived footprints, colour-seed object test),
+`gate_objects.py` (nothing extra / missing / lingering, every frame, against the abstract
+state), `enforce_objects.py` (A3's enforce half), `ideate_variants.py` + `variants50.py`
+(50 stagings), `run_three_approaches.py` (A1 abstract-guided Omni, A2 composite, A3 Omni
+polish + enforce; four-way comparisons; plate/arm reuse). Calibration battery is now
+`tests/test_abstract_pipeline.py` (633 → 640 tests).
+
+**The gate was calibrated before any spend** and it earned its keep: it found and forced
+fixes for an arrow travelling with a ball, a tracker identity swap between a vanishing
+diamond and a same-hue agent, a growing beam shifted with its own centroid, red/orange
+merged by adjacent-bin hue splitting (agent vanished on reaching the red goal), a merge
+handler that painted background over a passing agent, plate objects larger than their
+abstract discs (robot left on its pad, only its centre travelling), and footprints bloated
+by a subtly regenerated background. Positive control: all five families' composites of
+their own abstract frames ACCEPT; negatives (added object, lingering marker, missing mover)
+REJECT; null re-encode ACCEPT.
+
+**Pilot (first variant per family), what landed:**
+
+| staging | plates | A2 | A1 | A3 raw → enforced |
+|---|---|---|---|---|
+| G-12 warehouse_agv_floor | 2/3 first PASS | **ACCEPT 24/24** | Omni 500 ×2 | **REJECT 10/24** (re-instated a collected parcel) → **ACCEPT 24/24** |
+| O-15 curling_house_stone | 3/3 PASS once the arrow mapped to nothing | **ACCEPT 20/20** | not run | not run |
+| O-17 lighting_gel_light_table | first PASS; final failed twice under the old placement prompt | — | — | — |
+| O-18 refraction_tank_milk | first plates near-perfect; counter reads the faint sub-surface glow as a second beam | — | — | — |
+| O-39 corn_maze_flags | 3/3 correct count+position, all failed the old 0.12 edge floor (corn texture); passes under 0.05 | — | — | — |
+
+**Findings that matter.**
+- **A generative pass, however small, re-introduces objects.** Omni asked only for shadows
+  and motion blur on a correct composite put back a parcel collected 30 frames earlier
+  (it was told to match the first frame, and the first frame has the parcel). Enforcement
+  — composite pasted back wherever an object ever existed — is not optional for A3.
+- **Asking a model to PLACE objects from a diagram fails; asking it to RETEXTURE shapes
+  already in place is the VIPE principle and works** (two large overlapping gels for one
+  small disc, twice, before the change).
+- **Annotations map to nothing.** O-15's arrow became a broom whose head travelled with the
+  stone; the motion shows the direction.
+- **Google's Gemini stack was degraded all evening**: text models 503/504, the image model
+  500 intermittently, Omni 500 on every attempt (12 min each) and one 401 mid-call with a
+  valid key. Retries, model fallbacks, per-request timeouts and resume-without-repaying are
+  in; none of it makes Omni answer.
+
+**Not delivered: 150 videos.** Two gated A2 clips and one gated A3 clip exist; A1 has no
+output because Omni never completed a call. The full run is ~$90 and resumes for pennies;
+it needs a stable Omni. Cost so far ≈ $12.
+
+**Next:** rerun O-17/O-18/O-39 plates under the current code (retexture finals, glow-
+tolerant counter, 0.05 edge floor) → 5/5 A2; then A1/A3 when Omni is up; then the 50.
