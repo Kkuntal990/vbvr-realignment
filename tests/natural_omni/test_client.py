@@ -181,3 +181,28 @@ def test_padding_preserves_square_content_and_rejects_changed_aspect(tmp_path):
     Image.new("RGB", (1024, 512), "red").save(source)
     with pytest.raises(ValueError, match="aspect ratio"):
         pad_image(source, destination, box)
+
+
+def test_text_review_saves_only_final_text_and_resumes(tmp_path, monkeypatch):
+    monkeypatch.setattr(client, "api_key", lambda: "private-key")
+    calls = []
+
+    def respond(*args):
+        calls.append(True)
+        return {
+            "id": "review-id",
+            "status": "completed",
+            "steps": [
+                {"type": "thought", "content": [{"type": "text", "text": "not final"}]},
+                {"type": "model_output", "content": [{"type": "text", "text": '{"usable":true}'}]},
+            ],
+        }
+
+    monkeypatch.setattr(client, "request_json", respond)
+    request = {"model": "review-model", "input": []}
+    directory, ledger = tmp_path / "request", tmp_path / "ledger.json"
+    for _ in range(2):
+        client.generate(request, directory, "text", ledger)
+    assert len(calls) == 1
+    assert json.loads((directory / "raw.txt").read_text()) == {"usable": True}
+    assert json.loads(ledger.read_text())[0]["reserved_usd"] == 0.25

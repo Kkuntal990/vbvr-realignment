@@ -18,6 +18,33 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 - **Result:** worked / failed + root cause
 -->
 
+## 2026-09-05 — Source-controlled photographic drafts and Google Omni polishing
+
+- **Implemented:** Native frame masks and task-state clocks for G-12, O-15,
+  O-17, O-18 and O-39; Google material candidates; Gemini VLM selection with
+  rejection; photographic compositing; Omni editing of each full draft plus its
+  composed opening frame; all-frame diagnostics and two separate players per family.
+- **Result:** Ten videos produced. All 422 native-draft frames pass the narrow
+  construction/geometry checks. Maximum measured robot/ball center errors are
+  0.29/1.07 px on the native 1024-pixel canvas. These are 2D composites, not full
+  physical simulations or independently certified benchmark replacements.
+- **Omni findings:** Grid robot enlargement/duplication; spotlight intersection
+  remains warm until 3.750 s versus source teal onset 2.8125 s; refraction adds
+  glass boundaries. Ball and maze preserve sampled paths/endings but advance
+  states by roughly one source frame. All five raw edits have some failed
+  fixed-time diagnostics; that is not a count of reasoning failures. Outputs
+  remain available for direct review, with no retiming or corrective postprocessing.
+- **Validation/accounting:** 17 tests and Ruff pass. Ten delivered MP4s fully
+  decode; ten players and 47 local links verified. 52 requests: 43 image attempts
+  (34 complete), one completed VLM review, eight video attempts (five complete).
+  $37.75 reserved including errors/interruptions, under a revised $38 ceiling;
+  not invoice cost. Models: Google Pro/Flash image, 3.1 Pro review, Omni 1.1 Flash
+  video. No non-Google model API or local model weights used.
+- **Artifacts:** `outputs/natural-omni-groundtruth/`,
+  [results and reproduction](docs/natural-omni-groundtruth-results.md),
+  [provenance and measurements](docs/natural-omni-groundtruth-results.json).
+  Prior experiment outputs remain intact.
+
 ## 2026-09-04 — VIPE review and Google Omni image-role probe
 
 - **Question/config:** Does declaring the naturalized image as `FIRST_FRAME`

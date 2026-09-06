@@ -209,11 +209,13 @@ def _generate_unlocked(
     resume by GET. An interrupted POST without an ID is never blindly repeated.
     Reservations are planning bounds, not a provider-enforced billing limit.
     """
+    if kind not in {"image", "video", "text"}:
+        raise ValueError(f"Unsupported output kind: {kind}")
     directory.mkdir(parents=True, exist_ok=True)
     metadata = sanitized_request(request)
     fingerprint = hashlib.sha256(json.dumps(metadata, sort_keys=True).encode()).hexdigest()
     report_path = directory / "response.json"
-    destination = directory / ("raw.jpg" if kind == "image" else "raw.mp4")
+    destination = directory / {"image": "raw.jpg", "video": "raw.mp4", "text": "raw.txt"}[kind]
     prior = json.loads(report_path.read_text()) if report_path.exists() else {}
     if prior and prior["request_sha256"] != fingerprint:
         raise ValueError(f"Request changed; choose a new attempt directory: {directory}")
@@ -229,7 +231,7 @@ def _generate_unlocked(
         response = request_json(f"{API}/interactions/{prior['interaction_id']}", key)
         record = prior
     else:
-        reservation = 0.50 if kind == "image" else 2.00
+        reservation = {"image": 0.50, "video": 2.00, "text": 0.25}[kind]
         ledger.parent.mkdir(parents=True, exist_ok=True)
         with ledger.with_suffix(".lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -271,8 +273,23 @@ def _generate_unlocked(
         status="received",
     )
     write_json(report_path, record)
-    part = output_media(response, kind)
-    save_media(part, destination, key)
+    if kind == "text":
+        final_text = "\n".join(
+            part["text"]
+            for step in response.get("steps", [])
+            if step.get("type") == "model_output"
+            for part in step.get("content", [])
+            if part.get("type") == "text" and part.get("text")
+        )
+        if not final_text:
+            raise RuntimeError("Interaction returned no final text output")
+        temp = destination.with_suffix(".txt.tmp")
+        temp.write_text(final_text)
+        temp.replace(destination)
+        part = {"mime_type": "text/plain"}
+    else:
+        part = output_media(response, kind)
+        save_media(part, destination, key)
     record.update(
         status="completed",
         output=str(destination),

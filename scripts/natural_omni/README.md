@@ -138,3 +138,21 @@ Rejected first-frame candidates and API errors remain in their attempt directori
 python -m pytest tests/natural_omni -q
 ruff check scripts/natural_omni tests/natural_omni
 ```
+
+## Source-controlled natural draft pilot
+
+The [implementation and results](../../docs/natural-omni-groundtruth-results.md)
+cover the five pinned fixtures. `groundtruth_state` extracts native masks and
+state clocks; `groundtruth_assets` generates Google material candidates;
+`groundtruth_review` selects them through a Google VLM with explicit rejection;
+`groundtruth_render` assembles the drafts and optionally calls Omni polishing;
+`groundtruth_validate` checks every native draft/raw output frame; and
+`groundtruth_report` creates two separate players per family.
+
+This pilot needs OpenCV, NumPy, Pillow and ffmpeg/ffprobe in addition to the
+existing Python environment. Its default output root is
+`outputs/natural-omni-groundtruth`. Google image assets plus local compositing
+are explicitly labeled in the gallery. The raw video edit is a diagnostic
+candidate until its intermediate states and ending are checked. The default $35 ledger
+ceiling includes failed requests (`polish --budget` allows an explicit override); text reviews reserve $0.25 and retain the same
+resume, credential-handling and duplicate-request protections as media requests.
