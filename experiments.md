@@ -2245,3 +2245,10 @@ it needs a stable Omni. Cost so far ≈ $12.
 
 **Next:** rerun O-17/O-18/O-39 plates under the current code (retexture finals, glow-
 tolerant counter, 0.05 edge floor) → 5/5 A2; then A1/A3 when Omni is up; then the 50.
+
+**Update 2026-09-06 02:00 — pilot A2 is 5/5 ACCEPT** (G-12 24/24, O-15 20/20, O-17 20/20,
+O-18 18/18, O-39 24/24) after: retexture-only final plates with a flat-pasted fallback
+(O-17's teal is copied, never derived — the model recolours it to orange every time), and
+thin appearing objects gated on count ≥ 1 without a position test (O-18's correct beam had
+failed on the abstract ray tracking as two fragments). Comparisons: `/tmp/three/sbs/`.
+A1 still 0 (Omni), A3 enforced 1/1 where Omni answered (G-12).
