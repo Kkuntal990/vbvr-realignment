@@ -95,7 +95,7 @@ ELEMENTS: dict[str, list[Element]] = {
             "arrow",
             "the small orange arrow touching the circle",
             "annotation",
-            "as something real that would launch it in that direction, in exactly that place",
+            "removed entirely, leaving the surface plain -- the motion itself shows the direction",
         ),
     ],
     "O-17": [
@@ -364,7 +364,7 @@ V: dict[str, list[Variant]] = {
                 "ground": "pebbled white curling ice",
                 "walls": "the wooden side and end boards",
                 "ball": "a round green-handled curling stone from above",
-                "arrow": "a curling broom lying on the ice pointing the way",
+                "arrow": "nothing",
             },
         ),
         Variant(
@@ -378,7 +378,7 @@ V: dict[str, list[Variant]] = {
                 "ground": "smooth painted concrete court surface",
                 "walls": "the raised timber edge rails",
                 "ball": "a green shuffleboard disc",
-                "arrow": "a shuffleboard cue lying on the court pointing the way",
+                "arrow": "nothing",
             },
         ),
         Variant(
@@ -392,7 +392,7 @@ V: dict[str, list[Variant]] = {
                 "ground": "the basin's pale stone floor",
                 "walls": "the low stone lip of the basin",
                 "ball": "a green rubber ball",
-                "arrow": "a child's push-scooter lying on the basin floor pointing the way",
+                "arrow": "nothing",
             },
         ),
         Variant(
@@ -406,7 +406,7 @@ V: dict[str, list[Variant]] = {
                 "ground": "green-free tan suede tray floor",
                 "walls": "the tray's raised padded leather walls",
                 "ball": "a green marble",
-                "arrow": "a small wooden dice cup tipped on its side pointing the way",
+                "arrow": "nothing",
             },
         ),
         Variant(
@@ -420,7 +420,7 @@ V: dict[str, list[Variant]] = {
                 "ground": "hard-packed dirt",
                 "walls": "the galvanised steel rail fence",
                 "ball": "a round green hay bale seen from above",
-                "arrow": "a farm gate swung open pointing the way",
+                "arrow": "nothing",
             },
         ),
         Variant(
@@ -434,7 +434,7 @@ V: dict[str, list[Variant]] = {
                 "ground": "grey rubber floor matting",
                 "walls": "yellow-and-black padded safety barriers",
                 "ball": "a green spherical rolling robot",
-                "arrow": "a launch ramp on the floor pointing the way",
+                "arrow": "nothing",
             },
         ),
         Variant(
@@ -448,7 +448,7 @@ V: dict[str, list[Variant]] = {
                 "ground": "sandstone paving",
                 "walls": "the low rendered courtyard walls",
                 "ball": "a green football",
-                "arrow": "a garden broom lying on the paving pointing the way",
+                "arrow": "nothing",
             },
         ),
         Variant(
@@ -462,7 +462,7 @@ V: dict[str, list[Variant]] = {
                 "ground": "pale blue pool-floor tiles",
                 "walls": "the tiled pool walls with a coping edge",
                 "ball": "a green rubber ball",
-                "arrow": "a pool skimmer pole lying on the tiles pointing the way",
+                "arrow": "nothing",
             },
         ),
         Variant(
@@ -476,7 +476,7 @@ V: dict[str, list[Variant]] = {
                 "ground": "polished steel arena floor",
                 "walls": "the black rubber-faced arena barrier",
                 "ball": "a green bumper car from above",
-                "arrow": "a chalk arrow drawn on the floor by the operator",
+                "arrow": "nothing",
             },
         ),
         Variant(
@@ -490,7 +490,7 @@ V: dict[str, list[Variant]] = {
                 "ground": "fine pale gravel",
                 "walls": "the low concrete bed walls",
                 "ball": "a green watering can seen from above",
-                "arrow": "a hose lying across the gravel pointing the way",
+                "arrow": "nothing",
             },
         ),
     ],

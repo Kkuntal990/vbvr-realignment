@@ -47,13 +47,15 @@ import abstract_state  # noqa: E402
 logger = logging.getLogger(__name__)
 
 DIFF_THRESHOLD = 45  # summed |BGR| difference to call a pixel "changed"
+REF_SIDE = 1024  # the thresholds below are calibrated at this frame side and scaled from it
 TUBE_DILATE_PX = 24  # how far outside the abstract motion tube is still "the object's own halo"
-EXTRA_MIN_AREA = 400  # px; a change blob outside the tube smaller than this is texture noise
+EXTRA_MIN_AREA = 400  # px at REF_SIDE; a change blob outside the tube smaller than this is noise
 PRESENCE_MIN_FRAC = 0.25  # fraction of an object's mask that must differ from background
 ABSENCE_MAX_FRAC = 0.15  # fraction of a vanished object's mask allowed to still differ
 COUNT_TOL = 1
 CHECK_EVERY_FRAMES = 4
 MIN_TRACK_AREA = 60  # px; below this a track is antialiasing or a 1-px line fragment
+MIN_TRACK_FRAMES = 3  # frames; shorter-lived tracks are annotations, not objects
 
 
 @dataclass
@@ -168,10 +170,11 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path | None) -> GateReport
         if first_plate is not None and first_plate.shape[:2] != (h, w):
             first_plate = cv2.resize(first_plate, (w, h), interpolation=cv2.INTER_AREA)
 
+    scale = min(h, w) / REF_SIDE
+    tube_px = max(3, int(round(TUBE_DILATE_PX * scale)))
+    extra_min = max(16, int(round(EXTRA_MIN_AREA * scale * scale)))
     tube = abstract_state.dynamic_union(a_frames)
-    tube = cv2.dilate(
-        tube.astype(np.uint8), np.ones((2 * TUBE_DILATE_PX + 1,) * 2, np.uint8)
-    ).astype(bool)
+    tube = cv2.dilate(tube.astype(np.uint8), np.ones((2 * tube_px + 1,) * 2, np.uint8)).astype(bool)
     tracks = abstract_state.track_objects(a_frames)
 
     ff_delta = 0.0
@@ -192,7 +195,7 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path | None) -> GateReport
         vf = v_frames[tv]
         # 1. nothing extra: change vs the clip's own frame 0, outside the tube
         outside = changed(vf, v_frames[0]) & ~tube
-        extra = blobs(outside, EXTRA_MIN_AREA)
+        extra = blobs(outside, extra_min)
         # 2/3. presence and absence against the background plate, per abstract track
         missing: list[int] = []
         lingering: list[int] = []
@@ -205,6 +208,10 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path | None) -> GateReport
                 # presence is not testable by patch fraction and is covered by the key-point
                 # gate on the final frame instead
                 if max(t.areas) < MIN_TRACK_AREA:
+                    continue
+                # a track alive for only a frame or two is an annotation (O-15's launch
+                # arrow), which the plates map to nothing; it is not an object to find
+                if t.last_frame - t.first_frame < MIN_TRACK_FRAMES:
                     continue
                 c = t.centroids[ta]
                 if c is not None:
@@ -222,7 +229,7 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path | None) -> GateReport
                     if truly_empty and diff_bg[m].mean() > ABSENCE_MAX_FRAC:
                         lingering.append(t.track_id)
             inside = changed(vf, bg) & tube
-            found_count = len(blobs(inside, EXTRA_MIN_AREA // 4))
+            found_count = len(blobs(inside, max(4, extra_min // 4)))
         expected = sum(1 for t in tracks if t.centroids[ta] is not None)
         if bg is None:
             found_count = expected

@@ -44,6 +44,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import compose_deterministic  # noqa: E402
+import enforce_objects  # noqa: E402
 import gate_objects  # noqa: E402
 import google_client  # noqa: E402
 import vipe_plate  # noqa: E402
@@ -322,8 +323,16 @@ def run_staging(
                     dest=a3_path, resolution="1080p", reference=plates_dir / "plate_first.png",
                     workdir=base / "_work_a3",
                 )  # fmt: skip
-            res.a3.video = str(a3_path)
-            run_gate(a3_path, abstract_dir, plates_dir, res.a3)
+            # Raw polish is gated for the record; what ships is the ENFORCED clip -- the
+            # composite pasted back wherever an object ever existed (2026-09-06: the raw
+            # polish re-instated a collected parcel).
+            raw = ArmResult(video=str(a3_path))
+            run_gate(a3_path, abstract_dir, plates_dir, raw)
+            a3_enf = base / "a3_enforced.mp4"
+            enforce_objects.enforce(a2_path, a3_path, abstract_dir, a3_enf)
+            res.a3.video = str(a3_enf)
+            run_gate(a3_enf, abstract_dir, plates_dir, res.a3)
+            res.a3.worst["raw_gate"] = f"{raw.gate} {raw.frames_ok}/{raw.frames_checked}"
         except Exception as exc:  # noqa: BLE001 - recorded
             res.a3.error = f"{type(exc).__name__}: {exc}"
         res.a3.elapsed_s = round(time.time() - t0, 1)
@@ -333,7 +342,7 @@ def run_staging(
         abstract_dir / "ground_truth.mp4",
         a1_path if res.a1.video else None,
         a2_path if res.a2.video else None,
-        a3_path if res.a3.video else None,
+        Path(res.a3.video) if res.a3.video else None,
         out_root / "sbs" / f"{family}_{vid}_abs_a1_a2_a3.mp4",
     )
     (base / "staging_report.json").write_text(json.dumps(res.to_dict(), indent=1))

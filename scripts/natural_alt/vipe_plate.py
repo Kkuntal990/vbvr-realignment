@@ -59,11 +59,13 @@ COUNTER_MODELS: tuple[str, ...] = (
     "gemini-3.6-flash",
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    "gemini-3.1-pro-preview",  # slow, but it was the one answering when Flash 503'd
 )
 PLATE_SIZE = 1024
 EDGE_SIDE = 512
 POSITION_TOL_FRAC = 0.06  # of frame side; an object found further than this is "elsewhere"
 MIN_EDGE_IOU = 0.12
+THIN_FILL = 0.2  # area / bbox area below this is a line, not a blob
 
 
 @dataclass
@@ -78,6 +80,7 @@ class Substitution:
     key: str = ""
     colours: list[str] = field(default_factory=list)
     pick: str = "all"
+    thin: bool = False  # a line-like object: counted, but its box centre is no centroid
 
     def to_dict(self) -> dict[str, Any]:
         """Return the record as a JSON-serialisable mapping."""
@@ -129,7 +132,10 @@ def vipe_instruction(subs: list[Substitution], lighting: str, place: str) -> str
     ]
     for s in subs:
         inv = s.invariant.rstrip(".")
-        parts.append(f"Replace {s.abstract} with {s.real}, {inv}.")
+        if s.real.strip().lower() == "nothing":
+            parts.append(f"Remove {s.abstract} entirely, leaving the surface plain there.")
+        else:
+            parts.append(f"Replace {s.abstract} with {s.real}, {inv}.")
     parts.append(f"Lighting: {lighting.rstrip('.')}.")
     parts.append(
         "Keep every object at exactly the same position, size and count as in the source. "
@@ -174,7 +180,10 @@ def final_instruction(subs: list[Substitution], place: str) -> str:
     ]
     for s in subs:
         inv = s.invariant.rstrip(".")
-        parts.append(f"In image 2, replace {s.abstract} with {s.real}, {inv}.")
+        if s.real.strip().lower() == "nothing":
+            parts.append(f"In image 2, remove {s.abstract} entirely, leaving the surface plain.")
+        else:
+            parts.append(f"In image 2, replace {s.abstract} with {s.real}, {inv}.")
     parts.append(
         "Every object must be at exactly the position, size and count shown in image 2. "
         "Do not add anything else."
@@ -252,41 +261,50 @@ def count_objects(client: Any, plate: Path, object_subs: list[Substitution]) -> 
 
 
 def expected_centroids(
-    state: abstract_state.AbstractState, object_subs: list[Substitution]
+    state: abstract_state.AbstractState,
+    object_subs: list[Substitution],
+    frame_idx: int = 0,
 ) -> dict[str, list[tuple[float, float]]]:
-    """Assign abstract frame-0 tracks to object substitutions by colour and pick rule.
+    """Assign abstract tracks present at ``frame_idx`` to substitutions by colour and pick.
 
     Elements are processed in order and each claims its tracks, so "the orange agent"
     (largest orange) is taken before "the three rewards" (all remaining orange/purple/red).
+    Substitutions of kind ``appearing`` claim tracks that were NOT present at frame 0.
 
     Args:
         state: Recovered abstract state.
-        object_subs: Object substitutions, in element order.
+        object_subs: Substitutions of kind ``object`` or ``appearing``, in element order.
+        frame_idx: Which frame's layout to describe (0 for the first plate, -1 for the last).
 
     Returns:
         ``{real_name: [(x, y), ...]}`` in abstract pixels.
     """
-    tracks = [t for t in state.tracks if t.present_at_start and t.centroids[0] is not None]
+    idx = frame_idx if frame_idx >= 0 else state.n_frames + frame_idx
+    tracks = [t for t in state.tracks if t.centroids[idx] is not None]
     free = list(range(len(tracks)))
     out: dict[str, list[tuple[float, float]]] = {}
     for s in object_subs:
         cands = [
             i
             for i in free
-            if not s.colours
-            or colour_name(tracks[i].bgr[2], tracks[i].bgr[1], tracks[i].bgr[0]) in s.colours
+            if (s.kind != "appearing") == tracks[i].present_at_start
+            and (
+                not s.colours
+                or s.kind == "appearing"
+                or colour_name(tracks[i].bgr[2], tracks[i].bgr[1], tracks[i].bgr[0]) in s.colours
+            )
         ]
         if s.pick == "largest":
-            cands.sort(key=lambda i: -tracks[i].areas[0])
+            cands.sort(key=lambda i: -tracks[i].areas[idx])
         elif s.pick == "smallest":
-            cands.sort(key=lambda i: tracks[i].areas[0])
+            cands.sort(key=lambda i: tracks[i].areas[idx])
         elif s.pick == "topmost":
-            cands.sort(key=lambda i: tracks[i].centroids[0][1])  # type: ignore[index]
+            cands.sort(key=lambda i: tracks[i].centroids[idx][1])  # type: ignore[index]
         elif s.pick == "bottommost":
-            cands.sort(key=lambda i: -tracks[i].centroids[0][1])  # type: ignore[index]
+            cands.sort(key=lambda i: -tracks[i].centroids[idx][1])  # type: ignore[index]
         n = s.expected_count if (s.pick != "all" and s.expected_count) else len(cands)
         chosen = cands[:n]
-        out[s.real] = [tracks[i].centroids[0] for i in chosen]  # type: ignore[misc]
+        out[s.real] = [tracks[i].centroids[idx] for i in chosen]  # type: ignore[misc]
         for i in chosen:
             free.remove(i)
     return out
@@ -332,6 +350,8 @@ def gate_candidate(
         got = int(rec.get("count", -1))
         if s.expected_count is not None and got != s.expected_count:
             counts_ok = False
+        if s.thin:
+            continue
         boxes = rec.get("boxes") or []
         centres = [
             ((b[1] + b[3]) / 2000.0 * w, (b[0] + b[2]) / 2000.0 * h) for b in boxes if len(b) == 4
@@ -399,11 +419,24 @@ def build_plates(
     ]
     object_subs = [s for s in subs if s.kind == "object"]
     expected = expected_centroids(state, object_subs)
+    comps0 = abstract_state.components(frame0)
+    for s in object_subs:
+        for pt in expected.get(s.real, []):
+            near = min(
+                comps0,
+                key=lambda c: (c.centroid[0] - pt[0]) ** 2 + (c.centroid[1] - pt[1]) ** 2,
+                default=None,
+            )
+            if near is not None and near.area < THIN_FILL * near.bbox[2] * near.bbox[3]:
+                s.thin = True
     for name, pts in expected.items():
         logger.info("  expect %-45s at %s", name[:45], [tuple(round(v) for v in p) for p in pts])
 
+    # The first frame contains no "appearing" element yet -- listing one made the model
+    # draw O-18's refracted beam into the first frame (2026-09-06).
+    first_subs = [s for s in subs if s.kind != "appearing"]
     prompt_first = vipe_instruction(
-        subs, variant.get("lighting", "soft natural light"), variant["place"]
+        first_subs, variant.get("lighting", "soft natural light"), variant["place"]
     )
     report: dict[str, Any] = {
         "family": family,
@@ -474,24 +507,57 @@ def build_plates(
     except google_client.GoogleApiError as exc:
         report["errors"].append(f"background plate: {exc}")
 
-    try:
+    # Final plate: what the abstract's LAST frame contains, counted from its tracks, so the
+    # prompt enumerates it and the gate checks it -- 2026-09-06 an ungated final plate drew
+    # two large overlapping gels where the abstract ends with one disc.
+    final_subs = [s for s in subs if s.kind in ("object", "appearing")]
+    expected_final = expected_centroids(state, final_subs, frame_idx=-1)
+    present_final = [s for s in final_subs if expected_final.get(s.real)]
+    countable_final = [
+        Substitution(
+            s.abstract, s.real, s.invariant, "object", len(expected_final[s.real]),
+            s.key, s.colours, s.pick,
+        )
+        for s in present_final
+        if len(expected_final[s.real]) <= 6
+    ]  # fmt: skip
+    layout = "; ".join(f"{len(expected_final[s.real])} x {s.real}" for s in present_final)
+    prompt_final = final_instruction(subs, variant["place"]) + (
+        f" The later moment contains exactly this and nothing else: {layout}."
+    )
+    report["prompt_final"] = prompt_final
+    abstract_final = cv2.imread(str(final_png))
+    final_cands: list[PlateCandidate] = []
+    for i in range(max(2, candidates - 1)):
+        dest = out_dir / f"final_cand_{i}.png"
+        try:
+            google_client.edit_image(
+                client, chosen, prompt_final, dest,
+                image_size="2K", aspect_ratio="1:1", extra_images=[final_png],
+            )  # fmt: skip
+            to_plate_size(dest)
+            cand = gate_candidate(
+                client, dest, abstract_final, countable_final,
+                {s.real: expected_final[s.real] for s in countable_final},
+            )  # fmt: skip
+        except google_client.GoogleApiError as exc:
+            cand = PlateCandidate(path=str(dest), error=str(exc))
+        logger.info(
+            "  %s/%s final_cand_%d edge=%.3f counts=%s positions=%s %s",
+            family, variant["id"], i, cand.edge_iou, cand.counts_ok, cand.positions_ok,
+            "PASS" if cand.passed else "fail",
+        )  # fmt: skip
+        final_cands.append(cand)
+        if cand.passed:
+            break
+    report["final_candidates"] = [c.to_dict() for c in final_cands]
+    passing_final = [c for c in final_cands if c.passed]
+    if passing_final:
         fin = out_dir / "plate_final.png"
-        google_client.edit_image(
-            client,
-            chosen,
-            final_instruction(subs, variant["place"]),
-            fin,
-            image_size="2K",
-            aspect_ratio="1:1",
-            extra_images=[final_png],
-        )
-        to_plate_size(fin)
+        cv2.imwrite(str(fin), cv2.imread(passing_final[0].path))
         report["plate_final"] = str(fin)
-        report["plate_final_edge_iou_vs_abstract_final"] = round(
-            edge_iou(cv2.imread(str(final_png)), cv2.imread(str(fin))), 4
-        )
-    except google_client.GoogleApiError as exc:
-        report["errors"].append(f"final plate: {exc}")
+    else:
+        report["errors"].append("no final-plate candidate passed the object gate")
 
     (out_dir / "plate_report.json").write_text(json.dumps(report, indent=1))
     return report
