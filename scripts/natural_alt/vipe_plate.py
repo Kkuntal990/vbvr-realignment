@@ -378,7 +378,11 @@ def gate_candidate(
     for s in object_subs:
         rec = found.get(s.real) or {}
         got = int(rec.get("count", -1))
-        if s.expected_count is not None and got != s.expected_count:
+        if s.thin:
+            # a thin line tracks as fragments in the abstract but is one object in a photo
+            if got < 1:
+                counts_ok = False
+        elif s.expected_count is not None and got != s.expected_count:
             counts_ok = False
         if s.thin:
             continue
@@ -551,6 +555,16 @@ def build_plates(
         for s in appearing_subs
         if 0 < len(expected_final.get(s.real, [])) <= 6
     ]  # fmt: skip
+    comps_last = abstract_state.components(cv2.imread(str(final_png)))
+    for s in countable_final:
+        for pt in expected_final.get(s.real, []):
+            near = min(
+                comps_last,
+                key=lambda c: (c.centroid[0] - pt[0]) ** 2 + (c.centroid[1] - pt[1]) ** 2,
+                default=None,
+            )
+            if near is not None and near.area < THIN_FILL * near.bbox[2] * near.bbox[3]:
+                s.thin = True
     prompt_final = final_instruction(appearing_subs, variant["place"])
     report["prompt_final"] = prompt_final
     abstract_final = cv2.imread(str(final_png))
@@ -590,8 +604,14 @@ def build_plates(
         fin = out_dir / "plate_final.png"
         cv2.imwrite(str(fin), cv2.imread(passing_final[0].path))
         report["plate_final"] = str(fin)
-    else:
-        report["errors"].append("no final-plate candidate passed the object gate")
+    elif appearing_subs:
+        # No retexture held the layout (O-17: the model recolours a non-physical mix every
+        # time). The flat-pasted source IS a valid final plate: the appearing objects are
+        # exactly where and what the abstract says, just untextured -- copied, never derived.
+        fin = out_dir / "plate_final.png"
+        cv2.imwrite(str(fin), cv2.imread(str(src_final)))
+        report["plate_final"] = str(fin)
+        report["warnings"].append("final plate is the flat-pasted source: no retexture passed")
 
     (out_dir / "plate_report.json").write_text(json.dumps(report, indent=1))
     return report
