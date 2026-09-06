@@ -1,0 +1,3382 @@
+{
+ "G-12": [
+  {
+   "id": "warehouse_agv_floor",
+   "place": "a fulfilment-centre floor with a painted grid for guided robots",
+   "scale": "room",
+   "exists_anyway": "grid-marked AGV floors are standard in automated warehouses",
+   "boundary": "the painted grid itself; robots only travel cell to cell along it",
+   "lighting": "even white LED hall lighting",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "grey epoxy warehouse floor",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin grey grid lines forming ten by ten equal square cells",
+     "real": "painted yellow floor-grid lines",
+     "invariant": "with every line in exactly the same place, so the cells stay identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "grid",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the solid green square",
+     "real": "a green painted charging pad",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the solid red square",
+     "real": "a red painted dock pad",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange circle",
+     "real": "an orange box-shaped guided robot",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "agent",
+     "colours": [
+      "orange",
+      "yellow"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the three small diamond shapes (orange, purple and red)",
+     "real": "three small parcels, one orange, one purple, one red",
+     "invariant": "each in exactly its own cell, the same size, each keeping its own colour",
+     "kind": "object",
+     "expected_count": 3,
+     "key": "rewards",
+     "colours": [
+      "orange",
+      "yellow",
+      "purple",
+      "red",
+      "pink"
+     ],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "salt_pan_harvest",
+   "place": "an evaporative salt farm seen from a drone",
+   "scale": "aerial",
+   "exists_anyway": "salt pans are laid out as grids of shallow ponds separated by berms",
+   "boundary": "the earthen berms between ponds; a vehicle drives only along them",
+   "lighting": "harsh midday sun, long thin shadows",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "white crystallised salt pans",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin grey grid lines forming ten by ten equal square cells",
+     "real": "narrow earthen berms between the pans",
+     "invariant": "with every line in exactly the same place, so the cells stay identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "grid",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the solid green square",
+     "real": "a green tarpaulin laid on a pan",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the solid red square",
+     "real": "a red tarpaulin laid on a pan",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange circle",
+     "real": "an orange harvesting tractor seen from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "agent",
+     "colours": [
+      "orange",
+      "yellow"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the three small diamond shapes (orange, purple and red)",
+     "real": "three stacked salt-sack pallets wrapped in orange, purple and red",
+     "invariant": "each in exactly its own cell, the same size, each keeping its own colour",
+     "kind": "object",
+     "expected_count": 3,
+     "key": "rewards",
+     "colours": [
+      "orange",
+      "yellow",
+      "purple",
+      "red",
+      "pink"
+     ],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "tiled_floor_robot_vacuum",
+   "place": "a large tiled kitchen floor with a robot vacuum",
+   "scale": "room",
+   "exists_anyway": "robot vacuums crossing tiled floors are filmed by ceiling cameras every day",
+   "boundary": "the tile grout lines; the vacuum follows them tile to tile",
+   "lighting": "soft window daylight",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "pale ceramic floor tiles",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin grey grid lines forming ten by ten equal square cells",
+     "real": "the dark grout lines between tiles",
+     "invariant": "with every line in exactly the same place, so the cells stay identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "grid",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the solid green square",
+     "real": "a green rubber mat on one tile",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the solid red square",
+     "real": "a red rubber mat on one tile",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange circle",
+     "real": "a round orange robot vacuum",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "agent",
+     "colours": [
+      "orange",
+      "yellow"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the three small diamond shapes (orange, purple and red)",
+     "real": "three small crumpled sweet wrappers, one orange, one purple, one red",
+     "invariant": "each in exactly its own cell, the same size, each keeping its own colour",
+     "kind": "object",
+     "expected_count": 3,
+     "key": "rewards",
+     "colours": [
+      "orange",
+      "yellow",
+      "purple",
+      "red",
+      "pink"
+     ],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "orchard_planting_grid",
+   "place": "a newly planted orchard block seen from a drone",
+   "scale": "aerial",
+   "exists_anyway": "orchards are planted on a square grid with mown lanes between trees",
+   "boundary": "the mown lanes between tree squares; the cart drives only along them",
+   "lighting": "low golden evening sun",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "mown grass squares each with a young tree in the centre",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin grey grid lines forming ten by ten equal square cells",
+     "real": "bare-earth lanes between the squares",
+     "invariant": "with every line in exactly the same place, so the cells stay identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "grid",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the solid green square",
+     "real": "a green shade cloth pegged on one square",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the solid red square",
+     "real": "a red shade cloth pegged on one square",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange circle",
+     "real": "an orange utility cart seen from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "agent",
+     "colours": [
+      "orange",
+      "yellow"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the three small diamond shapes (orange, purple and red)",
+     "real": "three fruit-picking crates, one orange, one purple, one red",
+     "invariant": "each in exactly its own cell, the same size, each keeping its own colour",
+     "kind": "object",
+     "expected_count": 3,
+     "key": "rewards",
+     "colours": [
+      "orange",
+      "yellow",
+      "purple",
+      "red",
+      "pink"
+     ],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "wafer_pick_and_place",
+   "place": "a semiconductor die tray under a pick-and-place head",
+   "scale": "tabletop",
+   "exists_anyway": "pick-and-place machines move over die trays on a grid every second of the day",
+   "boundary": "the tray's cell walls; the head indexes cell to cell",
+   "lighting": "flat white cleanroom light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "a matte black plastic die tray",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin grey grid lines forming ten by ten equal square cells",
+     "real": "the raised cell walls of the tray",
+     "invariant": "with every line in exactly the same place, so the cells stay identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "grid",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the solid green square",
+     "real": "a green marker sticker on one cell",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the solid red square",
+     "real": "a red marker sticker on one cell",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange circle",
+     "real": "an orange vacuum pick-up nozzle seen from directly above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "agent",
+     "colours": [
+      "orange",
+      "yellow"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the three small diamond shapes (orange, purple and red)",
+     "real": "three small square chips, with orange, purple and red markings",
+     "invariant": "each in exactly its own cell, the same size, each keeping its own colour",
+     "kind": "object",
+     "expected_count": 3,
+     "key": "rewards",
+     "colours": [
+      "orange",
+      "yellow",
+      "purple",
+      "red",
+      "pink"
+     ],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "snowfield_supply_depot",
+   "place": "a snow depot with ploughed lanes seen from above",
+   "scale": "aerial",
+   "exists_anyway": "supply depots in snow are ploughed into grids so tracked vehicles can reach every stack",
+   "boundary": "the snow banks between ploughed lanes",
+   "lighting": "flat overcast winter light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "packed snow squares",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin grey grid lines forming ten by ten equal square cells",
+     "real": "ploughed lanes with low snow banks",
+     "invariant": "with every line in exactly the same place, so the cells stay identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "grid",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the solid green square",
+     "real": "a green tarpaulin staked on the snow",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the solid red square",
+     "real": "a red tarpaulin staked on the snow",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange circle",
+     "real": "an orange tracked snow vehicle from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "agent",
+     "colours": [
+      "orange",
+      "yellow"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the three small diamond shapes (orange, purple and red)",
+     "real": "three supply crates, one orange, one purple, one red",
+     "invariant": "each in exactly its own cell, the same size, each keeping its own colour",
+     "kind": "object",
+     "expected_count": 3,
+     "key": "rewards",
+     "colours": [
+      "orange",
+      "yellow",
+      "purple",
+      "red",
+      "pink"
+     ],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "crop_trial_plots",
+   "place": "an agricultural research station's trial plots from a drone",
+   "scale": "aerial",
+   "exists_anyway": "crop trials are sown as grids of equal plots with bare access strips",
+   "boundary": "the bare-earth access strips between plots",
+   "lighting": "bright hazy daylight",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "squares of young green crop",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin grey grid lines forming ten by ten equal square cells",
+     "real": "bare-earth access strips",
+     "invariant": "with every line in exactly the same place, so the cells stay identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "grid",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the solid green square",
+     "real": "a green sampling flag on one plot",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the solid red square",
+     "real": "a red sampling flag on one plot",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange circle",
+     "real": "an orange all-terrain quad bike from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "agent",
+     "colours": [
+      "orange",
+      "yellow"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the three small diamond shapes (orange, purple and red)",
+     "real": "three sample bags, one orange, one purple, one red",
+     "invariant": "each in exactly its own cell, the same size, each keeping its own colour",
+     "kind": "object",
+     "expected_count": 3,
+     "key": "rewards",
+     "colours": [
+      "orange",
+      "yellow",
+      "purple",
+      "red",
+      "pink"
+     ],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "airport_apron_stands",
+   "place": "an airport cargo apron with marked stands from above",
+   "scale": "aerial",
+   "exists_anyway": "aprons are painted into stands; tugs drive only along the marked lanes between them",
+   "boundary": "the painted stand markings and lanes",
+   "lighting": "flat grey daylight",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "grey concrete apron slabs",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin grey grid lines forming ten by ten equal square cells",
+     "real": "painted white stand lines and taxi lanes",
+     "invariant": "with every line in exactly the same place, so the cells stay identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "grid",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the solid green square",
+     "real": "a green painted stand",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the solid red square",
+     "real": "a red painted stand",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange circle",
+     "real": "an orange baggage tug from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "agent",
+     "colours": [
+      "orange",
+      "yellow"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the three small diamond shapes (orange, purple and red)",
+     "real": "three cargo containers, one orange, one purple, one red",
+     "invariant": "each in exactly its own cell, the same size, each keeping its own colour",
+     "kind": "object",
+     "expected_count": 3,
+     "key": "rewards",
+     "colours": [
+      "orange",
+      "yellow",
+      "purple",
+      "red",
+      "pink"
+     ],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "cargo_ship_hatches",
+   "place": "a container ship's deck of hatch covers from a crane camera",
+   "scale": "aerial",
+   "exists_anyway": "ship decks are a grid of hatch covers, and deck gantries move along them",
+   "boundary": "the raised coamings around each hatch",
+   "lighting": "cool harbour daylight",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "steel hatch covers painted grey",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin grey grid lines forming ten by ten equal square cells",
+     "real": "the raised coamings between hatches",
+     "invariant": "with every line in exactly the same place, so the cells stay identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "grid",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the solid green square",
+     "real": "a green painted hatch",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the solid red square",
+     "real": "a red painted hatch",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange circle",
+     "real": "an orange deck crane trolley from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "agent",
+     "colours": [
+      "orange",
+      "yellow"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the three small diamond shapes (orange, purple and red)",
+     "real": "three shipping containers, one orange, one purple, one red",
+     "invariant": "each in exactly its own cell, the same size, each keeping its own colour",
+     "kind": "object",
+     "expected_count": 3,
+     "key": "rewards",
+     "colours": [
+      "orange",
+      "yellow",
+      "purple",
+      "red",
+      "pink"
+     ],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "hospital_ward_bays",
+   "place": "a hospital ward floor with taped bays and a delivery robot",
+   "scale": "room",
+   "exists_anyway": "hospital delivery robots follow taped floor grids between bays",
+   "boundary": "the taped bay boundaries",
+   "lighting": "even fluorescent light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "pale vinyl hospital floor",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin grey grid lines forming ten by ten equal square cells",
+     "real": "yellow floor tape marking equal bays",
+     "invariant": "with every line in exactly the same place, so the cells stay identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "grid",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the solid green square",
+     "real": "a green rubber floor mat",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the solid red square",
+     "real": "a red rubber floor mat",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange circle",
+     "real": "an orange autonomous delivery cart from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "agent",
+     "colours": [
+      "orange",
+      "yellow"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the three small diamond shapes (orange, purple and red)",
+     "real": "three medical supply boxes, one orange, one purple, one red",
+     "invariant": "each in exactly its own cell, the same size, each keeping its own colour",
+     "kind": "object",
+     "expected_count": 3,
+     "key": "rewards",
+     "colours": [
+      "orange",
+      "yellow",
+      "purple",
+      "red",
+      "pink"
+     ],
+     "pick": "all"
+    }
+   ]
+  }
+ ],
+ "O-15": [
+  {
+   "id": "curling_house_stone",
+   "place": "an indoor curling sheet with the boards around it",
+   "scale": "room",
+   "exists_anyway": "curling is played on a bounded sheet and filmed from overhead",
+   "boundary": "the sheet's side boards and end boards",
+   "lighting": "cool even arena light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white field inside the border",
+     "real": "pebbled white curling ice",
+     "invariant": "covering the whole interior",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin dark square border",
+     "real": "the wooden side and end boards",
+     "invariant": "as the four walls of exactly the same size and position, the only boundary",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green circle",
+     "real": "a round green-handled curling stone from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "ball",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange arrow touching the circle",
+     "real": "a curling broom lying on the ice pointing the way",
+     "invariant": "as something real that would launch it in that direction, in exactly that place",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "arrow",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "shuffleboard_court",
+   "place": "an outdoor shuffleboard court on a cruise deck",
+   "scale": "yard",
+   "exists_anyway": "shuffleboard courts are bounded rectangles filmed from the deck above",
+   "boundary": "the raised timber edging of the court",
+   "lighting": "bright sun with soft shade",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white field inside the border",
+     "real": "smooth painted concrete court surface",
+     "invariant": "covering the whole interior",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin dark square border",
+     "real": "the raised timber edge rails",
+     "invariant": "as the four walls of exactly the same size and position, the only boundary",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green circle",
+     "real": "a green shuffleboard disc",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "ball",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange arrow touching the circle",
+     "real": "a shuffleboard cue lying on the court pointing the way",
+     "invariant": "as something real that would launch it in that direction, in exactly that place",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "arrow",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "dry_fountain_basin",
+   "place": "an empty plaza fountain basin seen from a drone",
+   "scale": "aerial",
+   "exists_anyway": "dry fountain basins are bounded by a stone lip and are common in plazas",
+   "boundary": "the stone lip of the basin",
+   "lighting": "flat overcast daylight",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white field inside the border",
+     "real": "the basin's pale stone floor",
+     "invariant": "covering the whole interior",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin dark square border",
+     "real": "the low stone lip of the basin",
+     "invariant": "as the four walls of exactly the same size and position, the only boundary",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green circle",
+     "real": "a green rubber ball",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "ball",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange arrow touching the circle",
+     "real": "a child's push-scooter lying on the basin floor pointing the way",
+     "invariant": "as something real that would launch it in that direction, in exactly that place",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "arrow",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "dice_tray_leather",
+   "place": "a leather dice tray on a games table",
+   "scale": "tabletop",
+   "exists_anyway": "dice trays are the real object that keeps a rolling piece inside four walls",
+   "boundary": "the tray's padded walls",
+   "lighting": "warm lamp light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white field inside the border",
+     "real": "green-free tan suede tray floor",
+     "invariant": "covering the whole interior",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin dark square border",
+     "real": "the tray's raised padded leather walls",
+     "invariant": "as the four walls of exactly the same size and position, the only boundary",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green circle",
+     "real": "a green marble",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "ball",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange arrow touching the circle",
+     "real": "a small wooden dice cup tipped on its side pointing the way",
+     "invariant": "as something real that would launch it in that direction, in exactly that place",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "arrow",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "livestock_handling_yard",
+   "place": "a square cattle handling yard seen from a drone",
+   "scale": "yard",
+   "exists_anyway": "handling yards are fenced squares; a loose animal runs along the fence",
+   "boundary": "the steel rail fence",
+   "lighting": "hazy afternoon sun",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white field inside the border",
+     "real": "hard-packed dirt",
+     "invariant": "covering the whole interior",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin dark square border",
+     "real": "the galvanised steel rail fence",
+     "invariant": "as the four walls of exactly the same size and position, the only boundary",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green circle",
+     "real": "a round green hay bale seen from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "ball",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange arrow touching the circle",
+     "real": "a farm gate swung open pointing the way",
+     "invariant": "as something real that would launch it in that direction, in exactly that place",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "arrow",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "agv_calibration_bay",
+   "place": "a robotics lab's fenced test floor",
+   "scale": "room",
+   "exists_anyway": "robot test bays are fenced squares with padded barriers",
+   "boundary": "the padded safety barriers",
+   "lighting": "flat white lab light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white field inside the border",
+     "real": "grey rubber floor matting",
+     "invariant": "covering the whole interior",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin dark square border",
+     "real": "yellow-and-black padded safety barriers",
+     "invariant": "as the four walls of exactly the same size and position, the only boundary",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green circle",
+     "real": "a green spherical rolling robot",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "ball",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange arrow touching the circle",
+     "real": "a launch ramp on the floor pointing the way",
+     "invariant": "as something real that would launch it in that direction, in exactly that place",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "arrow",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "courtyard_patio",
+   "place": "a walled residential courtyard from a rooftop camera",
+   "scale": "yard",
+   "exists_anyway": "walled patios are everywhere and get filmed from above by security cameras",
+   "boundary": "the courtyard walls",
+   "lighting": "soft evening light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white field inside the border",
+     "real": "sandstone paving",
+     "invariant": "covering the whole interior",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin dark square border",
+     "real": "the low rendered courtyard walls",
+     "invariant": "as the four walls of exactly the same size and position, the only boundary",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green circle",
+     "real": "a green football",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "ball",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange arrow touching the circle",
+     "real": "a garden broom lying on the paving pointing the way",
+     "invariant": "as something real that would launch it in that direction, in exactly that place",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "arrow",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "swimming_pool_drained",
+   "place": "a drained square swimming pool from a diving-board camera",
+   "scale": "yard",
+   "exists_anyway": "drained pools are bounded by their own walls and often filmed for maintenance",
+   "boundary": "the tiled pool walls",
+   "lighting": "bright sun with hard shadows",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white field inside the border",
+     "real": "pale blue pool-floor tiles",
+     "invariant": "covering the whole interior",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin dark square border",
+     "real": "the tiled pool walls with a coping edge",
+     "invariant": "as the four walls of exactly the same size and position, the only boundary",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green circle",
+     "real": "a green rubber ball",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "ball",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange arrow touching the circle",
+     "real": "a pool skimmer pole lying on the tiles pointing the way",
+     "invariant": "as something real that would launch it in that direction, in exactly that place",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "arrow",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "bumper_pool_arena",
+   "place": "a bumper-car arena floor between sessions",
+   "scale": "room",
+   "exists_anyway": "bumper-car arenas are bounded rectangles filmed from the rafters",
+   "boundary": "the rubber-faced arena barrier",
+   "lighting": "coloured fairground lighting",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white field inside the border",
+     "real": "polished steel arena floor",
+     "invariant": "covering the whole interior",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin dark square border",
+     "real": "the black rubber-faced arena barrier",
+     "invariant": "as the four walls of exactly the same size and position, the only boundary",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green circle",
+     "real": "a green bumper car from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "ball",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange arrow touching the circle",
+     "real": "a chalk arrow drawn on the floor by the operator",
+     "invariant": "as something real that would launch it in that direction, in exactly that place",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "arrow",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "greenhouse_gravel_bed",
+   "place": "a walled gravel propagation bed in a greenhouse",
+   "scale": "room",
+   "exists_anyway": "greenhouse beds are bounded by low walls and photographed from the roof walkway",
+   "boundary": "the bed's low concrete walls",
+   "lighting": "diffuse greenhouse light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white field inside the border",
+     "real": "fine pale gravel",
+     "invariant": "covering the whole interior",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin dark square border",
+     "real": "the low concrete bed walls",
+     "invariant": "as the four walls of exactly the same size and position, the only boundary",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green circle",
+     "real": "a green watering can seen from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "ball",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small orange arrow touching the circle",
+     "real": "a hose lying across the gravel pointing the way",
+     "invariant": "as something real that would launch it in that direction, in exactly that place",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "arrow",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  }
+ ],
+ "O-17": [
+  {
+   "id": "lighting_gel_light_table",
+   "place": "two round theatre lighting gels on a light table",
+   "scale": "tabletop",
+   "exists_anyway": "gel filters are sorted and overlapped on light tables in every theatre",
+   "boundary": "the light table's frame",
+   "lighting": "backlit white panel",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "a glowing white light-table panel with a steel frame",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the dark red-orange circle",
+     "real": "a round dark red-orange lighting gel",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_a",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "topmost"
+    },
+    {
+     "abstract": "the lighter salmon-pink circle",
+     "real": "a round salmon-pink lighting gel",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_b",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "bottommost"
+    },
+    {
+     "abstract": "the region where the two circles will overlap",
+     "real": "the overlap of the two gels",
+     "invariant": "which must show exactly the colour the source shows there, whatever a real material would do",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "overlap",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "pool_floats_drift",
+   "place": "two round pool floats drifting together in a pool",
+   "scale": "yard",
+   "exists_anyway": "pool floats drift and touch in every backyard pool",
+   "boundary": "the pool edge",
+   "lighting": "bright sun",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "still light-blue pool water seen from above",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the dark red-orange circle",
+     "real": "a round dark red-orange inflatable float",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_a",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "topmost"
+    },
+    {
+     "abstract": "the lighter salmon-pink circle",
+     "real": "a round salmon-pink inflatable float",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_b",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "bottommost"
+    },
+    {
+     "abstract": "the region where the two circles will overlap",
+     "real": "where the floats overlap",
+     "invariant": "which must show exactly the colour the source shows there, whatever a real material would do",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "overlap",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "magnetic_beads_microscope",
+   "place": "two coloured microbeads under a microscope",
+   "scale": "micro",
+   "exists_anyway": "magnetic beads are drawn together under a microscope in biophysics labs",
+   "boundary": "the field of view",
+   "lighting": "bright-field microscope illumination",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "a bright-field microscope background",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the dark red-orange circle",
+     "real": "a round dark red-orange microbead",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_a",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "topmost"
+    },
+    {
+     "abstract": "the lighter salmon-pink circle",
+     "real": "a round salmon-pink microbead",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_b",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "bottommost"
+    },
+    {
+     "abstract": "the region where the two circles will overlap",
+     "real": "where the beads overlap",
+     "invariant": "which must show exactly the colour the source shows there, whatever a real material would do",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "overlap",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "latte_art_drops",
+   "place": "two drops of coloured syrup on milk foam",
+   "scale": "tabletop",
+   "exists_anyway": "syrup drops on foam are poured and merge in cafes daily",
+   "boundary": "the cup rim",
+   "lighting": "warm cafe light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "smooth white milk foam in a wide cup",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the dark red-orange circle",
+     "real": "a round drop of dark red-orange syrup",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_a",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "topmost"
+    },
+    {
+     "abstract": "the lighter salmon-pink circle",
+     "real": "a round drop of salmon-pink syrup",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_b",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "bottommost"
+    },
+    {
+     "abstract": "the region where the two circles will overlap",
+     "real": "where the drops merge",
+     "invariant": "which must show exactly the colour the source shows there, whatever a real material would do",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "overlap",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "stage_spotlights_floor",
+   "place": "two spotlight pools on a black stage floor",
+   "scale": "room",
+   "exists_anyway": "two follow-spots crossing on a stage is a nightly sight",
+   "boundary": "the stage edge",
+   "lighting": "dark theatre with two spots",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "a matte black stage floor",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the dark red-orange circle",
+     "real": "a round pool of dark red-orange spotlight",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_a",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "topmost"
+    },
+    {
+     "abstract": "the lighter salmon-pink circle",
+     "real": "a round pool of salmon-pink spotlight",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_b",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "bottommost"
+    },
+    {
+     "abstract": "the region where the two circles will overlap",
+     "real": "where the two spotlight pools overlap",
+     "invariant": "which must show exactly the colour the source shows there, whatever a real material would do",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "overlap",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "paint_test_puddles",
+   "place": "two puddles of wet paint on a test board",
+   "scale": "yard",
+   "exists_anyway": "coatings labs pour test puddles that run together",
+   "boundary": "the board's edge",
+   "lighting": "flat daylight",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "a white primed test board",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the dark red-orange circle",
+     "real": "a round puddle of dark red-orange paint",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_a",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "topmost"
+    },
+    {
+     "abstract": "the lighter salmon-pink circle",
+     "real": "a round puddle of salmon-pink paint",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_b",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "bottommost"
+    },
+    {
+     "abstract": "the region where the two circles will overlap",
+     "real": "where the paints meet",
+     "invariant": "which must show exactly the colour the source shows there, whatever a real material would do",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "overlap",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "ice_rink_curling_stones",
+   "place": "two round coloured discs sliding on an ice sheet",
+   "scale": "room",
+   "exists_anyway": "two stones sliding together on ice is a real collision people film",
+   "boundary": "the rink boards",
+   "lighting": "cool arena light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "white ice",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the dark red-orange circle",
+     "real": "a round dark red-orange stone from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_a",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "topmost"
+    },
+    {
+     "abstract": "the lighter salmon-pink circle",
+     "real": "a round salmon-pink stone from above",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_b",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "bottommost"
+    },
+    {
+     "abstract": "the region where the two circles will overlap",
+     "real": "where the stones overlap in the picture",
+     "invariant": "which must show exactly the colour the source shows there, whatever a real material would do",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "overlap",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "oil_drops_on_water",
+   "place": "two oil drops on a water tray",
+   "scale": "tabletop",
+   "exists_anyway": "oil drops on water are a classic kitchen-table experiment",
+   "boundary": "the tray edge",
+   "lighting": "soft daylight",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "a shallow white tray of still water",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the dark red-orange circle",
+     "real": "a round drop of dark red-orange tinted oil",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_a",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "topmost"
+    },
+    {
+     "abstract": "the lighter salmon-pink circle",
+     "real": "a round drop of salmon-pink tinted oil",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_b",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "bottommost"
+    },
+    {
+     "abstract": "the region where the two circles will overlap",
+     "real": "where the drops merge",
+     "invariant": "which must show exactly the colour the source shows there, whatever a real material would do",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "overlap",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "gym_mats_floor",
+   "place": "two round gym mats on a sports-hall floor",
+   "scale": "room",
+   "exists_anyway": "round mats get slid together across gym floors",
+   "boundary": "the hall walls",
+   "lighting": "even hall lighting",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "a pale wooden sports-hall floor",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the dark red-orange circle",
+     "real": "a round dark red-orange gym mat",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_a",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "topmost"
+    },
+    {
+     "abstract": "the lighter salmon-pink circle",
+     "real": "a round salmon-pink gym mat",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_b",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "bottommost"
+    },
+    {
+     "abstract": "the region where the two circles will overlap",
+     "real": "where the mats overlap",
+     "invariant": "which must show exactly the colour the source shows there, whatever a real material would do",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "overlap",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "dye_drops_petri",
+   "place": "two dye drops on an agar plate",
+   "scale": "micro",
+   "exists_anyway": "dye drops diffusing together on agar is a school-lab staple",
+   "boundary": "the dish rim",
+   "lighting": "lab bench light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white background",
+     "real": "a clear agar plate over white",
+     "invariant": "covering the whole frame",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the dark red-orange circle",
+     "real": "a round drop of dark red-orange dye",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_a",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "topmost"
+    },
+    {
+     "abstract": "the lighter salmon-pink circle",
+     "real": "a round drop of salmon-pink dye",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "disc_b",
+     "colours": [
+      "red",
+      "orange",
+      "pink"
+     ],
+     "pick": "bottommost"
+    },
+    {
+     "abstract": "the region where the two circles will overlap",
+     "real": "where the dyes meet",
+     "invariant": "which must show exactly the colour the source shows there, whatever a real material would do",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "overlap",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  }
+ ],
+ "O-18": [
+  {
+   "id": "refraction_tank_milk",
+   "place": "a laser refraction tank of milky water on a bench",
+   "scale": "tabletop",
+   "exists_anyway": "the classic school demonstration: a laser into a tank of water clouded with a drop of milk",
+   "boundary": "the tank walls",
+   "lighting": "dim lab with the beam glowing",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white area above the horizontal line",
+     "real": "the dark bench surface above the tank",
+     "invariant": "covering the whole upper part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "upper",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the white area below the horizontal line",
+     "real": "milky water inside a clear acrylic tank",
+     "invariant": "covering the whole lower part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "lower",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin horizontal line with short hatch marks",
+     "real": "the water surface, as the tank's near edge",
+     "invariant": "as the exact boundary between the two, at exactly the same height",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "interface",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin blue line coming down from the top",
+     "real": "a thin bright red laser beam",
+     "invariant": "at exactly the same angle and position, ending exactly where it meets the boundary",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "incident",
+     "colours": [
+      "blue",
+      "teal",
+      "purple"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the thin red line that grows downward from that point",
+     "real": "the continuing laser beam inside the water",
+     "invariant": "at exactly its angle, from exactly that point, as long as the source shows it",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "refracted",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the small text label near the boundary",
+     "real": "nothing",
+     "invariant": "removed, leaving the surface plain",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "label",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "swimming_pool_sunbeam",
+   "place": "a sunbeam entering a clear pool, seen from the pool deck",
+   "scale": "yard",
+   "exists_anyway": "sunbeams bend into swimming pools every afternoon",
+   "boundary": "the pool wall",
+   "lighting": "strong low sun",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white area above the horizontal line",
+     "real": "pale pool-deck tiles",
+     "invariant": "covering the whole upper part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "upper",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the white area below the horizontal line",
+     "real": "clear blue pool water",
+     "invariant": "covering the whole lower part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "lower",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin horizontal line with short hatch marks",
+     "real": "the pool's water surface at the wall",
+     "invariant": "as the exact boundary between the two, at exactly the same height",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "interface",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin blue line coming down from the top",
+     "real": "a thin bright shaft of sunlight through mist",
+     "invariant": "at exactly the same angle and position, ending exactly where it meets the boundary",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "incident",
+     "colours": [
+      "blue",
+      "teal",
+      "purple"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the thin red line that grows downward from that point",
+     "real": "the continuing shaft of light under water",
+     "invariant": "at exactly its angle, from exactly that point, as long as the source shows it",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "refracted",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the small text label near the boundary",
+     "real": "nothing",
+     "invariant": "removed, leaving the surface plain",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "label",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "glass_block_optics_bench",
+   "place": "a laser into a glass block on an optics bench",
+   "scale": "tabletop",
+   "exists_anyway": "it is the textbook optics experiment",
+   "boundary": "the block's edge",
+   "lighting": "dark bench with the beam glowing",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white area above the horizontal line",
+     "real": "the dark anodised bench",
+     "invariant": "covering the whole upper part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "upper",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the white area below the horizontal line",
+     "real": "a clear polished glass block",
+     "invariant": "covering the whole lower part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "lower",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin horizontal line with short hatch marks",
+     "real": "the block's top face",
+     "invariant": "as the exact boundary between the two, at exactly the same height",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "interface",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin blue line coming down from the top",
+     "real": "a thin bright red laser beam",
+     "invariant": "at exactly the same angle and position, ending exactly where it meets the boundary",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "incident",
+     "colours": [
+      "blue",
+      "teal",
+      "purple"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the thin red line that grows downward from that point",
+     "real": "the continuing laser beam inside the glass",
+     "invariant": "at exactly its angle, from exactly that point, as long as the source shows it",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "refracted",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the small text label near the boundary",
+     "real": "nothing",
+     "invariant": "removed, leaving the surface plain",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "label",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "aquarium_torch",
+   "place": "a torch beam into a fish tank in a dark room",
+   "scale": "room",
+   "exists_anyway": "shining a torch into a tank is something every child has done",
+   "boundary": "the tank glass",
+   "lighting": "dark room, torch beam visible in dust",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white area above the horizontal line",
+     "real": "the dim room above the tank",
+     "invariant": "covering the whole upper part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "upper",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the white area below the horizontal line",
+     "real": "clear water in a glass tank with fine sediment",
+     "invariant": "covering the whole lower part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "lower",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin horizontal line with short hatch marks",
+     "real": "the water surface",
+     "invariant": "as the exact boundary between the two, at exactly the same height",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "interface",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin blue line coming down from the top",
+     "real": "a thin bright white torch beam",
+     "invariant": "at exactly the same angle and position, ending exactly where it meets the boundary",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "incident",
+     "colours": [
+      "blue",
+      "teal",
+      "purple"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the thin red line that grows downward from that point",
+     "real": "the continuing beam under water",
+     "invariant": "at exactly its angle, from exactly that point, as long as the source shows it",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "refracted",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the small text label near the boundary",
+     "real": "nothing",
+     "invariant": "removed, leaving the surface plain",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "label",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "ice_hole_sunlight",
+   "place": "sunlight entering a hole cut in lake ice",
+   "scale": "yard",
+   "exists_anyway": "ice fishers see light bend into the water through the hole",
+   "boundary": "the hole's rim",
+   "lighting": "bright winter sun",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white area above the horizontal line",
+     "real": "snow-covered lake ice",
+     "invariant": "covering the whole upper part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "upper",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the white area below the horizontal line",
+     "real": "dark clear lake water in the hole",
+     "invariant": "covering the whole lower part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "lower",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin horizontal line with short hatch marks",
+     "real": "the water surface in the hole",
+     "invariant": "as the exact boundary between the two, at exactly the same height",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "interface",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin blue line coming down from the top",
+     "real": "a thin bright shaft of sunlight",
+     "invariant": "at exactly the same angle and position, ending exactly where it meets the boundary",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "incident",
+     "colours": [
+      "blue",
+      "teal",
+      "purple"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the thin red line that grows downward from that point",
+     "real": "the continuing shaft under the water",
+     "invariant": "at exactly its angle, from exactly that point, as long as the source shows it",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "refracted",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the small text label near the boundary",
+     "real": "nothing",
+     "invariant": "removed, leaving the surface plain",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "label",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "gelatin_dessert_laser",
+   "place": "a laser pointer into a clear gelatin block",
+   "scale": "tabletop",
+   "exists_anyway": "a laser through jelly is a popular kitchen physics demo",
+   "boundary": "the jelly's edge",
+   "lighting": "dim kitchen, beam glowing",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white area above the horizontal line",
+     "real": "a white plate",
+     "invariant": "covering the whole upper part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "upper",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the white area below the horizontal line",
+     "real": "a clear pale gelatin block",
+     "invariant": "covering the whole lower part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "lower",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin horizontal line with short hatch marks",
+     "real": "the jelly's top face",
+     "invariant": "as the exact boundary between the two, at exactly the same height",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "interface",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin blue line coming down from the top",
+     "real": "a thin bright green laser beam",
+     "invariant": "at exactly the same angle and position, ending exactly where it meets the boundary",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "incident",
+     "colours": [
+      "blue",
+      "teal",
+      "purple"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the thin red line that grows downward from that point",
+     "real": "the continuing beam inside the jelly",
+     "invariant": "at exactly its angle, from exactly that point, as long as the source shows it",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "refracted",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the small text label near the boundary",
+     "real": "nothing",
+     "invariant": "removed, leaving the surface plain",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "label",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "oil_layer_beaker",
+   "place": "a laser into a beaker of clear oil",
+   "scale": "tabletop",
+   "exists_anyway": "oil-layer refraction is a standard lab bench demonstration",
+   "boundary": "the beaker wall",
+   "lighting": "dark lab bench",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white area above the horizontal line",
+     "real": "the dark bench",
+     "invariant": "covering the whole upper part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "upper",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the white area below the horizontal line",
+     "real": "clear golden oil in a glass beaker",
+     "invariant": "covering the whole lower part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "lower",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin horizontal line with short hatch marks",
+     "real": "the oil surface",
+     "invariant": "as the exact boundary between the two, at exactly the same height",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "interface",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin blue line coming down from the top",
+     "real": "a thin bright red laser beam",
+     "invariant": "at exactly the same angle and position, ending exactly where it meets the boundary",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "incident",
+     "colours": [
+      "blue",
+      "teal",
+      "purple"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the thin red line that grows downward from that point",
+     "real": "the continuing beam inside the oil",
+     "invariant": "at exactly its angle, from exactly that point, as long as the source shows it",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "refracted",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the small text label near the boundary",
+     "real": "nothing",
+     "invariant": "removed, leaving the surface plain",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "label",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "fog_tank_laser",
+   "place": "a laser into a fog-filled acrylic tank",
+   "scale": "tabletop",
+   "exists_anyway": "fog tanks are how optics demos make beams visible",
+   "boundary": "the tank walls",
+   "lighting": "dark room, fog glowing",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white area above the horizontal line",
+     "real": "the dark room above the tank",
+     "invariant": "covering the whole upper part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "upper",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the white area below the horizontal line",
+     "real": "dense white fog inside a clear tank",
+     "invariant": "covering the whole lower part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "lower",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin horizontal line with short hatch marks",
+     "real": "the tank's top edge",
+     "invariant": "as the exact boundary between the two, at exactly the same height",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "interface",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin blue line coming down from the top",
+     "real": "a thin bright red laser beam",
+     "invariant": "at exactly the same angle and position, ending exactly where it meets the boundary",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "incident",
+     "colours": [
+      "blue",
+      "teal",
+      "purple"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the thin red line that grows downward from that point",
+     "real": "the continuing beam through the fog",
+     "invariant": "at exactly its angle, from exactly that point, as long as the source shows it",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "refracted",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the small text label near the boundary",
+     "real": "nothing",
+     "invariant": "removed, leaving the surface plain",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "label",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "river_shallows_sun",
+   "place": "sunlight entering clear river shallows, from a bridge",
+   "scale": "yard",
+   "exists_anyway": "beams of sun bend into clear shallows under every bridge",
+   "boundary": "the river bank",
+   "lighting": "bright sun",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white area above the horizontal line",
+     "real": "pale pebbles on the bank",
+     "invariant": "covering the whole upper part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "upper",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the white area below the horizontal line",
+     "real": "clear shallow river water over gravel",
+     "invariant": "covering the whole lower part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "lower",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin horizontal line with short hatch marks",
+     "real": "the water's edge",
+     "invariant": "as the exact boundary between the two, at exactly the same height",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "interface",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin blue line coming down from the top",
+     "real": "a thin bright shaft of sunlight",
+     "invariant": "at exactly the same angle and position, ending exactly where it meets the boundary",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "incident",
+     "colours": [
+      "blue",
+      "teal",
+      "purple"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the thin red line that grows downward from that point",
+     "real": "the continuing shaft under the water",
+     "invariant": "at exactly its angle, from exactly that point, as long as the source shows it",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "refracted",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the small text label near the boundary",
+     "real": "nothing",
+     "invariant": "removed, leaving the surface plain",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "label",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "car_windscreen_headlight",
+   "place": "a headlight beam entering a rain-wet windscreen",
+   "scale": "room",
+   "exists_anyway": "headlights refract through wet glass every night",
+   "boundary": "the windscreen frame",
+   "lighting": "night, beam visible in rain",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white area above the horizontal line",
+     "real": "dark night air with fine rain",
+     "invariant": "covering the whole upper part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "upper",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the white area below the horizontal line",
+     "real": "thick clear laminated glass",
+     "invariant": "covering the whole lower part",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "lower",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin horizontal line with short hatch marks",
+     "real": "the glass surface",
+     "invariant": "as the exact boundary between the two, at exactly the same height",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "interface",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thin blue line coming down from the top",
+     "real": "a thin bright white headlight beam",
+     "invariant": "at exactly the same angle and position, ending exactly where it meets the boundary",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "incident",
+     "colours": [
+      "blue",
+      "teal",
+      "purple"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the thin red line that grows downward from that point",
+     "real": "the continuing beam inside the glass",
+     "invariant": "at exactly its angle, from exactly that point, as long as the source shows it",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "refracted",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the small text label near the boundary",
+     "real": "nothing",
+     "invariant": "removed, leaving the surface plain",
+     "kind": "annotation",
+     "expected_count": null,
+     "key": "label",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  }
+ ],
+ "O-39": [
+  {
+   "id": "corn_maze_flags",
+   "place": "a corn maze from a drone with marker flags",
+   "scale": "aerial",
+   "exists_anyway": "corn mazes exist for their own sake and are filmed by drone",
+   "boundary": "the standing corn walls",
+   "lighting": "late-summer sun",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white corridors",
+     "real": "mown dirt paths",
+     "invariant": "covering every corridor",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thick black maze walls",
+     "real": "tall standing corn",
+     "invariant": "with every wall and every gap in exactly the same place, so the maze is identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green dot at the left",
+     "real": "a green flag",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small red flag at the right",
+     "real": "a small red flag",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red",
+      "pink"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the yellow dots that will appear along the corridors",
+     "real": "small yellow marker flags",
+     "invariant": "each one exactly where and when the source places it, staying once placed",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "trail",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "office_cubicle_grid",
+   "place": "an open-plan office floor of partitions from a ceiling camera",
+   "scale": "room",
+   "exists_anyway": "cubicle partitions form real mazes on office floors",
+   "boundary": "the partition walls",
+   "lighting": "even office lighting",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white corridors",
+     "real": "grey carpet tile aisles",
+     "invariant": "covering every corridor",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thick black maze walls",
+     "real": "grey fabric partition walls",
+     "invariant": "with every wall and every gap in exactly the same place, so the maze is identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green dot at the left",
+     "real": "a green cushion on the floor",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small red flag at the right",
+     "real": "a small red flag on a stand",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red",
+      "pink"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the yellow dots that will appear along the corridors",
+     "real": "yellow sticky notes on the floor",
+     "invariant": "each one exactly where and when the source places it, staying once placed",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "trail",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "indoor_karting_barriers",
+   "place": "an indoor karting circuit of modular barriers from the rafters",
+   "scale": "room",
+   "exists_anyway": "karting circuits are built from movable barriers into maze-like layouts",
+   "boundary": "the plastic barriers",
+   "lighting": "flat hall lighting",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white corridors",
+     "real": "dark asphalt",
+     "invariant": "covering every corridor",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thick black maze walls",
+     "real": "red-and-white plastic track barriers",
+     "invariant": "with every wall and every gap in exactly the same place, so the maze is identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green dot at the left",
+     "real": "a green painted start box",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small red flag at the right",
+     "real": "a small red chequered flag",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red",
+      "pink"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the yellow dots that will appear along the corridors",
+     "real": "yellow track cones",
+     "invariant": "each one exactly where and when the source places it, staying once placed",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "trail",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "archaeological_walkways",
+   "place": "an excavation site of trenches and baulks from above",
+   "scale": "yard",
+   "exists_anyway": "dig sites are grids of trenches separated by earth baulks",
+   "boundary": "the earth baulks",
+   "lighting": "hard morning sun",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white corridors",
+     "real": "sandy trench floors",
+     "invariant": "covering every corridor",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thick black maze walls",
+     "real": "unexcavated earth baulks",
+     "invariant": "with every wall and every gap in exactly the same place, so the maze is identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green dot at the left",
+     "real": "a green survey marker",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small red flag at the right",
+     "real": "a small red survey flag",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red",
+      "pink"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the yellow dots that will appear along the corridors",
+     "real": "yellow find-marker pegs",
+     "invariant": "each one exactly where and when the source places it, staying once placed",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "trail",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "server_room_aisles",
+   "place": "a data-centre hall of rack rows from the ceiling",
+   "scale": "room",
+   "exists_anyway": "rack rows and containment doors make real corridors",
+   "boundary": "the rack rows",
+   "lighting": "cool white LED light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white corridors",
+     "real": "white raised-floor tiles",
+     "invariant": "covering every corridor",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thick black maze walls",
+     "real": "black server rack rows",
+     "invariant": "with every wall and every gap in exactly the same place, so the maze is identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green dot at the left",
+     "real": "a green floor sticker",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small red flag at the right",
+     "real": "a small red floor flag",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red",
+      "pink"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the yellow dots that will appear along the corridors",
+     "real": "yellow cable-marker discs",
+     "invariant": "each one exactly where and when the source places it, staying once placed",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "trail",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "water_treatment_baffles",
+   "place": "a water-treatment settling tank with baffle walls from above",
+   "scale": "yard",
+   "exists_anyway": "baffled tanks are built as serpentine mazes to slow water",
+   "boundary": "the concrete baffles",
+   "lighting": "flat overcast light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white corridors",
+     "real": "still dark water channels",
+     "invariant": "covering every corridor",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thick black maze walls",
+     "real": "concrete baffle walls",
+     "invariant": "with every wall and every gap in exactly the same place, so the maze is identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green dot at the left",
+     "real": "a green float",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small red flag at the right",
+     "real": "a small red float flag",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red",
+      "pink"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the yellow dots that will appear along the corridors",
+     "real": "yellow tracer floats",
+     "invariant": "each one exactly where and when the source places it, staying once placed",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "trail",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "hedge_maze_stakes",
+   "place": "a formal hedge maze from a drone",
+   "scale": "aerial",
+   "exists_anyway": "hedge mazes exist for their own sake",
+   "boundary": "the clipped hedges",
+   "lighting": "soft overcast daylight",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white corridors",
+     "real": "fine gravel paths",
+     "invariant": "covering every corridor",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thick black maze walls",
+     "real": "clipped boxwood hedges",
+     "invariant": "with every wall and every gap in exactly the same place, so the maze is identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green dot at the left",
+     "real": "a green gate marker",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small red flag at the right",
+     "real": "a small red pennant",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red",
+      "pink"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the yellow dots that will appear along the corridors",
+     "real": "yellow garden stakes",
+     "invariant": "each one exactly where and when the source places it, staying once placed",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "trail",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "baggage_hall_chutes",
+   "place": "an airport baggage hall of conveyor walls from above",
+   "scale": "room",
+   "exists_anyway": "baggage halls are mazes of conveyors and guards",
+   "boundary": "the conveyor guard walls",
+   "lighting": "even industrial light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white corridors",
+     "real": "grey concrete floor",
+     "invariant": "covering every corridor",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thick black maze walls",
+     "real": "steel conveyor guard walls",
+     "invariant": "with every wall and every gap in exactly the same place, so the maze is identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green dot at the left",
+     "real": "a green painted mark",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small red flag at the right",
+     "real": "a small red flag on a post",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red",
+      "pink"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the yellow dots that will appear along the corridors",
+     "real": "yellow tote markers",
+     "invariant": "each one exactly where and when the source places it, staying once placed",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "trail",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "dog_agility_course",
+   "place": "a dog agility course of low hurdles from a gantry camera",
+   "scale": "yard",
+   "exists_anyway": "agility courses are laid out as walled corridors",
+   "boundary": "the low white hurdle walls",
+   "lighting": "bright arena light",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white corridors",
+     "real": "green artificial turf",
+     "invariant": "covering every corridor",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thick black maze walls",
+     "real": "low white hurdle boards",
+     "invariant": "with every wall and every gap in exactly the same place, so the maze is identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green dot at the left",
+     "real": "a green start mat",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small red flag at the right",
+     "real": "a small red finish flag",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red",
+      "pink"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the yellow dots that will appear along the corridors",
+     "real": "yellow tennis balls",
+     "invariant": "each one exactly where and when the source places it, staying once placed",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "trail",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  },
+  {
+   "id": "container_yard_lanes",
+   "place": "a container yard of stacked rows from a drone",
+   "scale": "aerial",
+   "exists_anyway": "container yards are mazes of stacked rows",
+   "boundary": "the container stacks",
+   "lighting": "hazy port daylight",
+   "hazards": [],
+   "element_map": [
+    {
+     "abstract": "the white corridors",
+     "real": "grey concrete lanes",
+     "invariant": "covering every corridor",
+     "kind": "ground",
+     "expected_count": null,
+     "key": "ground",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the thick black maze walls",
+     "real": "stacked steel shipping containers",
+     "invariant": "with every wall and every gap in exactly the same place, so the maze is identical",
+     "kind": "structure",
+     "expected_count": null,
+     "key": "walls",
+     "colours": [],
+     "pick": "all"
+    },
+    {
+     "abstract": "the green dot at the left",
+     "real": "a green painted mark",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "start",
+     "colours": [
+      "green"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the small red flag at the right",
+     "real": "a small red flag",
+     "invariant": "of exactly the same size, position and shape",
+     "kind": "object",
+     "expected_count": 1,
+     "key": "goal",
+     "colours": [
+      "red",
+      "pink"
+     ],
+     "pick": "largest"
+    },
+    {
+     "abstract": "the yellow dots that will appear along the corridors",
+     "real": "yellow traffic cones",
+     "invariant": "each one exactly where and when the source places it, staying once placed",
+     "kind": "appearing",
+     "expected_count": null,
+     "key": "trail",
+     "colours": [],
+     "pick": "all"
+    }
+   ]
+  }
+ ]
+}

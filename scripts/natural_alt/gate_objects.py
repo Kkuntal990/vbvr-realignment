@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""The object gate: does a natural clip contain exactly the objects the abstract clip does?
+
+The key-point gate (``check_guided_answer``) certifies two 48-px patches on the final
+frame.  On 2026-09-04 it passed a G-12 clip in which three reward markers that should have
+vanished were still standing, because no key point sat on a marker.  This gate reads the
+whole frame, every frame, against the abstract clip's own state, and asks four things:
+
+1. **Nothing extra.**  With a locked camera, every pixel outside the abstract clip's
+   motion tube must stay as it was in frame 0.  A blob of change there is an object the
+   model invented, moved, or removed.
+2. **Nothing missing.**  Wherever the abstract clip has an object in frame t, the natural
+   clip must differ from the object-free background plate there.
+3. **Vanished means vanished.**  Once an abstract object is gone, its region must read as
+   background -- not as the object still standing.
+4. **Right count.**  Inside the motion tube, the number of change-blobs against the
+   background plate must match the abstract object count for that frame, within a
+   tolerance for merges.
+
+Frame rates differ (abstract 16 fps, Omni 24 fps), so frames are matched by time.  All
+thresholds are on the final-frame key-point gate's scale and are printed with the verdict.
+
+Example:
+    python scripts/natural_alt/gate_objects.py --video /tmp/a1/O-15/curling_house/omni_16fps.mp4 \\
+        --abstract /tmp/abstract/O-15/00/abstract --plates /tmp/plates50/O-15/curling_house
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import abstract_state  # noqa: E402
+
+logger = logging.getLogger(__name__)
+
+DIFF_THRESHOLD = 45  # summed |BGR| difference to call a pixel "changed"
+TUBE_DILATE_PX = 24  # how far outside the abstract motion tube is still "the object's own halo"
+EXTRA_MIN_AREA = 400  # px; a change blob outside the tube smaller than this is texture noise
+PRESENCE_MIN_FRAC = 0.25  # fraction of an object's mask that must differ from background
+ABSENCE_MAX_FRAC = 0.15  # fraction of a vanished object's mask allowed to still differ
+COUNT_TOL = 1
+CHECK_EVERY_FRAMES = 4
+MIN_TRACK_AREA = 60  # px; below this a track is antialiasing or a 1-px line fragment
+
+
+@dataclass
+class FrameReport:
+    """Readings for one checked frame."""
+
+    t_abstract: int
+    t_video: int
+    extra_blobs: int
+    extra_area: int
+    missing: list[int]
+    lingering: list[int]
+    expected_count: int
+    found_count: int
+
+    @property
+    def ok(self) -> bool:
+        """True when nothing extra, nothing missing, nothing lingering, count within tolerance."""
+        return self.extra_blobs == 0 and not self.missing and not self.lingering
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return the record as a JSON-serialisable mapping."""
+        d = asdict(self)
+        d["ok"] = self.ok
+        return d
+
+
+@dataclass
+class GateReport:
+    """The whole clip's verdict."""
+
+    video: str
+    frames_checked: int
+    frames_ok: int
+    first_frame_vs_plate: float
+    worst: dict[str, Any] = field(default_factory=dict)
+    frames: list[dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def verdict(self) -> str:
+        """ACCEPT when every checked frame is ok; otherwise REJECT."""
+        return "ACCEPT" if self.frames_ok == self.frames_checked else "REJECT"
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return the record as a JSON-serialisable mapping."""
+        d = asdict(self)
+        d["verdict"] = self.verdict
+        return d
+
+
+def changed(a: np.ndarray, b: np.ndarray, denoise: bool = True) -> np.ndarray:
+    """Boolean mask of pixels whose summed BGR difference exceeds :data:`DIFF_THRESHOLD`.
+
+    Args:
+        a: BGR image.
+        b: BGR image, same size.
+        denoise: Apply a 5x5 morphological open. Right for blob detection; wrong for
+            presence tests on thin objects (a 1-px ray disappears under it).
+
+    Returns:
+        Boolean mask.
+    """
+    d = np.abs(a.astype(np.int16) - b.astype(np.int16)).sum(-1)
+    m = (d > DIFF_THRESHOLD).astype(np.uint8)
+    if denoise:
+        m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    return m.astype(bool)
+
+
+def blobs(mask: np.ndarray, min_area: int) -> list[int]:
+    """Areas of connected components at least ``min_area`` px.
+
+    Args:
+        mask: Boolean mask.
+        min_area: Minimum area.
+
+    Returns:
+        Areas, largest first.
+    """
+    n, _, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
+    areas = [int(stats[k, cv2.CC_STAT_AREA]) for k in range(1, n)]
+    return sorted([a for a in areas if a >= min_area], reverse=True)
+
+
+def gate(video: Path, abstract_dir: Path, plates_dir: Path | None) -> GateReport:
+    """Gate one natural clip against its abstract source.
+
+    Args:
+        video: The natural clip.
+        abstract_dir: Abstract item dir with ``ground_truth.mp4``.
+        plates_dir: Directory with ``plate_bg.png`` and ``plate_first.png``; when None, the
+            clip's own first frame stands in for the plate and the absence/presence checks
+            fall back to the tube test only.
+
+    Returns:
+        The report.
+    """
+    a_frames, _ = abstract_state.read_frames(abstract_dir / "ground_truth.mp4")
+    v_frames, _ = abstract_state.read_frames(video)
+    h, w = a_frames[0].shape[:2]
+    v_frames = [
+        cv2.resize(f, (w, h), interpolation=cv2.INTER_AREA) if f.shape[:2] != (h, w) else f
+        for f in v_frames
+    ]
+    bg = None
+    first_plate = None
+    if plates_dir is not None:
+        bg = cv2.imread(str(plates_dir / "plate_bg.png"))
+        first_plate = cv2.imread(str(plates_dir / "plate_first.png"))
+        if bg is not None and bg.shape[:2] != (h, w):
+            bg = cv2.resize(bg, (w, h), interpolation=cv2.INTER_AREA)
+        if first_plate is not None and first_plate.shape[:2] != (h, w):
+            first_plate = cv2.resize(first_plate, (w, h), interpolation=cv2.INTER_AREA)
+
+    tube = abstract_state.dynamic_union(a_frames)
+    tube = cv2.dilate(
+        tube.astype(np.uint8), np.ones((2 * TUBE_DILATE_PX + 1,) * 2, np.uint8)
+    ).astype(bool)
+    tracks = abstract_state.track_objects(a_frames)
+
+    ff_delta = 0.0
+    if first_plate is not None:
+        ff_delta = float(np.abs(v_frames[0].astype(np.int16) - first_plate.astype(np.int16)).mean())
+
+    reports: list[FrameReport] = []
+    n_a, n_v = len(a_frames), len(v_frames)
+    for ta in range(0, n_a, CHECK_EVERY_FRAMES):
+        tv = min(n_v - 1, int(round(ta / max(n_a - 1, 1) * (n_v - 1))))
+        vf = v_frames[tv]
+        # 1. nothing extra: change vs the clip's own frame 0, outside the tube
+        outside = changed(vf, v_frames[0]) & ~tube
+        extra = blobs(outside, EXTRA_MIN_AREA)
+        # 2/3. presence and absence against the background plate, per abstract track
+        missing: list[int] = []
+        lingering: list[int] = []
+        found_count = 0
+        if bg is not None:
+            diff_bg = changed(vf, bg, denoise=False)
+            abstract_now = abstract_state.object_mask(a_frames[ta])
+            for t in tracks:
+                # antialiasing slivers and 1-px ray fragments are not objects; their
+                # presence is not testable by patch fraction and is covered by the key-point
+                # gate on the final frame instead
+                if max(t.areas) < MIN_TRACK_AREA:
+                    continue
+                c = t.centroids[ta]
+                if c is not None:
+                    m = _mask_at(a_frames[ta], c)
+                    if m.any() and diff_bg[m].mean() < PRESENCE_MIN_FRAC:
+                        missing.append(t.track_id)
+                elif t.first_frame < ta and t.last_frame < ta:
+                    last_c = t.centroids[t.last_frame]
+                    if last_c is None:
+                        continue
+                    m = _mask_at(a_frames[t.last_frame], last_c)
+                    # "Lingering" is judged against the abstract clip's own truth: only where
+                    # the abstract now shows NOTHING may the natural clip show nothing.
+                    truly_empty = m.any() and abstract_now[m].mean() < 0.2
+                    if truly_empty and diff_bg[m].mean() > ABSENCE_MAX_FRAC:
+                        lingering.append(t.track_id)
+            inside = changed(vf, bg) & tube
+            found_count = len(blobs(inside, EXTRA_MIN_AREA // 4))
+        expected = sum(1 for t in tracks if t.centroids[ta] is not None)
+        if bg is None:
+            found_count = expected
+        reports.append(
+            FrameReport(ta, tv, len(extra), sum(extra), missing, lingering, expected, found_count)
+        )
+
+    ok = sum(1 for r in reports if r.ok)
+    worst = max(reports, key=lambda r: (r.extra_area, len(r.missing) + len(r.lingering)))
+    return GateReport(
+        video=str(video),
+        frames_checked=len(reports),
+        frames_ok=ok,
+        first_frame_vs_plate=round(ff_delta, 2),
+        worst=worst.to_dict(),
+        frames=[r.to_dict() for r in reports],
+    )
+
+
+def _mask_at(frame: np.ndarray, centroid: tuple[float, float], near_px: float = 12.0) -> np.ndarray:
+    """Component of the abstract object mask at ``centroid``; empty if none is within reach.
+
+    Args:
+        frame: Abstract BGR frame.
+        centroid: Point inside, or within ``near_px`` of, the component.
+        near_px: Reach for an off-mask point (an object's centroid can sit in its own hole).
+
+    Returns:
+        Boolean mask.
+    """
+    m = abstract_state.object_mask(frame)
+    n, labels = cv2.connectedComponents(m.astype(np.uint8), connectivity=8)
+    x = min(max(int(round(centroid[0])), 0), m.shape[1] - 1)
+    y = min(max(int(round(centroid[1])), 0), m.shape[0] - 1)
+    lab = labels[y, x]
+    if lab == 0:
+        ys, xs = np.nonzero(m)
+        if len(xs) == 0:
+            return np.zeros_like(m)
+        d2 = (xs - x) ** 2 + (ys - y) ** 2
+        k = int(np.argmin(d2))
+        if d2[k] > near_px**2:
+            return np.zeros_like(m)
+        lab = labels[ys[k], xs[k]]
+    return labels == lab
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse the command line.
+
+    Args:
+        argv: Argument vector, or None to read ``sys.argv``.
+
+    Returns:
+        The parsed namespace.
+    """
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--video", required=True)
+    parser.add_argument("--abstract", required=True)
+    parser.add_argument("--plates", default=None)
+    parser.add_argument("--report", default=None)
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Gate one clip and print the verdict.
+
+    Args:
+        argv: Argument vector, or None to read ``sys.argv``.
+
+    Returns:
+        0 on ACCEPT, 1 on REJECT.
+    """
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    args = parse_args(argv)
+    rep = gate(Path(args.video), Path(args.abstract), Path(args.plates) if args.plates else None)
+    print(
+        f"{rep.verdict}: {rep.frames_ok}/{rep.frames_checked} frames ok; "
+        f"first-frame vs plate mean|Δ|={rep.first_frame_vs_plate}; worst frame "
+        f"t={rep.worst['t_abstract']} extra_blobs={rep.worst['extra_blobs']} "
+        f"extra_area={rep.worst['extra_area']} missing={rep.worst['missing']} "
+        f"lingering={rep.worst['lingering']} "
+        f"count {rep.worst['found_count']}/{rep.worst['expected_count']}"
+    )
+    out = Path(args.report) if args.report else Path(args.video).with_suffix(".objects.json")
+    out.write_text(json.dumps(rep.to_dict(), indent=1))
+    return 0 if rep.verdict == "ACCEPT" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

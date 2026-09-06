@@ -148,11 +148,14 @@ def api_key(explicit: str | None = None) -> str:
     return key
 
 
-def make_client(explicit_key: str | None = None) -> Any:
+def make_client(explicit_key: str | None = None, timeout_ms: int | None = None) -> Any:
     """Construct a ``google.genai`` client.
 
     Args:
         explicit_key: A key passed on the command line, or None to read the environment.
+        timeout_ms: Per-request HTTP timeout, or None for the SDK default. Under load the
+            Pro models can hang for many minutes before answering 503; a bound turns that
+            into a fast, retryable failure.
 
     Returns:
         The client.
@@ -164,7 +167,14 @@ def make_client(explicit_key: str | None = None) -> Any:
         from google import genai  # noqa: PLC0415
     except ImportError as exc:  # pragma: no cover - environment-dependent
         raise GoogleApiError("google-genai is not installed: pip install google-genai") from exc
-    client = genai.Client(api_key=api_key(explicit_key))
+    if timeout_ms is not None:
+        from google.genai import types  # noqa: PLC0415
+
+        client = genai.Client(
+            api_key=api_key(explicit_key), http_options=types.HttpOptions(timeout=timeout_ms)
+        )
+    else:
+        client = genai.Client(api_key=api_key(explicit_key))
     if not hasattr(client, "interactions"):
         raise GoogleApiError(
             "this google-genai build has no `interactions` API, which is what Omni Flash and "
@@ -385,16 +395,19 @@ def edit_image(
     dest: Path,
     image_size: str = "2K",
     aspect_ratio: str | None = None,
+    extra_images: list[Path] | None = None,
 ) -> Path:
     """Edit one image with Nano Banana Pro and write the result.
 
     Args:
         client: A ``google.genai`` client.
-        image: Source image.
+        image: Source image (the first image the instruction refers to).
         instruction: What to change. Describe only the change, not what to keep.
         dest: Where to write the edited image.
         image_size: One of ``1K``/``2K``/``4K``.
         aspect_ratio: Output aspect, or None to let the model follow the input.
+        extra_images: Further images, in order, for instructions that reference several
+            (e.g. "image 1 is the finished look; image 2 is the same scene later").
 
     Returns:
         ``dest``.
@@ -416,14 +429,22 @@ def edit_image(
     }
     if aspect_ratio:
         response_format["aspect_ratio"] = aspect_ratio
+    inputs: list[dict[str, Any]] = [
+        {"type": "text", "text": instruction},
+        {"type": "image", "data": payload, "mime_type": mime},
+    ]
+    for extra in extra_images or []:
+        extra_mime = "image/png" if extra.suffix.lower() == ".png" else "image/jpeg"
+        inputs.append(
+            {
+                "type": "image",
+                "data": base64.b64encode(extra.read_bytes()).decode("ascii"),
+                "mime_type": extra_mime,
+            }
+        )
     try:
         interaction = client.interactions.create(
-            model=IMAGE_MODEL,
-            input=[
-                {"type": "text", "text": instruction},
-                {"type": "image", "data": payload, "mime_type": mime},
-            ],
-            response_format=response_format,
+            model=IMAGE_MODEL, input=inputs, response_format=response_format
         )
     except Exception as exc:  # noqa: BLE001 - the SDK raises many concrete types
         raise GoogleApiError(f"{IMAGE_MODEL} edit failed: {type(exc).__name__}: {exc}") from exc
@@ -529,24 +550,38 @@ def restyle_video(
                 "<IMAGE_REF_0>; the model would have no idea what the image is for"
             )
     inputs.append({"type": "text", "text": instruction})
-    try:
-        interaction = client.interactions.create(
-            model=VIDEO_MODEL,
-            input=inputs,
-            response_format={
-                "type": "video",
-                "resolution": resolution,
-                "aspect_ratio": aspect_ratio,
-            },
-        )
-    except Exception as exc:  # noqa: BLE001 - the SDK raises many concrete types
-        message = f"{type(exc).__name__}: {exc}"
+    interaction = None
+    message = ""
+    for attempt in range(2):
+        try:
+            interaction = client.interactions.create(
+                model=VIDEO_MODEL,
+                input=inputs,
+                response_format={
+                    "type": "video",
+                    "resolution": resolution,
+                    "aspect_ratio": aspect_ratio,
+                },
+            )
+            break
+        except Exception as exc:  # noqa: BLE001 - the SDK raises many concrete types
+            message = f"{type(exc).__name__}: {exc}"
+            # one retry on a server-side failure; anything else is ours and fails fast
+            transient = any(
+                k in message for k in ("InternalServerError", "503", "502", "504", "401")
+            )
+            if attempt == 0 and transient:
+                logger.warning("Omni server error, retrying once: %s", message[:120])
+                time.sleep(20)
+                continue
+            break
+    if interaction is None:
         if "403" in message or "location" in message.lower():
             message += (
                 " -- note: editing UPLOADED video is unavailable in the EEA, Switzerland "
                 "and the UK. Editing model-generated video is available everywhere."
             )
-        raise GoogleApiError(f"{VIDEO_MODEL} restyle failed: {message}") from exc
+        raise GoogleApiError(f"{VIDEO_MODEL} restyle failed: {message}")
 
     data = getattr(getattr(interaction, "output_video", None), "data", None)
     if not data:
