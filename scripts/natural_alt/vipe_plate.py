@@ -64,7 +64,7 @@ COUNTER_MODELS: tuple[str, ...] = (
 PLATE_SIZE = 1024
 EDGE_SIDE = 512
 POSITION_TOL_FRAC = 0.06  # of frame side; an object found further than this is "elsewhere"
-MIN_EDGE_IOU = 0.12
+MIN_EDGE_IOU = 0.05  # only a gross reframe fails this; count + position are the real gate
 THIN_FILL = 0.2  # area / bbox area below this is a line, not a blob
 
 
@@ -163,32 +163,62 @@ def background_instruction(object_names: list[str], ground: str) -> str:
     )
 
 
-def final_instruction(subs: list[Substitution], place: str) -> str:
-    """Prompt for the final-state plate, styled from the first plate.
+def final_instruction(appearing: list[Substitution], place: str) -> str:
+    """Prompt for the final-state plate: retexture flat shapes already in place.
+
+    The flat shapes of everything that appears by the end are pasted onto the first plate at
+    their exact abstract positions BEFORE the model sees the image, so it only has to make
+    each one look real -- not decide where it goes.  Asking it to place objects from a
+    diagram produced two large overlapping gels where the source ends with one small disc
+    (2026-09-06).
 
     Args:
-        subs: Substitutions (the appearing ones matter most here).
+        appearing: Substitutions of kind ``appearing``.
         place: The staging.
 
     Returns:
         The prompt.
     """
     parts = [
-        f"Image 1 is a photograph of {place}. Image 2 is an abstract diagram of exactly the "
-        "same scene, same camera, at a later moment. Produce the photograph of the scene at that "
-        "later moment: identical camera, framing, materials, colours and lighting to image 1."
+        f"Using the provided photograph of {place}, which has some flat, uniformly coloured "
+        "shapes pasted onto it, change only those flat shapes into real objects:"
     ]
-    for s in subs:
+    for s in appearing:
         inv = s.invariant.rstrip(".")
-        if s.real.strip().lower() == "nothing":
-            parts.append(f"In image 2, remove {s.abstract} entirely, leaving the surface plain.")
-        else:
-            parts.append(f"In image 2, replace {s.abstract} with {s.real}, {inv}.")
+        parts.append(f"replace {s.abstract} with {s.real}, {inv};")
     parts.append(
-        "Every object must be at exactly the position, size and count shown in image 2. "
-        "Do not add anything else."
+        "each one exactly where the flat shape is, exactly its size and outline, keeping its "
+        "colour. Keep everything else in the photograph exactly the same. Do not add anything."
     )
     return " ".join(parts)
+
+
+def final_source(
+    plate_first: np.ndarray, abstract_first: np.ndarray, abstract_final: np.ndarray
+) -> np.ndarray:
+    """The first plate with the abstract final frame's NEW object pixels pasted flat on top.
+
+    New means: object pixels in the final frame that are not object pixels in the first
+    frame (an object that merely moved is not pasted -- the compositor moves it).
+
+    Args:
+        plate_first: The gated first plate, 1024^2.
+        abstract_first: Abstract first frame.
+        abstract_final: Abstract final frame.
+
+    Returns:
+        BGR image.
+    """
+    h, w = plate_first.shape[:2]
+    a0 = cv2.resize(abstract_first, (w, h), interpolation=cv2.INTER_AREA)
+    a1 = cv2.resize(abstract_final, (w, h), interpolation=cv2.INTER_AREA)
+    new = abstract_state.object_mask(a1) & ~abstract_state.object_mask(a0)
+    new = cv2.morphologyEx(new.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(
+        bool
+    )
+    out = plate_first.copy()
+    out[new] = a1[new]
+    return out
 
 
 def edge_iou(a: np.ndarray, b: np.ndarray) -> float:
@@ -234,7 +264,7 @@ def count_objects(client: Any, plate: Path, object_subs: list[Substitution]) -> 
         "Look at this straight-down photograph. For EACH of the following object types, count "
         "how many distinct instances are visible and give a bounding box for each, in "
         "normalised coordinates 0-1000 as [ymin, xmin, ymax, xmax]. Count only clearly "
-        "separate objects; ignore texture, shadows and reflections. Object types: "
+        "separate objects; ignore texture, shadows, reflections and faint glows. Object types: "
         + "; ".join(f'"{n}"' for n in names)
         + '. Return ONLY JSON: {"<object type>": {"count": <int>, '
         + '"boxes": [[ymin,xmin,ymax,xmax], ...]}, ...}'
@@ -454,10 +484,11 @@ def build_plates(
     for i in range(candidates):
         dest = out_dir / f"first_cand_{i}.png"
         try:
-            google_client.edit_image(
-                client, first_png, prompt_first, dest, image_size="2K", aspect_ratio="1:1"
-            )
-            to_plate_size(dest)
+            if not dest.is_file():  # a candidate already paid for is re-gated, not redrawn
+                google_client.edit_image(
+                    client, first_png, prompt_first, dest, image_size="2K", aspect_ratio="1:1"
+                )
+                to_plate_size(dest)
             cand = gate_candidate(client, dest, frame0, object_subs, expected)
         except google_client.GoogleApiError as exc:
             cand = PlateCandidate(path=str(dest), error=str(exc))
@@ -507,35 +538,38 @@ def build_plates(
     except google_client.GoogleApiError as exc:
         report["errors"].append(f"background plate: {exc}")
 
-    # Final plate: what the abstract's LAST frame contains, counted from its tracks, so the
-    # prompt enumerates it and the gate checks it -- 2026-09-06 an ungated final plate drew
-    # two large overlapping gels where the abstract ends with one disc.
-    final_subs = [s for s in subs if s.kind in ("object", "appearing")]
-    expected_final = expected_centroids(state, final_subs, frame_idx=-1)
-    present_final = [s for s in final_subs if expected_final.get(s.real)]
+    # Final plate: the first plate with the abstract's NEW final-frame shapes pasted flat at
+    # their exact positions, then retextured. Gated on the appearing objects' count and
+    # position against the abstract's last frame.
+    appearing_subs = [s for s in subs if s.kind == "appearing"]
+    expected_final = expected_centroids(state, appearing_subs, frame_idx=-1)
     countable_final = [
         Substitution(
             s.abstract, s.real, s.invariant, "object", len(expected_final[s.real]),
             s.key, s.colours, s.pick,
         )
-        for s in present_final
-        if len(expected_final[s.real]) <= 6
+        for s in appearing_subs
+        if 0 < len(expected_final.get(s.real, [])) <= 6
     ]  # fmt: skip
-    layout = "; ".join(f"{len(expected_final[s.real])} x {s.real}" for s in present_final)
-    prompt_final = final_instruction(subs, variant["place"]) + (
-        f" The later moment contains exactly this and nothing else: {layout}."
-    )
+    prompt_final = final_instruction(appearing_subs, variant["place"])
     report["prompt_final"] = prompt_final
     abstract_final = cv2.imread(str(final_png))
+    src_final = out_dir / "final_source.png"
+    cv2.imwrite(str(src_final), final_source(cv2.imread(str(chosen)), frame0, abstract_final))
     final_cands: list[PlateCandidate] = []
-    for i in range(max(2, candidates - 1)):
+    if not appearing_subs:
+        # nothing appears: the final plate IS the first plate
+        fin = out_dir / "plate_final.png"
+        cv2.imwrite(str(fin), cv2.imread(str(chosen)))
+        report["plate_final"] = str(fin)
+    for i in range(max(2, candidates - 1) if appearing_subs else 0):
         dest = out_dir / f"final_cand_{i}.png"
         try:
-            google_client.edit_image(
-                client, chosen, prompt_final, dest,
-                image_size="2K", aspect_ratio="1:1", extra_images=[final_png],
-            )  # fmt: skip
-            to_plate_size(dest)
+            if not dest.is_file():
+                google_client.edit_image(
+                    client, src_final, prompt_final, dest, image_size="2K", aspect_ratio="1:1"
+                )
+                to_plate_size(dest)
             cand = gate_candidate(
                 client, dest, abstract_final, countable_final,
                 {s.real: expected_final[s.real] for s in countable_final},

@@ -48,6 +48,7 @@ import abstract_state  # noqa: E402
 logger = logging.getLogger(__name__)
 
 FEATHER_PX = 3
+SEED_COLOURS = 3  # colour seeds per object for the object-vs-background test
 HUE_TOL = abstract_state.HUE_TOL
 SPRITE_PAD_PX = 4
 SHADOW_ALPHA = 0.35
@@ -189,6 +190,123 @@ def hue_match(hsv: np.ndarray, hue: float, tol: float) -> np.ndarray:
     return d <= tol
 
 
+def mover_footprint(
+    track: abstract_state.Track,
+    m0: np.ndarray,
+    regions: list[tuple[abstract_state.Track, np.ndarray]],
+    diff_first: np.ndarray,
+    lab_first: np.ndarray,
+    frame0: np.ndarray,
+    splits0: list[tuple[abstract_state.Component, np.ndarray]],
+    lab_bg: np.ndarray | None = None,
+) -> np.ndarray:
+    """The plate pixels that belong to a moving object, however much bigger than its disc.
+
+    The change-blob around the abstract position is taken from a generously grown region;
+    where that blob also overlaps a static object's region (an agent on its start pad), the
+    two are separated by plate colour, seeded from pixels that surely belong to each.
+
+    Args:
+        track: The mover.
+        m0: Its abstract mask at frame 0.
+        regions: All starters' grown regions.
+        diff_first: Plate-vs-background change mask.
+        lab_first: The first plate in LAB, float32.
+        frame0: Abstract first frame.
+        splits0: Split components of frame 0.
+
+    Returns:
+        Boolean footprint.
+    """
+    wide = grow(m0, frac=1.6, floor_px=14)
+    blob = wide & diff_first
+    if lab_bg is not None:
+        blob = closer_to_object(lab_first, lab_bg, blob, m0)
+        blob = cv2.morphologyEx(
+            blob.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)
+        ).astype(bool)
+    # keep the piece connected to the mover's own pixels
+    n, labels = cv2.connectedComponents(blob.astype(np.uint8), connectivity=8)
+    own_labels = set(np.unique(labels[m0 & blob])) - {0}
+    if own_labels:
+        blob = np.isin(labels, list(own_labels))
+    overlapping = [
+        (o, reg)
+        for o, reg in regions
+        if o is not track and (reg & blob).any() and not _track_moves(o)
+    ]
+    if not overlapping:
+        return blob
+    seed_me = np.median(lab_first[m0 & blob].reshape(-1, 3), axis=0)
+    out = blob.copy()
+    for o, reg in overlapping:
+        om = track_mask(frame0, o.centroids[0], splits=splits0)  # type: ignore[arg-type]
+        sure_other = om & ~wide
+        if not sure_other.any():
+            sure_other = om & ~m0
+        if not sure_other.any():
+            continue
+        seed_o = np.median(lab_first[sure_other].reshape(-1, 3), axis=0)
+        contested = blob & reg
+        px = lab_first[contested]
+        mine = np.linalg.norm(px - seed_me, axis=1) <= np.linalg.norm(px - seed_o, axis=1)
+        sel = np.zeros_like(blob)
+        sel[contested] = mine
+        out &= ~contested | sel
+    # a colour split can leave specks; keep the main piece
+    n, labels = cv2.connectedComponents(out.astype(np.uint8), connectivity=8)
+    own_labels = set(np.unique(labels[m0 & out])) - {0}
+    return np.isin(labels, list(own_labels)) if own_labels else out
+
+
+def closer_to_object(
+    lab_plate: np.ndarray, lab_bg: np.ndarray, candidate: np.ndarray, seed_mask: np.ndarray
+) -> np.ndarray:
+    """Keep candidate pixels whose plate colour is nearer the object's seed than the
+    background plate's colour at the same pixel.
+
+    "Differs from the background plate" alone leaks: a regenerated background differs
+    subtly everywhere (an ice sheet re-rendered), and a mover's footprint grew to four
+    times its size that way on 2026-09-06.
+
+    Args:
+        lab_plate: Plate in LAB, float32.
+        lab_bg: Background plate in LAB, float32.
+        candidate: Boolean mask of pixels under consideration.
+        seed_mask: Pixels that surely belong to the object (the abstract mask).
+
+    Returns:
+        Boolean mask, subset of ``candidate``.
+    """
+    if not (seed_mask & candidate).any():
+        return candidate
+    sure = lab_plate[seed_mask & candidate].reshape(-1, 3).astype(np.float32)
+    # a real object has several colours (a curling stone: green handle, pale granite, dark
+    # rim); one median seed loses every part that happens to resemble the ground
+    k = int(min(SEED_COLOURS, max(1, len(sure) // 40)))
+    if k > 1:
+        _, _, centres = cv2.kmeans(
+            sure, k, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0),
+            3, cv2.KMEANS_PP_CENTERS,
+        )  # fmt: skip
+    else:
+        centres = np.median(sure, axis=0, keepdims=True)
+    px = lab_plate[candidate]
+    d_obj = np.min(np.linalg.norm(px[:, None, :] - centres[None, :, :], axis=2), axis=1)
+    d_bg = np.linalg.norm(px - lab_bg[candidate], axis=1)
+    out = np.zeros_like(candidate)
+    out[candidate] = d_obj < d_bg
+    return out
+
+
+def _track_moves(track: abstract_state.Track) -> bool:
+    """True when a track's centroid ever leaves its start by more than a few pixels."""
+    c0 = track.centroids[0]
+    if c0 is None:
+        return True
+    return any(c is not None and np.hypot(c[0] - c0[0], c[1] - c0[1]) > 6 for c in track.centroids)
+
+
 def compose(
     plates_dir: Path,
     abstract_dir: Path,
@@ -238,7 +356,6 @@ def compose(
     # cutting the disc out of it leaves most of the robot behind on its start pad.
     diff_first = plate_diff(first, bg)
     diff_final = plate_diff(final, bg)
-    last = len(frames) - 1
     regions: list[tuple[abstract_state.Track, np.ndarray]] = []
     for t in starters:
         m0 = track_mask(frames[0], t.centroids[0], splits=splits[0])  # type: ignore[arg-type]
@@ -256,25 +373,47 @@ def compose(
     order = sorted(
         range(len(regions)), key=lambda i: (not _moves(regions[i][0]), regions[i][0].areas[0])
     )
+    # Movers claim their footprints first; the union of those footprints is then inpainted
+    # out of the first plate so a static object a mover stood on (the start pad) can be cut
+    # clean from the same plate. Movers are pasted last, so at frame 0 they cover the fill.
     claimed = np.zeros(frames[0].shape[:2], bool)
-    start_sprites = []
+    mover_masks: list[np.ndarray] = []
+    lab_first = cv2.cvtColor(first, cv2.COLOR_BGR2LAB).astype(np.float32)
+    lab_bg = cv2.cvtColor(bg, cv2.COLOR_BGR2LAB).astype(np.float32)
     for i in order:
         t, region = regions[i]
-        survives = t.last_frame == last and not _moves(t)
-        # A surviving static object cut from the final plate needs no exclusion: the mover
-        # that stood on it at frame 0 is not in that plate, and movers are pasted on top.
-        own = region if survives else region & ~claimed
-        # A surviving static object is cut from the final plate (clean of any mover that
-        # stood on it at the start) -- unless the final plate hides it under something, in
-        # which case the first plate's cut is used, from the FIRST plate.
-        src, src_diff = (final, diff_final) if survives else (first, diff_first)
-        mask = own & src_diff
-        if survives and mask.sum() < 0.5 * (own & diff_first).sum():
-            src, mask = first, own & diff_first
-        if not mask.any():
-            src, mask = first, own & (diff_first | diff_final)
-        claimed |= mask
-        start_sprites.append((t, soft_mask(mask, pad=2), src))
+        if not _moves(t):
+            continue
+        m0 = track_mask(frames[0], t.centroids[0], splits=splits[0])  # type: ignore[arg-type]
+        m = (
+            mover_footprint(t, m0, regions, diff_first, lab_first, frames[0], splits[0], lab_bg)
+            & ~claimed
+        )
+        claimed |= m
+        mover_masks.append(m)
+    mover_union = np.zeros_like(claimed)
+    for m in mover_masks:
+        mover_union |= m
+    fill = cv2.dilate(mover_union.astype(np.uint8), np.ones((5, 5), np.uint8))
+    first_clean = cv2.inpaint(first, fill, 7, cv2.INPAINT_TELEA) if fill.any() else first
+
+    start_sprites = []
+    mover_by_id = {}
+    k = 0
+    for i in order:
+        if _moves(regions[i][0]):
+            mover_by_id[regions[i][0].track_id] = mover_masks[k]
+            k += 1
+    for i in order:
+        t, region = regions[i]
+        if _moves(t):
+            start_sprites.append((t, soft_mask(mover_by_id[t.track_id], pad=2), first))
+        else:
+            # statics: their own-coloured pixels in the first plate, mover footprint filled in
+            m0 = track_mask(frames[0], t.centroids[0], splits=splits[0])  # type: ignore[arg-type]
+            mask = closer_to_object(lab_first, lab_bg, region & diff_first, m0)
+            mask |= fill.astype(bool) & region & grow(m0, frac=0.3, floor_px=4)
+            start_sprites.append((t, soft_mask(mask & ~mover_union, pad=2), first_clean))
 
     final_objects = abstract_state.object_mask(frames[-1])
     out_frames: list[np.ndarray] = []

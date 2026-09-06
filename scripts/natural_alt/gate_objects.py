@@ -48,7 +48,7 @@ logger = logging.getLogger(__name__)
 
 DIFF_THRESHOLD = 45  # summed |BGR| difference to call a pixel "changed"
 REF_SIDE = 1024  # the thresholds below are calibrated at this frame side and scaled from it
-TUBE_DILATE_PX = 24  # how far outside the abstract motion tube is still "the object's own halo"
+TUBE_DILATE_PX = 40  # px at REF_SIDE; a real object is bigger than its abstract disc and casts a shadow
 EXTRA_MIN_AREA = 400  # px at REF_SIDE; a change blob outside the tube smaller than this is noise
 PRESENCE_MIN_FRAC = 0.25  # fraction of an object's mask that must differ from background
 ABSENCE_MAX_FRAC = 0.15  # fraction of a vanished object's mask allowed to still differ
