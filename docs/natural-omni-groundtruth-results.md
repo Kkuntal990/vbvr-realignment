@@ -3,6 +3,13 @@
 2026-09-05, branch `natural-omni-v2v-codex`, worktree
 `/Users/kuntalkokate/svcl-projects/vbvr-natural-omni-v2v-codex`.
 
+**2026-09-07 appearance review:** this pilot does not meet the requested
+naturalness standard. Passing draft geometry checks is not a realism pass.
+The [historical VACE prompt audit](natural-omni-vace-prompt-audit.md) documents
+the regression from complete photographed scenes to flat material composites,
+recovers the original prompts, and records the correction needed for subsequent
+Google experiments.
+
 This implements the natural motion-guide construction proposed in the
 [VIPE revision](natural-omni-vipe-revision.md). It produces two separate videos
 for each of the five pinned smoke examples: a source-controlled photographic
