@@ -338,3 +338,13 @@ YAML, commit). Keep it concise; note only config diffs from the prior run.
 - **Result:** worked — full pipeline proven. Not yet done: full 500-sample **base** VBVR-Bench number (subset only so far), and the actual TI2V-5B fine-tune (Phase 4) + its eval (Phase 5).
 
 <!-- next: record Phase 4 results (loss/VRAM/throughput + checkpoints) and the native-res base mean_score, then Phase 5 eval of the fine-tuned ckpt vs base -->
+
+## 2026-09-07 — Google whole-scene VACE-style prompting smoke
+
+- **Change from the material-compositor pilot:** complete Google first-frame scene edits, followed by Omni edits of the original abstract video. Two reference arms retain identical abstract source bytes. Same five pinned fixtures; no full-benchmark transfer.
+- **Outcome:** 9/10 new videos delivered (four complete pairs plus the optics abstract-reference arm). Four optics natural-reference requests returned Google HTTP500 high-demand errors. No old video substituted.
+- **Appearance/fidelity:** whole-scene references improve visual coherence. Stage natural-reference output forms teal during overlap and reaches one teal pool, with about 0.1s onset/completion differences in threshold diagnostics. Maze natural output detects 76/88 required final lit cells; billiards duplicates the ball mid-video; robot motion/component states diverge despite correct final docking. No benchmark-equivalence certification.
+- **Reference selection:** four selected frames generated in this run; optics reuses a prior Google whole-scene edit of the identical source after new candidates changed geometry. Targeted Google edits repair ball placement and robot scale. Manual inspection overrides unreliable VLM approvals.
+- **Verification:** 21 tests and Ruff pass; all delivered MP4s fully decode and byte-match raw Google outputs; source/reference request hashes verified. Stage and maze have additional all-frame diagnostic masks.
+- **Provider accounting:** 66 generation/review request reservations, $62.00 total conservative allowance including errors; not measured billed spend. Failures and exact attempts retained.
+- **Artifacts:** [results](docs/natural-omni-whole-scene-results.md), [prompts](docs/natural-omni-whole-scene-prompts.json), `outputs/natural-omni-whole-scene/`, gallery `http://127.0.0.1:8771/`. Branch `natural-omni-v2v-codex`, following prompt-audit commit `c9c2fcd`.

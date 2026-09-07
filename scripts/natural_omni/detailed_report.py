@@ -30,6 +30,10 @@ TITLES = {
 def build(root: Path) -> None:
     """Build a portable page and verify that both arms use the identical source bytes."""
     manifest = json.loads((root / "manifest.json").read_text())
+    presentation = manifest.get("presentation", {})
+    titles = {**TITLES, **presentation.get("titles", {})}
+    eyebrow = html.escape(presentation.get("eyebrow", "Google API · Detailed event prompts"))
+    image_models = html.escape(presentation.get("image_models", "Gemini 3 Pro Image"))
     references = json.loads((root / "reference_review.json").read_text())
     reviews = (
         json.loads((root / "video_review.json").read_text())
@@ -49,7 +53,15 @@ def build(root: Path) -> None:
         for arm in ARMS:
             directory = latest_complete(root / "videos" / family / arm)
             if directory is None:
-                cards.append(f"<article><h3>{LABELS[arm]}</h3><p>Generation pending.</p></article>")
+                status = "Generation pending."
+                attempts = sorted((root / "videos" / family / arm).glob("*/response.json"))
+                if attempts:
+                    last = json.loads(attempts[-1].read_text())
+                    if last.get("error"):
+                        status = "Generation failed: " + last["error"]
+                cards.append(
+                    f"<article><h3>{LABELS[arm]}</h3><p>{html.escape(status)}</p></article>"
+                )
                 continue
             video = directory / "raw.mp4"
             request = json.loads((directory / "request.json").read_text())
@@ -117,7 +129,7 @@ poster="{poster.relative_to(root).as_posix()}"></video>
         if not sheet.exists() or sheet.stat().st_mtime < max(p.stat().st_mtime for _, p in rows):
             contact_sheet(rows, duration, sheet)
         cards_by_family.append(f'''<section id="{family}"><p class="eyebrow">{family}</p>
-<h2>{TITLES[family]}</h2><div class="pair">{"".join(cards)}</div>
+<h2>{html.escape(titles[family])}</h2><div class="pair">{"".join(cards)}</div>
 <details><summary>Inspect the abstract source and required final picture</summary>
 <div class="pair evidence"><video controls muted playsinline preload="metadata"
 src="inputs/{family}/source.mp4"></video><img src="inputs/{family}/final.jpg"
@@ -153,7 +165,7 @@ font:13px/1.55 ui-monospace,monospace;background:#f6f7f3;padding:14px;border-rad
 .notice{{background:#e8dfca;border-left:3px solid #947348;padding:12px 16px}}
 footer{{font-size:13px;color:#59675d}}@media(max-width:850px){{.pair{{grid-template-columns:1fr}}
 main{{padding:24px 14px}}h3{{font-size:15px}}}}
-</style></head><body><main><header><p class="eyebrow">Google API · Detailed event prompts</p>
+</style></head><body><main><header><p class="eyebrow">{eyebrow}</p>
 <h1>Two references.<br>One abstract motion source.</h1>
 <p>{len(records)} separate videos across five examples. Both versions receive the identical
 abstract video and one first-frame image. Version 1 uses the original abstract frame;
@@ -164,7 +176,7 @@ clear-looking or realistic video is not evidence of task correctness.</p>
 <p>Spotlight example: original red/coral → teal colors are preserved using a programmed
 stage-projection effect. This is not ordinary additive mixing of red spotlights.</p>
 <nav>{nav}</nav></header>{"".join(cards_by_family)}<footer>
-<p>Gemini 3 Pro Image → Gemini Omni 1.1 Flash. Full abstract clips retain their original
+<p>{image_models} → Gemini Omni 1.1 Flash. Full abstract clips retain their original
 timing before upload. Generated clips are shown at the API's native timing;
 no video was retimed to repair an incorrect action.</p>
 <p><a href="manifest.json">Source provenance</a> ·

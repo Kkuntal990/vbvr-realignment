@@ -1,5 +1,36 @@
 # Google natural-video smoke
 
+## Complete-scene retry with VACE-style prompts
+
+`whole_scene` restores complete first-frame image editing and sends the original
+abstract video to Omni. It preserves the two-arm comparison (abstract reference
+versus natural reference). No material plates or local scene composites enter
+these requests. See the [historical prompt audit](../../docs/natural-omni-vace-prompt-audit.md).
+
+```bash
+python -m scripts.natural_omni.whole_scene prepare
+python -m scripts.natural_omni.whole_scene images --count 1
+python -m scripts.natural_omni.whole_scene images --attempt 2 --count 4 \
+  --image-model gemini-3.1-flash-image
+python -m scripts.natural_omni.whole_scene review
+# Inspect the complete images; record accepted_for_smoke + path + sha256
+# for each usable family in reference_review.json. Reject unusable images.
+python -m scripts.natural_omni.whole_scene videos
+python -m scripts.natural_omni.whole_scene audit
+python -m scripts.natural_omni.detailed_report --root outputs/natural-omni-whole-scene
+```
+
+These commands describe a fresh run, not automatic retries of failed requests.
+Use a new attempt number after reviewing an API error; completed identical
+requests resume without another generation. `--families`, `--arms` and
+`--workers` bound subsets and concurrency. `--correction <file>` adds explicit
+image correction instructions in a new attempt. The shared reservation ceiling
+is $50, using the existing per-request allowances; it is not a provider billing
+limit or invoice. Natural-video submission requires a manually accepted reference
+with an unchanged checksum. VLM candidate scores and video reviews are advisory:
+the VLM can miss obvious geometric errors, so its selection does not automatically
+authorize a reference. Realism and fidelity are separate review decisions.
+
 The [VIPE revision](../../docs/natural-omni-vipe-revision.md) records the next
 construction plan and a completed two-call O-17 input-role probe. The probe
 changes only the reference declaration; the experimental combined first-frame

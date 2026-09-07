@@ -1,0 +1,951 @@
+{
+  "scope": "Whole-scene Google edits; two references, identical abstract video",
+  "requested_videos": 10,
+  "delivered_videos": 9,
+  "request_count": 66,
+  "reserved_usd": 62.0,
+  "reservation_not_invoice": true,
+  "counts": {
+    "image/completed": 14,
+    "image/request_failed_or_unknown": 21,
+    "text/completed": 9,
+    "text/request_failed_or_unknown": 1,
+    "video/completed": 9,
+    "video/request_failed_or_unknown": 12
+  },
+  "references": {
+    "O-15": {
+      "decision": "accepted_for_smoke",
+      "path": "images/O-15/attempt-09/image.png",
+      "sha256": "7d06764d9f80b9e21d2511fc1d84dd02154a0eb5227bdcbff9970bbaa9f4b2a7",
+      "reviewer": "Codex visual inspection",
+      "note": "Pro whole-scene correction restores the one small green ball near its original center and diameter and retains the arrow orientation. Convincing integrated felt, walnut and ball lighting. Cushion thickness/shadow extent differs from the diagram, so exact contact geometry remains a video-review concern. Selected over misplaced attempt02 and less aligned attempt08; not a pixel-exact geometry certification."
+    },
+    "O-17": {
+      "decision": "accepted_for_smoke",
+      "path": "images/O-17/attempt-04/image.png",
+      "sha256": "ca3c8abc7348e6d7c5a3e811a691afcc493f2faf450d31f28e16842731301639",
+      "reviewer": "Codex visual inspection plus source-mask comparison",
+      "note": "Complete photographed timber stage with two integrated light pools, no extra objects or premature overlap. Source-relative warm-footprint IoU 0.9715 after resizing to source resolution; optical softness and illumination change pixel colors. Both circle centers and sizes visually match. Accepted for this diagnostic run, not certified as exact benchmark equivalence.",
+      "foreground_iou": 0.9715389016018307
+    },
+    "O-18": {
+      "decision": "accepted_for_smoke",
+      "path": "images/O-18/reused-google-attempt04/image.png",
+      "sha256": "3e750ddae16887375aceb6b21af9073b273f527c178590e469d91d3d1e56aaa0",
+      "reviewer": "Codex visual inspection plus blue-trace fit",
+      "note": "Reuses an earlier complete Google first-frame edit from this identical abstract fixture. Incident trace fit: source 6.8918 degrees, reference 6.9001 degrees. No future transmitted beam. Natural glass edges are visible near frame margins; optical trace geometry is preserved. New images 02/04/06 are rejected.",
+      "new_image_generation": false,
+      "provenance": {
+        "origin": "/Users/kuntalkokate/svcl-projects/vbvr-natural-omni-v2v-codex/outputs/natural-omni-detailed/images/O-18/attempt-04/image.png",
+        "sha256": "3e750ddae16887375aceb6b21af9073b273f527c178590e469d91d3d1e56aaa0",
+        "original_abstract_first_sha256": "ca571021a69affbf655c34001751364ced804dd100deaa6ed330deac7241f3ce",
+        "new_image_generation": false,
+        "reason": "New candidates altered the angle or leaked the future ray. Earlier complete Google edit preserves the original near-7-degree incident trace and clear lower glass."
+      }
+    },
+    "O-39": {
+      "decision": "accepted_for_smoke",
+      "path": "images/O-39/attempt-02/image.png",
+      "sha256": "de62bf974b927ebdf49b6a0e21caee17c12b3f41209ce016f92b285f9ec4e17a",
+      "reviewer": "Codex visual inspection plus cell-topology diagnostic",
+      "note": "Complete photographed boxwood maze with small leaves, hedge depth, coherent contact shadows and gravel. All 225 sampled wall/open cell classifications match the original; no solved route or extra agent. Original green start and red goal positions retained. Boundary texture/soft shadows prevent claiming pixel-exact equivalence.",
+      "wall_cell_mismatches": 0,
+      "total_cells": 225
+    },
+    "G-12": {
+      "decision": "accepted_for_smoke",
+      "path": "images/G-12/attempt-09/image.png",
+      "sha256": "e689e663f23f99fdf4f6dc42b2b8da030d93caead771633cf93747dfa6dcff02",
+      "reviewer": "Codex visual inspection",
+      "note": "Complete photographic courtyard from attempt06 followed by a Google local robot-size edit. Robot stays centered on the original green start, its enlarged body is reduced, the 10x10 grid and all three original colored components remain. Photographic shadows and small footprint differences are not certified as pixel-equivalent. No material compositing was used.",
+      "repair_parent": "images/G-12/attempt-06/image.png"
+    }
+  },
+  "videos": [
+    {
+      "family": "G-12",
+      "arm": "abstract_reference",
+      "file": "delivery/G-12-abstract_reference.mp4",
+      "output_sha256": "e9f5e918dc0748595a785884950e9f2c535a255b1e60a99d26dc474aaf7bee81",
+      "source_video_sha256": "71ef18258eaa44165781c13ca5535115b1610ae688a83729ec7e3e032b9dacb2",
+      "reference_sha256": "cc7118d134f37628cd517edf919b22b57da9055dda575880f77733137fdf2317",
+      "stream": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration": 6.0,
+        "frames": 144,
+        "codec": "h264",
+        "pixel_format": "yuv420p"
+      },
+      "duration_delta_s": 0.0,
+      "full_decode": true,
+      "decision": "fidelity_failure",
+      "note": "Natural tiled courtyard, but the robot is enlarged, an extra green tile appears, and components remain after the robot passes their collection cells. Final docking alone does not reproduce the task."
+    },
+    {
+      "family": "G-12",
+      "arm": "natural_reference",
+      "file": "delivery/G-12-natural_reference.mp4",
+      "output_sha256": "ee795abcc6b9087c4fb848b66d4637ba72de6cfe4cd2b6a871a69e7661609187",
+      "source_video_sha256": "71ef18258eaa44165781c13ca5535115b1610ae688a83729ec7e3e032b9dacb2",
+      "reference_sha256": "d4fe7d8f3de2a8a4e5836402afe60e1d06b2246a82e952b8e4e67272a3003baa",
+      "stream": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration": 6.0,
+        "frames": 144,
+        "codec": "h264",
+        "pixel_format": "yuv420p"
+      },
+      "duration_delta_s": 0.0,
+      "full_decode": true,
+      "decision": "fidelity_failure",
+      "note": "Coherent courtyard and correct final docking with components absent, but the intermediate route is wrong. Around 2s the robot is near the center instead of the source column, and a colored component moves to a different cell. The Google video reviewer also reports teleportation/duplication; the common-time frame inspection independently confirms path and component-state errors."
+    },
+    {
+      "family": "O-15",
+      "arm": "abstract_reference",
+      "file": "delivery/O-15-abstract_reference.mp4",
+      "output_sha256": "79511221babf23f7a71cd5c1f63c7f82fc83c7edaf34961aab304c307ec29b7b",
+      "source_video_sha256": "36c2b46071809aa252c2953b344f077be10c07628dfff7bace12a9fe747798ac",
+      "reference_sha256": "bb296e9d5b174a060714b0c9bec4945a539c35ebd2df3939f50a20cc697493c3",
+      "stream": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration": 5.0,
+        "frames": 120,
+        "codec": "h264",
+        "pixel_format": "yuv420p"
+      },
+      "duration_delta_s": 0.0,
+      "full_decode": true,
+      "decision": "fidelity_failure",
+      "note": "Photographic billiards materials, but the camera tilts, pockets are added, the initial arrow changes direction and multiple balls appear. The required single-ball six-contact task is not preserved."
+    },
+    {
+      "family": "O-15",
+      "arm": "natural_reference",
+      "file": "delivery/O-15-natural_reference.mp4",
+      "output_sha256": "6423a244367059ad9028b9946f0cbceb83586e2bf8360d2e4588e6a83dc24440",
+      "source_video_sha256": "36c2b46071809aa252c2953b344f077be10c07628dfff7bace12a9fe747798ac",
+      "reference_sha256": "cb50a33e686fc0a26e7c5455bc709f861d3bd6a75b56c87f2289f7258d32e6a8",
+      "stream": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration": 5.0,
+        "frames": 120,
+        "codec": "h264",
+        "pixel_format": "yuv420p"
+      },
+      "duration_delta_s": 0.0,
+      "full_decode": true,
+      "decision": "fidelity_failure",
+      "note": "The full-scene reference restores a coherent top-down pocketless table and improves apparent alignment. However, two balls are visible together around 3.33 seconds even though the source has one. The ending returns to one ball near the source stopping point. Intermediate duplication invalidates the task despite the improved appearance."
+    },
+    {
+      "family": "O-17",
+      "arm": "abstract_reference",
+      "file": "delivery/O-17-abstract_reference.mp4",
+      "output_sha256": "ce7930a8424b6e171579ec690b46231f9a7fdca4b523fef57ded894ac3f1a965",
+      "source_video_sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+      "reference_sha256": "387542d7aa309f2e64ffe8b0b54a80962e4962ea4182929e9540b9d289636c8c",
+      "stream": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration": 5.0,
+        "frames": 120,
+        "codec": "h264",
+        "pixel_format": "yuv420p"
+      },
+      "duration_delta_s": 0.0,
+      "full_decode": true,
+      "decision": "fidelity_failure",
+      "note": "Photographed floor, but large unrequested warm spill trails follow both lights and remain at the end. Main teal disk forms, yet the final scene contains extra warm light."
+    },
+    {
+      "family": "O-17",
+      "arm": "natural_reference",
+      "file": "delivery/O-17-natural_reference.mp4",
+      "output_sha256": "9df6760e676dc3c95c55ccf96567f7da1d375281610f80be59d0e6d5324f52b6",
+      "source_video_sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+      "reference_sha256": "11c0ee3dd08628e1b1e5d06e486bdfb95861a8a003c6ad7e1d23e2a687479321",
+      "stream": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration": 5.0,
+        "frames": 120,
+        "codec": "h264",
+        "pixel_format": "yuv420p"
+      },
+      "duration_delta_s": 0.0,
+      "full_decode": true,
+      "decision": "promising_with_timing_errors",
+      "note": "Coherent photographed stage; teal is present during partial overlap and the ending is one teal pool. All-frame color diagnostics detect first teal at 2.708s versus source 2.8125s, and warm-free completion at 4.542s versus 4.4375s. Mean foreground IoU 0.910; soft optical edges affect masks. No exact timing or benchmark-equivalence claim."
+    },
+    {
+      "family": "O-18",
+      "arm": "abstract_reference",
+      "file": "delivery/O-18-abstract_reference.mp4",
+      "output_sha256": "0697f4b81ed0887ed215e102c785d58d599467fc1371698c4147435aabdd0db4",
+      "source_video_sha256": "bf48949e4f6e52d14501b0699e94b3196722f489325922b31eaf9ff5ff14971d",
+      "reference_sha256": "82ec7770aed0cbcac789960ae0abea2e98edce7c3f636cee47fb465150d7b12d",
+      "stream": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration": 4.333333,
+        "frames": 104,
+        "codec": "h264",
+        "pixel_format": "yuv420p"
+      },
+      "duration_delta_s": -0.04166700000000034,
+      "full_decode": true,
+      "decision": "geometry_timing_concerns",
+      "note": "Photographic optics apparatus with progressive red trace. Extra glass boundaries appear; growth timing/extent differs at inspected shared timestamps. Not certified as an exact optical transfer."
+    },
+    {
+      "family": "O-39",
+      "arm": "abstract_reference",
+      "file": "delivery/O-39-abstract_reference.mp4",
+      "output_sha256": "7ad229d29603374dda4205b6d501b1443b29455a0f6bbc41a28fa88f198229da",
+      "source_video_sha256": "4aff782bfb6ec252129c8c8ec7bbfff88c317bfd2893a298e116468dd90e19e9",
+      "reference_sha256": "0dd11192866a081de90b68e7acbf8270331b8f74aefa6267849b2bab3fa4b7de",
+      "stream": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration": 6.0,
+        "frames": 144,
+        "codec": "h264",
+        "pixel_format": "yuv420p"
+      },
+      "duration_delta_s": 0.0,
+      "full_decode": true,
+      "decision": "fidelity_failure",
+      "note": "Hedge materials look natural, but maze geometry changes and floating/trailing light patterns replace the controlled cumulative route. Final diagnostic finds 42 lit cells, with 47 required cells missing and one extra, against 88 source cells."
+    },
+    {
+      "family": "O-39",
+      "arm": "natural_reference",
+      "file": "delivery/O-39-natural_reference.mp4",
+      "output_sha256": "cded2eb4c9015654ae3c638f7f43756d700da9ef93f530c86470c48994077ad7",
+      "source_video_sha256": "4aff782bfb6ec252129c8c8ec7bbfff88c317bfd2893a298e116468dd90e19e9",
+      "reference_sha256": "179bf50341d8a979e303b57be3d7f7a977d5f195d3b384bf1b71a057e74e8a52",
+      "stream": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration": 6.0,
+        "frames": 144,
+        "codec": "h264",
+        "pixel_format": "yuv420p"
+      },
+      "duration_delta_s": 0.0,
+      "full_decode": true,
+      "decision": "fidelity_failure",
+      "note": "Much more coherent hedge maze and better route placement. However, earlier route lights disappear and reveal timing differs. The final amber-mask diagnostic detects 76 of 88 required lit cells, with 12 missing and no extra cells. Google VLM incorrectly called the final state correct; manual review and all-frame diagnostics override that judgment."
+    }
+  ],
+  "requests": [
+    {
+      "path": "images/G-12/attempt-01",
+      "model": "gemini-3-pro-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3-pro-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/G-12/attempt-02",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/G-12/attempt-03",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/G-12/attempt-04",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/G-12/attempt-05",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/G-12/attempt-06",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "772ebf84a9de4eca87e5ed778cbc1bc616ba964016729c74b38582a7076a58c6",
+      "elapsed_s": 172.75,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/G-12/attempt-07",
+      "model": "gemini-3-pro-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3-pro-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/G-12/attempt-08",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/G-12/attempt-09",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "6c69d8c0a45cb640ae107d7171d17692ee924be7834c6cd6493f59b3b9da80b2",
+      "elapsed_s": 215.9,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/G-12/attempt-10",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-15/attempt-01",
+      "model": "gemini-3-pro-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3-pro-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-15/attempt-02",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "14ac848955beb35f2914a1b19181b5f2cfc560b52bdca3892f790a82b270b6be",
+      "elapsed_s": 120.46,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/O-15/attempt-03",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-15/attempt-04",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-15/attempt-05",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-15/attempt-06",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-15/attempt-07",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-15/attempt-08",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "9841c6425e948d997a9312d4fbedc2a7764bd6b29e3da4596c0d5257fb73a516",
+      "elapsed_s": 169.53,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/O-15/attempt-09",
+      "model": "gemini-3-pro-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "f9acd584a03331a84b8e1c2cfb866c2db828425011edf8fe1c3f055b6ee38871",
+      "elapsed_s": 73.56,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/O-17/attempt-01",
+      "model": "gemini-3-pro-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3-pro-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-17/attempt-02",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-17/attempt-03",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-17/attempt-04",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "c59050d54382d885038bbf73d0a726bd1e4a773e78139b1ad3904673bae4e1b4",
+      "elapsed_s": 185.01,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/O-17/attempt-05",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "bbd07ff7d254faece3860a0e007df2904b2c39b071b03e8dcf6c7a1a89e9580d",
+      "elapsed_s": 96.1,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/O-18/attempt-01",
+      "model": "gemini-3-pro-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3-pro-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-18/attempt-02",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "132b15960ef9bd6ffe811d7855ccfdb2703e53f4b68dac8ee60289eeffeb162b",
+      "elapsed_s": 78.4,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/O-18/attempt-03",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-18/attempt-04",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "cfa25a81f623a6c90a038f2099ea6c9e4f95a623e865f68704017b7c10e61bc7",
+      "elapsed_s": 170.76,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/O-18/attempt-05",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-18/attempt-06",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "0cd88349128ea14d9a00d7fb2ce767584704ae5b9499dd10e21ca410193197c8",
+      "elapsed_s": 202.93,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/O-39/attempt-01",
+      "model": "gemini-3-pro-image",
+      "kind": "image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3-pro-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "images/O-39/attempt-02",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "21c82fa6c658062285e3c0d29bfb29f37460142981ee7e8a9924b973a4f8c93a",
+      "elapsed_s": 46.85,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/O-39/attempt-03",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "eace1fc716fb05e10905264d4dd6dc145231ffd168fd9ebcd0a4e184f881e412",
+      "elapsed_s": 21.79,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/O-39/attempt-04",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "1b32c4fa704b85eed36407f919cfafb20f3e346c4e5cbf31569fe1f8489441d5",
+      "elapsed_s": 19.59,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "images/O-39/attempt-05",
+      "model": "gemini-3.1-flash-image",
+      "kind": "image",
+      "status": "completed",
+      "output_sha256": "bc319c116dadee0417f6a706b5ce3340193b602c90326c518b2c557266f8737e",
+      "elapsed_s": 17.79,
+      "output_mime_type": "image/jpeg"
+    },
+    {
+      "path": "reviews/G-12/attempt-02",
+      "model": "gemini-3.1-pro-preview",
+      "kind": "text",
+      "status": "completed",
+      "output_sha256": "fb54ca5462b9aff8b8fb4cc02b1c24ac270121be589369e1d1f40cceca6fa392",
+      "elapsed_s": 17.21,
+      "output_mime_type": "text/plain"
+    },
+    {
+      "path": "reviews/O-15/attempt-01",
+      "model": "gemini-3.1-pro-preview",
+      "kind": "text",
+      "status": "completed",
+      "output_sha256": "80a03750a368e94a1e015156e4e5537c4bec7355376abd2ef969065032570d1b",
+      "elapsed_s": 82.21,
+      "output_mime_type": "text/plain"
+    },
+    {
+      "path": "reviews/O-15/attempt-02",
+      "model": "gemini-3.1-pro-preview",
+      "kind": "text",
+      "status": "completed",
+      "output_sha256": "248d904f6f22c0e69548f32a4a2aaa794ec260ea802598c8deabb1bc188a9917",
+      "elapsed_s": 24.25,
+      "output_mime_type": "text/plain"
+    },
+    {
+      "path": "reviews/O-17/attempt-01",
+      "model": "gemini-3.1-pro-preview",
+      "kind": "text",
+      "status": "completed",
+      "output_sha256": "d34049678fa7bf177beba9df1ff7b083d9ba434fb4d6d615856f077b20c81242",
+      "elapsed_s": 27.13,
+      "output_mime_type": "text/plain"
+    },
+    {
+      "path": "reviews/O-18/attempt-01",
+      "model": "gemini-3.1-pro-preview",
+      "kind": "text",
+      "status": "completed",
+      "output_sha256": "f85f52d99b1d7feeaf9dac9fe502d69cc37c6be747f5de6bec27f0a3f5230aa5",
+      "elapsed_s": 102.3,
+      "output_mime_type": "text/plain"
+    },
+    {
+      "path": "reviews/O-39/attempt-01",
+      "model": "gemini-3.1-pro-preview",
+      "kind": "text",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3.1-pro-preview is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "video-audit/G-12/attempt-01",
+      "model": "gemini-3.1-pro-preview",
+      "kind": "text",
+      "status": "completed",
+      "output_sha256": "e36b559660921687921861fb750b435bb255ed474f8317cb07342ac4ad0177c3",
+      "elapsed_s": 28.93,
+      "output_mime_type": "text/plain"
+    },
+    {
+      "path": "video-audit/O-15/attempt-01",
+      "model": "gemini-3.1-pro-preview",
+      "kind": "text",
+      "status": "completed",
+      "output_sha256": "7cebd3c9a9c732b50a4a7214ef1a4c18f7160272d7ceec9dae122596655df149",
+      "elapsed_s": 189.71,
+      "output_mime_type": "text/plain"
+    },
+    {
+      "path": "video-audit/O-17/attempt-01",
+      "model": "gemini-3.1-pro-preview",
+      "kind": "text",
+      "status": "completed",
+      "output_sha256": "bb935f892b89812e4c02dd1ab92c24a73d3a82cc2699a0558db2f913c687081f",
+      "elapsed_s": 96.85,
+      "output_mime_type": "text/plain"
+    },
+    {
+      "path": "video-audit/O-39/attempt-01",
+      "model": "gemini-3.1-pro-preview",
+      "kind": "text",
+      "status": "completed",
+      "output_sha256": "725c50e95dc5c5fb03c28202aeeb47188cc800764a9180024b974f6e1ba9ce90",
+      "elapsed_s": 155.44,
+      "output_mime_type": "text/plain"
+    },
+    {
+      "path": "videos/G-12/abstract_reference/attempt-01",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "videos/G-12/abstract_reference/attempt-03",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "completed",
+      "output_sha256": "e9f5e918dc0748595a785884950e9f2c535a255b1e60a99d26dc474aaf7bee81",
+      "elapsed_s": 101.36,
+      "output_mime_type": "video/mp4"
+    },
+    {
+      "path": "videos/G-12/natural_reference/attempt-03",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "videos/G-12/natural_reference/attempt-04",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "completed",
+      "output_sha256": "ee795abcc6b9087c4fb848b66d4637ba72de6cfe4cd2b6a871a69e7661609187",
+      "elapsed_s": 37.12,
+      "output_mime_type": "video/mp4"
+    },
+    {
+      "path": "videos/O-15/abstract_reference/attempt-01",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "videos/O-15/abstract_reference/attempt-02",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "videos/O-15/abstract_reference/attempt-03",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "completed",
+      "output_sha256": "79511221babf23f7a71cd5c1f63c7f82fc83c7edaf34961aab304c307ec29b7b",
+      "elapsed_s": 144.31,
+      "output_mime_type": "video/mp4"
+    },
+    {
+      "path": "videos/O-15/natural_reference/attempt-03",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "videos/O-15/natural_reference/attempt-04",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "completed",
+      "output_sha256": "6423a244367059ad9028b9946f0cbceb83586e2bf8360d2e4588e6a83dc24440",
+      "elapsed_s": 34.77,
+      "output_mime_type": "video/mp4"
+    },
+    {
+      "path": "videos/O-17/abstract_reference/attempt-01",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "videos/O-17/abstract_reference/attempt-02",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "completed",
+      "output_sha256": "ce7930a8424b6e171579ec690b46231f9a7fdca4b523fef57ded894ac3f1a965",
+      "elapsed_s": 84.43,
+      "output_mime_type": "video/mp4"
+    },
+    {
+      "path": "videos/O-17/natural_reference/attempt-02",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "completed",
+      "output_sha256": "9df6760e676dc3c95c55ccf96567f7da1d375281610f80be59d0e6d5324f52b6",
+      "elapsed_s": 206.72,
+      "output_mime_type": "video/mp4"
+    },
+    {
+      "path": "videos/O-18/abstract_reference/attempt-01",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "videos/O-18/abstract_reference/attempt-03",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "completed",
+      "output_sha256": "0697f4b81ed0887ed215e102c785d58d599467fc1371698c4147435aabdd0db4",
+      "elapsed_s": 221.95,
+      "output_mime_type": "video/mp4"
+    },
+    {
+      "path": "videos/O-18/natural_reference/attempt-03",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "videos/O-18/natural_reference/attempt-04",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "videos/O-18/natural_reference/attempt-05",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "videos/O-18/natural_reference/attempt-06",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "videos/O-39/abstract_reference/attempt-01",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "path": "videos/O-39/abstract_reference/attempt-02",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "completed",
+      "output_sha256": "7ad229d29603374dda4205b6d501b1443b29455a0f6bbc41a28fa88f198229da",
+      "elapsed_s": 140.45,
+      "output_mime_type": "video/mp4"
+    },
+    {
+      "path": "videos/O-39/natural_reference/attempt-02",
+      "model": "gemini-omni-1.1-flash",
+      "kind": "video",
+      "status": "completed",
+      "output_sha256": "cded2eb4c9015654ae3c638f7f43756d700da9ef93f530c86470c48994077ad7",
+      "elapsed_s": 144.35,
+      "output_mime_type": "video/mp4"
+    }
+  ],
+  "source_manifest": {
+    "scope": "Whole-scene Google edits; two references, identical abstract video",
+    "arms": [
+      "abstract_reference",
+      "natural_reference"
+    ],
+    "families": [
+      {
+        "family": "G-12",
+        "source": {
+          "original_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/theme-smoke/probe-v2/G-12/00/abstract/ground_truth.mp4",
+          "sha256": "3ac38d65e982b4828a69f857f6b2260724f6b979eaa72e7bf06404c27a5505d0",
+          "stream": {
+            "width": 1024,
+            "height": 1024,
+            "fps": 16.0,
+            "duration": 6.0,
+            "frames": 96,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "box": {
+            "x": 280,
+            "y": 0,
+            "width": 720,
+            "height": 720,
+            "canvas_width": 1280,
+            "canvas_height": 720,
+            "source_width": 1024,
+            "source_height": 1024
+          }
+        },
+        "parameter_hash": "fb5fdacefedcf6f9",
+        "scene": "a real outdoor robotics test courtyard paved with square limestone tiles, one small round yellow inspection robot and three colored diamond-shaped components",
+        "padded_sha256": "71ef18258eaa44165781c13ca5535115b1610ae688a83729ec7e3e032b9dacb2"
+      },
+      {
+        "family": "O-15",
+        "source": {
+          "original_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/theme-smoke/probe-v2/O-15/00/abstract/ground_truth.mp4",
+          "sha256": "7781cb03f58055cc9dabdc35fcf5a54a945733f728f2343293e39b11ec57f15e",
+          "stream": {
+            "width": 1024,
+            "height": 1024,
+            "fps": 16.0,
+            "duration": 5.0,
+            "frames": 80,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "box": {
+            "x": 280,
+            "y": 0,
+            "width": 720,
+            "height": 720,
+            "canvas_width": 1280,
+            "canvas_height": 720,
+            "source_width": 1024,
+            "source_height": 1024
+          }
+        },
+        "parameter_hash": "0d87a5a9b47ec6c1",
+        "scene": "a real pocketless billiards practice table with deep green wool felt, walnut rails and exactly one polished green billiard ball",
+        "padded_sha256": "36c2b46071809aa252c2953b344f077be10c07628dfff7bace12a9fe747798ac"
+      },
+      {
+        "family": "O-17",
+        "source": {
+          "original_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/theme-smoke/probe-v2/O-17/00/abstract/ground_truth.mp4",
+          "sha256": "16f6716c8ea6316717ec475a7cbdd68a0cd4f0b3449520c7cc6216f3088736ff",
+          "stream": {
+            "width": 1024,
+            "height": 1024,
+            "fps": 16.0,
+            "duration": 5.0,
+            "frames": 80,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "box": {
+            "x": 280,
+            "y": 0,
+            "width": 720,
+            "height": 720,
+            "canvas_width": 1280,
+            "canvas_height": 720,
+            "source_width": 1024,
+            "source_height": 1024
+          }
+        },
+        "parameter_hash": "dd705346cda5c34c",
+        "scene": "two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment",
+        "padded_sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc"
+      },
+      {
+        "family": "O-18",
+        "source": {
+          "original_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/theme-smoke/probe-v2/O-18/00/abstract/ground_truth.mp4",
+          "sha256": "8ea628452ff9f162e90850655aee396798c7c9ae6e8f50e31511a3d4b64bfe27",
+          "stream": {
+            "width": 1024,
+            "height": 1024,
+            "fps": 16.0,
+            "duration": 4.375,
+            "frames": 70,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "box": {
+            "x": 280,
+            "y": 0,
+            "width": 720,
+            "height": 720,
+            "canvas_width": 1280,
+            "canvas_height": 720,
+            "source_width": 1024,
+            "source_height": 1024
+          }
+        },
+        "parameter_hash": "d08d83e5cb168638",
+        "scene": "a real university optics demonstration with a clear crown-glass block and fine illuminated optical traces against a dark laboratory optical bench",
+        "padded_sha256": "bf48949e4f6e52d14501b0699e94b3196722f489325922b31eaf9ff5ff14971d"
+      },
+      {
+        "family": "O-39",
+        "source": {
+          "original_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/theme-smoke/probe-v2/O-39/00/abstract/ground_truth.mp4",
+          "sha256": "2b9a59961b4ca704268907029744f378e422a93c0b429cb9db1952ef9c7a13cf",
+          "stream": {
+            "width": 1024,
+            "height": 1024,
+            "fps": 16.0,
+            "duration": 6.0,
+            "frames": 96,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "box": {
+            "x": 280,
+            "y": 0,
+            "width": 720,
+            "height": 720,
+            "canvas_width": 1280,
+            "canvas_height": 720,
+            "source_width": 1024,
+            "source_height": 1024
+          }
+        },
+        "parameter_hash": "259d59cc7c1f71fb",
+        "scene": "a real manicured boxwood hedge maze with pale compacted gravel paths, photographed vertically from above",
+        "padded_sha256": "4aff782bfb6ec252129c8c8ec7bbfff88c317bfd2893a298e116468dd90e19e9"
+      }
+    ],
+    "presentation": {
+      "eyebrow": "Google API \u00b7 Complete-scene edits with VACE-style prompts",
+      "image_models": "Google Pro / Flash image candidates, reviewed as complete scenes",
+      "titles": {
+        "O-39": "Hedge-maze route"
+      }
+    }
+  },
+  "validation": {
+    "pytest": "21 passed",
+    "ruff": "passed",
+    "video_checks": "Complete decode, source/reference request hashes and byte-identical delivery copies",
+    "semantic_scope": "Manual shared-time frames and advisory Google VLM review; all-frame color/cell diagnostics for O-17 and O-39 only; no benchmark-equivalence certification"
+  }
+}
