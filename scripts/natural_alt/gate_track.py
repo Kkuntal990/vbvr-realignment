@@ -66,6 +66,8 @@ SMOOTH_WIN = 3
 PROXIMITY_FACTOR = 1.35  # x (r1 + r2); closer abstract objects may be one natural blob
 CLOSE_PX = 12  # px at REF_SIDE; bridges grout lines / highlights that split a translucent object
 SLIVER_FRAC = 0.5  # frames where the abstract area is below this x the track max are not measured
+CORE_FRACTION = 0.25  # a colour cluster covering this much of the mask core is the object itself
+FRAGMENT_PX = 40  # a track born within this of a live track is that object's fragment
 SAME_COLOUR_LAB = 15.0  # two objects closer than this in Lab cannot be tracked apart by colour
 THIN_MIN_SIDE = 14  # px; an abstract object thinner than this (a beam) is not a trackable blob
 THIN_FILL = 0.35  # mask area / bbox area below this is a line, not a blob
@@ -144,26 +146,72 @@ def _lab(bgr: np.ndarray) -> np.ndarray:
 def seed_colour(
     plate: np.ndarray, mask: np.ndarray, ground: np.ndarray | None = None
 ) -> tuple[np.ndarray, bool]:
-    """Median Lab colour of the plate's object under an abstract object's mask.
+    """The plate object's Lab colour under an abstract object's mask, and whether it is trackable.
 
-    With a ground plate, the sample is restricted to pixels where the plate differs from
-    the ground inside the (dilated) mask -- the object itself, not the surface around it.
-    A real object can be much smaller than its abstract disc (O-39's flag: the median under
-    the abstract mask was hedge), and a seed that is really the background tracks the
-    background.  The second value is False when the sampled colour is not separable from
-    the ground colour at the same place, i.e. the object is not trackable by colour.
+    Without a ground plate: the median under the eroded mask.  With one, the plate's colours
+    around the object (mask dilated 8 px) are clustered (k = 3) and the seed is the cluster
+    farthest from the ground's colour in the same region, provided it covers at least
+    :data:`CORE_FRACTION` of the mask core; otherwise -- a real object much smaller than its
+    abstract disc, O-39's flag -- the farthest cluster with at least 20 px anywhere in the
+    region.  Clustering rather than a change mask keeps a global plate-vs-ground difference
+    (a re-lit ground plate) from contaminating the sample.  The second value is False when
+    no cluster is at least :data:`SAME_COLOUR_LAB` from the ground: not trackable by colour.
     """
     core = cv2.erode(mask.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
     if core.sum() < 20:
         core = mask
-    if ground is not None:
-        grown = cv2.dilate(mask.astype(np.uint8), np.ones((17, 17), np.uint8)).astype(bool)
-        obj = grown & changed(plate, ground)
-        if obj.sum() >= 20:
-            seed = np.median(_lab(plate[obj]), axis=0)
-            bg = np.median(_lab(ground[obj]), axis=0)
+    if ground is None:
+        return np.median(_lab(plate[core]), axis=0), True
+    grown = cv2.dilate(mask.astype(np.uint8), np.ones((17, 17), np.uint8)).astype(bool)
+    core_med = np.median(_lab(plate[core]), axis=0)
+    ground_core = np.median(_lab(ground[core]), axis=0)
+    if float(np.linalg.norm(core_med - ground_core)) < SAME_COLOUR_LAB:
+        # under the core the plate looks like the ground: either the object is static and
+        # the ground plate keeps it (a charging pad), or the real object is much smaller
+        # than its abstract disc (O-39's flag) -- the change mask tells the two apart
+        diff = changed(plate, ground) & grown
+        if 20 <= diff.sum() <= 0.6 * grown.sum():
+            seed = np.median(_lab(plate[diff]), axis=0)
+            bg = np.median(_lab(ground[diff]), axis=0)
             return seed, bool(np.linalg.norm(seed - bg) >= SAME_COLOUR_LAB)
-    return np.median(_lab(plate[core]), axis=0), True
+        return core_med, True
+    # the object is absent from the ground: cluster the plate colours around it and take
+    # the cluster farthest from the ground that still covers the mask core
+    px = _lab(plate[grown])
+    if len(px) < 30:
+        return core_med, True
+    bg = np.median(_lab(ground[grown]), axis=0)
+    k = min(3, len(px) // 10)
+    _, labels, centres = cv2.kmeans(
+        px.astype(np.float32),
+        k,
+        None,
+        (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0),
+        3,
+        cv2.KMEANS_PP_CENTERS,
+    )
+    labels = labels.ravel()
+    core_in_grown = core[grown]
+    best_core = None
+    best_any = None
+    for i in range(k):
+        sel = labels == i
+        d = float(np.linalg.norm(centres[i] - bg))
+        if d < SAME_COLOUR_LAB:
+            continue
+        core_frac = float((sel & core_in_grown).sum() / max(core_in_grown.sum(), 1))
+        # the median of the cluster's CORE pixels: the object's own colour, not its rim
+        in_core = sel & core_in_grown
+        med = np.median(px[in_core] if in_core.sum() >= 20 else px[sel], axis=0)
+        if core_frac >= CORE_FRACTION and (best_core is None or d > best_core[0]):
+            best_core = (d, med)
+        if sel.sum() >= 20 and (best_any is None or d > best_any[0]):
+            best_any = (d, med)
+    if best_core is not None:
+        return best_core[1], True
+    if best_any is not None:
+        return best_any[1], True
+    return core_med, False
 
 
 def changed(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -364,6 +412,28 @@ def plate_position(
     return best[1] if best else near
 
 
+def fragment_of(track: Any, tracks: list[Any], scale: float) -> int | None:
+    """The id of a live track this one was split off from, or None.
+
+    The abstract tracker can split one object into two components (O-39's flag: a second
+    red component born at frame 12, 10 px from the first).  A track born after frame 0
+    within :data:`FRAGMENT_PX` of a track that is already alive is that object's fragment,
+    not a new object.
+    """
+    if track.first_frame == 0:
+        return None
+    c = track.centroids[track.first_frame]
+    for u in tracks:
+        if u.track_id == track.track_id or u.first_frame >= track.first_frame:
+            continue
+        uc = u.centroids[track.first_frame]
+        if uc is None:
+            continue
+        if float(np.hypot(c[0] - uc[0], c[1] - uc[1])) / scale < FRAGMENT_PX:
+            return int(u.track_id)
+    return None
+
+
 def overlap_frames(a_frames: list[np.ndarray], tracks: list[Any]) -> dict[int, set[int]]:
     """Abstract frames in which each track is close enough to another to be one natural blob.
 
@@ -446,6 +516,10 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path, hold_frames: int = 1
         if is_thin(a_frames, t):
             skipped.append({"track_id": t.track_id, "why": "thin (line-like) object"})
             continue
+        parent = fragment_of(t, tracks, scale)
+        if parent is not None:
+            skipped.append({"track_id": t.track_id, "why": f"fragment of object {parent}"})
+            continue
         if t.first_frame == 0:
             m = abstract_state.mask_near(a_frames[0], t.centroids[0])
             seed, separable = seed_colour(first_plate, m, ground)
@@ -471,14 +545,25 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path, hold_frames: int = 1
             measurable.append(t)
         else:
             skipped.append({"track_id": t.track_id, "why": "transient (not alive at either end)"})
+
     # objects that share a colour cannot be told apart by colour (O-39's 88 identical
     # markers): they are the object gate's business, not this one's
+    def solid(t: Any) -> np.ndarray:
+        amax = max(t.areas)
+        return np.array(
+            [c is not None and a >= SLIVER_FRAC * amax for c, a in zip(t.centroids, t.areas)]
+        )
+
     keep = []
     for i, t in enumerate(measurable):
+        # two objects compete only while both are solidly present: a disc and the merged
+        # disc it becomes share a colour but never a frame that is measured
         twins = [
             u.track_id
             for j, u in enumerate(measurable)
-            if j != i and float(np.linalg.norm(seeds[i] - seeds[j])) < SAME_COLOUR_LAB
+            if j != i
+            and float(np.linalg.norm(seeds[i] - seeds[j])) < SAME_COLOUR_LAB
+            and bool((solid(t) & solid(u)).any())
         ]
         if twins:
             skipped.append(
