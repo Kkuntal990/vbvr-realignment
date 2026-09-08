@@ -353,7 +353,9 @@ def shift(img: np.ndarray, src: tuple[int, int], dst: tuple[int, int]) -> np.nda
     return cv2.warpAffine(img, m, (img.shape[1], img.shape[0]))
 
 
-def make_ground_plate(client, plate_first: Path, discs: list[Disc], out: Path) -> np.ndarray:
+def make_ground_plate(
+    client, plate_first: Path, discs: list[Disc], out: Path, leftover=None
+) -> np.ndarray:
     """The first plate with both objects removed.
 
     Nano Banana does the removal (it keeps structured grounds such as tile grids intact,
@@ -378,11 +380,13 @@ def make_ground_plate(client, plate_first: Path, discs: list[Disc], out: Path) -
             logger.warning("ground plate failed: %s", exc)
     if dest.exists():
         img = cv2.imread(str(dest))
-        leftover = coloured_blobs(img)
-        if not leftover:
+        # ``leftover`` lets a caller count only the removed object's own hue -- a rink's painted
+        # markings are coloured blobs that must survive (2026-09-08)
+        remaining = leftover(img) if leftover is not None else coloured_blobs(img)
+        if not remaining:
             return img.astype(np.float32)
         logger.warning(
-            "ground plate still has %d coloured blobs; using geometric fill", len(leftover)
+            "ground plate still has %d coloured blobs; using geometric fill", len(remaining)
         )
     return ground_estimate(plate, discs)
 

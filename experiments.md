@@ -2279,3 +2279,28 @@ and the position-only gate passed it → exact-count check added; a geometric gr
 structured grounds (tile grout) → ground plate now comes from a Nano Banana removal pass,
 validated to have no coloured blob left. **Videos pending: Omni returned "high demand" 500s /
 spurious 401s on every attempt for >1 h** (retry loops running). Spend today ≈ $4.
+
+## 2026-09-08 — O-15 on the Omni recipe: the abstract clip cannot guide a small fast ball
+
+**Measured on dek-hockey rink (Nano Banana plate, green street-hockey ball), ball tracked
+against the guide every 0.2 s:**
+
+| guide / references | mean err | max | within 60 px |
+|---|---|---|---|
+| abstract clip + first & final plates (the O-17 recipe) | 415 px | 884 | 4/31 |
+| abstract clip + 6 keyframe plates at every wall contact, timed clauses | 364 px | 841 | 4/31 |
+| **photographic composite as the guide** (plate's own ball along the abstract track), Omni polish | **30 px** | 63 | 30/31 |
+| same + realism pass + baked contact shadow, polish told shadow is final | **28 px** | 53 | 31/31 |
+
+Omni holds geometry when the moving object is large and legible (O-17's 237 px discs); a 60 px
+ball on a white field it re-invents, starting position included, and extra references act as
+style anchors only. So for O-15 the guide must already be photographic and exact; Omni owns only
+spin/blur. Asking Omni for a "contact shadow" produced a DETACHED shadow under the resting ball
+(ball reads airborne) — the shadow is now composited deterministically and declared final.
+
+Gate lessons: the all-colour count fails on a rink (yellow kick-plate; red/blue markings) → per-hue
+gates (`hue_blobs`), arrow check only within 150 px of the ball, ground-plate leftover check on
+the ball's hue only. The ball sprite is its green pixels (hue ≥45, eroded 2 px), not a padded
+circle — a circle carried a piece of the boards; contacts are snapped to the plate's own board
+edge since photographic boards are thicker than the abstract border. Code:
+`scripts/natural_alt/o15_theme.py` (`--composite --realism`). Outputs `/tmp/omni_steps/O-15/`.
