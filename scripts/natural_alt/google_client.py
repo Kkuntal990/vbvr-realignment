@@ -472,7 +472,7 @@ def restyle_video(
     resolution: str = "720p",
     aspect_ratio: str = "16:9",
     workdir: Path | None = None,
-    reference: Path | None = None,
+    reference: Path | list[Path] | tuple[Path, ...] | None = None,
     **unsupported: Any,
 ) -> VideoResult:
     """Restyle an existing clip with Omni Flash, keeping its geometry recoverable.
@@ -495,7 +495,9 @@ def restyle_video(
         resolution: One of ``360p``/``720p``/``1080p``/``4k``.
         aspect_ratio: ``16:9`` or ``9:16``.
         workdir: Scratch directory for the padded upload and the raw download.
-        reference: The accepted stage-1 plate, or None for a text-only edit.
+        reference: The accepted stage-1 plate, a list of plates (addressed as
+            ``<IMAGE_REF_0>``, ``<IMAGE_REF_1>``, ... in input order), or None for a
+            text-only edit.
         **unsupported: Rejected explicitly; see :data:`UNSUPPORTED_VIDEO_KNOBS`.
 
     Returns:
@@ -536,19 +538,28 @@ def restyle_video(
     handle = upload_and_wait(client, upload_src)
     inputs: list[dict[str, Any]] = [{"type": "document", "uri": handle.uri}]
     reference_used = ""
-    if reference is not None:
+    references: list[Path] = (
+        []
+        if reference is None
+        else list(reference)
+        if isinstance(reference, (list, tuple))
+        else [reference]
+    )
+    for index, ref in enumerate(references):
         if box is None:
-            ref_src = reference
+            ref_src = ref
         else:
-            ref_src = pad_image_to_box(reference, work / f"{reference.stem}_pad.png", box)
+            ref_src = pad_image_to_box(ref, work / f"{ref.stem}_pad.png", box)
         ref_handle = upload_and_wait(client, ref_src)
         inputs.append({"type": "document", "uri": ref_handle.uri})
-        reference_used = str(reference)
-        if "<IMAGE_REF_0>" not in instruction:
+        tag = f"<IMAGE_REF_{index}>"
+        if tag not in instruction:
             raise ValueError(
-                "a reference plate was supplied but the instruction never mentions "
-                "<IMAGE_REF_0>; the model would have no idea what the image is for"
+                f"reference plate {index} was supplied but the instruction never mentions "
+                f"{tag}; the model would have no idea what the image is for"
             )
+    if references:
+        reference_used = ", ".join(str(r) for r in references)
     inputs.append({"type": "text", "text": instruction})
     interaction = None
     message = ""

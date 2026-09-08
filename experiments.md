@@ -2252,3 +2252,30 @@ O-18 18/18, O-39 24/24) after: retexture-only final plates with a flat-pasted fa
 thin appearing objects gated on count ≥ 1 without a position test (O-18's correct beam had
 failed on the abstract ray tracking as two fragments). Comparisons: `/tmp/three/sbs/`.
 A1 still 0 (Omni), A3 enforced 1/1 where Omni answered (G-12).
+
+## 2026-09-07 — O-17 on the Omni recipe, step by step (owner-supervised)
+
+**Owner decisions:** the merged colour follows *physics*, not the abstract's teal (VBVR's
+O-17 formula is neither additive nor subtractive); plate positions need only be close, the
+*video* must follow the abstract; old opaque variants (floats, stones, mats) are out — only
+translucent media or light can mix.
+
+**Recipe that worked (V3, stage spotlights):** Nano Banana Pro first plate in two passes
+(element-wise VIPE substitution → "change only the flat discs into lit pools, keep everything
+else"), a **final plate built deterministically** from the first plate (both discs cut out,
+moved to the abstract end centre, colour mixed by regime), guide = abstract clip **+ 1 s hold
+on the last frame**, Omni Flash edit with **both plates referenced** (`<IMAGE_REF_0>` start,
+`<IMAGE_REF_1>` end). Measured: V2 (one plate, no hold) ended with the two pools offset;
+V3/V4 (hold; two plates / one plate) both ended on ONE pool at (320,568)/(318,568) vs target
+(316,567), area 1.01–1.02× a single pool; V1 (physics-corrected additive guide instead of the
+abstract clip) ballooned the merged pool ×2.6 up-right — the abstract clip is the better guide.
+Files `/tmp/omni_steps/O-17/step{1,2,3}`; `google_client.restyle_video` now takes a list of
+references.
+
+**Three more themes** (`scripts/natural_alt/o17_themes.py`: glass filters on a light panel,
+sunglass lenses on white tile — subtractive, ground×T1×T2; clay discs — pigment, mean colour on
+the disc's texture): plates built and gated. Two gate lessons: **Nano Banana added a third lens**
+and the position-only gate passed it → exact-count check added; a geometric ground fill breaks
+structured grounds (tile grout) → ground plate now comes from a Nano Banana removal pass,
+validated to have no coloured blob left. **Videos pending: Omni returned "high demand" 500s /
+spurious 401s on every attempt for >1 h** (retry loops running). Spend today ≈ $4.
