@@ -409,6 +409,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--candidates", type=int, default=2)
     parser.add_argument("--polish", action="store_true", help="run the Omni polish")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--v2", action="store_true", help="long grass, continuous cut line, one mower"
+    )
     return parser.parse_args(argv)
 
 
@@ -421,6 +424,12 @@ def main(argv: list[str] | None = None) -> int:
         print(prompt_first(theme), "\n--\n", prompt_polish(theme))
         return 0
     client = G.make_client(timeout_ms=1_500_000)
+    if args.v2:
+        res = run_v2(client, theme, Path(args.abstract), Path(args.out), args.polish)
+        logger.info(
+            "%s: video=%s report=%s errors=%s", res.theme, res.video, res.end_blobs, res.errors
+        )
+        return 0
     res = run(client, theme, Path(args.abstract), Path(args.out), args.candidates, args.polish)
     logger.info("%s: video=%s errors=%s", theme.key, res.video, res.errors)
     return 0
@@ -472,6 +481,219 @@ def enforce_polish(
     if proc.wait() != 0:
         raise RuntimeError("ffmpeg failed writing the enforced clip")
     return dest
+
+
+# --- v2 (2026-09-08, owner review): long uncut grass, a continuous swept cut line, one mower
+
+LONG_GRASS_INSTRUCTION = (
+    "Using the provided image, make the lawn grass on every pathway long, lush, uncut and deep "
+    "green, clearly in need of mowing, with a soft uneven surface. Keep everything else exactly "
+    "the same: the hedges in exactly the same places, the white robotic lawnmower on its green "
+    "charging pad, the red flag, the camera, the framing and the lighting. Do not add anything."
+)
+MOWER_WIDTH_FRAC = 0.55  # cut width as a fraction of a cell
+
+
+def make_long_grass_plate(client, plate_first: Path, state: MazeState, out: Path) -> Path:
+    """The accepted plate with tall uncut grass; gated for structure and the mower's position."""
+    dest = out / "plate_first_long.png"
+    if not dest.exists():
+        G.edit_image(
+            client, plate_first, LONG_GRASS_INSTRUCTION, dest, image_size="1K", aspect_ratio="1:1"
+        )
+        cv2.imwrite(str(dest), cv2.resize(cv2.imread(str(dest)), (SIZE, SIZE)))
+    img = cv2.imread(str(dest))
+    ok, rep = gate_first(img, state)
+    logger.info("long-grass plate gate: %s", rep)
+    if not ok:
+        raise RuntimeError(f"long-grass plate failed the gate: {rep}")
+    return dest
+
+
+def progress_curve(state: MazeState, n_frames: int) -> np.ndarray:
+    """Continuous path progress (in cells) per frame, following the abstract's reveal count."""
+    reveal = np.array(state.reveal, dtype=float)
+    # linear fit through the reveal count so the sweep is smooth, clipped to the path length
+    idx = np.arange(len(reveal))
+    moving = reveal > 0
+    slope, intercept = np.polyfit(idx[moving], reveal[moving], 1)
+    prog = np.clip(slope * np.arange(n_frames) + intercept, 0, len(state.path_cells) - 1)
+    return prog
+
+
+def point_on_path(state: MazeState, s: float) -> tuple[tuple[float, float], float]:
+    """Position and heading (deg, +x = 0, CCW) at path progress ``s`` (cells)."""
+    i = int(np.floor(s))
+    i = min(i, len(state.path_cells) - 2)
+    a = np.array(state.centre(state.path_cells[i]), float)
+    b = np.array(state.centre(state.path_cells[i + 1]), float)
+    t = float(np.clip(s - i, 0, 1))
+    p = a + (b - a) * t
+    heading = float(np.degrees(np.arctan2(-(b[1] - a[1]), b[0] - a[0])))
+    return (float(p[0]), float(p[1])), heading
+
+
+def swept_mask(state: MazeState, s: float) -> np.ndarray:
+    """The stripe the mower has cut so far: the path polyline up to ``s``, mower-wide."""
+    m = np.zeros((SIZE, SIZE), np.float32)
+    if s <= 0:
+        return m
+    pts = [state.centre(c) for c in state.path_cells[: int(np.floor(s)) + 1]]
+    head, _ = point_on_path(state, s)
+    pts.append((int(round(head[0])), int(round(head[1]))))
+    width = int(state.cell_px * MOWER_WIDTH_FRAC)
+    cv2.polylines(m, [np.array(pts, np.int32)], False, 1.0, width, lineType=cv2.LINE_AA)
+    return cv2.GaussianBlur(m, (0, 0), 2)
+
+
+def make_composite_guide_v2(
+    plate_first: Path, ground: np.ndarray, state: MazeState, out: Path, fps: float = 16.0
+) -> Path:
+    """Continuous sweep: the cut line grows behind a mower that moves smoothly along the path."""
+    dest = out / "guide_composite_v2.mp4"
+    plate_u8 = cv2.imread(str(plate_first))
+    sprite, m = mower_sprite(plate_u8, ground.astype(np.uint8), state.start, state.cell_px)
+    mown_look = mown_texture(ground)
+    h, w = ground.shape[:2]
+    n_frames = len(state.reveal) + int(HOLD_S * fps)
+    prog = progress_curve(state, len(state.reveal))
+    prog = np.concatenate([prog, np.full(n_frames - len(prog), prog[-1])])
+    cmd = [
+        "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
+        "-s", f"{w}x{h}", "-r", f"{fps:g}", "-i", "-",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "14", str(dest),
+    ]  # fmt: skip
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    assert proc.stdin is not None
+    heading = 90.0
+    for s in prog:
+        pos, hd = point_on_path(state, float(s))
+        if s > 0.05:
+            heading = hd
+        mm = swept_mask(state, float(s))[..., None]
+        floor = ground * (1 - mm) + mown_look * mm
+        spr, msk = place_sprite(
+            sprite, m, state.start, (int(round(pos[0])), int(round(pos[1]))), heading - 90.0
+        )
+        img = floor * (1 - msk[..., None]) + spr * msk[..., None]
+        proc.stdin.write(np.clip(img, 0, 255).astype(np.uint8).tobytes())
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise RuntimeError("ffmpeg failed writing the composite guide")
+    (out / "progress_v2.json").write_text(json.dumps([float(x) for x in prog]))
+    return dest
+
+
+def white_objects(img: np.ndarray, region: np.ndarray | None = None) -> int:
+    """Count of white (mower-like) blobs, optionally inside a region mask."""
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    m = ((hsv[..., 1] < 70) & (hsv[..., 2] > 140)).astype(np.uint8)
+    if region is not None:
+        m &= region.astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, _, st, _ = cv2.connectedComponentsWithStats(m)
+    return sum(1 for i in range(1, n) if st[i, 4] > 60)
+
+
+def enforce_polish_v2(
+    composite: Path, polished: Path, state: MazeState, out: Path, margin_px: int = 24
+) -> tuple[Path, dict]:
+    """Composite everywhere except a tight halo round the real mower, and only in frames where
+    Omni's halo holds exactly one mower; otherwise the composite frame is used as is."""
+
+    def frames(p: Path) -> list[np.ndarray]:
+        cap = cv2.VideoCapture(str(p))
+        fs = []
+        while True:
+            ok, f = cap.read()
+            if not ok:
+                break
+            fs.append(f)
+        return fs
+
+    c_frames, p_frames = frames(composite), frames(polished)
+    h, w = c_frames[0].shape[:2]
+    p_frames = [cv2.resize(f, (w, h)) if f.shape[:2] != (h, w) else f for f in p_frames]
+    prog = json.loads((out / "progress_v2.json").read_text())
+    dest = out / "omni_polish_v2_enforced.mp4"
+    cmd = [
+        "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
+        "-s", f"{w}x{h}", "-r", "16", "-i", "-",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", str(dest),
+    ]  # fmt: skip
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    assert proc.stdin is not None
+    n_c, n_p = len(c_frames), len(p_frames)
+    radius = int(state.cell_px * 0.5) + margin_px
+    used, fell_back, extras_after = 0, 0, 0
+    for i, cf in enumerate(c_frames):
+        pf = p_frames[min(n_p - 1, int(round(i / max(n_c - 1, 1) * (n_p - 1))))]
+        pos, _ = point_on_path(state, float(prog[min(i, len(prog) - 1)]))
+        halo = np.zeros((h, w), np.float32)
+        cv2.circle(halo, (int(round(pos[0])), int(round(pos[1]))), radius, 1.0, -1)
+        ok_frame = white_objects(pf, halo > 0.5) == 1
+        if ok_frame:
+            soft = cv2.GaussianBlur(halo, (0, 0), 5)[..., None]
+            merged = cf.astype(np.float32) * (1 - soft) + pf.astype(np.float32) * soft
+            used += 1
+        else:
+            merged = cf.astype(np.float32)
+            fell_back += 1
+        out_frame = np.clip(merged, 0, 255).astype(np.uint8)
+        extras_after += max(0, white_objects(out_frame) - 1)
+        proc.stdin.write(out_frame.tobytes())
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise RuntimeError("ffmpeg failed writing the enforced clip")
+    report = {
+        "frames_polished": used,
+        "frames_fell_back": fell_back,
+        "extra_objects_after": extras_after,
+    }
+    logger.info("enforce v2: %s", report)
+    return dest, report
+
+
+def run_v2(client, theme: Theme, abstract_dir: Path, out_root: Path, polish: bool) -> ThemeResult:
+    """Owner-reviewed v2 on an existing accepted first plate."""
+    out = out_root / theme.key
+    res = ThemeResult(theme=theme.key + "_v2")
+    state = read_state(abstract_dir)
+    plate_long = make_long_grass_plate(client, out / "plate_first.png", state, out)
+    res.plate_first = str(plate_long)
+    nb_ground = make_ground_plate(
+        client,
+        plate_long,
+        [_Disc(state.start, int(state.cell_px * 0.5))],
+        out / "_v2",
+        leftover=lambda img: [],
+        instruction=(
+            "Using the provided image, remove only the small white robotic lawnmower, leaving its "
+            "green charging pad and the lawn exactly as they are. Keep everything else exactly "
+            "the same: the hedges, the red flag, the camera, the framing and the lighting."
+        ),
+    )
+    ground = ground_from_first_plate(plate_long, nb_ground, state, out / "_v2")
+    res.guide = str(make_composite_guide_v2(plate_long, ground, state, out))
+    res.prompt_video = prompt_polish(theme)
+    video = out / "omni_polish_v2.mp4"
+    if polish and not video.exists():
+        t = time.time()
+        try:
+            G.restyle_video(
+                client, Path(res.guide), res.prompt_video, video, resolution="720p",
+                aspect_ratio="16:9", workdir=out / "_work_v2", reference=[plate_long],
+            )  # fmt: skip
+            logger.info("omni in %.0fs", time.time() - t)
+        except Exception as exc:  # noqa: BLE001
+            res.errors.append(f"omni: {type(exc).__name__}: {str(exc)[:200]}")
+            logger.warning("omni failed: %s", exc)
+    if video.exists():
+        enforced, report = enforce_polish_v2(Path(res.guide), video, state, out)
+        res.video = str(enforced)
+        res.end_blobs = [report]
+    (out / "result_v2.json").write_text(json.dumps(res.to_dict(), indent=1))
+    return res
 
 
 if __name__ == "__main__":

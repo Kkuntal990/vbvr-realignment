@@ -2366,3 +2366,11 @@ control the plan predicted; `omni_polish` / `omni_polish_real` are **near the ba
 it**: mean error 52 / 48 px against 40, frame 0 40 / 48 px against 30, plus missing-object
 frames at t=8. The composite guide is the strongest O-15 route measured so far by an order of
 magnitude (48 px vs 488 px); it is not yet a pass.
+
+**O-39 v2 (owner review 2026-09-08: "other mowers coming into frame; grass should be longer;
+cut should be a line, not circles").** Strict per-frame count showed the halo-enforced clip still
+had a 2nd white object in 7/112 frames (raw polish 82/168). v2: long-grass Nano Banana edit on the
+accepted plate (gated: structure unchanged, mower in place); cut = continuous stripe swept by the
+mower's width along the path with the mower moving smoothly (linear fit to the reveal count);
+enforcement = tight halo AND per-frame acceptance only when Omni's halo holds exactly one mower
+(82 polished / 30 fell back). **Final: 0/112 frames with >1 white object.** `--v2 --polish`.
