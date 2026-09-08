@@ -39,6 +39,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import google_client as G  # noqa: E402
+import score_clip  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -146,6 +147,8 @@ class ThemeResult:
     guide: str = ""
     video: str = ""
     end_blobs: list[dict] = field(default_factory=list)
+    verdict: str = ""  # score_clip verdict: ACCEPT / REJECT / UNMEASURABLE
+    verdict_reasons: list[str] = field(default_factory=list)
     prompt_first: str = ""
     prompt_video: str = ""
     errors: list[str] = field(default_factory=list)
@@ -353,8 +356,20 @@ def shift(img: np.ndarray, src: tuple[int, int], dst: tuple[int, int]) -> np.nda
     return cv2.warpAffine(img, m, (img.shape[1], img.shape[0]))
 
 
+GROUND_INSTRUCTION = (
+    "Using the provided image, remove the two round coloured objects entirely, leaving only the "
+    "bare surface continuing seamlessly where they were. Keep everything else exactly the same: "
+    "same camera, same framing, same surface, same lighting."
+)
+
+
 def make_ground_plate(
-    client, plate_first: Path, discs: list[Disc], out: Path, leftover=None
+    client,
+    plate_first: Path,
+    discs: list[Disc],
+    out: Path,
+    leftover=None,
+    instruction: str = GROUND_INSTRUCTION,
 ) -> np.ndarray:
     """The first plate with both objects removed.
 
@@ -365,11 +380,6 @@ def make_ground_plate(
     dest = out / "plate_ground.png"
     plate = cv2.imread(str(plate_first))
     if not dest.exists() and client is not None:
-        instruction = (
-            "Using the provided image, remove the two round coloured objects entirely, leaving "
-            "only the bare surface continuing seamlessly where they were. Keep everything else "
-            "exactly the same: same camera, same framing, same surface, same lighting."
-        )
         try:
             G.edit_image(
                 client, plate_first, instruction, dest, image_size="1K", aspect_ratio="1:1"
@@ -536,6 +546,10 @@ def run_theme(
     if video.exists():
         res.video = str(video)
         res.end_blobs = end_state(video)
+        rep = score_clip.score(video, abstract_dir, out, hold_frames=HOLD_FRAMES)
+        res.verdict = rep["verdict"]
+        res.verdict_reasons = rep["reasons"]
+        logger.info(score_clip.summary_line(rep))
     (out / "result.json").write_text(json.dumps(res.to_dict(), indent=1))
     return res
 

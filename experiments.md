@@ -2304,3 +2304,24 @@ the ball's hue only. The ball sprite is its green pixels (hue ≥45, eroded 2 px
 circle — a circle carried a piece of the boards; contacts are snapped to the plate's own board
 edge since photographic boards are thicker than the abstract border. Code:
 `scripts/natural_alt/o15_theme.py` (`--composite --realism`). Outputs `/tmp/omni_steps/O-15/`.
+
+## 2026-09-08 — O-39 (maze path, the one OOD family of the five) on the composite-guide recipe
+
+**Staging:** hedge maze from above; the abstract's 88 yellow markers become the mown stripe a
+white robotic lawnmower leaves from its green charging pad to the red flag — same cells, same
+per-frame reveal schedule (read from the abstract clip's marker count), mower rotated to heading.
+`scripts/natural_alt/o39_theme.py --polish`.
+
+**Measured:** hedge structure matches the abstract walls (texture gate: 114/114 wall cells hedge,
+0 solution cells blocked — brightness CANNOT separate hedge from grass here, V 82 vs 78, Laplacian
+std 111 vs 55 can). Enforced polish vs composite: mower mean 34 px / max 52 px, 0/28 sampled
+frames with an extra white object, trail exact by construction.
+
+**Defects caught:** Nano Banana relocated the charging pad while removing the mower → ground =
+first plate with the mower inpainted from its own pad (NB removal only locates the footprint);
+generic ground prompt "remove the two round coloured objects" would have removed pad + flag →
+per-family `instruction`; mown look needed ×1.65 brightness + 0.7 saturation to be legible;
+**Omni added a SECOND mower in the polish, twice**, and parked it on the mown trail when the
+trail was in the allowed region → enforcement = Omni pixels only in a 70 px halo around the real
+mower, composite elsewhere. Omni also returned 403 permission_denied twice (new error class;
+key/models check fine) before accepting on the third try.
