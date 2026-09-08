@@ -2325,3 +2325,44 @@ per-family `instruction`; mown look needed ×1.65 brightness + 0.7 saturation to
 trail was in the allowed region → enforcement = Omni pixels only in a 70 px halo around the real
 mower, composite elsewhere. Omni also returned 403 permission_denied twice (new error class;
 key/models check fine) before accepting on the third try.
+
+## 2026-09-08 — Omni error-reduction plan, Stage 0: the end-state read was passing a wrong clip
+
+**Plan:** `docs/omni-error-reduction-plan-2026-09.md` (survey + three stages, written before
+spend). **Stage 0 = wire gates, re-score, no spend.** Code (commit 1d760d3): `gate_track.py`,
+`score_clip.py` (objects → track, one verdict), `judge.py`, `ablation_omni.py` (Stage 1),
+`production_omni.py` (Stage 2); `google_client.restyle_video` gains `<FIRST_FRAME>`/`<LAST_FRAME>`
+roles + `[# Sources]` declaration, typed `video`/`image` inputs, `video_config.task`, and
+`continue_video` (one stateful correction turn); both theme runners now call `score_clip`.
+
+**The finding that motivated it (measured this morning on the V3 recipe's own outputs):** the
+O-15 dek_hockey Omni clip ends 29 px from target and passes `end_state`, yet its frame 0 puts
+the ball **486 px** from the first plate, the track has 35 direction changes against the guide's
+4, and the position error is 210–786 px for 75 % of the clip. The three O-17 theme clips are
+correct (end 315–321 vs 316 px; background < 1 px shift in the disc-free border strips).
+
+**Track gate, calibrated (all three must hold):** O-17 glass_filters / sunglass_lenses /
+clay_discs **ACCEPT**; O-15 dek_hockey **REJECT** (frame 0 486 px, mean 488 px, max 889 px);
+A2 composites G-12 / O-15 / O-17 **ACCEPT**; O-18 **UNMEASURABLE** (both objects line-like) —
+unmeasurable is never a pass. Calibration battery `tests/test_gate_track.py` (7 tests: re-encode
+accepts, plate offset accepts, video offset from the plate rejects, wrong start / wrong path with
+right ends / jitter reject, beam skipped).
+
+Six gate defects found and fixed on the way, each on a real clip: (1) the tracker must go by
+**colour alone**, not change-vs-ground — a re-staged clip differs from the ground plate
+everywhere; (2) tile grout showing through a translucent lens split its mask into three blobs →
+morphological close (12 px @1024); (3) the abstract tracker's merge product is born as a
+12-px sliver → frames under 50 % of the track's max area are not measured; (4) a 60 px plate
+offset is a plate property, not motion error → error is relative to where the plate put the
+object, `frame0_px` is measured against the plate's own object; (5) Omni's polish shifted the
+ball's colour 43 Lab units → reseed from the clip's frame 0, but only when the plate colour
+finds nothing (a wide tolerance merged O-17's two clay discs); (6) `gate_objects` flagged the
+clay disc's frame-0 **shadow** as an extra object 60 px past the 40 px halo → halo sized from
+the plates' measured footprint; plus a 12 px edge margin for pad/crop codec slivers.
+
+**Stage 0 re-score of the other session's O-15 composite-guide clips** (same instrument): the
+keyframe-plates clip is the worst (ball found in 15 % of frames, frame 0 250 px off) — the
+control the plan predicted; `omni_polish` / `omni_polish_real` are **near the bar, not over
+it**: mean error 52 / 48 px against 40, frame 0 40 / 48 px against 30, plus missing-object
+frames at t=8. The composite guide is the strongest O-15 route measured so far by an order of
+magnitude (48 px vs 488 px); it is not yet a pass.

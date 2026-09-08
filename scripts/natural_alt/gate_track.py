@@ -66,6 +66,7 @@ SMOOTH_WIN = 3
 PROXIMITY_FACTOR = 1.35  # x (r1 + r2); closer abstract objects may be one natural blob
 CLOSE_PX = 12  # px at REF_SIDE; bridges grout lines / highlights that split a translucent object
 SLIVER_FRAC = 0.5  # frames where the abstract area is below this x the track max are not measured
+SAME_COLOUR_LAB = 15.0  # two objects closer than this in Lab cannot be tracked apart by colour
 THIN_MIN_SIDE = 14  # px; an abstract object thinner than this (a beam) is not a trackable blob
 THIN_FILL = 0.35  # mask area / bbox area below this is a line, not a blob
 PLATE_SEARCH_PX = 80  # the plate gate tolerates 60 px; find the plate's object within this
@@ -140,14 +141,29 @@ def _lab(bgr: np.ndarray) -> np.ndarray:
     )
 
 
-def seed_colour(plate_first: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """Median Lab colour of the first plate under an abstract object's (eroded) mask."""
-    m = cv2.erode(mask.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
-    if m.sum() < 20:
-        m = mask
-    px = plate_first[m]
-    lab = _lab(px)
-    return np.median(lab, axis=0)
+def seed_colour(
+    plate: np.ndarray, mask: np.ndarray, ground: np.ndarray | None = None
+) -> tuple[np.ndarray, bool]:
+    """Median Lab colour of the plate's object under an abstract object's mask.
+
+    With a ground plate, the sample is restricted to pixels where the plate differs from
+    the ground inside the (dilated) mask -- the object itself, not the surface around it.
+    A real object can be much smaller than its abstract disc (O-39's flag: the median under
+    the abstract mask was hedge), and a seed that is really the background tracks the
+    background.  The second value is False when the sampled colour is not separable from
+    the ground colour at the same place, i.e. the object is not trackable by colour.
+    """
+    core = cv2.erode(mask.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+    if core.sum() < 20:
+        core = mask
+    if ground is not None:
+        grown = cv2.dilate(mask.astype(np.uint8), np.ones((17, 17), np.uint8)).astype(bool)
+        obj = grown & changed(plate, ground)
+        if obj.sum() >= 20:
+            seed = np.median(_lab(plate[obj]), axis=0)
+            bg = np.median(_lab(ground[obj]), axis=0)
+            return seed, bool(np.linalg.norm(seed - bg) >= SAME_COLOUR_LAB)
+    return np.median(_lab(plate[core]), axis=0), True
 
 
 def changed(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -200,7 +216,11 @@ def smooth(track: np.ndarray, win: int = SMOOTH_WIN) -> np.ndarray:
         if ok.sum() < win:
             continue
         filled = np.interp(np.arange(len(v)), np.flatnonzero(ok), v[ok])
-        out[:, k] = np.convolve(filled, np.ones(win) / win, mode="same")
+        # edge-padded so the ends are not averaged with zeros (a zero pad turns a
+        # straight track into a phantom reversal at its last sample)
+        pad = win // 2
+        padded = np.pad(filled, (pad, win - 1 - pad), mode="edge")
+        out[:, k] = np.convolve(padded, np.ones(win) / win, mode="valid")
     return out
 
 
@@ -394,7 +414,9 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path, hold_frames: int = 1
     first_plate = cv2.imread(str(plates_dir / "plate_first.png"))
     if first_plate is None:
         raise FileNotFoundError(f"need plate_first.png in {plates_dir}")
-    del ground, ground_path  # colour-only tracking; see the module docstring
+    del ground_path
+    if ground is not None and ground.shape[:2] != (h, w):
+        ground = cv2.resize(ground, (w, h), interpolation=cv2.INTER_AREA)
     if first_plate.shape[:2] != (h, w):
         first_plate = cv2.resize(first_plate, (w, h), interpolation=cv2.INTER_AREA)
 
@@ -426,19 +448,50 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path, hold_frames: int = 1
             continue
         if t.first_frame == 0:
             m = abstract_state.mask_near(a_frames[0], t.centroids[0])
-            seed = seed_colour(first_plate, m)
+            seed, separable = seed_colour(first_plate, m, ground)
+            if not separable:
+                skipped.append(
+                    {"track_id": t.track_id, "why": "not separable from its ground by colour"}
+                )
+                continue
             p0 = plate_position(first_plate, seed, t.centroids[0], scale)
             seeds.append(reseed_from_video(v_frames[0], seed, p0, scale))
             plate_pos.append(p0)
             measurable.append(t)
         elif t.last_frame == n_a - 1 and final_plate is not None:
             m = abstract_state.mask_near(a_frames[n_a - 1], t.centroids[n_a - 1])
-            seeds.append(seed_colour(final_plate, m))
+            seed, separable = seed_colour(final_plate, m, ground)
+            if not separable:
+                skipped.append(
+                    {"track_id": t.track_id, "why": "not separable from its ground by colour"}
+                )
+                continue
+            seeds.append(seed)
             plate_pos.append(None)
             measurable.append(t)
         else:
             skipped.append({"track_id": t.track_id, "why": "transient (not alive at either end)"})
-    tracks = measurable
+    # objects that share a colour cannot be told apart by colour (O-39's 88 identical
+    # markers): they are the object gate's business, not this one's
+    keep = []
+    for i, t in enumerate(measurable):
+        twins = [
+            u.track_id
+            for j, u in enumerate(measurable)
+            if j != i and float(np.linalg.norm(seeds[i] - seeds[j])) < SAME_COLOUR_LAB
+        ]
+        if twins:
+            skipped.append(
+                {
+                    "track_id": t.track_id,
+                    "why": f"shares its colour with {len(twins)} other object(s); not separable",
+                }
+            )
+        else:
+            keep.append(i)
+    tracks = [measurable[i] for i in keep]
+    seeds = [seeds[i] for i in keep]
+    plate_pos = [plate_pos[i] for i in keep]
     overlaps = overlap_frames(a_frames, tracks)
 
     vt = video_tracks(v_frames, seeds)

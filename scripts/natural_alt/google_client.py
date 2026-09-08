@@ -615,16 +615,17 @@ def restyle_video(
         create_kwargs["previous_interaction_id"] = previous_interaction_id
     interaction = None
     message = ""
+    response_format: dict[str, Any] = {"type": "video", "resolution": resolution}
+    if task != "edit":
+        # measured 2026-09-08: "Aspect ratio cannot be set in response format for edit
+        # task" (400) -- an edit follows its source, which is already padded to the aspect
+        response_format["aspect_ratio"] = aspect_ratio
     for attempt in range(2):
         try:
             interaction = client.interactions.create(
                 model=VIDEO_MODEL,
                 input=inputs,
-                response_format={
-                    "type": "video",
-                    "resolution": resolution,
-                    "aspect_ratio": aspect_ratio,
-                },
+                response_format=response_format,
                 **create_kwargs,
             )
             break
@@ -711,15 +712,12 @@ def continue_video(
     work.mkdir(parents=True, exist_ok=True)
     started = time.time()
     try:
+        # a continuation is an edit of the stored video: no aspect ratio (400 otherwise)
         interaction = client.interactions.create(
             model=VIDEO_MODEL,
             previous_interaction_id=previous_interaction_id,
             input=instruction,
-            response_format={
-                "type": "video",
-                "resolution": resolution,
-                "aspect_ratio": aspect_ratio,
-            },
+            response_format={"type": "video", "resolution": resolution},
         )
     except Exception as exc:  # noqa: BLE001
         raise GoogleApiError(f"{VIDEO_MODEL} correction turn failed: {type(exc).__name__}: {exc}")
