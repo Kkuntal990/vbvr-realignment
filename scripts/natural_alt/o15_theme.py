@@ -30,7 +30,9 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import google_client as G  # noqa: E402
+import score_clip  # noqa: E402
 from o17_themes import (  # noqa: E402
+    HOLD_FRAMES,
     SIZE,
     ThemeResult,
     end_state,
@@ -279,6 +281,10 @@ def run(
     if video.exists():
         res.video = str(video)
         res.end_blobs = end_state(video)
+        rep = score_clip.score(video, abstract_dir, out, hold_frames=HOLD_FRAMES)
+        res.verdict = rep["verdict"]
+        res.verdict_reasons = rep["reasons"]
+        logger.info(score_clip.summary_line(rep))
     (out / "result.json").write_text(json.dumps(res.to_dict(), indent=1))
     return res
 
@@ -487,6 +493,10 @@ def run_keyframes(client, theme: Theme, abstract_dir: Path, out_root: Path) -> T
     if video.exists():
         res.video = str(video)
         res.end_blobs = end_state(video)
+        rep = score_clip.score(video, abstract_dir, out, hold_frames=HOLD_FRAMES)
+        res.verdict = rep["verdict"]
+        res.verdict_reasons = rep["reasons"]
+        logger.info(score_clip.summary_line(rep))
     (out / "result_keyframes.json").write_text(json.dumps(res.to_dict(), indent=1))
     return res
 
@@ -642,6 +652,10 @@ def run_composite(
     if video.exists():
         res.video = str(video)
         res.end_blobs = end_state(video)
+        rep = score_clip.score(video, abstract_dir, out, hold_frames=HOLD_FRAMES)
+        res.verdict = rep["verdict"]
+        res.verdict_reasons = rep["reasons"]
+        logger.info(score_clip.summary_line(rep))
     (out / "result_composite.json").write_text(json.dumps(res.to_dict(), indent=1))
     return res
 

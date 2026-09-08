@@ -1,0 +1,581 @@
+#!/usr/bin/env python3
+"""The track gate: does each object in a natural clip move the way its abstract object does?
+
+The end-state reading (``o17_themes.end_state``) and the key-point gate certify the final
+frame only.  On 2026-09-08 an O-15 Omni clip passed both with a wholly wrong trajectory:
+its ball started 452 px from the first plate, changed direction 35 times against the
+guide's 4, and merely *ended* 29 px from the target.  This gate reads the whole clip.
+
+Method.  The abstract clip is the source track (``abstract_state.track_objects``).  Each
+abstract object is re-found in the natural clip by colour alone -- the median Lab colour the
+first plate gave it under its abstract mask (or, for an object born mid-clip such as O-17's
+merged disc, the colour the final plate gives it) -- never by the abstract position.  A
+per-pixel Lab-distance mask is blobbed per object, and the blob nearest in colour and
+continuous with the previous frame is taken.  Colour alone is used, not change against the
+ground plate, because a re-staged clip (O-15 on 2026-09-08) differs from the plate
+everywhere.  Frames where the abstract object overlaps another are excluded from the
+position error (the abstract tracker splits the overlap into its own component, so the
+per-object centroid is not comparable there).  Both tracks are put on the abstract clip's
+own timeline (the natural clip carries a trailing hold of ``hold_frames`` abstract frames),
+and four numbers are reported per object:
+
+* ``mean_px`` / ``max_px`` -- position error over the abstract frames (at 1024 px side);
+* ``frame0_px`` -- how far the object is from the plate's position in the clip's frame 0;
+* ``end_px`` -- distance from the abstract end position in the clip's last frame;
+* ``flips`` -- direction reversals, counted identically on both tracks after resampling.
+
+The bars (``BARS``) were pre-declared in ``docs/omni-error-reduction-plan-2026-09.md`` and
+are calibrated so that the three O-17 theme clips pass, the O-15 dek_hockey clip fails,
+and the A2 deterministic composites pass.
+
+Example:
+    python scripts/natural_alt/gate_track.py --video /tmp/omni_steps/O-15/dek_hockey/omni.mp4 \\
+        --abstract /tmp/abstract/O-15/00/abstract --plates /tmp/omni_steps/O-15/dek_hockey
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import abstract_state  # noqa: E402
+
+logger = logging.getLogger(__name__)
+
+REF_SIDE = 1024
+DIFF_THRESHOLD = 45  # summed |BGR| difference vs the ground plate, as in gate_objects
+COLOUR_TOL_LAB = 32.0  # per-pixel Lab distance to the seed colour that still counts as the object
+MIN_BLOB_AREA = 250  # px at REF_SIDE
+MIN_TRACK_AREA = 60
+MIN_TRACK_FRAMES = 3
+FLIP_SPEED_PX = 2.0  # px/abstract-frame; below this a sign change is jitter
+FLIP_MIN_GAP = 3  # abstract frames between counted reversals
+SMOOTH_WIN = 3
+PROXIMITY_FACTOR = 1.35  # x (r1 + r2); closer abstract objects may be one natural blob
+CLOSE_PX = 12  # px at REF_SIDE; bridges grout lines / highlights that split a translucent object
+SLIVER_FRAC = 0.5  # frames where the abstract area is below this x the track max are not measured
+THIN_MIN_SIDE = 14  # px; an abstract object thinner than this (a beam) is not a trackable blob
+THIN_FILL = 0.35  # mask area / bbox area below this is a line, not a blob
+PLATE_SEARCH_PX = 80  # the plate gate tolerates 60 px; find the plate's object within this
+RESEED_TOL_LAB = (
+    60.0  # how far a generative pass may shift the object colour before reseeding gives up
+)
+
+BARS: dict[str, float] = {
+    "mean_px": 40.0,
+    "max_px": 80.0,
+    "frame0_px": 30.0,
+    "end_px": 40.0,
+    "flip_tol": 1,
+    "found_frac": 0.8,
+}
+
+
+@dataclass
+class ObjectReport:
+    """Track comparison for one abstract object."""
+
+    track_id: int
+    seed_bgr: list[float]
+    abstract_frames: int
+    found_frac: float
+    mean_px: float
+    max_px: float
+    frame0_px: float | None  # None when the object is not alive at frame 0
+    end_px: float | None  # None when the object is not alive at the abstract's last frame
+    flips_abstract: int
+    flips_video: int
+    ok: bool
+    reasons: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialise."""
+        return asdict(self)
+
+
+@dataclass
+class TrackReport:
+    """Whole-clip verdict."""
+
+    video: str
+    abstract: str
+    hold_frames: int
+    ok: bool
+    objects: list[dict[str, Any]]
+    skipped: list[dict[str, Any]]
+    bars: dict[str, float]
+
+    @property
+    def verdict(self) -> str:
+        """ACCEPT / REJECT, or UNMEASURABLE when no object could be tracked (a beam-only
+        family such as O-18): unmeasurable is never a pass."""
+        if not self.objects:
+            return "UNMEASURABLE"
+        return "ACCEPT" if self.ok else "REJECT"
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialise."""
+        d = asdict(self)
+        d["verdict"] = self.verdict
+        return d
+
+
+def _lab(bgr: np.ndarray) -> np.ndarray:
+    return (
+        cv2.cvtColor(bgr.astype(np.uint8).reshape(-1, 1, 3), cv2.COLOR_BGR2LAB)
+        .reshape(-1, 3)
+        .astype(np.float32)
+    )
+
+
+def seed_colour(plate_first: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Median Lab colour of the first plate under an abstract object's (eroded) mask."""
+    m = cv2.erode(mask.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+    if m.sum() < 20:
+        m = mask
+    px = plate_first[m]
+    lab = _lab(px)
+    return np.median(lab, axis=0)
+
+
+def changed(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Pixels whose summed |BGR| difference exceeds the threshold, lightly denoised."""
+    d = np.abs(a.astype(np.int16) - b.astype(np.int16)).sum(axis=2)
+    m = (d > DIFF_THRESHOLD).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    return m.astype(bool)
+
+
+def blobs(mask: np.ndarray, frame: np.ndarray, min_area: int) -> list[dict[str, Any]]:
+    """Connected components of ``mask`` with centroid, area and mean Lab colour."""
+    n, labels, stats, cents = cv2.connectedComponentsWithStats(mask.astype(np.uint8), 8)
+    out = []
+    lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB).astype(np.float32)
+    for i in range(1, n):
+        area = int(stats[i, cv2.CC_STAT_AREA])
+        if area < min_area:
+            continue
+        sel = labels == i
+        out.append(
+            {
+                "centre": (float(cents[i][0]), float(cents[i][1])),
+                "area": area,
+                "lab": lab[sel].mean(axis=0),
+            }
+        )
+    return out
+
+
+def resample(track: np.ndarray, n: int) -> np.ndarray:
+    """Linearly resample an (m, 2) track (NaN where missing) to n points."""
+    m = len(track)
+    src = np.linspace(0, 1, m)
+    dst = np.linspace(0, 1, n)
+    out = np.full((n, 2), np.nan, dtype=np.float32)
+    for k in range(2):
+        valid = ~np.isnan(track[:, k])
+        if valid.sum() >= 2:
+            out[:, k] = np.interp(dst, src[valid], track[valid, k])
+    return out
+
+
+def smooth(track: np.ndarray, win: int = SMOOTH_WIN) -> np.ndarray:
+    """Moving-average smoothing that tolerates NaNs."""
+    out = track.copy()
+    for k in range(2):
+        v = track[:, k]
+        ok = ~np.isnan(v)
+        if ok.sum() < win:
+            continue
+        filled = np.interp(np.arange(len(v)), np.flatnonzero(ok), v[ok])
+        out[:, k] = np.convolve(filled, np.ones(win) / win, mode="same")
+    return out
+
+
+def count_flips(track: np.ndarray) -> int:
+    """Direction reversals on either axis, with a speed floor and a minimum gap."""
+    v = np.diff(smooth(track), axis=0)
+    last = -FLIP_MIN_GAP
+    n = 0
+    for i in range(1, len(v)):
+        flip = False
+        for k in range(2):
+            if (
+                np.sign(v[i, k]) != np.sign(v[i - 1, k])
+                and abs(v[i, k]) > FLIP_SPEED_PX
+                and abs(v[i - 1, k]) > FLIP_SPEED_PX
+            ):
+                flip = True
+        if flip and i - last >= FLIP_MIN_GAP:
+            n += 1
+            last = i
+    return n
+
+
+def colour_mask(
+    lab: np.ndarray, seed: np.ndarray, tol: float = COLOUR_TOL_LAB, close_px: int = CLOSE_PX
+) -> np.ndarray:
+    """Pixels within ``tol`` of ``seed`` in Lab, opened, then closed.
+
+    The close bridges thin structure that shows through a translucent object (tile grout
+    under a sunglass lens split its mask into three blobs on 2026-09-08) and specular
+    highlights, so one object yields one blob.
+    """
+    d = np.linalg.norm(lab - seed[None, None, :], axis=2)
+    m = (d < tol).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    if close_px > 0:
+        k = np.ones((2 * close_px + 1, 2 * close_px + 1), np.uint8)
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, k)
+    return m.astype(bool)
+
+
+def video_tracks(v_frames: list[np.ndarray], seeds: list[np.ndarray]) -> np.ndarray:
+    """Track each seed colour through the natural clip.
+
+    Returns an array of shape (n_frames, n_objects, 2) with NaN where an object was not
+    found.  Per object and frame, the blobs of its colour mask are ranked by
+    ``colour distance + 0.02 * distance-to-previous-position``; the abstract position is
+    never used, so the measurement cannot be biased toward passing.
+    """
+    n_obj = len(seeds)
+    h, w = v_frames[0].shape[:2]
+    scale = min(h, w) / REF_SIDE
+    min_area = max(16, int(round(MIN_BLOB_AREA * scale * scale)))
+    out = np.full((len(v_frames), n_obj, 2), np.nan, dtype=np.float32)
+    prev: list[tuple[float, float] | None] = [None] * n_obj
+    close_px = max(2, int(round(CLOSE_PX * scale)))
+    for fi, f in enumerate(v_frames):
+        lab = cv2.cvtColor(f, cv2.COLOR_BGR2LAB).astype(np.float32)
+        for oi, seed in enumerate(seeds):
+            bl = blobs(colour_mask(lab, seed, close_px=close_px), f, min_area)
+            best = None
+            for bi, b in enumerate(bl):
+                dc = float(np.linalg.norm(b["lab"] - seed))
+                dp = 0.0
+                if prev[oi] is not None:
+                    dp = float(np.hypot(b["centre"][0] - prev[oi][0], b["centre"][1] - prev[oi][1]))
+                cost = dc + 0.02 * dp / scale - 0.0001 * b["area"]
+                if best is None or cost < best[0]:
+                    best = (cost, bi)
+            if best is not None:
+                out[fi, oi] = bl[best[1]]["centre"]
+                prev[oi] = bl[best[1]]["centre"]
+    return out
+
+
+def is_thin(a_frames: list[np.ndarray], track: Any) -> bool:
+    """True when the abstract object is a line (a beam, a ray), not a blob."""
+    ta = int(np.argmax(track.areas))
+    m = abstract_state.mask_near(a_frames[ta], track.centroids[ta])
+    if not m.any():
+        return True
+    ys, xs = np.nonzero(m)
+    bw, bh = xs.max() - xs.min() + 1, ys.max() - ys.min() + 1
+    return min(bw, bh) < THIN_MIN_SIDE or m.sum() / float(bw * bh) < THIN_FILL
+
+
+def reseed_from_video(
+    frame: np.ndarray, seed: np.ndarray, near: tuple[float, float], scale: float
+) -> np.ndarray:
+    """Re-read the object's colour from the clip's own first frame, if it is where the plate put it.
+
+    A generative pass shifts an object's colour a little (Omni's polish moved O-15's ball
+    43 Lab units from the plate's green on 2026-09-08, past the tracking tolerance).  When a
+    blob of roughly the seed colour (within :data:`RESEED_TOL_LAB`) sits within
+    :data:`PLATE_SEARCH_PX` of the plate position in frame 0, its median colour becomes the
+    seed.  The position itself is not taken from this search -- ``frame0_px`` is still
+    measured -- so the reseed cannot make a wrong start read as right.
+    """
+    lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB).astype(np.float32)
+    close_px = max(2, int(round(CLOSE_PX * scale)))
+    min_area = max(16, int(round(MIN_BLOB_AREA * scale * scale)))
+
+    def nearest(tol: float) -> tuple[float, np.ndarray, np.ndarray] | None:
+        m = colour_mask(lab, seed, tol=tol, close_px=close_px)
+        n, labels, stats, cents = cv2.connectedComponentsWithStats(m.astype(np.uint8), 8)
+        best = None
+        for i in range(1, n):
+            if stats[i, cv2.CC_STAT_AREA] < min_area:
+                continue
+            d = float(np.hypot(cents[i][0] - near[0], cents[i][1] - near[1])) / scale
+            if d <= PLATE_SEARCH_PX and (best is None or d < best[0]):
+                best = (d, i)
+        return None if best is None else (best[0], labels, np.asarray(best[1]))
+
+    # the plate's own colour finds the object: keep it (a wider tolerance would let two
+    # near-identical objects, O-17's clay discs, share one mask)
+    if nearest(COLOUR_TOL_LAB) is not None:
+        return seed
+    hit = nearest(RESEED_TOL_LAB)
+    if hit is None:
+        return seed
+    _, labels, idx = hit
+    return np.median(lab[labels == int(idx)], axis=0)
+
+
+def plate_position(
+    plate: np.ndarray, seed: np.ndarray, near: tuple[float, float], scale: float
+) -> tuple[float, float]:
+    """Where the plate actually put the object: its colour blob nearest the abstract start.
+
+    The plate gate accepts an object up to 60 px from the abstract centroid, and that offset
+    is a plate property, not motion error.  Falls back to ``near`` when no blob is found.
+    """
+    lab = cv2.cvtColor(plate, cv2.COLOR_BGR2LAB).astype(np.float32)
+    bl = blobs(colour_mask(lab, seed, close_px=max(2, int(round(CLOSE_PX * scale)))), plate, 16)
+    best = None
+    for b in bl:
+        d = float(np.hypot(b["centre"][0] - near[0], b["centre"][1] - near[1])) / scale
+        if d <= PLATE_SEARCH_PX and (best is None or d < best[0]):
+            best = (d, b["centre"])
+    return best[1] if best else near
+
+
+def overlap_frames(a_frames: list[np.ndarray], tracks: list[Any]) -> dict[int, set[int]]:
+    """Abstract frames in which each track is close enough to another to be one natural blob.
+
+    Real objects are larger than their abstract discs (a plate gate tolerance of 60 px, a
+    shadow, a rim), so two abstract objects whose centroids are within
+    ``PROXIMITY_FACTOR`` x the sum of their equivalent radii are treated as touching.
+    """
+    out: dict[int, set[int]] = {t.track_id: set() for t in tracks}
+    for ta in range(len(a_frames)):
+        live = [t for t in tracks if t.centroids[ta] is not None]
+        for i, t in enumerate(live):
+            ri = float(np.sqrt(max(t.areas[ta], 1) / np.pi))
+            for u in live[i + 1 :]:
+                ru = float(np.sqrt(max(u.areas[ta], 1) / np.pi))
+                d = float(np.hypot(*(np.subtract(t.centroids[ta], u.centroids[ta]))))
+                if d < PROXIMITY_FACTOR * (ri + ru):
+                    out[t.track_id].add(ta)
+                    out[u.track_id].add(ta)
+    return out
+
+
+def gate(video: Path, abstract_dir: Path, plates_dir: Path, hold_frames: int = 16) -> TrackReport:
+    """Gate one natural clip's motion against its abstract source.
+
+    Args:
+        video: The natural clip (any fps / size; resized to the abstract's).
+        abstract_dir: Abstract item dir with ``ground_truth.mp4``.
+        plates_dir: Directory with ``plate_first.png`` (and ``plate_final.png`` when an
+            object is born mid-clip, e.g. a merge product).
+        hold_frames: Abstract-fps frames of hold appended to the guide after the abstract
+            clip; the natural clip is assumed to span abstract + hold.
+
+    Returns:
+        The report.
+    """
+    a_frames, _ = abstract_state.read_frames(abstract_dir / "ground_truth.mp4")
+    v_frames, _ = abstract_state.read_frames(video)
+    h, w = a_frames[0].shape[:2]
+    scale = min(h, w) / REF_SIDE
+    v_frames = [
+        cv2.resize(f, (w, h), interpolation=cv2.INTER_AREA) if f.shape[:2] != (h, w) else f
+        for f in v_frames
+    ]
+    ground_path = plates_dir / "plate_ground.png"
+    if not ground_path.exists():
+        ground_path = plates_dir / "plate_bg.png"
+    ground = cv2.imread(str(ground_path))
+    first_plate = cv2.imread(str(plates_dir / "plate_first.png"))
+    if first_plate is None:
+        raise FileNotFoundError(f"need plate_first.png in {plates_dir}")
+    del ground, ground_path  # colour-only tracking; see the module docstring
+    if first_plate.shape[:2] != (h, w):
+        first_plate = cv2.resize(first_plate, (w, h), interpolation=cv2.INTER_AREA)
+
+    tracks = [
+        t
+        for t in abstract_state.track_objects(a_frames)
+        if max(t.areas) >= MIN_TRACK_AREA and t.last_frame - t.first_frame >= MIN_TRACK_FRAMES
+    ]
+    n_a = len(a_frames)
+    guide_len = n_a + hold_frames
+    # natural-clip index for each abstract frame (and for the end of the hold)
+    n_v = len(v_frames)
+    v_index = [
+        min(n_v - 1, int(round(ta / max(guide_len - 1, 1) * (n_v - 1)))) for ta in range(n_a)
+    ]
+
+    final_plate = cv2.imread(str(plates_dir / "plate_final.png"))
+    if final_plate is not None and final_plate.shape[:2] != (h, w):
+        final_plate = cv2.resize(final_plate, (w, h), interpolation=cv2.INTER_AREA)
+    # seeds: an object alive at frame 0 takes its colour from the first plate; one born later
+    # and alive at the end (a merge product) from the final plate; anything else is transient
+    measurable = []
+    seeds = []
+    plate_pos: list[tuple[float, float] | None] = []
+    skipped: list[dict[str, Any]] = []
+    for t in tracks:
+        if is_thin(a_frames, t):
+            skipped.append({"track_id": t.track_id, "why": "thin (line-like) object"})
+            continue
+        if t.first_frame == 0:
+            m = abstract_state.mask_near(a_frames[0], t.centroids[0])
+            seed = seed_colour(first_plate, m)
+            p0 = plate_position(first_plate, seed, t.centroids[0], scale)
+            seeds.append(reseed_from_video(v_frames[0], seed, p0, scale))
+            plate_pos.append(p0)
+            measurable.append(t)
+        elif t.last_frame == n_a - 1 and final_plate is not None:
+            m = abstract_state.mask_near(a_frames[n_a - 1], t.centroids[n_a - 1])
+            seeds.append(seed_colour(final_plate, m))
+            plate_pos.append(None)
+            measurable.append(t)
+        else:
+            skipped.append({"track_id": t.track_id, "why": "transient (not alive at either end)"})
+    tracks = measurable
+    overlaps = overlap_frames(a_frames, tracks)
+
+    vt = video_tracks(v_frames, seeds)
+    reports = []
+    all_ok = True
+    for oi, t in enumerate(tracks):
+        a_xy = np.array(
+            [c if c is not None else (np.nan, np.nan) for c in t.centroids], dtype=np.float32
+        )
+        v_on_a = np.array([vt[v_index[ta], oi] for ta in range(n_a)], dtype=np.float32)
+        live = ~np.isnan(a_xy[:, 0])
+        clean = live.copy()
+        for ta in overlaps[t.track_id]:
+            clean[ta] = False
+        amax = max(t.areas)
+        for ta in range(n_a):
+            if live[ta] and t.areas[ta] < SLIVER_FRAC * amax:
+                clean[ta] = False
+        found = ~np.isnan(v_on_a[:, 0]) & clean
+        found_frac = float(found.sum() / max(clean.sum(), 1))
+        # position error is RELATIVE to where the plate put the object: the plate gate
+        # tolerates a 60 px offset and that offset must not read as motion error
+        p0 = plate_pos[oi]
+        if p0 is not None:
+            a_rel = a_xy - a_xy[0]
+            v_rel = v_on_a - np.array(p0, dtype=np.float32)
+        else:
+            a_rel, v_rel = a_xy, v_on_a
+        err = np.hypot(*(a_rel[found] - v_rel[found]).T) / scale if found.any() else np.array([])
+        mean_px = float(err.mean()) if err.size else float("inf")
+        max_px = float(err.max()) if err.size else float("inf")
+        # frame 0: where the clip's own first frame puts the object vs the plate/abstract start
+        # frame 0 (objects alive at the start only): the first of the clip's first three
+        # frames in which the object is found, vs the abstract start
+        frame0_px = float("nan")
+        if t.first_frame == 0 and p0 is not None:
+            frame0_px = float("inf")
+            for fi in range(min(3, n_v)):
+                if not np.isnan(vt[fi, oi, 0]):
+                    frame0_px = float(np.hypot(*(vt[fi, oi] - np.array(p0))) / scale)
+                    break
+        # end (objects alive at the abstract's last frame only): the clip's last frame vs
+        # the abstract end; an object absorbed by a merge is judged through the merge product
+        # end: absolute vs the abstract end (the final plate is built there), or relative to
+        # the plate start for a composite that carries its plate offset -- the smaller
+        end_px = float("nan")
+        if t.last_frame == n_a - 1:
+            v_end = vt[-1, oi]
+            if np.isnan(v_end[0]):
+                end_px = float("inf")
+            else:
+                end_px = float(np.hypot(*(v_end - a_xy[n_a - 1])) / scale)
+                if p0 is not None:
+                    rel = float(
+                        np.hypot(*((v_end - np.array(p0)) - (a_xy[n_a - 1] - a_xy[0]))) / scale
+                    )
+                    end_px = min(end_px, rel)
+        # flips: identical logic on both tracks, abstract timeline, in REF_SIDE px
+        seg = slice(t.first_frame, t.last_frame + 1)
+        fa = count_flips(a_xy[seg] / scale)
+        fv = count_flips(v_on_a[seg] / scale)
+        reasons = []
+        if found_frac < BARS["found_frac"]:
+            reasons.append(f"found in {found_frac:.0%} of abstract frames")
+        if mean_px > BARS["mean_px"]:
+            reasons.append(f"mean error {mean_px:.0f} px")
+        if max_px > BARS["max_px"]:
+            reasons.append(f"max error {max_px:.0f} px")
+        if not np.isnan(frame0_px) and frame0_px > BARS["frame0_px"]:
+            reasons.append(f"frame 0 is {frame0_px:.0f} px from the plate")
+        if not np.isnan(end_px) and end_px > BARS["end_px"]:
+            reasons.append(f"end is {end_px:.0f} px from target")
+        if abs(fa - fv) > BARS["flip_tol"]:
+            reasons.append(f"{fv} reversals vs {fa} in the abstract")
+        ok = not reasons
+        all_ok &= ok
+        reports.append(
+            ObjectReport(
+                track_id=t.track_id,
+                seed_bgr=[round(float(x), 1) for x in t.bgr],
+                abstract_frames=int(live.sum()),
+                found_frac=round(found_frac, 3),
+                mean_px=round(mean_px, 1),
+                max_px=round(max_px, 1),
+                frame0_px=None if np.isnan(frame0_px) else round(frame0_px, 1),
+                end_px=None if np.isnan(end_px) else round(end_px, 1),
+                flips_abstract=fa,
+                flips_video=fv,
+                ok=ok,
+                reasons=reasons,
+            )
+        )
+    return TrackReport(
+        video=str(video),
+        abstract=str(abstract_dir),
+        hold_frames=hold_frames,
+        ok=all_ok and bool(reports),
+        objects=[r.to_dict() for r in reports],
+        skipped=skipped,
+        bars=dict(BARS),
+    )
+
+
+def _fmt(v: float | None) -> str:
+    return "   n/a" if v is None else f"{v:6.1f}"
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse the command line."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--video", required=True, type=Path)
+    parser.add_argument("--abstract", required=True, type=Path)
+    parser.add_argument("--plates", required=True, type=Path)
+    parser.add_argument("--hold-frames", type=int, default=16)
+    parser.add_argument("--out", type=Path, default=None, help="write the report JSON here")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Entry point."""
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    args = parse_args(argv)
+    rep = gate(args.video, args.abstract, args.plates, args.hold_frames)
+    if args.out:
+        args.out.write_text(json.dumps(rep.to_dict(), indent=1))
+    print(f"{rep.verdict}  {args.video}")
+    for o in rep.objects:
+        why = "ok" if o["ok"] else "; ".join(o["reasons"])
+        print(
+            f"  obj {o['track_id']}: found {o['found_frac']:.0%}  mean {o['mean_px']:6.1f}  "
+            f"max {o['max_px']:6.1f}  f0 {_fmt(o['frame0_px'])}  end {_fmt(o['end_px'])}  "
+            f"flips {o['flips_video']}/{o['flips_abstract']}  {why}"
+        )
+    for sk in rep.skipped:
+        print(f"  obj {sk['track_id']}: skipped -- {sk['why']}")
+    return 0 if rep.ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -473,9 +473,23 @@ def restyle_video(
     aspect_ratio: str = "16:9",
     workdir: Path | None = None,
     reference: Path | list[Path] | tuple[Path, ...] | None = None,
+    roles: list[str | None] | None = None,
+    task: str | None = None,
+    typed_inputs: bool = False,
+    previous_interaction_id: str | None = None,
     **unsupported: Any,
 ) -> VideoResult:
     """Restyle an existing clip with Omni Flash, keeping its geometry recoverable.
+
+    Frame roles (2026-09-08).  Omni's own vocabulary has ``<FIRST_FRAME>`` / ``<LAST_FRAME>``
+    source roles declared as ``[# Sources <FIRST_FRAME>@Image1 <LAST_FRAME>@Image2]``, distinct
+    from ``<IMAGE_REF_n>`` appearance references.  Pass ``roles`` -- one entry per reference,
+    ``"FIRST_FRAME"``, ``"LAST_FRAME"`` or None (= a plain ``<IMAGE_REF_n>``) -- and the
+    declaration is built and prepended; the instruction must then mention each role tag.
+    ``task="edit"`` sets ``generation_config.video_config.task``.  ``typed_inputs`` sends the
+    guide as ``{"type": "video"}`` and plates as ``{"type": "image"}`` (the documented
+    shapes) instead of generic ``document`` parts.  ``previous_interaction_id`` continues a
+    stored interaction (one correction turn; the plan forbids chains).
 
     The guide is padded to the model's aspect on the way in and cropped back on the way out,
     so the returned clip is pixel-comparable to the guide and ``check_guided_answer.py`` can
@@ -536,7 +550,13 @@ def restyle_video(
     upload_src = guide if box is None else pad_to_aspect(guide, work / f"{guide.stem}_pad.mp4", box)
 
     handle = upload_and_wait(client, upload_src)
-    inputs: list[dict[str, Any]] = [{"type": "document", "uri": handle.uri}]
+    video_part: dict[str, Any] = {
+        "type": "video" if typed_inputs else "document",
+        "uri": handle.uri,
+    }
+    if typed_inputs:
+        video_part["mime_type"] = "video/mp4"
+    inputs: list[dict[str, Any]] = [video_part]
     reference_used = ""
     references: list[Path] = (
         []
@@ -545,22 +565,54 @@ def restyle_video(
         if isinstance(reference, (list, tuple))
         else [reference]
     )
+    if roles is not None and len(roles) != len(references):
+        raise ValueError(f"{len(roles)} roles for {len(references)} references")
+    sources: list[str] = []
+    refs_decl: list[str] = []
+    ref_index = 0
     for index, ref in enumerate(references):
         if box is None:
             ref_src = ref
         else:
             ref_src = pad_image_to_box(ref, work / f"{ref.stem}_pad.png", box)
         ref_handle = upload_and_wait(client, ref_src)
-        inputs.append({"type": "document", "uri": ref_handle.uri})
-        tag = f"<IMAGE_REF_{index}>"
+        part: dict[str, Any] = {
+            "type": "image" if typed_inputs else "document",
+            "uri": ref_handle.uri,
+        }
+        if typed_inputs:
+            part["mime_type"] = "image/png"
+        inputs.append(part)
+        role = roles[index] if roles is not None else None
+        if role in ("FIRST_FRAME", "LAST_FRAME"):
+            tag = f"<{role}>"
+            sources.append(f"{tag}@Image{index + 1}")
+        elif role is None:
+            tag = f"<IMAGE_REF_{ref_index}>"
+            refs_decl.append(f"{tag}@Image{index + 1}")
+            ref_index += 1
+        else:
+            raise ValueError(f"unknown reference role {role!r}")
         if tag not in instruction:
             raise ValueError(
-                f"reference plate {index} was supplied but the instruction never mentions "
-                f"{tag}; the model would have no idea what the image is for"
+                f"reference plate {index} was supplied as {tag} but the instruction never "
+                f"mentions it; the model would have no idea what the image is for"
             )
     if references:
         reference_used = ", ".join(str(r) for r in references)
+    if roles is not None:
+        decl = ""
+        if sources:
+            decl += "[# Sources " + " ".join(sources) + "] "
+        if refs_decl:
+            decl += "[# References " + " ".join(refs_decl) + "] "
+        instruction = decl + instruction
     inputs.append({"type": "text", "text": instruction})
+    create_kwargs: dict[str, Any] = {}
+    if task is not None:
+        create_kwargs["generation_config"] = {"video_config": {"task": task}}
+    if previous_interaction_id:
+        create_kwargs["previous_interaction_id"] = previous_interaction_id
     interaction = None
     message = ""
     for attempt in range(2):
@@ -573,6 +625,7 @@ def restyle_video(
                     "resolution": resolution,
                     "aspect_ratio": aspect_ratio,
                 },
+                **create_kwargs,
             )
             break
         except Exception as exc:  # noqa: BLE001 - the SDK raises many concrete types
@@ -618,7 +671,77 @@ def restyle_video(
             "guide_size": [width, height],
             "reference": reference_used,
             "instruction": instruction,
+            "roles": roles,
+            "task": task,
+            "typed_inputs": typed_inputs,
+            "previous_interaction_id": previous_interaction_id,
         },
+    )
+
+
+def continue_video(
+    client: Any,
+    previous_interaction_id: str,
+    instruction: str,
+    dest: Path,
+    pad: dict[str, Any] | None,
+    resolution: str = "720p",
+    aspect_ratio: str = "16:9",
+    workdir: Path | None = None,
+) -> VideoResult:
+    """One stateful correction turn on a stored Omni interaction (text only).
+
+    The plan allows exactly one such turn, for one named, measured defect; editors lose
+    20-30 points by turn three (EdiVal-Agent, arXiv 2509.13399), so this never chains.
+
+    Args:
+        client: A ``google.genai`` client.
+        previous_interaction_id: The id returned with the draw being corrected.
+        instruction: One sentence naming the defect, plus "Keep everything else the same."
+        dest: Where to write the corrected mp4 (cropped back like the original).
+        pad: The ``pad`` dict from the original :class:`VideoResult`, or None.
+        resolution: Output resolution.
+        aspect_ratio: Output aspect.
+        workdir: Scratch directory.
+
+    Returns:
+        A :class:`VideoResult`.
+    """
+    work = workdir or dest.parent / "_work"
+    work.mkdir(parents=True, exist_ok=True)
+    started = time.time()
+    try:
+        interaction = client.interactions.create(
+            model=VIDEO_MODEL,
+            previous_interaction_id=previous_interaction_id,
+            input=instruction,
+            response_format={
+                "type": "video",
+                "resolution": resolution,
+                "aspect_ratio": aspect_ratio,
+            },
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise GoogleApiError(f"{VIDEO_MODEL} correction turn failed: {type(exc).__name__}: {exc}")
+    data = getattr(getattr(interaction, "output_video", None), "data", None)
+    if not data:
+        raise GoogleApiError(f"{VIDEO_MODEL} returned no video on the correction turn")
+    raw = work / f"{dest.stem}_raw.mp4"
+    raw.write_bytes(base64.b64decode(data))
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if pad is None:
+        dest.write_bytes(raw.read_bytes())
+    else:
+        crop_to_original(raw, dest, PadBox(**pad))
+    return VideoResult(
+        path=str(dest),
+        model=VIDEO_MODEL,
+        interaction_id=str(getattr(interaction, "id", "") or ""),
+        resolution=resolution,
+        aspect_ratio=aspect_ratio,
+        pad=pad,
+        elapsed_s=round(time.time() - started, 2),
+        extra={"instruction": instruction, "previous_interaction_id": previous_interaction_id},
     )
 
 

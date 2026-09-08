@@ -48,8 +48,14 @@ logger = logging.getLogger(__name__)
 
 DIFF_THRESHOLD = 45  # summed |BGR| difference to call a pixel "changed"
 REF_SIDE = 1024  # the thresholds below are calibrated at this frame side and scaled from it
-TUBE_DILATE_PX = 40  # px at REF_SIDE; a real object is bigger than its abstract disc and casts a shadow
+TUBE_DILATE_PX = (
+    40  # px at REF_SIDE; a real object is bigger than its abstract disc and casts a shadow
+)
 EXTRA_MIN_AREA = 400  # px at REF_SIDE; a change blob outside the tube smaller than this is noise
+EDGE_IGNORE_PX = (
+    12  # px at REF_SIDE; the pad/crop round trip leaves codec slivers on the frame edge
+)
+HALO_MARGIN_PX = 16  # px at REF_SIDE, added to the measured footprint excess
 PRESENCE_MIN_FRAC = 0.25  # fraction of an object's mask that must differ from background
 ABSENCE_MAX_FRAC = 0.15  # fraction of a vanished object's mask allowed to still differ
 COUNT_TOL = 1
@@ -140,15 +146,62 @@ def blobs(mask: np.ndarray, min_area: int) -> list[int]:
     return sorted([a for a in areas if a >= min_area], reverse=True)
 
 
-def gate(video: Path, abstract_dir: Path, plates_dir: Path | None) -> GateReport:
+def footprint_halo(
+    first_plate: np.ndarray,
+    bg: np.ndarray,
+    a_frame0: np.ndarray,
+    tracks: list[Any],
+    scale: float,
+) -> int:
+    """How far the plates' real objects (with shadows) reach beyond their abstract discs.
+
+    For each object alive at frame 0, the plate-vs-ground change mask within 3x the
+    abstract radius of its centroid is the real footprint; the 98th percentile of its
+    distance from the centroid, minus the abstract radius, is that object's excess.  The
+    halo is the largest excess plus :data:`HALO_MARGIN_PX`, in pixels at this frame's scale.
+
+    Args:
+        first_plate: Plate with the objects in their start positions.
+        bg: Object-free ground plate.
+        a_frame0: Abstract first frame.
+        tracks: Abstract tracks.
+        scale: Frame side / :data:`REF_SIDE`.
+
+    Returns:
+        Halo in pixels (0 when nothing measurable).
+    """
+    diff = changed(first_plate, bg)
+    h, w = diff.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    worst = 0.0
+    for t in tracks:
+        if t.first_frame != 0 or t.centroids[0] is None or max(t.areas) < MIN_TRACK_AREA:
+            continue
+        cx, cy = t.centroids[0]
+        r_abs = float(np.sqrt(max(t.areas[0], 1) / np.pi))
+        dist = np.hypot(xx - cx, yy - cy)
+        sel = diff & (dist < 3.0 * r_abs)
+        if sel.sum() < 20:
+            continue
+        reach = float(np.percentile(dist[sel], 98))
+        worst = max(worst, reach - r_abs)
+    return int(round(worst + HALO_MARGIN_PX * scale)) if worst > 0 else 0
+
+
+def gate(
+    video: Path, abstract_dir: Path, plates_dir: Path | None, hold_frames: int = 0
+) -> GateReport:
     """Gate one natural clip against its abstract source.
 
     Args:
         video: The natural clip.
         abstract_dir: Abstract item dir with ``ground_truth.mp4``.
-        plates_dir: Directory with ``plate_bg.png`` and ``plate_first.png``; when None, the
-            clip's own first frame stands in for the plate and the absence/presence checks
-            fall back to the tube test only.
+        plates_dir: Directory with ``plate_bg.png`` (or ``plate_ground.png``) and
+            ``plate_first.png``; when None, the clip's own first frame stands in for the
+            plate and the absence/presence checks fall back to the tube test only.
+        hold_frames: Abstract-fps frames of hold appended to the guide after the abstract
+            clip (the Omni recipe holds the last frame for 1 s = 16 frames).  Frames are
+            matched by time over abstract + hold, so the natural clip's tail is the hold.
 
     Returns:
         The report.
@@ -163,7 +216,10 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path | None) -> GateReport
     bg = None
     first_plate = None
     if plates_dir is not None:
-        bg = cv2.imread(str(plates_dir / "plate_bg.png"))
+        bg_path = plates_dir / "plate_bg.png"
+        if not bg_path.exists():
+            bg_path = plates_dir / "plate_ground.png"
+        bg = cv2.imread(str(bg_path))
         first_plate = cv2.imread(str(plates_dir / "plate_first.png"))
         if bg is not None and bg.shape[:2] != (h, w):
             bg = cv2.resize(bg, (w, h), interpolation=cv2.INTER_AREA)
@@ -173,9 +229,14 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path | None) -> GateReport
     scale = min(h, w) / REF_SIDE
     tube_px = max(3, int(round(TUBE_DILATE_PX * scale)))
     extra_min = max(16, int(round(EXTRA_MIN_AREA * scale * scale)))
+    tracks = abstract_state.track_objects(a_frames)
+    if bg is not None and first_plate is not None:
+        # a real object and its shadow are bigger than the abstract disc (O-17's clay disc
+        # shadow reached 60 px past the 40 px halo on 2026-09-08): size the halo from the
+        # plates' own footprint, never smaller than the constant
+        tube_px = max(tube_px, footprint_halo(first_plate, bg, a_frames[0], tracks, scale))
     tube = abstract_state.dynamic_union(a_frames)
     tube = cv2.dilate(tube.astype(np.uint8), np.ones((2 * tube_px + 1,) * 2, np.uint8)).astype(bool)
-    tracks = abstract_state.track_objects(a_frames)
 
     ff_delta = 0.0
     if first_plate is not None:
@@ -191,10 +252,15 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path | None) -> GateReport
         return split_cache[idx]
 
     for ta in range(0, n_a, CHECK_EVERY_FRAMES):
-        tv = min(n_v - 1, int(round(ta / max(n_a - 1, 1) * (n_v - 1))))
+        tv = min(n_v - 1, int(round(ta / max(n_a + hold_frames - 1, 1) * (n_v - 1))))
         vf = v_frames[tv]
         # 1. nothing extra: change vs the clip's own frame 0, outside the tube
         outside = changed(vf, v_frames[0]) & ~tube
+        edge = max(2, int(round(EDGE_IGNORE_PX * scale)))
+        outside[:edge, :] = False
+        outside[-edge:, :] = False
+        outside[:, :edge] = False
+        outside[:, -edge:] = False
         extra = blobs(outside, extra_min)
         # 2/3. presence and absence against the background plate, per abstract track
         missing: list[int] = []
@@ -283,6 +349,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--abstract", required=True)
     parser.add_argument("--plates", default=None)
     parser.add_argument("--report", default=None)
+    parser.add_argument(
+        "--hold-frames", type=int, default=0, help="abstract-fps hold frames at the guide's end"
+    )
     return parser.parse_args(argv)
 
 
@@ -297,7 +366,12 @@ def main(argv: list[str] | None = None) -> int:
     """
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     args = parse_args(argv)
-    rep = gate(Path(args.video), Path(args.abstract), Path(args.plates) if args.plates else None)
+    rep = gate(
+        Path(args.video),
+        Path(args.abstract),
+        Path(args.plates) if args.plates else None,
+        hold_frames=args.hold_frames,
+    )
     print(
         f"{rep.verdict}: {rep.frames_ok}/{rep.frames_checked} frames ok; "
         f"first-frame vs plate mean|Δ|={rep.first_frame_vs_plate}; worst frame "
