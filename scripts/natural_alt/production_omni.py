@@ -86,6 +86,18 @@ def run_runner(family: str, theme: str, out_root: Path, candidates: int) -> Path
 
 def select_plate(client: Any, family: str, staging: Path, m: int) -> dict[str, Any]:
     """Listwise VIPE filter over the runner's gated candidates; rebuild derived plates."""
+    cached = staging / "plate_pick.json"
+    if cached.exists():
+        # a rerun of the theme runner rewrites result.json without the candidate list, so
+        # the pick made on the first pass is the record
+        pick = json.loads(cached.read_text())
+        return {
+            "status": "OK",
+            "candidates_ok": pick.get("candidates_ok", 0),
+            "candidates": m,
+            "chosen": pick.get("chosen"),
+            "judge_changed_pick": pick.get("changed", False),
+        }
     result = json.loads((staging / "result.json").read_text())
     cands = [c for c in result.get("first_candidates", []) if c.get("ok")]
     paths = [Path(c["path"]) for c in cands]
@@ -104,7 +116,10 @@ def select_plate(client: Any, family: str, staging: Path, m: int) -> dict[str, A
             (staging / derived).unlink(missing_ok=True)
         run_runner(family, staging.name, staging.parent.parent, m)
     (staging / "plate_pick.json").write_text(
-        json.dumps({"chosen": str(chosen), "changed": changed, **pick}, indent=1)
+        json.dumps(
+            {"chosen": str(chosen), "changed": changed, "candidates_ok": len(paths), **pick},
+            indent=1,
+        )
     )
     return {
         "status": "OK",

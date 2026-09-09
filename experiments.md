@@ -2374,3 +2374,44 @@ accepted plate (gated: structure unchanged, mower in place); cut = continuous st
 mower's width along the path with the mower moving smoothly (linear fit to the reveal count);
 enforcement = tight halo AND per-frame acceptance only when Omni's halo holds exactly one mower
 (82 polished / 30 fell back). **Final: 0/112 frames with >1 white object.** `--v2 --polish`.
+
+## 2026-09-08 — Stage 1: the information ablation. No prompt arm makes Omni follow six rebounds
+
+**Design** (`scripts/natural_alt/ablation_omni.py`, outputs `/tmp/omni_ablate/`): O-15
+dek_hockey × five arms, O-17 glass_filters × two arms, **4 draws each, identical plates and
+guide**, scored by `score_clip` (object gate → track gate; pre-declared bars mean ≤ 40 px,
+max ≤ 80, frame-0 ≤ 30, end ≤ 40, reversals ±1). Winner = best track-gate pass rate, must
+beat A by ≥ 2 of 4. Cost ≈ $20 (28 draws).
+
+| family | arm | change from V3 | pass | mean path error per draw (px) |
+|---|---|---|---|---|
+| O-15 | A | V3 as run (`<IMAGE_REF_0/1>`, long prompt) | **0/4** | 445 · 515 · 550 · 392 |
+| O-15 | B | + `<FIRST_FRAME>`/`<LAST_FRAME>` roles, typed inputs, `task=edit` | **0/4** | 312 · 400 · 147 · 360 |
+| O-15 | C | B + minimal prompt (3 sentences, no negatives) | **0/4** | 213 · 219 · 383 · 165 |
+| O-15 | D | B + integer-second timed clauses at the rebounds | **0/4** | 379 · 329 · 214 · **62** |
+| O-15 | E | six keyframe plates (control) | **0/4** | 240 · 334 · 332 · 213 |
+| O-17 | A | V3 as run | **4/4** | correct |
+| O-17 | C | minimal prompt + roles | **4/4** | correct |
+
+**Verdict, by the rule written before the run: no arm beats A, so the fix for trajectory
+families is not prompt information.** Every O-15 draw in every arm fails the object gate as
+well (extra blobs, the ball missing from its abstract position in most checked frames).
+Readings that survive n=4:
+
+- **Shorter beats longer, but not enough.** C's median error is 216 px against A's 480 —
+  the direction Google's own guidance predicts — and still five times the bar. D's fourth
+  draw (62 px mean, 126 max, frame 0 36 px) is the closest any abstract-guided O-15 clip
+  has come; one draw in twenty is not a recipe.
+- **Frame roles are not the lever.** With the final gate, A also starts on the plate in
+  3 of 4 draws; this morning's 486-px wrong start was a single-draw event. `<FIRST_FRAME>`
+  costs nothing and is kept (the `edit` task rejects `aspect_ratio`, learned the hard way).
+- **Keyframes do not help** (E: 0/4, errors like the others), as KeyFrame-Compass predicted
+  for Omni; the plan's "more references hurt" control held.
+- **O-17 is unaffected by any of it**: 8/8 across A and C. For families whose motion is one
+  event, the minimal prompt is adopted (tie → shortest).
+
+**Consequence for Stage 2.** Arm C for O-17-class families. O-15 stays in the Stage 2 pilot
+only to record its yield and exercise the correction turn; by the plan's < 25 % rule it is
+not an abstract-guided Omni family. The strongest O-15 evidence today is the other session's
+**composite-guide** route (48 px mean under the same gate, still over the bar), and after
+that LTX-2 latent keyframe guidance.
