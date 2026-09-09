@@ -2423,13 +2423,13 @@ m = 5 Nano Banana Pro first-plate candidates under the runner's hard gate → **
 filter** (`judge.pick_plate`) among passers → ground/final plates → **4 Omni draws, arm C**
 (minimal prompt + `<FIRST_FRAME>`/`<LAST_FRAME>` roles, `task=edit`) → `score_clip` (object
 gate → track gate) → **listwise realism ranking among passers only** (`judge.rank_realism`)
-→ one correction turn iff 0/4 pass on a single defect class. Cost so far ≈ $25.
+→ one correction turn iff 0/4 pass on a single defect class. Cost ≈ $30.
 
 | staging | plates ok / 5 | judge moved the pick | video pass | verdict |
 |---|---|---|---|---|
 | O-17 glass_filters | 4 | no | **2/4** | ACCEPT (best = draw 3 by realism) |
 | O-17 sunglass_lenses | 1 | no | **1/4** | ACCEPT (draw 1) |
-| O-17 clay_discs | — | — | — | **PLATE_ERROR**: editor 500 "high demand" ×4 + spurious 401; retry loop running |
+| O-17 clay_discs | 2 | no | **3/4** | ACCEPT (draw 1); first attempt lost to editor 500/401s, then all five plates were rejected by the extra-blob count until its floor became disc-sized (wood grain read as blobs; commit 9932866) |
 | O-15 dek_hockey | 3 | no | **0/4** | REJECT; no correction turn (failures span two classes: extra objects, frame 0) |
 
 **What the pilot found — the gates were still too narrow, and two draws proved it.**
@@ -2446,7 +2446,7 @@ gate → track gate) → **listwise realism ranking among passers only** (`judge
   input, so this is a real reject with a measured reason, not a tracker miss.
 - The listwise plate filter agreed with the position gate's pick in every staging it saw
   (4, 1 and 3 passers). No evidence yet that it adds anything over the deterministic pick.
-- **Yield on the family that works is 25–50 % per draw**, so best-of-4 is doing real work:
+- **Yield on the family that works is 25–75 % per draw** (glass 2/4, sunglass 1/4, clay 3/4), so best-of-4 is doing real work:
   both O-17 stagings shipped a gated clip; a single draw would have shipped an un-merged
   one. On O-15 the abstract-guided recipe is 0/4 again (mean 96–453 px), consistent with
   Stage 1; the family is not an abstract-guided Omni family.
