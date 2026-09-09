@@ -1,0 +1,20 @@
+{
+  "family": "G-16_grid_go_through_block_data-generator",
+  "item": "A2",
+  "rules": [
+    {
+      "pattern": "passes through all of the blocks \\(the agent must visit every block before reaching the red end square\\)\\.$",
+      "replacement": "passes through all colored blocks (the agent must visit every colored block before reaching the red end square).",
+      "note": "A2: 'all of the blocks' -> 'all colored blocks'; 'every block' -> 'every colored block'",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "all of the blocks",
+    "visit every block\\b"
+  ],
+  "must_be_present_after": [
+    "passes through all colored blocks \\(the agent must visit every colored block before reaching the red end square\\)\\.$"
+  ],
+  "ordinal_fix": false
+}

@@ -1,0 +1,20 @@
+{
+  "family": "G-4_identify_objects_data-generator",
+  "item": "B10",
+  "rules": [
+    {
+      "pattern": "^The scene contains multiple objects of different shapes and colors arranged randomly\\. (?=Keep all objects unchanged)",
+      "replacement": "",
+      "note": "B10: delete the scene-description first sentence (identical on all 1000 rows); the Keep/Identify instruction sentences are untouched",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "The scene contains",
+    "arranged randomly"
+  ],
+  "must_be_present_after": [
+    "^Keep all objects unchanged in their shape, color, size, and position\\. Identify all [a-z]+(?: [a-z]+)? and mark them by adding a thick [a-z]+ outline around each one\\.$"
+  ],
+  "ordinal_fix": false
+}

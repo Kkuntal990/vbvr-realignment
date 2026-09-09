@@ -1,0 +1,22 @@
+{
+  "family": "G-32_undirected_graph_navigation_data-generator",
+  "item": "B8",
+  "rules": [
+    {
+      "pattern": "connected by undirected edges \\(edges without arrows\\) with a green starting node",
+      "replacement": "connected by undirected edges with a green starting node",
+      "note": "B8: delete the parenthetical '(edges without arrows)' — the frame shows the edges have no arrows",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "\\(edges without arrows\\)",
+    "without arrows",
+    "\\(",
+    "\\)"
+  ],
+  "must_be_present_after": [
+    "^The scene shows a network of nodes connected by undirected edges with a green starting node, a red ending node, and a purple triangular agent positioned at the green starting node\\. The agent can move along any edge, traversing it from one end to the other in either direction, moving from one node to an adjacent node each step\\. Move the purple triangular agent from the green starting node to the red ending node along the path with the minimum number of steps\\.$"
+  ],
+  "ordinal_fix": false
+}

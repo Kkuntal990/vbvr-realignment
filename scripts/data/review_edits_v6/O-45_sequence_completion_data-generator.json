@@ -1,0 +1,36 @@
+{
+  "family": "O-45_sequence_completion_data-generator",
+  "item": "A12",
+  "rules": [
+    {
+      "pattern": "(?<=sequence\\. )Elements are arranged horizontally from left to right\\. (?=The last position contains a question mark)",
+      "replacement": "",
+      "note": "A12: delete the arrangement sentence (frame shows the layout); anchored between the invariant 'sequence. ' and 'The last position contains a question mark' so spacing stays single and the next sentence keeps its capital",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "missing element\\.\\)\\. ",
+      "replacement": "missing element. ",
+      "note": "editor-class typo fix (1 row, v5 de-leak scar '.).')",
+      "applies_to_all_rows": false
+    },
+    {
+      "pattern": "^The scene shows a arithmetic",
+      "replacement": "The scene shows an arithmetic",
+      "note": "editor-class typo fix (24 rows, original 'a arithmetic')",
+      "applies_to_all_rows": false
+    }
+  ],
+  "must_be_absent_after": [
+    "arranged horizontally",
+    "from left to right",
+    "Elements are",
+    "\\.\\)\\.",
+    "\\ba arithmetic"
+  ],
+  "must_be_present_after": [
+    "^The scene shows an? [a-z_]+ sequence\\. The last position contains a question mark \\(\\?\\) indicating a missing element\\. Determine",
+    "Determine the element that should replace the question mark to complete the sequence according to the established pattern\\.$"
+  ],
+  "ordinal_fix": false
+}

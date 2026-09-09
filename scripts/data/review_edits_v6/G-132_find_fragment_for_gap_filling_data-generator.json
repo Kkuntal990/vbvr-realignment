@@ -1,0 +1,36 @@
+{
+  "family": "G-132_find_fragment_for_gap_filling_data-generator",
+  "item": "B1",
+  "rules": [
+    {
+      "pattern": "the center shape has a missing cut-out outlined in black\\.",
+      "replacement": "the center shape has a missing cut-out.",
+      "note": "drop the frame-visible outline colour",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "there are (\\d+) candidate pieces of the same shape but different sizes\\.",
+      "replacement": "there are \\1 candidate pieces.",
+      "note": "drop the visible shape/size description (candidate count kept)",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "First compare the candidate sizes and determine which single option would fit the missing cut-out exactly \\(a perfect match in size\\)\\. Do not use color as a clue\\. Then circle the correct option\\. Show the complete solution step by step\\.",
+      "replacement": "Select the one correct option that fits the missing cut-out exactly. Circle the correct option with a red circle and show the complete solution step by step.",
+      "note": "strip the solving rule; keep the task + output instruction, add red circle (G-131 style)",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "outlined in black",
+    "of the same shape but different sizes",
+    "First compare",
+    "perfect match in size",
+    "Do not use color as a clue",
+    "Then circle"
+  ],
+  "must_be_present_after": [
+    "^The scene has two separated areas: a top PUZZLE area and a bottom CHOICES area\\. In the PUZZLE area, the center shape has a missing cut-out\\. In the CHOICES area, there are \\d+ candidate pieces\\. Select the one correct option that fits the missing cut-out exactly\\. Circle the correct option with a red circle and show the complete solution step by step\\.$"
+  ],
+  "ordinal_fix": false
+}

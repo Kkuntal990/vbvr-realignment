@@ -1,0 +1,27 @@
+{
+  "family": "O-53_clock_data-generator",
+  "item": "B15",
+  "rules": [
+    {
+      "pattern": "^The clock shows \\d{1,2}:\\d{2}\\. (?=Show what the clock will look like after )",
+      "replacement": "",
+      "note": "B15: delete the leading 'The clock shows H:MM.' sentence; the time is readable from the frame",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "after 1 hours\\.$",
+      "replacement": "after 1 hour.",
+      "note": "editor-class typo fix (34 rows, original '1 hours')",
+      "applies_to_all_rows": false
+    }
+  ],
+  "must_be_absent_after": [
+    "The clock shows",
+    "\\d{1,2}:\\d{2}",
+    "after 1 hours"
+  ],
+  "must_be_present_after": [
+    "^Show what the clock will look like after \\d+ hours?\\.$"
+  ],
+  "ordinal_fix": false
+}

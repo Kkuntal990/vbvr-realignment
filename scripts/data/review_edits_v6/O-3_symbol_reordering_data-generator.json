@@ -1,0 +1,35 @@
+{
+  "family": "O-3_symbol_reordering_data-generator",
+  "item": "A11",
+  "rules": [
+    {
+      "pattern": "^The scene shows a sequence of (\\d+) (symbols|shapes|squares) arranged horizontally from left to right\\.",
+      "orig_pattern": "^The scene shows a sequence of \\d+ (\\w+) (?:symbols|shapes|squares) arranged horizontally from left to right\\.",
+      "replacement": "The scene shows a sequence of \\1 {orig1} \\2 arranged horizontally from left to right.",
+      "note": "restore the symbol TYPE word v5 deleted (letter/number/mixed/geometric/colored), recovered per row from the original prompt",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": " In symbol reordering tasks, each symbol must move from its current position to its target position indicated by the position label shown below it\\.",
+      "replacement": "",
+      "note": "reviewer deletion 1 (restated rule)",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": " Observe the initial sequence and read the position labels to determine where each symbol should move\\.",
+      "replacement": "",
+      "note": "reviewer deletion 2 (restated instruction)",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "In symbol reordering tasks",
+    "Observe the initial sequence",
+    "sequence of \\d+ (?:symbols|shapes|squares) arranged"
+  ],
+  "must_be_present_after": [
+    "^The scene shows a sequence of \\d+ (?:letter|number|mixed|geometric|colored) (?:symbols|shapes|squares) arranged horizontally from left to right\\. Position labels \\(\\d+ to \\d+\\) are shown below each symbol, indicating the target position where each symbol should move to\\. The reordering rule is: first identify",
+    "then move the symbol horizontally to that target position\\. Animate each symbol moving smoothly from its current position to its target position, ensuring all symbols reach their exact final locations as specified by the position labels\\.$"
+  ],
+  "ordinal_fix": false
+}

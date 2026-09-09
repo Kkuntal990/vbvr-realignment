@@ -1,0 +1,20 @@
+{
+  "family": "G-17_grid_avoid_red_block_data-generator",
+  "item": "B3",
+  "rules": [
+    {
+      "pattern": "\\(containing a yellow circular agent\\)",
+      "replacement": "(containing an agent)",
+      "note": "reviewer: change 'a yellow circular agent' to 'an agent' (colour + shape are frame-visible)",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "yellow",
+    "circular"
+  ],
+  "must_be_present_after": [
+    "^The scene shows a \\d+x\\d+ grid with a blue start square \\(containing an agent\\), a green end square, and multiple red filled rectangles indicating obstacles\\. Starting from the blue start square, the agent can move to adjacent cells \\(up, down, left, right\\)\\. The goal is to move the agent to the green end square along the shortest path without entering any cells containing red filled rectangles\\.$"
+  ],
+  "ordinal_fix": false
+}

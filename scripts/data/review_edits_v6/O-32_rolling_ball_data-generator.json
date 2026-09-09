@@ -1,0 +1,21 @@
+{
+  "family": "O-32_rolling_ball_data-generator",
+  "item": "B11",
+  "rules": [
+    {
+      "pattern": "^The scene shows a ball and a series of platforms arranged along a curved path\\. (?=Animate the ball rolling along the trajectory path, )",
+      "replacement": "",
+      "note": "B11: delete the scene-description first sentence (ball, platforms, curved path are all visible in the first frame); the lookahead pins the deletion to the invariant task sentence that follows so nothing else can be consumed",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "The scene shows",
+    "series of platforms",
+    "curved path"
+  ],
+  "must_be_present_after": [
+    "^Animate the ball rolling along the trajectory path, smoothly transitioning from one platform to the next, landing on each platform in sequence, and coming to rest on the final platform\\.$"
+  ],
+  "ordinal_fix": false
+}

@@ -1,0 +1,21 @@
+{
+  "family": "G-158_identify_all_hollow_points_data-generator",
+  "item": "B2",
+  "rules": [
+    {
+      "pattern": "^The image contains multiple points, including solid filled circles and hollow outlined circles\\. First identify",
+      "replacement": "The image contains multiple points. First identify",
+      "note": "B2: delete ', including solid filled circles and hollow outlined circles' (frame-visible point types); anchored on the invariant sentence start and the following 'First identify'",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "including solid filled circles",
+    "hollow outlined circles",
+    "solid filled"
+  ],
+  "must_be_present_after": [
+    "^The image contains multiple points\\. First identify every hollow point \\(outlined and not filled\\), then circle each hollow point with a red ring\\. Show the complete solution step by step\\.$"
+  ],
+  "ordinal_fix": false
+}

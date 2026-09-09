@@ -1,0 +1,21 @@
+{
+  "family": "G-31_directed_graph_navigation_data-generator",
+  "item": "B7",
+  "rules": [
+    {
+      "pattern": "in the direction they point \\(from the source node to the target node, cannot move backwards\\), moving",
+      "replacement": "in the direction they point, moving",
+      "note": "B7: delete the parenthetical '(from the source node to the target node, cannot move backwards)'; keep the comma before 'moving'",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "from the source node to the target node",
+    "cannot move backwards",
+    "point \\("
+  ],
+  "must_be_present_after": [
+    "^The scene shows a network of nodes connected by directed edges \\(edges with arrows indicating direction\\) with a green starting node, a red ending node, and a blue triangular agent positioned at the green starting node\\. The agent can only move along edges in the direction they point, moving from one node to an adjacent node each step\\. Move the blue triangular agent from the green starting node to the red ending node along the path with the minimum number of steps\\.$"
+  ],
+  "ordinal_fix": false
+}

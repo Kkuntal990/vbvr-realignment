@@ -1,0 +1,29 @@
+{
+  "family": "G-44_bfs_data-generator",
+  "item": "A4",
+  "rules": [
+    {
+      "pattern": "^The scene shows a tree structure with nodes connected by edges, a green starting node at the top, a red ending node at the bottom, and a yellow smiley agent positioned at the green starting node\\.",
+      "replacement": "The scene shows a yellow smiley agent positioned at the green starting node.",
+      "note": "delete the frame-visible scene description (tree, green start at top, red end at bottom); keep the agent clause",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "Move the yellow smiley agent from the green starting node to the red ending node\\.$",
+      "replacement": "Move the yellow smiley agent from the green starting node to the red ending node, showing the complete movement process step by step.",
+      "note": "restore the task-process clause v5 deleted (reviewer Proposed omits 'along the unique tree path', so it stays out)",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "tree structure",
+    "connected by edges",
+    "at the top",
+    "at the bottom",
+    "along the unique tree path"
+  ],
+  "must_be_present_after": [
+    "^The scene shows a yellow smiley agent positioned at the green starting node\\. The agent can move along edges, visiting one node per step\\. Move the yellow smiley agent from the green starting node to the red ending node, showing the complete movement process step by step\\.$"
+  ],
+  "ordinal_fix": false
+}

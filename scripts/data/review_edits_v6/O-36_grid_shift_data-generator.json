@@ -1,0 +1,52 @@
+{
+  "family": "O-36_grid_shift_data-generator",
+  "item": "A10",
+  "rules": [
+    {
+      "pattern": "( square blocks)(?:, each outlined in black, placed at different positions| with black borders, distributed across different cells|, each with a black outline, positioned at various locations)\\.",
+      "replacement": "\\1.",
+      "note": "(1) drop the block appearance/placement clause (all three templates)",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "Each block shifts \\d+ cells? toward the (?:top|bottom|left|right) direction, and all blocks must remain",
+      "replacement": "All blocks must remain",
+      "note": "(2) T1 'In the scene' template: drop the per-block restatement of the shift",
+      "applies_to_all_rows": false
+    },
+    {
+      "pattern": ", shifting \\d+ grid cells? in the (?:top|bottom|left|right) direction, and each block must stay",
+      "replacement": ", and each block must stay",
+      "note": "(2) T2 'The scene displays' template: drop the per-block restatement of the shift, keep 'move together at the same time'",
+      "applies_to_all_rows": false
+    },
+    {
+      "pattern": "Each block shifts one grid cell per step toward the (?:top|bottom|left|right), and all blocks must remain",
+      "replacement": "All blocks must remain",
+      "note": "(2) T3 'The scene shows' template: drop the per-block restatement of the shift",
+      "applies_to_all_rows": false
+    },
+    {
+      "pattern": " (?:The goal is to achieve a configuration where every block has been moved exactly \\d+ steps? (?:up|down|left|right)ward to reach its final position|The final configuration shows all blocks in their new positions, each exactly \\d+ steps? (?:up|down|left|right)ward from where it started|After the movement, all blocks should be positioned exactly \\d+ steps? (?:up|down|left|right)ward from their original positions)\\.$",
+      "replacement": "",
+      "note": "(3) drop the closing final-configuration sentence (all three templates)",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "outline|border|black",
+    "different positions|different cells|various locations",
+    "Each block shifts|shifting \\d+ grid cell|cells? (?:toward|in) the (?:top|bottom|left|right)",
+    "final (?:configuration|position)|goal is|After the movement|original positions|from where it started",
+    "\\band all blocks must remain",
+    "  |\\s[.,]"
+  ],
+  "must_be_present_after": [
+    "\\d+x\\d+ grid",
+    "\\d+ square blocks\\.",
+    "\\b(?:up|down|left|right)ward by (?:exactly|precisely) \\d+ steps?\\b",
+    "simultaneously|together at the same time",
+    "(?:All blocks must remain(?: completely)?|each block must stay) within the grid(?:'s)? boundaries"
+  ],
+  "ordinal_fix": false
+}

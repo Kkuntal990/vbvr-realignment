@@ -1,0 +1,22 @@
+{
+  "family": "G-29_chart_extreme_with_data_data-generator",
+  "item": "B6",
+  "rules": [
+    {
+      "pattern": "^(The scene shows an? (?:bar|line|scatter|pie) chart) titled '[^']*'(?: with [A-Za-z ]+ on the x-axis and [A-Za-z ]+ on the y-axis)?\\.",
+      "replacement": "\\1.",
+      "note": "delete the chart title and (where present) the x/y axis-label clause; the frame shows both. Pie templates carry only a title, hence the optional axis group. Chart type, task sentence and its entity word are untouched.",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "titled",
+    "x-axis",
+    "y-axis",
+    "'"
+  ],
+  "must_be_present_after": [
+    "^The scene shows a (?:bar|line|scatter|pie) chart\\. Find the (?:week|month|point|category) with the (?:highest|lowest|largest|smallest) [a-z ]+ and draw a red rectangular border around the corresponding (?:bar|point|segment) to highlight it\\.$"
+  ],
+  "ordinal_fix": false
+}

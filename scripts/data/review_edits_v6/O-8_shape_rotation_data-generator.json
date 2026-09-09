@@ -1,0 +1,24 @@
+{
+  "family": "O-8_shape_rotation_data-generator",
+  "item": "B16",
+  "rules": [
+    {
+      "pattern": " Each shape has a small black marker dot to indicate its orientation\\. Your task is to infer the single rotation that maps A \\([A-Za-z_ -]+\\) to B, then apply the same rotation to C \\([A-Za-z_ -]+\\) around its geometric center\\. The answer at \\? must be shape C rotated by this angle, with size and position unchanged, so that the rotational relationship between A and B is mirrored between C and \\?\\.$",
+      "replacement": " Generate the corresponding shape at position C gradually.",
+      "note": "B16: replace everything from 'Each shape has a small black marker dot' to the end (shape names + rotation rule) with the reviewer's generation instruction",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "marker dot",
+    "\\(",
+    "\\)",
+    "geometric center",
+    "rotated by this angle",
+    "Your task is to infer"
+  ],
+  "must_be_present_after": [
+    "^The image shows a visual analogy A:B :: C:\\? using simple shapes\\. A and C are the original shapes, B shows shape A after a rotation, and \\? is the unknown result\\. Generate the corresponding shape at position C gradually\\.$"
+  ],
+  "ordinal_fix": false
+}

@@ -1,0 +1,20 @@
+{
+  "family": "G-3_stable_sort_data-generator",
+  "item": "B9",
+  "rules": [
+    {
+      "pattern": "^The scene contains two types of shapes, each type has three shapes of different sizes arranged randomly\\. Keep all shapes unchanged in appearance",
+      "replacement": "The scene contains two types of shapes. Keep all shapes unchanged in appearance",
+      "note": "B9: delete ', each type has three shapes of different sizes arranged randomly.' (count + size variation readable from the frame)",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "each type has three shapes",
+    "different sizes arranged randomly"
+  ],
+  "must_be_present_after": [
+    "^The scene contains two types of shapes\\. Keep all shapes unchanged in appearance \\(type, size, and color\\)\\. Only rearrange their positions: first group the shapes by type, then within each group, sort the shapes from smallest to largest \\(left to right\\), and arrange all shapes in a single horizontal line from left to right\\.$"
+  ],
+  "ordinal_fix": false
+}

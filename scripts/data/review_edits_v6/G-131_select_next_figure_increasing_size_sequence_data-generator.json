@@ -1,0 +1,20 @@
+{
+  "family": "G-131_select_next_figure_increasing_size_sequence_data-generator",
+  "item": "A1",
+  "rules": [
+    {
+      "pattern": "Circle the correct option\\.$",
+      "replacement": "Circle the correct option with a red circle and show the full process step by step.",
+      "note": "A1: make the circle red and restore the 'show the full process step by step' clause v5 deleted; anchored on the invariant final sentence",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "Circle the correct option\\.$"
+  ],
+  "must_be_present_after": [
+    "Circle the correct option with a red circle and show the full process step by step\\.$",
+    "^The scene has two separated areas: a top SEQUENCE area and a bottom CHOICES area\\. In the SEQUENCE area, the shapes form a sequence\\. Select the one correct option \\(out of \\d+\\) in the CHOICES area that continues the same pattern\\. "
+  ],
+  "ordinal_fix": false
+}

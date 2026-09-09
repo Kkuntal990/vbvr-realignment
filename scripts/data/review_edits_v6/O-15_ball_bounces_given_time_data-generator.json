@@ -1,0 +1,21 @@
+{
+  "family": "O-15_ball_bounces_given_time_data-generator",
+  "item": "A8",
+  "rules": [
+    {
+      "pattern": "(Simulate the ball bouncing \\d+ times off the boundary walls)\\.( The ball stops after the \\d+(?:st|nd|rd|th) bounce,)",
+      "replacement": "\\1 following elastic collision physics.\\2",
+      "note": "A8: restore 'following elastic collision physics' (the parenthetical gloss '(angle of incidence equals angle of reflection)' stays removed); anchored on the invariant walls-clause and the following sentence",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "boundary walls\\. The ball stops",
+    "angle of incidence",
+    "\\b(?:[23]|[02-9]?1|[02-9]?2|[02-9]?3)th\\b"
+  ],
+  "must_be_present_after": [
+    "^A ball is placed at the initial position with a direction arrow indicating its movement direction\\. Simulate the ball bouncing \\d+ times off the boundary walls following elastic collision physics\\. The ball stops after the \\d+(?:st|nd|rd|th) bounce, with its final position at the wall where the last collision occurs\\.$"
+  ],
+  "ordinal_fix": true
+}

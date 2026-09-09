@@ -1,0 +1,21 @@
+{
+  "family": "O-25_LEGO_construction_assembly_data-generator",
+  "item": "A9",
+  "rules": [
+    {
+      "pattern": "^This is a LEGO assembly step\\. (?=The scene shows)",
+      "replacement": "",
+      "note": "reviewer: delete the sentence 'This is a LEGO assembly step.'; anchored on the invariant following sentence so the trailing space goes with it",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "This is a LEGO assembly step",
+    "^\\s",
+    "LEGO"
+  ],
+  "must_be_present_after": [
+    "^The scene shows a partial model on the right and a brick on the left in a callout box\\. Take the brick and attach it to the model at the position indicated by the red arrow\\. Move the brick smoothly from the callout to its destination, align it correctly, and snap it into place\\.$"
+  ],
+  "ordinal_fix": false
+}

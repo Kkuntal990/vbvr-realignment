@@ -1,0 +1,23 @@
+{
+  "family": "G-194_construct_concentric_ring_data-generator",
+  "item": "B4",
+  "rules": [
+    {
+      "pattern": "^The scene shows two circles of the same color but different sizes at different positions\\.$",
+      "replacement": "The scene shows two circles.",
+      "note": "B4: delete the frame-visible scene description (same color / different sizes / different positions); the frame shows it",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "of the same color",
+    "different sizes",
+    "at different positions"
+  ],
+  "must_be_present_after": [
+    "\\AThe scene shows two circles\\.\\n",
+    "\\nKeep both circles unchanged in size and color\\. Only move their positions\\.\\n",
+    "\\nMove both circles until they share the same center point \\(concentric circles\\) exactly at the center of the image\\.\\Z"
+  ],
+  "ordinal_fix": false
+}

@@ -1,0 +1,22 @@
+{
+  "family": "G-50_suppress_spurious_edges_data-generator",
+  "item": "A7",
+  "rules": [
+    {
+      "pattern": "drawn on top of it \\(a wavy or zigzag line that does not match the straight edge\\)\\. First identify",
+      "replacement": "drawn on top of it. First identify",
+      "note": "A7: delete the parenthetical '(a wavy or zigzag line that does not match the straight edge)' - it describes what the frame shows; the preceding space is removed with it so the period attaches to 'it'",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "wavy",
+    "zigzag",
+    "does not match",
+    "\\(a "
+  ],
+  "must_be_present_after": [
+    "^The scene shows (geometric shapes|a geometric shape)\\. One straight edge of (each|the) shape has an irregular spurious spline curve drawn on top of it\\. First identify the spurious spline curve\\(s\\), then smoothly fade out the spline curve\\(s\\) while keeping the original straight edge\\(s\\) unchanged\\. Keep the shapes fixed and do not add any new lines\\. Show the complete removal process step by step\\.$"
+  ],
+  "ordinal_fix": false
+}

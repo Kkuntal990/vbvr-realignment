@@ -1,0 +1,23 @@
+{
+  "family": "G-49_complete_missing_contour_segments_data-generator",
+  "item": "A6",
+  "rules": [
+    {
+      "pattern": "exactly one missing edge \\(a gap between two visible endpoints where an edge is not drawn\\)\\.",
+      "replacement": "exactly one missing edge.",
+      "note": "reviewer A6: delete the parenthetical gloss '(a gap between two visible endpoints where an edge is not drawn)'; identical literal in both templates (singular 'It has' / plural 'Each shape has')",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "\\(a gap between",
+    "visible endpoints",
+    "where an edge is not drawn",
+    "\\(",
+    "\\)"
+  ],
+  "must_be_present_after": [
+    "^The scene shows (a geometric shape|geometric shapes)\\. (It|Each shape) has exactly one missing edge\\. First locate the two endpoints of (the|each) missing edge, then draw a single straight line segment connecting them to complete the shape\\. Do not redraw existing edges or add any extra lines\\. Show the drawing process step by step\\.$"
+  ],
+  "ordinal_fix": false
+}

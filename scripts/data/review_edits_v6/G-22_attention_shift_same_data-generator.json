@@ -1,0 +1,20 @@
+{
+  "family": "G-22_attention_shift_same_data-generator",
+  "item": "A14",
+  "rules": [
+    {
+      "pattern": "^The scene shows two identical objects, one on the left and one on the right, with a green attention box",
+      "replacement": "The scene shows two identical objects, with a green attention box",
+      "note": "A14: delete the frame-visible 'one on the left and one on the right' clause; keeps the leading comma before 'with' as in the reviewer's Proposed text",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "one on the left",
+    "one on the right"
+  ],
+  "must_be_present_after": [
+    "^The scene shows two identical objects, with a green attention box around the (left|right) object\\. The objects remain stationary and unchanged throughout\\. Move the green attention box from the (left|right) object to the (left|right) object\\.$"
+  ],
+  "ordinal_fix": false
+}

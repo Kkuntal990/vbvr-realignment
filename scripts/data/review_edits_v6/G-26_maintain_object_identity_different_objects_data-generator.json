@@ -1,0 +1,21 @@
+{
+  "family": "G-26_maintain_object_identity_different_objects_data-generator",
+  "item": "B5",
+  "rules": [
+    {
+      "pattern": "^The left object is [a-z]+(?: [a-z]+)? and the right object is [a-z]+(?: [a-z]+)?\\. (?=The scene shows two objects)",
+      "replacement": "",
+      "note": "B5: drop the leading colour sentence; colour words are one or two lowercase words (e.g. 'dark red'); anchored on the invariant 'The scene shows two objects' that follows",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "left object is",
+    "right object is",
+    "\\b(red|orange|yellow|green|blue|purple|magenta|pink|cyan|brown|gray|grey|black|white)\\b"
+  ],
+  "must_be_present_after": [
+    "^The scene shows two objects, one on the left and one on the right\\. Swap the positions of the left and right objects\\. After the swap, draw an arrow below the object that was originally on the (left|right), pointing up at it\\.$"
+  ],
+  "ordinal_fix": false
+}
