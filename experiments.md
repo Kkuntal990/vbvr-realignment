@@ -2415,3 +2415,42 @@ only to record its yield and exercise the correction turn; by the plan's < 25 % 
 not an abstract-guided Omni family. The strongest O-15 evidence today is the other session's
 **composite-guide** route (48 px mean under the same gate, still over the bar), and after
 that LTX-2 latent keyframe guidance.
+
+## 2026-09-08 — Stage 2 pilot: best-of-4 with gates first; the gates caught two new defect classes
+
+**Protocol** (`scripts/natural_alt/production_omni.py`, outputs `/tmp/omni_prod/`): per staging,
+m = 5 Nano Banana Pro first-plate candidates under the runner's hard gate → **listwise VIPE
+filter** (`judge.pick_plate`) among passers → ground/final plates → **4 Omni draws, arm C**
+(minimal prompt + `<FIRST_FRAME>`/`<LAST_FRAME>` roles, `task=edit`) → `score_clip` (object
+gate → track gate) → **listwise realism ranking among passers only** (`judge.rank_realism`)
+→ one correction turn iff 0/4 pass on a single defect class. Cost so far ≈ $25.
+
+| staging | plates ok / 5 | judge moved the pick | video pass | verdict |
+|---|---|---|---|---|
+| O-17 glass_filters | 4 | no | **2/4** | ACCEPT (best = draw 3 by realism) |
+| O-17 sunglass_lenses | 1 | no | **1/4** | ACCEPT (draw 1) |
+| O-17 clay_discs | — | — | — | **PLATE_ERROR**: editor 500 "high demand" ×4 + spurious 401; retry loop running |
+| O-15 dek_hockey | 3 | no | **0/4** | REJECT; no correction turn (failures span two classes: extra objects, frame 0) |
+
+**What the pilot found — the gates were still too narrow, and two draws proved it.**
+- **An accepted glass_filters draw un-merged its discs during the 1 s hold.** Both gates
+  walked the abstract timeline and stopped at its last frame; the hold was never looked at.
+  Fixed (commit 64ee615): `gate_objects` now checks the hold — silhouette-vs-ground XOR
+  ≤ 0.30 × final object area and area ratio within 20 % between the end of the abstract
+  timeline and the last frame. Calibrated on the un-merging draw (XOR 0.44, area ×1.21 →
+  REJECT) against clay's colour-settling hold (XOR 0.24, ×0.93 → pass) and clean clips
+  (0.00).
+- **A glass_filters draw rendered the red filter 66 Lab units darker than the plate**, so the
+  tracker gave up and reported "not found". Now the tracker reseeds on a 60/90 ladder and
+  reports `colour_shift_lab` with a **50 bar** — for O-17 the disc colour *is* the answer's
+  input, so this is a real reject with a measured reason, not a tracker miss.
+- The listwise plate filter agreed with the position gate's pick in every staging it saw
+  (4, 1 and 3 passers). No evidence yet that it adds anything over the deterministic pick.
+- **Yield on the family that works is 25–50 % per draw**, so best-of-4 is doing real work:
+  both O-17 stagings shipped a gated clip; a single draw would have shipped an un-merged
+  one. On O-15 the abstract-guided recipe is 0/4 again (mean 96–453 px), consistent with
+  Stage 1; the family is not an abstract-guided Omni family.
+
+**Instrument note.** `production_omni` distinguishes `PLATE_ERROR` (the editor did not
+answer) from `PLATE_FAIL` (candidates gated out) since this run — the first clay attempt was
+mislabelled as the latter.

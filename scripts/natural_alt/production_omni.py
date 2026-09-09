@@ -99,9 +99,20 @@ def select_plate(client: Any, family: str, staging: Path, m: int) -> dict[str, A
             "judge_changed_pick": pick.get("changed", False),
         }
     result = json.loads((staging / "result.json").read_text())
-    cands = [c for c in result.get("first_candidates", []) if c.get("ok")]
+    all_cands = result.get("first_candidates", [])
+    cands = [c for c in all_cands if c.get("ok")]
     paths = [Path(c["path"]) for c in cands]
     if not paths:
+        api_errors = [e for e in result.get("errors", []) if "first_cand_" in e]
+        if len(all_cands) < m and api_errors:
+            # the editor did not answer (500 "high demand" / spurious 401): not a verdict
+            # on the staging; rerunning regenerates the missing candidates
+            return {
+                "status": "PLATE_ERROR",
+                "candidates_ok": len(paths),
+                "candidates": len(all_cands),
+                "errors": api_errors[:2],
+            }
         return {"status": "PLATE_FAIL", "candidates_ok": 0, "candidates": m}
     prompt = result.get("prompt_first") or (staging / "prompt_first.txt").read_text()
     original = RUNNERS[family]["abstract"] / "first_frame.png"
@@ -200,7 +211,7 @@ def run_staging(
     plate = select_plate(client, family, staging, m)
     report["plates"] = plate
     if plate["status"] != "OK":
-        report["verdict"] = "PLATE_FAIL"
+        report["verdict"] = plate["status"]
         (staging / "staging_report.json").write_text(json.dumps(report, indent=1))
         return report
     # 2. draws
