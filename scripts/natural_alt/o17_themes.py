@@ -260,7 +260,11 @@ def coloured_blobs(img: np.ndarray, min_area: int = 3000) -> list[tuple[tuple[in
 
 def candidate_error(img: np.ndarray, discs: list[Disc]) -> tuple[float, list[dict]]:
     """Worst centre error over the two discs; inf when a disc has no blob near it."""
-    blobs = coloured_blobs(img)
+    # an "extra disc" is disc-sized: the blob floor is a quarter of the smallest expected
+    # disc, not a fixed 3000 px (2026-09-08: warm wood grain and knots on a clay-disc board
+    # counted as 1-4 extra coloured blobs and rejected all five otherwise-correct plates)
+    min_area = max(3000, int(0.25 * np.pi * min(d.radius for d in discs) ** 2))
+    blobs = coloured_blobs(img, min_area=min_area)
     errs = []
     report = []
     for d in discs:
