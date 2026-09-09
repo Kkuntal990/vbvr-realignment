@@ -65,10 +65,17 @@ def score(
     reasons: list[str] = []
     if obj.verdict != "ACCEPT":
         w = obj.worst
-        reasons.append(
-            f"objects: {obj.frames_ok}/{obj.frames_checked} frames ok; worst t={w['t_abstract']} "
-            f"extra={w['extra_blobs']} missing={w['missing']} lingering={w['lingering']}"
-        )
+        if obj.frames_ok != obj.frames_checked:
+            reasons.append(
+                f"objects: {obj.frames_ok}/{obj.frames_checked} frames ok; "
+                f"worst t={w['t_abstract']} extra={w['extra_blobs']} "
+                f"missing={w['missing']} lingering={w['lingering']}"
+            )
+        if obj.hold and not obj.hold.get("ok", True):
+            reasons.append(
+                f"hold not held: silhouette xor {obj.hold['xor_frac']:.2f}, "
+                f"area x{obj.hold['area_ratio']:.2f}"
+            )
     for o in trk.objects:
         if not o["ok"]:
             reasons.append(f"track obj {o['track_id']}: " + "; ".join(o["reasons"]))

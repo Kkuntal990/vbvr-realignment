@@ -55,6 +55,8 @@ EXTRA_MIN_AREA = 400  # px at REF_SIDE; a change blob outside the tube smaller t
 EDGE_IGNORE_PX = (
     12  # px at REF_SIDE; the pad/crop round trip leaves codec slivers on the frame edge
 )
+HOLD_AREA_TOL = 0.20  # silhouette area may change by this fraction over the hold
+HOLD_XOR_MAX = 0.30  # silhouette XOR over the hold, as a fraction of the final abstract object area
 HALO_MARGIN_PX = 16  # px at REF_SIDE, added to the measured footprint excess
 PRESENCE_MIN_FRAC = 0.25  # fraction of an object's mask that must differ from background
 ABSENCE_MAX_FRAC = 0.15  # fraction of a vanished object's mask allowed to still differ
@@ -99,10 +101,13 @@ class GateReport:
     first_frame_vs_plate: float
     worst: dict[str, Any] = field(default_factory=dict)
     frames: list[dict[str, Any]] = field(default_factory=list)
+    hold: dict[str, Any] = field(default_factory=dict)
 
     @property
     def verdict(self) -> str:
-        """ACCEPT when every checked frame is ok; otherwise REJECT."""
+        """ACCEPT when every checked frame is ok and the hold held; otherwise REJECT."""
+        if self.hold and not self.hold.get("ok", True):
+            return "REJECT"
         return "ACCEPT" if self.frames_ok == self.frames_checked else "REJECT"
 
     def to_dict(self) -> dict[str, Any]:
@@ -251,8 +256,19 @@ def gate(
             split_cache[idx] = abstract_state.split_components(a_frames[idx])
         return split_cache[idx]
 
-    for ta in range(0, n_a, CHECK_EVERY_FRAMES):
-        tv = min(n_v - 1, int(round(ta / max(n_a + hold_frames - 1, 1) * (n_v - 1))))
+    # the abstract frames, then the hold: the guide's last frame repeated, which the natural
+    # clip must also hold (an accepted O-17 draw un-merged its discs during the hold on
+    # 2026-09-08 because nothing looked there)
+    schedule = [
+        (ta, min(n_v - 1, int(round(ta / max(n_a + hold_frames - 1, 1) * (n_v - 1)))))
+        for ta in range(0, n_a, CHECK_EVERY_FRAMES)
+    ]
+    if hold_frames > 0:
+        t_end = min(n_v - 1, int(round((n_a - 1) / max(n_a + hold_frames - 1, 1) * (n_v - 1))))
+        for tv in sorted({(t_end + n_v - 1) // 2, n_v - 1}):
+            if tv > t_end:
+                schedule.append((n_a - 1, tv))
+    for ta, tv in schedule:
         vf = v_frames[tv]
         # 1. nothing extra: change vs the clip's own frame 0, outside the tube
         outside = changed(vf, v_frames[0]) & ~tube
@@ -305,6 +321,25 @@ def gate(
 
     ok = sum(1 for r in reports if r.ok)
     worst = max(reports, key=lambda r: (r.extra_area, len(r.missing) + len(r.lingering)))
+    hold: dict[str, Any] = {}
+    if hold_frames > 0 and bg is not None:
+        # the hold: the guide's last frame repeated, so the natural silhouette (anything
+        # that differs from the ground, inside the tube) must not change.  Measured as
+        # silhouette XOR and area ratio between the end of the abstract timeline and the
+        # clip's last frame; a colour that keeps settling (clay) moves neither, a disc that
+        # un-merges grows the silhouette by a third (2026-09-08).
+        t_end = min(n_v - 1, int(round((n_a - 1) / max(n_a + hold_frames - 1, 1) * (n_v - 1))))
+        m_end = changed(v_frames[t_end], bg) & tube
+        m_last = changed(v_frames[-1], bg) & tube
+        final_area = max(int(abstract_state.object_mask(a_frames[-1]).sum()), 1)
+        xor_frac = float((m_end ^ m_last).sum() / final_area)
+        ratio = float(m_last.sum() / max(m_end.sum(), 1))
+        hold = {
+            "t_end": t_end,
+            "xor_frac": round(xor_frac, 3),
+            "area_ratio": round(ratio, 3),
+            "ok": xor_frac <= HOLD_XOR_MAX and abs(ratio - 1.0) <= HOLD_AREA_TOL,
+        }
     return GateReport(
         video=str(video),
         frames_checked=len(reports),
@@ -312,6 +347,7 @@ def gate(
         first_frame_vs_plate=round(ff_delta, 2),
         worst=worst.to_dict(),
         frames=[r.to_dict() for r in reports],
+        hold=hold,
     )
 
 

@@ -72,9 +72,10 @@ SAME_COLOUR_LAB = 15.0  # two objects closer than this in Lab cannot be tracked 
 THIN_MIN_SIDE = 14  # px; an abstract object thinner than this (a beam) is not a trackable blob
 THIN_FILL = 0.35  # mask area / bbox area below this is a line, not a blob
 PLATE_SEARCH_PX = 80  # the plate gate tolerates 60 px; find the plate's object within this
-RESEED_TOL_LAB = (
-    60.0  # how far a generative pass may shift the object colour before reseeding gives up
-)
+RESEED_LADDER: tuple[float, ...] = (
+    60.0,
+    90.0,
+)  # widening tolerances tried when the plate colour finds nothing
 
 BARS: dict[str, float] = {
     "mean_px": 40.0,
@@ -83,6 +84,7 @@ BARS: dict[str, float] = {
     "end_px": 40.0,
     "flip_tol": 1,
     "found_frac": 0.8,
+    "colour_shift_lab": 50.0,  # how far the clip's object colour may sit from the plate's
 }
 
 
@@ -100,6 +102,7 @@ class ObjectReport:
     end_px: float | None  # None when the object is not alive at the abstract's last frame
     flips_abstract: int
     flips_video: int
+    colour_shift_lab: float  # Lab distance between the clip's object colour and the plate's
     ok: bool
     reasons: list[str] = field(default_factory=list)
 
@@ -387,11 +390,12 @@ def reseed_from_video(
     # near-identical objects, O-17's clay discs, share one mask)
     if nearest(COLOUR_TOL_LAB) is not None:
         return seed
-    hit = nearest(RESEED_TOL_LAB)
-    if hit is None:
-        return seed
-    _, labels, idx = hit
-    return np.median(lab[labels == int(idx)], axis=0)
+    for tol in RESEED_LADDER:
+        hit = nearest(tol)
+        if hit is not None:
+            _, labels, idx = hit
+            return np.median(lab[labels == int(idx)], axis=0)
+    return seed
 
 
 def plate_position(
@@ -512,6 +516,7 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path, hold_frames: int = 1
     seeds = []
     plate_pos: list[tuple[float, float] | None] = []
     skipped: list[dict[str, Any]] = []
+    colour_shift: dict[int, float] = {}
     for t in tracks:
         if is_thin(a_frames, t):
             skipped.append({"track_id": t.track_id, "why": "thin (line-like) object"})
@@ -529,7 +534,9 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path, hold_frames: int = 1
                 )
                 continue
             p0 = plate_position(first_plate, seed, t.centroids[0], scale)
-            seeds.append(reseed_from_video(v_frames[0], seed, p0, scale))
+            reseeded = reseed_from_video(v_frames[0], seed, p0, scale)
+            colour_shift[t.track_id] = float(np.linalg.norm(reseeded - seed))
+            seeds.append(reseeded)
             plate_pos.append(p0)
             measurable.append(t)
         elif t.last_frame == n_a - 1 and final_plate is not None:
@@ -651,6 +658,9 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path, hold_frames: int = 1
             reasons.append(f"end is {end_px:.0f} px from target")
         if abs(fa - fv) > BARS["flip_tol"]:
             reasons.append(f"{fv} reversals vs {fa} in the abstract")
+        shift = colour_shift.get(t.track_id, 0.0)
+        if shift > BARS["colour_shift_lab"]:
+            reasons.append(f"colour {shift:.0f} Lab from the plate")
         ok = not reasons
         all_ok &= ok
         reports.append(
@@ -665,6 +675,7 @@ def gate(video: Path, abstract_dir: Path, plates_dir: Path, hold_frames: int = 1
                 end_px=None if np.isnan(end_px) else round(end_px, 1),
                 flips_abstract=fa,
                 flips_video=fv,
+                colour_shift_lab=round(shift, 1),
                 ok=ok,
                 reasons=reasons,
             )
