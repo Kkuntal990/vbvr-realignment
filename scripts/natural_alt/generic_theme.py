@@ -653,7 +653,8 @@ def prompt_ground(sp: Staging) -> str:
     """Nano Banana removal of the movers."""
     movers = [short_name(e) for e in sp.elements if e.kind in ("mover", "exiter", "vanisher")]
     if len(movers) > 1 and len(set(movers)) == 1:
-        movers = [f"both {movers[0]}s" if len(movers) == 2 else f"all {len(movers)} {movers[0]}s"]
+        noun = re.sub(r"^(a|an|the) ", "", movers[0])
+        movers = [f"both {noun}s" if len(movers) == 2 else f"all {len(movers)} {noun}s"]
     what = " and ".join(movers)
     where = (
         "where it was"
