@@ -2511,3 +2511,21 @@ odd-one-out, O-32 ball on a curved rail, G-21 tray over three objects, O-46 shap
 Rejected as families: O-31 (black eater untrackable, identical red balls), O-24 (dominoes
 change colour as they fall), O-64 (cartoon faces fragment into a dozen tracks), G-25 (1.7 s,
 under Omni's 3 s minimum). Gallery: the "Ten New Families" artifact.
+
+## 2026-09-09 — "worlds": every staging placed in a real setting (owner, after the creative page)
+
+`scripts/natural_alt/worlds.py`. The accepted task plate sits in a 1024 window of a 1536
+canvas; Nano Banana outpaints the surroundings (same top-down camera, same scale); the task
+window is pasted back byte-exact; the validated composite guide is pasted frame-by-frame into
+the same window (motion/timing/end state unchanged); Omni polishes; inside the window the guide
+wins (O-39/O-15) or, for the abstract-clip route (O-17), Omni's window is accepted and the end
+state gated. Nine worlds: O-39 manor garden / farm field / theme park; O-15 school yard / sports
+park / rooftop; O-17 kitchen table / pottery studio / art classroom. **All nine delivered.**
+
+Gates that earned their keep: **registration** (ORB+RANSAC similarity of the task plate inside
+the world) caught Nano Banana shrinking the maze to 69% in the farm world — redraw passed at
+1.00; a hue-only "no second mover in the border" gate rejected wooden chairs and a stained apron
+as clay → clay gate now requires saturated AND round AND disc-sized; the outpaint prompt carries
+a per-world `avoid` clause (no red fruit/crayons/other clay near a clay task). O-17 world end
+states: classroom 15 px from target; kitchen 188 px, studio 183 px (Omni let the merged lump
+drift/grow in those two — the abstract-clip route has no composite to enforce against).
