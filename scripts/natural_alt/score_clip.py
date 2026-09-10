@@ -38,10 +38,32 @@ import gate_track  # noqa: E402
 logger = logging.getLogger(__name__)
 
 
+LENIENT: dict[str, float] = {
+    "frame0_px": 60.0,  # the clip must start where the plate starts
+    "end_px": 60.0,  # and end where the abstract ends
+    "found_frac": 0.5,  # an object absent for half the clip vanished
+    "colour_shift_lab": 50.0,  # an object far from its plate colour is a different object
+    "hold_drift_px": 25.0,  # the final state must hold
+}
+
+
 def score(
-    video: Path, abstract_dir: Path, plates_dir: Path, hold_frames: int = 16
+    video: Path,
+    abstract_dir: Path,
+    plates_dir: Path,
+    hold_frames: int = 16,
+    mode: str = "lenient",
+    ignore_tracks: set[int] | None = None,
 ) -> dict[str, Any]:
     """Run every gate on one clip and write ``<clip>.score.json``.
+
+    Two modes.  ``strict`` (the plan's original bars): the gates' own verdicts, every frame
+    of the path within 40/80 px, reversal count matched, hold silhouette unchanged.
+    ``lenient`` (owner rule 2026-09-09: "the only constraint is that the video shows the
+    final state properly from the initial state, in a naturally possible way, without
+    irregularities"): the clip must start on the plate, end on the abstract end, keep every
+    object present, hold its final state, add nothing, and keep each object's colour; path
+    error and reversal counts are reported as notes, never as rejections.
 
     Args:
         video: The natural clip.
@@ -50,41 +72,87 @@ def score(
             ``plate_bg.png``) and, where built, ``plate_final.png``.
         hold_frames: Abstract-fps frames of hold at the guide's end (16 for the Omni recipe,
             0 for a composite).
+        mode: ``"lenient"`` or ``"strict"``.
+        ignore_tracks: Abstract track ids the staging maps to nothing (annotations).
 
     Returns:
         The combined report.
     """
-    obj = gate_objects.gate(video, abstract_dir, plates_dir, hold_frames=hold_frames)
-    trk = gate_track.gate(video, abstract_dir, plates_dir, hold_frames=hold_frames)
+    obj = gate_objects.gate(
+        video, abstract_dir, plates_dir, hold_frames=hold_frames, ignore_tracks=ignore_tracks
+    )
+    trk = gate_track.gate(
+        video, abstract_dir, plates_dir, hold_frames=hold_frames, ignore_tracks=ignore_tracks
+    )
+    reasons: list[str] = []
+    notes: list[str] = []
     if trk.verdict == "UNMEASURABLE":
         verdict = "UNMEASURABLE"
-    elif obj.verdict == "ACCEPT" and trk.verdict == "ACCEPT":
-        verdict = "ACCEPT"
+    elif mode == "strict":
+        verdict = "ACCEPT" if obj.verdict == "ACCEPT" and trk.verdict == "ACCEPT" else "REJECT"
+        if obj.verdict != "ACCEPT":
+            w = obj.worst
+            if obj.frames_ok != obj.frames_checked:
+                reasons.append(
+                    f"objects: {obj.frames_ok}/{obj.frames_checked} frames ok; "
+                    f"worst t={w['t_abstract']} extra={w['extra_blobs']} "
+                    f"missing={w['missing']} lingering={w['lingering']}"
+                )
+            if obj.hold and not obj.hold.get("ok", True):
+                reasons.append(
+                    f"hold not held: silhouette xor {obj.hold['xor_frac']:.2f}, "
+                    f"area x{obj.hold['area_ratio']:.2f}"
+                )
+        for o in trk.objects:
+            if not o["ok"]:
+                reasons.append(f"track obj {o['track_id']}: " + "; ".join(o["reasons"]))
     else:
-        verdict = "REJECT"
-    reasons: list[str] = []
-    if obj.verdict != "ACCEPT":
-        w = obj.worst
-        if obj.frames_ok != obj.frames_checked:
-            reasons.append(
-                f"objects: {obj.frames_ok}/{obj.frames_checked} frames ok; "
-                f"worst t={w['t_abstract']} extra={w['extra_blobs']} "
-                f"missing={w['missing']} lingering={w['lingering']}"
+        L = LENIENT
+        frames = obj.frames
+        # added / duplicated objects, judged in the clip alone by colour and size at the end
+        for ec in trk.end_counts:
+            if ec["found"] > ec["allowed"]:
+                reasons.append(
+                    f"{ec['found']} objects of the colour of {ec['track_ids']} at the end, "
+                    f"abstract has {ec['expected']}"
+                )
+        # a vanished object still standing where it was (position-based, per abstract truth)
+        tail = [f for f in frames if f["t_abstract"] == frames[-1]["t_abstract"]] if frames else []
+        for f in tail:
+            if f["lingering"]:
+                reasons.append(f"vanished object still present at the end: {f['lingering']}")
+                break
+        for o in trk.objects:
+            oid = o["track_id"]
+            if o["found_frac"] < L["found_frac"]:
+                reasons.append(f"obj {oid} found in only {o['found_frac']:.0%} of frames")
+            if o["frame0_px"] is not None and o["frame0_px"] > L["frame0_px"]:
+                reasons.append(f"obj {oid} starts {o['frame0_px']:.0f} px from the plate")
+            if o["end_px"] is not None and o["end_px"] > L["end_px"]:
+                reasons.append(f"obj {oid} ends {o['end_px']:.0f} px from target")
+            if o["colour_shift_lab"] > L["colour_shift_lab"]:
+                reasons.append(f"obj {oid} colour {o['colour_shift_lab']:.0f} Lab from the plate")
+            hd = o.get("hold_drift_px")
+            if hd is not None and hd > L["hold_drift_px"]:
+                reasons.append(f"obj {oid} moves {hd:.0f} px during the hold")
+            notes.append(
+                f"obj {oid}: path mean {o['mean_px']:.0f} / max {o['max_px']:.0f} px, "
+                f"reversals {o['flips_video']} vs {o['flips_abstract']}"
             )
-        if obj.hold and not obj.hold.get("ok", True):
-            reasons.append(
-                f"hold not held: silhouette xor {obj.hold['xor_frac']:.2f}, "
+        if obj.hold:
+            notes.append(
+                f"hold silhouette xor {obj.hold['xor_frac']:.2f}, "
                 f"area x{obj.hold['area_ratio']:.2f}"
             )
-    for o in trk.objects:
-        if not o["ok"]:
-            reasons.append(f"track obj {o['track_id']}: " + "; ".join(o["reasons"]))
+        verdict = "REJECT" if reasons else "ACCEPT"
     for sk in trk.skipped:
-        reasons.append(f"track obj {sk['track_id']} skipped: {sk['why']}")
+        notes.append(f"track obj {sk['track_id']} skipped: {sk['why']}")
     report = {
         "video": str(video),
+        "mode": mode,
         "verdict": verdict,
         "reasons": reasons,
+        "notes": notes,
         "objects": obj.to_dict(),
         "track": trk.to_dict(),
     }
@@ -108,6 +176,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--abstract", required=True, type=Path)
     parser.add_argument("--plates", required=True, type=Path)
     parser.add_argument("--hold-frames", type=int, default=16)
+    parser.add_argument("--mode", default="lenient", choices=["lenient", "strict"])
+    parser.add_argument("--ignore-tracks", type=int, nargs="*", default=None)
     return parser.parse_args(argv)
 
 
@@ -115,7 +185,14 @@ def main(argv: list[str] | None = None) -> int:
     """Entry point."""
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
     args = parse_args(argv)
-    rep = score(args.video, args.abstract, args.plates, args.hold_frames)
+    rep = score(
+        args.video,
+        args.abstract,
+        args.plates,
+        args.hold_frames,
+        mode=args.mode,
+        ignore_tracks=set(args.ignore_tracks) if args.ignore_tracks else None,
+    )
     print(summary_line(rep))
     return 0 if rep["verdict"] == "ACCEPT" else 1
 

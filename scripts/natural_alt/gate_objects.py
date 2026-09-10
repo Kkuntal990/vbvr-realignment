@@ -102,6 +102,7 @@ class GateReport:
     worst: dict[str, Any] = field(default_factory=dict)
     frames: list[dict[str, Any]] = field(default_factory=list)
     hold: dict[str, Any] = field(default_factory=dict)
+    min_object_area: int = 0  # smallest abstract object (px at the clip's size), for size floors
 
     @property
     def verdict(self) -> str:
@@ -193,8 +194,25 @@ def footprint_halo(
     return int(round(worst + HALO_MARGIN_PX * scale)) if worst > 0 else 0
 
 
+def _exits_at_edge(track: Any, h: int, w: int) -> bool:
+    """The abstract object's last position touches the frame edge: it left, it did not vanish.
+
+    A natural twin may let it rest at the edge instead (O-62's ball on the floor), so its
+    old region is not tested for lingering.
+    """
+    c = track.centroids[track.last_frame]
+    if c is None:
+        return False
+    r = float(np.sqrt(max(track.areas[track.last_frame], 1) / np.pi))
+    return min(c[0], c[1], w - c[0], h - c[1]) < 1.5 * r
+
+
 def gate(
-    video: Path, abstract_dir: Path, plates_dir: Path | None, hold_frames: int = 0
+    video: Path,
+    abstract_dir: Path,
+    plates_dir: Path | None,
+    hold_frames: int = 0,
+    ignore_tracks: set[int] | None = None,
 ) -> GateReport:
     """Gate one natural clip against its abstract source.
 
@@ -234,12 +252,14 @@ def gate(
     scale = min(h, w) / REF_SIDE
     tube_px = max(3, int(round(TUBE_DILATE_PX * scale)))
     extra_min = max(16, int(round(EXTRA_MIN_AREA * scale * scale)))
-    tracks = abstract_state.track_objects(a_frames)
+    ignore = ignore_tracks or set()
+    tracks = [t for t in abstract_state.track_objects(a_frames) if t.track_id not in ignore]
     if bg is not None and first_plate is not None:
         # a real object and its shadow are bigger than the abstract disc (O-17's clay disc
         # shadow reached 60 px past the 40 px halo on 2026-09-08): size the halo from the
         # plates' own footprint, never smaller than the constant
         tube_px = max(tube_px, footprint_halo(first_plate, bg, a_frames[0], tracks, scale))
+    min_obj = int(min((max(t.areas) for t in tracks if max(t.areas) >= MIN_TRACK_AREA), default=0))
     tube = abstract_state.dynamic_union(a_frames)
     tube = cv2.dilate(tube.astype(np.uint8), np.ones((2 * tube_px + 1,) * 2, np.uint8)).astype(bool)
 
@@ -300,7 +320,7 @@ def gate(
                     m = _mask_at(a_frames[ta], c, splits=splits_for(ta))
                     if m.any() and diff_bg[m].mean() < PRESENCE_MIN_FRAC:
                         missing.append(t.track_id)
-                elif t.first_frame < ta and t.last_frame < ta:
+                elif t.first_frame < ta and t.last_frame < ta and not _exits_at_edge(t, h, w):
                     last_c = t.centroids[t.last_frame]
                     if last_c is None:
                         continue
@@ -311,7 +331,7 @@ def gate(
                     if truly_empty and diff_bg[m].mean() > ABSENCE_MAX_FRAC:
                         lingering.append(t.track_id)
             inside = changed(vf, bg) & tube
-            found_count = len(blobs(inside, max(4, extra_min // 4)))
+            found_count = len(blobs(inside, max(extra_min // 4, int(0.5 * min_obj))))
         expected = sum(1 for t in tracks if t.centroids[ta] is not None)
         if bg is None:
             found_count = expected
@@ -348,6 +368,9 @@ def gate(
         worst=worst.to_dict(),
         frames=[r.to_dict() for r in reports],
         hold=hold,
+        min_object_area=int(
+            min((max(t.areas) for t in tracks if max(t.areas) >= MIN_TRACK_AREA), default=0)
+        ),
     )
 
 
