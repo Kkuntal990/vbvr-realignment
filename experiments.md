@@ -2529,3 +2529,34 @@ as clay → clay gate now requires saturated AND round AND disc-sized; the outpa
 a per-world `avoid` clause (no red fruit/crayons/other clay near a clay task). O-17 world end
 states: classroom 15 px from target; kitchen 188 px, studio 183 px (Omni let the merged lump
 drift/grow in those two — the abstract-clip route has no composite to enforce against).
+
+## 2026-09-10 — the method generalised: one runner, three NEW Out-of-Domain families
+
+`scripts/natural_alt/family_pipeline.py` + `family_specs.py`. The three hand-built families
+agreed on one method, so it is now data-driven: a `FamilySpec` names the scene, the static
+structure and each `Element` (hue window, min area, what the abstract draws, what it becomes),
+and the runner does state → plate → ground → composite → Omni → enforce → aspect crop.
+**Latent state comes from the abstract clip alone** (per-frame hue-blob centroid per element),
+so a family needs no generator metadata — which is what let three new families join today.
+
+New families, all **Out-of-Domain**, each a different KIND of task from the first three:
+
+| family | task | staging | result |
+|---|---|---|---|
+| **O-46** shape sorter | match + insert, 3 movers in sequence | wooden puzzle tray, felt-lined recesses | 84/85 frames polished, corr 0.90, end 2.1–4.1 px |
+| **O-27** two targets | 2 movers at once, each to its own bay | warehouse floor, painted dashed drop bays | 42/42 polished, corr 0.80, end 1.0 / 1.4 px |
+| **O-62** gravity | vertical free fall, portrait, mover LEAVES frame | sports-hall wall, painted metre markings | 18/56 polished, end state correctly ABSENT |
+
+All three plates passed the gate on the first candidate pair (element position error 1–13 px).
+
+**Three defects the new families exposed, all fixed in the runner:**
+1. A non-square source stretched under a 1:1 plate → `square_pad` / `square_map` place the
+   content centred at a known scale, and `crop_to_source` crops the deliverable back.
+2. The diff-based sprite carried the ground plate's pale halo along with the mover (O-62's ball
+   towed a white smudge) → sprite is now the object's OWN hue, interior filled (a specular
+   highlight was punching a hole), with the diff mask only as fallback.
+3. **Omni redrew the ball ~1.8x larger in some polished frames.** Two new guards: the composite
+   always owns the object's core (Omni may only touch the ring around it), and a per-frame
+   colour-footprint size check rejects a frame whose mover differs by more than ±60%.
+4. `check_final` now expects ABSENT for a mover whose track legitimately ends off-frame,
+   instead of reporting an infinite error.
