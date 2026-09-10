@@ -714,7 +714,12 @@ def gate(
             if live[ta] and t.areas[ta] < SLIVER_FRAC * amax:
                 clean[ta] = False
         found = ~np.isnan(v_on_a[:, 0]) & clean
-        found_frac = float(found.sum() / max(clean.sum(), 1))
+        if clean.any():
+            found_frac = float(found.sum() / clean.sum())
+        else:
+            # every live frame overlaps another object (a star sticker on its mat, G-8):
+            # position error is unmeasurable, presence is judged over the live frames
+            found_frac = float((~np.isnan(v_on_a[:, 0]) & live).sum() / max(live.sum(), 1))
         # position error is RELATIVE to where the plate put the object: the plate gate
         # tolerates a 60 px offset and that offset must not read as motion error
         p0 = plate_pos[oi]
