@@ -63,6 +63,7 @@ MIN_TRACK_FRAMES = 3
 FLIP_SPEED_PX = 2.0  # px/abstract-frame; below this a sign change is jitter
 FLIP_MIN_GAP = 3  # abstract frames between counted reversals
 SMOOTH_WIN = 3
+MAX_GROWTH = 6.0  # a blob larger than this x the object's first-found area is not the object
 CONTINUITY_W = 0.1  # cost per px (at 1024) of distance from the previous position / plate anchor
 PROXIMITY_FACTOR = 1.35  # x (r1 + r2); closer abstract objects may be one natural blob
 CLOSE_PX = 12  # px at REF_SIDE; bridges grout lines / highlights that split a translucent object
@@ -337,6 +338,7 @@ def video_tracks(
     # plus a highlight fragment, and the fragment 46 px away was taken over the body 10 px
     # away on 2026-09-09; an object that truly starts elsewhere still has no blob near
     prev: list[tuple[float, float] | None] = list(anchors) if anchors else [None] * n_obj
+    ref_area: list[int] = [0] * n_obj  # the object's blob at its first found frame
     close_px = max(2, int(round(CLOSE_PX * scale)))
     for fi, f in enumerate(v_frames):
         lab = cv2.cvtColor(f, cv2.COLOR_BGR2LAB).astype(np.float32)
@@ -344,6 +346,10 @@ def video_tracks(
             bl = blobs(colour_mask(lab, seed, close_px=close_px), f, min_area)
             best = None
             for bi, b in enumerate(bl):
+                # an object does not grow many times over: a large muted region (G-21's grey
+                # tray against teal felt) is not the object however close its colour reads
+                if ref_area[oi] and b["area"] > MAX_GROWTH * ref_area[oi]:
+                    continue
                 dc = float(np.linalg.norm(b["lab"] - seed))
                 dp = 0.0
                 if prev[oi] is not None:
@@ -354,6 +360,8 @@ def video_tracks(
             if best is not None:
                 out[fi, oi] = bl[best[1]]["centre"]
                 prev[oi] = bl[best[1]]["centre"]
+                if not ref_area[oi]:
+                    ref_area[oi] = int(bl[best[1]]["area"])
     return out
 
 
@@ -524,7 +532,10 @@ def end_colour_counts(
                         ref = max(ref, near[0]["area"])
                     break
         floor = max(int(0.5 * ref), 30)
+        ceiling = int(MAX_GROWTH * ref) if ref else None
         bl = blobs(colour_mask(lab, seed, close_px=close_px), last, floor)
+        if ceiling:
+            bl = [b for b in bl if b["area"] <= ceiling]
         alive = [i for i in g if tracks[i].last_frame == n_a - 1]
         # a blob sitting where an object alive at the end was tracked is that object, even
         # when its settled colour drifted into this group (the merged clay disc read as a
