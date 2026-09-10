@@ -38,6 +38,14 @@ import gate_track  # noqa: E402
 logger = logging.getLogger(__name__)
 
 
+TRAJECTORY: dict[str, float] = {
+    "waypoint_miss_frac": 0.0,  # every waypoint (start, reversals, end) visited, in order
+    "speed_ratio": 3.0,  # peak speed at most this x the abstract's: no teleports
+    "extra_reversals": 2,  # at most this many reversals beyond the abstract's: no jitter
+    "found_frac": 0.7,
+}
+
+
 LENIENT: dict[str, float] = {
     "frame0_px": 60.0,  # the clip must start where the plate starts
     "end_px": 60.0,  # and end where the abstract ends
@@ -52,12 +60,17 @@ def score(
     abstract_dir: Path,
     plates_dir: Path,
     hold_frames: int = 16,
-    mode: str = "lenient",
+    mode: str = "trajectory",
     ignore_tracks: set[int] | None = None,
 ) -> dict[str, Any]:
     """Run every gate on one clip and write ``<clip>.score.json``.
 
-    Two modes.  ``strict`` (the plan's original bars): the gates' own verdicts, every frame
+    Three modes.  ``trajectory`` (owner rule 2026-09-09, the default): everything lenient
+    requires, plus the natural path must REPLICATE the abstract trajectory in shape and order
+    without pixel accuracy -- visit the abstract path's start, every reversal point and end
+    in order within ``WAYPOINT_R`` (120 px at 1024), with no teleport (peak speed <= 3x the
+    abstract's) and no jitter (at most 2 reversals beyond the abstract's).
+    ``strict`` (the plan's original bars): the gates' own verdicts, every frame
     of the path within 40/80 px, reversal count matched, hold silhouette unchanged.
     ``lenient`` (owner rule 2026-09-09: "the only constraint is that the video shows the
     final state properly from the initial state, in a naturally possible way, without
@@ -144,6 +157,28 @@ def score(
                 f"hold silhouette xor {obj.hold['xor_frac']:.2f}, "
                 f"area x{obj.hold['area_ratio']:.2f}"
             )
+        if mode == "trajectory":
+            T = TRAJECTORY
+            for o in trk.objects:
+                oid = o["track_id"]
+                if o["waypoints"] and o["waypoints_hit"] < o["waypoints"]:
+                    misses = [
+                        f"{m:.0f}" for m in o["waypoint_miss_px"] if m > gate_track.WAYPOINT_R
+                    ]
+                    reasons.append(
+                        f"obj {oid} follows {o['waypoints_hit']}/{o['waypoints']} of the abstract "
+                        f"path's waypoints (misses by {', '.join(misses)} px)"
+                    )
+                if o["speed_ratio"] > T["speed_ratio"]:
+                    reasons.append(
+                        f"obj {oid} moves {o['speed_ratio']:.1f}x the abstract's peak speed"
+                    )
+                if o["flips_video"] > o["flips_abstract"] + T["extra_reversals"]:
+                    reasons.append(
+                        f"obj {oid} reverses {o['flips_video']} times vs {o['flips_abstract']}"
+                    )
+                if o["found_frac"] < T["found_frac"] and o["found_frac"] >= L["found_frac"]:
+                    reasons.append(f"obj {oid} found in only {o['found_frac']:.0%} of frames")
         verdict = "REJECT" if reasons else "ACCEPT"
     for sk in trk.skipped:
         notes.append(f"track obj {sk['track_id']} skipped: {sk['why']}")
@@ -176,7 +211,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--abstract", required=True, type=Path)
     parser.add_argument("--plates", required=True, type=Path)
     parser.add_argument("--hold-frames", type=int, default=16)
-    parser.add_argument("--mode", default="lenient", choices=["lenient", "strict"])
+    parser.add_argument("--mode", default="trajectory", choices=["trajectory", "lenient", "strict"])
     parser.add_argument("--ignore-tracks", type=int, nargs="*", default=None)
     return parser.parse_args(argv)
 

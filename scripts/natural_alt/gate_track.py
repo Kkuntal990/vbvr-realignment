@@ -64,6 +64,9 @@ FLIP_SPEED_PX = 2.0  # px/abstract-frame; below this a sign change is jitter
 FLIP_MIN_GAP = 3  # abstract frames between counted reversals
 SMOOTH_WIN = 3
 MAX_GROWTH = 6.0  # a blob larger than this x the object's first-found area is not the object
+WAYPOINT_R = (
+    120.0  # px at 1024: 'not pixel accurate' -- within this of each abstract waypoint, in order
+)
 CONTINUITY_W = 0.1  # cost per px (at 1024) of distance from the previous position / plate anchor
 PROXIMITY_FACTOR = 1.35  # x (r1 + r2); closer abstract objects may be one natural blob
 CLOSE_PX = 12  # px at REF_SIDE; bridges grout lines / highlights that split a translucent object
@@ -108,6 +111,10 @@ class ObjectReport:
     ok: bool
     reasons: list[str] = field(default_factory=list)
     hold_drift_px: float | None = None  # movement between the abstract's last frame and the clip's
+    waypoints_hit: int = 0  # abstract start / reversals / end visited in order within WAYPOINT_R
+    waypoints: int = 0
+    waypoint_miss_px: list[float] = field(default_factory=list)  # closest approach per waypoint
+    speed_ratio: float = 0.0  # natural peak speed / abstract peak speed (teleports read high)
 
     def to_dict(self) -> dict[str, Any]:
         """Serialise."""
@@ -279,11 +286,11 @@ def smooth(track: np.ndarray, win: int = SMOOTH_WIN) -> np.ndarray:
     return out
 
 
-def count_flips(track: np.ndarray) -> int:
-    """Direction reversals on either axis, with a speed floor and a minimum gap."""
+def flip_indices(track: np.ndarray) -> list[int]:
+    """Frames where the direction reverses on either axis, with a speed floor and a gap."""
     v = np.diff(smooth(track), axis=0)
     last = -FLIP_MIN_GAP
-    n = 0
+    out: list[int] = []
     for i in range(1, len(v)):
         flip = False
         for k in range(2):
@@ -294,9 +301,59 @@ def count_flips(track: np.ndarray) -> int:
             ):
                 flip = True
         if flip and i - last >= FLIP_MIN_GAP:
-            n += 1
+            out.append(i)
             last = i
-    return n
+    return out
+
+
+def count_flips(track: np.ndarray) -> int:
+    """Direction reversals on either axis, with a speed floor and a minimum gap."""
+    return len(flip_indices(track))
+
+
+def waypoint_hits(
+    a_rel: np.ndarray, v_rel: np.ndarray, radius: float
+) -> tuple[int, int, list[float]]:
+    """Does the natural path visit the abstract path's waypoints, in order?
+
+    Waypoints are the abstract path's start, each reversal point and its end (both paths
+    relative to their own starts, so a plate offset does not count).  The natural track must
+    come within ``radius`` of each waypoint after having reached the previous one -- six
+    rebounds must be six rebounds, in order, without demanding pixel alignment.  Returns
+    (hits, total, closest approach per waypoint).
+    """
+    ok = ~np.isnan(a_rel[:, 0])
+    idx = np.flatnonzero(ok)
+    if len(idx) < 2:
+        return 0, 0, []
+    a_seg = a_rel[idx]
+    flips = flip_indices(a_seg)
+    wp = [a_seg[0]] + [a_seg[i] for i in flips] + [a_seg[-1]]
+    v_ok = ~np.isnan(v_rel[:, 0])
+    vpts = v_rel[v_ok]
+    hits = 0
+    closest: list[float] = []
+    start = 0
+    for w in wp:
+        if start >= len(vpts):
+            closest.append(float("inf"))
+            continue
+        d = np.hypot(vpts[start:, 0] - w[0], vpts[start:, 1] - w[1])
+        j = int(np.argmin(d))
+        closest.append(float(d[j]))
+        if d[j] <= radius:
+            hits += 1
+            start = start + j
+    return hits, len(wp), closest
+
+
+def max_speed(track: np.ndarray) -> float:
+    """Largest per-frame displacement of a track (NaN-tolerant, smoothed)."""
+    ok = ~np.isnan(track[:, 0])
+    pts = track[ok]
+    if len(pts) < 2:
+        return 0.0
+    return float(np.hypot(*np.diff(smooth(pts), axis=0).T).max())
 
 
 def colour_mask(
@@ -776,6 +833,9 @@ def gate(
         seg = slice(t.first_frame, t.last_frame + 1)
         fa = count_flips(a_xy[seg] / scale)
         fv = count_flips(v_on_a[seg] / scale)
+        w_hit, w_tot, w_miss = waypoint_hits(a_rel[seg] / scale, v_rel[seg] / scale, WAYPOINT_R)
+        a_speed = max_speed(a_xy[seg] / scale)
+        speed_ratio = max_speed(v_on_a[seg] / scale) / a_speed if a_speed > 1e-6 else 0.0
         reasons = []
         if found_frac < BARS["found_frac"]:
             reasons.append(f"found in {found_frac:.0%} of abstract frames")
@@ -808,6 +868,10 @@ def gate(
                 flips_video=fv,
                 colour_shift_lab=round(shift, 1),
                 hold_drift_px=None if np.isnan(hold_drift_px) else round(hold_drift_px, 1),
+                waypoints_hit=w_hit,
+                waypoints=w_tot,
+                waypoint_miss_px=[round(x, 1) if np.isfinite(x) else -1.0 for x in w_miss],
+                speed_ratio=round(speed_ratio, 2),
                 ok=ok,
                 reasons=reasons,
             )
