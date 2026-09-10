@@ -2473,3 +2473,41 @@ retexture came back 1.9× / 7.4× too big) — and a three-phase timed prompt on
 guide: slide [0–2.8 s], press/squash/marble [2.8–4.9 s], one kneaded disc [4.9–5.9 s]. Result:
 the discs meet, the seam squashes and marbles, and they knead into one disc; end blob (329,584)
 vs target (316,567), area 1.5× one disc (a kneaded lump is thicker and spreads). `o17_clay_v2.py`.
+
+## 2026-09-09 — Owner rule: the strict gates rejected decent clips. Lenient scoring, and ten new families
+
+**Owner (2026-09-09):** "The rejection is too strong. I think they are decent videos. The only
+constraint is that the video shows the final state of the problem properly from the initial
+state and in a naturally possible way without irregularities." Pixel-accurate trajectories are
+not required. Also: five more families, then five more, all different from every family tried.
+
+**Lenient mode is now `score_clip`'s default** (strict kept behind `--mode strict`). A clip
+fails only for: starting > 60 px from the plate; ending > 60 px from the abstract end; an object
+found in < 50 % of frames; an object > 50 Lab from its plate colour; an object moving > 25 px
+during the hold; an ADDED object of an existing colour at the end (counted in the clip alone —
+blobs of each object's colour ≥ half the object's own size, blobs at alive objects excluded);
+a vanished object still standing. Path error and reversal counts are notes. Objects that leave
+through the frame edge may rest there (O-62's ball). **Comparisons against the Nano Banana
+ground plate are not a sound basis for "something appeared"** (a re-rendered wall, a travelling
+shadow): dropped. Calibration under lenient: O-17 3/3 ACCEPT, the wrong-start O-15 clip REJECT,
+the composite-guide O-15 clip ACCEPT; the un-merging glass draw is the one known miss.
+
+**Generic runner** (`scripts/natural_alt/generic_theme.py`): one staging spec per family —
+element-wise substitutions that keep each object's hue (the gates track by colour), kinds
+mover / static / annotation / exiter / vanisher, hue plate gate + listwise VIPE judge, editor
+ground plate with inpaint fallback, deterministic final plate by displacing each mover's
+plate-minus-ground sprite, upscaled copies of sub-1024 abstracts, arm C draws, lenient scoring.
+Plate-gate lessons, each a false rejection on a correct plate: pastel objects need S > 35 and
+a ±12 hue tolerance; the extra-blob count is advisory (wood grain, linoleum flecks, a plate's
+rim); an object blob is at most 6× its abstract area and is found on a rising saturation
+ladder (a yellow cork coaster is one region with a yellowish birch table at S > 35).
+
+**First five** (`/tmp/omni_gen`, ≈ $20): O-27 marbles→chalk circles **2/4**, G-24 tiles→pencil
+outlines **2/4**, O-62 ball toss by a tape measure **3/4**, G-8 parcel under the mat **2/4**,
+G-5 three objects→star stickers **3/4**. The rejections are the ones the eye makes: a duplicated
+marble, tiles still sliding in the hold, a parcel overshooting, a ball starting elsewhere.
+**Second five** (in progress): G-273 buoyancy in two jars (2/2 so far), O-43 sinking
+odd-one-out, O-32 ball on a curved rail, G-21 tray over three objects, O-46 shape sorter.
+Rejected as families: O-31 (black eater untrackable, identical red balls), O-24 (dominoes
+change colour as they fall), O-64 (cartoon faces fragment into a dozen tracks), G-25 (1.7 s,
+under Omni's 3 s minimum). Gallery: the "Ten New Families" artifact.
