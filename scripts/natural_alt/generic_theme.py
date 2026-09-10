@@ -57,6 +57,7 @@ POSITION_TOL_PX = 60  # at 1024 side
 HUE_TOL = 24  # OpenCV hue units (0-180) of half-width 12: a pastel gift box and a purple-ish
 # magenta block both missed at 7 on 2026-09-09 while being exactly the right objects
 SAT_MIN = 35  # a pastel real object is far less saturated than its abstract disc
+MAX_AREA_FACTOR = 6.0  # a blob larger than this x the abstract object is the ground, not the object
 MIN_TRACK_AREA = 60
 ATTEMPTS = 4
 RETRY_SLEEP_S = 90
@@ -710,7 +711,10 @@ def gate_first(img: np.ndarray, sp: Staging, tracks: list[Any]) -> tuple[bool, d
         c = t.centroids[t.first_frame]
         hue = hue_of(t.bgr)
         min_area = max(100, int(0.25 * max(t.areas)))
-        bl = hue_blobs(img, hue, min_area)
+        # a blob many times the object's size is the ground (a yellowish birch table swallowed
+        # G-21's cork coasters into one table-sized blob on 2026-09-09), not the object
+        max_area = int(MAX_AREA_FACTOR * max(t.areas))
+        bl = [b for b in hue_blobs(img, hue, min_area) if b[1] <= max_area]
         d = min((float(np.hypot(b[0][0] - c[0], b[0][1] - c[1])) for b in bl), default=float("inf"))
         ok = d <= tol
         report["elements"].append(
@@ -808,7 +812,11 @@ def mover_sprite(
         if best is not None:
             mask = cv2.dilate(best[1].astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
             return mask, best[2]
-    bl = hue_blobs(plate, hue_of(t.bgr), max(100, int(0.25 * max(t.areas))))
+    bl = [
+        b
+        for b in hue_blobs(plate, hue_of(t.bgr), max(100, int(0.25 * max(t.areas))))
+        if b[1] <= int(MAX_AREA_FACTOR * max(t.areas))
+    ]
     best = None
     for centre, _area, mask in bl:
         dist = float(np.hypot(centre[0] - c[0], centre[1] - c[1]))
