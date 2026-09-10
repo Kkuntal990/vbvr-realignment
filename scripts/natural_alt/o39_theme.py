@@ -412,6 +412,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--v2", action="store_true", help="long grass, continuous cut line, one mower"
     )
+    parser.add_argument(
+        "--rover", action="store_true", help="six-wheeled rover instead of the mower"
+    )
     return parser.parse_args(argv)
 
 
@@ -424,6 +427,12 @@ def main(argv: list[str] | None = None) -> int:
         print(prompt_first(theme), "\n--\n", prompt_polish(theme))
         return 0
     client = G.make_client(timeout_ms=1_500_000)
+    if args.rover:
+        res = run_rover(client, theme, Path(args.abstract), Path(args.out), args.polish)
+        logger.info(
+            "%s: video=%s report=%s errors=%s", res.theme, res.video, res.end_blobs, res.errors
+        )
+        return 0
     if args.v2:
         res = run_v2(client, theme, Path(args.abstract), Path(args.out), args.polish)
         logger.info(
@@ -693,6 +702,285 @@ def run_v2(client, theme: Theme, abstract_dir: Path, out_root: Path, polish: boo
         res.video = str(enforced)
         res.end_blobs = [report]
     (out / "result_v2.json").write_text(json.dumps(res.to_dict(), indent=1))
+    return res
+
+
+# --- rover (owner, 2026-09-09): "regenerate the mower video with an actual rover"
+
+ROVER_INSTRUCTION = (
+    "Using the provided image, turn the flat grey rectangle on the grass into a six-wheeled "
+    "exploration rover seen from directly above, of exactly the rectangle's size, position and "
+    "orientation: a boxy grey-and-white body with a solar-panel deck, six dark wheels on rocker "
+    "arms along its two long sides, facing up the image, casting a soft shadow on the grass. It "
+    "must fit entirely inside the grass pathway and not touch the hedges. Keep everything else "
+    "exactly the same: the hedges, the long grass, the red flag, the camera, the framing and the "
+    "lighting. Do not add anything else."
+)
+ROVER_SIZE_FRAC = (0.92, 1.2)  # rover width, length as fractions of a cell (fills the path)
+ROVER_ALONE_INSTRUCTION = (
+    "A six-wheeled exploration rover photographed from directly above, centred, filling most of "
+    "the frame: a boxy grey-and-white body with a solar-panel deck, six dark wheels on rocker "
+    "arms along its two long sides, its long axis vertical, front at the top, on a flat lawn of "
+    "long green grass that fills the whole frame, soft daylight, casting a soft shadow to its "
+    "lower right. Nothing else in the frame."
+)
+
+
+def rover_cutout(client, out: Path) -> tuple[np.ndarray, np.ndarray]:
+    """The rover (with shadow) cut from a plain-grass render: pixels that are not grass."""
+    src = out / "rover_alone.png"
+    if not src.exists():
+        # a blank green canvas is the "image to edit" so the instruction is a generation
+        blank = out / "_blank_grass.png"
+        cv2.imwrite(str(blank), np.full((SIZE, SIZE, 3), (60, 140, 70), np.uint8))
+        G.edit_image(
+            client, blank, ROVER_ALONE_INSTRUCTION, src, image_size="1K", aspect_ratio="1:1"
+        )
+        cv2.imwrite(str(src), cv2.resize(cv2.imread(str(src)), (SIZE, SIZE)))
+    img = cv2.imread(str(src))
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    grass = (hsv[..., 0] >= 30) & (hsv[..., 0] <= 95) & (hsv[..., 1] > 50) & (hsv[..., 2] > 40)
+    m = (~grass).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+    m = cv2.dilate(m, np.ones((7, 7), np.uint8))
+    k, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    keep = 1 + int(np.argmax(st[1:, 4]))
+    m = (lab == keep).astype(np.uint8)
+    ys, xs = np.nonzero(m)
+    crop = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+    return img[crop], m[crop].astype(np.float32)
+
+
+def place_rover_sprite(client, ground: np.ndarray, state: MazeState, out: Path) -> np.ndarray:
+    """Ground + the rover cut-out scaled to ROVER_SIZE_FRAC of a cell, at the start, facing up."""
+    sprite, mask = rover_cutout(client, out)
+    target_w = state.cell_px * ROVER_SIZE_FRAC[0]
+    scale = target_w / sprite.shape[1]
+    sprite = cv2.resize(sprite, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    mask = cv2.resize(mask, (sprite.shape[1], sprite.shape[0]), interpolation=cv2.INTER_AREA)
+    mask = cv2.GaussianBlur(mask, (3, 3), 0)
+    h, w = sprite.shape[:2]
+    x0, y0 = state.start[0] - w // 2, state.start[1] - h // 2
+    plate = ground.astype(np.float32).copy()
+    roi = plate[y0 : y0 + h, x0 : x0 + w]
+    roi[:] = roi * (1 - mask[..., None]) + sprite.astype(np.float32) * mask[..., None]
+    full_mask = np.zeros(ground.shape[:2], np.float32)
+    full_mask[y0 : y0 + h, x0 : x0 + w] = mask
+    np.save(str(out / "rover_mask.npy"), full_mask)
+    return np.clip(plate, 0, 255).astype(np.uint8)
+
+
+def flat_rover_placeholder(
+    plate_long: Path, ground_long: np.ndarray, state: MazeState, out: Path
+) -> Path:
+    """The long-grass plate with the mower gone and a flat grey rover-sized box at the start."""
+    img = ground_long.astype(np.uint8).copy()
+    w = int(state.cell_px * ROVER_SIZE_FRAC[0] / 2)
+    h = int(state.cell_px * ROVER_SIZE_FRAC[1] / 2)
+    x, y = state.start
+    cv2.rectangle(img, (x - w, y - h), (x + w, y + h), (120, 118, 112), -1)
+    dest = out / "flat_rover.png"
+    cv2.imwrite(str(dest), img)
+    return dest
+
+
+ROVER_KEY = "hedge_maze_rover"
+
+
+def rover_sprite(
+    plate: np.ndarray, ground: np.ndarray, start: tuple[int, int], cell_px: float
+) -> tuple[np.ndarray, np.ndarray]:
+    """The rover AND its shadow: everything that differs from the ground near the start."""
+    diff = np.abs(plate.astype(np.int32) - ground.astype(np.int32)).sum(-1)
+    near = np.zeros(diff.shape, np.uint8)
+    cv2.circle(near, start, int(cell_px * 0.8), 1, -1)
+    m = ((diff > 45) & near.astype(bool)).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    k, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    if k > 1:
+        keep = 1 + int(np.argmax(st[1:, 4]))
+        m = (lab == keep).astype(np.uint8)
+    m = cv2.GaussianBlur(m.astype(np.float32), (7, 7), 0)
+    return plate.astype(np.float32), m
+
+
+def prompt_polish_rover(theme: Theme) -> str:
+    """Polish prompt for the rover clip."""
+    return (
+        f"Edit this video. It is a photograph-quality clip of {theme.scene}, in which a "
+        "six-wheeled exploration rover drives along the grass pathways from its pad to a red "
+        "flag, pressing the long grass flat behind it into a lighter track. <IMAGE_REF_0> is "
+        "its first frame. Keep the video exactly as it is: the same maze, hedges, camera and "
+        "framing, the rover at exactly the same position and heading in every frame, the "
+        "flattened track covering exactly the same ground at the same moments, the same timing. "
+        "Change only this: the rover's six wheels turn as it moves and its rocker arms flex "
+        "slightly over the grass, its shadow stays attached beneath it, and the flattened track "
+        "shows pressed grass texture. Do not add or move anything else: no people, other "
+        "vehicles, markers, flags or text. Keep everything else the same."
+    )
+
+
+def make_composite_guide_rover(
+    plate: Path, ground: np.ndarray, state: MazeState, out: Path, fps: float = 16.0
+) -> Path:
+    """Continuous sweep with the rover+shadow sprite; the track is flattened grass."""
+    dest = out / "guide_composite_rover.mp4"
+    plate_u8 = cv2.imread(str(plate))
+    sprite = plate_u8.astype(np.float32)
+    m = np.load(str(out / "rover_mask.npy"))
+    look = mown_texture(ground)
+    h, w = ground.shape[:2]
+    n_frames = len(state.reveal) + int(HOLD_S * fps)
+    prog = progress_curve(state, len(state.reveal))
+    prog = np.concatenate([prog, np.full(n_frames - len(prog), prog[-1])])
+    cmd = [
+        "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
+        "-s", f"{w}x{h}", "-r", f"{fps:g}", "-i", "-",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "14", str(dest),
+    ]  # fmt: skip
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    assert proc.stdin is not None
+    heading = 90.0
+    for s in prog:
+        pos, hd = point_on_path(state, float(s))
+        if s > 0.05:
+            heading = hd
+        mm = swept_mask(state, float(s))[..., None]
+        floor = ground * (1 - mm) + look * mm
+        spr, msk = place_sprite(
+            sprite, m, state.start, (int(round(pos[0])), int(round(pos[1]))), heading - 90.0
+        )
+        img = floor * (1 - msk[..., None]) + spr * msk[..., None]
+        proc.stdin.write(np.clip(img, 0, 255).astype(np.uint8).tobytes())
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise RuntimeError("ffmpeg failed writing the composite guide")
+    (out / "progress_rover.json").write_text(json.dumps([float(x) for x in prog]))
+    return dest
+
+
+def enforce_rover(
+    composite: Path,
+    polished: Path,
+    state: MazeState,
+    out: Path,
+    margin_px: int = 30,
+    min_corr: float = 0.5,
+) -> tuple[Path, dict]:
+    """Composite everywhere but a halo round the rover; Omni's halo is accepted per frame only
+    when it still resembles the composite's rover (normalised correlation), so an invented
+    object or a vanished rover falls back to the composite."""
+
+    def frames(p: Path) -> list[np.ndarray]:
+        cap = cv2.VideoCapture(str(p))
+        fs = []
+        while True:
+            ok, f = cap.read()
+            if not ok:
+                break
+            fs.append(f)
+        return fs
+
+    c_frames, p_frames = frames(composite), frames(polished)
+    h, w = c_frames[0].shape[:2]
+    p_frames = [cv2.resize(f, (w, h)) if f.shape[:2] != (h, w) else f for f in p_frames]
+    prog = json.loads((out / "progress_rover.json").read_text())
+    dest = out / "omni_rover_enforced.mp4"
+    cmd = [
+        "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
+        "-s", f"{w}x{h}", "-r", "16", "-i", "-",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", str(dest),
+    ]  # fmt: skip
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    assert proc.stdin is not None
+    n_c, n_p = len(c_frames), len(p_frames)
+    radius = int(state.cell_px * 0.6) + margin_px
+    used, fell_back, corrs = 0, 0, []
+    for i, cf in enumerate(c_frames):
+        pf = p_frames[min(n_p - 1, int(round(i / max(n_c - 1, 1) * (n_p - 1))))]
+        pos, _ = point_on_path(state, float(prog[min(i, len(prog) - 1)]))
+        cx, cy = int(round(pos[0])), int(round(pos[1]))
+        x0, x1 = max(cx - radius, 0), min(cx + radius, w)
+        y0, y1 = max(cy - radius, 0), min(cy + radius, h)
+        a = cv2.cvtColor(cf[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY).astype(np.float32)
+        b = cv2.cvtColor(pf[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY).astype(np.float32)
+        a -= a.mean()
+        b -= b.mean()
+        corr = float((a * b).sum() / (np.sqrt((a * a).sum() * (b * b).sum()) + 1e-6))
+        corrs.append(corr)
+        halo = np.zeros((h, w), np.float32)
+        cv2.circle(halo, (cx, cy), radius, 1.0, -1)
+        if corr >= min_corr:
+            soft = cv2.GaussianBlur(halo, (0, 0), 6)[..., None]
+            merged = cf.astype(np.float32) * (1 - soft) + pf.astype(np.float32) * soft
+            used += 1
+        else:
+            merged = cf.astype(np.float32)
+            fell_back += 1
+        proc.stdin.write(np.clip(merged, 0, 255).astype(np.uint8).tobytes())
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise RuntimeError("ffmpeg failed writing the enforced clip")
+    report = {
+        "frames_polished": used,
+        "frames_fell_back": fell_back,
+        "halo_corr_mean": float(np.mean(corrs)),
+        "halo_corr_min": float(np.min(corrs)),
+    }
+    logger.info("enforce rover: %s", report)
+    return dest, report
+
+
+def run_rover(
+    client, theme: Theme, abstract_dir: Path, out_root: Path, polish: bool
+) -> ThemeResult:
+    """Rover staging on the accepted long-grass plate."""
+    out = out_root / theme.key
+    res = ThemeResult(theme=ROVER_KEY)
+    state = read_state(abstract_dir)
+    plate = out / "plate_first_rover.png"
+    if not plate.exists():
+        # Nano Banana will not respect a placement box (10 draws: 2-cell-wide rovers over the
+        # hedge, or a mis-scaled one), so the rover is rendered ALONE on plain grass, cut out,
+        # scaled to the pathway and placed by code -- and the ground plate is v2's, untouched
+        ground_long = cv2.imread(str(out / "_v2" / "plate_ground_used.png"))
+        plate_img = place_rover_sprite(client, ground_long, state, out)
+        cv2.imwrite(str(plate), plate_img)
+    img = cv2.imread(str(plate))
+    blocked, opened = structure_errors(img, state)
+    red = hue_blobs(img, 0, 8, min_area=150) + hue_blobs(img, 170, 180, min_area=150)
+    goal_err = min(
+        (float(np.hypot(c[0] - state.goal[0], c[1] - state.goal[1])) for c, _ in red),
+        default=float("inf"),
+    )
+    logger.info("rover plate: blocked=%d opened=%d goal_err=%.0f", blocked, opened, goal_err)
+    if opened or blocked > MAX_BLOCKED_CELLS or goal_err > POSITION_TOL_PX:
+        raise RuntimeError("rover plate failed the structure/goal gate")
+    res.plate_first = str(plate)
+    # the ground is v2's mower-free long-grass plate: the rover was placed on it by code, so
+    # no removal pass is needed and nothing else in the frame changed
+    ground = cv2.imread(str(out / "_v2" / "plate_ground_used.png")).astype(np.float32)
+    cv2.imwrite(str(out / "plate_ground_rover.png"), ground.astype(np.uint8))
+    res.guide = str(make_composite_guide_rover(plate, ground, state, out))
+    res.prompt_video = prompt_polish_rover(theme)
+    video = out / "omni_rover.mp4"
+    if polish and not video.exists():
+        t = time.time()
+        try:
+            G.restyle_video(
+                client, Path(res.guide), res.prompt_video, video, resolution="720p",
+                aspect_ratio="16:9", workdir=out / "_work_rover", reference=[plate],
+            )  # fmt: skip
+            logger.info("omni in %.0fs", time.time() - t)
+        except Exception as exc:  # noqa: BLE001
+            res.errors.append(f"omni: {type(exc).__name__}: {str(exc)[:200]}")
+            logger.warning("omni failed: %s", exc)
+    if video.exists():
+        enforced, report = enforce_rover(Path(res.guide), video, state, out)
+        res.video = str(enforced)
+        res.end_blobs = [report]
+    (out / "result_rover.json").write_text(json.dumps(res.to_dict(), indent=1))
     return res
 
 

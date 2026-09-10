@@ -2454,3 +2454,22 @@ gate → track gate) → **listwise realism ranking among passers only** (`judge
 **Instrument note.** `production_omni` distinguishes `PLATE_ERROR` (the editor did not
 answer) from `PLATE_FAIL` (candidates gated out) since this run — the first clay attempt was
 mislabelled as the latter.
+
+## 2026-09-09 — owner review: rover instead of the mower; clay must really mix
+
+**O-39 rover.** Nano Banana will NOT respect a placement box: asked to replace the mower / fill a
+flat grey rectangle, it drew a rover 2 cells wide over the hedge in 10 of 10 draws (structure
+gate: 4–10 wall cells opened). Fix: render the rover ALONE on plain grass (a generation on a blank
+green canvas), cut it out by non-grass pixels, scale it to 92% of the pathway width and place it
+by code on v2's mower-free long-grass ground; no removal pass needed. Composite = rover sprite +
+shadow along the path with heading, continuous flattened track; Omni polish (wheels, rocker
+flex); enforcement = tight halo, per-frame acceptance by normalised correlation ≥0.5 against the
+composite's rover (39 polished / 73 fell back). `o39_theme.py --rover --polish`.
+
+**O-17 clay v2.** Three reference plates — start, pressed-and-marbled (flat placement at 78% of
+the approach, retextured), fully blended (built from the mid plate's OWN clay pixels resized to
+the abstract radius and colour-pulled to the mean, then only seam-smoothed; a flat-disc
+retexture came back 1.9× / 7.4× too big) — and a three-phase timed prompt on the abstract-clip
+guide: slide [0–2.8 s], press/squash/marble [2.8–4.9 s], one kneaded disc [4.9–5.9 s]. Result:
+the discs meet, the seam squashes and marbles, and they knead into one disc; end blob (329,584)
+vs target (316,567), area 1.5× one disc (a kneaded lump is thicker and spreads). `o17_clay_v2.py`.
