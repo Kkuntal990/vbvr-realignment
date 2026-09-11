@@ -2560,3 +2560,53 @@ All three plates passed the gate on the first candidate pair (element position e
    colour-footprint size check rejects a frame whose mover differs by more than ±60%.
 4. `check_final` now expects ABSENT for a mover whose track legitimately ends off-frame,
    instead of reporting an infinite error.
+
+### 2026-09-10 — trajectory rule: the gate now scores "replicate the abstract trajectory, not the pixels"
+
+Owner rule (2026-09-09 evening): *follow the final goal of the VBVR prompt and video; it need
+not be pixel-accurate, but the trajectory and the video must be natural and physically
+possible — the best way is to replicate the VBVR trajectory even if it is not pixel accurate.*
+`score_clip --mode trajectory` is now the default (lenient and strict kept). A clip passes when,
+per object: it starts within 60 px (of a 1024 frame) of where the plate put it, ends within 60 px
+of the abstract end, **visits every waypoint of the abstract path in order** (start, each
+reversal, end — within 160 px, a sixth of the frame), never teleports (peak speed ≤ 4× the
+abstract's, floored so a still object's jitter is not a ratio), adds at most 2 reversals to the
+abstract's, is at rest over the last 6 frames, keeps its colour, is present in ≥ 30 % of its
+clean abstract frames; a still object may wander ≤ 80 px; nothing is added or left behind.
+Reversals need a 40 px retrace (prominence), so a rolling marble's highlight jitter is not a
+reversal and a rebound always is. Waypoint search continues through the hold (a late arrival
+counts), and takes the first approach within radius, not the closest (the closest let a late
+near-pass claim an early rebound).
+
+**Calibration set behaves as the eye does:** O-17 glass / sunglass / clay 3/3 ACCEPT, the
+wrong-start O-15 clip REJECT (5/6 waypoints, one rebound 800 px off), the composite-guide O-15
+clip ACCEPT (worst rebound 141 px), the four O-15 production draws REJECT (rebounds 465–822 px
+off, or still moving at the end). The un-merging glass production draw stays the one known miss.
+
+**Instrument defects the rule exposed, all in the tracker, all fixed and covered by the tests:**
+(1) an occluded object's colour tracker latched onto whatever else carried its colour (G-21's
+tray: a still object read as a 450 px teleport) → per-object jump cap = 60 px slop + 4× the
+abstract's clean-frame peak speed per natural frame since last found (a still object's allowance
+never grows with the gap); (2) two touching same-hue discs became one blob whose centroid was
+neither disc (O-17) → frames where two co-alive tracks coincide are not measured; (3) a merge
+product seeded from the final plate is the colour of a parent and, looked for from frame 0,
+locked onto that parent → late-born objects are looked for only from a fifth of the clip before
+their abstract birth, and are not anchored to the first plate; (4) an object split into two
+abstract tracks by an occluder is one natural object → tracks only count as merged while both
+are alive in the abstract; (5) `max_speed` divided by the frame gap, so an occlusion is not a
+jump; (6) a slow slide (G-8's parcel, ~1 px/frame over 170 frames) is a mover by path length
+(≥ 40 px), not by speed; (7) an object that tips as it sinks (O-43) moves its centroid 55 px
+in a frame — the speed rule applies to movers only.
+
+**Ten-family yields under the trajectory rule (best-of-4, `/tmp/omni_gen`), every family has
+an accepted draw:** O-27 marbles→chalk circles 2/4 · G-24 tiles→outlines 4/4 · O-62 ball drop by
+a tape measure 1/4 · G-8 parcel under the mat 1/4 · G-5 objects→star stickers 4/4 · G-273
+buoyancy in two jars 4/4 · O-43 sinking odd-one-out 3/4 · O-32 ball on a curved rail 3/4 · G-21
+tray over three objects 3/4 · O-46 shape sorter 2/4 — **27/40**. What the rule rejects that
+lenient passed: the parcel that slides off-frame and comes back to the right spot (G-8 draw 0,
+was ACCEPT); the ball that is tossed up before it falls when the abstract just drops it (O-62 ×3);
+a shape-sorter piece that slides away, vanishes and a copy appears elsewhere (O-46 draw 2). What
+the rule passes that lenient rejected: tiles that arrive late and settle (G-24 ×2), a marble
+whose path curves (O-27 draw 0). The one rule-vs-eye disagreement: G-21 draw 3 — Omni's tray
+uncovers the pieces a second late and grows as it moves; the eye would pass it, the rule rejects
+on presence (20 %) — left standing. Gallery: the "Ten New Families" artifact (trajectory verdicts).

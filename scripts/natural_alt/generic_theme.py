@@ -625,6 +625,25 @@ def hue_blobs(
     return sorted(out, key=lambda b: -b[1])
 
 
+SAT_LADDER: tuple[int, ...] = (SAT_MIN, 70, 110)
+
+
+def object_blobs(
+    img: np.ndarray, hue: int, min_area: int, max_area: int
+) -> list[tuple[tuple[float, float], int, np.ndarray]]:
+    """Blobs of the object's hue between ``min_area`` and ``max_area``.
+
+    Tried at rising saturation floors: a pastel object separates from a white ground at
+    S > 35, but a yellow cork coaster on a yellowish birch table is one connected region
+    there (2026-09-09), and only comes apart from the table at S > 70.
+    """
+    for sat in SAT_LADDER:
+        bl = [b for b in hue_blobs(img, hue, min_area, sat_min=sat) if b[1] <= max_area]
+        if bl:
+            return bl
+    return []
+
+
 # ---------------------------------------------------------------- prompts
 
 
@@ -714,7 +733,7 @@ def gate_first(img: np.ndarray, sp: Staging, tracks: list[Any]) -> tuple[bool, d
         # a blob many times the object's size is the ground (a yellowish birch table swallowed
         # G-21's cork coasters into one table-sized blob on 2026-09-09), not the object
         max_area = int(MAX_AREA_FACTOR * max(t.areas))
-        bl = [b for b in hue_blobs(img, hue, min_area) if b[1] <= max_area]
+        bl = object_blobs(img, hue, min_area, max_area)
         d = min((float(np.hypot(b[0][0] - c[0], b[0][1] - c[1])) for b in bl), default=float("inf"))
         ok = d <= tol
         report["elements"].append(
@@ -812,11 +831,12 @@ def mover_sprite(
         if best is not None:
             mask = cv2.dilate(best[1].astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
             return mask, best[2]
-    bl = [
-        b
-        for b in hue_blobs(plate, hue_of(t.bgr), max(100, int(0.25 * max(t.areas))))
-        if b[1] <= int(MAX_AREA_FACTOR * max(t.areas))
-    ]
+    bl = object_blobs(
+        plate,
+        hue_of(t.bgr),
+        max(100, int(0.25 * max(t.areas))),
+        int(MAX_AREA_FACTOR * max(t.areas)),
+    )
     best = None
     for centre, _area, mask in bl:
         dist = float(np.hypot(centre[0] - c[0], centre[1] - c[1]))

@@ -60,12 +60,24 @@ COLOUR_TOL_LAB = 32.0  # per-pixel Lab distance to the seed colour that still co
 MIN_BLOB_AREA = 250  # px at REF_SIDE
 MIN_TRACK_AREA = 60
 MIN_TRACK_FRAMES = 3
-FLIP_SPEED_PX = 2.0  # px/abstract-frame; below this a sign change is jitter
+FLIP_SPEED_PX = 2.0  # px/abstract-frame; below this a sign change is jitter (legacy)
+FLIP_PROMINENCE_PX = 40.0  # px at REF_SIDE an axis must retrace before a turn is a reversal
+SPEED_FLOOR_PX = 4.0  # px/frame at REF_SIDE; the abstract peak speed is floored here so a
+# static object's sub-pixel jitter cannot make a 2 px wobble read as a 2000x teleport
+SETTLE_FRAMES = 6  # the object must be still over this many final frames
+MERGE_PX = 12  # px at REF_SIDE; two natural tracks this close are one blob (a merge)
+STATIC_PATH_PX = 40.0  # px at REF_SIDE; an abstract path shorter than this is a static object
+JUMP_SLOP_PX = 60.0  # px at REF_SIDE a track may always be re-acquired within (the plate
+# gate's own start tolerance); a static object hidden by an occluder reappears where it was
+JUMP_FACTOR = 4.0  # ... or this x the abstract's peak speed, whichever is larger
+STATIC_DRIFT_BAR = 80.0  # px at REF_SIDE an abstract-static object may wander in the clip
 FLIP_MIN_GAP = 3  # abstract frames between counted reversals
 SMOOTH_WIN = 3
 MAX_GROWTH = 6.0  # a blob larger than this x the object's first-found area is not the object
 WAYPOINT_R = (
-    120.0  # px at 1024: 'not pixel accurate' -- within this of each abstract waypoint, in order
+    160.0  # px at 1024 (a sixth of the frame): 'not pixel accurate' -- the path must pass
+    # within this of each abstract waypoint, in order.  Calibrated on O-15: the composite-guide
+    # clip's worst rebound is 141 px off, the wrong-path clips miss by 240-480 px.
 )
 CONTINUITY_W = 0.1  # cost per px (at 1024) of distance from the previous position / plate anchor
 PROXIMITY_FACTOR = 1.35  # x (r1 + r2); closer abstract objects may be one natural blob
@@ -115,6 +127,13 @@ class ObjectReport:
     waypoints: int = 0
     waypoint_miss_px: list[float] = field(default_factory=list)  # closest approach per waypoint
     speed_ratio: float = 0.0  # natural peak speed / abstract peak speed (teleports read high)
+    settle_px: float | None = None  # bbox diagonal of the clip's last SETTLE_FRAMES positions
+    moving: bool = False  # the abstract path is at least STATIC_PATH_PX long
+    static_drift_px: float | None = None  # abstract-static objects: max wander from start
+    path: list[list[float] | None] = field(
+        default_factory=list
+    )  # natural, abstract timeline, REF px
+    path_abstract: list[list[float] | None] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         """Serialise."""
@@ -286,28 +305,64 @@ def smooth(track: np.ndarray, win: int = SMOOTH_WIN) -> np.ndarray:
     return out
 
 
-def flip_indices(track: np.ndarray) -> list[int]:
-    """Frames where the direction reverses on either axis, with a speed floor and a gap."""
-    v = np.diff(smooth(track), axis=0)
-    last = -FLIP_MIN_GAP
+def _zigzag(sig: np.ndarray, prominence: float) -> list[int]:
+    """Indices of the turning points of a 1-D signal whose excursions exceed ``prominence``.
+
+    A turn only counts once the signal has retraced at least ``prominence`` from the extremum,
+    so centroid jitter on a rolling marble's highlight (a few px back and forth) is not a
+    reversal, while a rebound off a wall (hundreds of px) always is.
+    """
     out: list[int] = []
-    for i in range(1, len(v)):
-        flip = False
-        for k in range(2):
-            if (
-                np.sign(v[i, k]) != np.sign(v[i - 1, k])
-                and abs(v[i, k]) > FLIP_SPEED_PX
-                and abs(v[i - 1, k]) > FLIP_SPEED_PX
-            ):
-                flip = True
-        if flip and i - last >= FLIP_MIN_GAP:
+    direction = 0
+    ext_val = float(sig[0])
+    ext_idx = 0
+    for i in range(1, len(sig)):
+        v = float(sig[i])
+        if direction == 0:
+            if v - ext_val >= prominence:
+                direction, ext_val, ext_idx = 1, v, i
+            elif ext_val - v >= prominence:
+                direction, ext_val, ext_idx = -1, v, i
+        elif direction == 1:
+            if v >= ext_val:
+                ext_val, ext_idx = v, i
+            elif ext_val - v >= prominence:
+                out.append(ext_idx)
+                direction, ext_val, ext_idx = -1, v, i
+        else:
+            if v <= ext_val:
+                ext_val, ext_idx = v, i
+            elif v - ext_val >= prominence:
+                out.append(ext_idx)
+                direction, ext_val, ext_idx = 1, v, i
+    return out
+
+
+def flip_indices(track: np.ndarray, prominence: float = FLIP_PROMINENCE_PX) -> list[int]:
+    """Frames where the path turns back on either axis by at least ``prominence`` px.
+
+    Both axes are scanned with :func:`_zigzag`; turns closer than :data:`FLIP_MIN_GAP` frames
+    (a corner rebound turning x and y within a frame of each other) are one reversal.
+    """
+    # unsmoothed: the prominence is the jitter guard, and a 3-frame mean would erase a
+    # frame-to-frame vibration that the eye sees
+    sm = track
+    ok = ~np.isnan(sm[:, 0]) & ~np.isnan(sm[:, 1])
+    idx = np.flatnonzero(ok)
+    if len(idx) < 3:
+        return []
+    cand = sorted({int(idx[j]) for k in range(2) for j in _zigzag(sm[idx, k], prominence)})
+    out: list[int] = []
+    last = -FLIP_MIN_GAP
+    for i in cand:
+        if i - last >= FLIP_MIN_GAP:
             out.append(i)
             last = i
     return out
 
 
 def count_flips(track: np.ndarray) -> int:
-    """Direction reversals on either axis, with a speed floor and a minimum gap."""
+    """Direction reversals on either axis that retrace at least FLIP_PROMINENCE_PX."""
     return len(flip_indices(track))
 
 
@@ -339,21 +394,29 @@ def waypoint_hits(
             closest.append(float("inf"))
             continue
         d = np.hypot(vpts[start:, 0] - w[0], vpts[start:, 1] - w[1])
-        j = int(np.argmin(d))
-        closest.append(float(d[j]))
-        if d[j] <= radius:
+        within = np.flatnonzero(d <= radius)
+        if len(within):
+            # the FIRST approach within the radius, not the closest: taking the closest
+            # let a later near-pass claim an early rebound and every waypoint between
+            # them then read as missed (O-15, 2026-09-09)
             hits += 1
-            start = start + j
+            closest.append(float(d[within[0]]))
+            start = start + int(within[0])
+        else:
+            closest.append(float(d.min()))
     return hits, len(wp), closest
 
 
 def max_speed(track: np.ndarray) -> float:
-    """Largest per-frame displacement of a track (NaN-tolerant, smoothed)."""
+    """Largest per-frame speed of a track: displacement between consecutive measured
+    frames divided by the frames between them, so a gap (an occlusion) is not a jump."""
     ok = ~np.isnan(track[:, 0])
-    pts = track[ok]
-    if len(pts) < 2:
+    idx = np.flatnonzero(ok)
+    if len(idx) < 2:
         return 0.0
-    return float(np.hypot(*np.diff(smooth(pts), axis=0).T).max())
+    pts = smooth(track[idx])
+    d = np.hypot(*np.diff(pts, axis=0).T)
+    return float((d / np.diff(idx)).max())
 
 
 def colour_mask(
@@ -378,13 +441,22 @@ def video_tracks(
     v_frames: list[np.ndarray],
     seeds: list[np.ndarray],
     anchors: list[tuple[float, float] | None] | None = None,
+    max_jump: list[tuple[float, float]] | None = None,
+    start_frame: list[int] | None = None,
 ) -> np.ndarray:
     """Track each seed colour through the natural clip.
 
     Returns an array of shape (n_frames, n_objects, 2) with NaN where an object was not
     found.  Per object and frame, the blobs of its colour mask are ranked by
     ``colour distance + 0.02 * distance-to-previous-position``; the abstract position is
-    never used, so the measurement cannot be biased toward passing.
+    never used, so the measurement cannot be biased toward passing.  ``max_jump`` (per
+    object: a constant slop plus an allowance per natural frame since the object was last
+    found, both in natural px) caps how far a track may move: a blob beyond it is not the
+    object, and the frame is a gap.  Without the cap an occluded object's tracker latched
+    onto whatever else carried its colour (G-21's tray, 2026-09-09) and read as a 450 px
+    teleport of a static object.  ``start_frame`` (per object) is the first natural frame
+    an object is looked for: a merge product seeded from the final plate is the colour of
+    one of its parents, and looked for from frame 0 it locked onto that parent (O-17).
     """
     n_obj = len(seeds)
     h, w = v_frames[0].shape[:2]
@@ -396,10 +468,13 @@ def video_tracks(
     # away on 2026-09-09; an object that truly starts elsewhere still has no blob near
     prev: list[tuple[float, float] | None] = list(anchors) if anchors else [None] * n_obj
     ref_area: list[int] = [0] * n_obj  # the object's blob at its first found frame
+    last_fi: list[int] = [0] * n_obj  # frame the object was last found (0 = the anchor)
     close_px = max(2, int(round(CLOSE_PX * scale)))
     for fi, f in enumerate(v_frames):
         lab = cv2.cvtColor(f, cv2.COLOR_BGR2LAB).astype(np.float32)
         for oi, seed in enumerate(seeds):
+            if start_frame is not None and fi < start_frame[oi]:
+                continue
             bl = blobs(colour_mask(lab, seed, close_px=close_px), f, min_area)
             best = None
             for bi, b in enumerate(bl):
@@ -411,12 +486,17 @@ def video_tracks(
                 dp = 0.0
                 if prev[oi] is not None:
                     dp = float(np.hypot(b["centre"][0] - prev[oi][0], b["centre"][1] - prev[oi][1]))
+                    if max_jump is not None:
+                        slop, per_frame = max_jump[oi]
+                        if dp > slop + per_frame * max(1, fi - last_fi[oi]):
+                            continue
                 cost = dc + CONTINUITY_W * dp / scale - 0.0005 * b["area"]
                 if best is None or cost < best[0]:
                     best = (cost, bi)
             if best is not None:
                 out[fi, oi] = bl[best[1]]["centre"]
                 prev[oi] = bl[best[1]]["centre"]
+                last_fi[oi] = fi
                 if not ref_area[oi]:
                     ref_area[oi] = int(bl[best[1]]["area"])
     return out
@@ -762,9 +842,42 @@ def gate(
     tracks = [measurable[i] for i in keep]
     seeds = [seeds[i] for i in keep]
     plate_pos = [plate_pos[i] for i in keep]
+    # only an object alive at frame 0 has a plate anchor: a merge product (O-17) or an
+    # object re-emerging from under an occluder (G-21) is born later, wherever it is
+    plate_pos = [p if t.first_frame == 0 else None for p, t in zip(plate_pos, tracks)]
     overlaps = overlap_frames(a_frames, tracks)
 
-    vt = video_tracks(v_frames, seeds, plate_pos)
+    # jump cap per object: a constant re-acquisition slop plus 4x the abstract's peak speed
+    # per natural frame since the object was last found (converted over the non-hold part
+    # of the clip).  The allowance of a STATIC object therefore never grows with the gap --
+    # a per-frame floor let G-21's occluded object be 'found' 360 px away after a 6-frame
+    # gap -- while a mover occluded for a while is re-acquired wherever its speed allows.
+    # Frame 0 is measured from the plate anchor with the same slop.
+    n_main = max(2, n_v - hold_frames)
+    rate = (n_a - 1) / (n_main - 1)
+    max_jump = []
+    for t in tracks:
+        # peak over the object's clean frames: an object emerging from under an occluder
+        # has a visible-centroid 'motion' in the abstract that is not motion (G-21)
+        amax = max(t.areas)
+        a_pts = np.array(
+            [
+                c
+                if c is not None
+                and t.areas[ta] >= SLIVER_FRAC * amax
+                and ta not in overlaps[t.track_id]
+                else (np.nan, np.nan)
+                for ta, c in enumerate(t.centroids)
+            ],
+            dtype=np.float32,
+        )
+        peak = max_speed(a_pts / scale)  # REF px per abstract frame
+        max_jump.append((JUMP_SLOP_PX * scale, JUMP_FACTOR * peak * rate * scale))
+    # a late-born object is looked for from a little before its abstract birth (a fifth of
+    # the clip of timing slack), never from frame 0
+    slack = int(0.2 * n_main)
+    starts = [0 if t.first_frame == 0 else max(0, v_index[t.first_frame] - slack) for t in tracks]
+    vt = video_tracks(v_frames, seeds, plate_pos, max_jump, starts)
     end_counts = end_colour_counts(v_frames, vt, tracks, seeds, n_a, scale)
     reports = []
     all_ok = True
@@ -815,11 +928,20 @@ def gate(
         # the plate start for a composite that carries its plate offset -- the smaller
         end_px = float("nan")
         hold_drift_px = float("nan")
+        settle_px = float("nan")
         if t.last_frame == n_a - 1:
             v_end = vt[-1, oi]
             v_te = vt[v_index[n_a - 1], oi]
             if not np.isnan(v_end[0]) and not np.isnan(v_te[0]):
                 hold_drift_px = float(np.hypot(*(v_end - v_te)) / scale)
+            # settled: still over the clip's last SETTLE_FRAMES (a late arrival that comes to
+            # rest is a timing deviation, an object still sliding at the last frame is not a
+            # final state)
+            tail = vt[max(0, n_v - SETTLE_FRAMES) :, oi]
+            tail_ok = ~np.isnan(tail[:, 0])
+            if tail_ok.sum() >= 2:
+                pts = tail[tail_ok]
+                settle_px = float(np.hypot(*(pts.max(axis=0) - pts.min(axis=0))) / scale)
             if np.isnan(v_end[0]):
                 end_px = float("inf")
             else:
@@ -830,12 +952,53 @@ def gate(
                     )
                     end_px = min(end_px, rel)
         # flips: identical logic on both tracks, abstract timeline, in REF_SIDE px
+        # trajectory measurements use only the frames where the abstract object is cleanly
+        # visible (alive, not a sliver, not overlapping another object) AND the natural
+        # track is not sitting on another object's track: an occluded object's tracker
+        # wanders to other blobs (G-21's tray), and two touching same-hue discs become one
+        # blob whose centroid is neither disc (O-17).  Frames outside that set are masked
+        # to NaN so gaps stay gaps.
+        merged = np.zeros(n_a, dtype=bool)
+        for oj in range(len(tracks)):
+            if oj == oi:
+                continue
+            dd = np.hypot(*(v_on_a - vt[[v_index[ta] for ta in range(n_a)], oj]).T) / scale
+            # only while the other object is alive in the abstract: an object that goes
+            # under an occluder and comes out again is two abstract tracks of one natural
+            # object, and their natural tracks coincide by construction (G-21)
+            alive_j = np.array([c is not None for c in tracks[oj].centroids], dtype=bool)
+            merged |= ~np.isnan(dd) & (dd < MERGE_PX) & alive_j
+        meas = clean & ~merged
+        a_m = np.where(meas[:, None], a_xy, np.nan)
+        v_m = np.where(meas[:, None], v_on_a, np.nan)
+        ar_m = np.where(meas[:, None], a_rel, np.nan)
+        vr_m = np.where(meas[:, None], v_rel, np.nan)
         seg = slice(t.first_frame, t.last_frame + 1)
-        fa = count_flips(a_xy[seg] / scale)
-        fv = count_flips(v_on_a[seg] / scale)
-        w_hit, w_tot, w_miss = waypoint_hits(a_rel[seg] / scale, v_rel[seg] / scale, WAYPOINT_R)
-        a_speed = max_speed(a_xy[seg] / scale)
-        speed_ratio = max_speed(v_on_a[seg] / scale) / a_speed if a_speed > 1e-6 else 0.0
+        fa = count_flips(a_m[seg] / scale)
+        fv = count_flips(v_m[seg] / scale)
+        # the natural path continues through the hold: a late arrival reaches the abstract
+        # end waypoint after the abstract timeline ends (G-24, 2026-09-09)
+        hold_v = vt[v_index[n_a - 1] + 1 :, oi]
+        hold_rel = hold_v - (np.array(p0, dtype=np.float32) if p0 is not None else 0.0)
+        v_for_wp = np.vstack([vr_m[seg], hold_rel]) if t.last_frame == n_a - 1 else vr_m[seg]
+        w_hit, w_tot, w_miss = waypoint_hits(ar_m[seg] / scale, v_for_wp / scale, WAYPOINT_R)
+        a_speed = max_speed(a_m[seg] / scale)
+        speed_ratio = max_speed(v_m[seg] / scale) / max(a_speed, SPEED_FLOOR_PX)
+        # moving = the abstract path is longer than STATIC_PATH_PX; a slow slide (G-8's
+        # parcel, ~1 px/frame over 170 frames) is a mover, a drawn-still object is not
+        am_ok = ~np.isnan(a_m[seg][:, 0])
+        a_path = (
+            float(np.hypot(*np.diff(a_m[seg][am_ok], axis=0).T).sum() / scale)
+            if am_ok.sum() >= 2
+            else 0.0
+        )
+        a_moving = a_path >= STATIC_PATH_PX
+        # an object the abstract keeps still may wander a little in the clip, never far:
+        # its largest position error over the measured frames
+        static_drift_px = float("nan")
+        both = ~np.isnan(vr_m[:, 0]) & ~np.isnan(ar_m[:, 0])
+        if not a_moving and both.any():
+            static_drift_px = float(np.hypot(*(vr_m[both] - ar_m[both]).T).max() / scale)
         reasons = []
         if found_frac < BARS["found_frac"]:
             reasons.append(f"found in {found_frac:.0%} of abstract frames")
@@ -872,6 +1035,27 @@ def gate(
                 waypoints=w_tot,
                 waypoint_miss_px=[round(x, 1) if np.isfinite(x) else -1.0 for x in w_miss],
                 speed_ratio=round(speed_ratio, 2),
+                moving=bool(a_moving),
+                static_drift_px=None if np.isnan(static_drift_px) else round(static_drift_px, 1),
+                settle_px=None if np.isnan(settle_px) else round(settle_px, 1),
+                path=[
+                    None
+                    if np.isnan(v_on_a[ta, 0])
+                    else [
+                        round(float(v_on_a[ta, 0]) / scale, 1),
+                        round(float(v_on_a[ta, 1]) / scale, 1),
+                    ]
+                    for ta in range(n_a)
+                ],
+                path_abstract=[
+                    None
+                    if np.isnan(a_xy[ta, 0])
+                    else [
+                        round(float(a_xy[ta, 0]) / scale, 1),
+                        round(float(a_xy[ta, 1]) / scale, 1),
+                    ]
+                    for ta in range(n_a)
+                ],
                 ok=ok,
                 reasons=reasons,
             )

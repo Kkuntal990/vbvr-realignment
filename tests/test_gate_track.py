@@ -137,9 +137,13 @@ def test_wrong_path_is_rejected_even_with_right_ends(item: Path) -> None:
 
 
 def test_jitter_is_rejected_by_reversal_count(item: Path) -> None:
+    # +-11 px at 256 on an 8 px/frame drift: each backward step retraces 14 px = 56 px at
+    # 1024, over the 40 px reversal prominence, while the largest per-frame move (30 px)
+    # stays under the tracker's jump cap (4x the abstract's 32 px/frame peak = 32 px here);
+    # a larger alternation reads as a lost object, not a vibration
     def centre(t: int) -> tuple[int, int]:
         x, y = _path(t)
-        return x + (14 if t % 2 else -14), y
+        return x + (11 if t % 2 else -11), y
 
     rep = _gate(item, [_frame(t, centre=centre(t)) for t in range(N)], "jitter")
     assert rep.verdict == "REJECT"
