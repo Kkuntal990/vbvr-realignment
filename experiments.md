@@ -2610,3 +2610,40 @@ the rule passes that lenient rejected: tiles that arrive late and settle (G-24 �
 whose path curves (O-27 draw 0). The one rule-vs-eye disagreement: G-21 draw 3 — Omni's tray
 uncovers the pieces a second late and grows as it moves; the eye would pass it, the rule rejects
 on presence (20 %) — left standing. Gallery: the "Ten New Families" artifact (trajectory verdicts).
+
+### 2026-09-12 — the three original families on the generic recipe: maze 4/4, refraction 2/4 (4/4 at 3°), bouncing ball 0/4
+
+Owner asked for the maze, ball-bouncing and refraction families through the same generic
+runner (`generic_theme.py`), unchanged in method: Nano Banana first plate → ground plate →
+deterministic final plate → abstract guide + hold → Omni edit with both plates, four draws,
+trajectory gate. Two element kinds were needed because those families are not "coloured
+blobs that move": **trail** (O-39's path dots: late-born markers of one hue, absent from the
+first plate, stamped on the final plate with a Nano Banana sprite of one lit floor light —
+the sprite's bright core is hole-filled after the hue cut) and **beam** (O-18's rays: never
+asked of Nano Banana, which cannot place a line; removed from the first plate and drawn as a
+glow along the abstract mask on both plates; gated by an end-state beam check — angle and far
+end of the bright core of the ray's hue in the last frame vs the abstract, 2° / 80 px, because
+the track gate skips thin objects).
+
+**O-39 needed a layout rebuild.** Nano Banana simplified the 15×15 maze (wall IoU 0.72 vs the
+abstract) and scattered unlit lights over the floor, so the lit route landed on walls. With
+`layout="dark_walls"` the chosen plate is rebuilt on the abstract's exact dark mask from its
+own textures (walls inpainted out of the floor, the plate's wall pixels where the masks agree,
+its median wall colour elsewhere, a drop shadow, token and flag re-pasted), polished once by
+Nano Banana, and kept only if wall IoU ≥ 0.90 (rebuilt 0.927, polished 0.916; polished
+chosen). **Result 4/4 ACCEPT**: the lights come on in the abstract's order and the whole
+route is lit at the end. The gate here is weak by construction — only the token, the flag and
+the end colour count are measured, not the order of lighting — the eye confirmed draw 0.
+
+**O-18: 4/4 within 3°, 2/4 within 2°.** Refracted beam measured at 1.0–2.9° error against the
+3.8° answer (incident 6.9°); the far end 8–48 px off. First pass of the check measured the
+whole red-fluorescent block (66° off): a natural beam is its bright core (V > 220, no
+saturation floor), the block is not. With a 4° tolerance an unbent beam would pass, so 2°.
+Draws 2 and 3 accepted; the beam's own instrument noise is about 1°.
+
+**O-15: 0/4**, as with every abstract-guided attempt: the ball rebounds six times but off
+different walls in a different order (3–5 of 6 waypoints, misses 180–700 px) and is still
+moving at the end. This is the known result — O-15 only held under the composite
+(photographic) guide of 2026-09-08, not the abstract guide the generic recipe uses.
+Outputs `/tmp/omni_gen/{O-15/dek_rink,O-39/light_maze,O-18/laser_block}`; gallery: the
+"Ten New Families" artifact, three sections appended.

@@ -60,6 +60,10 @@ SAT_MIN = 35  # a pastel real object is far less saturated than its abstract dis
 MAX_AREA_FACTOR = 6.0  # a blob larger than this x the abstract object is the ground, not the object
 MIN_TRACK_AREA = 60
 ATTEMPTS = 4
+LAYOUT_IOU_MIN = 0.90  # wall mask of a rebuilt/polished plate vs the abstract
+BEAM_ANGLE_TOL = 2.0  # degrees; O-18 bends a 6.9 deg beam to 3.8 deg -- 4 deg would pass an
+# unbent beam
+BEAM_END_TOL_PX = 80  # at 1024
 RETRY_SLEEP_S = 90
 
 
@@ -70,10 +74,17 @@ class Element:
     abstract: str  # how the diagram shows it (exact: shape, colour, place)
     real: str  # what it becomes; keeps the hue
     track: int | None = None  # abstract track id (None for annotations / untracked statics)
-    kind: str = "static"  # "mover" | "static" | "annotation" | "exiter" | "vanisher"
+    kind: str = "static"  # mover | static | annotation | exiter | vanisher | trail | beam
     # exiter: an untracked mover that leaves the frame (G-21's grey panel) -- removed in the
     # ground plate, absent from the final plate.  vanisher: a tracked object that disappears
     # (O-43's odd one out) -- removed in the ground plate, absent from the final plate.
+    # trail: markers of one hue that appear one by one (O-39's path dots); ``track`` names one
+    # of them and every late-born track of that hue is a marker.  Absent from the first plate;
+    # stamped on the final plate with a Nano Banana sprite of ``real`` (``sprite`` prompt).
+    # beam: a thin ray of one hue (O-18) -- never asked of Nano Banana (which cannot place a
+    # line to the pixel): removed from the first plate and DRAWN as a glow along the abstract
+    # mask on both plates; ``track`` names one track of that hue.
+    sprite: str | None = None  # trail only: what to photograph alone on white for the stamp
 
 
 @dataclass
@@ -94,6 +105,10 @@ class Staging:
     ignore_tracks: tuple[
         int, ...
     ] = ()  # abstract tracks the gates must not judge (outline fragments, answer marks)
+    layout: str | None = None  # "dark_walls": the static structure is the abstract's dark mask
+    # and Nano Banana cannot reproduce it (it simplified O-39's 15x15 maze): the first plate is
+    # REBUILT on the abstract mask from the chosen plate's own textures, polished once, and
+    # gated by wall-mask IoU against the abstract.
 
 
 STAGINGS: dict[str, Staging] = {
@@ -546,6 +561,119 @@ STAGINGS: dict[str, Staging] = {
         ),
         ignore_tracks=(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 16, 17, 18),
     ),
+    "O-15": Staging(
+        family="O-15",
+        key="dek_rink",
+        scene=(
+            "a green street-hockey ball on the white floor of a dek-hockey rink enclosed by "
+            "grey boards, seen from directly above"
+        ),
+        camera="from directly above",
+        ground_abstract="the plain white background inside the grey frame",
+        ground="a plain white rink floor",
+        elements=[
+            Element(
+                "the green disc", "a green street-hockey ball, the same green and size", 0, "mover"
+            ),
+            Element(
+                "the grey square frame around the edge",
+                "low grey rink boards of exactly the same thickness and place",
+                None,
+                "static",
+            ),
+            Element(
+                "the orange arrow above the disc", "nothing: remove it entirely", 1, "annotation"
+            ),
+        ],
+        motion=(
+            "The green ball travels in straight lines and rebounds off the grey boards six "
+            "times, at exactly the places and moments the video shows, and comes to rest "
+            "against the top board exactly where <LAST_FRAME> shows it; the boards never move."
+        ),
+        ignore_tracks=(2,),
+    ),
+    "O-39": Staging(
+        family="O-39",
+        key="light_maze",
+        scene=(
+            "a tabletop maze of dark charcoal walls on a white floor, with round yellow floor "
+            "lights set flush into the corridors that are invisible until lit, seen from "
+            "directly above"
+        ),
+        camera="from directly above",
+        ground_abstract="the white corridors",
+        ground="a matte white floor",
+        elements=[
+            Element(
+                "the dark walls",
+                "dark charcoal painted wooden walls of exactly the same layout and thickness",
+                None,
+                "static",
+            ),
+            Element(
+                "the green disc",
+                "a round green plastic token, the same green and size",
+                1,
+                "static",
+            ),
+            Element(
+                "the red flag", "a small red flag on a pin, the same red and size", 0, "static"
+            ),
+            Element(
+                "the yellow dots",
+                "round yellow floor lights",
+                3,
+                "trail",
+                sprite=(
+                    "one round yellow floor light, lit and glowing warm yellow, seen from "
+                    "directly above, centred, filling a third of the frame"
+                ),
+            ),
+        ],
+        motion=(
+            "Round yellow floor lights light up one after another along the white corridors, "
+            "from the green token to the red flag, exactly where and when the video shows a "
+            "yellow dot appearing, until the whole route is lit as <LAST_FRAME> shows; the "
+            "walls, the token and the flag never move."
+        ),
+        layout="dark_walls",
+    ),
+    "O-18": Staging(
+        family="O-18",
+        key="laser_block",
+        scene=(
+            "a thin blue laser beam in a dim room coming down through faint haze onto the flat "
+            "top surface of a block of red-fluorescent acrylic that fills the lower part of the "
+            "frame, seen from the side at eye level"
+        ),
+        camera="from the side at eye level",
+        ground_abstract="the plain white background",
+        ground="a plain dark grey wall in a dim room",
+        elements=[
+            Element(
+                "the horizontal black line with hatching below it",
+                "the flat top surface of a block of clear red-fluorescent acrylic that fills "
+                "the whole frame below that line, seen edge-on",
+                None,
+                "static",
+            ),
+            Element("the blue arrow coming down from the top", "a thin blue laser beam", 0, "beam"),
+            Element(
+                "the red arrow below the surface",
+                "the beam continuing inside the block as a glowing red line",
+                4,
+                "beam",
+            ),
+            Element("the small text label near the line", "nothing: remove it", None, "annotation"),
+        ],
+        motion=(
+            "The blue beam stays fixed. From the point where it meets the surface, a glowing "
+            "red beam grows steadily downward inside the block along exactly the line the "
+            "video shows, until it reaches the bottom edge as <LAST_FRAME> shows; nothing "
+            "else moves."
+        ),
+        ignore_tracks=(0, 2, 3, 4),
+    ),
 }
 
 ABSTRACT_ROOT = Path("/tmp/abstract")
@@ -644,6 +772,311 @@ def object_blobs(
     return []
 
 
+def hue_family(tracks: list[Any], rep: int, late_only: bool) -> list[Any]:
+    """Every track of the same hue as track ``rep`` (optionally only those born after frame 0)."""
+    by_id = {t.track_id: t for t in tracks}
+    if rep not in by_id:
+        return []
+    h0 = hue_of(by_id[rep].bgr)
+    out = []
+    for t in tracks:
+        dh = abs(hue_of(t.bgr) - h0)
+        if min(dh, 180 - dh) <= HUE_TOL // 2 and (not late_only or t.first_frame > 0):
+            out.append(t)
+    return out
+
+
+def abstract_hue_mask(
+    frame: np.ndarray, bgr: tuple[float, float, float], v_min: int = 100, s_min: int = 100
+) -> np.ndarray:
+    """Pixels of the given hue above ``s_min`` saturation and ``v_min`` brightness."""
+    hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+    h0 = hue_of(bgr)
+    dh = np.abs(hsv[..., 0].astype(int) - h0)
+    dh = np.minimum(dh, 180 - dh)
+    return (dh <= HUE_TOL // 2) & (hsv[..., 1] > s_min) & (hsv[..., 2] > v_min)
+
+
+BEAM_VIDEO_V_MIN = 220  # a laser core is near-white; the fluorescent block around it is not
+
+
+def draw_beam(img: np.ndarray, frame: np.ndarray, bgr: tuple[float, float, float]) -> np.ndarray:
+    """Paint a laser-like glow along the abstract mask of ``bgr``'s hue onto ``img``."""
+    m = abstract_hue_mask(frame, bgr).astype(np.float32)
+    if not m.any():
+        return img
+    core = cv2.GaussianBlur(cv2.dilate(m, np.ones((5, 5), np.uint8)), (7, 7), 0)
+    halo = cv2.GaussianBlur(cv2.dilate(m, np.ones((9, 9), np.uint8)), (41, 41), 0) * 0.7
+    colour = np.array(bgr, np.float32)
+    bright = 0.45 * colour + 0.55 * 255.0
+    out = img.astype(np.float32)
+    out = out * (1 - halo[..., None]) + colour * halo[..., None]
+    out = out * (1 - core[..., None]) + bright * core[..., None]
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def beam_measure(
+    frame: np.ndarray, bgr: tuple[float, float, float], v_min: int = 100, s_min: int = 100
+) -> dict[str, Any] | None:
+    """Angle (degrees from vertical) and far end of the largest blob of ``bgr``'s hue.
+
+    In a natural frame the beam is measured at ``BEAM_VIDEO_V_MIN`` brightness with no
+    saturation floor: the whole red-fluorescent block is red at S > 100 (the first pass
+    measured the block, 66 deg off), only the beam core is bright.
+    """
+    m = abstract_hue_mask(frame, bgr, v_min, s_min).astype(np.uint8)
+    n, labels, st, _ = cv2.connectedComponentsWithStats(m, 8)
+    if n < 2:
+        return None
+    i = 1 + int(np.argmax(st[1:, 4]))
+    ys, xs = np.nonzero(labels == i)
+    pts = np.stack([xs, ys], axis=1).astype(np.float32)
+    mean = pts.mean(axis=0)
+    _, _, vt = np.linalg.svd(pts - mean, full_matrices=False)
+    d = vt[0]
+    if d[1] < 0:
+        d = -d
+    proj = (pts - mean) @ d
+    far = mean + d * proj.max()
+    return {
+        "angle_deg": round(float(np.degrees(np.arctan2(d[0], d[1]))), 2),
+        "far_end": [round(float(far[0]), 1), round(float(far[1]), 1)],
+        "pixels": int(st[i, 4]),
+    }
+
+
+def beam_check(
+    video: Path, abstract_dir: Path, tracks: list[Any], elements: list[Element]
+) -> dict[str, Any]:
+    """End-state check for beam families: each beam's angle and far end in the clip's last
+    frame against the abstract's last frame.  ANGLE_TOL degrees, END_TOL px at 1024."""
+    cap = cv2.VideoCapture(str(video))
+    last = None
+    while True:
+        ok, f = cap.read()
+        if not ok:
+            break
+        last = f
+    ref = cv2.imread(str(abstract_dir / "final_frame.png"))
+    if last is None or ref is None:
+        return {"ok": False, "reasons": ["no frame"]}
+    if last.shape[:2] != ref.shape[:2]:
+        last = cv2.resize(last, (ref.shape[1], ref.shape[0]), interpolation=cv2.INTER_AREA)
+    scale = min(ref.shape[:2]) / 1024
+    by_id = {t.track_id: t for t in tracks}
+    rep: dict[str, Any] = {"ok": True, "reasons": [], "beams": []}
+    for e in elements:
+        if e.kind != "beam" or e.track not in by_id:
+            continue
+        a = beam_measure(ref, by_id[e.track].bgr)
+        v = beam_measure(last, by_id[e.track].bgr, v_min=BEAM_VIDEO_V_MIN, s_min=0)
+        row = {"track": e.track, "abstract": a, "video": v}
+        if a is None:
+            continue
+        if v is None:
+            rep["reasons"].append(f"beam {e.track} absent at the end")
+            rep["ok"] = False
+        else:
+            dang = abs(a["angle_deg"] - v["angle_deg"])
+            dend = float(np.hypot(*(np.array(a["far_end"]) - np.array(v["far_end"])))) / scale
+            row.update(angle_error_deg=round(dang, 2), end_error_px=round(dend, 1))
+            if dang > BEAM_ANGLE_TOL:
+                rep["reasons"].append(f"beam {e.track} is {dang:.1f} deg off")
+                rep["ok"] = False
+            if dend > BEAM_END_TOL_PX:
+                rep["reasons"].append(f"beam {e.track} ends {dend:.0f} px from the abstract end")
+                rep["ok"] = False
+        rep["beams"].append(row)
+    return rep
+
+
+def dark_mask(img: np.ndarray, v_max: int = 80) -> np.ndarray:
+    """Dark pixels (walls) -- V below ``v_max``, opened."""
+    v = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)[..., 2]
+    m = (v < v_max).astype(np.uint8)
+    return cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)).astype(bool)
+
+
+def layout_iou(plate: np.ndarray, abstract: np.ndarray) -> float:
+    """IoU of the plate's dark mask with the abstract's."""
+    a = dark_mask(abstract)
+    b = dark_mask(plate)
+    inter = float((a & b).sum())
+    union = float((a | b).sum())
+    return inter / union if union else 0.0
+
+
+def rebuild_dark_layout(
+    plate: np.ndarray, abstract: np.ndarray, tracks: list[Any], sp: Staging
+) -> np.ndarray:
+    """Re-lay the chosen plate's textures on the abstract's exact wall mask.
+
+    Floor: the plate with its walls and any stray coloured blobs inpainted away.  Walls: the
+    plate's own dark pixels where both masks agree, its median wall colour (with a little
+    grain) elsewhere, under a soft drop shadow.  Tracked statics (token, flag) are cut from
+    the plate by hue and pasted at their abstract centroids.
+    """
+    h, w = plate.shape[:2]
+    a_wall = dark_mask(abstract)
+    p_wall = dark_mask(plate)
+    # floor: inpaint walls and every saturated blob (unlit lights the model invented)
+    hsv = cv2.cvtColor(plate, cv2.COLOR_BGR2HSV)
+    sat = (hsv[..., 1] > 60) & (hsv[..., 2] > 60)
+    rm = (p_wall | sat).astype(np.uint8)
+    rm = cv2.dilate(rm, np.ones((9, 9), np.uint8)) * 255
+    floor = cv2.inpaint(plate, rm, 7, cv2.INPAINT_TELEA)
+    floor = cv2.GaussianBlur(floor, (0, 0), 1.0)
+    # walls
+    both = a_wall & p_wall
+    wall_col = np.median(plate[p_wall], axis=0) if p_wall.any() else np.array([40, 40, 40])
+    rng = np.random.default_rng(0)
+    grain = rng.normal(0, 4, (h, w, 1)).astype(np.float32)
+    wall_fill = np.clip(wall_col[None, None, :] + grain, 0, 255).astype(np.uint8)
+    walls = np.where(both[..., None], plate, wall_fill)
+    # drop shadow: the wall mask shifted, blurred, darkening the floor
+    shadow = np.roll(a_wall.astype(np.float32), (7, 7), axis=(0, 1))
+    shadow = cv2.GaussianBlur(shadow, (0, 0), 6) * 0.35
+    out = floor.astype(np.float32) * (1 - shadow[..., None])
+    a_soft = cv2.GaussianBlur(a_wall.astype(np.float32), (0, 0), 0.8)[..., None]
+    out = out * (1 - a_soft) + walls.astype(np.float32) * a_soft
+    out = np.clip(out, 0, 255).astype(np.uint8)
+    # statics tracked in the abstract: paste from the plate at the abstract position
+    scale = min(h, w) / 1024
+    by_id = {t.track_id: t for t in tracks}
+    for e in sp.elements:
+        if e.kind != "static" or e.track not in by_id:
+            continue
+        t = by_id[e.track]
+        got = mover_sprite(plate, t, scale)
+        if got is None:
+            continue
+        mask, centre = got
+        c = t.centroids[t.first_frame]
+        dx, dy = c[0] - centre[0], c[1] - centre[1]
+        mtx = np.float32([[1, 0, dx], [0, 1, dy]])
+        spr = cv2.warpAffine(plate, mtx, (w, h))
+        m = cv2.GaussianBlur(cv2.warpAffine(mask.astype(np.float32), mtx, (w, h)), (5, 5), 0)
+        out = (out * (1 - m[..., None]) + spr * m[..., None]).astype(np.uint8)
+    return out
+
+
+def make_layout_plate(
+    client: Any, sp: Staging, abstract_dir: Path, out: Path, tracks: list[Any]
+) -> dict[str, Any]:
+    """Rebuild the chosen first plate on the abstract layout; polish once; keep whichever
+    of rebuilt / polished has the better wall IoU, provided it clears LAYOUT_IOU_MIN."""
+    nb = out / "plate_first_nb.png"
+    if not nb.exists():
+        shutil.copyfile(out / "plate_first.png", nb)
+    plate = cv2.imread(str(nb))
+    abstract = cv2.imread(str(abstract_dir / "first_frame.png"))
+    if plate.shape[:2] != abstract.shape[:2]:
+        plate = cv2.resize(
+            plate, (abstract.shape[1], abstract.shape[0]), interpolation=cv2.INTER_AREA
+        )
+    rebuilt = rebuild_dark_layout(plate, abstract, tracks, sp)
+    cv2.imwrite(str(out / "plate_first_rebuilt.png"), rebuilt)
+    cands = [("rebuilt", rebuilt, layout_iou(rebuilt, abstract))]
+    if client is not None:
+        try:
+            G.edit_image(
+                client,
+                out / "plate_first_rebuilt.png",
+                "Make this photograph look fully real -- natural light, real materials, "
+                "subtle shadows -- while keeping every wall, the floor, the token and the flag "
+                "at exactly the same place, size and shape. Do not add, move, or remove "
+                "anything. No text.",
+                out / "plate_first_polished.png",
+                image_size="1K",
+                aspect_ratio=sp.aspect_image,
+            )
+            pol = cv2.imread(str(out / "plate_first_polished.png"))
+            if pol.shape[:2] != abstract.shape[:2]:
+                pol = cv2.resize(
+                    pol, (abstract.shape[1], abstract.shape[0]), interpolation=cv2.INTER_AREA
+                )
+            cands.append(("polished", pol, layout_iou(pol, abstract)))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("layout polish failed: %s", exc)
+    ok = [c for c in cands if c[2] >= LAYOUT_IOU_MIN]
+    report = {
+        "layout_iou": {n: round(v, 3) for n, _i, v in cands},
+        "nb_iou": round(layout_iou(plate, abstract), 3),
+    }
+    if not ok:
+        report["status"] = "LAYOUT_FAIL"
+        return report
+    # prefer the polished plate when it holds the layout
+    name, img, iou = sorted(ok, key=lambda c: (c[0] != "polished", -c[2]))[0]
+    cv2.imwrite(str(out / "plate_first.png"), img)
+    report.update(status="OK", chosen_layout=name, chosen_iou=round(iou, 3))
+    return report
+
+
+def make_trail_sprite(
+    client: Any, sp: Staging, e: Element, out: Path
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Nano Banana photograph of one trail marker on white, cut by its hue -> (bgr, mask)."""
+    dest = out / "trail_sprite.png"
+    if not dest.exists():
+        white = out / "_white.png"
+        cv2.imwrite(str(white), np.full((1024, 1024, 3), 255, np.uint8))
+        prompt = (
+            f"On this plain white background, add {e.sprite}. Nothing else, no text, no shadow "
+            "beyond a soft contact shadow."
+        )
+        G.edit_image(client, white, prompt, dest, image_size="1K", aspect_ratio="1:1")
+    img = cv2.imread(str(dest))
+    bl = hue_blobs(img, hue_of(e_track_bgr(sp, e, out)), 500)
+    if not bl:
+        return None
+    _c, _a, mask = bl[0]
+    m8 = cv2.dilate(mask.astype(np.uint8), np.ones((7, 7), np.uint8))
+    # fill the bright core a hue cut leaves out (a lit lamp is white in the middle)
+    contours, _ = cv2.findContours(m8, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    filled = np.zeros_like(m8)
+    cv2.drawContours(filled, contours, -1, 1, thickness=-1)
+    return img, filled.astype(bool)
+
+
+def e_track_bgr(sp: Staging, e: Element, out: Path) -> tuple[float, float, float]:
+    """The abstract colour of an element's representative track (cached per staging)."""
+    tracks, _f, _fps = tracks_for(upscaled_abstract(ABSTRACT_ROOT / sp.family / "00" / "abstract"))
+    return {t.track_id: t for t in tracks}[e.track].bgr
+
+
+def stamp_trail(
+    final: np.ndarray, sprite: tuple[np.ndarray, np.ndarray], markers: list[Any]
+) -> np.ndarray:
+    """Paste the sprite, scaled to each marker's size, at each marker's final centroid."""
+    img, mask = sprite
+    ys, xs = np.nonzero(mask)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    cut = img[y0:y1, x0:x1].astype(np.float32)
+    cut_m = mask[y0:y1, x0:x1].astype(np.float32)
+    side = max(x1 - x0, y1 - y0)
+    out = final.astype(np.float32).copy()
+    h, w = out.shape[:2]
+    for t in markers:
+        c = t.centroids[t.last_frame]
+        if c is None:
+            continue
+        diam = 2.0 * np.sqrt(max(t.areas) / np.pi) * 1.1
+        f = diam / side
+        sw, sh = max(2, int(round((x1 - x0) * f))), max(2, int(round((y1 - y0) * f)))
+        sc = cv2.resize(cut, (sw, sh), interpolation=cv2.INTER_AREA)
+        sm = cv2.GaussianBlur(cv2.resize(cut_m, (sw, sh), interpolation=cv2.INTER_AREA), (3, 3), 0)
+        px, py = int(round(c[0] - sw / 2)), int(round(c[1] - sh / 2))
+        xa, ya = max(0, px), max(0, py)
+        xb, yb = min(w, px + sw), min(h, py + sh)
+        if xb <= xa or yb <= ya:
+            continue
+        sub = sc[ya - py : yb - py, xa - px : xb - px]
+        subm = sm[ya - py : yb - py, xa - px : xb - px][..., None]
+        out[ya:yb, xa:xb] = out[ya:yb, xa:xb] * (1 - subm) + sub * subm
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 # ---------------------------------------------------------------- prompts
 
 
@@ -655,8 +1088,10 @@ def prompt_first(sp: Staging) -> str:
         f"Replace {sp.ground_abstract} with {sp.ground}. "
     ]
     for e in sp.elements:
-        if e.kind == "annotation":
+        if e.kind in ("annotation", "beam"):
             parts.append(f"Remove {e.abstract} entirely, leaving the surface plain there. ")
+        elif e.kind == "trail":
+            continue  # not in the first frame
         else:
             parts.append(
                 f"Replace {e.abstract} with {e.real}, of exactly the same size, position and "
@@ -724,7 +1159,9 @@ def gate_first(img: np.ndarray, sp: Staging, tracks: list[Any]) -> tuple[bool, d
     floor = max(300, int(0.5 * smallest))
     n_sat = 0
     seen_hues: set[int] = set()
-    tracked = [e for e in sp.elements if e.track in by_id]
+    tracked = [
+        e for e in sp.elements if e.track in by_id and e.kind not in ("beam", "trail", "annotation")
+    ]
     for e in tracked:
         t = by_id[e.track]
         c = t.centroids[t.first_frame]
@@ -858,6 +1295,11 @@ def make_ground_plate(
     scale = min(h, w) / 1024
     if dest.exists():
         return cv2.imread(str(dest))
+    if not movers:
+        # nothing leaves its place (O-39's lights, O-18's beams are drawn later): the first
+        # plate is the ground
+        cv2.imwrite(str(dest), plate)
+        return plate
     ground = None
     if client is not None:
         try:
@@ -990,6 +1432,10 @@ def run_staging(
     ]
     ignore = {e.track for e in sp.elements if e.kind == "annotation" and e.track is not None}
     ignore |= set(sp.ignore_tracks)
+    beams = [e for e in sp.elements if e.kind == "beam" and e.track is not None]
+    trails = [e for e in sp.elements if e.kind == "trail" and e.track is not None]
+    beam_tracks = [t for e in beams for t in hue_family(tracks, e.track, late_only=False)]
+    ignore |= {t.track_id for t in beam_tracks}
     hold = int(round(HOLD_S * fps))
     if not (out / "plate_first.png").exists():
         res.plates = make_first_plate(client, sp, abstract_dir, out, tracks, m)
@@ -1000,8 +1446,34 @@ def run_staging(
             return res
     elif (out / "plates.json").exists():
         res.plates = json.loads((out / "plates.json").read_text())
+    if sp.layout == "dark_walls" and not (out / "plate_first_nb.png").exists():
+        lay = make_layout_plate(client, sp, abstract_dir, out, tracks)
+        res.plates["layout"] = lay
+        (out / "plates.json").write_text(json.dumps(res.plates, indent=1))
+        if lay.get("status") != "OK":
+            res.verdict = "LAYOUT_FAIL"
+            (out / "result.json").write_text(json.dumps(res.to_dict(), indent=1))
+            return res
     ground = make_ground_plate(client, sp, out, tracks, removed)
     make_final_plate(out, ground, tracks, movers)
+    # deterministic overlays: beams drawn from the abstract masks, trail markers stamped
+    first_ref, final_ref = out / "plate_first.png", out / "plate_final.png"
+    if beams or trails:
+        first_img = cv2.imread(str(first_ref))
+        final_img = cv2.imread(str(final_ref))
+        by_id = {t.track_id: t for t in tracks}
+        for e in beams:
+            first_img = draw_beam(first_img, frames[0], by_id[e.track].bgr)
+            final_img = draw_beam(final_img, frames[-1], by_id[e.track].bgr)
+        for e in trails:
+            sprite = make_trail_sprite(client, sp, e, out)
+            if sprite is None:
+                logger.warning("trail sprite for %s has no blob of its hue", e.real)
+                continue
+            final_img = stamp_trail(final_img, sprite, hue_family(tracks, e.track, late_only=True))
+        first_ref, final_ref = out / "plate_first_overlay.png", out / "plate_final_overlay.png"
+        cv2.imwrite(str(first_ref), first_img)
+        cv2.imwrite(str(final_ref), final_img)
     guide = make_guide(abstract_dir, out, fps, frames)
     res.prompt_video = prompt_video(sp)
     (out / "prompt_video.txt").write_text(res.prompt_video)
@@ -1021,7 +1493,7 @@ def run_staging(
                     r = G.restyle_video(
                         client, guide, res.prompt_video, video, resolution="720p",
                         aspect_ratio=sp.aspect_video, workdir=d / "_work",
-                        reference=[out / "plate_first.png", out / "plate_final.png"],
+                        reference=[first_ref, final_ref],
                         roles=["FIRST_FRAME", "LAST_FRAME"], task="edit", typed_inputs=True,
                     )  # fmt: skip
                     (d / "omni_result.json").write_text(json.dumps(r.to_dict(), indent=1))
@@ -1038,6 +1510,17 @@ def run_staging(
                 continue
         sc = score_clip.score(video, abstract_dir, out, hold_frames=hold, ignore_tracks=ignore)
         rec.update(verdict=sc["verdict"], reasons=sc["reasons"])
+        if beams:
+            # the track gate cannot measure a ray (thin objects are skipped, UNMEASURABLE never
+            # passes); the beam check carries the verdict for the beams, end state only
+            bc = beam_check(video, abstract_dir, tracks, sp.elements)
+            (d / "beam_check.json").write_text(json.dumps(bc, indent=1))
+            rec["beam_check"] = bc
+            reasons = [r for r in sc["reasons"] if "unmeasurable" not in r.lower()] + bc["reasons"]
+            gate_ok = sc["verdict"] in ("ACCEPT", "UNMEASURABLE") and not [
+                r for r in sc["reasons"] if "unmeasurable" not in r.lower()
+            ]
+            rec.update(verdict="ACCEPT" if gate_ok and bc["ok"] else "REJECT", reasons=reasons)
         logger.info("%s draw %d: %s", sp.key, i, score_clip.summary_line(sc))
         res.draws.append(rec)
     passers = [r for r in res.draws if r.get("verdict") == "ACCEPT"]
