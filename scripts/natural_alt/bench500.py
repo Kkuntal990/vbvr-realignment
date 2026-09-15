@@ -153,10 +153,21 @@ def summarize_item(item: Item, cache_dir: Path) -> dict[str, Any]:
     }
 
 
-def summarize(bench_root: Path, dest: Path, cache_root: Path) -> None:
-    """Write the per-family abstract summary the ideation workflow reads."""
+def summarize(items: list[Item], dest: Path, cache_root: Path) -> None:
+    """Write the per-family abstract summary the ideation workflow reads.
+
+    Per-family files under ``<dest stem>/`` are written as each family completes, so shards
+    running in parallel (``--shard-count``) fill the directory together; the combined file
+    is rebuilt from the directory at the end of every shard.
+    """
     out: dict[str, Any] = {}
-    for item in list_items(bench_root):
+    per = dest.parent / dest.stem
+    per.mkdir(parents=True, exist_ok=True)
+    last_family = None
+    for item in items:
+        if last_family is not None and item.family != last_family:
+            (per / f"{last_family}.json").write_text(json.dumps(out[last_family], indent=1))
+        last_family = item.family
         fam = out.setdefault(
             item.family,
             {
@@ -172,19 +183,16 @@ def summarize(bench_root: Path, dest: Path, cache_root: Path) -> None:
         except Exception as exc:  # noqa: BLE001
             fam["samples"].append({"sample": item.sample, "error": f"{type(exc).__name__}: {exc}"})
         logger.info("summarised %s", item.key)
-    for fam in out.values():
         hues: dict[int, list[int]] = {}
-        for s in fam["samples"]:
-            for r in s.get("tracks", []):
+        for smp in fam["samples"]:
+            for r in smp.get("tracks", []):
                 hues.setdefault(int(round(r["hue"] / 10.0)) * 10, []).append(r["id"])
         fam["hue_bins_present"] = sorted(hues)
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(json.dumps(out, indent=1))
-    per = dest.parent / dest.stem
-    per.mkdir(exist_ok=True)
-    for fam, v in out.items():
-        (per / f"{fam}.json").write_text(json.dumps(v, indent=1))
-    logger.info("wrote %s (%d families) and %s/", dest, len(out), per)
+    if last_family is not None:
+        (per / f"{last_family}.json").write_text(json.dumps(out[last_family], indent=1))
+    merged = {f.stem: json.loads(f.read_text()) for f in sorted(per.glob("*.json"))}
+    dest.write_text(json.dumps(merged, indent=1))
+    logger.info("wrote %s (%d families) from %s/", dest, len(merged), per)
 
 
 # ---------------------------------------------------------------- binding
@@ -573,7 +581,10 @@ def main(argv: list[str] | None = None) -> int:
             print(i.key, i.domain, i.famdir)
         return 0
     if args.summarize:
-        summarize(args.bench_root, args.summary_out, args.cache_root)
+        # shard by FAMILY so a family's five samples stay in one shard
+        fams = sorted({i.family for i in items})
+        mine = {f for k, f in enumerate(fams) if k % args.shard_count == args.shard_index}
+        summarize([i for i in items if i.family in mine], args.summary_out, args.cache_root)
         return 0
     specs = json.loads(args.spec.read_text())
     specs = {k: v["chosen"] | {"family": k, "key": v["chosen"]["key"]} for k, v in specs.items()}
