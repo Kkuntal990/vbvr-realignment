@@ -1,0 +1,73 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nb500-run
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: natural-bench500}
+spec:
+  # One pod per shard; each pod takes every item whose sorted position is index mod count.
+  # Everything the runner writes is idempotent, so a failed pod is simply re-run.
+  completions: 20
+  parallelism: 20
+  completionMode: Indexed
+  backoffLimit: 40
+  ttlSecondsAfterFinished: 259200
+  template:
+    metadata:
+      labels: {app: think-gen, task: natural-bench500}
+    spec:
+      restartPolicy: OnFailure
+      # CPU only: the work is Google API calls (Nano Banana Pro plates, Omni Flash video) and
+      # OpenCV gating of 1024-px frames.  No GPU, no priorityClassName, no tolerations
+      # (admin policy 2026-06-26).
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                - v100-cc-star-01.noc.ucsb.edu
+                - uicnrp-fiona2.evl.uic.edu
+      containers:
+      - name: run
+        image: python:3.11-slim
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 > /tmp/apt.log
+          pip install -q "google-genai>=1.30" "opencv-python-headless>=4.10" "numpy>=1.26" > /tmp/pip.log
+          SRC=/outputs/think-gen-src-bench500
+          OUT=${OUT_ROOT:-/outputs/natural-bench500}
+          mkdir -p "$OUT/_logs"
+          export GOOGLE_API_KEY="$(cat /secrets/gemini/key)"
+          export SHARD_COUNT=${SHARD_COUNT:-20}
+          cd "$SRC"
+          python scripts/natural_alt/bench500.py \
+            --spec "$SRC/outputs/analysis/natural_variants_v1.json" \
+            --bench-root /outputs/vbvr-bench --out "$OUT" \
+            --cache-root "$OUT/_up" \
+            --draws "${DRAWS:-5}" --candidates "${CANDIDATES:-5}" \
+            ${FAMILIES:+--families $FAMILIES} ${SAMPLES:+--samples $SAMPLES} \
+            2>&1 | tee "$OUT/_logs/shard-${JOB_COMPLETION_INDEX}.log"
+          echo "=== SHARD ${JOB_COMPLETION_INDEX} COMPLETE ==="
+        env:
+        - {name: SHARD_COUNT, value: "20"}
+        - {name: DRAWS, value: "5"}
+        - {name: CANDIDATES, value: "5"}
+        - {name: OUT_ROOT, value: "/outputs/natural-bench500"}
+        - {name: FAMILIES, value: ""}
+        - {name: SAMPLES, value: ""}
+        resources:
+          requests: {cpu: "2", memory: 4Gi, ephemeral-storage: 8Gi}
+          limits: {cpu: "2", memory: 4Gi, ephemeral-storage: 8Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: gemini, mountPath: /secrets/gemini, readOnly: true}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: gemini
+        secret: {secretName: gemini-api-key}

@@ -685,19 +685,20 @@ ABSTRACT_ROOT = Path("/tmp/abstract")
 MIN_SIDE = 1024
 
 
-def upscaled_abstract(abstract_dir: Path) -> Path:
+def upscaled_abstract(abstract_dir: Path, cache_dir: Path | None = None) -> Path:
     """A copy of the abstract item with its short side at least :data:`MIN_SIDE` px.
 
     Omni pads the guide to 16:9 and returns 720p; a 256-px diagram (O-43) would be shown to
     it as a thumbnail.  The upscale is an integer factor, cubic, applied once and cached as
-    ``<item>_up``; track ids are read from the upscaled clip, so specs quote those.
+    ``<item>_up`` beside the item (or under ``cache_dir`` when the bench is read-only);
+    track ids are read from the upscaled clip, so specs quote those.
     """
     f0 = cv2.imread(str(abstract_dir / "first_frame.png"))
     h, w = f0.shape[:2]
     if min(h, w) >= MIN_SIDE:
         return abstract_dir
     k = int(np.ceil(MIN_SIDE / min(h, w)))
-    dest = abstract_dir.parent / f"{abstract_dir.name}_up"
+    dest = (cache_dir or abstract_dir.parent) / f"{abstract_dir.name}_up"
     if (dest / "ground_truth.mp4").exists():
         return dest
     dest.mkdir(parents=True, exist_ok=True)
@@ -1014,7 +1015,7 @@ def make_layout_plate(
 
 
 def make_trail_sprite(
-    client: Any, sp: Staging, e: Element, out: Path
+    client: Any, sp: Staging, e: Element, out: Path, tracks: list[Any]
 ) -> tuple[np.ndarray, np.ndarray] | None:
     """Nano Banana photograph of one trail marker on white, cut by its hue -> (bgr, mask)."""
     dest = out / "trail_sprite.png"
@@ -1027,7 +1028,8 @@ def make_trail_sprite(
         )
         G.edit_image(client, white, prompt, dest, image_size="1K", aspect_ratio="1:1")
     img = cv2.imread(str(dest))
-    bl = hue_blobs(img, hue_of(e_track_bgr(sp, e, out)), 500)
+    bgr = {t.track_id: t for t in tracks}[e.track].bgr
+    bl = hue_blobs(img, hue_of(bgr), 500)
     if not bl:
         return None
     _c, _a, mask = bl[0]
@@ -1037,12 +1039,6 @@ def make_trail_sprite(
     filled = np.zeros_like(m8)
     cv2.drawContours(filled, contours, -1, 1, thickness=-1)
     return img, filled.astype(bool)
-
-
-def e_track_bgr(sp: Staging, e: Element, out: Path) -> tuple[float, float, float]:
-    """The abstract colour of an element's representative track (cached per staging)."""
-    tracks, _f, _fps = tracks_for(upscaled_abstract(ABSTRACT_ROOT / sp.family / "00" / "abstract"))
-    return {t.track_id: t for t in tracks}[e.track].bgr
 
 
 def stamp_trail(
@@ -1159,8 +1155,14 @@ def gate_first(img: np.ndarray, sp: Staging, tracks: list[Any]) -> tuple[bool, d
     floor = max(300, int(0.5 * smallest))
     n_sat = 0
     seen_hues: set[int] = set()
+    # only objects alive at frame 0 can be checked in the first plate (a vanisher that the
+    # tracker re-ids when it starts sinking is born mid-clip, O-43)
     tracked = [
-        e for e in sp.elements if e.track in by_id and e.kind not in ("beam", "trail", "annotation")
+        e
+        for e in sp.elements
+        if e.track in by_id
+        and by_id[e.track].first_frame == 0
+        and e.kind not in ("beam", "trail", "annotation")
     ]
     for e in tracked:
         t = by_id[e.track]
@@ -1414,11 +1416,21 @@ class StagingResult:
 
 
 def run_staging(
-    client: Any, sp: Staging, out_root: Path, m: int, n: int, skip_video: bool
+    client: Any,
+    sp: Staging,
+    out_root: Path,
+    m: int,
+    n: int,
+    skip_video: bool,
+    abstract_dir: Path | None = None,
+    out: Path | None = None,
 ) -> StagingResult:
-    """The whole recipe for one staging."""
-    abstract_dir = upscaled_abstract(ABSTRACT_ROOT / sp.family / "00" / "abstract")
-    out = out_root / sp.family / sp.key
+    """The whole recipe for one staging (of sample 00 by default; ``abstract_dir`` and
+    ``out`` let a bench-scale caller run any sample into any directory)."""
+    if abstract_dir is None:
+        abstract_dir = upscaled_abstract(ABSTRACT_ROOT / sp.family / "00" / "abstract")
+    if out is None:
+        out = out_root / sp.family / sp.key
     out.mkdir(parents=True, exist_ok=True)
     res = StagingResult(family=sp.family, key=sp.key)
     tracks, frames, fps = tracks_for(abstract_dir)
@@ -1466,7 +1478,7 @@ def run_staging(
             first_img = draw_beam(first_img, frames[0], by_id[e.track].bgr)
             final_img = draw_beam(final_img, frames[-1], by_id[e.track].bgr)
         for e in trails:
-            sprite = make_trail_sprite(client, sp, e, out)
+            sprite = make_trail_sprite(client, sp, e, out, tracks)
             if sprite is None:
                 logger.warning("trail sprite for %s has no blob of its hue", e.real)
                 continue
