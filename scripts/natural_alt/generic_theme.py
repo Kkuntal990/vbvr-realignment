@@ -64,6 +64,9 @@ LAYOUT_IOU_MIN = 0.90  # wall mask of a rebuilt/polished plate vs the abstract
 BEAM_ANGLE_TOL = 2.0  # degrees; O-18 bends a 6.9 deg beam to 3.8 deg -- 4 deg would pass an
 # unbent beam
 BEAM_END_TOL_PX = 80  # at 1024
+MARK_COVER_MIN = 0.5  # fraction of the abstract mark's pixels under the natural stroke
+MARK_SPILL_MAX = 3.0  # natural stroke area outside the (dilated) abstract mark, x its area
+MARK_STROKE_PX = 14  # at 1024: drawn stroke width (a 6 px ring is severed by h264 chroma)
 RETRY_SLEEP_S = 90
 
 
@@ -85,6 +88,7 @@ class Element:
     # line to the pixel): removed from the first plate and DRAWN as a glow along the abstract
     # mask on both plates; ``track`` names one track of that hue.
     sprite: str | None = None  # trail only: what to photograph alone on white for the stamp
+    hue: int | None = None  # mark only: OpenCV hue (0-179) of the natural stroke
 
 
 @dataclass
@@ -816,6 +820,108 @@ def draw_beam(img: np.ndarray, frame: np.ndarray, bgr: tuple[float, float, float
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+def hue_to_bgr(hue: int) -> tuple[float, float, float]:
+    """A saturated, bright BGR colour of the given OpenCV hue."""
+    px = np.array([[[hue % 180, 230, 235]]], np.uint8)
+    b, g, r = cv2.cvtColor(px, cv2.COLOR_HSV2BGR)[0, 0]
+    return float(b), float(g), float(r)
+
+
+def mark_mask(first: np.ndarray, final: np.ndarray, tracks: list[Any]) -> np.ndarray:
+    """The abstract's own answer mark: pixels that changed between its first and final frame,
+    outside every tracked object's start and end footprint, thinned to a stroke skeleton and
+    re-dilated to MARK_STROKE_PX (at 1024)."""
+    h, w = first.shape[:2]
+    scale = min(h, w) / 1024
+    d = np.abs(final.astype(np.int16) - first.astype(np.int16)).sum(axis=2)
+    m = (d > 45).astype(np.uint8)
+    # only objects that MOVED changed the frame for a reason other than the mark: blank their
+    # start and end footprints.  Still objects are left alone (an outline hugging a still
+    # shape IS the mark, G-140), and late-born coloured pieces are the mark itself.
+    for t in tracks:
+        if t.first_frame != 0:
+            continue
+        c0, c1 = t.centroids[t.first_frame], t.centroids[t.last_frame]
+        if c0 is None or c1 is None or np.hypot(c1[0] - c0[0], c1[1] - c0[1]) < 20 * scale:
+            continue
+        r = int(np.sqrt(max(t.areas) / np.pi) * 1.3) + 6
+        for c in (c0, c1):
+            cv2.circle(m, (int(c[0]), int(c[1])), r, 0, -1)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    k = max(3, int(round(MARK_STROKE_PX * scale)))
+    return cv2.dilate(m, np.ones((k, k), np.uint8)).astype(bool)
+
+
+def draw_mark(img: np.ndarray, mask: np.ndarray, hue: int) -> np.ndarray:
+    """Paint a solid stroke of ``hue`` with a soft edge along ``mask`` onto ``img``."""
+    if not mask.any():
+        return img
+    colour = np.array(hue_to_bgr(hue), np.float32)
+    core = cv2.GaussianBlur(mask.astype(np.float32), (5, 5), 0)[..., None]
+    out = img.astype(np.float32) * (1 - core) + colour * core
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def mark_check(
+    video: Path, abstract_dir: Path, tracks: list[Any], elements: list[Element]
+) -> dict[str, Any]:
+    """End-state check for mark families: the last natural frame must carry a stroke of each
+    mark's hue covering the abstract mark (MARK_COVER_MIN) without spilling (MARK_SPILL_MAX)."""
+    cap = cv2.VideoCapture(str(video))
+    last = None
+    while True:
+        ok, f = cap.read()
+        if not ok:
+            break
+        last = f
+    first = cv2.imread(str(abstract_dir / "first_frame.png"))
+    final = cv2.imread(str(abstract_dir / "final_frame.png"))
+    if last is None or first is None or final is None:
+        return {"ok": False, "reasons": ["no frame"], "marks": []}
+    if last.shape[:2] != final.shape[:2]:
+        last = cv2.resize(last, (final.shape[1], final.shape[0]), interpolation=cv2.INTER_AREA)
+    ref = mark_mask(first, final, tracks)
+    rep: dict[str, Any] = {
+        "ok": True,
+        "reasons": [],
+        "marks": [],
+        "abstract_mark_px": int(ref.sum()),
+    }
+    if not ref.any():
+        rep["reasons"].append("the abstract has no mark to compare against")
+        rep["ok"] = False
+        return rep
+    hsv = cv2.cvtColor(last, cv2.COLOR_BGR2HSV)
+    dil = cv2.dilate(ref.astype(np.uint8), np.ones((25, 25), np.uint8)).astype(bool)
+    for e in elements:
+        if e.kind != "mark" or e.hue is None:
+            continue
+        dh = np.abs(hsv[..., 0].astype(int) - e.hue)
+        dh = np.minimum(dh, 180 - dh)
+        nat = (dh <= HUE_TOL // 2) & (hsv[..., 1] > 60) & (hsv[..., 2] > 60)
+        nat_d = cv2.dilate(nat.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
+        cover = float((nat_d & ref).sum() / ref.sum())
+        spill = float((nat & ~dil).sum() / max(1, ref.sum()))
+        row = {
+            "hue": e.hue,
+            "cover": round(cover, 3),
+            "spill": round(spill, 2),
+            "natural_px": int(nat.sum()),
+        }
+        if cover < MARK_COVER_MIN:
+            rep["reasons"].append(
+                f"mark (hue {e.hue}) covers only {cover:.0%} of the abstract mark"
+            )
+            rep["ok"] = False
+        if spill > MARK_SPILL_MAX:
+            rep["reasons"].append(
+                f"mark (hue {e.hue}) spills {spill:.1f}x its area beyond the abstract mark"
+            )
+            rep["ok"] = False
+        rep["marks"].append(row)
+    return rep
+
+
 def beam_measure(
     frame: np.ndarray, bgr: tuple[float, float, float], v_min: int = 100, s_min: int = 100
 ) -> dict[str, Any] | None:
@@ -1086,7 +1192,7 @@ def prompt_first(sp: Staging) -> str:
     for e in sp.elements:
         if e.kind in ("annotation", "beam"):
             parts.append(f"Remove {e.abstract} entirely, leaving the surface plain there. ")
-        elif e.kind == "trail":
+        elif e.kind in ("trail", "mark"):
             continue  # not in the first frame
         else:
             parts.append(
@@ -1446,6 +1552,7 @@ def run_staging(
     ignore |= set(sp.ignore_tracks)
     beams = [e for e in sp.elements if e.kind == "beam" and e.track is not None]
     trails = [e for e in sp.elements if e.kind == "trail" and e.track is not None]
+    marks = [e for e in sp.elements if e.kind == "mark" and e.hue is not None]
     beam_tracks = [t for e in beams for t in hue_family(tracks, e.track, late_only=False)]
     ignore |= {t.track_id for t in beam_tracks}
     hold = int(round(HOLD_S * fps))
@@ -1470,13 +1577,19 @@ def run_staging(
     make_final_plate(out, ground, tracks, movers)
     # deterministic overlays: beams drawn from the abstract masks, trail markers stamped
     first_ref, final_ref = out / "plate_first.png", out / "plate_final.png"
-    if beams or trails:
+    if beams or trails or marks:
         first_img = cv2.imread(str(first_ref))
         final_img = cv2.imread(str(final_ref))
         by_id = {t.track_id: t for t in tracks}
         for e in beams:
             first_img = draw_beam(first_img, frames[0], by_id[e.track].bgr)
             final_img = draw_beam(final_img, frames[-1], by_id[e.track].bgr)
+        if marks:
+            mm = mark_mask(frames[0], frames[-1], tracks)
+            if mm.shape != final_img.shape[:2]:
+                mm = cv2.resize(mm.astype(np.uint8), (final_img.shape[1], final_img.shape[0])) > 0
+            for e in marks:
+                final_img = draw_mark(final_img, mm, int(e.hue))
         for e in trails:
             sprite = make_trail_sprite(client, sp, e, out, tracks)
             if sprite is None:
@@ -1522,17 +1635,28 @@ def run_staging(
                 continue
         sc = score_clip.score(video, abstract_dir, out, hold_frames=hold, ignore_tracks=ignore)
         rec.update(verdict=sc["verdict"], reasons=sc["reasons"])
-        if beams:
-            # the track gate cannot measure a ray (thin objects are skipped, UNMEASURABLE never
-            # passes); the beam check carries the verdict for the beams, end state only
-            bc = beam_check(video, abstract_dir, tracks, sp.elements)
-            (d / "beam_check.json").write_text(json.dumps(bc, indent=1))
-            rec["beam_check"] = bc
-            reasons = [r for r in sc["reasons"] if "unmeasurable" not in r.lower()] + bc["reasons"]
-            gate_ok = sc["verdict"] in ("ACCEPT", "UNMEASURABLE") and not [
-                r for r in sc["reasons"] if "unmeasurable" not in r.lower()
-            ]
-            rec.update(verdict="ACCEPT" if gate_ok and bc["ok"] else "REJECT", reasons=reasons)
+        if beams or marks:
+            # the track gate cannot measure a ray or a drawn mark (thin objects are skipped,
+            # UNMEASURABLE never passes); the end-state checks carry their verdicts
+            extra_ok = True
+            extra_reasons: list[str] = []
+            if beams:
+                bc = beam_check(video, abstract_dir, tracks, sp.elements)
+                (d / "beam_check.json").write_text(json.dumps(bc, indent=1))
+                rec["beam_check"] = bc
+                extra_ok &= bool(bc["ok"])
+                extra_reasons += bc["reasons"]
+            if marks:
+                mc = mark_check(video, abstract_dir, tracks, sp.elements)
+                (d / "mark_check.json").write_text(json.dumps(mc, indent=1))
+                rec["mark_check"] = mc
+                extra_ok &= bool(mc["ok"])
+                extra_reasons += mc["reasons"]
+            own = [r for r in sc["reasons"] if "unmeasurable" not in r.lower()]
+            gate_ok = sc["verdict"] in ("ACCEPT", "UNMEASURABLE") and not own
+            rec.update(
+                verdict="ACCEPT" if gate_ok and extra_ok else "REJECT", reasons=own + extra_reasons
+            )
         logger.info("%s draw %d: %s", sp.key, i, score_clip.summary_line(sc))
         res.draws.append(rec)
     passers = [r for r in res.draws if r.get("verdict") == "ACCEPT"]

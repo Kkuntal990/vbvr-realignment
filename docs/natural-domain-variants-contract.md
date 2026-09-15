@@ -68,6 +68,13 @@ binds it to each of the family's five samples by hue at run time.
 | `vanisher` | a tracked object that disappears | `largest` / `each` | yes | absent |
 | `trail` | markers of one hue that appear one by one (path dots, lit lights, drawn marks) | `late` | absent | stamped from `sprite` |
 | `beam` | a thin ray of one hue | `any` | drawn as a glow | drawn as a glow |
+| `mark` | an answer annotation that APPEARS at the end and has no track of its own (a black outline around the chosen shape, a drawn line, a circle around a point) | null; `hue` = the natural colour to draw it in | absent | drawn from the abstract's own mark: the pixels that changed between the abstract first and final frames, rendered as a stroke of `hue` (a line of piped icing, a chalk line, a laser trace) |
+
+A `mark` is gated on end state: the last natural frame must contain a stroke of the mark's
+hue that covers the abstract mark's pixels (≥ 50 % of them, after scaling) without spilling
+far beyond them. Choose a mark hue at least 12 hue units from every object hue in all five
+samples and from the ground. The `real` text says what the stroke is; the motion sentence
+says it appears, tracing the abstract's mark, and nothing else moves.
 
 `hue` is OpenCV hue 0–179 (red ≈ 0/179, orange ≈ 15, yellow ≈ 30, green ≈ 60, cyan ≈ 90,
 blue ≈ 120, magenta ≈ 150). Read the hues from the abstract summary's tracks — they are the

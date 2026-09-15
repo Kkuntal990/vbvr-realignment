@@ -255,6 +255,13 @@ def bind(spec: dict[str, Any], tracks: list[Any], abstract_dir: Path) -> Binding
         kind = e.get("kind", "static")
         hue = e.get("hue")
         match = e.get("match")
+        if kind == "mark":
+            # no track of its own: drawn from the abstract's changed pixels in the given hue
+            elements.append(Element(e["abstract"], e["real"], None, kind, e.get("sprite"), hue=hue))
+            rep["elements"].append(
+                {"abstract": e["abstract"], "kind": kind, "hue": hue, "tracks": []}
+            )
+            continue
         if hue is None and match in (None, "largest", "each", "any"):
             elements.append(Element(e["abstract"], e["real"], None, kind, e.get("sprite")))
             rep["elements"].append({"abstract": e["abstract"], "kind": kind, "tracks": []})
