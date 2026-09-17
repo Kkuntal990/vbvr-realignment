@@ -1,0 +1,134 @@
+"""Contract tests for the diversity/detail linter.
+
+Each test names the measured prior-campaign defect it is there to block.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "natural_alt"))
+
+import bench500_lint as L  # noqa: E402
+
+
+def good(key: str, **kw: object) -> dict:
+    """A staging that passes every per-staging rule."""
+    v = {
+        "key": key,
+        "domain_tag": key,
+        "scene": f"a {key} seen from directly above",
+        "camera": "from directly above",
+        "ground_abstract": "the plain white background",
+        "ground": "a scrubbed beech worktop with a satin waxed finish, filling the whole frame",
+        "setting": "a working bakery kitchen",
+        "lighting": "Light rakes in from the left, from a window, picking out the glaze.",
+        "props": [
+            "a folded linen cloth at the top right corner",
+            "a flour scoop at the far left edge",
+            "a stack of proving baskets beyond the worktop",
+        ],
+        "style": "Shot as a documentary photograph.",
+        "elements": [
+            {
+                "abstract": "the red circle",
+                "real": "a red enamelled tin lid",
+                "kind": "mover",
+                "detail": "Its rim is rolled and the enamel is chipped on one side.",
+            }
+        ],
+        "motion": "The lid rolls right and stops where <LAST_FRAME> shows it.",
+    }
+    v.update(kw)
+    return v
+
+
+def rules(findings: list[dict], level: str | None = None) -> set[str]:
+    return {f["rule"] for f in findings if level is None or f["level"] == level}
+
+
+def test_a_complete_staging_passes() -> None:
+    """The linter must not fire on a staging that does everything asked of it."""
+    assert rules(L.check_one("G-8", good("bakery_worktop")), "ERROR") == set()
+
+
+def test_the_drafting_table_signature_is_blocked() -> None:
+    """'drafting' appeared in 86 of the 201 delivered plans; it is the rejected look."""
+    v = good("x", scene="a wooden drafting table seen from above")
+    assert "banned-term" in rules(L.check_one("G-8", v), "ERROR")
+
+
+def test_an_answer_realised_as_light_is_blocked() -> None:
+    """37% of the prior campaign projected its answer; the projection is what the veto rejected."""
+    v = good("x", motion="A green highlight is projected onto the chosen tile.")
+    assert "banned-treatment" in rules(L.check_one("G-8", v), "ERROR")
+
+
+def test_an_element_without_a_detail_clause_is_blocked() -> None:
+    """1 of 201 prior plans named a real subtype; the detail clause is the whole fix."""
+    v = good("x", elements=[{"abstract": "the red circle", "real": "a red lid", "kind": "mover"}])
+    assert "element-detail" in rules(L.check_one("G-8", v), "ERROR")
+
+
+def test_an_element_whose_detail_names_no_construction_is_blocked() -> None:
+    """Construction is what makes an object recognizable before any texture is added."""
+    v = good(
+        "x",
+        elements=[
+            {
+                "abstract": "the red circle",
+                "real": "a red lid",
+                "kind": "mover",
+                "detail": "It is a nice deep red and looks quite old.",
+            }
+        ],
+    )
+    assert "element-construction" in rules(L.check_one("G-8", v), "ERROR")
+
+
+def test_a_prop_with_no_stated_position_is_blocked() -> None:
+    """A prop with no position is a prop the model may place on top of a tracked object."""
+    v = good("x", props=["a linen cloth", "a flour scoop at the far left", "baskets beyond it"])
+    assert "prop-position" in rules(L.check_one("G-8", v), "ERROR")
+
+
+def test_missing_lighting_is_blocked() -> None:
+    """1 of 201 prior plans named a lighting direction."""
+    assert "lighting-missing" in rules(L.check_one("G-8", good("x", lighting="")), "ERROR")
+
+
+def test_pixel_measurements_in_the_video_prompt_are_blocked() -> None:
+    """Measured: rendered as on-screen text in 3 of the first 6 clips inspected."""
+    v = good("x", motion="The lid rolls 240 px to the right.")
+    assert "video-pixels" in rules(L.check_one("G-8", v), "ERROR")
+
+
+def test_three_stagings_on_a_table_trip_the_surface_cap() -> None:
+    """table 78/201, desk 46, board 35: capping each at two would have blocked 159 of 201."""
+    rows = [
+        ("G-1", good("a", ground="a pine table top, satin waxed")),
+        ("G-2", good("b", ground="an oak table top, satin waxed")),
+        ("G-3", good("c", ground="a birch table top, satin waxed")),
+    ]
+    assert "surface-cap" in rules(L.check_corpus(rows), "ERROR")
+
+
+def test_a_repeated_domain_tag_is_blocked() -> None:
+    """Two stagings sharing a tag are one staging counted twice."""
+    rows = [("G-1", good("twin")), ("G-2", good("twin"))]
+    assert "domain-tag-unique" in rules(L.check_corpus(rows), "ERROR")
+
+
+def test_an_all_indoor_corpus_fails_the_outdoor_quota() -> None:
+    """The prior campaign had 0 outdoor scenes in 201. The floor exists to make that visible."""
+    rows = [(f"G-{i}", good(f"bench_{i}")) for i in range(10)]
+    found = [f for f in L.check_corpus(rows) if f["rule"] == "archetype-quota"]
+    assert any("outdoor" in f["message"] for f in found)
+
+
+def test_quotas_scale_to_the_corpus_actually_being_linted() -> None:
+    """The floors are stated per 300 stagings, so a 30-staging sample must not demand 40."""
+    rows = [(f"G-{i}", good(f"bench_{i}")) for i in range(30)]
+    msg = next(f["message"] for f in L.check_corpus(rows) if "outdoor" in f.get("message", ""))
+    assert "floor 4" in msg
