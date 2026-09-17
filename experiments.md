@@ -2647,3 +2647,134 @@ moving at the end. This is the known result — O-15 only held under the composi
 (photographic) guide of 2026-09-08, not the abstract guide the generic recipe uses.
 Outputs `/tmp/omni_gen/{O-15/dek_rink,O-39/light_maze,O-18/laser_block}`; gallery: the
 "Ten New Families" artifact, three sections appended.
+
+---
+
+## 2026-09-17 — real-omni-v3: three VIPE-grade stagings per family, and the first live plates
+
+**What changed since the last entry.** Two separate defects were behind the owner's verdict on
+the previous Omni videos ("not enough variations in background or objects and details"), and
+they are fixed by different means.
+
+**The diversity defect, counted.** The prior campaign's 201 delivered plans put **79% of scenes
+on a table, desk or board**; 86% were a drafting, craft or studio interior; "drafting" appears
+in 86 plans and "a wooden drafting table" verbatim in 15; **zero scenes were outdoors**, one was
+a kitchen, one a sport. Its anti-repetition control was a **string-identity check on the
+setting's NAME**, which 100 uniquely-worded inspection benches pass trivially. Prompt length was
+never the problem — 166 words median — but composition was: **8.5% preservation tokens against
+0.7% descriptive ones**, a named object subtype in **1 plan of 201**, construction features in 3,
+use marks in 3 of 253 submitted prompts, a lighting direction in 1.
+(`docs/real-omni-v3/research/prior-campaign-diagnosis.md`.)
+
+**The fix, in three parts.** (1) `Element.detail` plus `Staging.setting/lighting/props/style/
+motion_detail`, composed in the design brief's order. (2) **Three stagings per family**, not
+three draws — Omni exposes no seed parameter at all, so a "seed" could never have been a
+variant; the work unit is the (item, variant) pair, 500 × 3 = 1500. (3) `bench500_lint.py`,
+which checks the **scene** and never the name: surface-noun caps, a 30/300 material cap,
+archetype floors on the five axes the prior campaign scored ~zero on, and per-element
+construction/use-mark/lighting requirements. Run against the old 13-family pilot it reports 78
+errors.
+
+**THE FIRST LIVE PLATES, G-8/00000, and the four defects they found.** Three runs against the
+real API before anything scaled:
+
+| run | change | plate candidates passing |
+|---|---|---|
+| 1 | rich prompt, container objects | **0/3** |
+| 2 | + "fills the whole shape as one solid area … never a hollow outline, ring, frame or rim" | **0/3**, but 4 of 5 tracks improved to 2–15 px |
+| 3 | + "that surface runs past all four edges", solid objects, marker split out with `min_area` | **4/4**, best candidate 0.9–3.3 px |
+
+1. **Filled shapes came back hollow** — every shape a frame of the right colour round a
+   background-coloured middle. `gate_first` wants a hue blob ≥ ¼ of the abstract area, so the
+   green rectangle returned `inf` on 3 of 3.
+2. **An open container is the same trap in different words.** My own detail clause said "seed
+   trays holding compost level with the cell tops"; a container's interior IS the ground. The
+   linter now warns on every container noun.
+3. **"Filling the whole frame" was not enough** — the model built a raised seed bed with a
+   timber surround and a concrete floor visible around it.
+4. **One generic element swallowed a marker.** `match: "still"` bound three shapes of 10–18k px
+   AND an 816 px red star sitting on one of them — a **27× area spread** — and the plate came
+   back with no star, 239 px out.
+
+Two further code defects surfaced the same way: a `match: "each"` element repeated its whole
+clause once per bound track (≈700 words on G-8 for no added information, and four independent
+edit operations where one would do), and an **unbound moving track is a prompt problem even
+when the gates ignore it** — G-8 reads "track the movement with the green border", and the
+border bound to nothing, so the plate has no border for the prompt to refer to.
+
+**Prompt budget, researched not guessed.** `gemini-3-pro-image` rewards description (~300 words,
+cap 400); `gemini-omni-1.1-flash` is explicitly anti-detail (~75 words, cap 120) because the
+plates already carry appearance. What degrades a multi-instruction edit is **dependency between
+clauses, not clause count** — ComplexBench-Edit measures parallel three-step 51.76 against
+three-chain 17.54 — so extra words go INSIDE an existing operation, never into a new one. The
+preservation lock is **bracketed**, once at the front and once at the end, because Google's edit
+formula preserves last, fal's framework preserves first, and arXiv 2507.16240 measures attention
+thinning over later clauses. (`docs/real-omni-v3/research/model-prompting-limits.md`.)
+
+**Measured constraints that shaped every spec.** Only **20 of 100 families keep every hue across
+all five samples**; the other 80 must bind `hue: null` with a motion-class match. **70 of 100
+change their moving-object count between samples**, so elements must be written for the family's
+rule rather than for sample 00000. The old 13-family pilot registry is wrong by this measure —
+its G-8 spec binds two hues present in only 3 of 5 samples.
+
+**Props are not free.** The claim that static scenery costs nothing because `gate_objects`
+measures extras against the clip's own frame 0 is **refuted**: in `trajectory` mode that count is
+never read (`score_clip.py:107-124`), and eleven other mechanisms reject on props — colour
+collision at the end, track theft, seed poisoning, lingering, sprite contamination into the
+answer frame, ground-removal failure, occlusion, `dark_walls` erasure, mark spill, plate-gate
+confusion and motion. The positive budget has six conditions
+(`docs/real-omni-v3/research/gates-rulebook.md` RULE 9.3).
+
+**Infrastructure.** `api_key()` reads a `GOOGLE_API_KEYS_FILE` pool and picks by
+`JOB_COMPLETION_INDEX`, so one process holds one key for its whole life and an interaction
+resumes on the key that created it; job completions must stay a multiple of 5. All five stored
+keys verified live against `gemini-3-pro-image`. `bench500_allocate.py` gives each family a
+private, disjoint pool of settings by **augmenting-path matching** — the greedy version left 13
+families with nothing while 96 settings went unused. `bench500_packets.py` writes one planning
+packet per family. Artifacts: `docs/real-omni-v3/`, `k8s/job-natural-bench500-v3.yaml`,
+commits `4f1d07b`..`ae4b358`.
+
+**THE LIBRARY WAS 48 SLOTS SHORT, AND THE SHORTFALL WAS PROPORTION, NOT VOLUME.** The v1 merge
+audit (`research/setting-library-audit.md`) computed a **ceiling of 252 of 300** assignable
+slots from 360 settings — more settings than slots, in the wrong places. Six catalogues were
+authored as six equal blocks of 60, but the family distribution over the 17 mechanic classes is
+not uniform: CONTACT and ROUTE hold 120 settings against 60 slots while SELECT is 48 short, and
+`appearance-transform` failed the 3× rule outright (17 settings, 21 slots), `optics` failed it
+once the colour filter was applied. The merge also found **1 hard `domain_tag` collision**, 15
+cosmetic-duplicate groups (32 settings staging one domain under different names) and 10
+shared-apparatus groups, all resolved into exclusion groups of which a campaign may spend at
+most one member. Colour supply is thin in exactly two hues, **cyan 253/360 and magenta 273/360**.
+Batch 2 authored **75 further settings aimed only at the deficient classes** — 40 marking, 15
+shape, 12 transform, 8 optics — and `setting-library-v2.json` merges to **435**. That closes it:
+the allocator now assigns **300 of 435 with 0 families short and 135 in reserve**.
+
+**Diversity is now the allocator's PRIMARY ordering key, and it was free.** Matching alone makes
+the 300 settings pairwise distinct ACROSS families and says nothing about whether ONE family's
+three differ from EACH OTHER — O-27 drew "Brickworks kiln-car stack" and "Garden wall brick
+course", one 215 × 102.5 × 65 mm glazed brick staged twice. The within-family preference (object
+head noun, then authoring-group prefix) rode UNDER the demand key, which was the wrong order:
+the demand key is the least-constraining-value half of a heuristic that only protects a GREEDY
+assignment, and this allocator is not one. The augmenting-path search is order-independent for
+matching size, so it — not demand — is what delivers the 0-short guarantee. Measured on the real
+inputs (435 settings, 100 families, `--pool 3`), demand-first and diversity-first both assign
+**300 with 0 short**, and the variety differs: **7 families repeat an object head noun and 62
+draw all three stagings from one authoring group under demand-first, against 4 and 44 under
+diversity-first**. Same coverage, materially more variety, so diversity leads and demand stays as
+the third key. Byte-identical `allocation.json` across two separate processes. Three smaller
+defects fixed with it: `--pool` defaulted to 6 while the real run uses 3; the module's worked
+example named the v1 library and omitted `--class-map`, so it did not reproduce the shipped
+allocation; and the short-family check compared against a hardcoded 3, so at `--pool 2` every
+family reported short.
+
+**`bench500_assemble.py` verified, and it was silently lossy in two places.** The ideation →
+registry join had never been run. Driven against a synthetic 100-family ideation set it behaves
+as designed — a good set writes 100 families / 300 stagings that round-trip through
+`bench500.load_specs` as 300 specs with variant ids A/B/C, and a duplicate `domain_tag`, a
+family with 2 stagings, or a staging missing `motion` each refuse to write anything and exit 1.
+Two defects were not visible from reading it: **two ideation files claiming one family** (a
+repair file saved beside the original) took the earlier file's three stagings out of the campaign
+through a plain dict assignment, with the family counts still looking right; and a staging with
+**no `domain_tag` at all** fell back to its `key` and sat out the 300-way distinctness check
+entirely — which is the one rule the assembler exists to enforce. Both now refuse. A malformed
+JSON file refuses with a message instead of a traceback. `tests/test_bench500_assemble.py`,
+10 cases, all asserting the output file's ABSENCE rather than the return code.

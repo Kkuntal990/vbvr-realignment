@@ -1,0 +1,83 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nb500-v3-pilot
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: natural-bench500-v3-pilot}
+spec:
+  # The pilot the owner reviews before the full 1500 units. One sample of each chosen family,
+  # all three stagings, so what comes back is exactly the thing being judged: three visibly
+  # different re-stagings of one benchmark item.
+  #
+  # 5 shards = one per key in the pool, since api_key() picks by JOB_COMPLETION_INDEX.
+  completions: 5
+  parallelism: 5
+  completionMode: Indexed
+  backoffLimit: 10
+  ttlSecondsAfterFinished: 259200
+  template:
+    metadata:
+      labels: {app: think-gen, task: natural-bench500-v3-pilot}
+    spec:
+      restartPolicy: OnFailure
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                - v100-cc-star-01.noc.ucsb.edu
+                - uicnrp-fiona2.evl.uic.edu
+      containers:
+      - name: run
+        image: python:3.11-slim
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 > /tmp/apt.log
+          pip install -q "google-genai>=1.30" "opencv-python-headless>=4.10" "numpy>=1.26" > /tmp/pip.log
+          SRC=/outputs/think-gen-src-bench500
+          OUT=${OUT_ROOT:-/outputs/natural-bench500-v3-pilot}
+          mkdir -p "$OUT/_logs"
+          export GOOGLE_API_KEYS_FILE=/secrets/gemini-pool/keys.json
+          export GOOGLE_API_KEY="$(cat /secrets/gemini/key)"
+          export SHARD_COUNT=${SHARD_COUNT:-5}
+          cd "$SRC"
+          python scripts/natural_alt/bench500.py \
+            --spec "$SRC/outputs/analysis/natural_variants_v3.json" \
+            --bench-root /outputs/vbvr-bench --out "$OUT" \
+            --cache-root "$OUT/_up" \
+            --draws "${DRAWS:-3}" --candidates "${CANDIDATES:-5}" \
+            --families $FAMILIES --samples $SAMPLES \
+            2>&1 | tee "$OUT/_logs/shard-${JOB_COMPLETION_INDEX}.log"
+          echo "=== SHARD ${JOB_COMPLETION_INDEX} COMPLETE ==="
+        env:
+        - {name: SHARD_COUNT, value: "5"}
+        - {name: DRAWS, value: "3"}
+        - {name: CANDIDATES, value: "5"}
+        - {name: OUT_ROOT, value: "/outputs/natural-bench500-v3-pilot"}
+        # Chosen to span the mechanics, not to flatter the pipeline: a slide, a topple, a
+        # bounce, a maze, an annotation mark and an optics family. Override to re-pilot.
+        - {name: FAMILIES, value: "G-8 O-24 O-15 O-39 G-158 O-18"}
+        - {name: SAMPLES, value: "00000"}
+        resources:
+          requests: {cpu: "2", memory: 4Gi, ephemeral-storage: 8Gi}
+          limits: {cpu: "2", memory: 4Gi, ephemeral-storage: 8Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: gemini, mountPath: /secrets/gemini, readOnly: true}
+        - {name: gemini-pool, mountPath: /secrets/gemini-pool, readOnly: true}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: gemini
+        secret: {secretName: gemini-api-key}
+      - name: gemini-pool
+        secret:
+          secretName: natural-omni-500x5-v1-google-pool
+          defaultMode: 256
+          items:
+          - {key: keys.json, path: keys.json}
