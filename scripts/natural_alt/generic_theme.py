@@ -89,6 +89,10 @@ class Element:
     # mask on both plates; ``track`` names one track of that hue.
     sprite: str | None = None  # trail only: what to photograph alone on white for the stamp
     hue: int | None = None  # mark only: OpenCV hue (0-179) of the natural stroke
+    detail: str | None = None  # VIPE detail: construction features, material response, use marks.
+    # ``real`` stays a short identity phrase (it is also the noun the ground-removal prompt uses);
+    # ``detail`` carries everything that gives the object character and is appended to the
+    # replacement clause only when the prompt is built at detail level "rich".
 
 
 @dataclass
@@ -104,6 +108,16 @@ class Staging:
     elements: list[Element]
     motion: str  # one sentence, positive, what moves and where it ends
     bans: str = "hands, people, labels or text"
+    setting: str = ""  # VIPE: the room or outdoor surround beyond the working surface
+    lighting: str = ""  # VIPE: named source, direction, quality, what it reveals
+    props: tuple[str, ...] = ()  # VIPE: 3-6 context objects, each with where it sits.  Static
+    # scenery is free at the gates -- ``gate_objects`` counts an extra only where the clip
+    # CHANGES against its own frame 0 outside the motion tube -- but a prop must never share a
+    # tracked object's hue (``score_clip`` counts objects of a tracked colour at the end) and
+    # must sit outside the task envelope.
+    style: str = ""  # VIPE: one clause on the photographic character of the image
+    motion_detail: str = ""  # optional second sentence for the video prompt (how it moves)
+    variant: str = ""  # "A" | "B" | "C": which of the family's three stagings this is
     aspect_image: str = "1:1"  # Nano Banana aspect for the plate
     aspect_video: str = "16:9"  # Omni output aspect (the guide is padded to it)
     ignore_tracks: tuple[
@@ -1182,12 +1196,37 @@ def stamp_trail(
 # ---------------------------------------------------------------- prompts
 
 
-def prompt_first(sp: Staging) -> str:
-    """VIPE-style element-wise instruction for the first plate."""
+DETAIL_LEVEL = "rich"  # "rich" (VIPE-grade) | "thin" (the 2026-09-14 recipe, kept as the A/B arm)
+
+
+def prompt_first(sp: Staging, level: str | None = None) -> str:
+    """Element-wise instruction for the first plate.
+
+    Two levels, so the cost of detail is measurable rather than assumed:
+
+    * ``"thin"`` -- the recipe as it ran to 2026-09-14: camera, scene, ground, one phrase per
+      element, a preserve clause.  Roughly 60 words.
+    * ``"rich"`` -- the VIPE order from the design brief: recognizable subtype and proportions,
+      construction features, material response, limited use marks, the reason for the
+      arrangement, surface and a few context props, lighting and task visibility.  The
+      preserve clause stays LAST, because that is the instruction the edit must not lose.
+
+    Args:
+        sp: The staging.
+        level: ``"rich"``/``"thin"``; defaults to :data:`DETAIL_LEVEL`.
+
+    Returns:
+        The prompt.
+    """
+    level = level or DETAIL_LEVEL
+    rich = level == "rich"
+    where = f"The scene is {sp.scene}"
+    if rich and sp.setting:
+        where += f", {sp.setting}"
     parts = [
         f"Transform this diagram into a realistic photograph taken {sp.camera}, without changing "
-        f"the camera perspective. The scene is {sp.scene}. "
-        f"Replace {sp.ground_abstract} with {sp.ground}. "
+        f"the camera perspective or moving anything. {where}. ",
+        f"Replace {sp.ground_abstract} with {sp.ground}. ",
     ]
     for e in sp.elements:
         if e.kind in ("annotation", "beam"):
@@ -1199,9 +1238,22 @@ def prompt_first(sp: Staging) -> str:
                 f"Replace {e.abstract} with {e.real}, of exactly the same size, position and "
                 "shape. "
             )
+            if rich and e.detail:
+                parts.append(e.detail.rstrip() + " ")
+    if rich and sp.props:
+        parts.append(
+            "Add only these background details, all of them well clear of the objects above, "
+            "touching none of them and overlapping none of them: "
+            + "; ".join(x.rstrip(" .") for x in sp.props)
+            + ". "
+        )
+    if rich and sp.lighting:
+        parts.append(sp.lighting.rstrip() + " ")
+    if rich and sp.style:
+        parts.append(sp.style.rstrip() + " ")
     parts.append(
-        f"No other objects, {sp.bans}. Keep every object at exactly the same position, size and "
-        "count as in the source. Do not add anything else."
+        f"No {sp.bans}. Keep every object listed above at exactly the same position, size, shape "
+        "and colour as in the source, and keep the same number of them. Add nothing else."
     )
     return "".join(parts)
 
@@ -1231,12 +1283,29 @@ def short_name(e: Element) -> str:
     return re.split(r",| of the same| of exactly", e.real)[0].strip()
 
 
-def prompt_video(sp: Staging) -> str:
-    """Arm C: minimal, positive, roles named, Google's closing line."""
+def prompt_video(sp: Staging, level: str | None = None) -> str:
+    """Arm C: minimal, positive, roles named, Google's closing line.
+
+    The video prompt stays SHORT on purpose.  The plates already carry the appearance -- they
+    are supplied as ``<FIRST_FRAME>`` and ``<LAST_FRAME>`` -- and the abstract clip carries the
+    motion, so describing the scene again here only competes with them.  ``motion_detail`` adds
+    at most one sentence about HOW the motion happens (a wheel turning, a tile tipping onto its
+    neighbour), which is the one thing neither plate can show.
+
+    Args:
+        sp: The staging.
+        level: ``"rich"``/``"thin"``; defaults to :data:`DETAIL_LEVEL`.
+
+    Returns:
+        The prompt.
+    """
+    level = level or DETAIL_LEVEL
+    extra = f" {sp.motion_detail.strip()}" if level == "rich" and sp.motion_detail else ""
     return (
         f"Edit this video so it looks like the photographs: <FIRST_FRAME> is the scene, "
         f"{sp.scene}, "
-        f"at the first frame and <LAST_FRAME> is the same scene at the last frame. {sp.motion} "
+        f"at the first frame and <LAST_FRAME> is the same scene at the last frame. {sp.motion}"
+        f"{extra} "
         "Keep everything else the same."
     )
 

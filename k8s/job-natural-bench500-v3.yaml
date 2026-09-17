@@ -1,0 +1,92 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nb500-v3
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: natural-bench500-v3}
+spec:
+  # 1500 units of work (500 bench items x 3 variants), one pod per shard; each pod takes every
+  # unit whose sorted position is index mod count.  Everything the runner writes is idempotent,
+  # so a failed pod is simply re-run and resumes for free.
+  #
+  # COMPLETIONS MUST BE A MULTIPLE OF THE KEY-POOL SIZE (5).  api_key() picks the key by
+  # JOB_COMPLETION_INDEX mod pool size, so 20 shards give each of the five keys exactly four
+  # pods.  A count that is not a multiple loads some keys more than others.
+  completions: 20
+  parallelism: 20
+  completionMode: Indexed
+  backoffLimit: 40
+  ttlSecondsAfterFinished: 259200
+  template:
+    metadata:
+      labels: {app: think-gen, task: natural-bench500-v3}
+    spec:
+      restartPolicy: OnFailure
+      # CPU only: the work is Google API calls (Nano Banana Pro plates, Omni Flash video) and
+      # OpenCV gating of 1024-px frames.  No GPU, no priorityClassName, no tolerations
+      # (admin policy 2026-06-26).
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                - v100-cc-star-01.noc.ucsb.edu
+                - uicnrp-fiona2.evl.uic.edu
+      containers:
+      - name: run
+        image: python:3.11-slim
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 > /tmp/apt.log
+          pip install -q "google-genai>=1.30" "opencv-python-headless>=4.10" "numpy>=1.26" > /tmp/pip.log
+          SRC=/outputs/think-gen-src-bench500
+          OUT=${OUT_ROOT:-/outputs/natural-bench500-v3}
+          mkdir -p "$OUT/_logs"
+          # The pool is picked by JOB_COMPLETION_INDEX inside google_client.api_key(); the
+          # single-key secret stays mounted so an interaction saved by the v1 run can resume.
+          export GOOGLE_API_KEYS_FILE=/secrets/gemini-pool/keys.json
+          export GOOGLE_API_KEY="$(cat /secrets/gemini/key)"
+          export SHARD_COUNT=${SHARD_COUNT:-20}
+          cd "$SRC"
+          python scripts/natural_alt/bench500.py \
+            --spec "$SRC/outputs/analysis/natural_variants_v3.json" \
+            --bench-root /outputs/vbvr-bench --out "$OUT" \
+            --cache-root "$OUT/_up" \
+            --draws "${DRAWS:-1}" --candidates "${CANDIDATES:-5}" \
+            ${VARIANTS:+--variants $VARIANTS} \
+            ${FAMILIES:+--families $FAMILIES} ${SAMPLES:+--samples $SAMPLES} \
+            2>&1 | tee "$OUT/_logs/shard-${JOB_COMPLETION_INDEX}.log"
+          echo "=== SHARD ${JOB_COMPLETION_INDEX} COMPLETE ==="
+        env:
+        - {name: SHARD_COUNT, value: "20"}
+        # Three DIFFERENT stagings per family is the diversity mechanism, so each staging needs
+        # only one draw.  Raise DRAWS only for a re-run over variants the gate rejected.
+        - {name: DRAWS, value: "1"}
+        - {name: CANDIDATES, value: "5"}
+        - {name: OUT_ROOT, value: "/outputs/natural-bench500-v3"}
+        - {name: VARIANTS, value: ""}
+        - {name: FAMILIES, value: ""}
+        - {name: SAMPLES, value: ""}
+        resources:
+          requests: {cpu: "2", memory: 4Gi, ephemeral-storage: 8Gi}
+          limits: {cpu: "2", memory: 4Gi, ephemeral-storage: 8Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: gemini, mountPath: /secrets/gemini, readOnly: true}
+        - {name: gemini-pool, mountPath: /secrets/gemini-pool, readOnly: true}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: gemini
+        secret: {secretName: gemini-api-key}
+      - name: gemini-pool
+        secret:
+          secretName: natural-omni-500x5-v1-google-pool
+          defaultMode: 256
+          items:
+          - {key: keys.json, path: keys.json}

@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import json
 import logging
 import os
 import time
@@ -126,8 +127,47 @@ class VideoResult:
         return asdict(self)
 
 
+def pool_keys(path: str | Path) -> list[tuple[str, str]]:
+    """Read a ``google-keys.json`` credential pool as ``[(name, key), ...]``.
+
+    The file is the one ``natural_omni/credentials.py`` writes:
+    ``{"version": 1, "keys": [{"name": ..., "project": ..., "api_key": ...}]}``.
+    Order is by name, so a given shard index always picks the same key across restarts --
+    which matters because Google's Interactions API pins a saved interaction to the key that
+    created it, and a resumed shard must poll with that key.
+
+    Args:
+        path: Path to the pool file.
+
+    Returns:
+        Name/key pairs, sorted by name.
+
+    Raises:
+        GoogleApiError: When the file is unreadable or has no usable keys.
+    """
+    p = Path(path)
+    try:
+        doc = json.loads(p.read_text())
+        rows = doc["keys"] if isinstance(doc, dict) else doc
+        pairs = sorted(
+            (str(r["name"]), str(r["api_key"])) for r in rows if str(r.get("api_key", "")).strip()
+        )
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        # never echo the file's contents: it is credential-bearing
+        raise GoogleApiError(f"unusable Google key pool at {p}: {type(exc).__name__}") from None
+    if not pairs:
+        raise GoogleApiError(f"Google key pool at {p} has no keys")
+    return pairs
+
+
 def api_key(explicit: str | None = None) -> str:
-    """Return the Google API key, preferring an explicit value.
+    """Return the Google API key, preferring an explicit value, then a pool, then the env.
+
+    With ``GOOGLE_API_KEYS_FILE`` set, the key is chosen from that pool by
+    ``GOOGLE_KEY_INDEX`` (or ``JOB_COMPLETION_INDEX``, so a Kubernetes Indexed Job spreads its
+    shards over the pool without extra wiring) modulo the pool size.  The choice is by INDEX,
+    not round-robin per request: one process holds one key for its whole life, so every
+    poll and media download of an interaction uses the key that created it.
 
     Args:
         explicit: A key passed on the command line, or None.
@@ -138,10 +178,24 @@ def api_key(explicit: str | None = None) -> str:
     Raises:
         GoogleApiError: When no key is available.
     """
-    key = explicit or os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+    if explicit:
+        return explicit
+    pool_file = os.environ.get("GOOGLE_API_KEYS_FILE")
+    if pool_file:
+        pairs = pool_keys(pool_file)
+        raw = os.environ.get("GOOGLE_KEY_INDEX") or os.environ.get("JOB_COMPLETION_INDEX") or "0"
+        try:
+            idx = int(raw)
+        except ValueError:
+            idx = 0
+        name, key = pairs[idx % len(pairs)]
+        logger.info("Google key pool: %d keys, index %d -> %s", len(pairs), idx, name)
+        return key
+    key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
     if not key:
         raise GoogleApiError(
-            "no Google API key: set GOOGLE_API_KEY (or GEMINI_API_KEY), or pass --api-key. "
+            "no Google API key: set GOOGLE_API_KEY (or GEMINI_API_KEY), point "
+            "GOOGLE_API_KEYS_FILE at a key pool, or pass --api-key. "
             "In-cluster, create the secret first: kubectl create secret generic "
             "google-api-key -n svcl-self-improve --from-literal=key=<KEY>"
         )

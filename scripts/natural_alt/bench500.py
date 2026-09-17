@@ -257,13 +257,27 @@ def bind(spec: dict[str, Any], tracks: list[Any], abstract_dir: Path) -> Binding
         match = e.get("match")
         if kind == "mark":
             # no track of its own: drawn from the abstract's changed pixels in the given hue
-            elements.append(Element(e["abstract"], e["real"], None, kind, e.get("sprite"), hue=hue))
+            elements.append(
+                Element(
+                    e["abstract"],
+                    e["real"],
+                    None,
+                    kind,
+                    e.get("sprite"),
+                    hue=hue,
+                    detail=e.get("detail"),
+                )
+            )
             rep["elements"].append(
                 {"abstract": e["abstract"], "kind": kind, "hue": hue, "tracks": []}
             )
             continue
         if hue is None and match in (None, "largest", "each", "any"):
-            elements.append(Element(e["abstract"], e["real"], None, kind, e.get("sprite")))
+            elements.append(
+                Element(
+                    e["abstract"], e["real"], None, kind, e.get("sprite"), detail=e.get("detail")
+                )
+            )
             rep["elements"].append({"abstract": e["abstract"], "kind": kind, "tracks": []})
             continue
         tol = float(e.get("hue_tol") or HUE_TOL_DEFAULT)
@@ -330,7 +344,16 @@ def bind(spec: dict[str, Any], tracks: list[Any], abstract_dir: Path) -> Binding
                 chosen = [max(cands, key=lambda t: max(t.areas))]
                 bound |= {t.track_id for t in cands}
         for t in chosen:
-            elements.append(Element(e["abstract"], e["real"], t.track_id, kind, e.get("sprite")))
+            elements.append(
+                Element(
+                    e["abstract"],
+                    e["real"],
+                    t.track_id,
+                    kind,
+                    e.get("sprite"),
+                    detail=e.get("detail"),
+                )
+            )
             bound.add(t.track_id)
         rep["elements"].append(
             {
@@ -375,6 +398,12 @@ def bind(spec: dict[str, Any], tracks: list[Any], abstract_dir: Path) -> Binding
         aspect_video=spec.get("aspect_video") or aspect_video,
         ignore_tracks=tuple(sorted(ignore)),
         layout=spec.get("layout"),
+        setting=spec.get("setting") or "",
+        lighting=spec.get("lighting") or "",
+        props=tuple(spec.get("props") or ()),
+        style=spec.get("style") or "",
+        motion_detail=spec.get("motion_detail") or "",
+        variant=spec.get("variant") or "",
     )
     return Binding(sp, ignore, rep)
 
@@ -477,10 +506,48 @@ def write_selection(out: Path, res: Any) -> dict[str, Any]:
     return sel
 
 
+# ---------------------------------------------------------------- specs
+
+
+def load_specs(path: Path, want: list[str] | None = None) -> dict[str, list[dict[str, Any]]]:
+    """Load the variant registry as ``{family: [spec, ...]}``.
+
+    Two shapes are accepted.  The v3 registry gives each family THREE stagings --
+    ``{"G-8": {"variants": [{...}, {...}, {...}]}}`` -- which is what a diverse run needs: one
+    family's five samples are re-staged three different ways rather than five times in the same
+    kitchen.  The v1 shape, ``{"G-8": {"chosen": {...}}}``, is still read so an older registry
+    keeps working.
+
+    Args:
+        path: The registry JSON.
+        want: Variant ids to keep (``["A", "C"]``), or None for all.
+
+    Returns:
+        Family -> list of specs, each carrying ``family`` and ``key``.
+    """
+    raw = json.loads(path.read_text())
+    out: dict[str, list[dict[str, Any]]] = {}
+    keep = set(want) if want else None
+    for fam, v in raw.items():
+        variants = v.get("variants") or ([v["chosen"]] if v.get("chosen") else [])
+        specs = []
+        for k, spec in enumerate(variants):
+            vid = spec.get("variant") or "ABCDEFGH"[k]
+            if keep and vid not in keep:
+                continue
+            specs.append(dict(spec) | {"family": fam, "key": spec["key"], "variant": vid})
+        keys = [x["key"] for x in specs]
+        if len(set(keys)) != len(keys):
+            raise ValueError(f"{fam}: duplicate variant keys {keys}")
+        if specs:
+            out[fam] = specs
+    return out
+
+
 # ---------------------------------------------------------------- run
 
 
-def run_item(
+def run_variant(
     client: Any,
     item: Item,
     spec: dict[str, Any],
@@ -489,8 +556,14 @@ def run_item(
     n: int,
     skip_video: bool,
 ) -> dict[str, Any]:
-    """The whole recipe for one bench item, plus sheets and the pre-selection."""
-    out = out_root / item.family / item.sample
+    """The whole recipe for one bench item under ONE variant, plus sheets and pre-selection.
+
+    Products live under ``<out>/<family>/<sample>/<variant key>/``; the upscaled abstract and
+    its contact sheet stay one level up at ``<family>/<sample>/``, shared by the family's three
+    variants rather than decoded three times.
+    """
+    sample_dir = out_root / item.family / item.sample
+    out = sample_dir / spec["key"]
     out.mkdir(parents=True, exist_ok=True)
     done = out / "item.json"
     if done.exists():
@@ -498,7 +571,7 @@ def run_item(
         if prev.get("complete") and not (skip_video and prev.get("verdict") != "PLATES_ONLY"):
             logger.info("%s already complete (%s)", item.key, prev.get("verdict"))
             return prev
-    abstract_dir = GT.upscaled_abstract(item.abstract_dir, out)
+    abstract_dir = GT.upscaled_abstract(item.abstract_dir, sample_dir)
     tracks, frames, fps = GT.tracks_for(abstract_dir)
     b = bind(spec, tracks, abstract_dir)
     rec: dict[str, Any] = {
@@ -507,12 +580,14 @@ def run_item(
         "sample": item.sample,
         "domain": item.domain,
         "variant": spec["key"],
+        "variant_id": spec.get("variant", ""),
+        "domain_tag": spec.get("domain_tag", ""),
         "binding": b.report,
         "complete": False,
     }
     if not (abstract_dir / "prompt.txt").exists() and (item.abstract_dir / "prompt.txt").exists():
         shutil.copyfile(item.abstract_dir / "prompt.txt", abstract_dir / "prompt.txt")
-    shutil.copyfile(item.abstract_dir / "prompt.txt", out / "prompt.txt")
+    shutil.copyfile(item.abstract_dir / "prompt.txt", sample_dir / "prompt.txt")
     if b.report.get("missing"):
         rec["verdict"] = "BIND_FAIL"
         rec["reasons"] = [f"no track for {x}" for x in b.report["missing"]]
@@ -521,12 +596,14 @@ def run_item(
         logger.warning("%s: %s", item.key, rec["reasons"])
         return rec
     res = GT.run_staging(client, b.staging, out_root, m, n, skip_video, abstract_dir, out)
+    (out / "spec.json").write_text(json.dumps(spec, indent=1))
     rec["verdict"] = res.verdict
     rec["plates"] = res.plates.get("status")
     rec["draws"] = res.draws
     rec["best"] = res.best
-    # sheets for the reviewer (and the gallery)
-    contact_sheet(abstract_dir / "ground_truth.mp4", out / "abstract_sheet.jpg")
+    # sheets for the reviewer (and the gallery); the abstract sheet is per SAMPLE, not per variant
+    if not (sample_dir / "abstract_sheet.jpg").exists():
+        contact_sheet(abstract_dir / "ground_truth.mp4", sample_dir / "abstract_sheet.jpg")
     for name in ("plate_first", "plate_final", "plate_first_overlay", "plate_final_overlay"):
         src = out / f"{name}.png"
         if src.exists():
@@ -559,6 +636,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--out", type=Path, default=DEFAULT_OUT)
     p.add_argument("--families", nargs="*", default=None)
     p.add_argument("--samples", nargs="*", default=None, help="e.g. 00000 00001")
+    p.add_argument(
+        "--variants",
+        nargs="*",
+        default=None,
+        help="which of a family's stagings to run, by variant id: A B C (default: all)",
+    )
     p.add_argument(
         "--shard-index", type=int, default=int(os.environ.get("JOB_COMPLETION_INDEX", 0))
     )
@@ -593,19 +676,27 @@ def main(argv: list[str] | None = None) -> int:
         mine = {f for k, f in enumerate(fams) if k % args.shard_count == args.shard_index}
         summarize([i for i in items if i.family in mine], args.summary_out, args.cache_root)
         return 0
-    specs = json.loads(args.spec.read_text())
-    specs = {k: v["chosen"] | {"family": k, "key": v["chosen"]["key"]} for k, v in specs.items()}
+    specs = load_specs(args.spec, args.variants)
     items = [i for i in items if i.family in specs]
-    items = [i for k, i in enumerate(items) if k % args.shard_count == args.shard_index]
-    logger.info("shard %d/%d: %d items", args.shard_index, args.shard_count, len(items))
+    # the unit of work is (item, variant): 500 items x 3 variants = 1500 units, sharded evenly
+    units = [(i, v) for i in items for v in specs[i.family]]
+    units = [u for k, u in enumerate(units) if k % args.shard_count == args.shard_index]
+    logger.info(
+        "shard %d/%d: %d units (%d items x up to %d variants)",
+        args.shard_index,
+        args.shard_count,
+        len(units),
+        len(items),
+        max((len(v) for v in specs.values()), default=0),
+    )
     if args.dry_run:
-        for i in items:
+        for i, spec in units:
             ab = GT.upscaled_abstract(i.abstract_dir, args.cache_root / i.family / i.sample)
             tracks, _f, _fps = GT.tracks_for(ab)
-            b = bind(specs[i.family], tracks, ab)
+            b = bind(spec, tracks, ab)
             print(
                 i.key,
-                specs[i.family]["key"],
+                spec["key"],
                 "elements",
                 [(e.kind, e.track) for e in b.staging.elements],
                 "ignore",
@@ -618,23 +709,26 @@ def main(argv: list[str] | None = None) -> int:
     # hung request (one sat 12+ min on 2026-09-14) must fail fast enough to be retried
     client = G.make_client(timeout_ms=600_000)
     rows = []
-    for i in items:
+    for i, spec in units:
         try:
-            rec = run_item(
-                client, i, specs[i.family], args.out, args.candidates, args.draws, args.skip_video
+            rec = run_variant(
+                client, i, spec, args.out, args.candidates, args.draws, args.skip_video
             )
         except Exception as exc:  # noqa: BLE001
-            logger.exception("%s failed: %s", i.key, exc)
+            logger.exception("%s/%s failed: %s", i.key, spec["key"], exc)
             rec = {
                 "item": i.key,
+                "variant": spec["key"],
                 "verdict": "ERROR",
                 "error": f"{type(exc).__name__}: {str(exc)[:200]}",
             }
-            (args.out / i.family / i.sample).mkdir(parents=True, exist_ok=True)
-            (args.out / i.family / i.sample / "item.json").write_text(json.dumps(rec, indent=1))
+            d = args.out / i.family / i.sample / spec["key"]
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "item.json").write_text(json.dumps(rec, indent=1))
         passed = sum(1 for d in rec.get("draws", []) if d.get("verdict") == "ACCEPT")
         rows.append(
-            f"{i.key:14s} {rec.get('verdict', '?'):12s} pass={passed}/{len(rec.get('draws', []))}"
+            f"{i.key:14s} {spec['key']:28s} {rec.get('verdict', '?'):12s} "
+            f"pass={passed}/{len(rec.get('draws', []))}"
         )
         logger.info(rows[-1])
     print("\n".join(rows))
