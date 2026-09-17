@@ -157,10 +157,21 @@ def test_rich_prompt_degrades_to_thin_without_the_new_fields() -> None:
         elements=[GT.Element("the red circle", "a lid")],
     )
     rich, thin = GT.prompt_first(bare, "rich"), GT.prompt_first(bare, "thin")
+    # rich adds only STRUCTURAL clauses -- the lock and the edge-to-edge rule, both true of
+    # every staging -- and no authored content, because this spec has none to add
     assert "keeps its exact position, size, shape, outline and colour" in rich
-    # the only difference is the opening lock, which is structural rather than authored content
-    lock_end = rich.index("The scene is")
-    assert rich[lock_end:] == thin[thin.index("The scene is") :]
+    assert "runs past all four edges" in rich
+    for clause in ("Every object in the source", "That surface runs past all four edges"):
+        assert clause not in thin
+    body = rich[rich.index("The scene is") :]
+    assert (
+        body.replace(
+            "That surface runs past all four edges of the picture: no table edge, rim, border, "
+            "tray or floor is visible around it. ",
+            "",
+        )
+        == thin[thin.index("The scene is") :]
+    )
 
 
 def test_the_lock_forbids_a_hollow_replacement() -> None:

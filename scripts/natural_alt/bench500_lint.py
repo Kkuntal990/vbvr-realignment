@@ -284,6 +284,13 @@ MOVING_WORDS = (
     "smoking", "bubbling", "pouring", "splashing", "rippling", "waving", "ticking", "blowing",
 )  # fmt: skip
 
+# An open container shows the GROUND through its middle, so its tracked hue survives only as a
+# rim.  gate_first wants a blob of at least 0.25x the abstract area, which a rim is not.
+CONTAINER_WORDS = (
+    "tray", "box", "bowl", "crate", "basket", "tin", "pot", "punnet", "carton", "jar", "cup",
+    "bucket", "frame", "ring", "hoop", "loop", "dish", "pan", "tub", "caddy", "bin", "beaker",
+)  # fmt: skip
+
 TARGET_IMAGE_WORDS = (200, 400)  # researched: ~300 target, hard cap 400
 DETAIL_WORDS_MAX = 55  # per element: enough for subtype, construction, material and one use mark
 TARGET_VIDEO_WORDS = (0, 120)  # Google's Omni guidance is explicitly anti-detail
@@ -449,6 +456,18 @@ def check_one(fam: str, v: dict[str, Any]) -> list[dict[str, str]]:
             )
             continue
         dl = d.lower()
+        # MEASURED on the G-8 smoke: a "seed tray holding compost" renders as a coloured RIM
+        # around a compost-coloured middle, and gate_first wants a blob of the object's hue at
+        # least a quarter of its abstract area.  An open container is the same trap however it
+        # is worded.
+        if any(re.search(rf"\b{c}\b", f"{e.get('real', '')} {d}".lower()) for c in CONTAINER_WORDS):
+            bad(
+                "WARN",
+                "element-container",
+                f"element {e.get('abstract', '?')!r} is an open container, which reads as a rim "
+                "of its colour around a background-coloured middle. Use a solid object, or say "
+                "the inside is the same colour and opaque from above",
+            )
         if not any(w in dl for w in CONSTRUCTION_WORDS):
             bad(
                 "ERROR",
@@ -479,13 +498,17 @@ def check_one(fam: str, v: dict[str, Any]) -> list[dict[str, str]]:
         )
 
     sp = staging_of(v)
-    nimg = len(GT.prompt_first(sp, "rich").split())
+    # price only the words the AUTHOR wrote: the lock and edge clauses are the template's, are
+    # identical in all 300 stagings, and are there because a measured failure put them there
+    structural = len(GT.LOCK_CLAUSE.split()) + len(GT.EDGE_CLAUSE.split())
+    nimg = len(GT.prompt_first(sp, "rich").split()) - structural
     if not TARGET_IMAGE_WORDS[0] <= nimg <= TARGET_IMAGE_WORDS[1]:
         level = "ERROR" if nimg > TARGET_IMAGE_WORDS[1] else "WARN"
         bad(
             level,
             "image-prompt-words",
-            f"{nimg} words; want {TARGET_IMAGE_WORDS[0]}-{TARGET_IMAGE_WORDS[1]}",
+            f"{nimg} authored words (plus {structural} structural); want "
+            f"{TARGET_IMAGE_WORDS[0]}-{TARGET_IMAGE_WORDS[1]}",
         )
     nvid = len(GT.prompt_video(sp, "rich").split())
     if nvid > TARGET_VIDEO_WORDS[1]:

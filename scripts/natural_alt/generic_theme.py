@@ -1198,6 +1198,22 @@ def stamp_trail(
 
 DETAIL_LEVEL = "rich"  # "rich" (VIPE-grade) | "thin" (the 2026-09-14 recipe, kept as the A/B arm)
 
+# Structural clauses: true of EVERY staging, so they are the template's job rather than the
+# author's.  Both were written against a measured failure on the first live v3 plate
+# (G-8/00000, 2026-09-17).  They are module constants so the linter can subtract them and hold
+# authors to a budget for the words they actually wrote.
+LOCK_CLAUSE = (
+    "Every object in the source keeps its exact position, size, shape, outline and "
+    "colour, and the picture keeps the same number of objects; only their materials "
+    "and their surroundings change. Each replacement fills the whole of the shape it "
+    "replaces as one solid area of that colour, seen from above: never a hollow "
+    "outline, ring, frame or rim of the colour around a background-coloured middle. "
+)
+EDGE_CLAUSE = (
+    "That surface runs past all four edges of the picture: no table edge, rim, border, "
+    "tray or floor is visible around it. "
+)
+
 
 def prompt_first(sp: Staging, level: str | None = None) -> str:
     """Element-wise instruction for the first plate.
@@ -1232,14 +1248,13 @@ def prompt_first(sp: Staging, level: str | None = None) -> str:
         # preservation last, fal's practitioner framework puts it first, and "Scale Your
         # Instructions" (arXiv 2507.16240) measures attention thinning out over later clauses,
         # so the 25 words it costs to say it twice buy agreement with all three.
-        parts.append(
-            "Every object in the source keeps its exact position, size, shape, outline and "
-            "colour, and the picture keeps the same number of objects; only their materials "
-            "and their surroundings change. Each replacement fills the whole of the shape it "
-            "replaces as one solid area of that colour, seen from above: never a hollow "
-            "outline, ring, frame or rim of the colour around a background-coloured middle. "
-        )
+        parts.append(LOCK_CLAUSE)
     parts += [f"{where}. ", f"Replace {sp.ground_abstract} with {sp.ground}. "]
+    if rich:
+        # the abstract background is plain white edge to edge, so the natural surface must be
+        # too.  Asked only to "fill the whole frame", Nano Banana built a raised seed bed with
+        # a timber frame and a concrete floor around it (G-8 smoke, 2026-09-17).
+        parts.append(EDGE_CLAUSE)
     # One spec element with match "each"/"still"/"moving"/"vanishing" binds to several tracks, so
     # sp.elements holds several Elements with identical text.  Say it ONCE: four identical
     # replacement clauses are four independent edit operations to the model, cost 260 words on
