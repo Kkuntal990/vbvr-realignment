@@ -1,0 +1,2772 @@
+{
+  "schema": "blender-domain-eval-analysis/v1",
+  "analysis_date": "2026-09-16",
+  "scope": "Static evaluator audit and source/contract inspection; no new video scores or detector validation.",
+  "worktree": "/Users/kuntalkokate/svcl-projects/vbvr-blender-domain-eval",
+  "branch": "blender-domain-eval",
+  "base_commit": "057f606d6a197393187a85586bcfdc3004be3409",
+  "evalkit": {
+    "url": "https://github.com/Video-Reason/VBVR-EvalKit",
+    "upstream_and_staged_head": "275472ffe5ccf76f3a41fb55379ce170397c0c12",
+    "staged_path": "/outputs/tools/VBVR-EvalKit",
+    "staged_delta": "Out_of_Domain_50_part1.py imports safe_distance from ..utils in addition to the upstream imports. All other 15 compared Python files are byte-identical.",
+    "files": {
+      "requirements.txt": {
+        "staged_sha256": "c0826c1c97d1e9ab38a59d1459ae08e0d10628b3747a58ad3c034e1e380f71ca",
+        "upstream_sha256": "c0826c1c97d1e9ab38a59d1459ae08e0d10628b3747a58ad3c034e1e380f71ca"
+      },
+      "run_evaluation.py": {
+        "staged_sha256": "737a9bc13f669e7ee1a884b0d8420d64723154eac705e310453f624522622160",
+        "upstream_sha256": "737a9bc13f669e7ee1a884b0d8420d64723154eac705e310453f624522622160"
+      },
+      "setup.py": {
+        "staged_sha256": "a980c204d0a0170ac2403bbf58ca8283c16cc7d78e804b5635d8e810870b9b17",
+        "upstream_sha256": "a980c204d0a0170ac2403bbf58ca8283c16cc7d78e804b5635d8e810870b9b17"
+      },
+      "vbvr_bench/__init__.py": {
+        "staged_sha256": "3041be611532d514eb18103b35bdbe8e12c4bc6fa8f8c15eb8b272be1ca2a73b",
+        "upstream_sha256": "3041be611532d514eb18103b35bdbe8e12c4bc6fa8f8c15eb8b272be1ca2a73b"
+      },
+      "vbvr_bench/evaluators/In_Domain_50_part1.py": {
+        "staged_sha256": "a057dcf2be04ceff703a759add61c1e52cf71189a9dd82c9d0c6983a3302bab9",
+        "upstream_sha256": "a057dcf2be04ceff703a759add61c1e52cf71189a9dd82c9d0c6983a3302bab9"
+      },
+      "vbvr_bench/evaluators/In_Domain_50_part2.py": {
+        "staged_sha256": "4cd01ad93047947cc88536a5e09927ae93f8e48050c367c04a9a65e2de528153",
+        "upstream_sha256": "4cd01ad93047947cc88536a5e09927ae93f8e48050c367c04a9a65e2de528153"
+      },
+      "vbvr_bench/evaluators/In_Domain_50_part3.py": {
+        "staged_sha256": "cea74264006a98c7fb3fcd5f377bde98b2dcaf8a05e8f859b6141e55e1e7dfbb",
+        "upstream_sha256": "cea74264006a98c7fb3fcd5f377bde98b2dcaf8a05e8f859b6141e55e1e7dfbb"
+      },
+      "vbvr_bench/evaluators/In_Domain_50_part4.py": {
+        "staged_sha256": "1e49972bdca11378e3c8c4609639cad7b0bb7c5dd481807613783c860b410d37",
+        "upstream_sha256": "1e49972bdca11378e3c8c4609639cad7b0bb7c5dd481807613783c860b410d37"
+      },
+      "vbvr_bench/evaluators/In_Domain_50_part5.py": {
+        "staged_sha256": "f5e5816caa2b3fe251ef6074cc7a2c023874f63ba29afc3f0f82857541c8741a",
+        "upstream_sha256": "f5e5816caa2b3fe251ef6074cc7a2c023874f63ba29afc3f0f82857541c8741a"
+      },
+      "vbvr_bench/evaluators/Out_of_Domain_50_part1.py": {
+        "staged_sha256": "d916af47f0e63493ed81285ddf96bbbe5ec91acd4291d28d3a8744715861f652",
+        "upstream_sha256": "8fb526b337cc75ba802a30dd048145f78fd086e42efb1eb4f015f0d9750f4a49"
+      },
+      "vbvr_bench/evaluators/Out_of_Domain_50_part2.py": {
+        "staged_sha256": "7df4299f7fc516e63f3882892ba510fdc7fb4ce40da79132c0ce98f2f2457f14",
+        "upstream_sha256": "7df4299f7fc516e63f3882892ba510fdc7fb4ce40da79132c0ce98f2f2457f14"
+      },
+      "vbvr_bench/evaluators/Out_of_Domain_50_part3.py": {
+        "staged_sha256": "33c8c6a76a59676bedf045856bc0ee0230cab715eac2b08ffdc2b3a541e70a7f",
+        "upstream_sha256": "33c8c6a76a59676bedf045856bc0ee0230cab715eac2b08ffdc2b3a541e70a7f"
+      },
+      "vbvr_bench/evaluators/Out_of_Domain_50_part4.py": {
+        "staged_sha256": "871ac348910ffeed920d6e9cdd111ec7c5896af7b3bcd801e8efcca6b9d8822c",
+        "upstream_sha256": "871ac348910ffeed920d6e9cdd111ec7c5896af7b3bcd801e8efcca6b9d8822c"
+      },
+      "vbvr_bench/evaluators/Out_of_Domain_50_part5.py": {
+        "staged_sha256": "577c27762f8eb24e45944f855fecd66d60ac5e9ec26b8b1bf3f5daa33df71bf3",
+        "upstream_sha256": "577c27762f8eb24e45944f855fecd66d60ac5e9ec26b8b1bf3f5daa33df71bf3"
+      },
+      "vbvr_bench/evaluators/__init__.py": {
+        "staged_sha256": "c0c25ef87fc120e688aecde6e0dee7854f292c1da53a8f23a0464fa94b44bcdf",
+        "upstream_sha256": "c0c25ef87fc120e688aecde6e0dee7854f292c1da53a8f23a0464fa94b44bcdf"
+      },
+      "vbvr_bench/evaluators/base_evaluator.py": {
+        "staged_sha256": "753f0409c31bed96c2e469d3fd714998642c4304fc13b264cc825af95bd8a592",
+        "upstream_sha256": "753f0409c31bed96c2e469d3fd714998642c4304fc13b264cc825af95bd8a592"
+      },
+      "vbvr_bench/utils.py": {
+        "staged_sha256": "bbe0120a91e7b6f4dde7a1dd825492df72f6c563b4410dbffd34e1a743c96be5",
+        "upstream_sha256": "bbe0120a91e7b6f4dde7a1dd825492df72f6c563b4410dbffd34e1a743c96be5"
+      }
+    }
+  },
+  "audit_tool": {
+    "path": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/scripts/natural_alt/audit_evaluators.py",
+    "sha256": "defcffdefe6ab2d98ccd20325f0225d09d6d98b1a2cbef02bf4a6ebc526df397",
+    "renderer_branch_head": "a8bb2e89ec6709c6871dbeb692ebf30a78c9a124",
+    "full_reports": [
+      "outputs/analysis/evaluator-audit-upstream.json",
+      "outputs/analysis/evaluator-audit-staged.json"
+    ]
+  },
+  "renderer_contract": {
+    "worktree": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender",
+    "contains_uncommitted_work": true,
+    "file_sha256": {
+      "docs/real-v2/SPEC.md": "481077f46cdbb6b57866d5441dc27fd848b142e031b8b68f174ddb9b329f6a35",
+      "docs/bench500-blender-interfaces.md": "a4a37cce7e2f99946d7faccf61e4d8511718475cd18a5a0df1a984753b9f9bac",
+      "scripts/bench500/real_compile.py": "75b3aec74e70b06201b57ecdc1ef5a52e076e280c22bb0b5612b53f4424765d1",
+      "scripts/bench500/gate_real.py": "6bee2d3f0932ea03b986c0bf28aa66cabe3b28f630fefc3f4719441a4f419d87",
+      "configs/bench500/pilot/G-158.json": "5e7119e956c0f74bbde5567ef3cc6abdfd99fe4d7648a2d75d6bc8165ea8f94f",
+      "configs/bench500/pilot/G-206.json": "afec01312d26e03714f6b7650358e746adb1e0fe7da91fa2e74c5445eb3d3ac4",
+      "configs/bench500/pilot/G-3.json": "e019918604f25e36b97b69d9f6a0eee6adeac39ceec18529d54bb4a022f2e399",
+      "configs/bench500/pilot/O-15.json": "efe33e111eb846f8fdfed5647dd40a0c275f4e59cfcca7d6f2722bc20a9d3c9a",
+      "configs/bench500/pilot/O-22.json": "1aa3efcfc95c9c9fdc786671176e4abf878ad495e0029f11bdf03a1993785a28"
+    },
+    "pilot_families": [
+      "O-15",
+      "G-3",
+      "G-158",
+      "G-206",
+      "O-22"
+    ]
+  },
+  "corpus": {
+    "n_families": 100,
+    "frame_class_counts": {
+      "first_and_final": 42,
+      "final_frame_only": 23,
+      "sampled_frames": 19,
+      "all_frames": 16
+    },
+    "colour_dependence_counts": {
+      "hardcoded_colour": 77,
+      "grayscale_only": 12,
+      "relative_colour": 10,
+      "none": 1
+    },
+    "split_counts": {
+      "In_Domain": 50,
+      "Out_of_Domain": 50
+    },
+    "families_reading_gt_video": [
+      "G-13",
+      "G-16",
+      "G-18",
+      "O-15",
+      "O-24"
+    ],
+    "registry_vs_bench": {
+      "n_registry_tasks": 100,
+      "n_bench_task_dirs": 100,
+      "in_registry_not_on_disk": [],
+      "on_disk_not_in_registry": [],
+      "total_bench_samples": 500
+    },
+    "unanalysable": [],
+    "skipped_files": [
+      {
+        "file": "Out_of_Domain_50_part1.py.orig",
+        "reason": "not a .py module; excluded from the audit",
+        "sha256": "8fb526b337cc75ba802a30dd048145f78fd086e42efb1eb4f015f0d9750f4a49"
+      }
+    ]
+  },
+  "whole_frame_comparison_families": [
+    "G-193",
+    "G-21",
+    "O-12",
+    "O-14",
+    "O-21",
+    "O-23",
+    "O-25",
+    "O-27",
+    "O-29",
+    "O-30",
+    "O-33",
+    "O-34",
+    "O-37",
+    "O-47",
+    "O-62"
+  ],
+  "limitations": [
+    "Static colour detection is the audit tool heuristic, not runtime failure measurement.",
+    "Frame classes describe the frames supplied to task methods; the default loader caps these at 100 evenly sampled frames.",
+    "Renderer source is active uncommitted work, so interface hashes must be refreshed when implementation begins.",
+    "No claim of successful transfer evaluation is made."
+  ],
+  "families": [
+    {
+      "family": "G-131",
+      "task_dir": "G-131_select_next_figure_increasing_size_sequence_data-generator",
+      "evaluator_class": "SelectNextFigureIncreasingEvaluator",
+      "part_file": "In_Domain_50_part2.py",
+      "line_span": [
+        1996,
+        2206
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "pattern": 0.4,
+        "shape_type": 0.3,
+        "selection": 0.2,
+        "annotation": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-134",
+      "task_dir": "G-134_select_next_figure_large_small_alternating_sequence_data-generator",
+      "evaluator_class": "SelectNextFigureLargeSmallEvaluator",
+      "part_file": "In_Domain_50_part2.py",
+      "line_span": [
+        2208,
+        2456
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame",
+        "gt_first_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "pattern": 0.4,
+        "shape_type": 0.3,
+        "size": 0.2,
+        "annotation": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-135",
+      "task_dir": "G-135_select_next_figure_small_large_alternating_sequence_data-generator",
+      "evaluator_class": "SelectNextFigureAlternatingEvaluator",
+      "part_file": "Out_of_Domain_50_part1.py",
+      "line_span": [
+        810,
+        1085
+      ],
+      "split": "Out_of_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "pattern_recognition": 0.4,
+        "selection_correctness": 0.35,
+        "marking_accuracy": 0.15,
+        "animation_quality": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-136",
+      "task_dir": "G-136_locate_point_in_overlapping_area_data-generator",
+      "evaluator_class": "LocatePointInOverlappingAreaEvaluator",
+      "part_file": "Out_of_Domain_50_part1.py",
+      "line_span": [
+        1087,
+        1370
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "overlap_identification": 0.3,
+        "point_containment": 0.35,
+        "marking_completeness": 0.2,
+        "marking_accuracy": 0.15
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-138",
+      "task_dir": "G-138_spot_unique_non_repeated_color_data-generator",
+      "evaluator_class": "SpotUniqueColorEvaluator",
+      "part_file": "In_Domain_50_part2.py",
+      "line_span": [
+        2458,
+        2670
+      ],
+      "split": "In_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "uniqueness": 0.5,
+        "localization": 0.3,
+        "annotation": 0.15,
+        "understanding": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-13",
+      "task_dir": "G-13_grid_number_sequence_data-generator",
+      "evaluator_class": "GridNumberSequenceEvaluator",
+      "part_file": "In_Domain_50_part1.py",
+      "line_span": [
+        657,
+        793
+      ],
+      "split": "In_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": true,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "sequence": 0.35,
+        "path_optimal": 0.35,
+        "movement": 0.2,
+        "completeness": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-140",
+      "task_dir": "G-140_locate_topmost_unobscured_figure_data-generator",
+      "evaluator_class": "LocateTopmostFigureEvaluator",
+      "part_file": "Out_of_Domain_50_part1.py",
+      "line_span": [
+        1373,
+        1563
+      ],
+      "split": "Out_of_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "z_order_identification": 0.45,
+        "outline_accuracy": 0.3,
+        "marking_uniqueness": 0.15,
+        "visual_clarity": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-147",
+      "task_dir": "G-147_identify_unique_figure_in_uniform_set_data-generator",
+      "evaluator_class": "IdentifyUniqueFigureEvaluator",
+      "part_file": "Out_of_Domain_50_part1.py",
+      "line_span": [
+        1566,
+        1820
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "shape_recognition": 0.4,
+        "marking_precision": 0.35,
+        "marking_quality": 0.15,
+        "scene_preservation": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-158",
+      "task_dir": "G-158_identify_all_hollow_points_data-generator",
+      "evaluator_class": "IdentifyAllHollowPointsEvaluator",
+      "part_file": "In_Domain_50_part3.py",
+      "line_span": [
+        11,
+        170
+      ],
+      "split": "In_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "identification": 0.4,
+        "completeness": 0.3,
+        "position": 0.2,
+        "annotation": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-15",
+      "task_dir": "G-15_grid_avoid_obstacles_data-generator",
+      "evaluator_class": "GridAvoidObstaclesEvaluator",
+      "part_file": "In_Domain_50_part1.py",
+      "line_span": [
+        795,
+        1045
+      ],
+      "split": "In_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "completion": 0.45,
+        "grid_preserved": 0.3,
+        "avoidance": 0.15,
+        "movement": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-160",
+      "task_dir": "G-160_circle_largest_numerical_value_data-generator",
+      "evaluator_class": "CircleLargestNumericalValueEvaluator",
+      "part_file": "Out_of_Domain_50_part1.py",
+      "line_span": [
+        1823,
+        2022
+      ],
+      "split": "Out_of_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "numerical_identification": 0.4,
+        "circle_position": 0.3,
+        "circle_style": 0.2,
+        "animation_quality": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-161",
+      "task_dir": "G-161_mark_second_largest_shape_data-generator",
+      "evaluator_class": "MarkSecondLargestShapeEvaluator",
+      "part_file": "Out_of_Domain_50_part1.py",
+      "line_span": [
+        2025,
+        2282
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "size_recognition": 0.4,
+        "marking_precision": 0.35,
+        "marking_quality": 0.15,
+        "scene_preservation": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-167",
+      "task_dir": "G-167_select_longest_polygon_side_data-generator",
+      "evaluator_class": "SelectLongestPolygonSideEvaluator",
+      "part_file": "Out_of_Domain_50_part1.py",
+      "line_span": [
+        2285,
+        2502
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "longest_side_identification": 0.5,
+        "marking_position": 0.25,
+        "marking_uniqueness": 0.15,
+        "visual_quality": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-168",
+      "task_dir": "G-168_identify_nearest_to_square_rectangle_data-generator",
+      "evaluator_class": "IdentifyNearestSquareRectangleEvaluator",
+      "part_file": "Out_of_Domain_50_part2.py",
+      "line_span": [
+        11,
+        170
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "aspect_ratio": 0.5,
+        "uniqueness": 0.2,
+        "position": 0.2,
+        "annotation": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-169",
+      "task_dir": "G-169_locate_intersection_of_segments_data-generator",
+      "evaluator_class": "LocateSegmentIntersectionEvaluator",
+      "part_file": "Out_of_Domain_50_part2.py",
+      "line_span": [
+        173,
+        305
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "calculation": 0.6,
+        "position": 0.25,
+        "annotation": 0.1,
+        "uniqueness": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-16",
+      "task_dir": "G-16_grid_go_through_block_data-generator",
+      "evaluator_class": "GridGoThroughBlockEvaluator",
+      "part_file": "In_Domain_50_part1.py",
+      "line_span": [
+        1047,
+        1211
+      ],
+      "split": "In_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": true,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "block_visit": 0.4,
+        "path_optimal": 0.3,
+        "completion": 0.2,
+        "movement": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-174",
+      "task_dir": "G-174_arrange_circles_by_circumference_data-generator",
+      "evaluator_class": "ArrangeCirclesByCircumferenceEvaluator",
+      "part_file": "Out_of_Domain_50_part2.py",
+      "line_span": [
+        307,
+        455
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "grayscale_only",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "sorting_correctness": 0.4,
+        "layout_accuracy": 0.3,
+        "object_fidelity": 0.2,
+        "completeness": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-189",
+      "task_dir": "G-189_draw_midpoint_perpendicular_line_data-generator",
+      "evaluator_class": "DrawMidpointPerpendicularEvaluator",
+      "part_file": "Out_of_Domain_50_part2.py",
+      "line_span": [
+        457,
+        575
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "midpoint": 0.4,
+        "position": 0.3,
+        "range": 0.2,
+        "visual": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-18",
+      "task_dir": "G-18_grid_shortest_path_data-generator",
+      "evaluator_class": "GridShortestPathEvaluator",
+      "part_file": "In_Domain_50_part1.py",
+      "line_span": [
+        1213,
+        1379
+      ],
+      "split": "In_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": true,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "path_optimal": 0.5,
+        "completion": 0.25,
+        "movement": 0.15,
+        "fidelity": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-193",
+      "task_dir": "G-193_draw_next_sized_shape_data-generator",
+      "evaluator_class": "DrawNextSizedShapeEvaluator",
+      "part_file": "Out_of_Domain_50_part2.py",
+      "line_span": [
+        577,
+        879
+      ],
+      "split": "Out_of_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "pattern_recognition": 0.3,
+        "figure_drawing": 0.35,
+        "label_accuracy": 0.25,
+        "animation_quality": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-194",
+      "task_dir": "G-194_construct_concentric_ring_data-generator",
+      "evaluator_class": "ConstructConcentricRingEvaluator",
+      "part_file": "In_Domain_50_part3.py",
+      "line_span": [
+        172,
+        381
+      ],
+      "split": "In_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "center": 0.35,
+        "fidelity": 0.35,
+        "structure": 0.2,
+        "smoothness": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-202",
+      "task_dir": "G-202_mark_wave_peaks_data-generator",
+      "evaluator_class": "MarkWavePeaksEvaluator",
+      "part_file": "Out_of_Domain_50_part2.py",
+      "line_span": [
+        881,
+        1199
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "peak_identification": 0.4,
+        "marking_position": 0.3,
+        "marking_style": 0.2,
+        "animation_quality": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-206",
+      "task_dir": "G-206_identify_pentagons_data-generator",
+      "evaluator_class": "IdentifyPentagonsEvaluator",
+      "part_file": "Out_of_Domain_50_part2.py",
+      "line_span": [
+        1201,
+        1355
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "edge_count": 0.4,
+        "marking": 0.35,
+        "quality": 0.15,
+        "fidelity": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-212",
+      "task_dir": "G-212_find_incorrect_arrow_direction_data-generator",
+      "evaluator_class": "FindIncorrectArrowDirectionEvaluator",
+      "part_file": "Out_of_Domain_50_part2.py",
+      "line_span": [
+        1357,
+        1600
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "arrow_identification": 0.5,
+        "marking_standardization": 0.3,
+        "marking_precision": 0.15,
+        "element_preservation": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-217",
+      "task_dir": "G-217_circle_central_dot_data-generator",
+      "evaluator_class": "CircleCentralDotEvaluator",
+      "part_file": "Out_of_Domain_50_part2.py",
+      "line_span": [
+        1603,
+        1887
+      ],
+      "split": "Out_of_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "center_identification": 0.5,
+        "marking_accuracy": 0.3,
+        "marking_appearance": 0.15,
+        "scene_preservation": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-218",
+      "task_dir": "G-218_identify_largest_angle_in_triangle_data-generator",
+      "evaluator_class": "IdentifyLargestAngleEvaluator",
+      "part_file": "Out_of_Domain_50_part2.py",
+      "line_span": [
+        1890,
+        2188
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "angle_recognition": 0.4,
+        "marking_position": 0.35,
+        "marking_specification": 0.15,
+        "triangle_preservation": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-219",
+      "task_dir": "G-219_select_leftmost_shape_data-generator",
+      "evaluator_class": "SelectLeftmostShapeEvaluator",
+      "part_file": "Out_of_Domain_50_part3.py",
+      "line_span": [
+        12,
+        206
+      ],
+      "split": "Out_of_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "position_identification": 0.45,
+        "marking_precision": 0.3,
+        "marking_quality": 0.15,
+        "scene_preservation": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-21",
+      "task_dir": "G-21_multiple_occlusions_vertical_data-generator",
+      "evaluator_class": "MultipleOcclusionsVerticalEvaluator",
+      "part_file": "In_Domain_50_part1.py",
+      "line_span": [
+        1381,
+        1526
+      ],
+      "split": "In_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "occlusion": 0.35,
+        "permanence": 0.3,
+        "motion": 0.2,
+        "consistency": 0.15
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-221",
+      "task_dir": "G-221_outline_innermost_square_data-generator",
+      "evaluator_class": "OutlineInnermostSquareEvaluator",
+      "part_file": "Out_of_Domain_50_part3.py",
+      "line_span": [
+        209,
+        484
+      ],
+      "split": "Out_of_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "concentric_structure": 0.4,
+        "color_preservation": 0.35,
+        "outline_addition": 0.2,
+        "element_preservation": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-222",
+      "task_dir": "G-222_mark_tangent_point_of_circles_data-generator",
+      "evaluator_class": "MarkTangentPointEvaluator",
+      "part_file": "Out_of_Domain_50_part3.py",
+      "line_span": [
+        486,
+        645
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "grayscale_only",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "pair_id": 0.4,
+        "calculation": 0.4,
+        "position": 0.15,
+        "annotation": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-223",
+      "task_dir": "G-223_highlight_horizontal_lines_data-generator",
+      "evaluator_class": "HighlightHorizontalLinesEvaluator",
+      "part_file": "Out_of_Domain_50_part3.py",
+      "line_span": [
+        648,
+        819
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "grayscale_only",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "identification": 0.4,
+        "completeness": 0.3,
+        "position": 0.2,
+        "annotation": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-240",
+      "task_dir": "G-240_add_borders_to_unbordered_shapes_data-generator",
+      "evaluator_class": "AddBordersToUnborderedEvaluator",
+      "part_file": "Out_of_Domain_50_part3.py",
+      "line_span": [
+        821,
+        1163
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "relative_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "border_identification": 0.4,
+        "border_addition": 0.35,
+        "border_appearance": 0.15,
+        "scene_preservation": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-247",
+      "task_dir": "G-247_identify_chinese_character_data-generator",
+      "evaluator_class": "IdentifyChineseCharacterEvaluator",
+      "part_file": "Out_of_Domain_50_part3.py",
+      "line_span": [
+        1166,
+        1341
+      ],
+      "split": "Out_of_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "character_recognition": 0.45,
+        "marking_target": 0.3,
+        "marking_position": 0.15,
+        "marking_specification": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-248",
+      "task_dir": "G-248_mark_asymmetrical_shape_data-generator",
+      "evaluator_class": "MarkAsymmetricalShapeEvaluator",
+      "part_file": "Out_of_Domain_50_part3.py",
+      "line_span": [
+        1344,
+        1631
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "symmetry_identification": 0.45,
+        "marking_precision": 0.3,
+        "marking_quality": 0.15,
+        "scene_preservation": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-24",
+      "task_dir": "G-24_separate_objects_no_spin_data-generator",
+      "evaluator_class": "SeparateObjectsNoSpinEvaluator",
+      "part_file": "Out_of_Domain_50_part1.py",
+      "line_span": [
+        11,
+        214
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "alignment": 0.35,
+        "no_rotation": 0.3,
+        "movement": 0.2,
+        "fidelity": 0.15
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-250",
+      "task_dir": "G-250_color_triple_intersection_red_data-generator",
+      "evaluator_class": "ColorTripleIntersectionEvaluator",
+      "part_file": "Out_of_Domain_50_part3.py",
+      "line_span": [
+        1633,
+        1755
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "triple_intersection_identification": 0.4,
+        "fill_coverage": 0.3,
+        "fill_precision": 0.2,
+        "visual_quality": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-25",
+      "task_dir": "G-25_seperate_object_spinning_data-generator",
+      "evaluator_class": "SeparateObjectsSpinningEvaluator",
+      "part_file": "In_Domain_50_part1.py",
+      "line_span": [
+        1528,
+        1803
+      ],
+      "split": "In_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "rotation": 0.4,
+        "alignment": 0.3,
+        "order": 0.2,
+        "fidelity": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-273",
+      "task_dir": "G-273_high_density_liquid_data-generator",
+      "evaluator_class": "HighDensityLiquidEvaluator",
+      "part_file": "Out_of_Domain_50_part3.py",
+      "line_span": [
+        1757,
+        2056
+      ],
+      "split": "Out_of_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "physics_reasoning": 0.45,
+        "marking_correctness": 0.3,
+        "marking_standardization": 0.2,
+        "element_preservation": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-29",
+      "task_dir": "G-29_chart_extreme_with_data_data-generator",
+      "evaluator_class": "ChartExtremeEvaluator",
+      "part_file": "In_Domain_50_part2.py",
+      "line_span": [
+        11,
+        221
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "extreme_id": 0.4,
+        "marking": 0.35,
+        "visual": 0.15,
+        "fidelity": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-31",
+      "task_dir": "G-31_directed_graph_navigation_data-generator",
+      "evaluator_class": "DirectedGraphNavigationEvaluator",
+      "part_file": "In_Domain_50_part2.py",
+      "line_span": [
+        224,
+        513
+      ],
+      "split": "In_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "completion": 0.35,
+        "circles_preserved": 0.5,
+        "path_quality": 0.15
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-39",
+      "task_dir": "G-39_attention_shift_different_data-generator",
+      "evaluator_class": "AttentionShiftEvaluator",
+      "part_file": "In_Domain_50_part2.py",
+      "line_span": [
+        516,
+        830
+      ],
+      "split": "In_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "objects_preserved": 0.45,
+        "green_box_shifted": 0.4,
+        "box_fidelity": 0.15
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-3",
+      "task_dir": "G-3_stable_sort_data-generator",
+      "evaluator_class": "StableSortEvaluator",
+      "part_file": "In_Domain_50_part1.py",
+      "line_span": [
+        11,
+        189
+      ],
+      "split": "In_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "classification": 0.3,
+        "order": 0.3,
+        "fidelity": 0.3,
+        "layout": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-41",
+      "task_dir": "G-41_grid_highest_cost_data-generator",
+      "evaluator_class": "GridHighestCostEvaluator",
+      "part_file": "In_Domain_50_part2.py",
+      "line_span": [
+        833,
+        1109
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "completion": 0.45,
+        "grid_preserved": 0.35,
+        "movement": 0.2
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-43",
+      "task_dir": "G-43_understand_scene_structure_data-generator",
+      "evaluator_class": "UnderstandSceneStructureEvaluator",
+      "part_file": "In_Domain_50_part2.py",
+      "line_span": [
+        1112,
+        1299
+      ],
+      "split": "In_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "room_id": 0.5,
+        "marking": 0.3,
+        "visual": 0.15,
+        "fidelity": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-45",
+      "task_dir": "G-45_key_door_matching_data-generator",
+      "evaluator_class": "KeyDoorMatchingEvaluator",
+      "part_file": "In_Domain_50_part2.py",
+      "line_span": [
+        1301,
+        1811
+      ],
+      "split": "In_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "agent_movement": 0.3,
+        "key_collected": 0.35,
+        "door_reached": 0.25,
+        "sequence": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-47",
+      "task_dir": "G-47_multiple_keys_for_one_door_data-generator",
+      "evaluator_class": "MultipleKeysForOneDoorEvaluator",
+      "part_file": "Out_of_Domain_50_part1.py",
+      "line_span": [
+        216,
+        483
+      ],
+      "split": "Out_of_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "key_collection": 0.3,
+        "order_optimization": 0.25,
+        "path_efficiency": 0.25,
+        "movement_legality": 0.2
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-51",
+      "task_dir": "G-51_predict_next_color_data-generator",
+      "evaluator_class": "PredictNextColorEvaluator",
+      "part_file": "In_Domain_50_part2.py",
+      "line_span": [
+        1813,
+        1993
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "pattern": 0.5,
+        "color": 0.3,
+        "visual": 0.15,
+        "understanding": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-54",
+      "task_dir": "G-54_connecting_color_data-generator",
+      "evaluator_class": "ConnectingColorEvaluator",
+      "part_file": "Out_of_Domain_50_part1.py",
+      "line_span": [
+        485,
+        808
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame",
+        "gt_first_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "object_preservation": 0.2,
+        "correct_connections": 0.5,
+        "no_wrong_connections": 0.3
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-5",
+      "task_dir": "G-5_multi_object_placement_data-generator",
+      "evaluator_class": "MultiObjectPlacementEvaluator",
+      "part_file": "In_Domain_50_part1.py",
+      "line_span": [
+        191,
+        375
+      ],
+      "split": "In_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "color_matching": 0.3,
+        "alignment": 0.25,
+        "path": 0.2,
+        "fidelity": 0.15,
+        "star_invariance": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-8",
+      "task_dir": "G-8_track_object_movement_data-generator",
+      "evaluator_class": "TrackObjectMovementEvaluator",
+      "part_file": "In_Domain_50_part1.py",
+      "line_span": [
+        377,
+        530
+      ],
+      "split": "In_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "tracking": 0.1,
+        "horizontal": 0.1,
+        "alignment": 0.6,
+        "identification": 0.1,
+        "fidelity": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "G-9",
+      "task_dir": "G-9_identify_objects_in_region_data-generator",
+      "evaluator_class": "IdentifyObjectsInRegionEvaluator",
+      "part_file": "In_Domain_50_part1.py",
+      "line_span": [
+        532,
+        655
+      ],
+      "split": "In_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "region": 0.3,
+        "shape": 0.3,
+        "completeness": 0.25,
+        "border_quality": 0.15
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-10",
+      "task_dir": "O-10_shape_outline_fill_data-generator",
+      "evaluator_class": "ShapeOutlineFillEvaluator",
+      "part_file": "In_Domain_50_part3.py",
+      "line_span": [
+        383,
+        548
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "grayscale_only",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "first_row_preserved": 0.45,
+        "bottom_right_correct": 0.35,
+        "shape_preserved": 0.2
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-11",
+      "task_dir": "O-11_shape_color_then_move_data-generator",
+      "evaluator_class": "ShapeColorThenMoveEvaluator",
+      "part_file": "Out_of_Domain_50_part4.py",
+      "line_span": [
+        704,
+        890
+      ],
+      "split": "Out_of_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "relative_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "first_row_preservation": 0.4,
+        "second_row_completion": 0.35,
+        "color_accuracy": 0.2,
+        "shape_count": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-12",
+      "task_dir": "O-12_shape_color_then_scale_data-generator",
+      "evaluator_class": "ShapeColorThenScaleEvaluator",
+      "part_file": "In_Domain_50_part3.py",
+      "line_span": [
+        551,
+        676
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "relative_colour",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "two_step_rule": 0.3,
+        "first_step": 0.25,
+        "second_step": 0.25,
+        "sequence": 0.2
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-13",
+      "task_dir": "O-13_shape_outline_then_move_data-generator",
+      "evaluator_class": "ShapeOutlineThenMoveEvaluator",
+      "part_file": "In_Domain_50_part3.py",
+      "line_span": [
+        679,
+        798
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "grayscale_only",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "two_step_rule": 0.3,
+        "first_step": 0.25,
+        "second_step": 0.25,
+        "sequence": 0.2
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-14",
+      "task_dir": "O-14_shape_scale_then_outline_data-generator",
+      "evaluator_class": "ShapeScaleThenOutlineEvaluator",
+      "part_file": "In_Domain_50_part3.py",
+      "line_span": [
+        801,
+        915
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "grayscale_only",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "two_step_rule": 0.3,
+        "first_step": 0.25,
+        "second_step": 0.25,
+        "sequence": 0.2
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-15",
+      "task_dir": "O-15_ball_bounces_given_time_data-generator",
+      "evaluator_class": "BallBounceEvaluator",
+      "part_file": "In_Domain_50_part3.py",
+      "line_span": [
+        918,
+        1068
+      ],
+      "split": "In_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": true,
+      "gt_inputs_read": [],
+      "colour_dependence": "grayscale_only",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "bounce_count": 0.3,
+        "physics": 0.35,
+        "trajectory": 0.25,
+        "smoothness": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-16",
+      "task_dir": "O-16_color_addition_data-generator",
+      "evaluator_class": "ColorAdditionEvaluator",
+      "part_file": "In_Domain_50_part3.py",
+      "line_span": [
+        1071,
+        1221
+      ],
+      "split": "In_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "mixing": 0.4,
+        "movement": 0.3,
+        "overlap": 0.2,
+        "fidelity": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-18",
+      "task_dir": "O-18_glass_refraction_data-generator",
+      "evaluator_class": "GlassRefractionEvaluator",
+      "part_file": "In_Domain_50_part3.py",
+      "line_span": [
+        1224,
+        1362
+      ],
+      "split": "In_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "snells_law": 0.5,
+        "ray_direction": 0.3,
+        "ray_completeness": 0.15,
+        "scene_fidelity": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-19",
+      "task_dir": "O-19_mirror_reflection_data-generator",
+      "evaluator_class": "MirrorReflectionEvaluator",
+      "part_file": "In_Domain_50_part3.py",
+      "line_span": [
+        1364,
+        1525
+      ],
+      "split": "In_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "reflection_angle": 0.4,
+        "symmetry": 0.3,
+        "ray_extension": 0.2,
+        "starting_point": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-21",
+      "task_dir": "O-21_construction_blueprint_data-generator",
+      "evaluator_class": "ConstructionBlueprintEvaluator",
+      "part_file": "In_Domain_50_part4.py",
+      "line_span": [
+        11,
+        157
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "piece_selection": 0.4,
+        "shape_matching": 0.3,
+        "placement": 0.2,
+        "integrity": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-22",
+      "task_dir": "O-22_construction_stack_data-generator",
+      "evaluator_class": "ConstructionStackEvaluator",
+      "part_file": "Out_of_Domain_50_part4.py",
+      "line_span": [
+        892,
+        1335
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "relative_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "target_preservation": 0.25,
+        "final_state": 0.4,
+        "source_changed": 0.2,
+        "movement_detection": 0.15
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-23",
+      "task_dir": "O-23_domino_chain_branch_path_prediction_data-generator",
+      "evaluator_class": "DominoChainBranchEvaluator",
+      "part_file": "In_Domain_50_part4.py",
+      "line_span": [
+        159,
+        309
+      ],
+      "split": "In_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "fallen_domino": 0.4,
+        "gap_rule": 0.3,
+        "chain_sequence": 0.2,
+        "fall_direction": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-24",
+      "task_dir": "O-24_domino_chain_gap_analysis_data-generator",
+      "evaluator_class": "DominoChainGapEvaluator",
+      "part_file": "In_Domain_50_part4.py",
+      "line_span": [
+        312,
+        449
+      ],
+      "split": "In_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": true,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "gap_identification": 0.4,
+        "last_fallen": 0.35,
+        "domino_state": 0.15,
+        "animation_quality": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-25",
+      "task_dir": "O-25_LEGO_construction_assembly_data-generator",
+      "evaluator_class": "LEGOConstructionEvaluator",
+      "part_file": "In_Domain_50_part4.py",
+      "line_span": [
+        452,
+        563
+      ],
+      "split": "In_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "position": 0.35,
+        "stud_alignment": 0.3,
+        "rotation": 0.2,
+        "connection": 0.15
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-27",
+      "task_dir": "O-27_move_2_object_to_2_target_data-generator",
+      "evaluator_class": "MoveObjectsToTargetEvaluator",
+      "part_file": "Out_of_Domain_50_part4.py",
+      "line_span": [
+        1337,
+        1505
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "color_matching": 0.5,
+        "path_motion": 0.15,
+        "synchronization": 0.2,
+        "completeness": 0.15
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-29",
+      "task_dir": "O-29_ballcolor_data-generator",
+      "evaluator_class": "BallColorEvaluator",
+      "part_file": "In_Domain_50_part4.py",
+      "line_span": [
+        565,
+        685
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "red_dominance": 0.3,
+        "merge_rule": 0.35,
+        "conservation": 0.25,
+        "completeness": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-2",
+      "task_dir": "O-2_pigment_color_mixing_subtractive_data-generator",
+      "evaluator_class": "PigmentColorMixingEvaluator",
+      "part_file": "Out_of_Domain_50_part3.py",
+      "line_span": [
+        2058,
+        2280
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "mixing_correctness": 0.6,
+        "fill_accuracy": 0.25,
+        "scene_preservation": 0.1,
+        "visual_quality": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-30",
+      "task_dir": "O-30_bookshelf_data-generator",
+      "evaluator_class": "BookshelfEvaluator",
+      "part_file": "In_Domain_50_part4.py",
+      "line_span": [
+        688,
+        961
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "none",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "cluster_identification": 0.3,
+        "height_calculation": 0.25,
+        "matching_insertion": 0.3,
+        "sorting": 0.15
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-31",
+      "task_dir": "O-31_ball_eating_data-generator",
+      "evaluator_class": "BallEatingEvaluator",
+      "part_file": "In_Domain_50_part4.py",
+      "line_span": [
+        964,
+        1105
+      ],
+      "split": "In_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "all_eaten": 0.5,
+        "growth": 0.3,
+        "animation": 0.2
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-32",
+      "task_dir": "O-32_rolling_ball_data-generator",
+      "evaluator_class": "RollingBallEvaluator",
+      "part_file": "In_Domain_50_part4.py",
+      "line_span": [
+        1108,
+        1290
+      ],
+      "split": "In_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "trajectory": 0.5,
+        "smoothness": 0.15,
+        "physics": 0.2,
+        "final_state": 0.15
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-33",
+      "task_dir": "O-33_counting_object_data-generator",
+      "evaluator_class": "CountingObjectEvaluator",
+      "part_file": "In_Domain_50_part4.py",
+      "line_span": [
+        1293,
+        1413
+      ],
+      "split": "In_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "grayscale_only",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "count_accuracy": 0.5,
+        "completeness": 0.25,
+        "uniqueness": 0.15,
+        "systematic": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-34",
+      "task_dir": "O-34_dot_to_dot_task_data-generator",
+      "evaluator_class": "DotToDotEvaluator",
+      "part_file": "In_Domain_50_part4.py",
+      "line_span": [
+        1416,
+        1558
+      ],
+      "split": "In_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "connection_order": 0.4,
+        "completeness": 0.3,
+        "line_quality": 0.2,
+        "visual_fidelity": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-36",
+      "task_dir": "O-36_grid_shift_data-generator",
+      "evaluator_class": "GridShiftEvaluator",
+      "part_file": "In_Domain_50_part5.py",
+      "line_span": [
+        12,
+        448
+      ],
+      "split": "In_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {},
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-37",
+      "task_dir": "O-37_light_sequence_data-generator",
+      "evaluator_class": "LightSequenceEvaluator",
+      "part_file": "In_Domain_50_part5.py",
+      "line_span": [
+        451,
+        784
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame",
+        "gt_first_frame"
+      ],
+      "colour_dependence": "grayscale_only",
+      "compares_whole_frame_pixels": true,
+      "weights": {},
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-38",
+      "task_dir": "O-38_majority_color_data-generator",
+      "evaluator_class": "MajorityColorEvaluator",
+      "part_file": "In_Domain_50_part5.py",
+      "line_span": [
+        787,
+        1003
+      ],
+      "split": "In_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {},
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-39",
+      "task_dir": "O-39_maze_data-generator",
+      "evaluator_class": "MazePathfindingEvaluator",
+      "part_file": "Out_of_Domain_50_part4.py",
+      "line_span": [
+        1507,
+        1709
+      ],
+      "split": "Out_of_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "path_validity": 0.45,
+        "path_completeness": 0.3,
+        "navigation_accuracy": 0.2,
+        "element_preservation": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-43",
+      "task_dir": "O-43_object_subtraction_data-generator",
+      "evaluator_class": "ObjectSubtractionEvaluator",
+      "part_file": "Out_of_Domain_50_part4.py",
+      "line_span": [
+        1712,
+        1902
+      ],
+      "split": "Out_of_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "relative_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "identification": 0.4,
+        "deletion_completeness": 0.3,
+        "preservation": 0.2,
+        "selective_accuracy": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-44",
+      "task_dir": "O-44_rotation_puzzle_data-generator",
+      "evaluator_class": "RotationPuzzleEvaluator",
+      "part_file": "In_Domain_50_part5.py",
+      "line_span": [
+        1006,
+        1179
+      ],
+      "split": "In_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {},
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-45",
+      "task_dir": "O-45_sequence_completion_data-generator",
+      "evaluator_class": "SequenceCompletionEvaluator",
+      "part_file": "In_Domain_50_part5.py",
+      "line_span": [
+        1182,
+        1502
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "final_frame_only",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame",
+        "gt_first_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {},
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-46",
+      "task_dir": "O-46_shape_sorter_data-generator",
+      "evaluator_class": "ShapeSorterEvaluator",
+      "part_file": "Out_of_Domain_50_part4.py",
+      "line_span": [
+        1905,
+        2028
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "relative_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "shapes_moved_to_right": 0.5,
+        "left_side_cleared": 0.3,
+        "no_new_shapes": 0.2
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-47",
+      "task_dir": "O-47_sliding_puzzle_data-generator",
+      "evaluator_class": "SlidingPuzzleEvaluator",
+      "part_file": "In_Domain_50_part5.py",
+      "line_span": [
+        1505,
+        1736
+      ],
+      "split": "In_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "grayscale_only",
+      "compares_whole_frame_pixels": true,
+      "weights": {},
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-49",
+      "task_dir": "O-49_symmetry_completion_data-generator",
+      "evaluator_class": "SymmetryCompletionEvaluator",
+      "part_file": "Out_of_Domain_50_part4.py",
+      "line_span": [
+        2031,
+        2318
+      ],
+      "split": "Out_of_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame",
+        "gt_first_frame"
+      ],
+      "colour_dependence": "relative_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "block_preservation": 0.4,
+        "symmetry_accuracy": 0.35,
+        "fill_correctness": 0.2,
+        "color_consistency": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-52",
+      "task_dir": "O-52_traffic_light_data-generator",
+      "evaluator_class": "TrafficLightEvaluator",
+      "part_file": "In_Domain_50_part5.py",
+      "line_span": [
+        1739,
+        1927
+      ],
+      "split": "In_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {},
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-53",
+      "task_dir": "O-53_clock_data-generator",
+      "evaluator_class": "ClockTimeEvaluator",
+      "part_file": "In_Domain_50_part5.py",
+      "line_span": [
+        1930,
+        2137
+      ],
+      "split": "In_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "grayscale_only",
+      "compares_whole_frame_pixels": false,
+      "weights": {},
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-54",
+      "task_dir": "O-54_control_panel_data-generator",
+      "evaluator_class": "ControlPanelEvaluator",
+      "part_file": "Out_of_Domain_50_part5.py",
+      "line_span": [
+        12,
+        249
+      ],
+      "split": "Out_of_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "state_matching": 0.45,
+        "smoothness": 0.25,
+        "identification": 0.2,
+        "preservation": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-55",
+      "task_dir": "O-55_rotation_data-generator",
+      "evaluator_class": "RotationEvaluator",
+      "part_file": "In_Domain_50_part5.py",
+      "line_span": [
+        2140,
+        2288
+      ],
+      "split": "In_Domain",
+      "category": "Spatiality",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {},
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-56",
+      "task_dir": "O-56_raven_data-generator",
+      "evaluator_class": "RavenMatrixEvaluator",
+      "part_file": "Out_of_Domain_50_part5.py",
+      "line_span": [
+        252,
+        505
+      ],
+      "split": "Out_of_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame",
+        "gt_first_frame"
+      ],
+      "colour_dependence": "grayscale_only",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "preservation": 0.4,
+        "answer_correct": 0.4,
+        "answer_has_content": 0.15,
+        "grid_structure": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-58",
+      "task_dir": "O-58_symbol_delete_data-generator",
+      "evaluator_class": "SymbolDeleteEvaluator",
+      "part_file": "Out_of_Domain_50_part5.py",
+      "line_span": [
+        508,
+        685
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "deletion_accuracy": 0.4,
+        "reorganization": 0.3,
+        "order_preservation": 0.2,
+        "symbol_fidelity": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-59",
+      "task_dir": "O-59_symbol_insert_data-generator",
+      "evaluator_class": "SymbolInsertEvaluator",
+      "part_file": "Out_of_Domain_50_part5.py",
+      "line_span": [
+        688,
+        844
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "position_accuracy": 0.4,
+        "symbol_identification": 0.3,
+        "sequence_adjustment": 0.25,
+        "layout_accuracy": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-5",
+      "task_dir": "O-5_symbol_deletion_data-generator",
+      "evaluator_class": "SymbolDeletionEvaluator",
+      "part_file": "Out_of_Domain_50_part4.py",
+      "line_span": [
+        13,
+        279
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "deletion_accuracy": 0.4,
+        "symbol_preservation": 0.35,
+        "order_preservation": 0.15,
+        "layout_alignment": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-60",
+      "task_dir": "O-60_symbol_substitute_data-generator",
+      "evaluator_class": "SymbolSubstituteEvaluator",
+      "part_file": "Out_of_Domain_50_part5.py",
+      "line_span": [
+        847,
+        1013
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "all_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "count_preservation": 0.4,
+        "symbol_preservation": 0.35,
+        "substitution_occurred": 0.2,
+        "animation_quality": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-61",
+      "task_dir": "O-61_symbol_edit_data-generator",
+      "evaluator_class": "SymbolEditConstraintEvaluator",
+      "part_file": "Out_of_Domain_50_part5.py",
+      "line_span": [
+        1016,
+        1273
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "original_preservation": 0.45,
+        "insertion_occurred": 0.35,
+        "count_correctness": 0.15,
+        "layout_accuracy": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-62",
+      "task_dir": "O-62_gravity_physics_data-generator",
+      "evaluator_class": "GravityPhysicsEvaluator",
+      "part_file": "Out_of_Domain_50_part5.py",
+      "line_span": [
+        1276,
+        1445
+      ],
+      "split": "Out_of_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": true,
+      "weights": {
+        "physics_accuracy": 0.5,
+        "final_position": 0.3,
+        "motion_quality": 0.15,
+        "visual_preservation": 0.05
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-64",
+      "task_dir": "O-64_animal_matching_data-generator",
+      "evaluator_class": "AnimalMatchingEvaluator",
+      "part_file": "Out_of_Domain_50_part5.py",
+      "line_span": [
+        1448,
+        1612
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "identification": 0.3,
+        "matching": 0.35,
+        "alignment": 0.25,
+        "appearance": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-65",
+      "task_dir": "O-65_animal_size_sorting_data-generator",
+      "evaluator_class": "AnimalSizeSortingEvaluator",
+      "part_file": "Out_of_Domain_50_part5.py",
+      "line_span": [
+        1615,
+        1764
+      ],
+      "split": "Out_of_Domain",
+      "category": "Perception",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "sorting": 0.4,
+        "alignment": 0.3,
+        "fidelity": 0.2,
+        "completeness": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-6",
+      "task_dir": "O-6_2d_geometric_transformation_data-generator",
+      "evaluator_class": "GeometricTransformationEvaluator",
+      "part_file": "Out_of_Domain_50_part4.py",
+      "line_span": [
+        282,
+        482
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "relative_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "rotation_center": 0.3,
+        "rotation_angle": 0.35,
+        "position_alignment": 0.25,
+        "shape_fidelity": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-75",
+      "task_dir": "O-75_communicating_vessels_data-generator",
+      "evaluator_class": "CommunicatingVesselsEvaluator",
+      "part_file": "In_Domain_50_part5.py",
+      "line_span": [
+        2291,
+        2555
+      ],
+      "split": "In_Domain",
+      "category": "Knowledge",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "relative_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {},
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-85",
+      "task_dir": "O-85_2d_object_rotation_data-generator",
+      "evaluator_class": "ObjectRotation2DEvaluator",
+      "part_file": "Out_of_Domain_50_part5.py",
+      "line_span": [
+        1767,
+        2000
+      ],
+      "split": "Out_of_Domain",
+      "category": "Transformation",
+      "bench_samples": 5,
+      "frame_class": "sampled_frames",
+      "reads_gt_video": false,
+      "gt_inputs_read": [
+        "gt_final_frame"
+      ],
+      "colour_dependence": "hardcoded_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "angle_accuracy": 0.4,
+        "direction": 0.3,
+        "center": 0.2,
+        "fidelity": 0.1
+      },
+      "adapter_status": "not_implemented"
+    },
+    {
+      "family": "O-9",
+      "task_dir": "O-9_shape_scaling_data-generator",
+      "evaluator_class": "ShapeScalingAnalogyEvaluator",
+      "part_file": "Out_of_Domain_50_part4.py",
+      "line_span": [
+        485,
+        701
+      ],
+      "split": "Out_of_Domain",
+      "category": "Abstraction",
+      "bench_samples": 5,
+      "frame_class": "first_and_final",
+      "reads_gt_video": false,
+      "gt_inputs_read": [],
+      "colour_dependence": "relative_colour",
+      "compares_whole_frame_pixels": false,
+      "weights": {
+        "element_preservation": 0.4,
+        "scaling_ratio": 0.35,
+        "shape_type_matching": 0.2,
+        "position_correctness": 0.05
+      },
+      "adapter_status": "not_implemented"
+    }
+  ]
+}
