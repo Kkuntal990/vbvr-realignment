@@ -64,9 +64,12 @@ spec:
           echo "=== SHARD ${JOB_COMPLETION_INDEX} COMPLETE ==="
         env:
         - {name: SHARD_COUNT, value: "20"}
-        # Three DIFFERENT stagings per family is the diversity mechanism, so each staging needs
-        # only one draw.  Raise DRAWS only for a re-run over variants the gate rejected.
-        - {name: DRAWS, value: "1"}
+        # Three DIFFERENT stagings per family is the DIVERSITY mechanism; draws within a staging
+        # are the YIELD mechanism, and the two are independent.  The Omni API is free for this
+        # campaign, so the binding cost is wall clock and rate limit, not money: 3 draws x 1500
+        # units = 4500 clips, ~225 per shard at 1-4 min each.  The gate then has a real choice
+        # per staging instead of a single attempt that either passes or is lost.
+        - {name: DRAWS, value: "3"}
         - {name: CANDIDATES, value: "5"}
         - {name: OUT_ROOT, value: "/outputs/natural-bench500-v3"}
         - {name: VARIANTS, value: ""}
