@@ -1,0 +1,3323 @@
+{
+ "G-13": {
+  "family": "G-13",
+  "title": "grid_number_sequence",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0,
+   24,
+   60
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   5,
+   4,
+   4,
+   4,
+   5
+  ],
+  "late_born": [
+   4,
+   3,
+   3,
+   3,
+   3
+  ],
+  "ends_early": [
+   4,
+   3,
+   3,
+   3,
+   3
+  ],
+  "invariant": "Move the orange agent from the green start cell through the yellow cells numbered 1, 2 and 3 in that order and then to the red end cell, taking a shortest 4-connected (up/down/left/right) path on the 10x10 grid for every leg.",
+  "packet": "docs/real-omni-v3/packets/G-13.md"
+ },
+ "G-131": {
+  "family": "G-131",
+  "title": "select_next_figure_increasing_size_sequence",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   120
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   1,
+   0,
+   2,
+   2,
+   0
+  ],
+  "late_born": [
+   5,
+   1,
+   2,
+   4,
+   0
+  ],
+  "ends_early": [
+   4,
+   0,
+   1,
+   3,
+   0
+  ],
+  "invariant": "Given a top row of three same-shape figures growing in fixed 20 px steps (all blue, or cycling red-green-blue), find the candidate in the bottom row that continues the sequence - same shape class, next size up (81 px), next colour in the cycle - and circle it.",
+  "packet": "docs/real-omni-v3/packets/G-131.md"
+ },
+ "G-134": {
+  "family": "G-134",
+  "title": "select_next_figure_large_small_alternating_sequence",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   120
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   5,
+   1,
+   5,
+   2,
+   2
+  ],
+  "ends_early": [
+   4,
+   0,
+   4,
+   1,
+   1
+  ],
+  "invariant": "From a top row of three same-class shapes alternating big-small-big, circle the candidate in the bottom row that continues the pattern: the SMALL piece of the SAME shape class, rejecting a bigger same-class piece and a different-class piece (colour is irrelevant).",
+  "packet": "docs/real-omni-v3/packets/G-134.md"
+ },
+ "G-135": {
+  "family": "G-135",
+  "title": "select_next_figure_small_large_alternating_sequence",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   120
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   1,
+   0,
+   1,
+   1,
+   0
+  ],
+  "late_born": [
+   5,
+   1,
+   5,
+   4,
+   2
+  ],
+  "ends_early": [
+   4,
+   0,
+   4,
+   3,
+   1
+  ],
+  "invariant": "From a top row of three shapes alternating small-big-small, pick the candidate in the lower row that continues the pattern as the next big shape of the right kind, and circle it in red.",
+  "packet": "docs/real-omni-v3/packets/G-135.md"
+ },
+ "G-136": {
+  "family": "G-136",
+  "title": "locate_point_in_overlapping_area",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0
+  ],
+  "n_hue_bins": 10,
+  "moving": [
+   0,
+   1,
+   3,
+   1,
+   1
+  ],
+  "late_born": [
+   18,
+   4,
+   6,
+   6,
+   1
+  ],
+  "ends_early": [
+   12,
+   0,
+   3,
+   2,
+   1
+  ],
+  "invariant": "Among hundreds of scattered black points, find the few that lie inside the region where two semi-transparent shapes overlap and circle each one in red.",
+  "packet": "docs/real-omni-v3/packets/G-136.md"
+ },
+ "G-138": {
+  "family": "G-138",
+  "title": "spot_unique_non_repeated_color",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 9,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   1,
+   0,
+   1,
+   0,
+   1
+  ],
+  "ends_early": [
+   1,
+   0,
+   1,
+   0,
+   1
+  ],
+  "invariant": "Among 3-5 static flat pastel shapes (triangles, hexagons, rectangles/squares, possibly circles), find the single shape whose fill colour occurs exactly once while every other colour occurs at least twice regardless of shape class or size, and outline that shape with a black contour.",
+  "packet": "docs/real-omni-v3/packets/G-138.md"
+ },
+ "G-140": {
+  "family": "G-140",
+  "title": "locate_topmost_unobscured_figure",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   120
+  ],
+  "n_hue_bins": 8,
+  "moving": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "late_born": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Among 4-5 partially overlapping flat coloured figures, find the one lying on top of the stack (no other figure covers it) and trace a thin red outline around it.",
+  "packet": "docs/real-omni-v3/packets/G-140.md"
+ },
+ "G-147": {
+  "family": "G-147",
+  "title": "identify_unique_figure_in_uniform_set",
+  "domain": "Out-of-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0,
+   120
+  ],
+  "n_hue_bins": 2,
+  "moving": [
+   2,
+   3,
+   4,
+   2,
+   3
+  ],
+  "late_born": [
+   5,
+   3,
+   5,
+   5,
+   4
+  ],
+  "ends_early": [
+   4,
+   2,
+   4,
+   4,
+   3
+  ],
+  "invariant": "In a small group of same-colour, similar-size blue figures, find the single figure whose shape differs from all the others and circle it in red.",
+  "packet": "docs/real-omni-v3/packets/G-147.md"
+ },
+ "G-15": {
+  "family": "G-15",
+  "title": "grid_avoid_obstacles",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0,
+   24,
+   96,
+   108
+  ],
+  "n_hue_bins": 4,
+  "moving": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "late_born": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "On a 10x10 four-connected grid, move the yellow agent from the blue start cell to the red end cell along a shortest route that never enters a cell marked with a black X (the solver must find the obstacle-avoiding shortest path cell by cell).",
+  "packet": "docs/real-omni-v3/packets/G-15.md"
+ },
+ "G-158": {
+  "family": "G-158",
+  "title": "identify_all_hollow_points",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0
+  ],
+  "n_hue_bins": 1,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   4,
+   8,
+   4,
+   2,
+   3
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+  "packet": "docs/real-omni-v3/packets/G-158.md"
+ },
+ "G-16": {
+  "family": "G-16",
+  "title": "grid_go_through_block",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0,
+   24,
+   60,
+   120
+  ],
+  "n_hue_bins": 4,
+  "moving": [
+   2,
+   1,
+   1,
+   1,
+   2
+  ],
+  "late_born": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "On a 10x10 four-connected grid, move the orange agent from the green start cell to the red end cell along the shortest route that visits all three blue cells before arriving at the red cell (the solver must choose the visiting order and the cell-by-cell path).",
+  "packet": "docs/real-omni-v3/packets/G-16.md"
+ },
+ "G-160": {
+  "family": "G-160",
+  "title": "circle_largest_numerical_value",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   1,
+   2,
+   1,
+   1,
+   2
+  ],
+  "ends_early": [
+   0,
+   1,
+   0,
+   0,
+   1
+  ],
+  "invariant": "Read the scattered two-digit numbers and circle the one with the largest value in red.",
+  "packet": "docs/real-omni-v3/packets/G-160.md"
+ },
+ "G-161": {
+  "family": "G-161",
+  "title": "mark_second_largest_shape",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0
+  ],
+  "n_hue_bins": 7,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Three same-shape figures sit in a row growing in size from left to right; mark the second largest (middle) one with a red outline.",
+  "packet": "docs/real-omni-v3/packets/G-161.md"
+ },
+ "G-167": {
+  "family": "G-167",
+  "title": "select_longest_polygon_side",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   1,
+   5,
+   3,
+   2,
+   2
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   1,
+   1
+  ],
+  "invariant": "Compare the side lengths of an irregular thin-outlined polygon and mark the single longest side with a small red circle at its midpoint.",
+  "packet": "docs/real-omni-v3/packets/G-167.md"
+ },
+ "G-168": {
+  "family": "G-168",
+  "title": "identify_nearest_to_square_rectangle",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   12,
+   24,
+   60,
+   108,
+   132
+  ],
+  "n_hue_bins": 11,
+  "moving": [
+   4,
+   2,
+   3,
+   5,
+   3
+  ],
+  "late_born": [
+   5,
+   5,
+   7,
+   9,
+   7
+  ],
+  "ends_early": [
+   4,
+   4,
+   5,
+   8,
+   6
+  ],
+  "invariant": "Among 4-6 coloured axis-aligned rectangles, find the one whose width-to-height ratio is closest to 1:1 and circle it in red.",
+  "packet": "docs/real-omni-v3/packets/G-168.md"
+ },
+ "G-169": {
+  "family": "G-169",
+  "title": "locate_intersection_of_segments",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   180
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   1,
+   0,
+   0,
+   1,
+   1
+  ],
+  "late_born": [
+   2,
+   6,
+   2,
+   2,
+   2
+  ],
+  "ends_early": [
+   1,
+   5,
+   1,
+   1,
+   1
+  ],
+  "invariant": "Given two crossing black line segments, locate their intersection point and circle it with a red ring.",
+  "packet": "docs/real-omni-v3/packets/G-169.md"
+ },
+ "G-174": {
+  "family": "G-174",
+  "title": "arrange_circles_by_circumference",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 9,
+  "moving": [
+   5,
+   7,
+   5,
+   6,
+   7
+  ],
+  "late_born": [
+   0,
+   1,
+   0,
+   1,
+   1
+  ],
+  "ends_early": [
+   0,
+   1,
+   0,
+   1,
+   1
+  ],
+  "invariant": "Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+  "packet": "docs/real-omni-v3/packets/G-174.md"
+ },
+ "G-18": {
+  "family": "G-18",
+  "title": "grid_shortest_path",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   144
+  ],
+  "n_hue_bins": 6,
+  "moving": [
+   1,
+   3,
+   1,
+   1,
+   2
+  ],
+  "late_born": [
+   1,
+   1,
+   0,
+   0,
+   1
+  ],
+  "ends_early": [
+   0,
+   1,
+   0,
+   0,
+   1
+  ],
+  "invariant": "Move the circular agent cell by cell (4-neighbour) from its coloured start square to the coloured end square along a shortest path on a 10x10 grid.",
+  "packet": "docs/real-omni-v3/packets/G-18.md"
+ },
+ "G-189": {
+  "family": "G-189",
+  "title": "draw_midpoint_perpendicular_line",
+  "domain": "Out-of-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0,
+   120
+  ],
+  "n_hue_bins": 2,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Between two horizontal parallel lines scattered with blue points, find the middle point of the set and draw a red line through it perpendicular to the parallels, reaching both.",
+  "packet": "docs/real-omni-v3/packets/G-189.md"
+ },
+ "G-193": {
+  "family": "G-193",
+  "title": "draw_next_sized_shape",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 5,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   1,
+   1,
+   1,
+   1,
+   0
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "A row of five same-colour shapes follows a large-medium-small size cycle; draw the next shape, at the correct size, inside the designated box.",
+  "packet": "docs/real-omni-v3/packets/G-193.md"
+ },
+ "G-194": {
+  "family": "G-194",
+  "title": "construct_concentric_ring",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 4,
+  "moving": [
+   2,
+   2,
+   2,
+   1,
+   2
+  ],
+  "late_born": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Translate two same-coloured circle outlines of different radii, each starting off-centre and crossing the other, along straight lines to the centre of the frame so they end concentric, keeping both radii and the shared colour unchanged.",
+  "packet": "docs/real-omni-v3/packets/G-194.md"
+ },
+ "G-202": {
+  "family": "G-202",
+  "title": "mark_wave_peaks",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   108,
+   180
+  ],
+  "n_hue_bins": 6,
+  "moving": [
+   1,
+   2,
+   1,
+   1,
+   1
+  ],
+  "late_born": [
+   24,
+   25,
+   12,
+   15,
+   29
+  ],
+  "ends_early": [
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Given a blue multi-peaked wave, find every local maximum and mark each with a red ring that has a solid red centre dot.",
+  "packet": "docs/real-omni-v3/packets/G-202.md"
+ },
+ "G-206": {
+  "family": "G-206",
+  "title": "identify_pentagons",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0
+  ],
+  "n_hue_bins": 12,
+  "moving": [
+   59,
+   3,
+   3,
+   3,
+   3
+  ],
+  "late_born": [
+   56,
+   6,
+   6,
+   4,
+   6
+  ],
+  "ends_early": [
+   45,
+   5,
+   5,
+   3,
+   5
+  ],
+  "invariant": "Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+  "packet": "docs/real-omni-v3/packets/G-206.md"
+ },
+ "G-21": {
+  "family": "G-21",
+  "title": "multiple_occlusions_vertical",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 7,
+  "moving": [
+   5,
+   6,
+   8,
+   5,
+   7
+  ],
+  "late_born": [
+   3,
+   3,
+   4,
+   4,
+   4
+  ],
+  "ends_early": [
+   3,
+   3,
+   4,
+   4,
+   4
+  ],
+  "invariant": "Slide the grey rectangular occluder straight down across the row of objects and out of frame, with every object reappearing unchanged in place, shape and colour.",
+  "packet": "docs/real-omni-v3/packets/G-21.md"
+ },
+ "G-212": {
+  "family": "G-212",
+  "title": "find_incorrect_arrow_direction",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   180
+  ],
+  "n_hue_bins": 4,
+  "moving": [
+   5,
+   2,
+   2,
+   3,
+   1
+  ],
+  "late_born": [
+   11,
+   12,
+   6,
+   8,
+   7
+  ],
+  "ends_early": [
+   10,
+   11,
+   5,
+   7,
+   6
+  ],
+  "invariant": "In a ring of black arrows laid tangent to a thin grey circle, all pointing the same way round, find the one arrow pointing the opposite way and circle it in red.",
+  "packet": "docs/real-omni-v3/packets/G-212.md"
+ },
+ "G-217": {
+  "family": "G-217",
+  "title": "circle_central_dot",
+  "domain": "Out-of-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   180
+  ],
+  "n_hue_bins": 1,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "In a vertical column of unevenly spaced black dots, find the dot that sits at the exact centre of the canvas and circle it in red.",
+  "packet": "docs/real-omni-v3/packets/G-217.md"
+ },
+ "G-218": {
+  "family": "G-218",
+  "title": "identify_largest_angle_in_triangle",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   180
+  ],
+  "n_hue_bins": 4,
+  "moving": [
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   5,
+   4,
+   7,
+   4,
+   3
+  ],
+  "ends_early": [
+   4,
+   3,
+   6,
+   3,
+   2
+  ],
+  "invariant": "Given a thin black triangle outline, find the vertex with the largest (obtuse) interior angle and mark it with a small red circle.",
+  "packet": "docs/real-omni-v3/packets/G-218.md"
+ },
+ "G-219": {
+  "family": "G-219",
+  "title": "select_leftmost_shape",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 12,
+  "moving": [
+   3,
+   4,
+   3,
+   5,
+   3
+  ],
+  "late_born": [
+   20,
+   13,
+   10,
+   17,
+   9
+  ],
+  "ends_early": [
+   15,
+   12,
+   9,
+   12,
+   8
+  ],
+  "invariant": "Among a few scattered flat coloured shapes (squares, triangles, discs), find the leftmost one and circle it in red.",
+  "packet": "docs/real-omni-v3/packets/G-219.md"
+ },
+ "G-221": {
+  "family": "G-221",
+  "title": "outline_innermost_square",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 13,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   0,
+   2,
+   3,
+   3,
+   1
+  ],
+  "ends_early": [
+   0,
+   1,
+   2,
+   2,
+   0
+  ],
+  "invariant": "In a set of concentric filled squares of random colours and widths, find the innermost square and trace its edge with a blue square outline.",
+  "packet": "docs/real-omni-v3/packets/G-221.md"
+ },
+ "G-222": {
+  "family": "G-222",
+  "title": "mark_tangent_point_of_circles",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 6,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   2,
+   1,
+   2,
+   2,
+   2
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Among two or three filled coloured discs, find the pair that touch externally and mark their single tangent point with a tiny black circle.",
+  "packet": "docs/real-omni-v3/packets/G-222.md"
+ },
+ "G-223": {
+  "family": "G-223",
+  "title": "highlight_horizontal_lines",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 6,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Among short straight coloured line segments, find every horizontal one and circle it with a dark ring, leaving vertical segments unmarked.",
+  "packet": "docs/real-omni-v3/packets/G-223.md"
+ },
+ "G-24": {
+  "family": "G-24",
+  "title": "separate_objects_no_spin",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 5,
+  "moving": [
+   2,
+   2,
+   3,
+   2,
+   3
+  ],
+  "late_born": [
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "invariant": "Slide each coloured object straight to the right, without rotating, until it sits exactly inside its matching stationary dashed target outline.",
+  "packet": "docs/real-omni-v3/packets/G-24.md"
+ },
+ "G-240": {
+  "family": "G-240",
+  "title": "add_borders_to_unbordered_shapes",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 12,
+  "moving": [
+   11,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   10,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   8,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Among filled coloured shapes, some with a thin black border and some without, add a thin black border to every shape that lacks one.",
+  "packet": "docs/real-omni-v3/packets/G-240.md"
+ },
+ "G-247": {
+  "family": "G-247",
+  "title": "identify_chinese_character",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 3,
+  "moving": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "late_born": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Among scattered black glyphs (Latin letters, digits, punctuation) find the single Chinese character and draw a red circle around it.",
+  "packet": "docs/real-omni-v3/packets/G-247.md"
+ },
+ "G-248": {
+  "family": "G-248",
+  "title": "mark_asymmetrical_shape",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   180
+  ],
+  "n_hue_bins": 13,
+  "moving": [
+   4,
+   4,
+   7,
+   5,
+   6
+  ],
+  "late_born": [
+   8,
+   8,
+   10,
+   11,
+   13
+  ],
+  "ends_early": [
+   6,
+   6,
+   9,
+   10,
+   12
+  ],
+  "invariant": "Among coloured shapes that are all symmetrical except one, find the single asymmetrical shape and circle it in red.",
+  "packet": "docs/real-omni-v3/packets/G-248.md"
+ },
+ "G-25": {
+  "family": "G-25",
+  "title": "seperate_object_spinning",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 8,
+  "moving": [
+   3,
+   2,
+   3,
+   5,
+   3
+  ],
+  "late_born": [
+   0,
+   1,
+   0,
+   5,
+   1
+  ],
+  "ends_early": [
+   0,
+   1,
+   0,
+   9,
+   5
+  ],
+  "invariant": "For each coloured flat piece on the left, find the dashed outline on the right with the same shape and size (it sits at the same height), rotate the piece in place to that outline's orientation, then slide it straight right until it fits exactly inside the outline.",
+  "packet": "docs/real-omni-v3/packets/G-25.md"
+ },
+ "G-250": {
+  "family": "G-250",
+  "title": "color_triple_intersection_red",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 2,
+  "moving": [
+   1,
+   1,
+   0,
+   1,
+   1
+  ],
+  "late_born": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "In a three-circle Venn diagram drawn as thin black outlines, colour red exactly the region inside all three circles.",
+  "packet": "docs/real-omni-v3/packets/G-250.md"
+ },
+ "G-273": {
+  "family": "G-273",
+  "title": "high_density_liquid",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   24,
+   96
+  ],
+  "n_hue_bins": 4,
+  "moving": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "late_born": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Two identical yellow cubes drop into two side-by-side tanks of liquid, and the solver must let each settle at its buoyant depth and outline in red the cube that floats higher (the denser liquid).",
+  "packet": "docs/real-omni-v3/packets/G-273.md"
+ },
+ "G-29": {
+  "family": "G-29",
+  "title": "chart_extreme_with_data",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   96
+  ],
+  "n_hue_bins": 6,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Read the chart (bar heights, pie-sector sizes or scatter-point heights, backed by the printed numbers) to find the extreme item the prompt asks for (lowest bar, largest sector, highest point) and outline exactly that item in red.",
+  "packet": "docs/real-omni-v3/packets/G-29.md"
+ },
+ "G-3": {
+  "family": "G-3",
+  "title": "stable_sort",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 4,
+  "moving": [
+   7,
+   8,
+   5,
+   10,
+   7
+  ],
+  "late_born": [
+   9,
+   22,
+   9,
+   9,
+   8
+  ],
+  "ends_early": [
+   9,
+   22,
+   9,
+   9,
+   8
+  ],
+  "invariant": "Six flat pieces (two shape types x three sizes) lie scattered; slide them into one horizontal row on the image midline, grouped by shape type, each group ordered smallest to largest from left to right, without changing any piece's shape, size or colour.",
+  "packet": "docs/real-omni-v3/packets/G-3.md"
+ },
+ "G-31": {
+  "family": "G-31",
+  "title": "directed_graph_navigation",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0,
+   60,
+   120
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "late_born": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Find the minimum-step path from the green start node to the red goal node using only edges in their arrow direction, then move the blue triangular agent along it node by node.",
+  "packet": "docs/real-omni-v3/packets/G-31.md"
+ },
+ "G-39": {
+  "family": "G-39",
+  "title": "attention_shift_different",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   60
+  ],
+  "n_hue_bins": 7,
+  "moving": [
+   2,
+   1,
+   1,
+   2,
+   2
+  ],
+  "late_born": [
+   5,
+   4,
+   3,
+   6,
+   4
+  ],
+  "ends_early": [
+   5,
+   4,
+   3,
+   6,
+   4
+  ],
+  "invariant": "Two static objects sit left and right with a green square attention box around one of them; the solver must see which object is boxed and hand the box to the other object, re-fitted to that object's size, while both objects stay unchanged.",
+  "packet": "docs/real-omni-v3/packets/G-39.md"
+ },
+ "G-41": {
+  "family": "G-41",
+  "title": "grid_highest_cost",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0,
+   24,
+   60
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   15,
+   15,
+   15,
+   16,
+   15
+  ],
+  "ends_early": [
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "invariant": "On a 4x4 grid whose cells are printed with costs 10-50, move the yellow agent one orthogonal step at a time from the green top-left start cell to the red bottom-right goal cell along the simple path whose visited-cell costs sum to the maximum; since start and goal share a chessboard parity the best path covers 15 of the 16 cells, and in all five samples it skips the cheapest cell of the opposite parity.",
+  "packet": "docs/real-omni-v3/packets/G-41.md"
+ },
+ "G-43": {
+  "family": "G-43",
+  "title": "understand_scene_structure",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   12,
+   24,
+   36,
+   72,
+   108
+  ],
+  "n_hue_bins": 9,
+  "moving": [
+   14,
+   17,
+   28,
+   24,
+   21
+  ],
+  "late_born": [
+   20,
+   0,
+   10,
+   15,
+   0
+  ],
+  "ends_early": [
+   19,
+   11,
+   20,
+   13,
+   14
+  ],
+  "invariant": "Read a top-down floorplan of 4-9 furnished rectangular rooms, identify the room named in the prompt from its furniture (kitchen: counter + sink + four-burner stove + fridge; bathroom: toilet + bathtub + vanity) and draw a green rectangular box tightly around that room.",
+  "packet": "docs/real-omni-v3/packets/G-43.md"
+ },
+ "G-45": {
+  "family": "G-45",
+  "title": "key_door_matching",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   24,
+   60,
+   120
+  ],
+  "n_hue_bins": 5,
+  "moving": [
+   2,
+   1,
+   1,
+   2,
+   2
+  ],
+  "late_born": [
+   3,
+   0,
+   0,
+   0,
+   3
+  ],
+  "ends_early": [
+   4,
+   1,
+   1,
+   1,
+   4
+  ],
+  "invariant": "Guide the green agent through the maze to the key of the named colour and then on to the hollow door of the same colour, cell by cell without crossing walls.",
+  "packet": "docs/real-omni-v3/packets/G-45.md"
+ },
+ "G-47": {
+  "family": "G-47",
+  "title": "multiple_keys_for_one_door",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   60
+  ],
+  "n_hue_bins": 6,
+  "moving": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "late_born": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "invariant": "In a black-walled grid maze, the solver must route the green agent to collect both diamond keys in the optimal order and then reach the red hollow door, all along shortest paths.",
+  "packet": "docs/real-omni-v3/packets/G-47.md"
+ },
+ "G-5": {
+  "family": "G-5",
+  "title": "multi_object_placement",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 5,
+  "moving": [
+   3,
+   3,
+   2,
+   2,
+   3
+  ],
+  "late_born": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   3,
+   3,
+   2,
+   2,
+   3
+  ],
+  "invariant": "Move every coloured object in a straight line so its centre lands on the small star marker of the same colour, leaving the stars in place.",
+  "packet": "docs/real-omni-v3/packets/G-5.md"
+ },
+ "G-51": {
+  "family": "G-51",
+  "title": "predict_next_color",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   12
+  ],
+  "n_hue_bins": 5,
+  "moving": [
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   2,
+   3,
+   2,
+   3,
+   2
+  ],
+  "ends_early": [
+   1,
+   0,
+   1,
+   1,
+   1
+  ],
+  "invariant": "Work out the repeating colour pattern shown by the four filled squares in a row and fill the empty fifth square with the colour that continues it.",
+  "packet": "docs/real-omni-v3/packets/G-51.md"
+ },
+ "G-54": {
+  "family": "G-54",
+  "title": "connecting_color",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 6,
+  "moving": [
+   2,
+   3,
+   3,
+   4,
+   3
+  ],
+  "late_born": [
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "ends_early": [
+   2,
+   3,
+   4,
+   3,
+   3
+  ],
+  "invariant": "Given scattered pastel shapes where exactly two share each colour, the solver must join every same-colour pair with a smooth curve of that colour without crossing other shapes or curves.",
+  "packet": "docs/real-omni-v3/packets/G-54.md"
+ },
+ "G-8": {
+  "family": "G-8",
+  "title": "track_object_movement",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   60
+  ],
+  "n_hue_bins": 8,
+  "moving": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "late_born": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Slide the green-bordered object horizontally until it sits directly below the object marked with a red star, keeping the border on it and every other object still.",
+  "packet": "docs/real-omni-v3/packets/G-8.md"
+ },
+ "G-9": {
+  "family": "G-9",
+  "title": "identify_objects_in_region",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   60
+  ],
+  "n_hue_bins": 4,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "late_born": [
+   1,
+   1,
+   1,
+   1,
+   3
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "invariant": "Outline in green every object of the named shape that lies inside the named region (the square or the circular outline), ignoring matching shapes in the other region.",
+  "packet": "docs/real-omni-v3/packets/G-9.md"
+ },
+ "O-10": {
+  "family": "O-10",
+  "title": "shape_outline_fill",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 7,
+  "moving": [
+   0,
+   1,
+   1,
+   1,
+   0
+  ],
+  "late_born": [
+   1,
+   2,
+   1,
+   2,
+   1
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Apply the example pair's style change (thin outline, bold outline or fill) to the query shape in the question-mark slot.",
+  "packet": "docs/real-omni-v3/packets/O-10.md"
+ },
+ "O-11": {
+  "family": "O-11",
+  "title": "shape_color_then_move",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 14,
+  "moving": [
+   1,
+   1,
+   1,
+   1,
+   5
+  ],
+  "late_born": [
+   5,
+   5,
+   4,
+   5,
+   16
+  ],
+  "ends_early": [
+   3,
+   3,
+   2,
+   3,
+   10
+  ],
+  "invariant": "From an example row where a shape changes colour and then shifts vertically, the solver must apply the same colour change and the same vertical shift to the query shape in the second row.",
+  "packet": "docs/real-omni-v3/packets/O-11.md"
+ },
+ "O-12": {
+  "family": "O-12",
+  "title": "shape_color_then_scale",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 11,
+  "moving": [
+   1,
+   0,
+   1,
+   2,
+   7
+  ],
+  "late_born": [
+   3,
+   2,
+   4,
+   3,
+   20
+  ],
+  "ends_early": [
+   1,
+   0,
+   2,
+   1,
+   14
+  ],
+  "invariant": "Apply the top row's two steps, a colour change then a scale change, to the bottom-left shape and fill both empty slots.",
+  "packet": "docs/real-omni-v3/packets/O-12.md"
+ },
+ "O-13": {
+  "family": "O-13",
+  "title": "shape_outline_then_move",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 9,
+  "moving": [
+   27,
+   1,
+   13,
+   1,
+   1
+  ],
+  "late_born": [
+   38,
+   3,
+   15,
+   27,
+   2
+  ],
+  "ends_early": [
+   18,
+   0,
+   1,
+   25,
+   0
+  ],
+  "invariant": "Apply the top row's two steps, a style change (fill, outline or thin outline) then a vertical shift up or down, to the bottom-left shape.",
+  "packet": "docs/real-omni-v3/packets/O-13.md"
+ },
+ "O-14": {
+  "family": "O-14",
+  "title": "shape_scale_then_outline",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 7,
+  "moving": [
+   1,
+   4,
+   0,
+   8,
+   1
+  ],
+  "late_born": [
+   4,
+   24,
+   3,
+   39,
+   21
+  ],
+  "ends_early": [
+   0,
+   20,
+   0,
+   29,
+   0
+  ],
+  "invariant": "Apply the top row's two steps, a scale change then a style change between fill and outline, to the bottom-left shape.",
+  "packet": "docs/real-omni-v3/packets/O-14.md"
+ },
+ "O-15": {
+  "family": "O-15",
+  "title": "ball_bounces_given_time",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   24
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "late_born": [
+   3,
+   3,
+   3,
+   2,
+   2
+  ],
+  "ends_early": [
+   1,
+   1,
+   2,
+   0,
+   1
+  ],
+  "invariant": "Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+  "packet": "docs/real-omni-v3/packets/O-15.md"
+ },
+ "O-16": {
+  "family": "O-16",
+  "title": "color_addition",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 10,
+  "moving": [
+   3,
+   2,
+   5,
+   8,
+   4
+  ],
+  "late_born": [
+   2,
+   1,
+   5,
+   8,
+   2
+  ],
+  "ends_early": [
+   3,
+   1,
+   5,
+   5,
+   2
+  ],
+  "invariant": "Move two coloured discs toward each other at equal speed until they merge at the midpoint, showing the additive colour mix in their overlap and in the merged disc.",
+  "packet": "docs/real-omni-v3/packets/O-16.md"
+ },
+ "O-18": {
+  "family": "O-18",
+  "title": "glass_refraction",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0,
+   120
+  ],
+  "n_hue_bins": 2,
+  "moving": [
+   1,
+   2,
+   1,
+   1,
+   1
+  ],
+  "late_born": [
+   1,
+   1,
+   1,
+   3,
+   1
+  ],
+  "ends_early": [
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  "invariant": "Given the incident ray, its angle and the glass refractive index in the prompt, draw the refracted ray from the incidence point into the glass to the image edge.",
+  "packet": "docs/real-omni-v3/packets/O-18.md"
+ },
+ "O-19": {
+  "family": "O-19",
+  "title": "mirror_reflection",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0,
+   120
+  ],
+  "n_hue_bins": 2,
+  "moving": [
+   1,
+   2,
+   1,
+   2,
+   1
+  ],
+  "late_born": [
+   2,
+   1,
+   1,
+   2,
+   2
+  ],
+  "ends_early": [
+   1,
+   1,
+   0,
+   1,
+   1
+  ],
+  "invariant": "Given the incident ray and its angle to the normal, draw the reflected ray leaving the mirror at the equal angle to the image edge.",
+  "packet": "docs/real-omni-v3/packets/O-19.md"
+ },
+ "O-2": {
+  "family": "O-2",
+  "title": "pigment_color_mixing_subtractive",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 11,
+  "moving": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "late_born": [
+   0,
+   0,
+   3,
+   2,
+   0
+  ],
+  "ends_early": [
+   1,
+   1,
+   5,
+   3,
+   1
+  ],
+  "invariant": "Given two pigment colours on the left and right, work out their subtractive mix and show it filling the black-outlined square mixing zone between them.",
+  "packet": "docs/real-omni-v3/packets/O-2.md"
+ },
+ "O-21": {
+  "family": "O-21",
+  "title": "construction_blueprint",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   24,
+   60,
+   96,
+   108,
+   120,
+   180
+  ],
+  "n_hue_bins": 10,
+  "moving": [
+   8,
+   23,
+   9,
+   17,
+   15
+  ],
+  "late_born": [
+   34,
+   37,
+   31,
+   38,
+   40
+  ],
+  "ends_early": [
+   28,
+   30,
+   26,
+   35,
+   32
+  ],
+  "invariant": "Choose which of four numbered candidate polyominoes exactly matches the dashed gap in a blue square-cell structure, then move it into the gap.",
+  "packet": "docs/real-omni-v3/packets/O-21.md"
+ },
+ "O-22": {
+  "family": "O-22",
+  "title": "construction_stack",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   12,
+   24,
+   60,
+   96
+  ],
+  "n_hue_bins": 7,
+  "moving": [
+   18,
+   15,
+   13,
+   6,
+   7
+  ],
+  "late_born": [
+   47,
+   40,
+   37,
+   33,
+   30
+  ],
+  "ends_early": [
+   22,
+   16,
+   19,
+   11,
+   7
+  ],
+  "invariant": "The solver must rearrange lettered coloured blocks across three stack positions, moving only top blocks one at a time, to match the target arrangement in the fewest moves.",
+  "packet": "docs/real-omni-v3/packets/O-22.md"
+ },
+ "O-23": {
+  "family": "O-23",
+  "title": "domino_chain_branch_path_prediction",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   60,
+   108
+  ],
+  "n_hue_bins": 7,
+  "moving": [
+   0,
+   0,
+   4,
+   1,
+   4
+  ],
+  "late_born": [
+   1,
+   0,
+   3,
+   1,
+   0
+  ],
+  "ends_early": [
+   0,
+   0,
+   2,
+   1,
+   1
+  ],
+  "invariant": "Predict how a toppling chain started at START propagates down a trunk and splits into two branches, and which pieces beyond a gap stay standing.",
+  "packet": "docs/real-omni-v3/packets/O-23.md"
+ },
+ "O-24": {
+  "family": "O-24",
+  "title": "domino_chain_gap_analysis",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   12,
+   24,
+   96
+  ],
+  "n_hue_bins": 9,
+  "moving": [
+   26,
+   24,
+   23,
+   27,
+   30
+  ],
+  "late_born": [
+   48,
+   46,
+   46,
+   45,
+   44
+  ],
+  "ends_early": [
+   37,
+   40,
+   34,
+   32,
+   42
+  ],
+  "invariant": "From the spacing of a row of numbered standing dominoes, predict which domino falls last before a gap too wide to bridge stops the chain.",
+  "packet": "docs/real-omni-v3/packets/O-24.md"
+ },
+ "O-25": {
+  "family": "O-25",
+  "title": "LEGO_construction_assembly",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   36
+  ],
+  "n_hue_bins": 5,
+  "moving": [
+   20,
+   2,
+   9,
+   11,
+   2
+  ],
+  "late_born": [
+   32,
+   4,
+   15,
+   18,
+   4
+  ],
+  "ends_early": [
+   34,
+   4,
+   18,
+   18,
+   4
+  ],
+  "invariant": "Following an instruction-step callout and arrow, place the shown brick at the correct stud position and height on the existing structure.",
+  "packet": "docs/real-omni-v3/packets/O-25.md"
+ },
+ "O-27": {
+  "family": "O-27",
+  "title": "move_2_object_to_2_target",
+  "domain": "Out-of-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   96,
+   108,
+   168
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   14,
+   14,
+   16,
+   21,
+   21
+  ],
+  "late_born": [
+   8,
+   9,
+   9,
+   10,
+   15
+  ],
+  "ends_early": [
+   10,
+   8,
+   9,
+   13,
+   14
+  ],
+  "invariant": "Given a pink ball, a blue ball and two dashed target rings of matching colours, the solver must slide each ball in a straight line into the ring of its own colour.",
+  "packet": "docs/real-omni-v3/packets/O-27.md"
+ },
+ "O-29": {
+  "family": "O-29",
+  "title": "ballcolor",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0
+  ],
+  "n_hue_bins": 5,
+  "moving": [
+   4,
+   4,
+   6,
+   9,
+   7
+  ],
+  "late_born": [
+   5,
+   4,
+   4,
+   8,
+   5
+  ],
+  "ends_early": [
+   5,
+   4,
+   4,
+   8,
+   5
+  ],
+  "invariant": "Move the red ball cluster A to absorb each coloured cluster whose count does not exceed A's, until one red cluster holds TOTAL balls with its label showing that sum.",
+  "packet": "docs/real-omni-v3/packets/O-29.md"
+ },
+ "O-30": {
+  "family": "O-30",
+  "title": "bookshelf",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 7,
+  "moving": [
+   9,
+   12,
+   10,
+   9,
+   6
+  ],
+  "late_born": [
+   1,
+   3,
+   2,
+   2,
+   0
+  ],
+  "ends_early": [
+   1,
+   3,
+   2,
+   2,
+   0
+  ],
+  "invariant": "Cluster the standing row of existing items by adjacent height, then insert each new item at the end of the cluster whose mean height is closest, ties in ascending height.",
+  "packet": "docs/real-omni-v3/packets/O-30.md"
+ },
+ "O-31": {
+  "family": "O-31",
+  "title": "ball_eating",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0
+  ],
+  "n_hue_bins": 1,
+  "moving": [
+   2,
+   1,
+   2,
+   1,
+   2
+  ],
+  "late_born": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   3,
+   3,
+   5,
+   6,
+   4
+  ],
+  "invariant": "Move the black ball to eat every red ball greedily, each time taking the largest red ball no bigger than itself, growing 1.4x after each meal.",
+  "packet": "docs/real-omni-v3/packets/O-31.md"
+ },
+ "O-32": {
+  "family": "O-32",
+  "title": "rolling_ball",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0,
+   108
+  ],
+  "n_hue_bins": 2,
+  "moving": [
+   8,
+   10,
+   12,
+   9,
+   10
+  ],
+  "late_born": [
+   6,
+   7,
+   8,
+   7,
+   3
+  ],
+  "ends_early": [
+   6,
+   7,
+   8,
+   7,
+   3
+  ],
+  "invariant": "Roll the red ball along the continuous curved chain of blue platforms from its start end to rest on the final platform.",
+  "packet": "docs/real-omni-v3/packets/O-32.md"
+ },
+ "O-33": {
+  "family": "O-33",
+  "title": "counting_object",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   24,
+   36,
+   108
+  ],
+  "n_hue_bins": 8,
+  "moving": [
+   0,
+   1,
+   3,
+   1,
+   3
+  ],
+  "late_born": [
+   6,
+   14,
+   15,
+   8,
+   41
+  ],
+  "ends_early": [
+   6,
+   14,
+   15,
+   8,
+   42
+  ],
+  "invariant": "Count every filled, black-outlined shape (circles, squares or stars) scattered in the scene exactly once and display the total.",
+  "packet": "docs/real-omni-v3/packets/O-33.md"
+ },
+ "O-34": {
+  "family": "O-34",
+  "title": "dot_to_dot_task",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   120
+  ],
+  "n_hue_bins": 5,
+  "moving": [
+   1,
+   2,
+   1,
+   5,
+   0
+  ],
+  "late_born": [
+   5,
+   3,
+   4,
+   11,
+   5
+  ],
+  "ends_early": [
+   1,
+   0,
+   0,
+   6,
+   0
+  ],
+  "invariant": "Connect five numbered blue dots with red straight segments in strict numerical order from 1 to 5.",
+  "packet": "docs/real-omni-v3/packets/O-34.md"
+ },
+ "O-36": {
+  "family": "O-36",
+  "title": "grid_shift",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 7,
+  "moving": [
+   6,
+   15,
+   0,
+   11,
+   49
+  ],
+  "late_born": [
+   14,
+   26,
+   0,
+   18,
+   6
+  ],
+  "ends_early": [
+   15,
+   27,
+   0,
+   21,
+   14
+  ],
+  "invariant": "Translate every coloured block on a square grid by the stated number of cells in the stated direction, all blocks moving together and staying inside the grid.",
+  "packet": "docs/real-omni-v3/packets/O-36.md"
+ },
+ "O-37": {
+  "family": "O-37",
+  "title": "light_sequence",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   24
+  ],
+  "n_hue_bins": 2,
+  "moving": [
+   4,
+   1,
+   1,
+   4,
+   3
+  ],
+  "late_born": [
+   4,
+   6,
+   7,
+   15,
+   4
+  ],
+  "ends_early": [
+   6,
+   5,
+   8,
+   14,
+   7
+  ],
+  "invariant": "Given a row of lamps and a positional rule (named positions, odd positions, left or right half, rightmost k), switch each lamp so that exactly the lamps the rule selects are lit.",
+  "packet": "docs/real-omni-v3/packets/O-37.md"
+ },
+ "O-38": {
+  "family": "O-38",
+  "title": "majority_color",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 14,
+  "moving": [
+   13,
+   4,
+   5,
+   6,
+   12
+  ],
+  "late_born": [
+   40,
+   16,
+   19,
+   24,
+   16
+  ],
+  "ends_early": [
+   46,
+   21,
+   26,
+   28,
+   29
+  ],
+  "invariant": "Among scattered, sometimes overlapping squares, circles and ellipses of several colours, find the colour with the most objects, keep those objects and fade every other-coloured object away.",
+  "packet": "docs/real-omni-v3/packets/O-38.md"
+ },
+ "O-39": {
+  "family": "O-39",
+  "title": "maze",
+  "domain": "Out-of-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0,
+   24,
+   60
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   58,
+   43,
+   41,
+   58,
+   58
+  ],
+  "ends_early": [
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Find the route through a 15x15 wall maze from the green start marker to the red flag, moving only between adjacent open cells, and mark each visited cell in order.",
+  "packet": "docs/real-omni-v3/packets/O-39.md"
+ },
+ "O-43": {
+  "family": "O-43",
+  "title": "object_subtraction",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   24
+  ],
+  "n_hue_bins": 8,
+  "moving": [
+   0,
+   2,
+   3,
+   1,
+   1
+  ],
+  "late_born": [
+   1,
+   3,
+   5,
+   3,
+   2
+  ],
+  "ends_early": [
+   2,
+   4,
+   8,
+   5,
+   2
+  ],
+  "invariant": "Among scattered coloured flat shapes, identify the object(s) named by the rule (odd one out, rightmost, or a named colour and shape) and remove exactly those, leaving all others unchanged.",
+  "packet": "docs/real-omni-v3/packets/O-43.md"
+ },
+ "O-44": {
+  "family": "O-44",
+  "title": "rotation_puzzle",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   96,
+   108
+  ],
+  "n_hue_bins": 2,
+  "moving": [
+   5,
+   7,
+   6,
+   8,
+   5
+  ],
+  "late_born": [
+   2,
+   3,
+   2,
+   3,
+   1
+  ],
+  "ends_early": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "invariant": "Rotate each of four square tiles in a 2x2 block by quarter turns so their L-shaped pipe elbows join into one closed square loop, without moving any tile.",
+  "packet": "docs/real-omni-v3/packets/O-44.md"
+ },
+ "O-45": {
+  "family": "O-45",
+  "title": "sequence_completion",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 5,
+  "moving": [
+   0,
+   0,
+   8,
+   0,
+   0
+  ],
+  "late_born": [
+   1,
+   2,
+   6,
+   0,
+   0
+  ],
+  "ends_early": [
+   0,
+   1,
+   13,
+   0,
+   0
+  ],
+  "invariant": "Read a left-to-right row of items (a colour cycle of circles, a shape cycle, or an arithmetic run of numbers) and replace the final question mark with the item that continues the pattern.",
+  "packet": "docs/real-omni-v3/packets/O-45.md"
+ },
+ "O-46": {
+  "family": "O-46",
+  "title": "shape_sorter",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   108
+  ],
+  "n_hue_bins": 9,
+  "moving": [
+   15,
+   20,
+   19,
+   19,
+   14
+  ],
+  "late_born": [
+   4,
+   8,
+   18,
+   7,
+   5
+  ],
+  "ends_early": [
+   18,
+   22,
+   31,
+   21,
+   18
+  ],
+  "invariant": "Slide each coloured shape card from the left staging area into the right-side outline of the same shape, one card at a time in the stated order, until every outline is filled.",
+  "packet": "docs/real-omni-v3/packets/O-46.md"
+ },
+ "O-47": {
+  "family": "O-47",
+  "title": "sliding_puzzle",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   96,
+   108
+  ],
+  "n_hue_bins": 2,
+  "moving": [
+   11,
+   13,
+   5,
+   7,
+   7
+  ],
+  "late_born": [
+   25,
+   19,
+   17,
+   19,
+   20
+  ],
+  "ends_early": [
+   30,
+   23,
+   19,
+   24,
+   23
+  ],
+  "invariant": "Solve a 3x3 sliding puzzle of numbered tiles in the stated number of moves, sliding one tile at a time into the empty cell until tiles read 1-8 in row order with the gap bottom-right.",
+  "packet": "docs/real-omni-v3/packets/O-47.md"
+ },
+ "O-49": {
+  "family": "O-49",
+  "title": "symmetry_completion",
+  "domain": "Out-of-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   96,
+   108
+  ],
+  "n_hue_bins": 2,
+  "moving": [
+   33,
+   35,
+   33,
+   37,
+   31
+  ],
+  "late_born": [
+   29,
+   28,
+   0,
+   0,
+   11
+  ],
+  "ends_early": [
+   17,
+   16,
+   7,
+   5,
+   4
+  ],
+  "invariant": "Complete a small square cell grid by filling the right-half cells so the pattern mirrors the left half across the vertical centre line.",
+  "packet": "docs/real-omni-v3/packets/O-49.md"
+ },
+ "O-5": {
+  "family": "O-5",
+  "title": "symbol_deletion",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0
+  ],
+  "n_hue_bins": 8,
+  "moving": [
+   4,
+   6,
+   7,
+   4,
+   6
+  ],
+  "late_born": [
+   4,
+   1,
+   10,
+   0,
+   5
+  ],
+  "ends_early": [
+   6,
+   3,
+   12,
+   2,
+   7
+  ],
+  "invariant": "Remove the one symbol enclosed by a red square frame from a horizontal row of coloured shapes, keeping every other shape in its original place.",
+  "packet": "docs/real-omni-v3/packets/O-5.md"
+ },
+ "O-52": {
+  "family": "O-52",
+  "title": "traffic_light",
+  "domain": "In-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   0,
+   60
+  ],
+  "n_hue_bins": 2,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "ends_early": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "invariant": "Count the displayed countdown down to zero one step per second and then switch both opposite traffic lights so the red one turns green and the green one turns red.",
+  "packet": "docs/real-omni-v3/packets/O-52.md"
+ },
+ "O-53": {
+  "family": "O-53",
+  "title": "clock",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 0,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Read the hour shown by a single hour hand on a 12-hour dial and rotate the hand clockwise by the stated number of hours (4 to 16) to show the later time.",
+  "packet": "docs/real-omni-v3/packets/O-53.md"
+ },
+ "O-54": {
+  "family": "O-54",
+  "title": "control_panel",
+  "domain": "Out-of-Domain_50",
+  "colour": "FIXED",
+  "stable_hues": [
+   60,
+   72,
+   108
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "late_born": [
+   1,
+   3,
+   1,
+   3,
+   3
+  ],
+  "ends_early": [
+   3,
+   1,
+   3,
+   1,
+   1
+  ],
+  "invariant": "Slide the blue level slider from its start to end percent and, at the threshold, flip the toggle and turn the button green.",
+  "packet": "docs/real-omni-v3/packets/O-54.md"
+ },
+ "O-55": {
+  "family": "O-55",
+  "title": "rotation",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   120
+  ],
+  "n_hue_bins": 2,
+  "moving": [
+   60,
+   59,
+   58,
+   60,
+   51
+  ],
+  "late_born": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   0,
+   1,
+   20,
+   0,
+   10
+  ],
+  "invariant": "Given an 8-9 cube polycube seen from a tilted viewpoint, show how it looks after the viewpoint orbits 180 degrees horizontally at constant elevation.",
+  "packet": "docs/real-omni-v3/packets/O-55.md"
+ },
+ "O-56": {
+  "family": "O-56",
+  "title": "raven",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 0,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Infer the row/column rule of a 3x3 Raven-style matrix of black outline shapes and fill the empty bottom-right cell with the missing pattern.",
+  "packet": "docs/real-omni-v3/packets/O-56.md"
+ },
+ "O-58": {
+  "family": "O-58",
+  "title": "symbol_delete",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   24,
+   60,
+   84,
+   120,
+   144
+  ],
+  "n_hue_bins": 11,
+  "moving": [
+   3,
+   1,
+   6,
+   3,
+   10
+  ],
+  "late_born": [
+   8,
+   3,
+   17,
+   4,
+   16
+  ],
+  "ends_early": [
+   9,
+   4,
+   18,
+   5,
+   16
+  ],
+  "invariant": "Delete the named symbol at the given position from a horizontal row of coloured symbols and close the gap by shifting the later symbols left.",
+  "packet": "docs/real-omni-v3/packets/O-58.md"
+ },
+ "O-59": {
+  "family": "O-59",
+  "title": "symbol_insert",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   24,
+   60,
+   84,
+   120,
+   144
+  ],
+  "n_hue_bins": 11,
+  "moving": [
+   8,
+   10,
+   8,
+   10,
+   6
+  ],
+  "late_born": [
+   14,
+   11,
+   13,
+   3,
+   3
+  ],
+  "ends_early": [
+   13,
+   10,
+   12,
+   2,
+   2
+  ],
+  "invariant": "Insert the named symbol at the given position in a horizontal row of coloured symbols, shifting later symbols right to make room.",
+  "packet": "docs/real-omni-v3/packets/O-59.md"
+ },
+ "O-6": {
+  "family": "O-6",
+  "title": "2d_geometric_transformation",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 6,
+  "moving": [
+   1,
+   1,
+   1,
+   3,
+   1
+  ],
+  "late_born": [
+   0,
+   1,
+   0,
+   2,
+   0
+  ],
+  "ends_early": [
+   0,
+   1,
+   0,
+   2,
+   0
+  ],
+  "invariant": "Rotate the solid polygon about the marked pivot until it lands exactly on the dashed target outline.",
+  "packet": "docs/real-omni-v3/packets/O-6.md"
+ },
+ "O-60": {
+  "family": "O-60",
+  "title": "symbol_substitute",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   24,
+   60,
+   84,
+   120,
+   144
+  ],
+  "n_hue_bins": 13,
+  "moving": [
+   12,
+   9,
+   11,
+   4,
+   5
+  ],
+  "late_born": [
+   18,
+   32,
+   31,
+   12,
+   16
+  ],
+  "ends_early": [
+   18,
+   32,
+   30,
+   12,
+   16
+  ],
+  "invariant": "Replace the named symbol at the given position in a horizontal row of coloured symbols with a new symbol, leaving every other symbol in place.",
+  "packet": "docs/real-omni-v3/packets/O-60.md"
+ },
+ "O-61": {
+  "family": "O-61",
+  "title": "symbol_edit",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   24,
+   60,
+   120
+  ],
+  "n_hue_bins": 9,
+  "moving": [
+   8,
+   7,
+   6,
+   8,
+   8
+  ],
+  "late_born": [
+   22,
+   17,
+   5,
+   7,
+   5
+  ],
+  "ends_early": [
+   20,
+   14,
+   3,
+   4,
+   3
+  ],
+  "invariant": "Edit a row of coloured symbols to meet a minimum-count constraint by inserting copies of the named symbol at the stated positions.",
+  "packet": "docs/real-omni-v3/packets/O-61.md"
+ },
+ "O-62": {
+  "family": "O-62",
+  "title": "gravity_physics",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   120
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "late_born": [
+   0,
+   0,
+   2,
+   1,
+   0
+  ],
+  "ends_early": [
+   1,
+   0,
+   3,
+   2,
+   1
+  ],
+  "invariant": "Given start height, initial vertical velocity and g, simulate the ball's vertical motion for 3 s and show where it ends up.",
+  "packet": "docs/real-omni-v3/packets/O-62.md"
+ },
+ "O-64": {
+  "family": "O-64",
+  "title": "animal_matching",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   0,
+   12,
+   168,
+   180
+  ],
+  "n_hue_bins": 8,
+  "moving": [
+   43,
+   48,
+   51,
+   55,
+   50
+  ],
+  "late_born": [
+   26,
+   27,
+   40,
+   26,
+   25
+  ],
+  "ends_early": [
+   32,
+   49,
+   31,
+   31,
+   30
+  ],
+  "invariant": "Move each of four coloured animal faces from the left pile into the dark outline on the right whose silhouette matches it.",
+  "packet": "docs/real-omni-v3/packets/O-64.md"
+ },
+ "O-65": {
+  "family": "O-65",
+  "title": "animal_size_sorting",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   12
+  ],
+  "n_hue_bins": 9,
+  "moving": [
+   9,
+   2,
+   6,
+   54,
+   9
+  ],
+  "late_born": [
+   7,
+   0,
+   2,
+   30,
+   3
+  ],
+  "ends_early": [
+   7,
+   0,
+   3,
+   30,
+   3
+  ],
+  "invariant": "Order the scattered animal faces by size (ascending or descending as prompted) and line them up left to right on the bottom baseline.",
+  "packet": "docs/real-omni-v3/packets/O-65.md"
+ },
+ "O-75": {
+  "family": "O-75",
+  "title": "communicating_vessels",
+  "domain": "In-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 4,
+  "moving": [
+   1,
+   0,
+   1,
+   1,
+   0
+  ],
+  "late_born": [
+   3,
+   0,
+   0,
+   0,
+   2
+  ],
+  "ends_early": [
+   3,
+   0,
+   0,
+   0,
+   5
+  ],
+  "invariant": "Predict how liquid in 3-5 vertical tubes joined at the bottom flows under gravity from unequal starting heights until every tube settles at the same common level.",
+  "packet": "docs/real-omni-v3/packets/O-75.md"
+ },
+ "O-85": {
+  "family": "O-85",
+  "title": "2d_object_rotation",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [],
+  "n_hue_bins": 7,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ends_early": [
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Rotate every shape about its own centroid by the stated angle in the stated direction at uniform speed.",
+  "packet": "docs/real-omni-v3/packets/O-85.md"
+ },
+ "O-9": {
+  "family": "O-9",
+  "title": "shape_scaling",
+  "domain": "Out-of-Domain_50",
+  "colour": "VARYING",
+  "stable_hues": [
+   96
+  ],
+  "n_hue_bins": 3,
+  "moving": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "late_born": [
+   1,
+   3,
+   1,
+   5,
+   3
+  ],
+  "ends_early": [
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "invariant": "Infer the scale factor from the top pair A to A' and produce B' as shape B scaled by the same factor at the bottom-right slot.",
+  "packet": "docs/real-omni-v3/packets/O-9.md"
+ }
+}
