@@ -285,6 +285,7 @@ MOVING_WORDS = (
 )  # fmt: skip
 
 TARGET_IMAGE_WORDS = (200, 400)  # researched: ~300 target, hard cap 400
+DETAIL_WORDS_MAX = 55  # per element: enough for subtype, construction, material and one use mark
 TARGET_VIDEO_WORDS = (0, 120)  # Google's Omni guidance is explicitly anti-detail
 PROPS_RANGE = (3, 5)  # gate_first tolerates exactly one extra saturated blob
 COLOUR_WORDS = (
@@ -446,6 +447,15 @@ def check_one(fam: str, v: dict[str, Any]) -> list[dict[str, str]]:
         if not any(w in dl for w in USE_MARK_WORDS):
             bad(
                 "WARN", "element-use-marks", f"element {e.get('abstract', '?')!r} names no use mark"
+            )
+        # the whole-prompt budget is checked below; this says WHICH clause to trim
+        if len(d.split()) > DETAIL_WORDS_MAX:
+            bad(
+                "WARN",
+                "element-detail-words",
+                f"element {e.get('abstract', '?')!r} detail is {len(d.split())} words; aim for "
+                f"{DETAIL_WORDS_MAX} or fewer, since the whole prompt caps at "
+                f"{TARGET_IMAGE_WORDS[1]}",
             )
 
     named = [m for m in MATERIALS if re.search(rf"\b{m}\b", t)]

@@ -1238,7 +1238,16 @@ def prompt_first(sp: Staging, level: str | None = None) -> str:
             "and their surroundings change. "
         )
     parts += [f"{where}. ", f"Replace {sp.ground_abstract} with {sp.ground}. "]
+    # One spec element with match "each"/"still"/"moving"/"vanishing" binds to several tracks, so
+    # sp.elements holds several Elements with identical text.  Say it ONCE: four identical
+    # replacement clauses are four independent edit operations to the model, cost 260 words on
+    # G-8 alone, and read worse than the plural.
+    seen: set[tuple[str, str, str, str]] = set()
     for e in sp.elements:
+        sig = (e.kind, e.abstract, e.real, e.detail or "")
+        if sig in seen:
+            continue
+        seen.add(sig)
         if e.kind in ("annotation", "beam"):
             parts.append(f"Remove {e.abstract} entirely, leaving the surface plain there. ")
         elif e.kind in ("trail", "mark"):
