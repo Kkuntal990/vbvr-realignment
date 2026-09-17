@@ -144,6 +144,19 @@ These come from the gates, not from taste. The first four are the ones that will
 8. **Still no text, digits, hands, people or faces** — and now also: no prop that is a label, a sign, a
    screen, a printed chart or a ruler.
 
+## Measured failure modes — from the first live v3 plates, 2026-09-17
+
+Two runs on G-8/00000 against the real API, before any of this shipped. Both defects are
+geometric rather than aesthetic, and both are now handled in the template — but a spec can
+still walk into them, so check yours.
+
+| # | What happened | Why it kills the item | What you must do |
+|---|---|---|---|
+| 1 | **Filled shapes came back hollow.** Every abstract shape became a frame or ring of the right colour around a background-coloured middle. | `gate_first` looks for a blob of the object's own hue at least **a quarter of its abstract area**. A rim is nowhere near that: the green rectangle returned `inf` on 3 of 3 candidates. | The template now forbids it globally (`LOCK_CLAUSE`). Do not undo it in your detail clause. |
+| 2 | **An open container is the same trap, worded differently.** "A seed tray holding compost level with the cell tops" renders as a coloured rim around a compost-coloured interior — I wrote that clause myself and it cost three more candidates. | Same blob rule. The interior *is* the ground. | Choose an object that is **solid and opaque in plan view** — a bar, a tile, a block, a disc, a cut shape. If you must use a vessel, say its inside is the same colour and opaque from above. The linter warns on every container noun. |
+| 3 | **"Filling the whole frame" was not enough.** The model built a raised seed bed with a timber surround and a concrete floor visible around it. | The abstract background is plain white **edge to edge**; a border is an added object and shrinks every tracked blob. | Handled by `EDGE_CLAUSE`. Write `ground` as the material, not as a piece of furniture that could have an edge. |
+| 4 | **One generic element swallowed a marker.** `match: "still"` bound three shapes of 10–18k px *and* an 816 px red star sitting on one of them — a 27× area spread — and the plate came back with no star, 239 px out. | One phrase cannot be true of both. A marker is not an instance of the generic noun. | Set `min_area` on the generic element to exclude the small ones, and give the marker **its own element**. `bench500_validate.py` reports the spread per element. |
+
 ## What makes three stagings actually different
 
 From the design brief, and enforced in review: **four props on the same tabletop are not four
