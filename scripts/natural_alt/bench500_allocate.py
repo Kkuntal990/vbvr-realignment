@@ -21,11 +21,24 @@ Scarcest family first (fewest compatible settings), and within a family the sett
 fewest OTHER families could use -- the standard most-constrained-variable / least-constraining-
 value order, which keeps a late family from being left with nothing.
 
+That ordering makes the 300 settings pairwise distinct but says nothing about whether ONE
+family's three differ from EACH OTHER, and they did not: O-27 drew "Brickworks kiln-car stack"
+and "Garden wall brick course", two stagings of the same 215 x 102.5 x 65 mm glazed brick.  A
+repaint is not a variant.  So **within-family diversity is the PRIMARY key** when a family picks
+its second and third setting: it prefers one whose object-class head noun (:func:`head_noun`) it
+does not already hold, then one from an authoring group (:func:`authoring_group`) it does not
+already hold, and only then the scarcest.  It is a sort key, never a filter -- it can reorder a
+family's choices but can never reject a setting, so it cannot cost a slot.
+
 Example:
     python scripts/natural_alt/bench500_allocate.py \\
-        --library docs/real-omni-v3/research/setting-library-v1.json \\
+        --library docs/real-omni-v3/research/setting-library-v2.json \\
         --mechanics docs/real-omni-v3/research/family-mechanics-map.json \\
-        --packets docs/real-omni-v3/packets/index.json --pool 6
+        --packets docs/real-omni-v3/packets/index.json \\
+        --class-map docs/real-omni-v3/class-map.json --pool 3
+
+That is the command that wrote the shipped ``allocation.json``: 435 settings, 100 families,
+300 assigned, 0 families short, 135 in reserve.
 """
 
 from __future__ import annotations
@@ -63,6 +76,88 @@ HUE_NAMES = (
 def hue_name(hue: int) -> str:
     """Nearest of the seven carrier colour names for an OpenCV hue."""
     return min(HUE_NAMES, key=lambda hn: min(abs(hn[0] - hue), 180 - abs(hn[0] - hue)))[1]
+
+
+# --- within-family diversity -------------------------------------------------------------
+#
+# The library writes ``object_class`` to one shape: "<noun phrase>, <dimensions> - <commentary>."
+# The head noun is therefore the last real word of the first clause, and these four regexes are
+# the whole parser.  See :func:`head_noun` for what that buys and what it misses.
+_CLAUSE_END = re.compile(r"[,;(]|:\s|\s[-–—]\s|\s--\s")
+_PARTICIPLE = re.compile(r"(?:ed|ing)\Z")
+# a trailing prepositional phrase never carries the head: "bowling pins FROM a coloured glow set"
+_PREP = frozenset("from with in on at for of plus and or into between per against".split())
+# measurement debris, hedges and articles, dropped wherever they fall: without this "Cut food
+# pieces 25-45 mm across" heads as "mm" (29 of 435 settings did)
+_MEASURE = frozenset(
+    "mm cm m km g kg ml l oz lb lbs inch inches across tall wide thick deep long high"
+    " diameter square through roughly about approximately nominally some around over under"
+    " up to by x × each just a an the".split()
+)
+
+
+def head_noun(object_class: str) -> str:
+    """The object-class head noun, by position rather than by parsing.
+
+    Five steps, in order: keep the first clause only; cut it at the first preposition or
+    conjunction; drop every token that holds a digit or is measurement/hedge/article noise;
+    drop a trailing participle longer than four characters ("towels SQUARED into piles");
+    take the last surviving token and singularise it crudely (``ies`` -> ``y``, ``-ches`` /
+    ``-xes`` / ``-ses`` -> drop ``es``, a trailing ``s`` unless the word ends ``ss``/``us``/
+    ``is``).  On the 435-setting library this yields 256 distinct heads with no blanks.
+
+    What it misses, all of it benign because the result is only ever a sort key:
+
+    * It is a guess, not a parser.  "Glazed porcelain floor tiles 100-200 mm across flats"
+      heads as "flat"; "Hand-cut cathedral and opalescent glass pieces" cuts at "and" and
+      heads as "cathedral".
+    * Irregular participles are not in the trailing-participle rule, so "Two 60 mm instrument
+      dials SET in the fascia" heads as "set" (likewise "stood", "laid", "cut").
+    * Generic container nouns -- "kit", "gear", "component", "piece", "blank" -- collide
+      across genuinely different object classes.  That is a false positive: it costs a
+      preference, never a slot.
+    * Irregular plurals are mangled ("leaves" -> "leave"), but consistently, so two settings
+      sharing one still collide, which is the only property the caller uses.
+    * It reads ``object_class`` alone.  A bowling pin and a village skittle are both "pin"
+      when they are arguably different stagings; a "tin" and a "can" are one object under two
+      names and will not collide.
+
+    Args:
+        object_class: The setting's ``object_class`` prose.
+
+    Returns:
+        The lowercased, crudely singularised head noun, or ``""`` when nothing survives.
+    """
+    clause = _CLAUSE_END.split(str(object_class or "").strip().lower(), 1)[0]
+    words = [w for w in (re.sub(r"[^a-z0-9'-]", "", w) for w in clause.split()) if w]
+    for i, w in enumerate(words):
+        if w in _PREP:
+            words = words[:i]
+            break
+    words = [w for w in words if w not in _MEASURE and not any(c.isdigit() for c in w)]
+    while len(words) > 1 and len(words[-1]) > 4 and _PARTICIPLE.search(words[-1]):
+        words.pop()
+    if not words:
+        return ""
+    w = words[-1]
+    if w.endswith("ies") and len(w) > 4:
+        return w[:-3] + "y"
+    if re.search(r"(?:ss|sh|ch|x|z)es\Z", w):
+        return w[:-2]
+    if w.endswith("s") and not w.endswith(("ss", "us", "is")):
+        return w[:-1]
+    return w
+
+
+def authoring_group(setting_id: str) -> str:
+    """The group that authored a setting, read off its id prefix.
+
+    ``CONTACT-01`` -> ``contact``, ``B2TRANSFORM-07`` -> ``b2transform``.  The library is
+    eleven files written by eleven passes, and one pass has one house style, so three settings
+    from one prefix can read as one author's idea of a scene three times over.
+    """
+    sid = str(setting_id or "")
+    return (sid.rsplit("-", 1)[0] or sid).lower()
 
 
 def settings_of(library: Any) -> list[dict[str, Any]]:
@@ -143,6 +238,7 @@ def augment(
     fits: dict[str, list[dict[str, Any]]],
     demand: dict[str, int],
     pool: int,
+    diversity: bool = True,
 ) -> dict[str, list[dict[str, Any]]]:
     """Maximum bipartite matching of family slots to settings (Kuhn's augmenting paths).
 
@@ -152,15 +248,36 @@ def augment(
     augmenting path fixes exactly that — when a slot finds every candidate taken, it asks the
     current holder to move, recursively.
 
-    Slots are offered in scarcest-family-first order and each tries its candidates in
-    ascending demand order, so the ordering heuristic still decides WHICH valid assignment is
-    found; the augmentation only guarantees it is a maximum one.
+    Slots are offered in scarcest-family-first order, so the ordering heuristic still decides
+    WHICH valid assignment is found; the augmentation only guarantees it is a maximum one.
+
+    ``diversity`` makes repeat-avoidance the LEADING key for a family's second and third pick:
+    how many of the family's current holdings already share this candidate's object-class head
+    noun, then its authoring group, and only then demand.
+
+    **Why demand was demoted rather than deleted.**  The demand key is the least-constraining-
+    value half of the classic most-constrained-variable / least-constraining-value heuristic:
+    spend the setting only one family could use before the setting twenty families could use,
+    so a later family is not left with nothing.  That is a real concern under a GREEDY
+    assignment -- and this is not one.  The augmenting-path search is order-independent for
+    MATCHING SIZE: when a slot finds every candidate taken it re-houses the holder recursively,
+    and a search that fails, fails for every order.  So it is augmentation, not the demand key,
+    that delivers the 0-families-short guarantee; demand only chose which of several equally
+    maximum matchings was found.  Measured on the real inputs (435 settings, 100 families,
+    ``--pool 3``), demand-first and diversity-first both assign 300 with 0 short, and the
+    variety differs: 7 families repeat an object head noun and 62 draw all three settings from
+    one authoring group under demand-first, against 4 and 44 under diversity-first.  Variety is
+    the point of the campaign, so diversity leads -- but demand stays as the third key, ahead of
+    the alphabetical tag, because it still costs nothing and it is what keeps the reserve
+    stocked with the flexible settings rather than the scarce ones.
 
     Args:
         families: Family id -> mechanic-map row.
         fits: Family id -> the settings compatible with it.
         demand: domain_tag -> how many families could use it.
         pool: Slots per family.
+        diversity: Prefer a candidate that repeats neither an object class nor an authoring
+            group the family already holds, over a scarcer one that does.
 
     Returns:
         Family id -> the settings assigned to it.
@@ -174,11 +291,41 @@ def augment(
         ]
         for fid in families
     }
+    traits = {
+        tag: (head_noun(s.get("object_class", "")), authoring_group(s.get("id", "")))
+        for tag, s in by_tag.items()
+    }
     owner: dict[str, str] = {}  # domain_tag -> family holding it
     held: dict[str, list[str]] = {fid: [] for fid in families}
 
+    def ranked(fid: str) -> list[str]:
+        """``prefs[fid]``, re-sorted so a repeat loses to anything that is not one.
+
+        Diversity leads, demand is third -- see :func:`augment` for why demand was demoted and
+        not deleted.  The family's FIRST pick has nothing to repeat, so it falls through to
+        ``prefs`` and is still made scarcest-setting-first.
+
+        A blank head noun means the heuristic read nothing, never "matches everything", so it
+        is not penalised.  When this is called to RE-HOUSE a holder the tag it is about to
+        lose is still in ``held``, so the replacement is nudged away from the class being
+        given up -- harmless, and deterministic, which is what matters.
+        """
+        if not diversity or not held[fid]:
+            return prefs[fid]
+        nouns = [traits[t][0] for t in held[fid]]
+        groups = [traits[t][1] for t in held[fid]]
+        return sorted(
+            prefs[fid],
+            key=lambda t: (
+                nouns.count(traits[t][0]) if traits[t][0] else 0,
+                groups.count(traits[t][1]),
+                demand[t],
+                t,
+            ),
+        )
+
     def try_assign(fid: str, seen: set[str]) -> bool:
-        for tag in prefs[fid]:
+        for tag in ranked(fid):
             if tag in seen:
                 continue
             seen.add(tag)
@@ -206,16 +353,23 @@ def allocate(
     pool: int,
     banned: set[str],
     class_map: dict[str, set[str]] | None = None,
+    diversity: bool = True,
 ) -> dict[str, Any]:
     """Assign each family a private pool of ``pool`` settings.
+
+    A family holding fewer than ``pool`` settings is reported in ``unplaced`` -- against
+    ``pool``, not against a hardcoded 3, or every family reads short the moment the campaign
+    asks for a different number of stagings.
 
     Args:
         families: Family id -> mechanic-map row (needs ``mechanic_class``).
         packets: Family id -> packet index row (needs ``colour``, ``stable_hues``).
         settings: The setting library.
-        pool: How many candidates each family gets (it picks 3).
+        pool: How many settings each family is allocated -- one per staging it will ship.
         banned: domain_tags that may not be used at all.
         class_map: Family mechanic class -> library setting classes that can carry it.
+        diversity: Break demand ties towards a setting whose object class and authoring group
+            the family does not already hold.  Never a filter, so never a lost slot.
 
     Returns:
         ``{"allocation": {...}, "unplaced": [...], "leftover": [...], "stats": {...}}``.
@@ -228,7 +382,7 @@ def allocate(
     # how many families each setting could serve: a setting only one family can use must go
     # to that family, so spend the flexible ones last
     demand = {s["domain_tag"]: sum(1 for f in fits.values() if s in f) for s in avail}
-    chosen_by = augment(families, fits, demand, pool)
+    chosen_by = augment(families, fits, demand, pool, diversity)
     out: dict[str, Any] = {}
     unplaced: list[dict[str, Any]] = []
     taken: set[str] = {s["domain_tag"] for v in chosen_by.values() for s in v}
@@ -257,12 +411,16 @@ def allocate(
                     "activity": s.get("activity", ""),
                     "camera": s.get("camera", ""),
                     "object_class": s.get("object_class", ""),
+                    # recorded so a reviewer can see what the diversity key actually compared,
+                    # rather than having to rerun the heuristic to find out
+                    "object_head": head_noun(s.get("object_class", "")),
+                    "authoring_group": authoring_group(s.get("id", "")),
                     "carries": sorted(carried_hues(s)),
                 }
                 for s in chosen
             ],
         }
-        if len(chosen) < 3:
+        if len(chosen) < pool:
             unplaced.append(
                 {
                     "family": fid,
@@ -276,10 +434,25 @@ def allocate(
                 }
             )
     leftover = [s["domain_tag"] for s in avail if s["domain_tag"] not in taken]
+    # the two failure modes the diversity key exists to shrink, reported so a regression shows
+    # up in the stats line rather than in a hand audit six weeks later
+    repeats = [
+        fid
+        for fid, row in out.items()
+        if len([p for p in row["pool"] if p["object_head"]])
+        > len({p["object_head"] for p in row["pool"] if p["object_head"]})
+    ]
+    mono = [
+        fid
+        for fid, row in out.items()
+        if len(row["pool"]) > 1 and len({p["authoring_group"] for p in row["pool"]}) == 1
+    ]
     return {
         "allocation": out,
         "unplaced": unplaced,
         "leftover": leftover,
+        "object_class_repeats": sorted(repeats),
+        "single_group_families": sorted(mono),
         "stats": {
             "families": len(families),
             "settings_available": len(avail),
@@ -287,6 +460,9 @@ def allocate(
             "settings_leftover": len(leftover),
             "families_short": len(unplaced),
             "pool_size": pool,
+            "diversity": diversity,
+            "families_repeating_object_class": len(repeats),
+            "families_on_one_authoring_group": len(mono),
         },
     }
 
@@ -302,7 +478,20 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--packets", type=Path, default=DEFAULT_PACKETS)
     p.add_argument("--used", type=Path, default=DEFAULT_USED, help="ledger of spent domain tags")
     p.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    p.add_argument("--pool", type=int, default=6, help="candidates per family; it picks 3")
+    p.add_argument(
+        "--pool",
+        type=int,
+        default=3,
+        help="settings allocated per family, one per staging it ships; 3 because the v3 "
+        "campaign is 100 families x 3 stagings, and an allocated setting a family never uses "
+        "is a setting no other family could have had",
+    )
+    p.add_argument(
+        "--no-diversity",
+        action="store_true",
+        help="order a family's candidates by demand alone, as before 2026-09-17; kept so the "
+        "before/after variety counts stay reproducible, not because it is ever wanted",
+    )
     p.add_argument(
         "--class-map",
         type=Path,
@@ -341,19 +530,27 @@ def main(argv: list[str] | None = None) -> int:
         len(families),
         len(banned),
     )
-    res = allocate(families, packets, settings, a.pool, banned, class_map)
+    res = allocate(families, packets, settings, a.pool, banned, class_map, not a.no_diversity)
     a.out.write_text(json.dumps(res, indent=1))
     st = res["stats"]
     logger.info(
-        "assigned %d/%d settings across %d families; %d families short of three, %d settings spare",
+        "assigned %d/%d settings across %d families; %d families short of %d, %d settings spare",
         st["settings_assigned"],
         st["settings_available"],
         st["families"],
         st["families_short"],
+        st["pool_size"],
         st["settings_leftover"],
     )
+    logger.info(
+        "within-family diversity %s: %d families repeat an object class, %d draw every setting "
+        "from one authoring group",
+        "on" if st["diversity"] else "OFF",
+        st["families_repeating_object_class"],
+        st["families_on_one_authoring_group"],
+    )
     for u in res["unplaced"]:
-        logger.warning("%s got only %d: %s", u["family"], u["got"], u["reason"])
+        logger.warning("%s got only %d of %d: %s", u["family"], u["got"], a.pool, u["reason"])
     return 1 if res["unplaced"] else 0
 
 

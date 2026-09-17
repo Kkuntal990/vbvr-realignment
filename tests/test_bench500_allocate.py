@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -116,3 +117,45 @@ def test_short_families_are_reported_not_silently_shrunk() -> None:
             "reason": "every compatible setting was already taken",
         }
     ]
+
+
+def test_short_is_measured_against_pool_not_against_a_hardcoded_three() -> None:
+    """At ``--pool 2`` a family holding its full two is not short, and one holding one is."""
+    families = {"F-1": {"mechanic_class": "optics"}}
+    packets = {"F-1": {"colour": "VARYING", "stable_hues": []}}
+    full = A.allocate(
+        families, packets, [setting("a", ["optics"]), setting("b", ["optics"])], 2, set()
+    )
+    assert full["unplaced"] == []
+    assert full["stats"]["families_short"] == 0
+    thin = A.allocate(families, packets, [setting("a", ["optics"])], 2, set())
+    assert [u["got"] for u in thin["unplaced"]] == [1]
+
+
+def test_the_pool_default_is_three_the_number_of_stagings_a_family_ships(tmp_path) -> None:
+    """The real run is 100 families x 3 stagings; a default of 6 over-allocated the library."""
+    lib = tmp_path / "lib.json"
+    lib.write_text(json.dumps([setting(f"s{i}", ["optics"]) for i in range(4)]))
+    mech = tmp_path / "mech.json"
+    mech.write_text(json.dumps({"_note": "provenance", "G-1": {"mechanic_class": "optics"}}))
+    pkts = tmp_path / "pkts.json"
+    pkts.write_text(json.dumps({"G-1": {"colour": "VARYING", "stable_hues": []}}))
+    out = tmp_path / "alloc.json"
+    rc = A.main(
+        [
+            "--library",
+            str(lib),
+            "--mechanics",
+            str(mech),
+            "--packets",
+            str(pkts),
+            "--used",
+            str(tmp_path / "nope.json"),
+            "--out",
+            str(out),
+        ]
+    )
+    assert rc == 0
+    res = json.loads(out.read_text())
+    assert res["stats"]["pool_size"] == 3
+    assert len(res["allocation"]["G-1"]["pool"]) == 3
