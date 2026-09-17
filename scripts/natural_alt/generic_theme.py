@@ -1225,9 +1225,19 @@ def prompt_first(sp: Staging, level: str | None = None) -> str:
         where += f", {sp.setting}"
     parts = [
         f"Transform this diagram into a realistic photograph taken {sp.camera}, without changing "
-        f"the camera perspective or moving anything. {where}. ",
-        f"Replace {sp.ground_abstract} with {sp.ground}. ",
+        f"the camera perspective or moving anything. ",
     ]
+    if rich:
+        # The lock is BRACKETED -- once here, once at the end.  Google's own edit formula puts
+        # preservation last, fal's practitioner framework puts it first, and "Scale Your
+        # Instructions" (arXiv 2507.16240) measures attention thinning out over later clauses,
+        # so the 25 words it costs to say it twice buy agreement with all three.
+        parts.append(
+            "Every object in the source keeps its exact position, size, shape, outline and "
+            "colour, and the picture keeps the same number of objects; only their materials "
+            "and their surroundings change. "
+        )
+    parts += [f"{where}. ", f"Replace {sp.ground_abstract} with {sp.ground}. "]
     for e in sp.elements:
         if e.kind in ("annotation", "beam"):
             parts.append(f"Remove {e.abstract} entirely, leaving the surface plain there. ")

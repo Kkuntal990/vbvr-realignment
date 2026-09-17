@@ -148,7 +148,7 @@ def test_thin_prompt_drops_them_all() -> None:
 
 
 def test_rich_prompt_degrades_to_thin_without_the_new_fields() -> None:
-    """An old spec with no VIPE fields produces the old prompt, not a broken one."""
+    """An old spec with no VIPE fields gains the opening lock and nothing else."""
     bare = staging(
         setting="",
         lighting="",
@@ -156,7 +156,26 @@ def test_rich_prompt_degrades_to_thin_without_the_new_fields() -> None:
         style="",
         elements=[GT.Element("the red circle", "a lid")],
     )
-    assert GT.prompt_first(bare, "rich") == GT.prompt_first(bare, "thin")
+    rich, thin = GT.prompt_first(bare, "rich"), GT.prompt_first(bare, "thin")
+    assert "keeps its exact position, size, shape, outline and colour" in rich
+    assert (
+        rich.replace(
+            "Every object in the source keeps its exact position, size, shape, outline and colour, "
+            "and the picture keeps the same number of objects; only their materials and their "
+            "surroundings change. ",
+            "",
+        )
+        == thin
+    )
+
+
+def test_the_lock_is_bracketed_at_both_ends() -> None:
+    """Attention thins out over later clauses, and Google's own edit formula preserves last."""
+    p = GT.prompt_first(staging(), "rich")
+    opening = p.index("keeps its exact position")
+    closing = p.index("Keep every object listed above")
+    assert opening < p.index("The scene is") < closing
+    assert p.rstrip().endswith("Add nothing else.")
 
 
 def test_video_prompt_stays_short_and_names_both_roles() -> None:
