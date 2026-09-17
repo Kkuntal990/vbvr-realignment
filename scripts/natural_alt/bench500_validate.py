@@ -138,6 +138,13 @@ def main(argv: list[str] | None = None) -> int:
                 f"unbound-moving@{r.get('samples_unbound_moving', [])} "
                 f"bound={r.get('bound_counts', [])} {r.get('error', '')}"
             )
+            if r.get("samples_unbound_moving"):
+                print(
+                    "    unbound MOVING tracks: the gates ignore them, but the benchmark's own "
+                    "prompt may not. G-8 says 'track the movement with the green border' and the "
+                    "border was left unbound, so the plate has no border for the prompt to refer "
+                    "to. Read the five prompts and give every feature they NAME an element."
+                )
             for abstract, ratio in (r.get("area_spread") or {}).items():
                 print(
                     f"    area-spread x{ratio}: {abstract!r} binds tracks of very different "

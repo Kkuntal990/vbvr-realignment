@@ -234,11 +234,20 @@ def allocate(
     taken: set[str] = {s["domain_tag"] for v in chosen_by.values() for s in v}
     for fid in sorted(families, key=lambda f: (len(fits[f]), f)):
         chosen = chosen_by[fid]
+        fam = families[fid]
         out[fid] = {
             "family": fid,
-            "mechanic_class": families[fid].get("mechanic_class", ""),
+            "mechanic_class": fam.get("mechanic_class", ""),
             "colour": packets.get(fid, {}).get("colour", ""),
             "stable_hues": packets.get(fid, {}).get("stable_hues", []),
+            # carried through so the planner sees the map's own warning rather than discovering
+            # it at a gate: 16 families are flagged abstract-only-risk, some have hundreds of
+            # tracks, and O-53 has none at all
+            "difficulty": fam.get("natural_staging_difficulty", ""),
+            "staging_note": fam.get("staging_note", ""),
+            "tracks": fam.get("tracks", {}),
+            "objects_moving": fam.get("objects_moving", {}),
+            "late_born_tracks": fam.get("late_born_tracks", {}),
             "n_compatible": len(fits[fid]),
             "pool": [
                 {
