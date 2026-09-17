@@ -138,6 +138,67 @@ def compatible(
     return len(carried) >= 4
 
 
+def augment(
+    families: dict[str, dict[str, Any]],
+    fits: dict[str, list[dict[str, Any]]],
+    demand: dict[str, int],
+    pool: int,
+) -> dict[str, list[dict[str, Any]]]:
+    """Maximum bipartite matching of family slots to settings (Kuhn's augmenting paths).
+
+    Taking each family's best three in turn is greedy and demonstrably wrong here: on the
+    real library it left 13 families with nothing while 96 settings went unused, because a
+    family seen earlier had already claimed the only settings a later one could use.  An
+    augmenting path fixes exactly that — when a slot finds every candidate taken, it asks the
+    current holder to move, recursively.
+
+    Slots are offered in scarcest-family-first order and each tries its candidates in
+    ascending demand order, so the ordering heuristic still decides WHICH valid assignment is
+    found; the augmentation only guarantees it is a maximum one.
+
+    Args:
+        families: Family id -> mechanic-map row.
+        fits: Family id -> the settings compatible with it.
+        demand: domain_tag -> how many families could use it.
+        pool: Slots per family.
+
+    Returns:
+        Family id -> the settings assigned to it.
+    """
+    by_tag = {s["domain_tag"]: s for v in fits.values() for s in v}
+    order = sorted(families, key=lambda f: (len(fits[f]), f))
+    prefs = {
+        fid: [
+            s["domain_tag"]
+            for s in sorted(fits[fid], key=lambda s: (demand[s["domain_tag"]], s["domain_tag"]))
+        ]
+        for fid in families
+    }
+    owner: dict[str, str] = {}  # domain_tag -> family holding it
+    held: dict[str, list[str]] = {fid: [] for fid in families}
+
+    def try_assign(fid: str, seen: set[str]) -> bool:
+        for tag in prefs[fid]:
+            if tag in seen:
+                continue
+            seen.add(tag)
+            holder = owner.get(tag)
+            # free, or its holder can be re-housed elsewhere without dropping below its count
+            if holder is None or (len(held[holder]) > 0 and try_assign(holder, seen)):
+                if holder is not None:
+                    held[holder].remove(tag)
+                owner[tag] = fid
+                held[fid].append(tag)
+                return True
+        return False
+
+    for _round in range(pool):
+        for fid in order:
+            if len(held[fid]) < pool:
+                try_assign(fid, set())
+    return {fid: [by_tag[t] for t in held[fid]] for fid in families}
+
+
 def allocate(
     families: dict[str, dict[str, Any]],
     packets: dict[str, dict[str, Any]],
@@ -167,15 +228,12 @@ def allocate(
     # how many families each setting could serve: a setting only one family can use must go
     # to that family, so spend the flexible ones last
     demand = {s["domain_tag"]: sum(1 for f in fits.values() if s in f) for s in avail}
-    taken: set[str] = set()
+    chosen_by = augment(families, fits, demand, pool)
     out: dict[str, Any] = {}
     unplaced: list[dict[str, Any]] = []
+    taken: set[str] = {s["domain_tag"] for v in chosen_by.values() for s in v}
     for fid in sorted(families, key=lambda f: (len(fits[f]), f)):
-        free = [s for s in fits[fid] if s["domain_tag"] not in taken]
-        free.sort(key=lambda s: (demand[s["domain_tag"]], s["domain_tag"]))
-        chosen = free[:pool]
-        for s in chosen:
-            taken.add(s["domain_tag"])
+        chosen = chosen_by[fid]
         out[fid] = {
             "family": fid,
             "mechanic_class": families[fid].get("mechanic_class", ""),

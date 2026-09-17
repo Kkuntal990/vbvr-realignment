@@ -1235,7 +1235,9 @@ def prompt_first(sp: Staging, level: str | None = None) -> str:
         parts.append(
             "Every object in the source keeps its exact position, size, shape, outline and "
             "colour, and the picture keeps the same number of objects; only their materials "
-            "and their surroundings change. "
+            "and their surroundings change. Each replacement fills the whole of the shape it "
+            "replaces as one solid area of that colour, seen from above: never a hollow "
+            "outline, ring, frame or rim of the colour around a background-coloured middle. "
         )
     parts += [f"{where}. ", f"Replace {sp.ground_abstract} with {sp.ground}. "]
     # One spec element with match "each"/"still"/"moving"/"vanishing" binds to several tracks, so

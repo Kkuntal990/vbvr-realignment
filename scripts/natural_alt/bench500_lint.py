@@ -425,6 +425,17 @@ def check_one(fam: str, v: dict[str, Any]) -> list[dict[str, str]]:
                 f"prop implies motion, which is an extra object by every route: {p!r}",
             )
 
+    for e in v.get("elements", []):
+        # the template splices this as "Replace <abstract> with <real>, of exactly the same ..."
+        # so a trailing relative clause reads as "...which do not move with a seed tray"
+        if "," in str(e.get("abstract", "")):
+            bad(
+                "WARN",
+                "abstract-comma",
+                f"'abstract' has a comma clause and will splice badly into "
+                f"'Replace ... with ...': {e.get('abstract')!r}",
+            )
+
     shown = [
         e for e in v.get("elements", []) if e.get("kind", "static") not in ("annotation", "beam")
     ]

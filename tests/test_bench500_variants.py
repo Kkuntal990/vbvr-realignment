@@ -158,15 +158,21 @@ def test_rich_prompt_degrades_to_thin_without_the_new_fields() -> None:
     )
     rich, thin = GT.prompt_first(bare, "rich"), GT.prompt_first(bare, "thin")
     assert "keeps its exact position, size, shape, outline and colour" in rich
-    assert (
-        rich.replace(
-            "Every object in the source keeps its exact position, size, shape, outline and colour, "
-            "and the picture keeps the same number of objects; only their materials and their "
-            "surroundings change. ",
-            "",
-        )
-        == thin
-    )
+    # the only difference is the opening lock, which is structural rather than authored content
+    lock_end = rich.index("The scene is")
+    assert rich[lock_end:] == thin[thin.index("The scene is") :]
+
+
+def test_the_lock_forbids_a_hollow_replacement() -> None:
+    """MEASURED 2026-09-17: three of three G-8 plates turned filled shapes into hollow frames.
+
+    ``gate_first`` needs a blob of the object's hue at least a quarter of its abstract area,
+    so a ring of the right colour around a compost-coloured middle reads as absent (the green
+    rectangle came back ``inf``).
+    """
+    p = GT.prompt_first(staging(), "rich")
+    assert "one solid area of that colour" in p
+    assert "never a hollow outline, ring, frame or rim" in p
 
 
 def test_the_lock_is_bracketed_at_both_ends() -> None:
