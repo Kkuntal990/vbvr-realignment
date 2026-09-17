@@ -46,6 +46,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import abstract_state  # noqa: E402
+import gate_track  # noqa: E402
 import google_client as G  # noqa: E402
 import judge  # noqa: E402
 import score_clip  # noqa: E402
@@ -1583,6 +1584,193 @@ def make_final_plate(out: Path, ground: np.ndarray, tracks: list[Any], movers: l
     return dest
 
 
+def plate_colour_check(
+    out: Path, frames: list[np.ndarray], tracks: list[Any], ignore: set[int]
+) -> dict[str, Any]:
+    """Run the track gate's end-of-clip colour count against the FINAL PLATE, before any video.
+
+    MEASURED 2026-09-17 on ``G-8/00000/smoke_allotment_soap_curing``. That clip was correct in
+    every measured respect -- each object 0.4-2.0 px from its target, found in 100% of frames,
+    zero settle drift, the right final state -- and was rejected for one reason:
+    ``gate_track.end_colour_counts`` counted a stack of KRAFT PAPER as a second pale-green soap
+    bar. 60,353 px against a floor of half the bar's own area, at 28.3 in OpenCV Lab against
+    ``COLOUR_TOL_LAB = 32``, the per-pixel tolerance ``colour_mask`` applies.
+
+    The collision was **already in ``plate_first.png``**. The plate gates simply never ran this
+    check, so a staging fault was paid for with video calls and then blamed on the video -- and
+    one bad staging burns every draw of every one of its family's five samples. So the same
+    measurement runs here, on the deterministic final plate, and it is a HARD fail: a clip whose
+    plate already fails cannot pass the real gate.
+
+    The primitives are ``gate_track``'s own -- ``seed_colour``, ``colour_mask``, ``blobs``, and
+    the ``COLOUR_TOL_LAB`` / ``MAX_GROWTH`` / ``SAME_COLOUR_LAB`` / ``PLATE_SEARCH_PX``
+    constants -- so this measures what the real gate measures rather than an approximation of
+    it. The one thing that cannot be mirrored is where each object sits at the end: the clip has
+    a tracked position, the plate has the abstract displacement the sprite was pasted at, which
+    is where ``make_final_plate`` put it by construction.
+
+    Args:
+        out: The staging directory holding ``plate_first.png``, ``plate_ground.png`` and
+            ``plate_final.png``.
+        frames: The abstract clip's frames, in the plates' own coordinate system.
+        tracks: The abstract tracks (``tracks_for``).
+        ignore: Track ids the staging removes on purpose (annotations, beam families).
+
+    Returns:
+        ``{"ok": bool, "groups": [...], "reasons": [...]}``; ``groups`` mirrors
+        ``end_colour_counts`` and adds an ``extra`` list naming every uninvited blob by
+        centroid, area and Lab distance to the seed, so a planner can act on it.
+    """
+    first = cv2.imread(str(out / "plate_first.png"))
+    final = cv2.imread(str(out / "plate_final.png"))
+    if first is None or final is None:
+        return {"ok": True, "groups": [], "reasons": [], "skipped": "no plates"}
+    h, w = frames[0].shape[:2]
+    ground = (
+        cv2.imread(str(out / "plate_ground.png")) if (out / "plate_ground.png").exists() else None
+    )
+
+    def fit(img: np.ndarray | None) -> np.ndarray | None:
+        if img is None or img.shape[:2] == (h, w):
+            return img
+        return cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
+
+    first, final, ground = fit(first), fit(final), fit(ground)
+    scale = min(h, w) / gate_track.REF_SIDE
+    close_px = max(2, int(round(gate_track.CLOSE_PX * scale)))
+    reach = gate_track.PLATE_SEARCH_PX * scale
+    n_a = len(frames)
+    first_lab = cv2.cvtColor(first, cv2.COLOR_BGR2LAB).astype(np.float32)
+    final_lab = cv2.cvtColor(final, cv2.COLOR_BGR2LAB).astype(np.float32)
+
+    # Seeding mirrors gate()'s frame-0 branch exactly: the same skips (thin, fragment, not
+    # separable from the ground) and the same seed_colour call, so a track this check measures
+    # is a track the real gate measures.
+    kept: list[Any] = []
+    seeds: list[np.ndarray] = []
+    refs: list[int] = []
+    ends: list[tuple[float, float]] = []
+    for t in tracks:
+        if t.track_id in ignore or max(t.areas) < MIN_TRACK_AREA:
+            continue
+        if t.last_frame - t.first_frame < gate_track.MIN_TRACK_FRAMES:
+            continue
+        if t.first_frame != 0 or t.centroids[0] is None:
+            continue
+        if gate_track.is_thin(frames, t) or gate_track.fragment_of(t, tracks, scale) is not None:
+            continue
+        m = abstract_state.mask_near(frames[0], t.centroids[0])
+        if not m.any():
+            continue
+        seed, separable = gate_track.seed_colour(first, m, ground)
+        if not separable:
+            continue
+        # the object's own area in the plate: its colour blob nearest the abstract centroid,
+        # the search plate_position does, read for area as end_colour_counts reads ref
+        bl = gate_track.blobs(gate_track.colour_mask(first_lab, seed, close_px=close_px), first, 16)
+        near = sorted(
+            (
+                b
+                for b in bl
+                if np.hypot(b["centre"][0] - t.centroids[0][0], b["centre"][1] - t.centroids[0][1])
+                <= reach
+            ),
+            key=lambda b: np.hypot(
+                b["centre"][0] - t.centroids[0][0], b["centre"][1] - t.centroids[0][1]
+            ),
+        )
+        if not near:
+            # no blob of this object's colour in the plate: the first-plate gate's business
+            continue
+        c0 = near[0]["centre"]
+        kept.append(t)
+        seeds.append(seed)
+        refs.append(int(near[0]["area"]))
+        # where make_final_plate put it: the plate blob, displaced by the abstract displacement
+        last = t.centroids[t.last_frame]
+        start = t.centroids[t.first_frame]
+        ends.append((c0[0] + (last[0] - start[0]), c0[1] + (last[1] - start[1])))
+
+    groups: list[list[int]] = []
+    for i in range(len(kept)):
+        for g in groups:
+            if float(np.linalg.norm(seeds[i] - seeds[g[0]])) < gate_track.SAME_COLOUR_LAB:
+                g.append(i)
+                break
+        else:
+            groups.append([i])
+
+    occupied = [ends[i] for i in range(len(kept)) if kept[i].last_frame == n_a - 1]
+    report: list[dict[str, Any]] = []
+    reasons: list[str] = []
+    for g in groups:
+        seed = np.mean([seeds[i] for i in g], axis=0)
+        ref = max(refs[i] for i in g)
+        floor = max(int(0.5 * ref), 30)
+        ceiling = int(gate_track.MAX_GROWTH * ref) if ref else None
+        bl = gate_track.blobs(
+            gate_track.colour_mask(final_lab, seed, close_px=close_px), final, floor
+        )
+        if ceiling:
+            bl = [b for b in bl if b["area"] <= ceiling]
+        alive = [i for i in g if kept[i].last_frame == n_a - 1]
+
+        def mine(b: dict[str, Any], alive: list[int] = alive) -> bool:
+            return any(
+                np.hypot(b["centre"][0] - ends[i][0], b["centre"][1] - ends[i][1]) < reach
+                for i in alive
+            )
+
+        bl = [
+            b
+            for b in bl
+            if not any(
+                np.hypot(b["centre"][0] - o[0], b["centre"][1] - o[1]) < reach for o in occupied
+            )
+            or mine(b)
+        ]
+        exiters = [
+            i for i in g if kept[i].last_frame < n_a - 1 and gate_track.exits_at_edge(kept[i], h, w)
+        ]
+        allowed = len(alive) + len(exiters)
+        extra = [
+            {
+                "centre": [round(b["centre"][0], 1), round(b["centre"][1], 1)],
+                "area": int(b["area"]),
+                "lab_distance": round(float(np.linalg.norm(b["lab"] - seed)), 1),
+            }
+            for b in bl
+            if not mine(b)
+        ]
+        ids = [int(kept[i].track_id) for i in g]
+        report.append(
+            {
+                "track_ids": ids,
+                "expected": len(alive),
+                "allowed": allowed,
+                "found": len(bl),
+                "ref_area": ref,
+                "seed_lab": [round(float(v), 1) for v in seed],
+                "extra": extra,
+            }
+        )
+        if len(bl) > allowed:
+            worst = max(extra, key=lambda e: e["area"]) if extra else None
+            where = (
+                f"; the largest uninvited blob is at ({worst['centre'][0]:.0f}, "
+                f"{worst['centre'][1]:.0f}), {worst['area']} px, {worst['lab_distance']:.1f} Lab "
+                f"from the seed (tolerance {gate_track.COLOUR_TOL_LAB:.0f}) -- a prop or the "
+                f"ground, not a tracked object"
+                if worst
+                else ""
+            )
+            reasons.append(
+                f"plate_final has {len(bl)} objects of the colour of {ids} but the abstract has "
+                f"{allowed}{where}"
+            )
+    return {"ok": not reasons, "groups": report, "reasons": reasons}
+
+
 def make_guide(abstract_dir: Path, out: Path, fps: float, frames: list[np.ndarray]) -> Path:
     """Abstract clip plus a one-second hold on its last frame."""
     dest = out / "guide_abstract_hold.mp4"
@@ -1680,6 +1868,17 @@ def run_staging(
             return res
     ground = make_ground_plate(client, sp, out, tracks, removed)
     make_final_plate(out, ground, tracks, movers)
+    # the colour collision that rejected the G-8 smoke was already in plate_first; measure it
+    # here, on the deterministic plates, rather than paying for n draws x 5 samples to find it
+    colour = plate_colour_check(out, frames, tracks, ignore)
+    res.plates["colour"] = colour
+    (out / "plates.json").write_text(json.dumps(res.plates, indent=1))
+    if not colour["ok"]:
+        for why in colour["reasons"]:
+            logger.error("%s: %s", sp.key, why)
+        res.verdict = "PLATE_COLOUR_FAIL"
+        (out / "result.json").write_text(json.dumps(res.to_dict(), indent=1))
+        return res
     # deterministic overlays: beams drawn from the abstract masks, trail markers stamped
     first_ref, final_ref = out / "plate_first.png", out / "plate_final.png"
     if beams or trails or marks:
