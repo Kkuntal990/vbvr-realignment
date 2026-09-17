@@ -33,6 +33,9 @@ import generic_theme as GT  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
+AREA_SPREAD_MAX = 5.0  # one element's bound tracks may differ this much in area before its
+# single generic phrase stops being true of all of them
+
 
 def check_variant(
     fam: str, v: dict[str, Any], items: list[bench500.Item], cache_root: Path
@@ -40,10 +43,24 @@ def check_variant(
     """Bind one variant to every sample; summarise."""
     spec = dict(v) | {"family": fam, "key": v["key"]}
     rows = []
+    spread: dict[str, list[float]] = {}
     for it in items:
         ab = GT.upscaled_abstract(it.abstract_dir, cache_root / fam / it.sample)
         tracks, _f, _fps = GT.tracks_for(ab)
         b = bench500.bind(spec, tracks, ab)
+        by_id = {t.track_id: t for t in tracks}
+        # one generic element can bind tracks of wildly different size, and then its one phrase
+        # is false for most of them.  MEASURED on G-8: a `still` element bound three shapes of
+        # 10-18k px AND an 816 px star marker sitting inside one of them, and the plate came
+        # back with no star at all (239 px error).  A marker is not an instance of the generic
+        # noun; exclude it with min_area and give it its own element.
+        per_el: dict[str, list[int]] = {}
+        for e in b.staging.elements:
+            if e.track in by_id:
+                per_el.setdefault(e.abstract, []).append(int(max(by_id[e.track].areas)))
+        for abstract, areas in per_el.items():
+            if len(areas) > 1 and min(areas) > 0:
+                spread.setdefault(abstract, []).append(max(areas) / min(areas))
         rows.append(
             {
                 "sample": it.sample,
@@ -54,6 +71,7 @@ def check_variant(
             }
         )
     kinds = {e["kind"] for e in v["elements"]}
+    wide = {a: round(max(r), 1) for a, r in spread.items() if max(r) >= AREA_SPREAD_MAX}
     return {
         "key": v["key"],
         "domain_tag": v.get("domain_tag"),
@@ -63,6 +81,7 @@ def check_variant(
         "missing_detail": {r["sample"]: r["missing"] for r in rows if r["missing"]},
         "samples_unbound_moving": [r["sample"] for r in rows if r["unbound_moving"]],
         "bound_counts": [len(r["bound"]) for r in rows],
+        "area_spread": wide,
         "ok": all(not r["missing"] for r in rows),
     }
 
@@ -91,8 +110,8 @@ def main(argv: list[str] | None = None) -> int:
             d = json.loads(f.read_text())
             variants[d["family"]] = d["variants"]
     if a.registry:
-        for fam, d in json.loads(a.registry.read_text()).items():
-            variants[fam] = [d["chosen"]]
+        # load_specs reads both shapes: v3's {"variants": [...]} and v1's {"chosen": {...}}
+        variants.update(bench500.load_specs(a.registry))
     if a.families:
         variants = {k: v for k, v in variants.items() if k in set(a.families)}
     report: dict[str, Any] = {}
@@ -119,6 +138,12 @@ def main(argv: list[str] | None = None) -> int:
                 f"unbound-moving@{r.get('samples_unbound_moving', [])} "
                 f"bound={r.get('bound_counts', [])} {r.get('error', '')}"
             )
+            for abstract, ratio in (r.get("area_spread") or {}).items():
+                print(
+                    f"    area-spread x{ratio}: {abstract!r} binds tracks of very different "
+                    "size, so its one phrase cannot be true of all of them. Exclude the small "
+                    "ones with min_area and give them their own element."
+                )
         report[fam] = rows
     print(f"\n{n_ok}/{n_var} variants bind on all samples")
     if a.json:
