@@ -132,3 +132,20 @@ def test_quotas_scale_to_the_corpus_actually_being_linted() -> None:
     rows = [(f"G-{i}", good(f"bench_{i}")) for i in range(30)]
     msg = next(f["message"] for f in L.check_corpus(rows) if "outdoor" in f.get("message", ""))
     assert "floor 4" in msg
+
+
+def test_a_saturated_prop_colour_is_an_error_not_a_warning() -> None:
+    """gate_track counts a prop within 15 Lab of a tracked seed as an extra object at the end."""
+    v = good(
+        "x", props=["a red toolbox at the far left", "a cloth at the top right", "a jar beyond it"]
+    )
+    assert "prop-colour" in rules(L.check_one("G-8", v), "ERROR")
+
+
+def test_a_prop_that_moves_is_blocked() -> None:
+    """A prop that animates is outside the frame-0 argument and inflates changed() everywhere."""
+    v = good(
+        "x",
+        props=["a steaming kettle at the far left", "a cloth at the top right", "a jar beyond it"],
+    )
+    assert "prop-motion" in rules(L.check_one("G-8", v), "ERROR")

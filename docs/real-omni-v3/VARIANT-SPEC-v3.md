@@ -98,14 +98,34 @@ neighbour).
 
 These come from the gates, not from taste. The first four are the ones that will actually bite.
 
-1. **Props are free at the gates, but only static ones.** `gate_objects` counts an "extra" object only
-   where the clip **changes against its own frame 0, outside the motion tube**. A prop that sits still
-   costs nothing. A prop that could move, swing, drip, flicker or be knocked over is a gate failure.
-   Steam, running water, a rolling pen, a hanging cloth in a draught: all banned.
-2. **No prop may share a tracked object's hue.** `score_clip` counts objects of a tracked colour at the
-   end of the clip and fails the draw if there are more than the abstract has. Keep props neutral —
-   wood, steel, linen, stone, matte black — or at least 12 hue units from every tracked hue in **all
-   five** of the family's samples.
+1. **Props are NOT free — the prop budget has six conditions.** An earlier draft of this document
+   claimed static props cost nothing because `gate_objects` measures extras as change against the
+   clip's own frame 0, outside the motion tube. That claim is **refuted**: the shipped configuration
+   runs `score_clip` in `trajectory` mode, where that extra-blob count is never read at all
+   (`score_clip.py:107-124`), so props survive it *vacuously* — and eleven other mechanisms do reject
+   on props. They are enumerated as P1–P11 in
+   [`research/gates-rulebook.md`](research/gates-rulebook.md) §9.2, with line citations: colour
+   collision at the end, track theft, seed poisoning, lingering, sprite contamination,
+   ground-removal failure, occlusion, `dark_walls` erasure, mark spill, plate-gate confusion, and
+   motion. A prop is safe **only if all six of these hold**:
+
+   1. motionless for the whole clip and present from frame 0 — no steam, no running water, no
+      swinging lamp, no travelling reflection;
+   2. ≥ 25 OpenCV hue units from every tracked hue in **all five** samples, **or** desaturated /
+      neutral (S < 35) — the abstract tracker only ever tracks S > 60 objects, so a neutral prop
+      cannot collide with one at all, which is why neutral is the default advice;
+   3. outside the motion tube: > 40 px at 1024 from any pixel the abstract clip ever changes,
+      **≥ 90 px from every mover's start**, **≥ 80 px from every tracked end position**, and off
+      every vanisher's last footprint;
+   4. not of the `mark` hue, if the spec has a mark;
+   5. neutral or dark under `layout: "dark_walls"`, or declared as a bound `static`;
+   6. touching and overlapping nothing tracked (the exclusion zone is the object's abstract mask
+      dilated 17×17, because that is what seeds the colour clustering).
+
+2. **Prefer detail ON an object to detail BESIDE it.** Subtype, proportions, construction features,
+   material response and use marks all live inside the element's own clause and cost nothing at any
+   gate, provided hue, size and position are preserved. That is where the character belongs; props
+   are the smaller, riskier half of the budget. Cap them at 3–5.
 3. **Props sit outside the task envelope.** Never on the motion path, never bridging a stopping gap,
    never over a cell the task uses, never occluding an object the gates must find.
 4. **Detail may not change geometry.** `gate_first` requires every tracked object to have a blob of its

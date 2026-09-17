@@ -276,6 +276,14 @@ POSITION_WORDS = (
     "beside", "above", "below", "back of", "front of", "side of", "outside",
 )  # fmt: skip
 
+# RULE 9.3.1: a prop that animates is outside the frame-0 argument entirely and inflates
+# changed() everywhere.  These are the words that smuggle motion into a "static" prop.
+MOVING_WORDS = (
+    "steam", "steaming", "dripping", "drip", "running water", "flowing", "swinging", "swaying",
+    "flickering", "blinking", "spinning", "rotating", "billowing", "fluttering", "smoke",
+    "smoking", "bubbling", "pouring", "splashing", "rippling", "waving", "ticking", "blowing",
+)  # fmt: skip
+
 TARGET_IMAGE_WORDS = (200, 400)  # researched: ~300 target, hard cap 400
 TARGET_VIDEO_WORDS = (0, 120)  # Google's Omni guidance is explicitly anti-detail
 PROPS_RANGE = (3, 5)  # gate_first tolerates exactly one extra saturated blob
@@ -398,12 +406,22 @@ def check_one(fam: str, v: dict[str, Any]) -> list[dict[str, str]]:
         pl = str(p).lower()
         if not any(w in pl for w in POSITION_WORDS):
             bad("ERROR", "prop-position", f"prop has no stated position: {p!r}")
+        # RULE 9.3.2: the abstract tracker only ever tracks S > 60 objects, so a NEUTRAL prop
+        # cannot collide with one at all.  A prop that names a saturated colour can.
         hit = [c for c in COLOUR_WORDS if re.search(rf"\b{c}\b", pl)]
         if hit:
             bad(
-                "WARN",
+                "ERROR",
                 "prop-colour",
-                f"prop names a colour ({', '.join(hit)}): it may collide with a tracked hue: {p!r}",
+                f"prop names a saturated colour ({', '.join(hit)}): gate_track counts it as an "
+                f"extra object of that colour at the end if it is within 15 Lab of a tracked "
+                f"seed. Make it neutral: {p!r}",
+            )
+        if any(w in pl for w in MOVING_WORDS):
+            bad(
+                "ERROR",
+                "prop-motion",
+                f"prop implies motion, which is an extra object by every route: {p!r}",
             )
 
     shown = [
