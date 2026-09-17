@@ -33,10 +33,13 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
+
+FAMILY_ID = re.compile(r"[GO]-\d+\Z")
 
 REPO = Path(__file__).resolve().parents[2]
 V3 = REPO / "docs" / "real-omni-v3"
@@ -103,10 +106,30 @@ def family_hues(pkt: dict[str, Any], top: int = 4) -> set[str]:
     return {hue_name(h) for h in (pkt.get("stable_hues") or [])[:top]}
 
 
-def compatible(fam: dict[str, Any], pkt: dict[str, Any], setting: dict[str, Any]) -> bool:
-    """Whether a setting can stage a family at all."""
+def compatible(
+    fam: dict[str, Any],
+    pkt: dict[str, Any],
+    setting: dict[str, Any],
+    class_map: dict[str, set[str]] | None = None,
+) -> bool:
+    """Whether a setting can stage a family at all.
+
+    Args:
+        fam: The family's mechanic-map row.
+        pkt: The family's packet index row.
+        setting: One library setting.
+        class_map: Family mechanic class -> the library setting classes that can carry it.
+            The map and the library are written by different agents and their controlled
+            vocabularies do not have to agree; without this, a family class the library never
+            used would silently match nothing.
+
+    Returns:
+        True when the setting fits the family's mechanic and can carry its hues.
+    """
     classes = {c.lower() for c in setting.get("mechanic_classes", [])}
-    if fam.get("mechanic_class", "").lower() not in classes:
+    fam_class = fam.get("mechanic_class", "").lower()
+    accepted = {fam_class} | set((class_map or {}).get(fam_class, ()))
+    if not (accepted & classes):
         return False
     carried = carried_hues(setting)
     if pkt.get("colour") == "FIXED":
@@ -121,6 +144,7 @@ def allocate(
     settings: list[dict[str, Any]],
     pool: int,
     banned: set[str],
+    class_map: dict[str, set[str]] | None = None,
 ) -> dict[str, Any]:
     """Assign each family a private pool of ``pool`` settings.
 
@@ -130,13 +154,14 @@ def allocate(
         settings: The setting library.
         pool: How many candidates each family gets (it picks 3).
         banned: domain_tags that may not be used at all.
+        class_map: Family mechanic class -> library setting classes that can carry it.
 
     Returns:
         ``{"allocation": {...}, "unplaced": [...], "leftover": [...], "stats": {...}}``.
     """
     avail = [s for s in settings if s["domain_tag"] not in banned]
     fits = {
-        fid: [s for s in avail if compatible(fam, packets.get(fid, {}), s)]
+        fid: [s for s in avail if compatible(fam, packets.get(fid, {}), s, class_map)]
         for fid, fam in families.items()
     }
     # how many families each setting could serve: a setting only one family can use must go
@@ -211,10 +236,31 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--used", type=Path, default=DEFAULT_USED, help="ledger of spent domain tags")
     p.add_argument("--out", type=Path, default=DEFAULT_OUT)
     p.add_argument("--pool", type=int, default=6, help="candidates per family; it picks 3")
+    p.add_argument(
+        "--class-map",
+        type=Path,
+        default=None,
+        help="JSON {family mechanic class: [library setting classes]} reconciling the two "
+        "vocabularies, which are written by different agents",
+    )
     a = p.parse_args(argv)
     settings = settings_of(json.loads(a.library.read_text()))
-    families = json.loads(a.mechanics.read_text())
+    # the mechanics map carries provenance keys alongside the 100 families
+    families = {
+        k: v
+        for k, v in json.loads(a.mechanics.read_text()).items()
+        if FAMILY_ID.fullmatch(k) and isinstance(v, dict)
+    }
     packets = json.loads(a.packets.read_text())
+    class_map = None
+    if a.class_map:
+        class_map = {
+            k.lower(): {x.lower() for x in v}
+            for k, v in json.loads(a.class_map.read_text()).items()
+        }
+    missing = sorted(set(packets) - set(families))
+    if missing:
+        logger.warning("%d families have a packet but no mechanic class: %s", len(missing), missing)
     banned: set[str] = set()
     if a.used.exists():
         used = json.loads(a.used.read_text())
@@ -228,7 +274,7 @@ def main(argv: list[str] | None = None) -> int:
         len(families),
         len(banned),
     )
-    res = allocate(families, packets, settings, a.pool, banned)
+    res = allocate(families, packets, settings, a.pool, banned, class_map)
     a.out.write_text(json.dumps(res, indent=1))
     st = res["stats"]
     logger.info(
