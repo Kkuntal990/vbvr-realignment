@@ -25,7 +25,8 @@ def good(key: str, **kw: object) -> dict:
         "setting": "a working bakery kitchen",
         "lighting": "Light rakes in from the left, from a window, picking out the glaze.",
         "props": [
-            "a folded linen cloth at the top right corner",
+            # dark, not neutral: a LIGHT prop is the measured collision (see prop-light below)
+            "a folded charcoal cloth at the top right corner",
             "a flour scoop at the far left edge",
             "a stack of proving baskets beyond the worktop",
         ],
@@ -134,12 +135,42 @@ def test_quotas_scale_to_the_corpus_actually_being_linted() -> None:
     assert "floor 4" in msg
 
 
-def test_a_saturated_prop_colour_is_an_error_not_a_warning() -> None:
-    """gate_track counts a prop within 15 Lab of a tracked seed as an extra object at the end."""
+def test_a_saturated_prop_colour_is_a_warning_not_an_error() -> None:
+    """MEASURED 2026-09-17: hue purity is not the axis that failed, so this rule is advisory.
+
+    The G-8 smoke was rejected by a NEUTRAL prop, not a coloured one -- kraft paper at 28.3 Lab
+    from a pale-green soap bar against ``COLOUR_TOL_LAB = 32``. A saturated prop still has to be
+    checked against every tracked hue in all five samples, so the rule stays; it is a WARN
+    because a saturated prop that clears those hues is fine, whereas a light one is not.
+    """
     v = good(
         "x", props=["a red toolbox at the far left", "a cloth at the top right", "a jar beyond it"]
     )
-    assert "prop-colour" in rules(L.check_one("G-8", v), "ERROR")
+    found = L.check_one("G-8", v)
+    assert "prop-colour" in rules(found, "WARN")
+    assert "prop-colour" not in rules(found, "ERROR")
+
+
+def test_a_light_neutral_prop_is_an_error() -> None:
+    """MEASURED 2026-09-17 on the G-8 smoke: kraft paper was counted as a SECOND pale-green bar.
+
+    ``end_colour_counts`` masked the final frame at ``COLOUR_TOL_LAB = 32`` per pixel and the
+    kraft-paper stack measured 28.3 Lab from the soap bar's own seed, at 60,353 px -- far over
+    the half-area counting floor. The abstract palette is pastel, so "make the prop neutral"
+    is the wrong advice: a perfectly neutral grey at the bar's lightness measures 23.3, closer
+    still. Lightness, not hue purity, is the protective axis.
+    """
+    v = good(
+        "x",
+        props=[
+            "a stack of kraft paper sheets at the top-right corner",
+            "a cloth at the top right",
+            "a jar beyond it",
+        ],
+    )
+    found = L.check_one("G-8", v)
+    assert "prop-light" in rules(found, "ERROR")
+    assert any("28.3" in f["message"] for f in found if f["rule"] == "prop-light")
 
 
 def test_a_prop_that_moves_is_blocked() -> None:

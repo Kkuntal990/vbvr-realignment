@@ -300,6 +300,16 @@ COLOUR_WORDS = (
     "turquoise", "scarlet", "crimson", "amber", "lime", "teal", "indigo",
 )  # fmt: skip
 
+# A LIGHT prop is the measured danger, not a coloured one: the tracked objects are pastel, so a
+# light neutral lands in the same neighbourhood of Lab space and is counted as a duplicate.
+LIGHT_PROP_WORDS = (
+    "kraft", "beige", "cream", "ivory", "oatmeal", "unbleached", "bleached", "linen", "hessian",
+    "calico", "muslin", "sand", "sandy", "bone", "chalk", "chalky", "whitewash", "whitewashed",
+    "white", "off-white", "pale", "blond", "blonde", "ecru", "buff", "putty", "stone-coloured",
+    "galvanised", "galvanized", "aluminium", "aluminum", "stainless", "pewter", "chrome",
+    "silver", "light grey", "light gray", "pastel", "bleach", "parchment", "manila",
+)  # fmt: skip
+
 
 def text_of(v: dict[str, Any]) -> str:
     """Every authored string of one staging, lowercased, for term counting."""
@@ -414,16 +424,32 @@ def check_one(fam: str, v: dict[str, Any]) -> list[dict[str, str]]:
         pl = str(p).lower()
         if not any(w in pl for w in POSITION_WORDS):
             bad("ERROR", "prop-position", f"prop has no stated position: {p!r}")
-        # RULE 9.3.2: the abstract tracker only ever tracks S > 60 objects, so a NEUTRAL prop
-        # cannot collide with one at all.  A prop that names a saturated colour can.
+        # MEASURED 2026-09-17 on the G-8 smoke, and it inverts the obvious rule: a stack of
+        # KRAFT PAPER was counted as a second pale-green soap bar.  Distance 28.3 in OpenCV
+        # Lab against the per-pixel tolerance COLOUR_TOL_LAB = 32 that `colour_mask` applies
+        # (SAME_COLOUR_LAB = 15 only groups seeds and never fired).  The bar and the paper
+        # share b* exactly and differ 8 in L*; the whole separation was 19 units of a*.
+        #
+        # Making the prop MORE neutral makes it WORSE: a perfectly neutral grey at the bar's
+        # own lightness measures 23.3 away, well inside tolerance.  The abstract's palette is
+        # pastel, so most tracked objects are pale, and LIGHTNESS is the protective axis --
+        # a neutral prop has to reach L* <= 31 to clear all five objects in that scene.
+        light = [c for c in LIGHT_PROP_WORDS if re.search(rf"\b{c}\b", pl)]
+        if light:
+            bad(
+                "ERROR",
+                "prop-light",
+                f"prop is a LIGHT neutral ({', '.join(light)}), which is the measured failure: "
+                "kraft paper was counted as a second pale-green object at 28.3 Lab against a "
+                f"tolerance of 32. Make it dark (deep, charcoal, weathered, oiled): {p!r}",
+            )
         hit = [c for c in COLOUR_WORDS if re.search(rf"\b{c}\b", pl)]
         if hit:
             bad(
-                "ERROR",
+                "WARN",
                 "prop-colour",
-                f"prop names a saturated colour ({', '.join(hit)}): gate_track counts it as an "
-                f"extra object of that colour at the end if it is within 15 Lab of a tracked "
-                f"seed. Make it neutral: {p!r}",
+                f"prop names a saturated colour ({', '.join(hit)}): check it against every "
+                f"tracked hue in all five samples, or make it dark instead: {p!r}",
             )
         if any(w in pl for w in MOVING_WORDS):
             bad(

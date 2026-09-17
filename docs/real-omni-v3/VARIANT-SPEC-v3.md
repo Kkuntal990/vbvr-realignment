@@ -111,9 +111,8 @@ These come from the gates, not from taste. The first four are the ones that will
 
    1. motionless for the whole clip and present from frame 0 — no steam, no running water, no
       swinging lamp, no travelling reflection;
-   2. ≥ 25 OpenCV hue units from every tracked hue in **all five** samples, **or** desaturated /
-      neutral (S < 35) — the abstract tracker only ever tracks S > 60 objects, so a neutral prop
-      cannot collide with one at all, which is why neutral is the default advice;
+   2. **dark.** See the measured correction below — "make it neutral" is wrong, and was the
+      cause of the only video rejection in the smoke;
    3. outside the motion tube: > 40 px at 1024 from any pixel the abstract clip ever changes,
       **≥ 90 px from every mover's start**, **≥ 80 px from every tracked end position**, and off
       every vanisher's last footprint;
@@ -156,6 +155,44 @@ still walk into them, so check yours.
 | 2 | **An open container is the same trap, worded differently.** "A seed tray holding compost level with the cell tops" renders as a coloured rim around a compost-coloured interior — I wrote that clause myself and it cost three more candidates. | Same blob rule. The interior *is* the ground. | Choose an object that is **solid and opaque in plan view** — a bar, a tile, a block, a disc, a cut shape. If you must use a vessel, say its inside is the same colour and opaque from above. The linter warns on every container noun. |
 | 3 | **"Filling the whole frame" was not enough.** The model built a raised seed bed with a timber surround and a concrete floor visible around it. | The abstract background is plain white **edge to edge**; a border is an added object and shrinks every tracked blob. | Handled by `EDGE_CLAUSE`. Write `ground` as the material, not as a piece of furniture that could have an edge. |
 | 4 | **One generic element swallowed a marker.** `match: "still"` bound three shapes of 10–18k px *and* an 816 px red star sitting on one of them — a 27× area spread — and the plate came back with no star, 239 px out. | One phrase cannot be true of both. A marker is not an instance of the generic noun. | Set `min_area` on the generic element to exclude the small ones, and give the marker **its own element**. `bench500_validate.py` reports the spread per element. |
+| 5 | **A stack of kraft paper was counted as a second pale-green soap bar**, and it is the only thing that rejected an otherwise perfect clip — tracking 0.4–2.0 px, 100% presence, zero drift, the right final state. | `end_colour_counts` masks the last frame at `COLOUR_TOL_LAB = 32` per pixel and counts any blob ≥ half the object's own area. The paper measured **28.3** from the bar's seed at 60,353 px. | Make props **dark**. See below — this inverts the rule I had written. |
+
+### 5 in full, because it inverts the obvious rule
+
+Measured Lab (OpenCV uint8) in the smoke's final frame, distance to the pale-green bar's seed:
+
+| element | L\* a\* b\* | distance | counted? |
+|---|---|---|---|
+| the pale-green bar (tracked) | 85.5, −16, +17 | — | — |
+| **kraft paper stack** | 77.3, **+3**, **+17** | **28.3** | **yes — 60,353 px** |
+| hemp twine ball | 47.8, +1, +12 | 97.6 | no (under the area floor) |
+| galvanised sieve | 47.5, −2, +1 | 99.3 | no |
+| compost ground | 11.8, 0, +2 | 189.3 | no |
+
+The bar and the paper share `b*` exactly and differ by 8 in `L*`; the entire separation is 19
+units of `a*`. **Making the prop more neutral makes it worse** — a perfectly neutral grey at the
+bar's own lightness measures **23.3**, further inside the tolerance than the kraft paper was.
+
+The abstract palette is pastel, so most tracked objects are pale, and **lightness is the
+protective axis, not hue purity**. For a neutral prop, minimum distance over all five tracked
+objects in that scene by prop lightness: L\* 90 → 26, L\* 71 → 32, L\* 55 → 44, **L\* 31 → 71**.
+
+> **The rule.** Every prop's median Lab must sit **≥ 64 units** from *every* tracked object's
+> seed — not just the one it resembles. Under 32 is an automatic reject; 32–64 is a review band.
+> For pale tracked objects that means the prop must be **dark**. Kraft, unbleached paper, raw
+> wood, hessian, calico, pale stone, bright galvanised metal are disqualified by construction,
+> however "muted" they look. A light prop survives only if it is strongly *chromatic*, and then
+> it must be checked against all five tracked objects, not one.
+>
+> **Second, independent lever: size.** The counting floor is half the tracked object's own area,
+> so a prop whose contiguous same-colour footprint stays under ~0.4× the *smallest* tracked
+> object's area can never be counted whatever its colour. That is what saved the twine ball.
+
+Two corrections to earlier drafts of this document, both from that measurement: the operative
+threshold is **`COLOUR_TOL_LAB = 32`**, the per-pixel tolerance in `colour_mask` — not
+`SAME_COLOUR_LAB = 15`, which only groups seeds and never fired. And the defect was already
+present in **`plate_first.png`**; the plate gates simply do not run `end_colour_counts`, so the
+video was blamed for a staging fault.
 
 ## What makes three stagings actually different
 
