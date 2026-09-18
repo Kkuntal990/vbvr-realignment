@@ -5,8 +5,12 @@ Each test names the measured prior-campaign defect it is there to block.
 
 from __future__ import annotations
 
+import json
+import logging
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "natural_alt"))
 
@@ -180,3 +184,103 @@ def test_a_prop_that_moves_is_blocked() -> None:
         props=["a steaming kettle at the far left", "a cloth at the top right", "a jar beyond it"],
     )
     assert "prop-motion" in rules(L.check_one("G-8", v), "ERROR")
+
+
+# --- the allocation rule ---------------------------------------------------------------------
+#
+# MEASURED 2026-09-17 over the first 20 planned families (60 stagings), which is why this rule
+# exists: 39 stagings used a domain from their own allocated pool and 21 did not, so 11 of the
+# 20 families abandoned the pool they were given for at least one staging -- and three of them
+# (G-131, G-134, G-135) independently reached for the SAME domain, ``tilesetter_screed_floor``.
+# That planning run was killed and re-planned from a corrected brief. All 60 tags did land
+# somewhere in the 435-entry library, so what the fixture measures is pool discipline.
+
+
+def allocation(pools: dict[str, list[str]]) -> dict:
+    """An ``allocation.json`` shaped like the real one: private pools plus a shared reserve."""
+    return {
+        "allocation": {f: {"pool": [{"domain_tag": t} for t in ts]} for f, ts in pools.items()},
+        "leftover": ["spare_lock_gate_sill", "spare_kiln_car_deck"],
+    }
+
+
+def ideation_dir(tmp_path: Path, family: str, *stagings: dict) -> Path:
+    """One ideation directory holding one family file, as the planner writes it."""
+    (tmp_path / f"{family}.json").write_text(
+        json.dumps({"family": family, "variants": list(stagings)})
+    )
+    return tmp_path
+
+
+def test_a_staging_on_its_own_allocated_domain_passes() -> None:
+    """39 of the 60 measured stagings did exactly this; the rule must be silent on all of them."""
+    rows = [("G-8", good("bakery_worktop"))]
+    alloc = allocation({"G-8": ["bakery_worktop", "lock_gate_sill", "kiln_car_deck"]})
+    assert L.check_allocation(rows, alloc) == []
+
+
+def test_a_staging_on_a_reserve_domain_passes() -> None:
+    """The 135 unclaimed domains exist to be spent, so taking one is not this rule's defect.
+
+    It is, though, how three families collided on ``tilesetter_screed_floor``: the reserve is
+    shared and uncoordinated, so a second family taking the same one is caught downstream by
+    ``domain-tag-unique``, never here.
+    """
+    rows = [("G-8", good("spare_lock_gate_sill"))]
+    assert L.check_allocation(rows, allocation({"G-8": ["bakery_worktop"]})) == []
+
+
+def test_an_invented_domain_is_an_error_naming_the_pool() -> None:
+    """A staging on an invented domain carries none of the allocation's guarantees.
+
+    The allocation is what makes the 300 stagings pairwise distinct, what holds the archetype
+    floors, and what keeps two families off one object class. The message therefore has to hand
+    the planner the pool it was supposed to copy from, or the error is not actionable.
+    """
+    rows = [("G-8", good("tilesetter_screed_floor"))]
+    found = L.check_allocation(rows, allocation({"G-8": ["bakery_worktop", "lock_gate_sill"]}))
+    assert rules(found, "ERROR") == {"domain-not-allocated"}
+    msg = found[0]["message"]
+    assert "tilesetter_screed_floor" in msg
+    assert "bakery_worktop" in msg and "lock_gate_sill" in msg
+
+
+def test_a_family_the_allocation_does_not_cover_is_skipped() -> None:
+    """A family with no pool has nothing to be measured against: silence, not a failure."""
+    rows = [("G-999", good("whatever_domain"))]
+    assert L.check_allocation(rows, allocation({"G-8": ["bakery_worktop"]})) == []
+
+
+def test_a_staging_with_no_domain_tag_is_reported_once_not_twice() -> None:
+    """``domain-tag-missing`` already owns that defect, and one defect must not read as two.
+
+    ``check_corpus`` stopped falling back to ``key`` precisely so a tagless staging is named
+    rather than silently exempted; this rule then has to stay out of its way.
+    """
+    v = good("x")
+    v["domain_tag"] = ""
+    rows = [("G-8", v)]
+    assert "domain-tag-missing" in rules(L.check_corpus(rows), "ERROR")
+    assert L.check_allocation(rows, allocation({"G-8": ["bakery_worktop"]})) == []
+
+
+def test_the_allocation_flag_defaults_to_the_committed_allocation(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The rule must be ON unasked, or the run it guards is precisely the run that skips it."""
+    assert (L.REPO / "docs" / "real-omni-v3" / "allocation.json").exists()
+    d = ideation_dir(tmp_path, "G-8", good("bakery_worktop"))
+    with caplog.at_level(logging.WARNING):
+        L.main(["--ideation", str(d)])
+    assert "rule is OFF" not in caplog.text
+
+
+def test_an_absent_allocation_turns_the_rule_off_instead_of_crashing(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A checkout without the doc must still lint: the rule says OFF, the run reaches a verdict."""
+    d = ideation_dir(tmp_path, "G-8", good("bakery_worktop"))
+    with caplog.at_level(logging.WARNING):
+        rc = L.main(["--ideation", str(d), "--allocation", str(tmp_path / "absent.json")])
+    assert "rule is OFF" in caplog.text
+    assert rc in (0, 1)

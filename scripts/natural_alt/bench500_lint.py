@@ -40,6 +40,8 @@ import generic_theme as GT  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
+REPO = SCRIPT_DIR.parents[1]
+
 # --- the prior campaign's signature: any one of these re-creates the rejected look ----------
 BANNED = {
     "drafting": 86,
@@ -561,7 +563,22 @@ def check_corpus(variants: list[tuple[str, dict[str, Any]]]) -> list[dict[str, s
         out.append({"family": "-", "key": "-", "level": level, "rule": rule, "message": msg})
 
     n = len(variants)
-    tags = Counter(str(v.get("domain_tag") or v.get("key")) for _f, v in variants)
+    # No falling back to `key` when `domain_tag` is absent: a staging with no domain would then
+    # be compared under its key, which is unique by construction, and so would sit out the one
+    # rule this function exists to enforce.  A missing tag is itself the error.
+    for fam, v in variants:
+        if not v.get("domain_tag"):
+            out.append(
+                {
+                    "family": fam,
+                    "key": str(v.get("key", "?")),
+                    "level": "ERROR",
+                    "rule": "domain-tag-missing",
+                    "message": "no domain_tag, so this staging is exempt from the 300-way "
+                    "distinctness check it most needs to be inside",
+                }
+            )
+    tags = Counter(v["domain_tag"] for _f, v in variants if v.get("domain_tag"))
     for tag, c in tags.items():
         if c > 1:
             bad("ERROR", "domain-tag-unique", f"domain_tag {tag!r} used {c} times")
@@ -639,6 +656,57 @@ def load(path: Path, ideation: bool) -> list[tuple[str, dict[str, Any]]]:
     return rows
 
 
+def check_allocation(
+    variants: list[tuple[str, dict[str, Any]]], allocation: dict[str, Any]
+) -> list[dict[str, str]]:
+    """Every staging must use a domain its family was actually allocated.
+
+    MEASURED 2026-09-17, at 20 of 100 families planned: 11 families had written a
+    ``domain_tag`` that was in nobody's pool and not in the reserve, and three of them
+    independently invented the SAME name (``tilesetter_screed_floor``).  The instruction to
+    copy the allocated tag was in the brief and was simply not followed.
+
+    This matters more than tidiness.  The allocation is what makes the 300 stagings pairwise
+    distinct, what holds the archetype floors (162 outdoor against a prior campaign's zero),
+    and what keeps two families off the same object class.  A staging that invented its own
+    domain has none of those guarantees -- so the claim rests on a plan nobody followed.
+
+    Args:
+        variants: ``(family, staging)`` pairs.
+        allocation: The parsed ``allocation.json``.
+
+    Returns:
+        One ERROR per staging whose domain is neither in its family's pool nor in the reserve.
+    """
+    pools = {
+        fam: {p["domain_tag"] for p in row.get("pool", [])}
+        for fam, row in (allocation.get("allocation") or {}).items()
+    }
+    reserve = set(allocation.get("leftover") or [])
+    out: list[dict[str, str]] = []
+    for fam, v in variants:
+        tag = v.get("domain_tag")
+        if not tag:
+            continue  # already reported by check_corpus as domain-tag-missing
+        mine = pools.get(fam)
+        if mine is None:
+            continue  # a family the allocation does not cover; not this rule's business
+        if tag in mine or tag in reserve:
+            continue
+        out.append(
+            {
+                "family": fam,
+                "key": str(v.get("key", "?")),
+                "level": "ERROR",
+                "rule": "domain-not-allocated",
+                "message": f"domain_tag {tag!r} is not in {fam}'s allocated pool "
+                f"({', '.join(sorted(mine))}) and not in the reserve. Use an allocated "
+                "domain verbatim, or take one from allocation.json's 'leftover'",
+            }
+        )
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     """Entry point."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -647,6 +715,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.add_argument("--registry", type=Path, default=None)
     p.add_argument("--ideation", type=Path, default=None, help="directory of per-family files")
+    p.add_argument(
+        "--allocation",
+        type=Path,
+        default=REPO / "docs" / "real-omni-v3" / "allocation.json",
+        help="the central allocation; each staging must use a domain its family was given",
+    )
     p.add_argument("--json", type=Path, default=None)
     p.add_argument("--quiet", action="store_true", help="print only the tally")
     a = p.parse_args(argv)
@@ -654,6 +728,10 @@ def main(argv: list[str] | None = None) -> int:
         p.error("pass --registry or --ideation")
     rows = load(a.ideation or a.registry, bool(a.ideation))
     findings = [f for fam, v in rows for f in check_one(fam, v)] + check_corpus(rows)
+    if a.allocation and a.allocation.exists():
+        findings += check_allocation(rows, json.loads(a.allocation.read_text()))
+    else:
+        logger.warning("no allocation at %s: the domain-not-allocated rule is OFF", a.allocation)
     errors = [f for f in findings if f["level"] == "ERROR"]
     warns = [f for f in findings if f["level"] == "WARN"]
     if not a.quiet:
