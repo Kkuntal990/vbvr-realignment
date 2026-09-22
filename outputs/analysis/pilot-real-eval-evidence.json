@@ -1,0 +1,58 @@
+{
+ "schema": "blender-domain-eval-evidence/v1",
+ "measured": "2026-09-22",
+ "renderer": "scripts/pilot_real (render_any.py + stage.py + kits.py), run pilot-real-full-r1",
+ "corpus": "outputs/pilot-real-20260921/videos first frames; abstract baseline outputs/bench500/vbvr-bench",
+ "geometry": {
+  "claim": "the authored camera inverts image pixels onto the abstract task plane",
+  "test": "project the renderer's own play rectangle and compare its rendered width with the framing rule fill*width",
+  "result": "ratio 0.99 on 8 of the designs where fill is known exactly; projection model verified",
+  "tool": "scripts/eval/measure_projection.py",
+  "residual_causes": "anchor convention (visible centroid vs ground contact) and naive blob matching, not the camera"
+ },
+ "colour": {
+  "claim": "77/100 evaluators key on hard-coded colour values",
+  "test": "project each element, sample a disc its own footprint wide, measure match to its recovered RGB; random-location control",
+  "result_rgb": {
+   "median_disc_match": 0.0,
+   "mean_disc_match": 0.11,
+   "random_control_mean": 0.06,
+   "elements": 103
+  },
+  "result_hsv": {
+   "chromatic_elements": 73,
+   "median_hue_error_deg": 84,
+   "within_20deg": 0.41,
+   "within_40deg": 0.44,
+   "saturation_source_median": 195,
+   "saturation_rendered_median": 46,
+   "value_source_median": 249,
+   "value_rendered_median": 144
+  },
+  "tools": [
+   "scripts/eval/measure_colour_presence.py",
+   "scripts/eval/measure_hue_fidelity.py"
+  ]
+ },
+ "saturation_gap": {
+  "test": "mean saturation of chromatic pixels (S>40) and chromatic area, 14 clips per set",
+  "abstract_ground_truth": {
+   "mean_saturation": 214.4,
+   "chromatic_area": 0.058
+  },
+  "design_previews_owner_reference": {
+   "mean_saturation": 92.9,
+   "chromatic_area": 0.305
+  },
+  "pilot_real_natural": {
+   "mean_saturation": 101.7,
+   "chromatic_area": 0.357
+  },
+  "selected_renders_rejected": {
+   "mean_saturation": 98.8,
+   "chromatic_area": 0.328
+  },
+  "reading": "natural imagery carries ~6x more chromatic area at ~half the saturation; the owner-approved reference shows the same profile, so this is inherent to the look, not a renderer defect",
+  "tool": "scripts/eval/measure_saturation_gap.py"
+ }
+}
