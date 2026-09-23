@@ -23,6 +23,13 @@ arXiv:2602.20159). Two lines of work:
 > [`think-gen-conditioning`](https://github.com/Kkuntal990/think-gen-conditioning). The two
 > share the Nautilus cluster, the `/outputs` PVC, the data and the EvalKit harness.
 
+## Blender rendering code
+
+The natural-video renderer and review pipeline are now in
+[`scripts/pilot_real/`](scripts/pilot_real/README.md), with scene configuration in
+[`configs/pilot_real/`](configs/pilot_real/). The guide explains exact-source
+reproduction, required external assets and the current revision status.
+
 ## Where the work is
 
 | Branch | Contents |
