@@ -353,6 +353,20 @@ def render(args, P, card, api):
     from review_continued import BUILDERS as CONTINUED_BUILDERS
     from review_final import BUILDERS as FINAL_BUILDERS
     from review_latest import BUILDERS as LATEST_BUILDERS
+    from review_kitchen import BUILDERS as KITCHEN_BUILDERS
+    from review_rope import BUILDERS as ROPE_BUILDERS
+    from review_cookie_photos import BUILDERS as COOKIE_PHOTO_BUILDERS
+    from review_baking_outlines import BUILDERS as BAKING_OUTLINE_BUILDERS
+    from review_painting_studio import BUILDERS as PAINTING_BUILDERS
+    from review_billiards import BUILDERS as BILLIARDS_BUILDERS
+    from review_optics_lab import BUILDERS as OPTICS_BUILDERS
+    from review_die_studio import BUILDERS as DIE_BUILDERS
+    from review_pattern_projection import BUILDERS as PATTERN_BUILDERS
+    from review_backyard_irrigation import BUILDERS as BACKYARD_BUILDERS
+    from review_street_signals import BUILDERS as STREET_BUILDERS
+    from review_sequence_bakery import BUILDERS as SEQUENCE_BAKERY_BUILDERS
+    from review_climbing_sequence import BUILDERS as CLIMBING_BUILDERS
+    from review_kitchen_matrix import BUILDERS as KITCHEN_MATRIX_BUILDERS
 
     builder = {
         "route_closeup": route_scene,
@@ -366,6 +380,20 @@ def render(args, P, card, api):
         **CONTINUED_BUILDERS,
         **FINAL_BUILDERS,
         **LATEST_BUILDERS,
+        **KITCHEN_BUILDERS,
+        **ROPE_BUILDERS,
+        **COOKIE_PHOTO_BUILDERS,
+        **BAKING_OUTLINE_BUILDERS,
+        **PAINTING_BUILDERS,
+        **BILLIARDS_BUILDERS,
+        **OPTICS_BUILDERS,
+        **DIE_BUILDERS,
+        **PATTERN_BUILDERS,
+        **BACKYARD_BUILDERS,
+        **STREET_BUILDERS,
+        **SEQUENCE_BAKERY_BUILDERS,
+        **CLIMBING_BUILDERS,
+        **KITCHEN_MATRIX_BUILDERS,
     }[card["review_scene"]]
     bounds, audit, hdri, power = builder(P, m, api)
     if card["review_scene"] in ("physical_analogy", "soap_regions", "paint_mixing"):
@@ -391,6 +419,11 @@ def render(args, P, card, api):
             cam.keyframe_insert("location", frame=f)
             cam.keyframe_insert("rotation_euler", frame=f)
     b.studio(hdri, power)
+    if audit.get('camera_background_rgb'):
+        nodes=scene.world.node_tree.nodes;links=scene.world.node_tree.links
+        output=next(n for n in nodes if n.type=='OUTPUT_WORLD');original=output.inputs['Surface'].links[0].from_socket
+        path=nodes.new('ShaderNodeLightPath');sky=nodes.new('ShaderNodeBackground');sky.inputs['Color'].default_value=b.rgba(audit['camera_background_rgb']);sky.inputs['Strength'].default_value=.6
+        mix=nodes.new('ShaderNodeMixShader');links.new(path.outputs['Is Camera Ray'],mix.inputs[0]);links.new(original,mix.inputs[1]);links.new(sky.outputs[0],mix.inputs[2]);links.new(mix.outputs[0],output.inputs['Surface'])
     b.area("Close-up softbox", (0, -3, 10), 1500, 8, (0, 0, 0), (1, 0.97, 0.92))
     if audit.get('outdoor_landscape'):
         for light in list(scene.objects):
@@ -414,8 +447,9 @@ def render(args, P, card, api):
                 for key in fc.keyframe_points:
                     key.interpolation = (
                         "LINEAR"
-                        if card["review_scene"] in ("real_hoops", "cloth_mask", "bakeware_sort")
-                        and fc.data_path == "location"
+                        if (card["review_scene"] in ("real_hoops", "cloth_mask", "bakeware_sort", "deep_pastry_cutters", "billiard_ball_groups", "leather_cutting_die_analogy")
+                            and fc.data_path == "location") or
+                            (card["review_scene"] == "kitchen_bowl_sort" and fc.data_path in ("location", "scale"))
                         else "CONSTANT"
                     )
     args.out.mkdir(parents=True, exist_ok=True)
@@ -454,6 +488,7 @@ def render(args, P, card, api):
         [1, round(P["frames"] * 0.45), P["frames"]] if args.probe else range(1, P["frames"] + 1)
     )
     cached = {}
+    dissolve_cache = {}
     for f in frames:
         scene.frame_set(f)
         dest = args.out / "frames" / f"frame_{f:04d}.png"
@@ -491,13 +526,18 @@ def render(args, P, card, api):
             state = json.dumps([mk["path"][f - 1] for mk in P["markers"]], sort_keys=True)
         else:
             state = json.dumps(P["red_annotations"][f - 1], sort_keys=True)
-        if state in cached:
+        if audit.get("dissolve_objects"):
+            from review_sequence_dissolve import render as render_dissolve
+            render_dissolve(scene, audit["dissolve_objects"], f, dest, dissolve_cache)
+        elif state in cached:
             shutil.copy2(cached[state], dest)
         else:
             scene.render.filepath = str(dest)
             bpy.ops.render.render(write_still=True)
             cached[state] = dest
         print(f"CLOSEUP_FRAME {args.design} {args.sample} {f}/{P['frames']}", flush=True)
+    if audit.get("dissolve_objects"):
+        shutil.rmtree(args.out / "dissolve-passes", ignore_errors=True)
     report.update(
         status="probe" if args.probe else "frames_complete",
         elapsed_s=round(time.time() - started, 1),

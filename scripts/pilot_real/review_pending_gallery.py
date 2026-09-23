@@ -22,7 +22,8 @@ def main():
     designs = [d.copy() for d in revisions['designs']
                if any(s['status'] != 'rendered' for s in d['samples'])]
     old174 = next(d for d in catalog['designs'] if d['id'] == 'G-174-S1')
-    designs.append(dict(id=old174['id'], family='G-174', title='Kitchen counter circle sorting',
+    if 'G-174' not in {d['family'] for d in revisions['designs']}:
+      designs.append(dict(id=old174['id'], family='G-174', title='Kitchen counter circle sorting',
         goal='Arrange the circular objects from largest to smallest.',
         feedback='Replace the lids with recognizable kitchen objects. Keep them clearly separated and make the motion natural.',
         samples=[dict(s, status='needs_revision', reviewStatus='New kitchen scene pending')
@@ -103,10 +104,13 @@ def main():
     payload=dict(updatedAt=datetime.now(timezone.utc).isoformat(),
                  candidateClips=len(audit),families=len(designs),
                  previewSamples=sum(a['newer_preview'] for a in audit),designs=designs)
-    assert len(audit)==115 and len(designs)==23
+    assert len(audit)==sum(len(d['samples']) for d in designs)
     (SITE/'data/pending-reviews.json').write_text(json.dumps(payload,indent=2)+'\n')
     (SITE/'public/pending-reviews.json').write_text(json.dumps(payload)+'\n')
-    (RUN/'pending-gallery-checks.json').write_text(json.dumps(dict(clips=115,families=23,checks=audit),indent=2)+'\n')
+    (RUN/'pending-gallery-checks.json').write_text(json.dumps(dict(clips=len(audit),families=len(designs),checks=audit),indent=2)+'\n')
+    retained={d['family'] for d in designs}
+    for directory in (SITE/'public/pending').iterdir():
+        if directory.is_dir() and directory.name not in retained:shutil.rmtree(directory)
     print(json.dumps({k:v for k,v in payload.items() if k!='designs'}))
 
 

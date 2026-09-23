@@ -46,7 +46,170 @@ def validate(unit):
     n, d = map(int, metadata["r_frame_rate"].split("/"))
     assert abs(n / d - source["fps"]) < 1e-6
     checks = ["source hash", "frame count", "frame rate", "1024 square", "video checksum"]
-    if family == "O-5":
+    if family in ('O-58','O-59','O-60','O-61') and report.get('dissolve_objects'):
+        from recover_sequence_food import reviewed_alphas
+        expected=reviewed_alphas(source)
+        assert report['fixed_geometry'] and report['camera']['projection']=='PERSP'
+        assert report['initial_count']==sum(a[0]>0 for a in expected.values())
+        assert report['final_count']==sum(a[-1]>0 for a in expected.values())
+        assert len(report['objects'])==len(source['objects'])
+        for actual,original in zip(report['objects'],source['objects']):
+            assert actual['id']==original['id'] and actual['constant_geometry']
+            assert actual['source_polygon']==original['review_local_polygon']
+            assert actual['holes']==original['review_holes'] and actual['path']==original['path']
+            assert actual['rgb']==original['rgb'] and actual['alpha']==expected[original['id']]
+            assert all(0<=a<=1 for a in actual['alpha'])
+        if family=='O-60':
+            new=next(o for o in report['objects'] if o['alpha'][0]==0)
+            old=min((o for o in report['objects'] if o is not new),key=lambda o:abs(o['path'][0][0]-new['path'][-1][0]))
+            assert all(abs(a+c-1)<1e-9 for a,c in zip(old['alpha'],new['alpha']))
+            assert all(r.get('exclusive') for r in report['dissolve_objects'])
+        checks += ['complete native silhouettes and cutouts','rigid real objects with perspective camera',
+                   'native paths, sequence count and edit intervals','whole-image dissolve including shadows',
+                   'replacement states rendered separately without physical fusion']
+    elif family=='O-56' and report.get('matrix_tools'):
+        from review_kitchen_matrix_data import expected_shapes
+        assert len(report['matrix_tools'])==len(source['matrix'])
+        assert report['camera']['projection']=='PERSP' and report['fixed_geometry']
+        for actual,original in zip(report['matrix_tools'],source['matrix']):
+            for k in ('id','row','col','center','answer'):assert actual[k]==original[k]
+            assert actual['shape']==expected_shapes(source)[original['row']]
+            assert actual['source_height']==original['review_size'][1]
+            expected=[0 if a<.03 else 1 if a>.97 else float(a) for a in original['alpha']]
+            assert actual['alpha']==expected and actual['constant_geometry']
+        checks += ['native matrix count, cell positions and size classes','recognizable hollow food moulds and trivets',
+                   'perspective kitchen context','complete missing-answer reveal']
+    elif family=='O-52' and report.get('signals'):
+        assert report['signals']==source['signals'] and report['countdown_start']==source['countdown_start']
+        switch=next(i for i,v in enumerate(source['signals'][0]['red']) if not v)
+        assert report['lamp_switch_frame']==switch
+        assert all(abs(p['north'][1]+8.7)<1e-5 for p in report['car_paths'][:switch+1])
+        assert all(p['north'][0]==report['car_paths'][0]['north'][0] for p in report['car_paths'])
+        checks += ['exact native red/green timing and countdown digits','cars wait for their green phase',
+                   'perspective street scene with marked lanes and crossings']
+    elif family == "G-174":
+        from review_kitchen_motion import plan, verify, xy
+        expected=plan(source)
+        assert report['kit']=='ceramic_prep_bowls' and report['fixed_geometry'] and report['supported_motion']
+        assert report['initial_count']==report['final_count']==len(source['objects'])
+        assert report['motion']['bowl_paths']==expected['bowl_paths']
+        # The swap sample must park the primary beam before auxiliary descent.
+        assert report['motion']['main_arm']==expected['main_arm']
+        assert report['motion']['auxiliary_arm']==expected['auxiliary_arm']
+        verify(expected['bowl_paths'],expected['radii'],expected['heights'])
+        for obj,native,dest in zip(report['objects'],source['objects'],report['destinations']):
+            assert obj['source_path']==native['path'] and obj['rgb']==native['rgb']
+            assert obj['radius_source']==native['radius'] and obj['geometry_scale']==1
+            assert math.dist(dest['center'],xy(native['path'][-1]))<1e-9
+            start,end=xy(native['path'][0]),xy(native['path'][-1])
+            dx,dy=end[0]-start[0],end[1]-start[1]
+            for p in obj['path']:
+                assert abs((p[0]-start[0])*dy-(p[1]-start[1])*dx)<1e-8
+        assert report['frame_cache']=='all'
+        checks += ['whole source circle count, radii and colors', 'rigid separate prep bowls',
+                   'continuous swept-cylinder collision check', 'supported pickup and placement',
+                   'auxiliary swap with primary arm parked', 'source XY routes and marked destinations']
+    elif family == "O-9":
+        assert report['screen_image_scaling'] and report['frame_cache']=='all'
+        assert len(report['objects'])==len(source['objects'])==4
+        for i,(obj,native) in enumerate(zip(report['objects'],source['objects'])):
+            assert obj['source_polygon']==native['review_local_polygon'] and obj['holes']==native['review_holes']
+            assert obj['sizes']==native['sizes'] and obj['alpha']==native['alpha']
+            canonical=source['objects'][0 if i<2 else 2]
+            for size,sc in zip(native['sizes'],obj['display_scales']):
+                assert all(abs(sc[k]-size[k]/canonical['review_size'][k])<1e-9 for k in (0,1))
+            assert all(abs(obj['center'][0])+size[0]*.017/2<5.63 and
+                       abs(obj['center'][1])+size[1]*.017/2<3.65 for size in native['sizes'])
+        checks += ['native concave silhouettes and cutouts', 'four separate image cells',
+                   'native per-frame image dimensions and visibility', 'stationary physical tablet; only photographs resize']
+    elif family == "O-10":
+        assert report['frame_cache']=='all' and report['perspective_elevation']==56
+        assert len(report['physical_outline_cells'])==4
+        for item,native in zip(report['physical_outline_cells'],source['physical_outline_cells']):
+            for key in ('polygon','holes','loops','rgb','filled','birth','shape','source_outline_weight'):
+                assert item[key]==native[key],key
+            assert item['constant_geometry'] and item['physical_height']>.25
+            path=item['world_path'];x=-3.25 if native['col']==0 else 3.25;y=2.3 if native['row']==0 else -2.2
+            assert math.dist(path[-1],[x,y,0])<1e-6
+            assert all(abs(p[1]-y)<1e-6 and p[2]==0 for p in path)
+            assert all(a[0]>=b[0]-1e-6 for a,b in zip(path,path[1:]))
+        checks += ['native shape, nested loops, fill and relative outline weight', 'rigid supported answer board',
+                   'visible deep metal walls in perspective', 'no physical shape or size change']
+    elif family == "O-11":
+        assert report['painting_studio'] and report['frame_cache']=='all'
+        for item,cell in zip(report['analogy_cells'],source['review_cells']):
+            assert item['states']==cell['states']
+            assert item['source_polygon']==cell['painting_polygon'] and item['holes']==cell['painting_holes']
+            reference=next(c for c in source['review_cells'] if c['row']==cell['row'] and c['col']==0)['states'][0]['center'][1]
+            base=7.65 if cell['row']==0 else 3.85
+            for position,state in zip(item['world_path'],cell['states']):
+                assert abs(position[2]-(base-(state['center'][1]-reference)*12/1024))<1e-8
+        checks += ['source paint silhouettes including concavities', 'source colours and reveal states',
+                   'exact vertical displacement on supported picture rails']
+    elif family == "O-13":
+        from review_analogy_profiles import shapes, styles
+        assert report['frame_cache']=='all' and len(report['physical_die_cells'])==6
+        for item,cell in zip(report['physical_die_cells'],source['review_cells']):
+            assert item['shape']==shapes('O-13',sample)[cell['row']]
+            assert item['source_style']==styles('O-13',sample)[cell['col']] and item['rigid']
+            assert item['birth']==cell['birth']
+            if cell['col']==2:
+                start=next(c for c in source['review_cells'] if c['row']==cell['row'] and c['col']==0)['states'][0]['center'][1]
+                base=3.55 if cell['row']==0 else -2.85
+                for p,state in zip(item['world_path'],cell['states']):
+                    assert abs(p[1]-(base-(state['center'][1]-start)*12/1024))<1e-8
+        checks += ['reviewed source shapes, nested loops, rim weights and fill modes',
+                   'rigid supported die-board arrival', 'source vertical displacement']
+    elif family == "O-34":
+        assert len(report['numbered_sprinklers'])==5 and report['frame_cache']=='all'
+        for item,native in zip(report['numbered_sprinklers'],sorted(source['anchors'],key=lambda a:a['number'])):
+            assert item['number']==native['number'] and item['source_center']==native['center'] and item['static']
+            assert math.dist(item['world_center'][:2],[(native['center'][0]-512)*12/1024,(512-native['center'][1])*12/1024])<1e-8
+        for item,native in zip(report['irrigation_segments'],source['irrigation_segments']):
+            for key in ('start','end','growth','source_reveal_frame'):assert item[key]==native[key]
+        checks += ['five complete native circles and visually checked numbers', 'strict numerical order 1 through 5',
+                   'native whole-stroke reveal frames', 'stationary identifiable sprinkler heads']
+    elif family == "O-14":
+        from review_analogy_profiles import shapes, styles
+        assert report['frame_cache']=='all' and len(report['projected_pattern_cells'])==6
+        for item,cell in zip(report['projected_pattern_cells'],source['review_cells']):
+            assert item['source_states']==cell['states'] and item['fixed_fabric'] and item['physical_objects_rigid']
+            assert item['shape']==shapes('O-14',sample)[cell['row']]
+            assert item['final_style']==styles('O-14',sample)[cell['col']]
+            proto=next(c for c in source['review_cells'] if c['row']==cell['row'] and c['col']==0)['states'][0]
+            for scale,state in zip(item['projected_scales'],cell['states']):
+                assert all(abs(scale[k]-state['size'][k]/proto['size'][k])<1e-9 for k in (0,1))
+        checks += ['source per-frame projected scale and reveal timing', 'reviewed fill and rim-weight transformations',
+                   'all physical fabric and equipment remain rigid']
+    elif family == "O-18":
+        n=source['optical_coefficient'];assert report['glass_ior']==report['optical_coefficient']==n
+        incident=report['incident_direction'];outgoing=report['outgoing_direction']
+        assert abs(incident[0]-n*outgoing[0])<1e-9
+        assert abs(math.hypot(*outgoing)-1)<1e-9 and outgoing[1]<0
+        assert report['source_ray_start']==source['ray_start'] and report['source_ray_hit']==source['ray_hit']
+        assert report['ray_progress'][0]==0 and report['ray_progress'][-1]==1
+        checks += ['sample-specific glass refractive index', 'Snell-law direction to the image edge',
+                   'source incidence and hit position', 'complete predicted-ray annotation']
+    elif family == "O-29":
+        from review_billiards_motion import plan, verify
+        expected=plan(source)
+        actual=report['motion']
+        for key in ('balls','counts','total','radius','source_group_path','fixed_geometry'):
+            assert actual[key]==expected[key]
+        assert max(abs(a-b) for left,right in zip(actual['paths'],expected['paths'])
+                   for p,q in zip(left,right) for a,b in zip(p,q))<1e-8
+        assert [e['frame'] for e in actual['events']]==[e['frame'] for e in expected['events']]
+        assert report['kit']=='resin_billiard_balls' and report['frame_cache']=='all'
+        assert len(report['balls'])==expected['total']==sum(b['count'] for b in source['parcel_batches'])
+        assert expected['counts'][-1]==expected['total']
+        verify(actual['paths'])
+        for actual,native in zip(report['balls'],expected['balls']):
+            assert actual['rgb']==native['rgb'] and actual['source_center']==native['source_center']
+            assert actual['rigid_radius']==expected['radius']
+        checks += ['native initial counts, pickup sequence and event frames',
+                   'continuous sphere contact without penetration', 'unchanging individual ball colours and radius',
+                   'exact cumulative group total; physical contact replaces abstract absorption']
+    elif family == "O-5":
         assert len(report["objects"]) == len(source["objects"])
         for obj, original in zip(report["objects"], source["objects"]):
             assert obj["id"] == original["id"] and obj["rgb"] == original["rgb"]
@@ -186,9 +349,19 @@ def validate(unit):
             assert hoop["source_path"] == o["path"] and hoop["radius"] == o["radius"]
         checks += ["rigid hoop radii and motion"]
     elif family == "G-202":
-        assert report["mountain_static"] and report["profile"] == source["profile"]
-        assert report["peak_markers"]
-        checks += ["unchanging clay profile", "visible peak annotations"]
+        assert report['rope_static'] and report['profile']==source['profile']
+        cx,cy=report['source_center'];scale=report['units_per_px']
+        for point,world in zip(source['profile'],report['rope_path']):
+            assert math.dist(world,[(point[0]-cx)*scale,(cy-point[1])*scale,report['rope_radius']])<1e-9
+        assert report['peak_markers']
+        for marker in report['peak_markers']:
+            expected_frames=[f+1 for f,items in enumerate(source['red_annotations']) if any(math.dist(q['center'],marker['center'])<8 for q in items or [])]
+            assert marker['frames']==expected_frames
+            near=[q for q in source['profile'] if abs(q[0]-marker['center'][0])<=10 and abs(q[1]-marker['center'][1])<=14]
+            peak=min(near,key=lambda q:(q[1],abs(q[0]-marker['center'][0])))
+            assert marker['peak']==peak
+            assert math.dist(marker['world_center'][:2],[(peak[0]-cx)*scale,(cy-peak[1])*scale])<1e-9
+        checks += ['complete native wave centerline', 'rigid braided rope', 'local crest center dots and rings', 'native marker timing']
     elif family == "G-21":
         assert report["opaque"] and report["curtain_path"] == source["shield"]["path"]
         checks += ["opaque moving curtain"]

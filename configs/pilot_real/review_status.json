@@ -1,15 +1,15 @@
 {
-  "as_of": "2026-09-23T16:11:38.489974+00:00",
+  "as_of": "2026-09-23T17:42:45.860378+00:00",
   "dataset": "https://huggingface.co/datasets/xvreason/vbvr-natural-2500",
-  "verified_dataset_revision": "ab841b207358c35018629118d22b079e743b05ff",
+  "verified_dataset_revision": "07cd41b7adfd0e4b29e118c0a631d4d7ad3ad276",
   "total_selected_target": 500,
-  "uploaded_clips": 390,
-  "feedback_revision_clips_uploaded": 270,
-  "retained_selected_clips_uploaded": 120,
-  "missing_uploads": 110,
+  "uploaded_clips": 420,
+  "feedback_revision_clips_uploaded": 305,
+  "retained_selected_clips_uploaded": 115,
+  "missing_uploads": 80,
   "newly_flagged_retained_family": "G-174",
-  "revision_clips_outstanding_including_G174": 115,
-  "scope_note": "G-174 is newly flagged; its five existing videos remain retained uploads until replacements pass checks. G-40 is an additional review outside the selected 500.",
+  "revision_clips_outstanding_including_G174": 80,
+  "scope_note": "77 feedback families (385 clips), including G-174, plus 23 retained families (115 clips). G-40 is additional review outside the selected 500.",
   "quality_note": "Code provenance is verified; rendering completion and checks do not imply owner acceptance.",
   "families": [
     {
@@ -478,13 +478,14 @@
     {
       "family": "G-174",
       "feedback": "Replace lids with recognizable kitchen objects; clearly separate objects and use physically supported natural motion.",
-      "status": "revision_pending",
+      "status": "uploaded_for_owner_review",
       "uploaded_clips": 5,
-      "feedback_revision_clips": 0,
-      "retained_selected_clips": 5,
+      "feedback_revision_clips": 5,
+      "retained_selected_clips": 0,
       "frozen_scene_builders": [],
       "bundle_sha256": [
-        "0c2db735868d697de16306132d573c828c59738824aa7b9121de53283ef0d659"
+        "e001b43a1ed23cd3a558733f6e86007dc4fbae967dec0317fca43ad54203c2dc",
+        "fce85e26b0790803bf588426eadabf8deab602dac686650d648f6f2cbb870ef7"
       ],
       "visual_acceptance": "awaiting_owner_review"
     },
@@ -533,14 +534,16 @@
     },
     {
       "family": "G-202",
-      "feedback": "The object changes shape and peaks are not visibly marked. Replace it with a solid clay mountain whose shape stays fixed, and mark the peaks with clear red circles and center dots. Use the canonical profile rather than unstable tracked bounding boxes. Latest owner feedback: Replace clay model with a natural mountain landscape, detailed terrain, vegetation and sky; preserve source peaks and markers.",
-      "status": "revision_pending",
-      "uploaded_clips": 0,
-      "feedback_revision_clips": 0,
+      "feedback": "Replace rejected mountain preview with a realistic physical wave structure; braided rope on a detailed workbench preserves the exact wave and peak markings.",
+      "status": "uploaded_for_owner_review",
+      "uploaded_clips": 5,
+      "feedback_revision_clips": 5,
       "retained_selected_clips": 0,
       "frozen_scene_builders": [],
-      "bundle_sha256": [],
-      "visual_acceptance": "not_rendered_for_review"
+      "bundle_sha256": [
+        "58638d6388df86b044a924264fe04aad1dcb7aa5a07254a6a185604b815df04b"
+      ],
+      "visual_acceptance": "awaiting_owner_review"
     },
     {
       "family": "G-206",
@@ -778,36 +781,42 @@
     },
     {
       "family": "O-9",
-      "feedback": "Apply O-85 feedback: correct shape matches, visible tilting, stable rigid geometry.",
-      "status": "revision_pending",
-      "uploaded_clips": 0,
-      "feedback_revision_clips": 0,
+      "feedback": "Correct huge silhouette mismatch, unclear objects and merging; recover concavity and cutouts, use real cookie photographs resized on a physical tablet.",
+      "status": "uploaded_for_owner_review",
+      "uploaded_clips": 5,
+      "feedback_revision_clips": 5,
       "retained_selected_clips": 0,
       "frozen_scene_builders": [],
-      "bundle_sha256": [],
-      "visual_acceptance": "not_rendered_for_review"
+      "bundle_sha256": [
+        "fce85e26b0790803bf588426eadabf8deab602dac686650d648f6f2cbb870ef7"
+      ],
+      "visual_acceptance": "awaiting_owner_review"
     },
     {
       "family": "O-10",
-      "feedback": "Make the outline visibly appear from the real object, preserving the source fill-to-outline transformation and reveal timing.",
-      "status": "revision_pending",
-      "uploaded_clips": 0,
-      "feedback_revision_clips": 0,
+      "feedback": "Reject flat baking outlines; add deep recognizable steel cookie cutters, natural bakery detail and perspective.",
+      "status": "uploaded_for_owner_review",
+      "uploaded_clips": 5,
+      "feedback_revision_clips": 5,
       "retained_selected_clips": 0,
       "frozen_scene_builders": [],
-      "bundle_sha256": [],
-      "visual_acceptance": "not_rendered_for_review"
+      "bundle_sha256": [
+        "f41d1cc8c3d06291c6506d3a0b5f447138673df5be0e17406117ae709fc5ac27"
+      ],
+      "visual_acceptance": "awaiting_owner_review"
     },
     {
       "family": "O-11",
-      "feedback": "Replace objects with recognizable traffic signals and restore visible color change followed by vertical movement.",
-      "status": "revision_pending",
-      "uploaded_clips": 0,
-      "feedback_revision_clips": 0,
+      "feedback": "Reject signal board; redesign as a natural painting studio with visible source color and position changes.",
+      "status": "uploaded_for_owner_review",
+      "uploaded_clips": 5,
+      "feedback_revision_clips": 5,
       "retained_selected_clips": 0,
       "frozen_scene_builders": [],
-      "bundle_sha256": [],
-      "visual_acceptance": "not_rendered_for_review"
+      "bundle_sha256": [
+        "27d3f5ed70d2e1bd473101cc73d9697bb74d5c490fdf347d900d87cb0a6fbe88"
+      ],
+      "visual_acceptance": "awaiting_owner_review"
     },
     {
       "family": "O-12",
@@ -822,7 +831,7 @@
     },
     {
       "family": "O-13",
-      "feedback": "Replace abstract objects with recognizable real objects appropriate to the fill-to-outline then movement task. Restore visible change and movement.",
+      "feedback": "Redesign with a better physical analogy: remove an insert to leave an open frame, then move it. Add perspective and realistic background details.",
       "status": "revision_pending",
       "uploaded_clips": 0,
       "feedback_revision_clips": 0,
@@ -833,7 +842,7 @@
     },
     {
       "family": "O-14",
-      "feedback": "Revise the entire family with detailed scene prompts, coherent natural background and real objects. Restore visible scale-then-outline transformation; remove random unrelated props.",
+      "feedback": "Redesign with a better physical analogy for size and fill transformations, using drafting or projection instead of shrinking rigid objects. Add perspective and realistic surroundings.",
       "status": "revision_pending",
       "uploaded_clips": 0,
       "feedback_revision_clips": 0,
@@ -872,7 +881,7 @@
     },
     {
       "family": "O-18",
-      "feedback": "Rework as a realistic fish tank to demonstrate accurate refraction, with glass walls, waterline, real aquarium details and clear refracted path. Do not merely extrude the abstract scene.",
+      "feedback": "Replace rejected fish-tank setting with a real optics laboratory bench, mounted glass sample, laser and measurement screen; retain sample-specific glass refractive index task.",
       "status": "revision_pending",
       "uploaded_clips": 0,
       "feedback_revision_clips": 0,
@@ -988,14 +997,16 @@
     },
     {
       "family": "O-29",
-      "feedback": "Fix inconsistent merging and random shape changes. Use stable recognizable rigid objects, preserve identities/counts while grouping, and move the camera much closer.",
-      "status": "revision_pending",
-      "uploaded_clips": 0,
-      "feedback_revision_clips": 0,
+      "feedback": "Replace rejected preview with a realistic close billiards table. Green balls are joined by rolling red balls; distinct solid balls form a touching group with no interpenetration. Verify source count and motion.",
+      "status": "uploaded_for_owner_review",
+      "uploaded_clips": 5,
+      "feedback_revision_clips": 5,
       "retained_selected_clips": 0,
       "frozen_scene_builders": [],
-      "bundle_sha256": [],
-      "visual_acceptance": "not_rendered_for_review"
+      "bundle_sha256": [
+        "f99774b16ee38184dbb01c2e2f51f7cd60ff58037b38fab6ecfc61515e39a3e0"
+      ],
+      "visual_acceptance": "awaiting_owner_review"
     },
     {
       "family": "O-30",
@@ -1059,14 +1070,16 @@
     },
     {
       "family": "O-34",
-      "feedback": "Revise the whole scenery with accurate natural details and large clearly readable numbers. Preserve exact numbered connection task.",
-      "status": "revision_pending",
-      "uploaded_clips": 0,
-      "feedback_revision_clips": 0,
+      "feedback": "Reject bare random-number draft. Redesign as a detailed house backyard with clearly numbered real sprinkler heads. Preserve native number/selection rule and use sprinkler activation only when it matches source semantics.",
+      "status": "uploaded_for_owner_review",
+      "uploaded_clips": 5,
+      "feedback_revision_clips": 5,
       "retained_selected_clips": 0,
       "frozen_scene_builders": [],
-      "bundle_sha256": [],
-      "visual_acceptance": "not_rendered_for_review"
+      "bundle_sha256": [
+        "7c236662058710f4d49dd437c6c75b6d8dbb16f023472af54e62b8b0b9d9c985"
+      ],
+      "visual_acceptance": "awaiting_owner_review"
     },
     {
       "family": "O-36",
@@ -1214,7 +1227,7 @@
     },
     {
       "family": "O-52",
-      "feedback": "Use a real road with cars and detailed natural scenery. Preserve signal countdown and transitions.",
+      "feedback": "Photographic street intersection with realistic traffic signals, red/green states following exact native timing, and readable countdown displays directly below signals. Add asphalt, lane markings, curbs, sidewalks, cars, buildings and natural daylight.",
       "status": "revision_pending",
       "uploaded_clips": 0,
       "feedback_revision_clips": 0,
@@ -1270,7 +1283,7 @@
     },
     {
       "family": "O-56",
-      "feedback": "Redesign entirely for a coherent natural look and setting while preserving matrix relationships.",
+      "feedback": "Keep original kitchen-counter setting, which owner preferred. Replace lids with recognizable kitchen utensils or containers matching source geometry. Use perspective camera and detailed kitchen setting; preserve matrix relationships.",
       "status": "revision_pending",
       "uploaded_clips": 0,
       "feedback_revision_clips": 0,
@@ -1281,7 +1294,7 @@
     },
     {
       "family": "O-58",
-      "feedback": "Correct mismatched object types and count. Preserve every source symbol identity, count and deletion sequence in the natural adaptation.",
+      "feedback": "Newest preview remains too abstract. Redesign recognizable physical objects with photographic materials, lighting and detailed natural surroundings. Retain every native object identity, count and removal event; avoid generic extruded glyphs.",
       "status": "revision_pending",
       "uploaded_clips": 0,
       "feedback_revision_clips": 0,
@@ -1292,7 +1305,7 @@
     },
     {
       "family": "O-59",
-      "feedback": "Zoom in and use pastries shaped like the source symbols. Follow the exact abstract insertion trajectory.",
+      "feedback": "Preserve/restore earlier natural video setting, 3D depth and perspective camera preferred by owner. Focus changes on replacing mismatched abstract shapes with recognizable natural counterparts that match the VBVR source silhouettes, and make disappearance clean. Do not flatten camera or redesign preferred setting unnecessarily.",
       "status": "revision_pending",
       "uploaded_clips": 0,
       "feedback_revision_clips": 0,
@@ -1303,7 +1316,7 @@
     },
     {
       "family": "O-60",
-      "feedback": "Apply O-59 guidance: close view, source-shaped pastries, exact native replacement behavior and trajectories.",
+      "feedback": "Apply latest O-59 guidance: restore/retain earlier preferred natural setting, 3D depth and perspective camera. Replace mismatched shapes with recognizable real objects matching the native silhouettes and clean disappearance transitions; preserve native replacement operation.",
       "status": "revision_pending",
       "uploaded_clips": 0,
       "feedback_revision_clips": 0,
@@ -1314,7 +1327,7 @@
     },
     {
       "family": "O-61",
-      "feedback": "Use stones and zoom in so the scene and editing operations are clearly visible.",
+      "feedback": "Restore earlier climbing-wall theme, zoom in while retaining perspective camera. Use clearly recognizable climbing holds with photographic surface texture, mounting hardware and detailed gym surroundings; preserve the native task, order, count and motion.",
       "status": "revision_pending",
       "uploaded_clips": 0,
       "feedback_revision_clips": 0,

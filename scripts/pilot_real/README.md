@@ -67,15 +67,18 @@ the local abstract videos and gallery data, which are not part of this code sync
 
 ## Review and operation status
 
-As of September 23, 2026, 390 of 500 selected clips are uploaded: 270 from the
-76-family feedback pass and 120 retained selected clips. Another 110 requested
-clips remain missing. G-174 has now been flagged for replacement too, so 115 clips
-need revision/rendering, including its five existing uploads. Its corrected source
-recovery passes all five samples (6, 6, 6, 6 and 7 circles); the new kitchen scene
-has not been rendered. G-40 remains an additional review outside this 500-clip set.
+As of September 23, 2026, 420 of 500 selected clips are uploaded: 305 from the
+77-family feedback pass and 115 retained selected clips. Another 80 requested
+clips remain missing. G-174's five new kitchen-bowl clips replace its earlier
+selection. The other 45 clips uploaded in the other session remain preserved.
+G-40 remains an additional review outside this 500-clip set.
 
-All 54 uploaded feedback families map to dedicated scene builders in their frozen
-bundles. This verifies their source provenance, not visual acceptance. Follow
+The latest revisions include source silhouette recovery, whole-image object
+dissolves, perspective bakery and climbing-gym scenes, a kitchen utensil matrix,
+timed street signals, and detailed optics, craft and painting studios. Some are
+still rendering or under review; consult the dated status and feedback JSON files.
+Frozen bundles map every uploaded clip to its actual source and recovered input.
+This verifies source provenance, not owner acceptance. Follow
 the [owner review gates](../../docs/owner-review-acceptance.md) for realism,
 source fidelity, object identity, collisions, framing and markings.
 

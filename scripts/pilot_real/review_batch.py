@@ -24,7 +24,10 @@ def main():
     parser.add_argument("--job-name", help="Distinct job name when rendering another subset of a frozen batch")
     parser.add_argument("--size", type=int, default=1024, help="Frame size; use smaller CPU previews when appropriate")
     parser.add_argument("--render-samples", type=int, help="Cycles sample count override for diagnostic previews")
+    parser.add_argument("--cpu", action="store_true", help="Use CPU workers for short or mostly static full clips")
+    parser.add_argument("--cpus", type=int, default=4, help="CPU cores per worker; avoid starving the GPU during scene updates and denoising")
     parser.add_argument("--samples", nargs="+", help="Explicit sample subset for additional QA")
+    parser.add_argument("--units-json", help="Explicit [design, family, sample] units for mixed-family batches")
     args = parser.parse_args()
     run = ROOT / "outputs/owner-review-20260922" / args.batch
     run.mkdir(parents=True, exist_ok=True)
@@ -103,7 +106,7 @@ def main():
         "meta['worker_wall_seconds_including_setup'],1) if meta.get('gpu_utilization_mean') is not None else None\n"
         " (out/'render.json').write_text(json.dumps(meta,indent=2))"
     )
-    if args.mode == 'probe':
+    if args.mode == 'probe' or args.cpu:
         # Three-frame previews spend too little time rendering to keep a GPU busy.
         # Use four CPU cores for these; full video jobs retain dedicated GPUs.
         start = cluster.RUNTIME.index('nvidia-smi --query-gpu=name,memory.total')
@@ -123,17 +126,19 @@ def main():
         if "apply" in command and "-f" in command:
             path = Path(command[command.index("-f") + 1])
             spec = json.loads(path.read_text())
-            if args.mode == 'probe':
+            for level in ('requests','limits'):
+                spec['spec']['template']['spec']['containers'][0]['resources'][level]['cpu']=str(args.cpus)
+            if args.mode == 'probe' or args.cpu:
                 container = spec['spec']['template']['spec']['containers'][0]
                 container['image'] = 'python:3.12-slim'
                 for level in ('requests', 'limits'):
                     container['resources'][level].pop('nvidia.com/gpu', None)
-                    container['resources'][level]['cpu'] = '4'
+                    container['resources'][level]['cpu'] = str(args.cpus)
             terms = spec["spec"]["template"]["spec"]["affinity"]["nodeAffinity"][
                 "requiredDuringSchedulingIgnoredDuringExecution"
             ]["nodeSelectorTerms"]
             for term in terms:
-                if args.mode == 'probe':
+                if args.mode == 'probe' or args.cpu:
                     term['matchExpressions'] = [e for e in term['matchExpressions'] if not e['key'].startswith('nvidia.com/')]
                 term["matchExpressions"].append(
                     dict(
@@ -142,6 +147,7 @@ def main():
                         values=[
                             "k8s-haosu-22.sdsc.optiputer.net",
                             "gpn-fiona-mizzou-8.rnet.missouri.edu",
+                            "hcc-nrp-shor-c6017.unl.edu",
                         ],
                     )
                 )
@@ -153,6 +159,9 @@ def main():
         ["00000"] if args.mode == "probe" else [f"{i:05d}" for i in range(5)]
     )
     units = [[family + "-S1", family, sample] for family in args.families for sample in samples]
+    if args.units_json:
+        units=json.loads(args.units_json)
+        assert units and all(len(u)==3 and u[0]==u[1]+'-S1' and u[1] in args.families and u[2] in {f'{i:05d}' for i in range(5)} for u in units)
     cluster.submit(
         args.job_name or f"review-{args.batch}-{args.mode}",
         units,

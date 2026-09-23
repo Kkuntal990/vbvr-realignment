@@ -51,10 +51,11 @@ def prepare():
     assert len(units) == gallery["ready"] > 0
     selected = STATE / "selected-other-plan.json"
     if selected.exists():
-        units.extend(json.loads(selected.read_text())["units"])
+        revised_families={d['family'] for d in gallery['designs']}
+        units.extend(u for u in json.loads(selected.read_text())["units"] if u['row']['family'] not in revised_families)
     assert len({u["row"]["video"] for u in units}) == len(units)
     plan = dict(repo=REPO, expected=500 if selected.exists() else gallery["expected"],
-                revision_expected=gallery["expected"], other_expected=120 if selected.exists() else 0,
+                revision_expected=gallery["expected"], other_expected=500-gallery['expected'] if selected.exists() else 0,
                 prepared_at=datetime.now(timezone.utc).isoformat(), units=units)
     STATE.mkdir(exist_ok=True)
     (STATE / "upload-plan.json").write_text(json.dumps(plan, indent=2) + "\n")
@@ -100,11 +101,12 @@ This repository contains the current selected versions and owner-feedback revisi
 from the current dataset. The repository remains private.
 
 **Available: {len(units)} / {plan['expected']} selected videos across {len(families)} families.**
-The feedback revision scope is 76 families with five samples each:
+The feedback revision scope is {plan.get('revision_expected',380)//5} families with five samples each:
 **{revised} / {plan.get('revision_expected', 380)} revised clips** are available.
-An additional **{other} / {plan.get('other_expected', 0)} clips** cover the 24 families
+An additional **{other} / {plan.get('other_expected', 0)} clips** cover the {plan.get('other_expected',0)//5} families
 outside that feedback list, using one selected version and five samples per family.
-Uploads from the other session are preserved. New completed revisions will be
+The other-session selections are preserved except G-174, whose five clips were explicitly
+replaced by the newly requested kitchen revision. New completed revisions will be
 added incrementally; this is not the former five-variants-per-sample set.
 
 These are the natural videos currently made available for owner review. They have
