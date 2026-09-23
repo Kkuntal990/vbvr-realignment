@@ -16,6 +16,7 @@ that every configured scene has passed visual review.
 | `review_batch.py` | Freeze source and inputs and submit finite Nautilus jobs. |
 | `review_release.py` | Validate native timing, source/video hashes and family-specific geometry. |
 | `review_gallery.py` | Prepare checked clips for owner review. |
+| `review_pending_gallery.py` | Show earlier pending clips and diagnostic stills without marking revisions complete. |
 | `review_hf_upload.py`, `review_hf_code.py` | Publish clips and their exact frozen source provenance. |
 | `review_maintenance.py` | Archive terminal job logs, remove finished jobs and fetch outputs. |
 
