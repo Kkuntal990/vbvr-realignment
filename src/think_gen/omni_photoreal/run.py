@@ -14,6 +14,7 @@ import json
 import logging
 import subprocess
 import time
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -138,67 +139,120 @@ def next_attempt(item_dir: Path) -> Path:
     return item_dir / f"attempt-{number:02d}"
 
 
-def run_item(
-    item: sources.Item,
-    run_dir: Path,
-    keys: list[client.Key],
-    draws: int,
-    band: str,
-    omni: bool,
-) -> list[dict[str, Any]]:
-    """Prepare one item and make ``draws`` Omni draws; returns the draws' result records."""
+@dataclass
+class Arm:
+    """One recipe variant; every attempt records the arm it ran.
+
+    Attributes:
+        template: Key of :data:`prompt.TEMPLATES`.
+        plate: Send a photographic first-frame plate as ``<IMAGE_REF_0>``.
+        task: Omni ``video_config.task`` (``None`` lets the model choose).
+    """
+
+    template: str = prompt.DEFAULT_TEMPLATE
+    plate: bool = False
+    task: str | None = "edit"
+
+    @property
+    def name(self) -> str:
+        """Short label, e.g. ``camera+plate`` or ``faithful/notask``."""
+        label = self.template + ("+plate" if self.plate else "")
+        return label + ("" if self.task == "edit" else f"/{self.task or 'notask'}")
+
+
+def make_plate(item: sources.Item, item_dir: Path, scene: str, keys: list[client.Key]) -> Path:
+    """Photographic plate of the guide's first frame (Nano Banana Pro); cached."""
+    folder = item_dir / "plate"
+    plate_path = folder / "plate.png"
+    if plate_path.exists():
+        return plate_path
+    folder.mkdir(parents=True, exist_ok=True)
+    body = client.image_edit_request(
+        item_dir / "guide" / "guide_first.png", prompt.plate_prompt(scene), aspect_ratio="16:9"
+    )
+    key = keys[int(hashlib.sha256(f"plate|{item.key}".encode()).hexdigest(), 16) % len(keys)]
+    response, log = client.interact(body, key, timeout=600, attempts=4, base_delay=20)
+    raw = np.frombuffer(client.output_bytes(response, "image", key), np.uint8)
+    image = cv2.imdecode(raw, cv2.IMREAD_COLOR)
+    image = cv2.resize(image, (prepare.OUT_W, prepare.OUT_H), interpolation=cv2.INTER_AREA)
+    cv2.imwrite(str(plate_path), image)
+    meta = {"request": client.sanitize(body), "call": log}
+    (folder / "meta.json").write_text(json.dumps(meta, indent=1))
+    logger.info("%s: plate made", item.key)
+    return plate_path
+
+
+def prepare_item(
+    item: sources.Item, run_dir: Path, keys: list[client.Key], band: str
+) -> tuple[Path, dict[str, Any]]:
+    """Scene sentence, side bands and guide for one item (all cached)."""
     item_dir = run_dir / item.family / item.sample
     frame0 = first_frame(item.video, item_dir / "blender_first.png")
     scene = prompt.describe_scene(
         frame0, item.design_caption, item.prompt, item_dir / "scene.json", keys
     )
-    text = prompt.build_prompt(scene["scene"])
-    problems = prompt.lint(text)
-    (item_dir / "prompt.txt").write_text(text + "\n")
-    if problems:
-        logger.warning("%s: prompt lint %s", item.key, problems)
     band_image = outpaint_band(item, item_dir, keys) if band == "outpaint" else None
     guide_dir = item_dir / "guide"
     if not (guide_dir / "guide.mp4").exists():
         prepare.build_guide(item.video, item.fps, guide_dir, band_image=band_image)
-    results = []
-    if not omni:
-        return results
-    for _ in range(draws):
-        attempt = next_attempt(item_dir)
-        attempt.mkdir(parents=True)
-        body = client.video_edit_request(guide_dir / "guide.mp4", text)
-        salt = f"{item.key}|{attempt.name}"
-        key = keys[int(hashlib.sha256(salt.encode()).hexdigest(), 16) % len(keys)]
-        (attempt / "request.json").write_text(json.dumps(client.sanitize(body), indent=1))
-        record: dict[str, Any] = {"item": item.key, "attempt": attempt.name, "key": key.name,
-                                  "prompt": text, "prompt_lint": problems}  # fmt: skip
-        started = time.time()
-        try:
-            response, log = client.interact(body, key)
-        except (client.GoogleApiError, client.UnknownOutcomeError) as exc:
-            record.update(status="error", error=str(exc), elapsed_s=round(time.time() - started))
-            (attempt / "result.json").write_text(json.dumps(record, indent=1))
-            logger.error("%s %s: %s", item.key, attempt.name, exc)
-            results.append(record)
-            continue
-        (attempt / "response.json").write_text(json.dumps(client.sanitize(response), indent=1))
-        video = attempt / "omni.mp4"
-        video.write_bytes(client.output_bytes(response, "video", key))
-        contact_sheet(guide_dir / "guide.mp4", video, attempt / "sheet.jpg")
-        record.update(
-            status="ok",
-            elapsed_s=round(time.time() - started),
-            call=log,
-            interaction_id=response.get("id"),
-            usage=response.get("usage"),
-            output=probe(video),
-            guide=probe(guide_dir / "guide.mp4"),
-        )
+    return item_dir, scene
+
+
+def draw(
+    item: sources.Item,
+    item_dir: Path,
+    scene: dict[str, Any],
+    arm: Arm,
+    keys: list[client.Key],
+) -> dict[str, Any]:
+    """One Omni draw in a fresh ``attempt-NN`` folder; returns its result record."""
+    guide = item_dir / "guide" / "guide.mp4"
+    reference = make_plate(item, item_dir, scene["scene"], keys) if arm.plate else None
+    text = prompt.build_prompt(scene["scene"], arm.template, reference=reference is not None)
+    problems = prompt.lint(text)
+    if problems:
+        logger.warning("%s: prompt lint %s", item.key, problems)
+    attempt = next_attempt(item_dir)
+    attempt.mkdir(parents=True)
+    (attempt / "prompt.txt").write_text(text + "\n")
+    body = client.video_edit_request(guide, text, reference=reference, task=arm.task)
+    key = keys[
+        int(hashlib.sha256(f"{item.key}|{attempt.name}".encode()).hexdigest(), 16) % len(keys)
+    ]
+    (attempt / "request.json").write_text(json.dumps(client.sanitize(body), indent=1))
+    record: dict[str, Any] = {
+        "item": item.key,
+        "attempt": attempt.name,
+        "arm": arm.name,
+        "arm_config": asdict(arm),
+        "key": key.name,
+        "prompt": text,
+        "prompt_lint": problems,
+    }
+    started = time.time()
+    try:
+        response, log = client.interact(body, key)
+    except (client.GoogleApiError, client.UnknownOutcomeError) as exc:
+        record.update(status="error", error=str(exc), elapsed_s=round(time.time() - started))
         (attempt / "result.json").write_text(json.dumps(record, indent=1))
-        logger.info("%s %s: ok in %d s", item.key, attempt.name, record["elapsed_s"])
-        results.append(record)
-    return results
+        logger.error("%s %s: %s", item.key, attempt.name, exc)
+        return record
+    (attempt / "response.json").write_text(json.dumps(client.sanitize(response), indent=1))
+    video = attempt / "omni.mp4"
+    video.write_bytes(client.output_bytes(response, "video", key))
+    contact_sheet(guide, video, attempt / "sheet.jpg")
+    record.update(
+        status="ok",
+        elapsed_s=round(time.time() - started),
+        call=log,
+        interaction_id=response.get("id"),
+        usage=response.get("usage"),
+        output=probe(video),
+        guide=probe(guide),
+    )
+    (attempt / "result.json").write_text(json.dumps(record, indent=1))
+    logger.info("%s %s [%s]: ok in %d s", item.key, attempt.name, arm.name, record["elapsed_s"])
+    return record
 
 
 def main() -> None:
@@ -208,8 +262,13 @@ def main() -> None:
         "--run", required=True, help="run name (folder under outputs/omni-photoreal/runs)"
     )
     parser.add_argument("--items", nargs="+", required=True, help="FAMILY/SAMPLE keys")
-    parser.add_argument("--draws", type=int, default=1)
+    parser.add_argument("--draws", type=int, default=1, help="draws per item per arm")
     parser.add_argument("--band", choices=("outpaint", "mirror"), default="outpaint")
+    parser.add_argument(
+        "--template", nargs="+", default=[prompt.DEFAULT_TEMPLATE], choices=sorted(prompt.TEMPLATES)
+    )
+    parser.add_argument("--plate", choices=("no", "yes", "both"), default="no")
+    parser.add_argument("--task", choices=("edit", "none"), default="edit")
     parser.add_argument("--no-omni", action="store_true", help="prepare only; no video spend")
     parser.add_argument("--keys-file", default=client.DEFAULT_KEYS_FILE)
     args = parser.parse_args()
@@ -223,12 +282,22 @@ def main() -> None:
     items = sources.load_items(OUTPUTS, render_index=index)
     keys = client.load_keys(args.keys_file)
     run_dir = RUN_ROOT / args.run
+    plates = {"no": [False], "yes": [True], "both": [False, True]}[args.plate]
+    arms = [
+        Arm(template=t, plate=p, task=None if args.task == "none" else "edit")
+        for t in args.template
+        for p in plates
+    ]
     for key in args.items:
-        results = run_item(items[key], run_dir, keys, args.draws, args.band, not args.no_omni)
-        for record in results:
-            print(
-                json.dumps({k: record.get(k) for k in ("item", "attempt", "status", "elapsed_s")})
-            )
+        item = items[key]
+        item_dir, scene = prepare_item(item, run_dir, keys, args.band)
+        if args.no_omni:
+            continue
+        for arm in arms:
+            for _ in range(args.draws):
+                record = draw(item, item_dir, scene, arm, keys)
+                keep = ("item", "attempt", "arm", "status", "elapsed_s")
+                print(json.dumps({k: record.get(k) for k in keep}), flush=True)
 
 
 if __name__ == "__main__":

@@ -24,14 +24,44 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-TEMPLATE = (
-    "Film Video1 for real: make it look like real video footage taken with a real camera on a "
-    "tripod. The scene: {scene} Keep the camera view, the layout, the timing and the way every "
-    "object moves exactly as in Video1. Make each object a convincing real-world object of its "
-    "kind, with real materials, real light and natural shadows. Keep the same number of objects. "
-    "Add nothing and remove nothing. One continuous shot, no scene cuts."
+TEMPLATES = {
+    # R0. Measured 2026-09-25 on O-24/00000: motion and count held, but Omni returned the render
+    # almost unchanged (same repeating texture, grey void, CG light): "keep ... exactly" under
+    # task=edit reads as "change nothing".
+    "faithful": (
+        "Film Video1 for real: make it look like real video footage taken with a real camera on a "
+        "tripod. The scene: {scene} Keep the camera view, the layout, the timing and the way every "
+        "object moves exactly as in Video1. Make each object a convincing real-world object of its "
+        "kind, with real materials, real light and natural shadows. Keep the same number of "
+        "objects. Add nothing and remove nothing. One continuous shot, no scene cuts."
+    ),
+    # R0b. Video1 is only the plan (the official sim-to-real wording: "using the input only as a
+    # guide for movement"), and the rendered look is named as the thing to remove.
+    "camera": (
+        "Remake Video1 as real footage filmed with a real camera on a tripod. Video1 is a computer "
+        "rendering: use it only as the plan for the camera position, the layout and the exact "
+        "timing and path of every movement, and do not keep its rendered look. The real scene: "
+        "{scene} Film it in a real place: replace flat repeating textures and any empty grey "
+        "background with real surfaces and real surroundings, with natural wear, real daylight or "
+        "room light, soft shadows and the natural grain of a real camera. Every object is a real "
+        "object of its kind. Keep the same objects, the same number of them, every movement and "
+        "the ending as in Video1. One continuous shot, no scene cuts."
+    ),
+}
+DEFAULT_TEMPLATE = "camera"
+REFERENCE_CLAUSE = (
+    " Image1 is a real photograph of the opening moment of this scene: match its look, and do not "
+    "use it as a literal first frame."
 )
-MAX_WORDS = 120
+PLATE_PROMPT = (
+    "Turn this computer rendering into a real photograph taken with a real camera from exactly the "
+    "same position. The real scene: {scene} Replace flat repeating textures and any empty grey "
+    "background with a real place and real surroundings, real materials with natural wear, real "
+    "light and soft natural shadows. Keep every object in exactly the same place, at the same "
+    "size, and the same number of them; make each one a convincing real object of its kind. Put "
+    "nothing new near the objects."
+)
+MAX_WORDS = 170
 
 TASK_WORDS = (
     "animate", "bounce", "bounces", "collect", "collects", "solve", "solution", "answer",
@@ -107,10 +137,20 @@ def lint(prompt: str) -> list[str]:
     return problems
 
 
-def build_prompt(scene: str) -> str:
-    """Fill the template; the scene is normalised to end with one full stop."""
-    scene = " ".join(scene.split()).rstrip(" .")
-    return TEMPLATE.format(scene=f"{scene}.")
+def normalise_scene(scene: str) -> str:
+    """Collapse whitespace and end the scene with exactly one full stop."""
+    return " ".join(scene.split()).rstrip(" .") + "."
+
+
+def build_prompt(scene: str, template: str = DEFAULT_TEMPLATE, reference: bool = False) -> str:
+    """Fill a template; ``reference`` appends the clause that introduces Image1."""
+    text = TEMPLATES[template].format(scene=normalise_scene(scene))
+    return text + (REFERENCE_CLAUSE if reference else "")
+
+
+def plate_prompt(scene: str) -> str:
+    """Instruction for the photographic first-frame plate."""
+    return PLATE_PROMPT.format(scene=normalise_scene(scene))
 
 
 def heuristic_scene(caption: str, published_prompt: str) -> str:

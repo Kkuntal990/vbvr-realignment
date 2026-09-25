@@ -83,10 +83,13 @@ def envelope(parts: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{"type": "user_input", "content": parts}]
 
 
-def video_edit_request(guide: Path, prompt: str, reference: Path | None = None) -> dict[str, Any]:
+def video_edit_request(
+    guide: Path, prompt: str, reference: Path | None = None, task: str | None = "edit"
+) -> dict[str, Any]:
     """Omni edit of ``guide`` (declared as Video1), with an optional appearance image.
 
     ``aspect_ratio`` is deliberately absent: with ``task=edit`` it is rejected (HTTP 400).
+    ``task=None`` leaves the task to the model (Google: setting it "adds some constraints").
     """
     parts = [media_part(guide)]
     roles = "[# Sources <VIDEO_0>@Video1]"
@@ -94,14 +97,16 @@ def video_edit_request(guide: Path, prompt: str, reference: Path | None = None) 
         parts.append(media_part(reference))
         roles += " [# References <IMAGE_REF_0>@Image1]"
     parts.append({"type": "text", "text": f"{roles}\n{prompt}"})
-    return {
+    body: dict[str, Any] = {
         "model": VIDEO_MODEL,
         "input": envelope(parts),
         "response_format": {"type": "video", "resolution": "720p", "delivery": "inline"},
-        "generation_config": {"video_config": {"task": "edit"}},
         "store": True,
         "background": False,
     }
+    if task is not None:
+        body["generation_config"] = {"video_config": {"task": task}}
+    return body
 
 
 def image_edit_request(image: Path, prompt: str, aspect_ratio: str = "16:9") -> dict[str, Any]:
