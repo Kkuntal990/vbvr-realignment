@@ -2199,3 +2199,108 @@ code and GPU are identical between them, arm C pinned to the same GPU product
   (3 maize 109-178k verts, 3 bushes 75-108k verts). Code: `realism_2afc.py`,
   `bake_infinigen_assets.py`, `build_realism_gallery.py`, `infinigen_template()`, and
   `k8s/natural-realism/*.yaml` on branch `natural-alt-route`.
+
+---
+
+## 2026-09-03 — LTX-2.3 Union-Control smoke with separated appearance and motion
+
+**Result: 2/2 videos generated; abstract-style leakage is fixed, while one of two clips
+still has a scene-persistence failure.** This is the LTX analogue of the successful
+VACE/Wan2.2 conditioning design: the natural photograph is the frame-zero appearance
+anchor, and the full VBVR timeline reaches the model only as monochrome Canny control.
+Raw abstract RGB is never supplied to the generative model.
+
+- **Model/config:** official Lightricks LTX-2.3 22B distilled checkpoint plus the official
+  LTX-2.3 Union-Control IC-LoRA (`ref0.5`), 512x512, full two-stage 8+3 denoising steps,
+  control strength 1.0, CPU block streaming, explicit overlapping VAE tiles, and official
+  FP8-cast weight storage. One RTX 3090 was used; no H100 was used.
+- **Runner bugs found:** the custom runner initially omitted the official CLI's
+  `torch.inference_mode()` contract. This caused inflated VRAM and then failed at stage-1
+  step zero because inference tensors were used by an autograd-tracked forward. Wrapping
+  only `pipe(...)` was insufficient because video decoding is a lazy iterator; consuming
+  it in `encode_video(...)` must remain in the same inference context. Both operations are
+  now covered. The earlier 16/24 GB OOM diagnoses were therefore not valid model-capacity
+  measurements.
+- **Container checks:** O-18 is H.264/yuv420p, 512x512, 57 frames at 16 fps; O-32 is
+  H.264/yuv420p, 512x512, 81 frames at 16 fps. Reported generation times were 202.66 s and
+  197.46 s after the shared pipeline was initialized.
+- **Visual result:** O-18 is the clear pass: natural steel/glass appearance persists from
+  first through final frame and the refracted ray grows along the controlled direction.
+  O-32 remains natural and moves the red ball along the blue controlled path, but invents
+  a much larger white raceway after frame zero. It is therefore a useful partial success,
+  not evaluation-ready ground truth.
+- **Artifacts:** `outputs/natural-frontier-ltx-ic-smoke-fp8/index.html`; reproducible code
+  in `scripts/natural_frontier/*ltx_ic*` and jobs in `k8s/natural-frontier/` on branch
+  `natural-frontier-v2v`.
+## 2026-09-03 — O-32 LTX IC-LoRA candidate rejected
+
+Human review marks the LTX-2.3 Union-Control O-32 `tabletop_raceway` candidate **FAIL**.
+The red ball approximately follows the controlled J-shaped trajectory, but a large
+flower-like raceway structure appears after frame zero with no support in either the
+natural reference or the Canny sequence. This separates two measurements that must not be
+collapsed: trajectory adherence partially passed, while scene/identity preservation failed.
+
+The next control source should be a complete deterministic **Arm C natural clip**, not Canny
+derived from abstract RGB. Arm C currently exists for G-12, O-15, O-17, and O-18; O-32 needs
+the same edited-plate plus analytic-foreground construction before this test can be run.
+Background motion is not categorically forbidden in the target domain. Future gates therefore
+compare task-bearing objects, counts, geometry, trajectory, timing, and endpoints against Arm C,
+while allowing coherent unrelated motion that does not occlude the task or introduce answer-like
+distractors.
+
+---
+
+## 2026-09-03 — high-quality natural anchor + natural Arm C RGB conditioning
+
+**Result: O-32 smoke ACCEPT.** Replacing abstract/Canny conditioning with a complete
+deterministic natural Arm C RGB timeline prevents the prior flower/raceway hallucination while
+preserving the intended ball trajectory and red/blue task colours.
+
+- The frame-zero anchor is a new photorealistic image edit constrained to exactly one red ball,
+  nine separate blue guides, the original J geometry, and a locked overhead camera. The abstract
+  VBVR clip is used only to extract temporal progress; no abstract pixels reach LTX.
+- The Arm C control is 81 frames at 832x480 and 16 fps. It moves the natural ball along the exact
+  temporal progress of the VBVR ground truth while keeping the natural plate and guide geometry
+  fixed. The full RGB control carries both motion and colour; the photo anchor is applied last at
+  strength 1.0.
+- LTX-2.5 ran for 30 steps at control strength 0.90 and guidance 3.0 on one RTX 4090 with
+  sequential CPU offload. Generation took 1049.24 seconds after model loading and peaked at
+  10.803 GiB allocated VRAM. No H100 was used.
+- The family-scoped deterministic gate passed every check: ball present in 81/81 frames, 0.412 px
+  median trajectory error, 1.277 px p95 error, 0.117 px endpoint error, 0.0165 ball-radius CV,
+  0.841 minimum fixed-guide IoU, 0.033 guide-area CV, and median RGB errors of 13.46 (red ball)
+  and 15.94 (blue guides). Sampled frames show no invented track or repeated pattern.
+- Background variation is recorded only as a diagnostic, not a rejection rule, because future
+  natural scenes may contain coherent ambient motion such as people or cars.
+- Artifacts: `outputs/natural-frontier-armc-rgb/index.html`; generation report and
+  `quality_report.json` under the O-32 `motion_0p90` result. Reproducible preparation, generation,
+  gate, and gallery code is in `scripts/natural_frontier/` on branch `natural-frontier-v2v`.
+
+---
+
+## 2026-09-03 — Arm C-derived sparse motion with an independent photographic anchor
+
+**Result: realism improved on all five clips, but exact VBVR task fidelity failed on all five.**
+Arm C RGB was deliberately withheld from LTX. Family-specific trackers extracted only task-object
+coordinates, registered them to a high-quality natural first frame, and encoded them using the
+official LTX-2.3 Motion-Track-Control sparse-track representation. The photograph supplied
+appearance and colour; Arm C supplied motion coordinates only.
+
+- A first run at IC-LoRA attention 0.5 failed immediately: the positive prompt mentioned unwanted
+  concepts such as colored trails, lines, splines, and duplicates in negated phrases. LTX rendered
+  those concepts as visible paths and repeated rovers. That batch was stopped after G-12.
+- The corrected run used purely positive scene descriptions and attention 0.35, with motion-guide
+  strength 1.0. All five outputs are H.264/yuv420p, 81 frames at 16 fps; four are 768x768 and O-32
+  is 896x512. One RTX 3090 was used; no H100 was used.
+- G-12 retains one realistic rover without track leakage, but task markers drift. O-15 retains one
+  realistic ball without track leakage, but the cue sweeps and six reflections are not reproduced.
+  O-17 remains photographic but does not finish as one merged pool. O-18 remains photographic but
+  moves the emitter instead of growing the refracted segment. O-32 moves the ball along the route,
+  but green objects appear at the lower edge.
+- Conclusion: separating appearance from Arm C motion fixes the earlier loss of realism and makes
+  the control genuinely non-pixel-dictating. Sparse point trajectories alone are nevertheless
+  under-specified for exact VBVR ground-truth generation, especially object-state changes,
+  collisions/reflections, optical growth, and preservation of non-tracked objects.
+- Artifacts: `outputs/natural-frontier-motion-track-clean/index.html`; reproducible preparation,
+  generation, and gallery code is under `scripts/natural_frontier/`, with the clean 3090 job in
+  `k8s/natural-frontier/job-ltx23-motion-track-clean-3090.yaml`.

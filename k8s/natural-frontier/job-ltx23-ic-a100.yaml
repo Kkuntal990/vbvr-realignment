@@ -1,0 +1,67 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-frontier-ltx23-ic-a100
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 172800
+  template:
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values:
+                      - NVIDIA-A100-SXM4-80GB
+                      - NVIDIA-A100-80GB-PCIe
+                      - NVIDIA-A100-PCIE-40GB
+      containers:
+        - name: generate
+          image: pytorch/pytorch:2.9.1-cuda12.6-cudnn9-devel
+          env:
+            - name: PYTORCH_CUDA_ALLOC_CONF
+              value: expandable_segments:True
+          command: [bash, -lc]
+          args:
+            - |
+              set -eo pipefail
+              test -f /outputs/models/LTX-2.3/.ic-union-ready
+              apt-get update -qq
+              apt-get install -y -qq git ffmpeg libgl1 libglib2.0-0 2>&1 | tail -3
+              pip install -q uv
+              LTX_COMMIT=a95ab856bf29407b6b066ede0abe1846050db56c
+              if [ ! -d /outputs/tools/LTX-2/.git ]; then
+                git clone --depth 1 https://github.com/Lightricks/LTX-2.git /outputs/tools/LTX-2
+              fi
+              cd /outputs/tools/LTX-2
+              git fetch --depth 1 origin "$LTX_COMMIT"
+              git checkout --detach "$LTX_COMMIT"
+              uv sync --package ltx-pipelines
+              /outputs/tools/LTX-2/.venv/bin/python \
+                /outputs/vbvr-natural-frontier-src/scripts/natural_frontier/run_ltx_ic_control_smoke.py \
+                --input-root /outputs/natural-frontier-ltx-ic-smoke/input \
+                --output-root /outputs/natural-frontier-ltx-ic-smoke/results \
+                --checkpoint /outputs/models/LTX-2.3/ltx-2.3-22b-distilled-1.1.safetensors \
+                --gemma-root /outputs/models/gemma-3-12b-it-qat-q4_0-unquantized \
+                --spatial-upscaler /outputs/models/LTX-2.3/ltx-2.3-spatial-upscaler-x2-1.1.safetensors \
+                --union-lora /outputs/models/LTX-2.3-Union-Control/ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors \
+                --families O-18 O-32 \
+                --control-strengths 1.0 \
+                --offload cpu \
+                2>&1 | tee /outputs/natural-frontier-ltx-ic-smoke/run.log
+          resources:
+            requests: {cpu: "1", memory: 72Gi, nvidia.com/a100: "1"}
+            limits: {cpu: "16", memory: 180Gi, nvidia.com/a100: "1"}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: dshm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: dshm
+          emptyDir: {medium: Memory, sizeLimit: 16Gi}

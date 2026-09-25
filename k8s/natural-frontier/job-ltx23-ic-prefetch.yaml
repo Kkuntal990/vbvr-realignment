@@ -1,0 +1,49 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-frontier-ltx23-ic-prefetch
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: prefetch
+          image: python:3.12-slim
+          env:
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef: {name: hf-token, key: token}
+          command: [bash, -lc]
+          args:
+            - |
+              set -eo pipefail
+              pip install -q "huggingface_hub>=0.32,<2"
+              mkdir -p /outputs/models/LTX-2.3
+              mkdir -p /outputs/models/LTX-2.3-Union-Control
+              mkdir -p /outputs/models/gemma-3-12b-it-qat-q4_0-unquantized
+              hf download Lightricks/LTX-2.3 \
+                ltx-2.3-22b-distilled-1.1.safetensors \
+                ltx-2.3-spatial-upscaler-x2-1.1.safetensors \
+                --local-dir /outputs/models/LTX-2.3
+              hf download Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control \
+                ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors \
+                --local-dir /outputs/models/LTX-2.3-Union-Control
+              # This public mirror contains the byte-size-identical QAT-unquantized
+              # Gemma files recommended by LTX; the Google repo is license-gated.
+              hf download unsloth/gemma-3-12b-it \
+                --local-dir /outputs/models/gemma-3-12b-it-qat-q4_0-unquantized
+              touch /outputs/models/LTX-2.3/.ic-union-ready
+              du -sh /outputs/models/LTX-2.3 \
+                /outputs/models/LTX-2.3-Union-Control \
+                /outputs/models/gemma-3-12b-it-qat-q4_0-unquantized
+          resources:
+            requests: {cpu: "1", memory: 2Gi}
+            limits: {cpu: "8", memory: 16Gi}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

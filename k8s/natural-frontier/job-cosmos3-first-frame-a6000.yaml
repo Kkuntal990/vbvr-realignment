@@ -1,0 +1,93 @@
+# Plate-only Cosmos3 smoke. No source video, trajectory, mask, depth, flow, or end frame.
+# Two indexed A6000 pods keep this off the H100 lane and avoid loading the 33 GB model twice
+# in one serial process.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cosmos3-frontier-a6000
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: cosmos3-frontier}
+spec:
+  completionMode: Indexed
+  completions: 2
+  parallelism: 2
+  backoffLimitPerIndex: 1
+  maxFailedIndexes: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: cosmos3-frontier}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-RTX-A6000]
+      tolerations:
+      - {key: nautilus.io/hardware, operator: Equal, value: large-gpu}
+      - {key: nvidia.com/gpu, operator: Exists, effect: PreferNoSchedule}
+      containers:
+      - name: generate
+        image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          IDX="${JOB_COMPLETION_INDEX}"
+          case "$IDX" in
+            0) FAMILY=O-18; FRAMES=85; SEED=20260911 ;;
+            1) FAMILY=O-32; FRAMES=121; SEED=20260912 ;;
+            *) echo "unexpected completion index: $IDX" >&2; exit 2 ;;
+          esac
+          RUN="/outputs/natural-frontier-v2v/cosmos3-v1/$FAMILY"
+          if test -s "$RUN/candidate.mp4"; then
+            echo "already complete: $RUN/candidate.mp4"
+            exit 0
+          fi
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg zstd 2>&1 | tail -1
+          nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+          ENV_ARCHIVE=/outputs/envs/cosmos3-20260901.tar.zst
+          ENV_DIR=/workspace/cosmos3-env
+          test -f "${ENV_ARCHIVE}.READY"
+          mkdir -p /workspace "$RUN/frames" /outputs/logs
+          zstd -dc "$ENV_ARCHIVE" | tar -xf - -C /workspace
+          test -x "$ENV_DIR/bin/python"
+          "$ENV_DIR/bin/python" \
+            /outputs/think-gen-src-natural-alt/scripts/natural_alt/backends/cosmos.py \
+            --model-dir /outputs/models/Cosmos3-Nano \
+            --input-dir "/outputs/natural-frontier-v2v/input/$FAMILY" \
+            --frames "$FRAMES" --height 512 --width 512 \
+            --steps 35 --cfg 6.0 --seed "$SEED" --offload \
+            --out "$RUN/frames" --report "$RUN/report.json" \
+            2>&1 | tee "/outputs/logs/cosmos3-frontier-$FAMILY.log"
+          ffmpeg -y -loglevel error -framerate 24 -i "$RUN/frames/frame_%04d.png" \
+            -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart \
+            "$RUN/candidate.mp4"
+          ffprobe -v error -show_entries stream=width,height,nb_frames,r_frame_rate \
+            -of default=noprint_wrappers=1 "$RUN/candidate.mp4"
+          echo "COSMOS3_FRONTIER_COMPLETE $FAMILY"
+        env:
+        - name: JOB_COMPLETION_INDEX
+          valueFrom:
+            fieldRef: {fieldPath: "metadata.annotations['batch.kubernetes.io/job-completion-index']"}
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: false}}
+        - {name: HF_HOME, value: /outputs/cache/huggingface}
+        - {name: TOKENIZERS_PARALLELISM, value: "false"}
+        - {name: PYTHONUNBUFFERED, value: "1"}
+        resources:
+          requests: {cpu: "4", memory: 80Gi, ephemeral-storage: 40Gi, nvidia.com/rtxa6000: "1"}
+          limits: {cpu: "4", memory: 80Gi, ephemeral-storage: 40Gi, nvidia.com/rtxa6000: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: shm
+        emptyDir: {medium: Memory, sizeLimit: 16Gi}

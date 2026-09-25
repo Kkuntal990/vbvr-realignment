@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../job-vace-full-control.yaml
+nameSuffix: -gpu
+patches:
+- target:
+    kind: Job
+    name: natural-frontier-vace-control
+  patch: |-
+    - op: remove
+      path: /spec/template/spec/priorityClassName
+    - op: replace
+      path: /spec/template/spec/affinity/nodeAffinity/requiredDuringSchedulingIgnoredDuringExecution/nodeSelectorTerms/0/matchExpressions/0/values
+      value:
+      - NVIDIA-RTX-A6000
+      - NVIDIA-A40
+      - NVIDIA-L40
+      - NVIDIA-L40S
+      - NVIDIA-GeForce-RTX-4090
+      - NVIDIA-GeForce-RTX-3090
+      - NVIDIA-RTX-A5000
+      - NVIDIA-A10
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests
+      value: {cpu: "2", memory: 64Gi, ephemeral-storage: 10Gi, nvidia.com/gpu: "1"}
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/limits
+      value: {cpu: "2", memory: 96Gi, ephemeral-storage: 100Gi, nvidia.com/gpu: "1"}
