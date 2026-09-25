@@ -41,3 +41,29 @@ The work root holds packets, per-family work files and the compiled set, for exa
    `natural-prompts-vN` and reads it back. It refuses to commit if any video on the Hub has
    changed since the prompts were written, or if any row would be left without a prompt.
    `publish_hf.py` is the older side-folder publisher (`prompts/v1/`).
+
+## Replacing published videos
+
+Every change to a published video is logged in the dataset's `CHANGES.md` and `changes.jsonl`
+(`changelog.py backfill` rebuilt the history from the Hub's commits). A re-render ships
+only through `publish_video_update.py`: one commit carries the new videos, their
+`metadata.csv` and `meta/<family>.jsonl` rows, prompts written against the new files'
+SHA-256, and the change-log entry. A second commit stamps the entry with the first commit's
+id. The script refuses a clip whose prompt was written for another render.
+
+`update_family.py` drives one family through this, using the family's latest unpublished
+entry in the work root's `revision-queue-*.json` (its `render_out/<F>/<S>/{video.mp4,render.json}`):
+
+1. `update_family.py prepare F` writes `spec-F.json`, stages the new videos, moves the
+   superseded samples' packets, web clips and work entries to `superseded-<HEAD>/`, and
+   builds packets for the new renders. Unchanged samples keep their work.
+2. Run `workflows/design_review_lanes.js` for `F`.
+3. `update_family.py audit-input F`, then run `workflows/accuracy_audit.js` for `F`.
+4. `update_family.py finish F --apply` publishes, reads the result back, and transcodes web
+   clips whose byte sizes are unique (the review page matches clips to assets by size).
+   Upload them to the page, then rebuild it with `--pinned <new HEAD>`. The page shows the
+   published version of any sample whose re-render is still in the pipeline.
+
+Edit the spec's `title` and `details` before `finish`: they become the public change-log
+entry. `hf_watch.py` exits when the dataset gets a commit this pipeline did not make, for
+example from another uploader.
