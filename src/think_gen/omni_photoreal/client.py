@@ -89,6 +89,7 @@ def video_edit_request(
     reference: Path | list[Path] | None = None,
     task: str | None = "edit",
     frame_roles: bool = False,
+    first_frame: Path | None = None,
 ) -> dict[str, Any]:
     """Omni edit of ``guide``, with optional images.
 

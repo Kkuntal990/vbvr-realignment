@@ -280,3 +280,59 @@ def describe_scene(
     if result["lint"]:
         logger.warning("scene sentence breaks lint rules: %s", result["lint"])
     return result
+
+
+TRANSFER_CORE = (
+    "Video1 is a computer rendering: use it only for the camera position, the layout, and the "
+    "exact path and timing of every movement, and do not keep its rendered look. {replace} There "
+    "are exactly {counts}. Every object moves exactly as its counterpart moves in Video1 and ends "
+    "exactly where and how it ends in Video1. Do not add any other object and do not duplicate any "
+    "object. Once the last movement in Video1 ends, everything stays still. One continuous shot, "
+    "no scene cuts."
+)
+
+
+def transfer_prompt(design: dict, mode: str) -> str:
+    """Stage-2 prompt for a motion-transfer edit of the Blender clip.
+
+    Args:
+        design: ``design.json`` (setting + objects with roles).
+        mode: ``"transfer"`` (Image1 = environment plate, Image2.. = one cut-out per moving or
+            changing object kind, in design order), ``"text"`` (the same replacements in words
+            only) or ``"firstframe"`` (Image1 = the whole natural first frame, declared as
+            ``<FIRST_FRAME>``).
+    """
+    objects = [o for o in design["objects"] if o["role"] != "scenery"]
+    active = [o for o in objects if o["role"] in ("moves", "changes")]
+    swaps = []
+    for obj in objects:
+        if mode == "transfer" and obj in active:
+            swaps.append(
+                f"the {obj['rendered_as']} with the {obj['real_object']} shown in "
+                f"Image{active.index(obj) + 2}"
+            )
+        else:
+            swaps.append(f"the {obj['rendered_as']} with {obj['real_object']}")
+    replace = ("Replace " + "; ".join(swaps) + ".") if swaps and mode != "firstframe" else ""
+    counts = " and ".join(f"{o['count_in_words']} {o['real_object']}" for o in active) or (
+        "the same objects as in Video1"
+    )
+    core = TRANSFER_CORE.format(replace=replace, counts=counts)
+    setting = normalise_scene(design["setting"])
+    if mode == "transfer":
+        return (
+            "Turn Video1 into real footage filmed with a real camera held perfectly still, set in "
+            f"the real place shown in Image1. {core} Use the images only as references for how "
+            "things look, not as frames of the video."
+        )
+    if mode == "text":
+        return (
+            "Turn Video1 into real footage filmed with a real camera held perfectly still. The "
+            f"place: {setting} {core}"
+        )
+    if mode == "firstframe":
+        return (
+            "Use Image1 as the starting frame: it is a real photograph of the opening moment. "
+            f"{core}"
+        )
+    raise ValueError(f"unknown transfer mode {mode!r}")

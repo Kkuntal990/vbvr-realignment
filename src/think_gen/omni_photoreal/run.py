@@ -21,13 +21,14 @@ from typing import Any
 import cv2
 import numpy as np
 
-from think_gen.omni_photoreal import client, gates, prepare, prompt, review, sources
+from think_gen.omni_photoreal import client, design, gates, prepare, prompt, review, sources
 
 logger = logging.getLogger(__name__)
 
 REPO = Path(__file__).resolve().parents[3]
 OUTPUTS = REPO / "outputs"
 RUN_ROOT = OUTPUTS / "omni-photoreal" / "runs"
+TRANSFER_MODES = ("transfer", "text", "firstframe")
 
 OUTPAINT_PROMPT = (
     "This picture has two flat grey bands, one on the left and one on the right. Fill both bands "
@@ -269,18 +270,35 @@ def draw(
 ) -> dict[str, Any]:
     """One Omni draw in a fresh ``attempt-NN`` folder; returns its result record."""
     guide = guide_for(item, item_dir, keys, band, arm.guide)
-    if arm.plate in ("firstlast", "frames"):
-        reference: Path | list[Path] | None = [
-            make_plate(item, item_dir, scene, keys, "first"),
-            make_last_plate(item, item_dir, scene, keys),
-        ]
-    elif arm.plate:
-        reference = make_plate(item, item_dir, scene, keys, arm.plate)
+    first_frame: Path | None = None
+    reference: Path | list[Path] | None = None
+    if arm.plate in TRANSFER_MODES:
+        plan = design.describe_design(
+            item_dir / "guide" / "guide.mp4",
+            " ".join(t for t in (item.design_caption, item.prompt) if t),
+            item_dir / "design",
+            keys,
+        )
+        if arm.plate != "text":
+            refs = design.make_references(
+                item_dir / "guide" / "guide_first.png", plan, item_dir / "design", keys
+            )
+            if arm.plate == "transfer":
+                reference = [refs["environment"]] + [path for _, path in refs["objects"]]
+            else:
+                first_frame = refs["natural_first"]
+        text = prompt.transfer_prompt(plan, arm.plate)
     else:
-        reference = None
-    text = prompt.build_prompt(
-        scene["scene"], arm.template, reference=arm.plate or False, still=arm.still
-    )
+        if arm.plate in ("firstlast", "frames"):
+            reference = [
+                make_plate(item, item_dir, scene, keys, "first"),
+                make_last_plate(item, item_dir, scene, keys),
+            ]
+        elif arm.plate:
+            reference = make_plate(item, item_dir, scene, keys, arm.plate)
+        text = prompt.build_prompt(
+            scene["scene"], arm.template, reference=arm.plate or False, still=arm.still
+        )
     problems = prompt.lint(text)
     if problems:
         logger.warning("%s: prompt lint %s", item.key, problems)
@@ -288,7 +306,12 @@ def draw(
     attempt.mkdir(parents=True)
     (attempt / "prompt.txt").write_text(text + "\n")
     body = client.video_edit_request(
-        guide, text, reference=reference, task=arm.task, frame_roles=arm.plate == "frames"
+        guide,
+        text,
+        reference=reference,
+        task=arm.task,
+        frame_roles=arm.plate == "frames",
+        first_frame=first_frame,
     )
     key = keys[
         int(hashlib.sha256(f"{item.key}|{attempt.name}".encode()).hexdigest(), 16) % len(keys)
@@ -345,7 +368,7 @@ def main() -> None:
     parser.add_argument(
         "--plate",
         nargs="+",
-        choices=("none", "first", "background", "firstlast", "frames"),
+        choices=("none", "first", "background", "firstlast", "frames") + TRANSFER_MODES,
         default=["none"],
     )
     parser.add_argument("--task", choices=("edit", "none"), default="edit")
@@ -385,10 +408,16 @@ def main() -> None:
                     attempt = item_dir / record["attempt"]
                     measured = gates.measure_attempt(attempt)
                     try:
+                        design_file = item_dir / "design" / "design.json"
+                        kinds = (
+                            review.kinds_from_scene(json.loads(design_file.read_text()))
+                            if arm.plate in TRANSFER_MODES and design_file.exists()
+                            else review.kinds_from_scene(scene)
+                        )
                         reviewed = review.review(
                             item_dir / record["guide"],
                             attempt / "omni.mp4",
-                            review.kinds_from_scene(scene),
+                            kinds,
                             attempt,
                             keys[int(record["attempt"][-2:]) % len(keys)],
                         )

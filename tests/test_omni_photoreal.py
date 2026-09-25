@@ -160,3 +160,43 @@ class TestTrim:
         text = prompt.build_prompt("Dominoes on a table", still=True)
         assert prompt.STILL_CLAUSE.strip() in text
         assert prompt.lint(text) == []
+
+
+class TestTransferPrompt:
+    DESIGN = {
+        "setting": "A sunlit family game room with a rug, a bookshelf and a window",
+        "objects": [
+            {"rendered_as": "white blocks", "count_in_words": "eight", "role": "moves",
+             "real_object": "ivory dominoes"},
+            {"rendered_as": "flat white card", "count_in_words": "one", "role": "marker",
+             "real_object": "paper score pad"},
+            {"rendered_as": "wood slab", "count_in_words": "one", "role": "surface",
+             "real_object": "oak game table"},
+            {"rendered_as": "grey void", "count_in_words": "one", "role": "scenery",
+             "real_object": "room"},
+        ],
+    }  # fmt: skip
+
+    def test_transfer_points_each_moving_object_at_its_cutout(self) -> None:
+        text = prompt.transfer_prompt(self.DESIGN, "transfer")
+        assert "the white blocks with the ivory dominoes shown in Image2" in text
+        assert "place shown in Image1" in text
+        assert "exactly eight ivory dominoes" in text
+        assert "grey void" not in text  # scenery is left to the place
+        assert prompt.lint(text) == []
+
+    def test_text_and_firstframe_modes(self) -> None:
+        text = prompt.transfer_prompt(self.DESIGN, "text")
+        assert "Image" not in text.replace("Video1", "") and "game room" in text
+        first = prompt.transfer_prompt(self.DESIGN, "firstframe")
+        assert first.startswith("Use Image1 as the starting frame") and "Replace" not in first
+        assert prompt.lint(text) == [] and prompt.lint(first) == []
+
+    def test_first_frame_request_declares_both_sources(self, tmp_path: Path) -> None:
+        guide, image = tmp_path / "g.mp4", tmp_path / "f.png"
+        guide.write_bytes(b"x")
+        image.write_bytes(b"y")
+        body = client.video_edit_request(guide, "p", first_frame=image)
+        assert body["input"][0]["content"][-1]["text"].startswith(
+            "[# Sources <VIDEO_0>@Video1 <FIRST_FRAME>@Image1]"
+        )
