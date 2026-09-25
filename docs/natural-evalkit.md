@@ -228,3 +228,35 @@ G-240/00003: their GT render changes nothing detectable at 512²).
 Read the per-family table in `docs/analysis/natural-evalkit-battery-v1/battery_report.md` (a copy of `outputs/natural-eval/battery-v1/`)
 before quoting a family's number; a WEAK family's ceiling and negatives are usually
 fine and the failing check names the caveat.
+
+### Cross-check against the authors' EvalKit (same controls, abstract twins)
+
+The same 19 edits were applied to each item's abstract twin and scored with the
+authors' evaluator (`crosscheck_summary.json`, 95 families: the O-18, O-19, O-23, O-34
+and O-53 rules crash on every re-encoded control clip with an unpacking error, which
+their own error path would turn into a score of 0).
+
+| control | abstract EvalKit on abstract twins | natural EvalKit on natural twins |
+|---|---|---|
+| identity | 0.90 (31 families below 0.85) | 0.98 (6 below 0.85) |
+| nuisances (JPEG, exposure, blur, noise, pace, hold) | 0.85–0.90 | 0.89–0.98 |
+| partial 25 / 50 / 75 % | 0.49 / 0.68 / 0.79 | 0.34 / 0.66 / 0.83 |
+| displaced ½ / 2 widths | 0.64 / 0.52 | 0.52 / 0.38 |
+| wrong splice / wrong instance | 0.49 / 0.65 | 0.30 / 0.36 |
+| reversed / frozen | 0.39 / 0.38 | 0.27 / 0.23 |
+
+Two readings. First, the two instruments order the controls alike where the original
+rule is itself discriminative: in the 34 families whose abstract rule drops its worst
+gating negative (frozen, reversed, wrong splice, two-width displacement) by at least
+0.3, the median Spearman agreement over the 19 control means is 0.76 (0.66 over all 95).
+Second, the original rule is the weaker instrument on these edits: its median
+gating-negative drop is 0.18 against 0.55 for the natural evaluator, and in 51 of 95
+families at least one gating negative stays within 0.2 of its ceiling (4 of 95 for the
+natural evaluator). Per control, the abstract rule registers a frozen, reversed or
+wrong-splice clip (drop ≥ 0.3) in 63–78 % of families and a two-width displacement in
+57 %; the natural evaluator in 97–99 % and 92 %. In 45 families the natural evaluator
+separates the gating negatives where the abstract rule does not; the reverse holds in
+two (G-13, O-5). So the natural verdicts above should be read against the authors'
+instrument, not against an ideal: a natural family graded WEAK for a nuisance margin
+usually separates wrong from right more sharply than the original rule does on the
+abstract twin.
