@@ -383,3 +383,33 @@ Worktrees were removed 2026-09-25. All uncommitted and ignored text was snapshot
 3. Failure scope: no Blender fallback; iterate until right (§3.4 ladder).
 4. Realism: "look like we are taking a video from a camera"; no examples, owner verdicts anchor G7.
 5. Wrong-outcome renders: the Blender clip is a design reference only; the abstract answer is the authority.
+
+## 11. How Omni transfers motion — research, 2026-09-25
+
+Two research passes: Google's docs, skill, notebooks and showcases, plus our own archived
+experiments. Sources are in the session report. The findings that set stage 2:
+
+- **Google's motion transfer is an edit.** In the showcase "Apply the pose and motion from input
+  video to provided character from this image", the video is the edit source (camera and positions
+  kept frame for frame) and the image only supplies the new subject. Documented edits swap objects
+  and move the scene into an image's environment while keeping blocking and timing.
+- **`<VIDEO_REF_n>` carries likeness, not trajectories** ("use the video as a character or object
+  reference"). This matches our v7 probe, where a second large robot did the moving. Video
+  references were also unprocessed on the preview model.
+- **Undocumented forms:** a natural first frame plus a separate motion video, and
+  `[# Sources <VIDEO_0>@Video1 <FIRST_FRAME>@Image1]` in an edit. Our one probe of the latter
+  drifted the opening more than an appearance reference (MAE 13.4 vs 3.2, n=1).
+- **Why the plates duplicated movers:** every reference image we sent contained the moving object
+  at its start; Omni kept that copy and moved another. Google's pattern sends the *environment* and
+  each *object* as separate references.
+- The only thing that ever made small movers follow the path was a photographic guide video
+  (O-15 415 → 28 px), and keyframes, timed clauses and written sizes all failed.
+- Limits: output 3–10 s at 24 fps, 16:9/9:16; `response_format.duration` sets length; edit input
+  ≤10 s; ≤3 video references of ~3 s; a request that sets `task` cannot chain through
+  `previous_interaction_id`.
+
+**Stage 2 design adopted for testing (arm "transfer"):** from the natural first frame, derive (i)
+a clean environment plate with the task objects removed seamlessly and (ii) one cut-out per object
+kind on white; edit the Blender clip (source = motion) with those as `<IMAGE_REF_n>` and a prompt
+that names each replacement, the exact counts and the ending. Controls: the same replacements in
+text only (duplication control), and the undocumented first-frame-in-edit form (one probe).
