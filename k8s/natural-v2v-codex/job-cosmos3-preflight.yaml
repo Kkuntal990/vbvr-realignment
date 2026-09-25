@@ -1,0 +1,34 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-v2v-codex-cosmos3-preflight-v7-png
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 3600
+  ttlSecondsAfterFinished: 172800
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: preflight
+          image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+          command: [bash, -lc]
+          args:
+            - |
+              set -euo pipefail
+              bash /outputs/natural-v2v-codex/code/bootstrap_cosmos_transfer.sh
+          env:
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: NVRTC_PATH, value: /workspace/cosmos-framework/.venv/lib/python3.13/site-packages/nvidia/cuda_nvrtc}
+            - {name: CURAND_PATH, value: /workspace/cosmos-framework/.venv/lib/python3.13/site-packages/nvidia/curand}
+            - {name: NVTE_CUDA_INCLUDE_DIR, value: /workspace/cosmos-framework/.venv/lib/python3.13/site-packages/nvidia/cuda_runtime/include}
+            - {name: LD_LIBRARY_PATH, value: /workspace/cosmos-framework/.venv/lib/python3.13/site-packages/nvidia/cuda_runtime/lib}
+          resources:
+            requests: {cpu: "4", memory: 24Gi, ephemeral-storage: 60Gi}
+            limits: {cpu: "4", memory: 24Gi, ephemeral-storage: 60Gi}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

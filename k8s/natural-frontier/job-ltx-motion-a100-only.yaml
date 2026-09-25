@@ -1,0 +1,52 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-frontier-ltx-motion-a100-only
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 172800
+  template:
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values: [NVIDIA-A100-SXM4-80GB, NVIDIA-A100-80GB-PCIe]
+      containers:
+        - name: generate
+          image: pytorch/pytorch:2.9.1-cuda12.6-cudnn9-devel
+          env:
+            - name: PYTORCH_ALLOC_CONF
+              value: expandable_segments:True
+          command: [bash, -lc]
+          args:
+            - |
+              set -eo pipefail
+              apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 2>&1 | tail -2
+              pip install -q "diffusers==0.40.0" "huggingface_hub>=1.23,<2.0" \
+                transformers accelerate av imageio imageio-ffmpeg \
+                opencv-python-headless sentencepiece protobuf 2>&1 | tail -3
+              cd /outputs/vbvr-natural-frontier-src
+              python scripts/natural_frontier/run_ltx_motion_smoke.py \
+                --input-root /outputs/natural-frontier-vace-smoke \
+                --output-root /outputs/natural-frontier-ltx-motion-smoke-a100 \
+                --model-dir /outputs/models/LTX-2.5-Diffusers \
+                --families O-18 \
+                --motion-strengths 0.40 \
+                2>&1 | tee /outputs/natural-frontier-ltx-motion-smoke-a100/run.log
+          resources:
+            requests: {cpu: 500m, memory: 80Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "16", memory: 180Gi, nvidia.com/gpu: "1"}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: dshm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: dshm
+          emptyDir: {medium: Memory, sizeLimit: 32Gi}

@@ -1,0 +1,75 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-v2v-codex-cosmos3-race-a40-v9
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 21600
+  ttlSecondsAfterFinished: 172800
+  template:
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values: [NVIDIA-A40]
+      containers:
+        - name: generate
+          image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+          command: [bash, -lc]
+          args:
+            - |
+              set -euo pipefail
+              TASK_ROOT=/outputs/natural-v2v-codex
+              exec 9>"$TASK_ROOT/generation-v4.lock"
+              if ! flock -n 9; then echo "Another Cosmos worker holds the batch lock; exiting"; exit 0; fi
+              if test -f "$TASK_ROOT/COSMOS_FIVE_COMPLETE"; then echo "Batch already generated"; exit 0; fi
+              # Submitted only after CPU media validation; repeat it in runtime
+              # before allocating model weights. No expiring setup-pod dependency.
+              bash "$TASK_ROOT/code/bootstrap_cosmos_transfer.sh"
+              mkdir -p "$TASK_ROOT/results/cosmos3" "$TASK_ROOT/logs"
+              cd /workspace/cosmos-framework
+              .venv/bin/python "$TASK_ROOT/code/check_cosmos_cuda.py"
+              nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+              .venv/bin/python -c 'import torch; assert torch.cuda.is_available(); print(torch.__version__, torch.cuda.get_device_name())'
+              .venv/bin/python "$TASK_ROOT/code/run_cosmos_transfer.py" \
+                --parallelism-preset=latency \
+                --checkpoint-path /outputs/models/Cosmos3-Nano \
+                --offload-guardrail-models \
+                -i "$TASK_ROOT/specs/*.json" \
+                -o "$TASK_ROOT/results/cosmos3" \
+                --seed 20260904 \
+                2>&1 | tee "$TASK_ROOT/logs/generate-v9-a40.log"
+              for FAMILY in G-12 O-15 O-17 O-18 O-32; do test -s "$TASK_ROOT/results/cosmos3/$FAMILY/vision.mp4"; done
+              touch "$TASK_ROOT/COSMOS_FIVE_COMPLETE"
+          env:
+            - {name: CUDA_LAUNCH_BLOCKING, value: "1"}
+            - {name: PYTORCH_CUDA_ALLOC_CONF, value: "backend:native"}
+            - {name: HF_HOME, value: /outputs/cache/huggingface}
+            - {name: TOKENIZERS_PARALLELISM, value: "false"}
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: OMP_NUM_THREADS, value: "1"}
+            - {name: TORCHINDUCTOR_COMPILE_THREADS, value: "1"}
+            - {name: NVRTC_PATH, value: /workspace/cosmos-framework/.venv/lib/python3.13/site-packages/nvidia/cuda_nvrtc}
+            - {name: CURAND_PATH, value: /workspace/cosmos-framework/.venv/lib/python3.13/site-packages/nvidia/curand}
+            - {name: NVTE_CUDA_INCLUDE_DIR, value: /workspace/cosmos-framework/.venv/lib/python3.13/site-packages/nvidia/cuda_runtime/include}
+            - {name: LD_LIBRARY_PATH, value: /workspace/cosmos-framework/.venv/lib/python3.13/site-packages/nvidia/cuda_runtime/lib}
+            - name: HF_TOKEN
+              valueFrom: {secretKeyRef: {name: hf-token, key: token}}
+          resources:
+            requests: {cpu: "1", memory: 64Gi, ephemeral-storage: 80Gi, nvidia.com/a40: "1"}
+            limits: {cpu: "1", memory: 64Gi, ephemeral-storage: 80Gi, nvidia.com/a40: "1"}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 16Gi}
+

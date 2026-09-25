@@ -2199,3 +2199,336 @@ code and GPU are identical between them, arm C pinned to the same GPU product
   (3 maize 109-178k verts, 3 bushes 75-108k verts). Code: `realism_2afc.py`,
   `bake_infinigen_assets.py`, `build_realism_gallery.py`, `infinigen_template()`, and
   `k8s/natural-realism/*.yaml` on branch `natural-alt-route`.
+
+---
+
+## 2026-09-03 — LTX-2.3 Union-Control smoke with separated appearance and motion
+
+**Result: 2/2 videos generated; abstract-style leakage is fixed, while one of two clips
+still has a scene-persistence failure.** This is the LTX analogue of the successful
+VACE/Wan2.2 conditioning design: the natural photograph is the frame-zero appearance
+anchor, and the full VBVR timeline reaches the model only as monochrome Canny control.
+Raw abstract RGB is never supplied to the generative model.
+
+- **Model/config:** official Lightricks LTX-2.3 22B distilled checkpoint plus the official
+  LTX-2.3 Union-Control IC-LoRA (`ref0.5`), 512x512, full two-stage 8+3 denoising steps,
+  control strength 1.0, CPU block streaming, explicit overlapping VAE tiles, and official
+  FP8-cast weight storage. One RTX 3090 was used; no H100 was used.
+- **Runner bugs found:** the custom runner initially omitted the official CLI's
+  `torch.inference_mode()` contract. This caused inflated VRAM and then failed at stage-1
+  step zero because inference tensors were used by an autograd-tracked forward. Wrapping
+  only `pipe(...)` was insufficient because video decoding is a lazy iterator; consuming
+  it in `encode_video(...)` must remain in the same inference context. Both operations are
+  now covered. The earlier 16/24 GB OOM diagnoses were therefore not valid model-capacity
+  measurements.
+- **Container checks:** O-18 is H.264/yuv420p, 512x512, 57 frames at 16 fps; O-32 is
+  H.264/yuv420p, 512x512, 81 frames at 16 fps. Reported generation times were 202.66 s and
+  197.46 s after the shared pipeline was initialized.
+- **Visual result:** O-18 is the clear pass: natural steel/glass appearance persists from
+  first through final frame and the refracted ray grows along the controlled direction.
+  O-32 remains natural and moves the red ball along the blue controlled path, but invents
+  a much larger white raceway after frame zero. It is therefore a useful partial success,
+  not evaluation-ready ground truth.
+- **Artifacts:** `outputs/natural-frontier-ltx-ic-smoke-fp8/index.html`; reproducible code
+  in `scripts/natural_frontier/*ltx_ic*` and jobs in `k8s/natural-frontier/` on branch
+  `natural-frontier-v2v`.
+## 2026-09-03 — O-32 LTX IC-LoRA candidate rejected
+
+Human review marks the LTX-2.3 Union-Control O-32 `tabletop_raceway` candidate **FAIL**.
+The red ball approximately follows the controlled J-shaped trajectory, but a large
+flower-like raceway structure appears after frame zero with no support in either the
+natural reference or the Canny sequence. This separates two measurements that must not be
+collapsed: trajectory adherence partially passed, while scene/identity preservation failed.
+
+The next control source should be a complete deterministic **Arm C natural clip**, not Canny
+derived from abstract RGB. Arm C currently exists for G-12, O-15, O-17, and O-18; O-32 needs
+the same edited-plate plus analytic-foreground construction before this test can be run.
+Background motion is not categorically forbidden in the target domain. Future gates therefore
+compare task-bearing objects, counts, geometry, trajectory, timing, and endpoints against Arm C,
+while allowing coherent unrelated motion that does not occlude the task or introduce answer-like
+distractors.
+
+---
+
+## 2026-09-03 — high-quality natural anchor + natural Arm C RGB conditioning
+
+**Result: O-32 smoke ACCEPT.** Replacing abstract/Canny conditioning with a complete
+deterministic natural Arm C RGB timeline prevents the prior flower/raceway hallucination while
+preserving the intended ball trajectory and red/blue task colours.
+
+- The frame-zero anchor is a new photorealistic image edit constrained to exactly one red ball,
+  nine separate blue guides, the original J geometry, and a locked overhead camera. The abstract
+  VBVR clip is used only to extract temporal progress; no abstract pixels reach LTX.
+- The Arm C control is 81 frames at 832x480 and 16 fps. It moves the natural ball along the exact
+  temporal progress of the VBVR ground truth while keeping the natural plate and guide geometry
+  fixed. The full RGB control carries both motion and colour; the photo anchor is applied last at
+  strength 1.0.
+- LTX-2.5 ran for 30 steps at control strength 0.90 and guidance 3.0 on one RTX 4090 with
+  sequential CPU offload. Generation took 1049.24 seconds after model loading and peaked at
+  10.803 GiB allocated VRAM. No H100 was used.
+- The family-scoped deterministic gate passed every check: ball present in 81/81 frames, 0.412 px
+  median trajectory error, 1.277 px p95 error, 0.117 px endpoint error, 0.0165 ball-radius CV,
+  0.841 minimum fixed-guide IoU, 0.033 guide-area CV, and median RGB errors of 13.46 (red ball)
+  and 15.94 (blue guides). Sampled frames show no invented track or repeated pattern.
+- Background variation is recorded only as a diagnostic, not a rejection rule, because future
+  natural scenes may contain coherent ambient motion such as people or cars.
+- Artifacts: `outputs/natural-frontier-armc-rgb/index.html`; generation report and
+  `quality_report.json` under the O-32 `motion_0p90` result. Reproducible preparation, generation,
+  gate, and gallery code is in `scripts/natural_frontier/` on branch `natural-frontier-v2v`.
+
+---
+
+## 2026-09-03 — Arm C-derived sparse motion with an independent photographic anchor
+
+**Result: realism improved on all five clips, but exact VBVR task fidelity failed on all five.**
+Arm C RGB was deliberately withheld from LTX. Family-specific trackers extracted only task-object
+coordinates, registered them to a high-quality natural first frame, and encoded them using the
+official LTX-2.3 Motion-Track-Control sparse-track representation. The photograph supplied
+appearance and colour; Arm C supplied motion coordinates only.
+
+- A first run at IC-LoRA attention 0.5 failed immediately: the positive prompt mentioned unwanted
+  concepts such as colored trails, lines, splines, and duplicates in negated phrases. LTX rendered
+  those concepts as visible paths and repeated rovers. That batch was stopped after G-12.
+- The corrected run used purely positive scene descriptions and attention 0.35, with motion-guide
+  strength 1.0. All five outputs are H.264/yuv420p, 81 frames at 16 fps; four are 768x768 and O-32
+  is 896x512. One RTX 3090 was used; no H100 was used.
+- G-12 retains one realistic rover without track leakage, but task markers drift. O-15 retains one
+  realistic ball without track leakage, but the cue sweeps and six reflections are not reproduced.
+  O-17 remains photographic but does not finish as one merged pool. O-18 remains photographic but
+  moves the emitter instead of growing the refracted segment. O-32 moves the ball along the route,
+  but green objects appear at the lower edge.
+- Conclusion: separating appearance from Arm C motion fixes the earlier loss of realism and makes
+  the control genuinely non-pixel-dictating. Sparse point trajectories alone are nevertheless
+  under-specified for exact VBVR ground-truth generation, especially object-state changes,
+  collisions/reflections, optical growth, and preservation of non-tracked objects.
+- Artifacts: `outputs/natural-frontier-motion-track-clean/index.html`; reproducible preparation,
+  generation, and gallery code is under `scripts/natural_frontier/`, with the clean 3090 job in
+  `k8s/natural-frontier/job-ltx23-motion-track-clean-3090.yaml`.
+
+---
+
+## 2026-09-04 — Pretrained full-video transfer comparison: setup, not results
+
+- New worktree `../vbvr-natural-domain-v2v-codex`, branch
+  `natural-domain-v2v-codex`, based on `natural-frontier-v2v` at `f9680c6`.
+  Existing uncommitted implementation was copied without modifying its source.
+- Prepared G-12, O-15, O-17, O-18 and O-32: photographic first-frame anchor,
+  full Arm C RGB, full sharp edges, separate low-frequency appearance control,
+  and original abstract ground truth. All original temporal frames survive;
+  added terminal padding is recorded. Registration remains approximate/unreviewed.
+- Planned one candidate per family from Cosmos3-Nano native transfer, Aleph 2.0,
+  and Kling 3.0 Omni. Hosted providers are blocked on credentials and budget;
+  neither has been invoked. This is a pipeline comparison, not a model-only ablation.
+- Cosmos framework pinned to `0fe093eafbac390ffb7906a6f4ed9f558fe42c4c`.
+  CPU dependency installation and CLI import passed after correcting TE CUDA
+  library-search environment paths. Guardrails remain enabled. Shared-storage
+  installation/packing was too slow, so runtime supports a validated internal
+  environment stream with a pinned local-build fallback.
+- A100 requests remained pending and were canceled before running. Current
+  job `natural-v2v-codex-cosmos3-flex48-v3` queues one 48 GB Ampere/Ada GPU
+  (2 CPU/64 GiB RAM). No H100 or duplicate render job. GPU execution/memory fit
+  unvalidated; **0/15 new model outputs**, no quality or semantic success claim.
+- Ten preparation tests passed; new preparation/gallery/tests passed Ruff.
+  FFprobe verified matching full-video/control frame counts and review codecs.
+  Artifacts: `outputs/v2v-comparison/index.html`, `docs/v2v-codex-comparison.md`,
+  `scripts/natural_frontier/{prepare_v2v_comparison,build_v2v_comparison}.py`,
+  `k8s/natural-v2v-codex/`. Historical LTX/VACE clips are labeled as historical.
+
+## 2026-09-05 — Cosmos decoder repair and monitored recovery (in progress)
+
+- Previous v3 obtained an NVIDIA L40 (46,068 MiB), loaded weights, and failed
+  on the first control-video decode: TorchCodec's CUDA wheel could not load
+  `libnppicc.so.12`. No videos were produced. CLI import alone was insufficient.
+- Replaced only TorchCodec `0.10.0+cu128` with the official CPU-index `0.10.0`
+  wheel (`--no-deps`). PyTorch remains `2.10.0+cu128`; generation stays on GPU.
+  Cosmos's pinned control reader already defaults to CPU. No control, model,
+  prompt, duration, guidance, or guardrail setting changed.
+- CPU preflight v6 passed complete decoding of all 15 RGB/edge/appearance
+  streams, including expected dimensions, frame counts and 24 fps. Earlier
+  preflight attempts caught a wheel naming mistake and macOS metadata sidecars;
+  the latter now have a regression test. Eleven local tests pass.
+- A100 v4 request was canceled while pending; one flex48 v4 job is now queued.
+  No H100, no duplicate inference jobs. Runtime repeats the real-media check
+  before loading weights. Output sampling remains unvalidated.
+- Logs and CPU report are retained in `outputs/v2v-comparison/diagnostics/`.
+  Scripts: `bootstrap_cosmos_transfer.sh`, `preflight_cosmos_transfer.py`.
+  Run monitored to completion at the user's request; update below when finished.
+
+### v4 execution outcome / v5 recovery, 2026-09-05 local time
+
+- First-available scheduling selected two RTX 3090s on
+  `hcc-chase-shor-c4705.unl.edu`; queued A100/flex48 alternatives were canceled.
+  A shared nonblocking file lock prevents simultaneous rendering. Lock contention
+  and release were verified on the task PVC before submission.
+- Real-media preflight passed in the GPU container. Native FSDP=2, CP=2, CFGP=1
+  loaded the model (~17.8 GiB/card); slow checkpoint reads took about 7.5 minutes.
+  First transfer failed while uploading normalized controls with a CUDA driver
+  unknown error on both ranks. It was not a demonstrated memory-capacity failure.
+  No videos were produced; diagnostics preserve the failed run log.
+- The log also exposed a definite **1-fps anchor timing bug**: native transfer
+  prioritizes the media's FPS, and a PNG is reported as 1 fps. Thus it described
+  145 frames as 145 seconds despite the sample's declared 24 fps. Corrected v5
+  uses a lossless, one-frame FFV1/MKV carrier at 24 fps. The actual photograph is
+  unchanged; only one frame is conditioned, and all motion controls are unchanged.
+- Pixel-exact anchor regression and the other local tests pass (12 total). Runtime
+  now validates the native anchor loading path, in addition to all 1,851 video
+  frames across the 15 source/control streams.
+- v5 switches to the standard CUDA allocator as a diagnostic remedy and tests
+  actual-size control uploads under 17 GiB/card dummy residency after NCCL setup,
+  before checkpoint loading. Allocator root cause is not yet established.
+- v5 candidates: `natural-v2v-codex-cosmos3-race-a100-v5`,
+  `natural-v2v-codex-cosmos3-race-flex48-v5`, and
+  `natural-v2v-codex-cosmos3-race-dualflex-v5` (3090/4090/A10/A5000/L4/5000 Ada).
+  Still queued as of this entry. No H100, no training, no hosted calls, no new videos.
+
+### v5/v6 updates — still in progress
+
+- v5 started on two RTX 3090s but rejected the FFV1/MKV photo carrier in media
+  preflight: it did not satisfy the exact one-frame/24-fps assertion. Returned
+  metadata was not logged, so its precise discrepancy remains unmeasured.
+  No checkpoint load or GPU upload preflight occurred in this attempt.
+- v6 restores the original PNG. `run_cosmos_transfer.py` narrowly wraps the
+  transfer reader: still-image FPS becomes undefined (0), allowing the existing
+  native fallback to use sample FPS=24. Frame tensors and actual video timebases
+  remain unchanged. This wrapper is used by both preflight and inference.
+  Eighteen local tests pass, including four image extensions and video FPS
+  preservation at 1, 16 and 24 fps.
+- The next worker was rejected by the node's GPU plugin before startup:
+  `NVLink ... GPU is lost`. Excluded `hcc-chase-shor-c4705.unl.edu` via task
+  affinity; no node-level admin changes. This hardware evidence may explain the
+  earlier CUDA driver error; the allocator was not established as its cause.
+- Current candidates: `race-a100-v6`, `race-flex48-v6`,
+  `race-dualflex-v6-safe`, all under prefix `natural-v2v-codex-cosmos3-`.
+  Shared batch lock remains enabled. Awaiting another GPU assignment.
+
+### v6/v7 execution and v8 memory recovery — 2026-09-05 local time
+
+- v6 media and GPU-upload pressure checks passed, but native inference's NVML
+  CPU-affinity hint was incompatible with the container cpuset (`EINVAL`). The
+  wrapper now intersects that hint with the already-allowed CPU set, falling
+  back to that allowed set if the intersection is empty. It never broadens CPU
+  access. Native distributed initialization is now included in GPU preflight.
+- Twenty-one regression tests pass; scoped Ruff checks pass. CPU-native media
+  integration also passed for all five original PNG anchors and all 15 videos.
+- v7 on two RTX 3090s (`ry-gpu-03.sdsc.optiputer.net`) passed every preflight,
+  initialized native FSDP=2/CP=2, and loaded the checkpoint. The actual transfer
+  prompt now correctly states **6.0 seconds, 24 FPS, 640x640** for G-12.
+- Actual VAE encoding then ran out of memory on both 24 GiB cards: 824 MiB
+  allocation requested with only 227 MiB free. This is a confirmed capacity
+  failure, unlike v4's unknown driver error. No generated videos yet. Failed
+  log: `outputs/v2v-comparison/diagnostics/generate-v7-vae-oom.log`.
+- v8 retains the validated code and all sample settings, and queues A100-80GB,
+  single 48GB, and four-card 24GB native FSDP=4/CP=4 candidates. The shared lock
+  allows only one batch generator. No H100, quantization, resolution reduction,
+  shorter clips, or dropped controls. Awaiting allocation and actual sampling.
+
+### v8 upload failure / v9 storage-layout diagnostic
+
+- v8 obtained four RTX 3090s on `k8s-chase-ci-07.calit2.optiputer.net` and passed
+  media/NCCL/dummy-pressure preflights. Weight residency dropped to ~10 GiB/card.
+  Checkpoint load completed, but all ranks failed at real-control `.cuda()` with
+  `cudaErrorUnknown`, before VAE encoding. No capacity error was reported.
+- Preserved `diagnostics/generate-v8-upload-failed.log`. The cause is still
+  undetermined; do not label this node broken solely from that error.
+- Earlier pressure checks uploaded contiguous dummy float32 buffers; actual
+  native controls are normalized BF16 tensors with permuted storage. v9 now
+  decodes and uploads both real G-12 control streams under the same pressure,
+  verifying bit-identical round trips. A transfer wrapper canonicalizes storage
+  with `.contiguous()` and asserts logical pixel equality before the native
+  builder. It preserves shapes, values, prompts, controls and model operations.
+- v9 adds synchronized diagnostics immediately before/after transfer upload
+  and `CUDA_LAUNCH_BLOCKING=1` for error localization. This is a diagnostic
+  remedy, not a proven root-cause fix. Twenty-two tests and scoped Ruff pass.
+- A100/flex48/quad24 v9 candidates queued with the same shared lock. Quad24
+  softly prefers the two nodes where prior actual-upload/native-init probes
+  passed, without reservations, tolerations or node-level administration.
+
+- Scheduling follow-up: quad24 v9 reduced host request to 2 CPU/32 GiB after
+  observing ~20 GiB host residency in v8, then started on
+  `hcc-chase-shor-c4709.unl.edu`. A two-48GB generic fallback was also tried
+  while waiting, but stayed pending and was canceled once quad24 started.
+- **Concrete scheduling mismatch found:** the live cluster advertises A6000
+  as `nvidia.com/rtxa6000` and A40 as `nvidia.com/a40`, unlike the older generic
+  resource note. Added dedicated manifests and an untested Blackwell 96GB
+  option (`nvidia.com/rtx6000bw`). Corrected A6000 scheduled immediately but
+  exited on the existing batch lock. Other pending alternatives were canceled.
+  This validates scheduling only; no extra inference ran on A6000.
+
+- v9-mem32 runtime: full native media checks plus real normalized-control upload
+  round trips passed on all four cards. Model load completed at 05:59:32 UTC.
+  Pre-transfer CUDA synchronization and pixel-equality checks passed; all four
+  ranks emitted `REAL_TRANSFER_UPLOAD_PASS`. VAE encoding passed and the sampler
+  started at **06:00:19 UTC**, UniPC shift10/50steps. GPU utilization later rose
+  to ~90–100%; native progress bars can be suppressed in timed sections, so
+  utilization alone is not a per-step progress measure. No clip saved yet as
+  of 06:13 UTC. The earlier CUDA upload cause is not uniquely isolated because
+  both node and storage-layout/debug configuration changed between attempts.
+
+- **First success, 06:28 UTC:** G-12 completed 50 sampling steps in 27m23s.
+  The buffered progress-bar line only appeared after completion; it contains
+  all 50 steps. The quiet log did not indicate a demonstrated deadlock.
+  Native diffusion cache remains at its defaults, visibly reusing some steps.
+  Local MP4 passes full decode and exact expected technical metadata:
+  H.264/yuv420p,640x640,145 frames,24 FPS,6.041667s. Contact-sheet review shows
+  motion, but the rover is a simplified white block; the anchor itself also
+  uses a block proxy. Do not label this a realism/semantic quality-gate pass.
+- Gallery rebuilt with 1/5 Cosmos candidates; O-15 started at 06:29 UTC. The
+  other providers remain blocked on credentials, and historical LTX/VACE clips
+  are context rather than matched new ablations. Monitoring continues.
+- Prepared (local only, not staged into active v9) explicit sampler step-start
+  logging for future retries. Twenty-four unit tests pass, including preservation
+  of the native step callback. No active sampler behavior changed.
+
+- Live-progress discovery: `kubectl logs` buffers the carriage-return progress
+  line until its final newline. Read `tail -c 220` of
+  `/outputs/natural-v2v-codex/logs/generate-v9-quad24.log` through CPU helper
+  `think-gen-mon` for current steps; do not infer a stall from that log stream.
+- **Second success, ~06:49 UTC:** O-15 completed 50 steps in 18m45s. Local full
+  decode passes; H.264/yuv420p,640x640,121 frames,24 FPS,5.041667s. Contact sheet
+  shows clear ball motion but varying outline/highlights, not a fidelity pass.
+  Black final contact-sheet tile is unused layout space (five sampled frames),
+  not a black video frame. Gallery rebuilt with 2/5 Cosmos videos. O-17 sampler
+  started at 06:50:48 UTC; monitoring continues.
+
+- **Third success, ~07:10 UTC:** O-17 completed sampling in about 19 minutes.
+  Full local decode passes, H.264/yuv420p,640x640,121 frames,24 FPS,5.041667s.
+  **Task fidelity FAIL:** final colour is pale pink instead of required cyan
+  RGB[0,144,161]; a dark patch also appears during overlap. This conflicts with
+  both the source Arm C endpoint and the verified original generator metadata.
+  The output is retained and visibly marked failed, not silently replaced.
+- Reference audit found that four legacy `abstract_ground_truth.mp4` files
+  were themed Blender outputs. Attached actual parameter-matched generator
+  originals for G-12/O-15/O-17/O-18 via `attach_vbvr_originals.py`; original
+  metadata/task/parameters/seed/Git match. Original frame counts/dimensions/FPS
+  and full browser-copy decoding were checked. Prior mislabelled baselines
+  remain available under historical context. This changes review inputs only,
+  not the running generation's controls.
+- O-32's supplied baseline is visually abstract and its SHA-256 matches the
+  Arm C manifest's source provenance, but generator metadata is unavailable.
+  None of these smoke examples is established as a member of the held-out
+  500-example test set. Gallery labels preserve these distinctions.
+- Gallery now displays provider-specific completion and per-clip review notes.
+  Thirty-one scoped unit tests pass. O-18 began sampling at 07:11:51 UTC;
+  O-32 remains next in the same batch. No hosted provider has been called.
+
+- **Fourth success, ~07:29 UTC:** O-18 sampled in 16m21s. Local full decode
+  passes: H.264/yuv420p,640x640,105 frames,24 FPS,4.375s. Sampled frames show
+  the extending white ray and an Arm C-like tank scene with changed shading;
+  no obvious extra task objects in these samples. Exact refraction angle,
+  timing and endpoint remain unscored. O-32 passed transfer upload and started
+  as the final item. Gallery now contains four Cosmos outputs.
+
+- **Fifth success, 07:50:19 UTC:** O-32 sampled in 19m18s. Local full decode
+  passes: H.264/yuv420p,832x480,125 frames,24 FPS,5.208333s. Sampled frames show
+  the broad J-shaped ball path and retained photographic source appearance;
+  exact trajectory, contact dynamics and guide identity remain unscored.
+- **Batch finished:** Kubernetes reports `Complete=True`, completionTime
+  `2026-09-06T07:51:17Z`, for `natural-v2v-codex-cosmos3-race-quad24-v9-mem32`.
+  All five per-family output records report success. Four RTX 3090s, no H100,
+  no training. All five candidates were copied locally and fully decoded.
+- This is 5/5 Cosmos, not 15/15 across providers. Aleph/Kling were not called;
+  credentials/access and spending approval are unresolved. O-17 is explicitly
+  marked fidelity-failed; no output has been accepted as natural ground truth.
+- Exact executed scripts are preserved in `diagnostics/active-v9-code` and
+  active-runtime media preflight in `diagnostics/preflight-gpu-v9.json`.
+  The local-only sampler logging hook was not used in the successful run.

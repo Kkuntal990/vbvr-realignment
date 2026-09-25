@@ -1,0 +1,68 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-frontier-ltx-armc-rgb-48g
+  namespace: svcl-self-improve
+  labels: {app: vbvr-realignment, task: natural-frontier-ltx-armc-rgb}
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: vbvr-realignment, task: natural-frontier-ltx-armc-rgb}
+    spec:
+      restartPolicy: Never
+      activeDeadlineSeconds: 43200
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values:
+                      - NVIDIA-RTX-A6000
+                      - NVIDIA-A40
+                      - NVIDIA-L40
+                      - NVIDIA-L40S
+                      - NVIDIA-RTX-PRO-6000-Blackwell-Max-Q-Workstation-Edition
+      containers:
+        - name: generate
+          image: pytorch/pytorch:2.9.1-cuda12.6-cudnn9-devel
+          env:
+            - name: PYTORCH_CUDA_ALLOC_CONF
+              value: expandable_segments:True
+          command: [bash, -lc]
+          args:
+            - |
+              set -eo pipefail
+              test -f /outputs/models/LTX-2.5-Diffusers/model_index.json
+              test -f /outputs/natural-frontier-armc-rgb/input/smoke_manifest.json
+              apt-get update -qq
+              apt-get install -y -qq ffmpeg libgl1 libglib2.0-0 2>&1 | tail -3
+              pip install -q "diffusers==0.40.0" "huggingface_hub>=1.23,<2.0" \
+                transformers accelerate av imageio imageio-ffmpeg \
+                opencv-python-headless sentencepiece protobuf 2>&1 | tail -3
+              mkdir -p /outputs/natural-frontier-armc-rgb/results /outputs/logs
+              cd /outputs/vbvr-natural-frontier-src
+              python scripts/natural_frontier/run_ltx_motion_smoke.py \
+                --input-root /outputs/natural-frontier-armc-rgb/input \
+                --output-root /outputs/natural-frontier-armc-rgb/results \
+                --model-dir /outputs/models/LTX-2.5-Diffusers \
+                --families O-32 \
+                --motion-strengths 0.70 0.90 \
+                --seed 20260903 \
+                --width 832 --height 480 \
+                --steps 40 --guidance 3.0 \
+                2>&1 | tee /outputs/logs/natural-frontier-ltx-armc-rgb.log
+          resources:
+            requests: {cpu: "2", memory: 64Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "2", memory: 64Gi, nvidia.com/gpu: "1"}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: dshm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: dshm
+          emptyDir: {medium: Memory, sizeLimit: 32Gi}

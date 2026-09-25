@@ -1,0 +1,38 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../job-vace-full-control.yaml
+nameSuffix: -flex24
+patches:
+- target:
+    kind: Job
+    name: natural-frontier-vace-control
+  patch: |-
+    - op: replace
+      path: /spec/template/spec/affinity/nodeAffinity/requiredDuringSchedulingIgnoredDuringExecution/nodeSelectorTerms/0/matchExpressions
+      value:
+      - key: nvidia.com/gpu.product
+        operator: In
+        values:
+        - NVIDIA-GeForce-RTX-4090
+        - NVIDIA-GeForce-RTX-3090
+        - NVIDIA-RTX-A5000
+      - key: kubernetes.io/hostname
+        operator: NotIn
+        values:
+        - hcc-chase-shor-c4705.unl.edu
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests
+      value: {cpu: "2", memory: 96Gi, ephemeral-storage: 10Gi, nvidia.com/gpu: "1"}
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/limits
+      value: {cpu: "2", memory: 96Gi, ephemeral-storage: 100Gi, nvidia.com/gpu: "1"}
+    - op: add
+      path: /spec/template/spec/tolerations
+      value:
+      - key: nvidia.com/gpu
+        operator: Exists
+        effect: PreferNoSchedule
+      - key: nautilus.io/issue
+        operator: Exists
+        effect: NoSchedule

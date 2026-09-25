@@ -1,0 +1,64 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-v2v-codex-cosmos3-setup-local-v2
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 7200
+  ttlSecondsAfterFinished: 172800
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: setup
+          image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+          command: [bash, -lc]
+          args:
+            - |
+              set -euo pipefail
+              apt-get update -qq
+              apt-get install -y -qq git git-lfs ffmpeg zstd libgl1 libglib2.0-0 libx11-dev libxcb1 build-essential
+              TASK_ROOT=/outputs/natural-v2v-codex
+              FRAMEWORK=/workspace/cosmos-framework
+              REVISION=0fe093eafbac390ffb7906a6f4ed9f558fe42c4c
+              mkdir -p /workspace
+              if ! test -d "$FRAMEWORK/.git"; then
+                git clone --depth 1 https://github.com/NVIDIA/cosmos-framework.git "$FRAMEWORK"
+                git -C "$FRAMEWORK" fetch --depth 1 origin "$REVISION"
+                git -C "$FRAMEWORK" checkout --detach "$REVISION"
+              fi
+              test "$(git -C "$FRAMEWORK" rev-parse HEAD)" = "$REVISION"
+              cd "$FRAMEWORK"
+              # This is NVIDIA's published inference environment. Installing its
+              # train dependency group does not perform any model training.
+              uv sync --frozen --all-extras --group cu128-train --python /usr/local/bin/python3.13
+              mkdir -p "$TASK_ROOT/logs"
+              tar -C /workspace --exclude=cosmos-framework/.git -cf - cosmos-framework | zstd -T4 -3 -o "$TASK_ROOT/cosmos-framework-env.tar.zst"
+              touch "$TASK_ROOT/ENV_PACKED"
+              .venv/bin/python -m cosmos_framework.scripts.inference --help > /workspace/inference-help.txt
+              .venv/bin/python -c 'import cosmos_framework, torch; print("COSMOS3_TRANSFER_ENV_READY", torch.__version__)'
+              cp /workspace/inference-help.txt "$TASK_ROOT/logs/inference-help.txt"
+              touch "$TASK_ROOT/ENV_READY"
+          env:
+            - {name: GIT_LFS_SKIP_SMUDGE, value: "1"}
+            - {name: UV_HTTP_TIMEOUT, value: "600"}
+            - {name: UV_CACHE_DIR, value: /workspace/uv-cache}
+            - {name: HF_HOME, value: /outputs/cache/huggingface}
+            # TE 2.12's no-toolkit fallback searches nvidia/cudart, whereas the
+            # CUDA 12 wheel installs nvidia/cuda_runtime. Point its documented
+            # library search at the installed wheel directories; no code patch.
+            - {name: NVRTC_PATH, value: /workspace/cosmos-framework/.venv/lib/python3.13/site-packages/nvidia/cuda_nvrtc}
+            - {name: CURAND_PATH, value: /workspace/cosmos-framework/.venv/lib/python3.13/site-packages/nvidia/curand}
+            - {name: NVTE_CUDA_INCLUDE_DIR, value: /workspace/cosmos-framework/.venv/lib/python3.13/site-packages/nvidia/cuda_runtime/include}
+            - {name: LD_LIBRARY_PATH, value: /workspace/cosmos-framework/.venv/lib/python3.13/site-packages/nvidia/cuda_runtime/lib}
+            - name: HF_TOKEN
+              valueFrom: {secretKeyRef: {name: hf-token, key: token}}
+          resources:
+            requests: {cpu: "4", memory: 24Gi, ephemeral-storage: 80Gi}
+            limits: {cpu: "4", memory: 24Gi, ephemeral-storage: 80Gi}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

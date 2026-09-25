@@ -1,0 +1,85 @@
+# Proven VACE procedure: photographic first frame + full abstract GT control + task prompt.
+# No H100 products are eligible for this smoke.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-frontier-vace-control
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: natural-frontier-vace-control}
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: natural-frontier-vace-control}
+    spec:
+      # A CUDA/driver failure can poison the allocated device. Let the Job
+      # controller create a fresh Pod so a retry may land on a healthy node.
+      restartPolicy: Never
+      activeDeadlineSeconds: 86400
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-A100-SXM4-80GB, NVIDIA-A100-80GB-PCIe,
+                         NVIDIA-A100-PCIE-40GB]
+      containers:
+      - name: generate
+        image: pytorch/pytorch:2.7.1-cuda12.8-cudnn9-devel
+        command: [bash, -lc]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg git libgl1 libglib2.0-0 >/tmp/apt.log
+          nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+
+          WORK=/scratch/natural-frontier-vace
+          INPUT=/outputs/natural-frontier-vace-smoke
+          RUNNER=/outputs/think-gen-src-natural-alt/scripts/themes
+          mkdir -p "$WORK/model-cache"
+          test -s "$INPUT/smoke_manifest.json"
+          test -s "$RUNNER/run_vace_a14b_batch.py"
+          test -s "$RUNNER/run_vace_refinement.py"
+
+          git clone -q https://github.com/modelscope/DiffSynth-Studio.git \
+            "$WORK/DiffSynth-Studio"
+          git -C "$WORK/DiffSynth-Studio" checkout -q \
+            6f196ba40c3cdd14e05783acf4d3631a984a42e4
+          pip install -q -e "$WORK/DiffSynth-Studio"
+
+          cd "$WORK/model-cache"
+          python "$RUNNER/run_vace_a14b_batch.py" \
+            --root "$INPUT" \
+            --batch-report "$INPUT/vace_batch_report.json" \
+            --height 512 --width 512 \
+            --steps 16 --cfg-scale 5.0 --vace-scale 1.0 \
+            --seed 20260920 --vram-buffer-gib 4 \
+            --t5-path /outputs/models/Wan2.2-I2V-A14B/models_t5_umt5-xxl-enc-bf16.pth \
+            --vae-path /outputs/models/Wan2.2-I2V-A14B/Wan2.1_VAE.pth \
+            --tokenizer-path /outputs/models/Wan2.2-I2V-A14B/google/umt5-xxl
+          echo NATURAL_FRONTIER_VACE_COMPLETE
+        env:
+        - {name: MODELSCOPE_CACHE, value: /outputs/cache/modelscope}
+        - {name: HF_HOME, value: /outputs/cache/hf}
+        - {name: DIFFSYNTH_DOWNLOAD_SOURCE, value: HuggingFace}
+        - {name: PYTORCH_CUDA_ALLOC_CONF, value: expandable_segments:True}
+        - name: HUGGING_FACE_HUB_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        resources:
+          requests: {cpu: "2", memory: 64Gi, ephemeral-storage: 10Gi, nvidia.com/a100: "1"}
+          limits: {cpu: "2", memory: 96Gi, ephemeral-storage: 100Gi, nvidia.com/a100: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: scratch, mountPath: /scratch}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: scratch
+        emptyDir: {sizeLimit: 100Gi}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 24Gi}

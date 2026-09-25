@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-frontier-ltx23-motion-prefetch
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: prefetch
+          image: python:3.12-slim
+          env:
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef: {name: hf-token, key: token}
+          command: [bash, -lc]
+          args:
+            - |
+              set -eo pipefail
+              pip install -q "huggingface_hub>=0.32,<2"
+              mkdir -p /outputs/models/LTX-2.3-Motion-Track-Control
+              hf download Lightricks/LTX-2.3-22b-IC-LoRA-Motion-Track-Control \
+                ltx-2.3-22b-ic-lora-motion-track-control-ref0.5.safetensors \
+                --local-dir /outputs/models/LTX-2.3-Motion-Track-Control
+              test -s /outputs/models/LTX-2.3-Motion-Track-Control/ltx-2.3-22b-ic-lora-motion-track-control-ref0.5.safetensors
+              touch /outputs/models/LTX-2.3-Motion-Track-Control/.ready
+              du -sh /outputs/models/LTX-2.3-Motion-Track-Control
+          resources:
+            requests: {cpu: "1", memory: 2Gi}
+            limits: {cpu: "8", memory: 16Gi}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
