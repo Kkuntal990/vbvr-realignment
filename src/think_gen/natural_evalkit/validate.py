@@ -292,6 +292,7 @@ def summarise(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
     errors: Dict[str, int] = {}
     degenerate: Dict[str, int] = {}
     invalid_shift: Dict[str, int] = {}
+    partial_gt: Dict[str, Dict[str, List[float]]] = {}
     unmeasurable: Dict[str, set] = {}
     zone_fracs: Dict[str, List[float]] = {}
     meta: Dict[str, Dict[str, object]] = {}
@@ -314,6 +315,10 @@ def summarise(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
             invalid_shift[fam] = invalid_shift.get(fam, 0) + 1
             continue
         by_fam.setdefault(fam, {}).setdefault(str(row["control"]), []).append(float(row["score"]))
+        if str(row["control"]).startswith("partial_") and "gt_progress" in params:
+            partial_gt.setdefault(fam, {}).setdefault(str(row["control"]), []).append(
+                float(params["gt_progress"])
+            )
         if row["control"] == "identity" and row.get("zone_frac") is not None:
             zone_fracs.setdefault(fam, []).append(float(row["zone_frac"]))
         meta.setdefault(
@@ -344,6 +349,14 @@ def summarise(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
         area = auroc(pos_scores, neg_scores)
         shifted_two = means.get("shifted_two") if shift_applies else None
         shifted_half = subtle.get("shifted_half")
+        gtp = {c: float(np.mean(v)) for c, v in partial_gt.get(fam, {}).items()}
+        partial_applies = not (
+            len(gtp) == 3
+            and (
+                gtp["partial_25"] > gtp["partial_50"] + PARTIAL_TOL
+                or gtp["partial_50"] > gtp["partial_75"] + PARTIAL_TOL
+            )
+        )
         w_process = w["process"]
         proc_neg = {c: means[c] for c in PROCESS_NEGATIVES if c in means}
         # a shuffled clip often still ends on the answer (the change happens early and
@@ -372,7 +385,9 @@ def summarise(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
                 )
             ),
             "process_negative": process_ok,
-            "partial_monotone": (
+            # (not applicable when the GT's own progress at the three cuts is not in order)
+            "partial_monotone": not partial_applies
+            or (
                 all(c in means for c in ("partial_25", "partial_50", "partial_75"))
                 and means["partial_25"] <= means["partial_50"] + PARTIAL_TOL
                 and means["partial_50"] <= means["partial_75"] + PARTIAL_TOL
@@ -412,6 +427,8 @@ def summarise(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
             "errors": errors.get(fam, 0),
             "degenerate_wrong_instance_rows": degenerate.get(fam, 0),
             "invalid_shift_rows": invalid_shift.get(fam, 0),
+            "partial_controls_apply": partial_applies,
+            "gt_progress_at_partial_cuts": gtp,
             "unmeasurable_samples": sorted(unmeasurable.get(fam, set())),
         }
     verdict_counts: Dict[str, int] = {}

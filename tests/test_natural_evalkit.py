@@ -333,3 +333,10 @@ def test_process_is_pace_invariant_but_order_sensitive() -> None:
     assert held >= same - 0.05
     assert measure(gt[::-1], ref).process < same - 0.3
     assert measure([gt[0]] * 40, ref).process < same - 0.3
+
+
+def test_process_credit_grows_with_how_far_the_clip_got() -> None:
+    gt = moving_clip([(40, 40), (220, 40), (220, 220)], n=40)
+    ref = build_reference(gt)
+    stopped = [measure(gt[: k + 1] + [gt[k]] * (39 - k), ref).process for k in (10, 20, 30)]
+    assert stopped[0] < stopped[1] < stopped[2] < measure(gt, ref).process

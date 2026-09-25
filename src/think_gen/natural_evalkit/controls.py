@@ -23,7 +23,13 @@ import cv2
 import numpy as np
 
 from .change import components_of
-from .measures import Reference, arrival_components, partial_cut_frame, progress_time
+from .measures import (
+    Reference,
+    arrival_components,
+    gt_progress_at,
+    partial_cut_frame,
+    progress_time,
+)
 from .video import WORK_SIZE
 
 Frames = List[np.ndarray]
@@ -354,7 +360,10 @@ def make_controls(
                 "partial",
                 lambda level=level: _partial(frames, ref, level)[0],
                 "monotone",
-                {"cut_frame": k, "level": level},
+                # the GT's own progress at the cut: a task whose answer is not reached
+                # monotonically (a sliding puzzle moves tiles away and back) cannot
+                # expect partial clips cut by time to score in order
+                {"cut_frame": k, "level": level, "gt_progress": gt_progress_at(ref, k, n)},
             )
         )
     for widths, name, expected in (
