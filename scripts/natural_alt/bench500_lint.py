@@ -683,6 +683,7 @@ def check_allocation(
         for fam, row in (allocation.get("allocation") or {}).items()
     }
     reserve = set(allocation.get("leftover") or [])
+    fit = reserve_fit_checker()
     out: list[dict[str, str]] = []
     for fam, v in variants:
         tag = v.get("domain_tag")
@@ -691,7 +692,27 @@ def check_allocation(
         mine = pools.get(fam)
         if mine is None:
             continue  # a family the allocation does not cover; not this rule's business
-        if tag in mine or tag in reserve:
+        if tag in mine:
+            continue
+        if tag in reserve:
+            # The reserve is the escape hatch for a setting that cannot stage this family --
+            # but it is UNVETTED. Compatibility was only ever solved inside the pool, and
+            # measured on the first 20 families, 5 of 21 reserve picks were settings the
+            # allocator would never have offered (a geometry-drawing family taking a
+            # merge-combine deck, a sorting family taking a device-state tray). Mechanic fit
+            # is checkable, so check it rather than trusting the draw.
+            why = fit(fam, tag)
+            if why:
+                out.append(
+                    {
+                        "family": fam,
+                        "key": str(v.get("key", "?")),
+                        "level": "ERROR",
+                        "rule": "reserve-domain-unfit",
+                        "message": f"reserve domain {tag!r} does not fit {fam}: {why}. The "
+                        "reserve is unvetted -- only the pool was solved for compatibility",
+                    }
+                )
             continue
         out.append(
             {
@@ -700,11 +721,53 @@ def check_allocation(
                 "level": "ERROR",
                 "rule": "domain-not-allocated",
                 "message": f"domain_tag {tag!r} is not in {fam}'s allocated pool "
-                f"({', '.join(sorted(mine))}) and not in the reserve. Use an allocated "
-                "domain verbatim, or take one from allocation.json's 'leftover'",
+                f"({', '.join(sorted(mine)) or 'EMPTY'}) and not in the reserve. Use an "
+                "allocated domain verbatim, or take one from allocation.json's 'leftover'",
             }
         )
     return out
+
+
+def reserve_fit_checker() -> Any:
+    """A ``(family, domain_tag) -> reason or ''`` test of whether a reserve pick is legal.
+
+    Reuses the allocator's own :func:`bench500_allocate.compatible`, so this asks exactly the
+    question the allocation asked and not a stricter one.  Returns a checker that always
+    passes when the inputs it needs are missing -- this rule is a guard on top of the pool
+    rule, and it must not become a second way for a missing file to block a run.
+    """
+    try:
+        import bench500_allocate as A  # noqa: PLC0415
+
+        lib = {s["domain_tag"]: s for s in A.settings_of(json.loads(A.DEFAULT_LIBRARY.read_text()))}
+        fams = {
+            k: v
+            for k, v in json.loads(A.DEFAULT_MECHANICS.read_text()).items()
+            if A.FAMILY_ID.fullmatch(k) and isinstance(v, dict)
+        }
+        packets = json.loads(A.DEFAULT_PACKETS.read_text())
+        cmap_path = REPO / "docs" / "real-omni-v3" / "class-map.json"
+        cmap = {
+            k.lower(): {x.lower() for x in v}
+            for k, v in json.loads(cmap_path.read_text()).items()
+            if not k.startswith("_")
+        }
+    except Exception as exc:  # noqa: BLE001 - any missing input disables the guard, loudly
+        logger.warning("reserve-fit guard OFF (%s): reserve picks are unchecked", type(exc).__name__)
+        return lambda _fam, _tag: ""
+
+    def check(fam: str, tag: str) -> str:
+        s, f, pkt = lib.get(tag), fams.get(fam), packets.get(fam, {})
+        if not (s and f):
+            return ""
+        if A.compatible(f, pkt, s, cmap):
+            return ""
+        return (
+            f"its mechanic classes {sorted(s.get('mechanic_classes', []))} do not carry "
+            f"{f.get('mechanic_class')!r}, or it cannot carry the family's hues"
+        )
+
+    return check
 
 
 def main(argv: list[str] | None = None) -> int:
