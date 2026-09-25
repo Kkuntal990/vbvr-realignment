@@ -65,6 +65,18 @@ PLATE_PROMPT = (
     "size, and the same number of them; make each one a convincing real object of its kind. Put "
     "nothing new near the objects."
 )
+BACKGROUND_PLATE_PROMPT = (
+    "Turn this computer rendering into a real photograph of the same place, taken with a real "
+    "camera from exactly the same position, with the small task objects removed: {removed} Keep "
+    "the room, furniture, surfaces, markings and everything else where they are. Replace flat "
+    "repeating textures and any empty grey background with a real place and real surroundings, "
+    "real materials with natural wear, real light and soft natural shadows. Leave the spots where "
+    "the removed objects stood empty."
+)
+BACKGROUND_REFERENCE_CLAUSE = (
+    " Image1 is a real photograph of this place without its objects: match the look of the place "
+    "in Image1, and film the objects of Video1 in it; do not use Image1 as a literal first frame."
+)
 MAX_WORDS = 200
 
 TASK_WORDS = (
@@ -147,16 +159,41 @@ def normalise_scene(scene: str) -> str:
 
 
 def build_prompt(
-    scene: str, template: str = DEFAULT_TEMPLATE, reference: bool = False, still: bool = False
+    scene: str,
+    template: str = DEFAULT_TEMPLATE,
+    reference: bool | str = False,
+    still: bool = False,
 ) -> str:
-    """Fill a template; optional clauses introduce Image1 and forbid late events."""
+    """Fill a template; optional clauses introduce Image1 and forbid late events.
+
+    ``reference`` is False (no image), True / ``"first"`` (a photographic first frame) or
+    ``"background"`` (the place with its task objects removed).
+    """
     text = TEMPLATES[template].format(scene=normalise_scene(scene))
-    return text + (STILL_CLAUSE if still else "") + (REFERENCE_CLAUSE if reference else "")
+    text += STILL_CLAUSE if still else ""
+    if reference == "background":
+        text += BACKGROUND_REFERENCE_CLAUSE
+    elif reference:
+        text += REFERENCE_CLAUSE
+    return text
 
 
 def plate_prompt(scene: str) -> str:
     """Instruction for the photographic first-frame plate."""
     return PLATE_PROMPT.format(scene=normalise_scene(scene))
+
+
+def background_plate_prompt(objects: list[dict]) -> str:
+    """Instruction for a plate of the place without its task objects (the movable ones)."""
+    removable = [
+        f"the {o['count_in_words']} {o['real_object']}"
+        for o in objects
+        if not any(
+            w in o["real_object"].lower() for w in ("table", "floor", "wall", "ground", "lot")
+        )
+    ]
+    removed = "; ".join(removable) if removable else "the small objects on the surface"
+    return BACKGROUND_PLATE_PROMPT.format(removed=removed + ".")
 
 
 def heuristic_scene(caption: str, published_prompt: str) -> str:

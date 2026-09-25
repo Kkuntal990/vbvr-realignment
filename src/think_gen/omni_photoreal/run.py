@@ -145,14 +145,16 @@ class Arm:
 
     Attributes:
         template: Key of :data:`prompt.TEMPLATES`.
-        plate: Send a photographic first-frame plate as ``<IMAGE_REF_0>``.
+        plate: Send a plate as ``<IMAGE_REF_0>``: ``""`` none, ``"first"`` a photographic first
+            frame, ``"background"`` the place with its task objects removed (a first-frame plate
+            pulled a fallen domino back up in two of two O-24 draws).
         task: Omni ``video_config.task`` (``None`` lets the model choose).
         guide: ``"full"`` native clip, or ``"trim"`` to its motion window.
         still: Add the clause forbidding events after the last movement.
     """
 
     template: str = prompt.DEFAULT_TEMPLATE
-    plate: bool = False
+    plate: str = ""
     task: str | None = "edit"
     guide: str = "full"
     still: bool = False
@@ -160,21 +162,28 @@ class Arm:
     @property
     def name(self) -> str:
         """Short label, e.g. ``camera+plate+trim+still``."""
-        label = self.template + ("+plate" if self.plate else "")
+        label = self.template + {"": "", "first": "+plate", "background": "+bgplate"}[self.plate]
         label += "+trim" if self.guide == "trim" else ""
         label += "+still" if self.still else ""
         return label + ("" if self.task == "edit" else f"/{self.task or 'notask'}")
 
 
-def make_plate(item: sources.Item, item_dir: Path, scene: str, keys: list[client.Key]) -> Path:
-    """Photographic plate of the guide's first frame (Nano Banana Pro); cached."""
-    folder = item_dir / "plate"
+def make_plate(
+    item: sources.Item, item_dir: Path, scene: dict[str, Any], keys: list[client.Key], kind: str
+) -> Path:
+    """Photographic plate of the guide's first frame (Nano Banana Pro); cached per kind."""
+    folder = item_dir / ("plate" if kind == "first" else f"plate-{kind}")
     plate_path = folder / "plate.png"
     if plate_path.exists():
         return plate_path
     folder.mkdir(parents=True, exist_ok=True)
+    instruction = (
+        prompt.plate_prompt(scene["scene"])
+        if kind == "first"
+        else prompt.background_plate_prompt(scene["objects"])
+    )
     body = client.image_edit_request(
-        item_dir / "guide" / "guide_first.png", prompt.plate_prompt(scene), aspect_ratio="16:9"
+        item_dir / "guide" / "guide_first.png", instruction, aspect_ratio="16:9"
     )
     key = keys[int(hashlib.sha256(f"plate|{item.key}".encode()).hexdigest(), 16) % len(keys)]
     response, log = client.interact(body, key, timeout=600, attempts=4, base_delay=20)
@@ -224,9 +233,9 @@ def draw(
 ) -> dict[str, Any]:
     """One Omni draw in a fresh ``attempt-NN`` folder; returns its result record."""
     guide = guide_for(item, item_dir, keys, band, arm.guide)
-    reference = make_plate(item, item_dir, scene["scene"], keys) if arm.plate else None
+    reference = make_plate(item, item_dir, scene, keys, arm.plate) if arm.plate else None
     text = prompt.build_prompt(
-        scene["scene"], arm.template, reference=reference is not None, still=arm.still
+        scene["scene"], arm.template, reference=arm.plate or False, still=arm.still
     )
     problems = prompt.lint(text)
     if problems:
@@ -287,7 +296,9 @@ def main() -> None:
     parser.add_argument(
         "--template", nargs="+", default=[prompt.DEFAULT_TEMPLATE], choices=sorted(prompt.TEMPLATES)
     )
-    parser.add_argument("--plate", choices=("no", "yes", "both"), default="no")
+    parser.add_argument(
+        "--plate", nargs="+", choices=("none", "first", "background"), default=["none"]
+    )
     parser.add_argument("--task", choices=("edit", "none"), default="edit")
     parser.add_argument("--guide", nargs="+", choices=("full", "trim"), default=["full"])
     parser.add_argument("--still", choices=("no", "yes", "both"), default="no")
@@ -304,7 +315,7 @@ def main() -> None:
     items = sources.load_items(OUTPUTS, render_index=index)
     keys = client.load_keys(args.keys_file)
     run_dir = RUN_ROOT / args.run
-    plates = {"no": [False], "yes": [True], "both": [False, True]}[args.plate]
+    plates = ["" if p == "none" else p for p in args.plate]
     stills = {"no": [False], "yes": [True], "both": [False, True]}[args.still]
     arms = [
         Arm(template=t, plate=p, task=None if args.task == "none" else "edit", guide=g, still=v)
