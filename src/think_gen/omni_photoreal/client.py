@@ -84,18 +84,36 @@ def envelope(parts: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def video_edit_request(
-    guide: Path, prompt: str, reference: Path | None = None, task: str | None = "edit"
+    guide: Path,
+    prompt: str,
+    reference: Path | list[Path] | None = None,
+    task: str | None = "edit",
+    frame_roles: bool = False,
 ) -> dict[str, Any]:
-    """Omni edit of ``guide`` (declared as Video1), with an optional appearance image.
+    """Omni edit of ``guide``, with optional images.
+
+    Images are appearance references (``<IMAGE_REF_n>@Image{n+1}``, the documented form, with the
+    video declared as ``<VIDEO_0>@Video1``) unless ``frame_roles`` is set: then two images are
+    declared ``<FIRST_FRAME>@Image1 <LAST_FRAME>@Image2`` and the video is sent undeclared, the
+    form the natural-alt-ff line used (it cured O-15's re-staged opening; undocumented together
+    with an edit video).
 
     ``aspect_ratio`` is deliberately absent: with ``task=edit`` it is rejected (HTTP 400).
     ``task=None`` leaves the task to the model (Google: setting it "adds some constraints").
     """
-    parts = [media_part(guide)]
-    roles = "[# Sources <VIDEO_0>@Video1]"
-    if reference is not None:
-        parts.append(media_part(reference))
-        roles += " [# References <IMAGE_REF_0>@Image1]"
+    references = (
+        [] if reference is None else [reference] if isinstance(reference, Path) else reference
+    )
+    parts = [media_part(guide)] + [media_part(path) for path in references]
+    if frame_roles:
+        if len(references) != 2:
+            raise ValueError("frame roles need exactly a first and a last image")
+        roles = "[# Sources <VIDEO_0>@Video1 <FIRST_FRAME>@Image1 <LAST_FRAME>@Image2]"
+    else:
+        roles = "[# Sources <VIDEO_0>@Video1]"
+        if references:
+            refs = " ".join(f"<IMAGE_REF_{i}>@Image{i + 1}" for i in range(len(references)))
+            roles += f" [# References {refs}]"
     parts.append({"type": "text", "text": f"{roles}\n{prompt}"})
     body: dict[str, Any] = {
         "model": VIDEO_MODEL,
@@ -109,11 +127,14 @@ def video_edit_request(
     return body
 
 
-def image_edit_request(image: Path, prompt: str, aspect_ratio: str = "16:9") -> dict[str, Any]:
-    """Nano Banana Pro edit of one image (the model returns JPEG only)."""
+def image_edit_request(
+    image: Path | list[Path], prompt: str, aspect_ratio: str = "16:9"
+) -> dict[str, Any]:
+    """Nano Banana Pro edit of one image, optionally with more images (JPEG output only)."""
+    images = [image] if isinstance(image, Path) else image
     return {
         "model": IMAGE_MODEL,
-        "input": envelope([media_part(image), {"type": "text", "text": prompt}]),
+        "input": envelope([media_part(p) for p in images] + [{"type": "text", "text": prompt}]),
         "response_format": {
             "type": "image",
             "mime_type": "image/jpeg",

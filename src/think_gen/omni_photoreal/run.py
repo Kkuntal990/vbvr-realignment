@@ -162,7 +162,16 @@ class Arm:
     @property
     def name(self) -> str:
         """Short label, e.g. ``camera+plate+trim+still``."""
-        label = self.template + {"": "", "first": "+plate", "background": "+bgplate"}[self.plate]
+        label = (
+            self.template
+            + {
+                "": "",
+                "first": "+plate",
+                "background": "+bgplate",
+                "firstlast": "+plates2",
+                "frames": "+frames",
+            }[self.plate]
+        )
         label += "+trim" if self.guide == "trim" else ""
         label += "+still" if self.still else ""
         return label + ("" if self.task == "edit" else f"/{self.task or 'notask'}")
@@ -194,6 +203,33 @@ def make_plate(
     meta = {"request": client.sanitize(body), "call": log}
     (folder / "meta.json").write_text(json.dumps(meta, indent=1))
     logger.info("%s: plate made", item.key)
+    return plate_path
+
+
+def make_last_plate(
+    item: sources.Item, item_dir: Path, scene: dict[str, Any], keys: list[client.Key]
+) -> Path:
+    """Photograph of the guide's LAST frame that matches the first plate (cached)."""
+    folder = item_dir / "plate-last"
+    plate_path = folder / "plate.png"
+    if plate_path.exists():
+        return plate_path
+    folder.mkdir(parents=True, exist_ok=True)
+    first_plate = make_plate(item, item_dir, scene, keys, "first")
+    guide_dir = item_dir / "guide"
+    last = prepare.read_frames(guide_dir / "guide.mp4")[-1]
+    cv2.imwrite(str(guide_dir / "guide_last.png"), last)
+    body = client.image_edit_request(
+        [guide_dir / "guide_last.png", first_plate], prompt.LAST_PLATE_PROMPT, aspect_ratio="16:9"
+    )
+    key = keys[int(hashlib.sha256(f"last|{item.key}".encode()).hexdigest(), 16) % len(keys)]
+    response, log = client.interact(body, key, timeout=600, attempts=4, base_delay=20)
+    raw = np.frombuffer(client.output_bytes(response, "image", key), np.uint8)
+    image = cv2.imdecode(raw, cv2.IMREAD_COLOR)
+    image = cv2.resize(image, (prepare.OUT_W, prepare.OUT_H), interpolation=cv2.INTER_AREA)
+    cv2.imwrite(str(plate_path), image)
+    (folder / "meta.json").write_text(json.dumps({"request": client.sanitize(body), "call": log}))
+    logger.info("%s: last plate made", item.key)
     return plate_path
 
 
@@ -233,7 +269,15 @@ def draw(
 ) -> dict[str, Any]:
     """One Omni draw in a fresh ``attempt-NN`` folder; returns its result record."""
     guide = guide_for(item, item_dir, keys, band, arm.guide)
-    reference = make_plate(item, item_dir, scene, keys, arm.plate) if arm.plate else None
+    if arm.plate in ("firstlast", "frames"):
+        reference: Path | list[Path] | None = [
+            make_plate(item, item_dir, scene, keys, "first"),
+            make_last_plate(item, item_dir, scene, keys),
+        ]
+    elif arm.plate:
+        reference = make_plate(item, item_dir, scene, keys, arm.plate)
+    else:
+        reference = None
     text = prompt.build_prompt(
         scene["scene"], arm.template, reference=arm.plate or False, still=arm.still
     )
@@ -243,7 +287,9 @@ def draw(
     attempt = next_attempt(item_dir)
     attempt.mkdir(parents=True)
     (attempt / "prompt.txt").write_text(text + "\n")
-    body = client.video_edit_request(guide, text, reference=reference, task=arm.task)
+    body = client.video_edit_request(
+        guide, text, reference=reference, task=arm.task, frame_roles=arm.plate == "frames"
+    )
     key = keys[
         int(hashlib.sha256(f"{item.key}|{attempt.name}".encode()).hexdigest(), 16) % len(keys)
     ]
@@ -297,7 +343,10 @@ def main() -> None:
         "--template", nargs="+", default=[prompt.DEFAULT_TEMPLATE], choices=sorted(prompt.TEMPLATES)
     )
     parser.add_argument(
-        "--plate", nargs="+", choices=("none", "first", "background"), default=["none"]
+        "--plate",
+        nargs="+",
+        choices=("none", "first", "background", "firstlast", "frames"),
+        default=["none"],
     )
     parser.add_argument("--task", choices=("edit", "none"), default="edit")
     parser.add_argument("--guide", nargs="+", choices=("full", "trim"), default=["full"])

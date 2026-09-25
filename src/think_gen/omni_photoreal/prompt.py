@@ -77,7 +77,23 @@ BACKGROUND_REFERENCE_CLAUSE = (
     " Image1 is a real photograph of this place without its objects: match the look of the place "
     "in Image1, and film the objects of Video1 in it; do not use Image1 as a literal first frame."
 )
-MAX_WORDS = 200
+LAST_PLATE_PROMPT = (
+    "Image 1 is a computer rendering of the final moment of a scene. Image 2 is a real photograph "
+    "of the same scene at its opening moment. Turn Image 1 into a real photograph that matches "
+    "Image 2 exactly: the same room, furniture, surfaces, light, camera position and the same look "
+    "for every object. Keep every object exactly where and how Image 1 shows it: which ones have "
+    "moved, fallen, turned, appeared or gone. Add nothing and remove nothing."
+)
+FIRSTLAST_REFERENCE_CLAUSE = (
+    " Image1 is a real photograph of the opening moment of this scene and Image2 of its final "
+    "moment: match their look, and end the video exactly as Image2 shows; do not use them as "
+    "literal frames."
+)
+FRAME_ROLES_CLAUSE = (
+    " <FIRST_FRAME> is a real photograph of the first frame of this video and <LAST_FRAME> of its "
+    "last frame: start exactly like <FIRST_FRAME> and end exactly like <LAST_FRAME>."
+)
+MAX_WORDS = 220
 
 TASK_WORDS = (
     "animate", "bounce", "bounces", "collect", "collects", "solve", "solution", "answer",
@@ -173,6 +189,10 @@ def build_prompt(
     text += STILL_CLAUSE if still else ""
     if reference == "background":
         text += BACKGROUND_REFERENCE_CLAUSE
+    elif reference == "firstlast":
+        text += FIRSTLAST_REFERENCE_CLAUSE
+    elif reference == "frames":
+        text += FRAME_ROLES_CLAUSE
     elif reference:
         text += REFERENCE_CLAUSE
     return text
