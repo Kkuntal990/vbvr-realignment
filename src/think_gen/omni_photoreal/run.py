@@ -163,16 +163,16 @@ class Arm:
     @property
     def name(self) -> str:
         """Short label, e.g. ``camera+plate+trim+still``."""
-        label = (
-            self.template
-            + {
+        if self.plate in TRANSFER_MODES:  # the transfer prompts ignore the template
+            label = f"transfer:{self.plate}"
+        else:
+            label = self.template + {
                 "": "",
                 "first": "+plate",
                 "background": "+bgplate",
                 "firstlast": "+plates2",
                 "frames": "+frames",
-            }[self.plate]
-        )
+            }.get(self.plate, f"+{self.plate}")
         label += "+trim" if self.guide == "trim" else ""
         label += "+still" if self.still else ""
         return label + ("" if self.task == "edit" else f"/{self.task or 'notask'}")

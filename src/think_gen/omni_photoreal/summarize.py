@@ -24,6 +24,8 @@ def rows(run_dir: Path) -> list[dict[str, Any]]:
     for result_path in sorted(run_dir.glob("*/*/attempt-*/result.json")):
         attempt = result_path.parent
         result = json.loads(result_path.read_text())
+        if result.get("status") == "not_sent":
+            continue
         if result.get("status") != "ok":
             out.append({"item": result["item"], "attempt": attempt.name, "status": "error"})
             continue
