@@ -1,0 +1,325 @@
+# Omni photoreal pass over the final Blender set — analysis and plan
+
+Branch `natural-omni-photoreal` · written 2026-09-25 · status: **PLAN, nothing run yet**
+
+**Goal.** Turn the 500 final VBVR-Natural Blender clips (HF `xvreason/vbvr-natural-2500` @ `44dc965`)
+into photographic video with Google `gemini-omni-1.1-flash`. The motion, timing, object inventory
+and answer stay those of the Blender clip. We have 5 API keys at no charge.
+
+**The one-line change of approach.** Earlier Omni work asked the model to do two jobs: invent a
+natural scene, and choreograph the task from an abstract diagram. It is measurably good at the
+first and bad at the second. The Blender renders already solve the second job: every clip is a
+natural staging with the correct objects, camera, motion and answer. So Omni is demoted to a
+**re-photograph edit** — change materials, light and photographic detail and nothing else. Each
+output is then checked frame by frame against its pixel-aligned Blender source.
+
+---
+
+## 1. What the earlier Omni work did, and why it was erratic
+
+There were two independent lines. Both have been archived; see §9 for where each lives.
+
+| | Claude line (`natural-alt-ff`) | Codex line (`natural-omni-v2v-codex`) |
+|---|---|---|
+| Edit source | Abstract VBVR clip, upscaled, plus a 1 s end hold (the Blender render was the source only in gpipe-v1/v2) | Abstract clip padded into 1280×720 with black margins |
+| Appearance anchor | Nano Banana Pro first plate. The final plate is built **deterministically** (sprites shifted by the abstract displacement). Sent as `<FIRST_FRAME>`/`<LAST_FRAME>` | Nano Banana 2 first-frame edit sent as `<IMAGE_REF_0>`; a 150–260-word plan written by 3.1-pro |
+| Prompt | About 75 words, "Edit this video so it looks like the photographs…" | 150–260 words plus a fixed rules block. Contained numbers such as `radius=56.66px` |
+| Gates | Colour-keyed trackers against the abstract (`score_clip` trajectory mode, `gate_track`, `gate_objects`) | VLM "specialist" review; measured vetoes for G-131/G-134/G-158 only |
+| Scale reached | Pilot 8/30 accepted (G-24, O-43); the full 2,500 was never launched | 654/2,500 videos and 112/500 selections, then stalled; 51 items blocked |
+| Earlier yield | 27/40 over 10 hand-picked families (trajectory rule) | 56/200 usable (100-family run, seed 202) |
+
+### Failure catalogue (measured) and the root cause behind each
+
+| Failure | Evidence | Root cause |
+|---|---|---|
+| Invents the path of small movers | O-15 **0/28** on abstract guides, path error about 415 px; overshoot 2.2× even with FIRST+LAST frames (robot-home v8) | Omni was asked to *choreograph*. A photographic composite guide cut O-15's path error from 415 px to **28 px** |
+| Re-stages or reframes frame 0 | Ball 452–486 px from the plate; G-131 top row y 180→314 px, widths about 2× | Omni is **multi-shot by default** (official docs); the source frame 0 was a diagram |
+| Adds or duplicates objects | Second mower ×2; G-158 5 rings vs 4; O-24 all 5 settings; raw polish had a 2nd object in 82/168 frames | "Keep everything" polish on a sparse diagram leaves room for the model to fill |
+| Small objects grow | Robot 0.35→1.5–2 tiles at every reference size; O-15 ball 1.8× | Small objects lose identity at the 720p working scale; references carry appearance only |
+| Numbers drawn into the frame | 5 G-131 videos show "56.66 pix"; O-18 axes; "16 m" text | Numbers in the prompt |
+| Physics substitution | O-55 orbit→object rotation 0/18; O-24 chain crosses the gap; robot pushes instead of collecting | Plausible-physics prior beats an abstract instruction |
+| Un-merges or drifts during the hold | O-17 XOR 0.44; merged lump 188 px off | The hold gate is inert in trajectory mode |
+| Colour drift or "correction" | 66 Lab darker; O-17 cyan→pink | Expected in natural imagery; must be gated *relatively* |
+| Gates blind or wrong | 7 tracker mislocks; kraft-paper colour collision; VLM reviewer passed 2 wrong G-131s and the wrong-colour control | Colour-keyed tracking against an abstract reference; VLM judges near chance on physics |
+| API instability | Codex snapshot: Omni **10 ok / 48 failed** (37× spurious 401, 7× 500); Sept 5–7 every call 500'd after about 12 min; hangs over 39 min | Platform capacity; the **Sept 21+ GET bug on background interactions** (a likely source of the spurious 401s); all 5 keys in one quota group |
+| Same seed, different video | 5 identical requests → 5 distinct hashes | Seeds are not controls; every call is an independent draw |
+
+### The evidence that points at Blender-render-as-source
+
+- **gpipe-v1 (Sept 4):** with the Blender render as the edit target plus a plate reference, the
+  answer held in **3/5** families. The same model with no reference held it in 0/5. v2 reached 4/5.
+- **Method ranking (Sept 11, 176 clips, weak n):** "Rendered video only" (C0) scored highest on the
+  core 5 families (28.75). **"Natural reference + rendered video" was worst (18.75, n=5).** A
+  second appearance source can conflict with the render, so the plate goes in as an ablation arm,
+  not into the baseline.
+- **Composite guides were the only thing that held small movers** (O-15: 28 px). A Blender render is
+  a far better composite: real 3D, shadows, contact and occlusion are already solved.
+- **Risk to manage:** too tight a hold on the source reads as "flat material composites" (Codex
+  composite pilot; owner rejected A2 as "half baked"). VIPE's unnatural-texture control says 3D
+  alone gives no gain. So **realism is measured** (§4 G7), not assumed.
+
+---
+
+## 2. What we start from: the final Blender set
+
+- **500 clips = 100 families × 5 samples × 1 design**; local snapshot at
+  `outputs/natural-eval/hf-44dc965/`. Per-clip `render.json` (camera, units/px, per-family extras) is
+  in the render directories. Latent state `input.json` is under `outputs/selected-renders-20260921/input/` and
+  on the PVC at `/outputs/natural-evalkit-data/state-44dc965`. Frozen render bundles are on HF under `rendering/bundles/`.
+- **Clip format:** 1024×1024, native fps (10 fps for 299 clips, 30 for 120, …), 11–228 frames,
+  0.83–15.2 s (median 3.5 s). **143 clips are under 3 s** (Omni's minimum) and **10 are over 10 s**
+  (the maximum edit input).
+- **No render passes exist** for the final set: no masks, depth or object index. A re-render from
+  the frozen bundles costs about **12.5 GPU-hours** for all 500 and can emit them.
+- **The camera record is wrong for 8 families** (identity rotation captured before update): O-15,
+  G-158, G-206, G-131, G-134, G-161, G-167, O-65. Anything that projects must recompute a look-at.
+- **Look (checked on 6 clips):** structurally right but plainly CG. Flat light, a grey void past the
+  O-24 table, a clean synthetic pool table, G-31 still a diagram on a board. This is the realism
+  headroom. It is also where Omni's weak spots sit: small movers (O-15 ball), thin structure (O-39
+  maze, G-31 rods) and legible text (O-62 mast labels, O-15 chalkboard).
+- **Known render defects to fix before spending, since Omni would faithfully copy them:** 241 clips
+  in 68 families carry `render_flags`. The wrong-outcome ones are O-29 ×5, G-221 ×3, O-54 ×3,
+  G-240, O-23, O-38 and O-55. Also O-15's "5 CUSHIONS" chalkboard on samples that stop earlier, and O-39's open maze edges.
+
+---
+
+## 3. The new recipe (R2P, render-to-photo)
+
+### 3.1 Source preparation (deterministic, no API)
+
+1. **Match Omni's native input.** Google's skill says Omni is "optimized for editing 10 s videos at
+   720p/24fps", and output is 16:9 or 9:16 at 24 fps. Two variants are compared in the pilot:
+   - **P (pad):** scale 1024²→720², centre it in 1280×720, and fill the side bands with a
+     **static outpaint of frame 0** (the camera is locked, so a static band is valid for every
+     frame). No black bars. Output is cropped back to the centre square.
+   - **W (wide re-render):** re-render at 1280×720 from the frozen bundle, keeping the vertical
+     framing so the centre square equals the published frame. Object-index and depth passes are
+     emitted in the same run. This costs GPU time and per-family set dressing where 16:9 shows
+     empty void (e.g. O-24).
+2. **Retime to 24 fps** by nearest-frame repetition, and record the exact time map. After
+   generation, sample the output back at the native timestamps, so the native frame count and fps
+   are restored exactly for scoring.
+3. **Holds.** Add a 1 s end hold (measured: without it, endings drift). Clips under 3 s also get a
+   start hold of up to 0.5 s and a longer end hold to reach 3 s; both are cropped back out.
+4. **Clips over 10 s (10 of them)** are deferred from the pilot. Later they are split at a static
+   moment into 2 segments ≤10 s, each edited separately, with the seam gated.
+
+### 3.2 Request
+
+- Parts: `[# Sources <VIDEO_0>@Video1]` + the prepared video. This is the *documented* way to
+  declare the edited video; `<FIRST_FRAME>` is not.
+- `task=edit`, `resolution=720p`, and no `aspect_ratio` (400 with edit).
+- **Synchronous** (`background=false`) until the Sept 21 GET bug is fixed.
+- `store=true`, so one correction turn is possible.
+- **Never send a second video** ("reasoning across multiple videos… degraded").
+- **Prompt, at most 60 words, linted:**
+
+  > Turn Video1 into real footage filmed with a real camera: {scene}. One continuous locked-off
+  > shot, no scene cuts. Keep every object's shape, size, position, motion and timing, and the
+  > camera, exactly as in Video1. Change only materials, lighting and photographic detail. Add
+  > nothing and remove nothing. Keep everything else the same.
+
+  `{scene}` is one sentence from the card or `render.json` caption naming the place and each
+  object class with its count **in words**. Example: "ivory dominoes standing on end on a wooden
+  game table beside a score pad".
+
+- **Linter rules:**
+  - no digits;
+  - no task verbs (bounce, collect, solve, refract, fall in sequence…);
+  - no camera-move words;
+  - no realism meta-prompts ("plenty of detail in the background"), which invite added objects;
+  - every object class in the render's inventory must be named.
+
+### 3.3 Optional appearance anchor (pilot arm, not baseline)
+
+Nano Banana Pro edits the render's frame 0 into a photograph with the same short
+change-only-materials instruction. It is gated before any video spend:
+- edge-map agreement with the render;
+- the same object count;
+- every object within ±15 % of its render size and inside its render footprint.
+
+It is sent as `<IMAGE_REF_0>` with "use Image1 for appearance only; do not use it as a literal first
+frame" (the official wording).
+
+### 3.4 Adaptive best-of-N plus at most one repair
+
+- Draw **2**. If at least one passes every hard gate, stop.
+- Otherwise draw up to **4**. The literature puts most of the best-of-N gain by N=4.
+- If all 4 fail **in one repairable class** (e.g. an added object), try one
+  `previous_interaction_id` correction turn on the nearest miss. GEARS finds that repair beats
+  resampling at equal compute; this was never exercised here, so it is a pilot arm.
+- If the item still fails, **the Blender clip stays in the dataset.** The Omni column is marked
+  missing with the failure class, so the set remains 500/500.
+- Every rejection is stored with its gate readout. The REJECT-cached-forever bug of `bench500.py`
+  is not carried over: retries are explicit.
+
+---
+
+## 4. Gates: render-referenced and family-agnostic
+
+Output and source share the camera, geometry and clock, so every frame has a pixel-aligned
+reference. That replaces the colour-keyed abstract trackers, which are the source of the seven
+mislocks. **Every gate is calibrated on the control battery (§4.1) before it may reject anything.**
+This repo already shipped one blind gate (see `think-gen-gate-blind-on-photographic-plates`).
+
+| # | Gate | Measure | Catches |
+|---|---|---|---|
+| G1 | Framing | Similarity fit (ECC/ORB-RANSAC on edges) of output frame 0 to render frame 0: \|scale−1\|, shift, rotation | Reframing, zoom, re-staged opening |
+| G2 | Continuity | The fit is stable over time; no shot boundary (luminance-histogram and SSIM jump) | Scene cuts (the multi-shot default), camera drift |
+| G3 | Structure | Per-frame dilated-edge F-score vs the render on the static region. For structure-critical families, wall/rod/rail mask IoU ≥ 0.90 (masks from W passes, or from render luminance) | Simplified mazes, edited static structure, garbled boards |
+| G4 | Motion | CoTracker3 point tracks seeded on the render's moving pixels, run on both clips: mean/max track distance, visibility (appear/vanish) timing agreement | Invented or late paths, size growth, vanished objects re-instated |
+| G5 | Inventory | Output motion mask outside a halo of the render's motion tube (added movers). Per-object area ratio ±25 %. Frame 0 and final-frame object count vs render (the VLM count is advisory) | Added, duplicated and ballooning objects |
+| G6 | Answer | Natural EvalKit with the Blender clip as reference, after the restyle-aware change below | Wrong final state, broken process |
+| G7 | Realism (rank, not gate) | 2AFC "which is a real photograph" against the render, plus a no-reference quality score. Validated against owner labels on the pilot | "Flat composite" outputs that pass G1–G6 but did not get more real |
+
+- **Text-bearing families** (O-62 mast, O-15 chalkboard, signs): OCR the text region in render and
+  output, and reject if the text changed. Or remove non-essential text from the scene before spend.
+- **Colour** is checked relatively (hue ordering between objects is preserved), never in absolute
+  bands. This follows `natural-renders-colour-does-not-survive`.
+
+### 4.1 Control battery (built before any gate is trusted)
+
+- **Positives, which must pass:**
+  - identity;
+  - re-encodes;
+  - **Blender "nuisance restyles"**: the same scene re-rendered with swapped materials and HDRI.
+    Geometry is identical by construction, so a restyle has ground truth. This is also what
+    Natural EvalKit's preservation term is missing today; it has never seen a restyle and would
+    likely under-score a correct Omni output.
+- **Negatives, which must fail:**
+  - frame shift/zoom;
+  - a copy-pasted duplicate object;
+  - time-warped motion;
+  - mutated-state re-renders (already in the Natural EvalKit battery);
+  - a spliced cut;
+  - known-bad Omni draws from the pilot, labelled by the owner.
+- **Report per gate:** false-reject rate on positives and miss rate on negatives, before and after
+  each threshold change.
+
+---
+
+## 5. Family triage (computed, before spend)
+
+Tier every family from measured features of its render and state:
+- minimum mover size in px at 720p;
+- thin-structure pixel fraction;
+- text present in the answer region;
+- object count;
+- event count;
+- camera elevation;
+- clip length.
+
+| Tier | Profile | Expectation | Handling |
+|---|---|---|---|
+| A | Few large movers, rigid dynamics, no answer text | Omni's strength | Full recipe |
+| B | Small movers (under about 40 px at 720p) or many objects | Size growth and duplication risk | Pilot 720p vs 1080p; W re-render with a closer camera if needed |
+| C | Mazes, graphs, grids, answer-bearing text | Simplification risk (NB wall IoU 0.72; MazeBench) | Pilot first; may stay Blender-only (a declared predicted-null arm, as VIPE did) |
+
+---
+
+## 6. Pilot (one change per arm, owner-watched)
+
+- **Families:** 12 bench families × sample 00000, 4 per tier. Include ones with Omni history for
+  comparability, such as O-15, O-24, O-62, G-21, O-39 and O-32.
+- **Arms**, each differing from R0 in exactly one factor, 2 draws per arm:
+
+| Arm | Change vs R0 |
+|---|---|
+| **R0** | P-padded render, 24 fps + holds, short linted prompt, 720p, edit, render only |
+| R1 | + Nano Banana photo plate as `<IMAGE_REF_0>` |
+| R2 | W wide re-render instead of P padding (runs once W exists for those 12) |
+| R3 | 1080p instead of 720p (small-object fidelity; note that 1080p is upscaled) |
+| R4 | Codex-style long descriptive prompt (control for the "simple prompts" rule) |
+
+- **Size:** 12 × 5 arms × 2 draws ≈ **120 clips ≈ 650 output-s** (≈ $66 at list price; $0 on these
+  keys). Roughly 1–2 h on one project.
+- **Decision rule, declared now:** adopt the arm with the highest all-gate pass rate, provided its
+  G7 realism is ≥ R0's and the owner's blind gallery verdict does not reject it. Ties go to the
+  cheaper arm. **Do not interpret any arm with n=2 per family on its own.** Read pass rates per tier.
+- **Owner checkpoint:** a blind-to-arm review page with verdicts in the artifact database. These
+  labels also calibrate G7 and the reviewer agent.
+
+### Then scale
+
+1. 100 families × 1 sample on the adopted recipe → owner review.
+2. All 500 → selection → publish as a new column or config of the natural dataset. The prompt column
+   stays owned by the natural-prompts session, which is never overwritten; see
+   `natural-2500-prompt-column-owner`.
+
+---
+
+## 7. Throughput, quota, operations
+
+- **Output volume** (computed from `metadata.csv`): 2,703 output-s per draw of all 500 (≥3 s floor
+  + 1 s hold; mean 5.4 s). With adaptive N averaging about 2.5 draws, that is about 6,800 s.
+- **The binding limit is per-project quota, not money.** Google limits per *project*, not per key.
+  **All 5 keys are recorded `project=unknown`**, and the Codex client treated them as one group.
+  Omni RPM/RPD are unpublished (AI Studio only), and there is also a rolling 10-min spend cap
+  ($10 Tier 1 ≈ 100 s of 720p per 10 min ≈ 600 output-s/h per project). If 5 separate projects:
+  ≈ 2.3 h for the full set. If 1 project: ≈ 11 h. **Measure it in stage 0.**
+- **Retry policy** (keeps what the Codex controller proved and drops what hurt):
+
+| Response | Handling |
+|---|---|
+| 429 | Per-project cooldown plus halve that project's concurrency |
+| 5xx / 408 | Exponential backoff with jitter, at most 6 attempts |
+| 400 / 402 / 403 | Never retried |
+| Unknown POST outcome | Never automatically re-sent |
+| Every interaction | Pinned to its key |
+| Concurrency | Starts at 2 per project |
+
+- **Runs on a CPU Kubernetes Job**, like the Codex controller. That avoids laptop sleep and the macOS
+  `/tmp` purge that already destroyed the Claude line's per-draw outputs. State and outputs go to the
+  PVC under `/outputs/natural-omni-photoreal/`, one directory per attempt, with idempotent resume.
+- `gemini-omni-flash-preview` shuts down 2026-09-30. Use only `gemini-omni-1.1-flash`.
+  Vertex (`gemini-omni-1.1-flash-preview`) is a separate-quota fallback if a GCP project is available.
+- **Screening at 360p is not usable for selection.** A 720p re-run of a 360p winner is a new
+  independent draw, since seeds do not reproduce.
+
+---
+
+## 8. Build order (code lives in this branch)
+
+| Stage | Deliverable | Spend |
+|---|---|---|
+| 0 | Key/project/quota probe: one tiny call per key; record project and tier; measure RPM and 429 behaviour at concurrency 1→4 | ~$1 |
+| 1 | `omni_photoreal/prepare.py`: fetch clip + `render.json` + caption; P padding with static outpaint band; 24 fps retime with time map; holds; manifest. `prompt.py` template + linter. Unit tests | 0 |
+| 2 | Gates G1–G5 + the restyle-aware Natural EvalKit wrapper (G6) + G7; the control battery, including Blender nuisance restyles, rendered on cluster pods; calibration report | GPU only |
+| 3 | `client.py`: request builder ported from `natural-alt-ff:scripts/natural_alt/google_client.py`, key pool and ledger ported from the Codex `credentials.py`/`campaign.py`, synchronous mode. `campaign.py`: adaptive best-of-N controller, K8s Job | 0 |
+| 4 | Triage table for all 100 families (§5) | 0 |
+| 5 | Pilot §6 → owner review → pick the recipe | ≈ 650 output-s |
+| 6 | 100 × 1, then 500 | ≈ 6,800 output-s |
+
+Port code selectively. Do not merge `natural-alt-ff` (133 commits of mixed routes).
+
+---
+
+## 9. Where the prior work lives now
+
+Worktrees were removed 2026-09-25. All uncommitted and ignored text was snapshotted onto
+`archive/wt-<worktree>-20260925` branches, and the original branches are untouched. Data dirs moved to
+`outputs/archive/worktrees-20260925/<worktree>/` in the main checkout.
+
+- **Claude line:** branch `natural-alt-ff` (plus `archive/wt-natural-alt-ff-20260925`). Key files:
+  - `scripts/natural_alt/{google_client,generic_theme,bench500,score_clip,gate_track,gate_objects,enforce_objects,judge}.py`
+  - `docs/omni-error-reduction-plan-2026-09.md`, `docs/natural-omni-family-notes.md`
+  - `docs/real-omni-v3/research/{pilot-failure-lessons,gates-rulebook,model-prompting-limits}.md`
+  - `experiments.md` lines 2081–2780
+- **Codex line:** `archive/wt-vbvr-natural-omni-v2v-codex-20260925`.
+  - `scripts/natural_omni/` (client with key pool, campaign controller, credentials)
+  - `docs/natural-omni-*` (500×5 plan/runtime/veto/early-observations, robot-home v1–v10)
+  - 5 GB of outputs at `outputs/archive/worktrees-20260925/vbvr-natural-omni-v2v-codex/outputs/`
+- **Method ranking and acceptance** (main checkout, untracked):
+  `docs/omni-method-ranking-results-2026-09-11.md`, `docs/video-acceptance-results-2026-09-10.md`.
+- **Reusable gate code:**
+  - `archive/wt-vbvr-bench500-blender-20260925:scripts/probe/realism_2afc.py` (G7)
+  - `natural-alt-ff:scripts/themes/gate_trajectory.py` and `scripts/natural_alt/gate_ccnf.py` (CoTracker, G4)
+  - `src/think_gen/natural_evalkit/` (G6)
+
+## 10. Open questions for the owner
+
+1. Are the 5 keys in **5 separate Google Cloud projects** (or accounts), and what tier? This sets throughput ×1 vs ×5.
+2. **Output shape:** keep the published 1024² square (the item-matched twin), or also deliver 16:9?
+3. **Scope on failure:** is "Omni where it passes, Blender elsewhere" acceptable, or must every family get an Omni clip?
+4. **Realism target:** 5–10 examples the owner considers "photographic enough" (real footage or prior bests), to anchor G7.
+5. Fix the flagged wrong-outcome renders (O-29, G-221, O-54, …) before the Omni pass, or exclude those items?
