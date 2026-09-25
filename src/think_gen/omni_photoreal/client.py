@@ -105,8 +105,15 @@ def video_edit_request(
     references = (
         [] if reference is None else [reference] if isinstance(reference, Path) else reference
     )
+    if first_frame is not None and references:
+        raise ValueError("first_frame is probed alone, without other references")
+    if first_frame is not None:
+        references = [first_frame]
     parts = [media_part(guide)] + [media_part(path) for path in references]
-    if frame_roles:
+    if first_frame is not None:
+        # Undocumented: an edit source plus a first frame (plan section 11), probed as its own arm.
+        roles = "[# Sources <VIDEO_0>@Video1 <FIRST_FRAME>@Image1]"
+    elif frame_roles:
         if len(references) != 2:
             raise ValueError("frame roles need exactly a first and a last image")
         roles = "[# Sources <VIDEO_0>@Video1 <FIRST_FRAME>@Image1 <LAST_FRAME>@Image2]"
