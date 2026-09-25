@@ -255,3 +255,45 @@ What failed and why, in order of cost: (1) a first cluster run was OOM-killed be
 Artifacts: `outputs/natural-eval/battery-v1/{battery_rows.jsonl,battery_summary.json,battery_report.md}` (local copies of the Job's PVC outputs `/outputs/natural-eval/battery-v1/`); snapshot `outputs/natural-eval/hf-8fe736e` (Hub `8fe736e`, prompts `natural-prompts-v2`); states `outputs/selected-renders-20260921/input` (= the frozen bundles' inputs); tests `tests/test_natural_evalkit.py` (15 pass); runner `scripts/eval/natural_evalkit_run.py`.
 
 **Cross-check (same Job, `scripts/eval/natural_evalkit_crosscheck.py`):** the same 19 edits scored on the abstract twins by the authors' evaluator, 95 families (the O-18/O-19/O-23/O-34/O-53 rules crash on every re-encoded control). Abstract EvalKit: identity 0.90 (31 families below 0.85), frozen 0.38, reversed 0.39, wrong-splice 0.49, wrong-instance 0.65, displaced-two 0.52. Its median drop on the worst gating negative is **0.18 vs 0.55** for the natural evaluator; in 51/95 families a gating negative stays within 0.2 of its ceiling (4/95 natural). Where the abstract rule itself separates (34 families) the two instruments agree at Spearman 0.76 over the 19 control means (0.66 overall). The natural evaluator separates where the abstract one does not in 45 families; the reverse in 2 (G-13, O-5). Results: `docs/analysis/natural-evalkit-battery-v1/crosscheck_{summary.json,report.md}`.
+
+## 2026-09-25 — Omni photoreal smoke: 22 draws on 6 families, 10 arms (branch `natural-omni-photoreal`)
+
+**What.** First draws of the Omni pass over the final Blender set (`docs/omni-photoreal-plan.md`):
+the published Blender clip, padded to 16:9 with outpainted side bands and retimed to 24 fps, is
+edited by `gemini-omni-1.1-flash` (`task=edit`, 720p, synchronous). Families O-24 (13 draws),
+O-15, O-39, O-62 (2 each), G-21, O-32 (1 each + 1 input-blocked each). Code
+`src/think_gen/omni_photoreal/`; outputs `outputs/omni-photoreal/runs/smoke-20260925/`; table via
+`python -m think_gen.omni_photoreal.summarize --run smoke-20260925`. Omni latency 38–122 s, no
+5xx/401 in 24 calls across the 5 keys (which have isolated file stores → very likely 5 projects).
+
+**Result: 0/22 clean** on the provisional gates + paired VLM review (neither is calibrated yet).
+Measured, one change per arm:
+
+- *faithful* prompt ("keep … exactly"): near-identity (first-frame SSIM change 0.023) — Omni
+  returned the render; plus an invented wobble in the still tail.
+- *camera* prompt (Video1 only as the plan, rendered look named for removal): the grey void
+  became a real room with natural shadows; "on a tripod" put a literal tripod in shot; a third
+  domino fell (wrong answer).
+- *+ photographic first plate* (`<IMAGE_REF_0>`): by far the most photographic look, but **every
+  plate draw duplicated the mover** (O-24 ninth domino ×2, O-15 second ball, O-39 second
+  person); plateless draws never did.
+- *+ trimmed still tail*: worse — 2/2 whole chain fell, camera moved.
+- *+ stillness clause*: removed late events (outside-window motion 0.46/0.25/0.28 → 0.00) but
+  not the duplicate.
+- *+ room-only plate*: Nano Banana left "ghost" patches with the gap moved; the draw's opening
+  layout followed them (gap moved) — harmful.
+- *+ first and last plates* (as references or as `<FIRST_FRAME>/<LAST_FRAME>` roles): O-24 still
+  over-falls 4/4.
+- *camera2* (no tripod wording): HTTP 400 "Input blocked" on G-21 and O-32 (the same guides passed
+  with *camera*).
+
+**Why it matters.** 169/500 clips have >1 s of still tail (O-24: 4.2 s) and Omni fills stillness
+with invented events; the motion-window gate built from this catches them. O-24's answer (chain
+stops at the gap) runs against the physical prior and failed under every arm (history: 0/20 on the
+abstract route). O-62's Blender/abstract ending is non-physical (ball falls through the ground);
+Omni lands and rolls it — an owner call, not a model bug.
+
+**Gates learned.** Camera drift must be measured on the guide's static scene and relative to the
+guide (G-21's curtain read as 106–119 px). The paired VLM review catches added objects and count
+changes but missed a third fallen domino; the deterministic end-vs-start change comparison
+(`outcome_extra/missing`) caught it. All bars are provisional until owner verdicts calibrate them.
