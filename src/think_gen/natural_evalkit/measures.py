@@ -249,44 +249,6 @@ def progress_in(
     return d0 / (d0 + d1 + 1e-6)
 
 
-def change_projection(
-    lab: np.ndarray,
-    first: np.ndarray,
-    gt_first: np.ndarray,
-    gt_last: np.ndarray,
-    zone: np.ndarray,
-    bbox: Optional[Tuple[int, int, int, int]] = None,
-    weight: Optional[np.ndarray] = None,
-) -> float:
-    """How much of the GT's own change the clip's own change reproduces, inside a zone.
-
-    Per pixel, the clip's change since its own first frame (``lab - first``) is projected
-    onto the GT's change (``gt_last - gt_first``) in Lab: 1 where the clip changed exactly
-    as the GT did (or further in the same direction), 0 where it did not change, or
-    changed the other way or into a different colour. Pixels count by the GT's change
-    there (``weight``, default its magnitude), so the tolerance ring around a thin mark
-    does not dilute it.
-
-    Measuring the clip against itself cancels anything applied to all its frames alike
-    (an exposure or white-balance shift), which a comparison against the GT's frames
-    reads as a missing answer; and a clip whose first frame already shows the answer
-    earns nothing, as in the EvalKit's own "new marks only" rules (G-134, G-135).
-    """
-    if bbox is None:
-        bbox = mask_bbox(zone)
-    if bbox is None:
-        return 0.0
-    y0, y1, x0, x1 = bbox
-    z = zone[y0:y1, x0:x1]
-    dg = (gt_last[y0:y1, x0:x1] - gt_first[y0:y1, x0:x1])[z]
-    dc = (lab[y0:y1, x0:x1] - first[y0:y1, x0:x1])[z]
-    g2 = (dg * dg).sum(-1)
-    a = np.clip((dc * dg).sum(-1) / np.maximum(g2, 1.0), 0.0, 1.0)
-    w = weight[y0:y1, x0:x1][z] if weight is not None else np.sqrt(g2)
-    total = float(w.sum())
-    return float((w * a).sum() / total) if total > 1e-6 else 0.0
-
-
 def noise_floor(lab: np.ndarray, ref_lab: np.ndarray, static_mask: np.ndarray) -> float:
     """Mean Lab distance to the reference where nothing should differ (strided sample)."""
     sub = static_mask[::3, ::3]
@@ -467,13 +429,21 @@ def build_reference(
     )
     idx = resample_indices(len(labs), CURVE_POINTS)
     gt_change = delta_e(last_lab, first_lab).astype(np.float32)
-
-    def proj(lab: np.ndarray, z: np.ndarray, bb: Optional[Tuple[int, int, int, int]]) -> float:
-        return change_projection(lab, first_lab, first_lab, last_lab, z, bb, gt_change)
-
-    curve = np.array([proj(labs[i], zone, zone_bbox) for i in idx])
-    arrival_curve = np.array([proj(labs[i], arrival_zone, arrival_bbox) for i in idx])
-    arrival_curve_full = np.array([proj(lab, arrival_zone, arrival_bbox) for lab in labs])
+    curve = np.array(
+        [progress_in(labs[i], first_lab, last_lab, zone, zone_bbox, 0.0, gt_change) for i in idx]
+    )
+    arrival_curve = np.array(
+        [
+            progress_in(labs[i], first_lab, last_lab, arrival_zone, arrival_bbox, 0.0, gt_change)
+            for i in idx
+        ]
+    )
+    arrival_curve_full = np.array(
+        [
+            progress_in(lab, first_lab, last_lab, arrival_zone, arrival_bbox, 0.0, gt_change)
+            for lab in labs
+        ]
+    )
     track = motion_track(labs)
     displaced = displaced_track(labs, first_lab, start_zone)
     energy = np.zeros(0, dtype=np.float32)
@@ -681,14 +651,32 @@ def measure(gen_frames_bgr: Sequence[np.ndarray], ref: Reference) -> Measurement
     m.coverage = float(min(1.0, inside.sum() / gt_area))
     m.unexpected = float(outside.sum() / max(gen_field.area, gt_area, 1))
     eps_last = noise_floor_at(gen_last, ref, CURVE_POINTS - 1)
-
-    def proj(lab: np.ndarray, z: np.ndarray, bb: Optional[Tuple[int, int, int, int]]) -> float:
-        return change_projection(lab, gen_first, ref.first_lab, ref.last_lab, z, bb, ref.gt_change)
-
-    m.progress = proj(gen_last, ref.zone, ref.zone_bbox)
-    m.arrival = proj(gen_last, ref.arrival_zone, ref.arrival_bbox)
+    m.progress = progress_in(
+        gen_last, ref.first_lab, ref.last_lab, ref.zone, ref.zone_bbox, eps_last, ref.gt_change
+    )
+    m.arrival = progress_in(
+        gen_last,
+        ref.first_lab,
+        ref.last_lab,
+        ref.arrival_zone,
+        ref.arrival_bbox,
+        eps_last,
+        ref.gt_change,
+    )
     has_start = ref.start_bbox is not None
-    m.departure = proj(gen_last, ref.start_zone, ref.start_bbox) if has_start else 1.0
+    m.departure = (
+        progress_in(
+            gen_last,
+            ref.first_lab,
+            ref.last_lab,
+            ref.start_zone,
+            ref.start_bbox,
+            eps_last,
+            ref.gt_change,
+        )
+        if has_start
+        else 1.0
+    )
     region_final = (0.7 * m.arrival + 0.3 * m.departure) if has_start else m.arrival
     m.object_endpoint, endpoint_evidence = object_endpoints(gen_last_bgr, ref)
     if m.object_endpoint >= 0:
@@ -700,7 +688,20 @@ def measure(gen_frames_bgr: Sequence[np.ndarray], ref: Reference) -> Measurement
 
     # 3. Process: progress-curve timing and motion trajectory.
     idx = resample_indices(len(labs), CURVE_POINTS)
-    curve = np.array([proj(labs[i], ref.zone, ref.zone_bbox) for i in idx])
+    curve = np.array(
+        [
+            progress_in(
+                labs[i],
+                ref.first_lab,
+                ref.last_lab,
+                ref.zone,
+                ref.zone_bbox,
+                noise_floor_at(labs[i], ref, k),
+                ref.gt_change,
+            )
+            for k, i in enumerate(idx)
+        ]
+    )
     steps = np.diff(curve)
     m.monotone = float(np.mean(steps >= -0.05)) if len(steps) else 1.0
     # pace tolerance is granted only to a clip that keeps the answer's order

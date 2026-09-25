@@ -4,13 +4,14 @@
 500 items; cross-checked against the authors' EvalKit on the abstract twins. Results
 are in the last section and in `outputs/natural-eval/battery-v1/battery_report.md`.
 
-**Update (2026-09-25):** re-validated on the final natural set (Hub `44dc965`). Seven
+**Update (2026-09-25):** re-validated on the final natural set (Hub `44dc965`). Eight
 instrument fixes since v1, each found by the battery and each with a regression test
 (sections 2 and 4 describe them): photometric alignment against the GT at the same time;
 displacement controls that must actually displace; camera registration; change-weighted
 per-pixel progress; pace-invariant process; pace tolerance only for order-preserving clips;
-7x7 Lab pre-smoothing. Battery **v8: 69 VALIDATED / 31 WEAK / 0 BROKEN** (v2, same data,
-v1 code: 39 / 56 / 5); every GT scores 1.00 against itself; median Spearman agreement with
+7x7 Lab pre-smoothing; partial credit by path reach, graded only where the GT's own progress
+is in order. Battery **v9a: 71 VALIDATED / 29 WEAK / 0 BROKEN** (v2, same data, v1 code:
+39 / 56 / 5); every GT scores 1.00 against itself; median Spearman agreement with
 the authors' EvalKit on the same controls 0.68 (v1 0.65). Progression, one change per run:
 
 | battery | change | VALIDATED / WEAK / BROKEN |
@@ -21,11 +22,21 @@ the authors' EvalKit on the same controls 0.68 (v1 0.65). Progression, one chang
 | v6 | pace-invariant process (banded alignment) | 53 / 47 / 0 |
 | v7 | pace tolerance only for order-preserving clips | 58 / 42 / 0 |
 | v8 | Lab pre-smoothing 3x3 -> 7x7 | 69 / 31 / 0 |
+| v9a | trajectory credit by path reach; partial ordering only where the GT's progress is in order | **71 / 29 / 0** |
+| v9b (reverted) | final state = the clip's own change projected on the GT's change | 66 / 34 / 0 |
 
-The 31 WEAK in v8: 19 exposure nuisances (mostly faint marks on bright scenes, where the
-x1.15+8 edit clips the answer's own tint), 7 wrong-splice gross negatives in fixed-layout
-families (the authors' rule cannot separate G-3, G-273 or O-64 either), 2 partial-order
-(O-13, O-47), 3 single noise/blur margins. Section 6 still shows v1 in detail.
+v9b is a measured negative and was reverted: measuring a clip against its own first frame
+sharpened the negatives (shuffled 0.67 -> 0.50, wrong instance 0.37 -> 0.29) but doubled the
+frame noise (re-encode 0.975 -> 0.952, noise 0.972 -> 0.951) and did not help exposure
+(0.929 -> 0.923): the x1.15+8 edit genuinely desaturates faint coloured marks by ~30 % (G-161's
+red shift +16 -> +11 in a*), which no photometric correction restores.
+
+The 29 WEAK in v9a: 19 exposure nuisances (faint coloured marks on bright scenes, where the
+x1.15+8 edit clips and desaturates the answer's own tint), 7 wrong-splice gross negatives in
+fixed-layout families (a sibling fills the same slots with other objects; the authors' rule
+cannot separate G-3, G-273 or O-64 either), and single margins on noise/blur/re-encode and
+one shuffle (G-135). Section 6 still shows v1 in detail; the v8 and v9a reports are in
+`docs/analysis/natural-evalkit-battery-v8/` and `-v9a/`.
 
 ## 1. The problem
 
@@ -130,7 +141,9 @@ is measured, each generated frame is put on the ground truth's footing twice:
    clip cannot be aligned onto the GT. The pace tolerance is granted only to a clip that
    keeps the answer's order: the aligned timing is multiplied by the curve's monotonicity
    and the aligned trajectory by the share of steps moving forward along the reference
-   path (the banded alignment alone let a frame-shuffled clip through).
+   path (the banded alignment alone let a frame-shuffled clip through), and by how far
+   along that path the clip got (trimming the still ending must not make a clip that
+   stopped a quarter of the way look like a short complete path).
 5. **Preservation** = the EvalKit's first-frame SSIM mapping (on the frame as generated,
    before registration), averaged with a static term (mean Lab change outside the task
    footprint beyond the GT's own change there, zero credit at ΔE 20).
@@ -170,7 +183,7 @@ GT so the evaluator is tested on the imagery it will meet.
 |---|---|---|
 | positive | identity | ceiling ≥ 0.85 |
 | nuisance | JPEG q45, exposure ×1.15+8, blur σ1.5, noise σ6, 0.8× / 1.25× pace, 20 % held ending | each ≥ ceiling − 0.10 |
-| partial | stop at 25 / 50 / 75 % of the answer and hold: by time for moving families; otherwise by the GT's own per-frame arrival progress, the 25 % cut falling just *before* that level so a one-frame marker is absent | p25 ≤ p50 ≤ p75 ≤ ceiling (±0.05), p25 ≤ ceiling − 0.2·w_F |
+| partial (graded only where the GT's own progress at the three cuts is in order; a sliding puzzle moves tiles away and back) | stop at 25 / 50 / 75 % of the answer and hold: by time for moving families; otherwise by the GT's own per-frame arrival progress, the 25 % cut falling just *before* that level so a one-frame marker is absent | p25 ≤ p50 ≤ p75 ≤ ceiling (±0.05), p25 ≤ ceiling − 0.2·w_F |
 | diagnostic | still answer: first frame then the last frame held | reported only (process credit must fall, final credit must hold) |
 | negative, subtle | every arrival component displaced by half an object width (at most 1/16 of the frame) in the final frames | ≤ ceiling − 0.03 and ≥ the two-width result |
 | negative, gross | displaced by two widths (at most 1/4 of the frame); wrong splice (correct first frame, a sibling sample's rest); reversed; frozen | each ≤ ceiling − 0.7·w_F |
