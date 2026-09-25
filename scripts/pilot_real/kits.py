@@ -378,6 +378,40 @@ def carton(root, w, h, rgb, m, shape="square", seed=0):
     return d * 0.44
 
 
+def wedge_carton(root, w, h, rgb, m, shape="triangle", seed=0):
+    """A triangular shipping carton standing on its triangular end.
+
+    The element's own triangle footprint extruded to `carton` height, taped along the lid
+    and labelled on its front face. Kit `cartons_shaped` (G-135 00002, owner review
+    2026-09-24): with every shape built as the same box, two triangles and a square
+    became three boxes and only size told them apart.
+    """
+    d = max(w, h)
+    board = st.tint("Carton board", rgb, 0.85, noise=0.3)
+    pts = [(x * 0.96, y * 0.96) for x, y in outline(w, h, "triangle")]
+    top = d * 0.44
+    prism("Wedge carton body", pts, 0.0, top, board, root)
+    y0, ya = pts[0][1], pts[2][1]
+    run = 0.85 * (ya - y0)  # stop short of the apex, where the lid is narrower than tape
+    b.box(
+        "Tape seam",
+        (0, y0 + run / 2, top + d * 0.0025),
+        (w * 0.12, run, d * 0.005),
+        m["paperwhite"],
+        root,
+        bevel=0,
+    )
+    b.box(
+        "Shipping label",
+        (0, y0 - d * 0.004, d * 0.26),
+        (w * 0.44, d * 0.004, d * 0.18),
+        m["paperwhite"],
+        root,
+        bevel=0,
+    )
+    return top
+
+
 def crate(root, w, h, rgb, m, shape="square", seed=0):
     d = max(w, h)
     plastic = st.tint("Crate plastic", rgb, 0.55)
@@ -917,6 +951,15 @@ KITS = {
         circle=(crate, {}),
         default=(carton, {}),
     ),
+    # `cartons` with each triangle kept a triangle (G-135 00002).
+    "cartons_shaped": _kit(
+        square=(carton, {}),
+        rect=(carton, {}),
+        triangle=(wedge_carton, {}),
+        disc=(crate, {}),
+        circle=(crate, {}),
+        default=(carton, {}),
+    ),
     "crates": _kit(square=(crate, {}), rect=(crate, {}), default=(crate, {})),
     "containers": _kit(rect=(container, {}), square=(container, {}), default=(container, {})),
     "blocks": _kit(
@@ -1046,8 +1089,24 @@ def _post(x, y, h, rgb, m, label="", cap=None):
     return made
 
 
-def waypoint(kit_id, role, label, xy, cell, m, rgb=None):
-    """Build the real station that stands on a marked cell. Returns the objects made."""
+def tape_square(x, y, side, width, rgb, name="Floor tape"):
+    """A square taped out on the floor: four flat strips, overlapping at the corners."""
+    tape = st.tint(name, rgb, 0.55, noise=0.08)
+    h, t = side / 2, 0.008
+    made = []
+    for k, (cx, cy, sx, sy) in enumerate(((x, y + h, side + width, width), (x, y - h, side + width, width),
+                                          (x - h, y, width, side + width), (x + h, y, width, side + width))):
+        made.append(b.box(f"{name} {k}", (cx, cy, 0.004 + k * 0.0015), (sx, sy, t), tape, bevel=0))
+    return made
+
+
+def waypoint(kit_id, role, label, xy, cell, m, rgb=None, style="station"):
+    """Build what stands on a marked cell. Returns the objects made.
+
+    style="station" builds a real station (trolley, receiving canopy, numbered stand).
+    style="tape" marks start, destination and stops with floor tape only, so the mover
+    starts from, crosses and stops on a flat mark instead of driving into furniture.
+    """
     x, y = xy
     made = []
     base = {
@@ -1057,6 +1116,21 @@ def waypoint(kit_id, role, label, xy, cell, m, rgb=None):
         "blocked": [70, 74, 78],
     }[role]
     paint = list(rgb) if rgb else base
+    if style == "pad" and role != "blocked":
+        # A flat painted bay with its number painted large on it: nothing stands on the
+        # cell, so the mover is never hidden and the numeral reads from an oblique camera.
+        made.append(b.box(f"{role.title()} pad", (x, y, 0.014), (cell * 0.84, cell * 0.84, 0.028),
+                          st.tint(f"Pad {role}", paint, 0.55, noise=0.06), bevel=0))
+        if role == "stop" and label:
+            made.append(b.text("Pad number", label, (x, y, 0.03), cell * 0.72,
+                               b.mat("Pad numeral", [26, 28, 32], 0.6), plane="XY"))
+        return made
+    if style == "tape" and role != "blocked":
+        made += tape_square(x, y, cell * 0.80, cell * 0.10, paint, f"{role.title()} tape")
+        if role == "stop" and label:
+            made.append(b.text("Bay number", label, (x, y, 0.02), cell * 0.46,
+                               b.mat("Bay numeral", [40, 42, 46], 0.6), plane="XY"))
+        return made
     # Every role gets its bay taped out on the floor: that is what the coloured cell
     # was. Tape plus a ring reads as a marked spot in a corridor, a pool deck or a
     # workshop alike, without any of them becoming a coloured abstract square.
@@ -1180,83 +1254,45 @@ def waypoint(kit_id, role, label, xy, cell, m, rgb=None):
 
 
 # ------------------------------------------------------------------- weighing station
-def scale(root, x, y, w, h, reading, rgb, m, seed=0):
-    """A platform scale with a load on the pan and its reading on a standing dial.
+def scale(root, x, y, w, h, reading, rgb, m, seed=0, size=None):
+    """A digital platform scale: the load on the platform, the reading on its front display.
 
-    The family records only a numeral and where it sat. A number floating on the floor
-    is the abstract staging the owner rejected; a scale makes the number mean something
-    — it is what the thing on the pan weighs — without changing which number is largest.
+    The family records only a numeral and where it sat, and the numeral IS the answer, so
+    it must never be hidden. The display is on the camera side of each scale and tilted up
+    toward the camera; the weights are short and stand behind it on the platform. `size`
+    lets the caller shrink crowded scales so neighbours never merge.
     """
     made = []
-    d = max(w, h)
+    d = size or max(w, h)
     body = st.tint("Scale body", [206, 210, 214], 0.34)
-    made.append(
-        b.box("Scale base", (x, y, d * 0.16), (d * 1.9, d * 1.5, d * 0.32), body, bevel=d * 0.06)
-    )
+    made.append(b.box("Scale base", (x, y, d * 0.09), (d * 1.30, d * 1.15, d * 0.18), body,
+                      bevel=d * 0.04))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            made.append(
-                b.cyl(
-                    "Scale foot",
-                    (x + sx * d * 0.78, y + sy * d * 0.58, d * 0.03),
-                    d * 0.10,
-                    d * 0.06,
-                    st.tint("Foot", [60, 62, 66], 0.5),
-                )
-            )
-    # The weighed load: a stack of real weights, taller the heavier it reads.
+            made.append(b.cyl("Scale foot", (x + sx * d * 0.52, y + sy * d * 0.45, d * 0.015),
+                              d * 0.07, d * 0.03, st.tint("Foot", [60, 62, 66], 0.5)))
+    made.append(b.box("Scale platform", (x, y + d * 0.14, d * 0.20), (d * 1.10, d * 0.70, d * 0.04),
+                      st.tint("Platform", [222, 224, 228], 0.25), bevel=d * 0.015))
+    # The weighed load: a short stack of weights, more of them the heavier it reads.
     try:
-        n = max(1, min(5, int(round(float(str(reading)) / 22.0)) + 1))
+        n = max(1, min(3, int(round(float(str(reading)) / 34.0)) + 1))
     except ValueError:
-        n = 2
+        n = 1
     for k in range(n):
-        made.append(
-            b.lathe(
-                f"Weight {k}",
-                [
-                    (0, d * 0.34),
-                    (d * 0.05, d * 0.36),
-                    (d * 0.30, d * 0.30),
-                    (d * 0.34, d * 0.10),
-                    (d * 0.36, 0),
-                ],
-                st.tint("Cast iron", [64, 66, 70], 0.55),
-                center=(x, y, d * 0.32 + k * d * 0.34),
-            )
-        )
-    made.append(
-        b.box(
-            "Scale pan",
-            (x, y, d * 0.33),
-            (d * 1.5, d * 1.2, d * 0.05),
-            st.tint("Pan", [222, 224, 228], 0.25),
-            bevel=d * 0.02,
-        )
-    )
-    # The dial stands up so the reading is legible from an oblique camera.
-    post_h = d * 1.7
-    made.append(b.cyl("Dial post", (x, y + d * 0.62, post_h * 0.5), d * 0.07, post_h, body))
-    made.append(b.cyl("Dial case", (x, y + d * 0.64, post_h), d * 0.72, d * 0.16, body, axis="Y"))
-    made.append(
-        b.cyl(
-            "Dial face",
-            (x, y + d * 0.55, post_h),
-            d * 0.62,
-            d * 0.02,
-            b.mat("Dial face", (246, 246, 240), 0.3),
-            axis="Y",
-        )
-    )
-    made.append(
-        b.text(
-            f"Reading {seed}",
-            str(reading),
-            (x, y + d * 0.52, post_h),
-            d * 0.62,
-            b.mat("Dial numeral", (26, 28, 32), 0.4),
-            plane="XZ",
-        )
-    )
+        made.append(b.lathe(f"Weight {k}", [(0, d * 0.20), (d * 0.03, d * 0.22), (d * 0.10, d * 0.21),
+                                             (d * 0.12, d * 0.06), (d * 0.13, 0)],
+                            st.tint("Cast iron", [64, 66, 70], 0.55),
+                            center=(x, y + d * 0.16, d * 0.22 + k * d * 0.13)))
+    # Front display, tilted back so it faces the camera above it.
+    pod = b.root(f"Display {seed}", (x, y - d * 0.50, d * 0.12))
+    b.box("Display housing", (0, 0, d * 0.20), (d * 1.20, d * 0.07, d * 0.42),
+          st.tint("Display housing", [48, 52, 58], 0.45), parent=pod, bevel=d * 0.02)
+    b.box("Display glass", (0, -d * 0.038, d * 0.20), (d * 1.06, d * 0.01, d * 0.33),
+          b.mat("LCD face", (206, 220, 200), 0.3), parent=pod, bevel=0)
+    b.text(f"Reading {seed}", str(reading), (0, -d * 0.046, d * 0.20), d * 0.36,
+           b.mat("Display digits", (18, 20, 24), 0.4), parent=pod, plane="XZ")
+    pod.rotation_euler = (math.radians(-38), 0.0, 0.0)
+    made.append(pod)
     return made
 
 
@@ -1364,4 +1400,106 @@ def paint_border(poly_xy, z, frames, alpha, segments=44):
             ob.hide_viewport = ob.hide_render = not on
             ob.keyframe_insert("hide_viewport", frame=f + 1)
             ob.keyframe_insert("hide_render", frame=f + 1)
+    return made
+
+
+# ------------------------------------------------------------------ sorter cookies
+def cookie(root, poly_xy, rgb, m, thick=0.10):
+    """A flat iced biscuit cut to the recorded silhouette, readable from above."""
+    dough = st.tint("Biscuit crumb", [198, 152, 90], 0.90, noise=0.35)
+    icing = st.tint("Royal icing", rgb, 0.42, noise=0.06)
+    n = len(poly_xy)
+    made = []
+    for z0, z1, mat, shrink in ((0.0, thick, dough, 1.0), (thick, thick * 1.28, icing, 0.90)):
+        pts = [(x * shrink, y * shrink) for x, y in poly_xy]
+        verts = [(x, y, z0) for x, y in pts] + [(x, y, z1) for x, y in pts]
+        faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))]
+        faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+        made.append(b.mesh("Iced biscuit", verts, faces, mat, root))
+    made.append(b.tube("Piped outline",
+                       [(x * 0.955, y * 0.955, thick * 1.30) for x, y in poly_xy + [poly_xy[0]]],
+                       thick * 0.16, icing, root))
+    return made
+
+
+def destination(poly_xy, at, rgb, label, m, cell=None):
+    """The marked target a sorted object must land in: a routed tray with a bold rim."""
+    made = []
+    tray = [(at[0] + x * 1.18, at[1] + y * 1.18) for x, y in poly_xy]
+    bed = [(at[0] + x, at[1] + y) for x, y in poly_xy]
+    made.append(prism("Destination tray", tray, 0.004, 0.026,
+                      st.tint("Routed tray", [202, 192, 172], 0.80, noise=0.1)))
+    made.append(prism("Destination bed", bed, 0.027, 0.034,
+                      st.tint("Destination identity", rgb, 0.7, noise=0.08)))
+    made.append(b.tube("Destination rim", [(x, y, 0.040) for x, y in tray + [tray[0]]],
+                       0.042, b.mat("Destination ink", (26, 26, 28), 0.5)))
+    if label:
+        ys = [y for _, y in tray]
+        made.append(b.text("Destination label", label, (at[0], min(ys) - 0.30, 0.030), 0.20,
+                           b.mat("Label ink", (32, 32, 34), 0.6)))
+    return made
+
+
+def prism(name, poly_xy, z0, z1, material, parent=None):
+    """A closed extrusion of a polygon — the shape's own outline, top and bottom."""
+    n = len(poly_xy)
+    verts = [(x, y, z0) for x, y in poly_xy] + [(x, y, z1) for x, y in poly_xy]
+    faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))]
+    faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    return b.mesh(name, verts, faces, material, parent)
+
+
+# ------------------------------------------------------------------------ fish tank
+def fish_tank(x0, x1, z0, z1, water_z, m):
+    """A glazed aquarium seen head-on, filled to the recorded waterline."""
+    made = []
+    glass = b.mat("Aquarium glass", (222, 232, 236), 0.05, transmission=0.92)
+    # Owner review: the point is to SEE the refraction. Optically clear water leaves
+    # no visible surface to refract at, so the body is tinted and only partly
+    # transmissive — an aquarium reads as water, not as an empty glass box.
+    water = b.mat("Tank water", (46, 124, 152), 0.10, transmission=0.12)
+    w, h = x1 - x0, z1 - z0
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    t = max(w, h) * 0.022
+    made.append(b.box("Tank back glass", (cx, 0.9, cz), (w, t, h), glass))
+    for sx in (-1, 1):
+        made.append(b.box("Tank side glass", (cx + sx * w / 2, 0.45, cz), (t, 1.0, h), glass))
+    made.append(b.box("Tank base", (cx, 0.45, z0), (w + t, 1.0, t * 2.4),
+                      st.tint("Tank trim", [38, 40, 44], 0.5)))
+    made.append(b.box("Tank top trim", (cx, 0.45, z1), (w + t, 1.0, t * 2.0),
+                      st.tint("Tank trim", [38, 40, 44], 0.5)))
+    # Water fills to the recorded boundary; its top face is the refracting surface.
+    made.append(b.box("Tank water body", (cx, 0.42, (z0 + water_z) / 2),
+                      (w - t * 1.6, 0.86, water_z - z0), water))
+    made.append(b.box("Waterline meniscus", (cx, 0.45, water_z), (w - t, 0.98, h * 0.014),
+                      b.mat("Meniscus", (224, 246, 252), 0.06, emission=0.5)))
+    # Gravel, a plant and a fish: it has to read as an aquarium, not a glass box.
+    made.append(b.box("Aquarium gravel", (cx, 0.45, z0 + h * 0.035), (w - t, 0.92, h * 0.07),
+                      st.tint("Gravel", [126, 116, 98], 0.95, noise=0.8)))
+    for k in range(5):
+        px_ = x0 + w * (0.13 + 0.18 * k)
+        for j in range(4):
+            b.sphere("Plant leaf", (px_, 0.5, z0 + h * (0.09 + 0.05 * j)), h * 0.035,
+                     st.tint("Aquarium plant", [52, 112, 58], 0.86), scale=(0.5, 0.4, 1.5))
+    body = b.sphere("Aquarium fish", (x0 + w * 0.76, 0.5, z0 + h * 0.30), h * 0.030,
+                    st.tint("Fish", [232, 146, 52], 0.42), scale=(1.7, 0.6, 1.0))
+    made.append(body)
+    return made
+
+
+def torch(at, aim_at, m, length=2.6):
+    """A hand torch pointing along the incident ray."""
+    made = []
+    import mathutils as _mu
+    d = (_mu.Vector(aim_at) - _mu.Vector(at)).normalized()
+    back = _mu.Vector(at) - d * length
+    made.append(b.tube("Torch body", [tuple(back), tuple(_mu.Vector(at) - d * 0.35)],
+                       length * 0.13, st.tint("Torch shell", [58, 62, 68], 0.32)))
+    made.append(b.tube("Torch grip", [tuple(back + d * 0.25), tuple(back + d * 1.15)],
+                       length * 0.15, st.tint("Torch grip", [26, 28, 32], 0.7)))
+    made.append(b.tube("Torch head", [tuple(_mu.Vector(at) - d * 0.42), tuple(at)],
+                       length * 0.18, st.tint("Torch bezel", [188, 192, 198], 0.25)))
+    made.append(b.sphere("Torch lens", tuple(_mu.Vector(at) - d * 0.03), length * 0.15,
+                         b.mat("Torch lens", (255, 246, 214), 0.05, emission=14.0),
+                         scale=(1, 1, 0.4)))
     return made

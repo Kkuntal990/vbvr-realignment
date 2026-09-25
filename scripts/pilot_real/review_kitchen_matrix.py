@@ -41,11 +41,22 @@ def scene(P,m,api):
                 bar=b.box('Welded steel pot trivet rail',(0,0,.16),(size,size*.26,.20),m['black_ptd'],root,bevel=.035);bar.rotation_euler.z=angle
             for x,y in [(size*.32,0),(-size*.32,0),(0,size*.32),(0,-size*.32)]:b.cyl('Trivet silicone foot',(x,y,.05),size*.08,.10,m['black'],root)
         else:
-            poly=[(x*size,y*size) for x,y in profile(shape)];inner=[(x*.90,y*.90) for x,y in poly]
-            ob=ring_mesh('Brushed stainless steel food ring mould',poly,inner,.0,.43,m['steel'],root)
-            bevel=ob.modifiers.new('Rolled safe rim','BEVEL');bevel.width=.006;bevel.segments=3
-            for loop in [poly,inner]:b.tube('Rolled steel mould lip',[(x,y,.428) for x,y in loop+[loop[0]]],.005,m['chrome'],root)
-            x,y=poly[0];b.box('Welded mould seam',(x,y,.22),(.012,.012,.37),m['alu'],root,bevel=.001)
+            # Owner review: an open steel ring read as an abstract outline. A closed
+            # storage canister with a wooden lid is unmistakably a kitchen container,
+            # and it keeps the native profile, size class and centre exactly.
+            poly=[(x*size,y*size) for x,y in profile(shape)];inner=[(x*.88,y*.88) for x,y in poly]
+            body=ring_mesh('Ceramic storage canister wall',poly,inner,.0,.72,
+                           surface('Glazed stoneware',(238,236,228),.34,150,.004),root)
+            bevel=body.modifiers.new('Thrown rim','BEVEL');bevel.width=.008;bevel.segments=3
+            from review_props import cutout as _fill
+            _fill('Canister base',poly,[], .0,.06,surface('Glazed stoneware',(238,236,228),.34,150,.004),root)
+            _fill('Contents',inner,[], .06,.46,surface('Dry goods',(214,186,140),.92,90,.02),root)
+            # A turned wooden lid with a knob: the detail that names the object.
+            _fill('Turned wooden lid',[(x*1.04,y*1.04) for x,y in poly],[], .72,.84,m['maple'],root)
+            b.cyl('Canister lid knob',(0,0,.93),size*.13,.20,m['walnut'],root)
+            b.sphere('Knob cap',(0,0,1.03),size*.12,m['walnut'],root,scale=(1,1,.7))
+            for loop in [poly]:b.tube('Glaze rim line',[(x,y,.715) for x,y in loop+[loop[0]]],.008,
+                                      surface('Cobalt rim glaze',(58,86,150),.30,180,.002),root)
         alpha=[float(a) for a in o['alpha']]
         alpha=[0 if a<.03 else 1 if a>.97 else a for a in alpha]
         dissolves.append(dict(root=root.name,alpha=alpha))
@@ -53,7 +64,7 @@ def scene(P,m,api):
                             world_height=size,alpha=alpha,answer=o['answer'],constant_geometry=True))
     return ((-5.5,-5.9,5.5,6.6,1.9),dict(perspective_elevation=52,frame_cache='all',matrix_tools=records,dissolve_objects=dissolves,
         units_per_px=scale,fixed_geometry=True,
-        natural_prompt='A close perspective kitchen counter with actual hollow stainless steel food ring moulds and welded pot trivets arranged in a nine-compartment preparation board. The tools retain the native row/column pattern, shapes, relative size classes, count and missing-answer reveal. Deep reflective walls, rolled rims and welded seams make every container recognizable. A sink and faucet, induction hob with saucepan, wooden utensils, pantry jars, linen towel and tiled backsplash give the kitchen clear physical context.',
+        natural_prompt='A close perspective kitchen counter with glazed stoneware storage canisters under turned wooden lids, and welded pot trivets, arranged in a nine-compartment preparation board. The tools retain the native row/column pattern, shapes, relative size classes, count and missing-answer reveal. Deep reflective walls, rolled rims and welded seams make every container recognizable. A sink and faucet, induction hob with saucepan, wooden utensils, pantry jars, linen towel and tiled backsplash give the kitchen clear physical context.',
         fidelity_note='Regular manufactured profiles remove accidental neighboring-outline fragments. Native centers, count and size classes remain; the missing answer uses a whole-image source dissolve, including all tool surfaces and shadows.'),
         'art_studio_2k.hdr',.63)
 

@@ -17,12 +17,14 @@ def food(root,poly,holes,color,m,seed):
     ramp.color_ramp.elements[1].position=.79;ramp.color_ramp.elements[1].color=b.rgba((230,178,107))
     links.new(noise.outputs['Fac'],ramp.inputs[0]);links.new(ramp.outputs[0],shader.inputs['Base Color'])
     body=cutout('Golden baked biscuit with open cutouts',poly,holes,.017,.135,dough,root)
-    bevel=body.modifiers.new('Soft baked edge','BEVEL');bevel.width=.010;bevel.segments=3
+    # Owner review: the shapes must match the abstract closely. A 10mm bevel rounded
+    # off star points and heart notches, which is exactly where the silhouette reads.
+    bevel=body.modifiers.new('Soft baked edge','BEVEL');bevel.width=.0035;bevel.segments=2
     # Keep complete hollow borders: inset by absolute tiny amount, not scaling
     # outer and inner rings until narrow source borders disappear.
     icing=surface('Royal icing '+seed,color,.34,180,.0018)
     cap=cutout('Piped royal icing',poly,holes,.129,.150,icing,root)
-    bevel=cap.modifiers.new('Rounded icing surface','BEVEL');bevel.width=.004;bevel.segments=3
+    bevel=cap.modifiers.new('Rounded icing surface','BEVEL');bevel.width=.0018;bevel.segments=2
     for loop in [poly,*holes]:
         b.tube('Rounded piped icing rim',[(x,y,.150) for x,y in loop+[loop[0]]],.0035,icing,root)
     rng=random.Random(seed)
@@ -67,7 +69,7 @@ def bakery(m,width,cy):
 
 def scene(P,m,api):
     # One uniform world transform applies equally to each silhouette and route.
-    scale=.022;ptsall=[]
+    scale=.022;GEOM=scale*1.55;ptsall=[]
     for o in P['objects']:
         for x,y in o['path']:ptsall.append(((x-512)*scale,(512-y)*scale))
     xs,ys=zip(*ptsall);cx=(min(xs)+max(xs))/2;cy=(min(ys)+max(ys))/2
@@ -77,20 +79,30 @@ def scene(P,m,api):
     b.box('Baking parchment on serving board',(cx,cy,.026),(width-.17,2.53,.011),parchment,bevel=.020)
     records=[];dissolves=[]
     for o in P['objects']:
-        root=b.root('Rigid iced biscuit '+o['id']);poly=[(x*scale,-y*scale) for x,y in o['review_local_polygon']]
-        holes=[[(x*scale,-y*scale) for x,y in h] for h in o['review_holes']]
+        # Owner review: closer camera. Measured, the abstract's symbols are only ~35% of
+        # their slot and the row spans half the canvas, so the shot is already tight on
+        # the row — the symbols are simply small. Enlarging the BISCUIT while leaving the
+        # path untouched buys legibility; position and order, which carry the answer,
+        # are unchanged, and at 1.55x the gap between neighbours still stays open.
+        root=b.root('Rigid iced biscuit '+o['id']);poly=[(x*GEOM,-y*GEOM) for x,y in o['review_local_polygon']]
+        holes=[[(x*GEOM,-y*GEOM) for x,y in h] for h in o['review_holes']]
         food(root,poly,holes,o['rgb'],m,P['family']+P['sample']+o['id'])
         for f,q in enumerate(o['path'],1):
             root.location=((q[0]-512)*scale,(512-q[1])*scale,.034);root.keyframe_insert('location',frame=f)
         dissolves.append(dict(root=root.name,alpha=o['review_alpha'],exclusive=P['family']=='O-60'))
         records.append(dict(id=o['id'],source_polygon=o['review_local_polygon'],holes=o['review_holes'],path=o['path'],rgb=o['rgb'],
-                            alpha=o['review_alpha'],geometry_scale=scale,constant_geometry=True))
-    return ((min(xs)-.80,cy-1.8,max(xs)+.80,cy+2.8,.90),dict(perspective_elevation=38,frame_cache='all',
+                            alpha=o['review_alpha'],geometry_scale=GEOM,path_scale=scale,constant_geometry=True))
+    # Owner review: camera closer. The framed box carried 2.8 units of empty counter
+    # above a row of biscuits only ~0.5 units tall, which set the camera distance.
+    # A wide row in a square frame is fitted by its WIDTH, so raising fill cannot get
+    # closer; pitching down to 52 degrees drops the wall and cabinet fronts out of shot
+    # and gives the row the frame instead.
+    return ((min(xs)-.42,cy-1.05,max(xs)+.42,cy+1.30,.90),dict(perspective_elevation=44,frame_cache='all',
         units_per_px=scale,objects=records,dissolve_objects=dissolves,
         initial_count=sum(o['review_alpha'][0]>0 for o in P['objects']),final_count=sum(o['review_alpha'][-1]>0 for o in P['objects']),
         native_edit_timing=P['review_edit_timing'],fixed_geometry=True,
         natural_prompt='Close perspective view of real iced shortbread on parchment on a wooden bakery counter. Golden porous baked sides, rounded royal icing and real open cutouts match the source silhouettes. Keep every biscuit rigid and preserve native sequence order, color and planar movement. The source fade is a whole-image editing dissolve, including all biscuit parts and their shadows. Replacement pastries are rendered in separate states, never physically fused. A rolling pin, flour bowl, woven towel, steel scraper and labeled pantry shelf establish a detailed kitchen.',
-        visibility_note='Whole rendered-state film dissolves preserve native edit semantics; no transparent intersecting solids. The camera retains the earlier 38-degree perspective.'),
+        visibility_note='Whole rendered-state film dissolves preserve native edit semantics; no transparent intersecting solids. The camera looks down at 44 degrees and the biscuits are enlarged 1.55x against their native spacing for legibility; order, position and timing are untouched.'),
         'art_studio_2k.hdr',.68)
 
 BUILDERS={'perspective_bakery_sequence':scene}

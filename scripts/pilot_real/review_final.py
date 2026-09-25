@@ -489,16 +489,30 @@ def palette(P, m, api):
 
 
 def shaped_cake(root, pts, rgb, m):
-    crumb = surface("Baked sponge crumb", (188, 138, 73), 0.92, 170, 0.027)
-    K.prism("Baked shaped sponge cake", pts, 0.035, 0.31, crumb, root)
-    K.prism("Cream filling layer", pts, 0.16, 0.20, m["paperwhite"], root)
-    icing = surface("Colored fondant icing", rgb, 0.48, 160, 0.006)
-    K.prism("Fitted fondant top", pts, 0.305, 0.35, icing, root)
+    """An iced biscuit cut to the source silhouette.
+
+    Owner review: this was a 0.35-tall sponge. At the family's 60-degree camera a cake
+    that tall shows mostly its sides, so the silhouette — the thing being matched — did
+    not read, and sitting in its destination it hid the outline underneath it entirely.
+    A biscuit is flat, so the shape stays legible and the marked destination stays visible.
+    """
+    dough = surface("Baked biscuit crumb", (198, 152, 90), 0.90, 170, 0.020)
+    K.prism("Baked shaped biscuit", pts, 0.030, 0.105, dough, root)
+    icing = surface("Colored royal icing", rgb, 0.42, 160, 0.005)
+    # Flooded icing inset from the cut edge, the way a decorated biscuit actually looks.
+    K.prism("Flooded icing top", [(x * 0.90, y * 0.90) for x, y in pts], 0.104, 0.130, icing, root)
     b.tube(
-        "Piped icing edge",
-        [(x * 0.94, y * 0.94, 0.362) for x, y in pts + [pts[0]]],
-        0.018,
+        "Piped icing outline",
+        [(x * 0.955, y * 0.955, 0.118) for x, y in pts + [pts[0]]],
+        0.020,
         icing,
+        root,
+    )
+    b.tube(
+        "Baked edge",
+        [(x, y, 0.066) for x, y in pts + [pts[0]]],
+        0.016,
+        dough,
         root,
     )
 
@@ -513,19 +527,31 @@ def cakes(P, m, api):
         root = b.root("Separate source-shaped cake " + str(i))
         shaped_cake(root, pts, o["rgb"], m)
         dest = xy(o["path"][-1])
-        outline = [(dest[0] + x, dest[1] + y, 0.017) for x, y in pts + [pts[0]]]
-        b.tube("Permanent cake destination outline", outline, 0.038, m["black"])
-        b.tube(
-            "Color-coded destination inner edge",
-            [(x, y, 0.022) for x, y, _ in outline],
-            0.019,
-            st.tint("Destination identity", o["rgb"]),
+        # Owner review: the destinations were a hairline tube flat on a wooden counter and
+        # were not readable. Each is now a routed tray recess with a bold matching rim, so
+        # the target is obvious from the first frame and still visible once filled.
+        tray = [(x * 1.16, y * 1.16) for x, y in pts]
+        K.prism(
+            "Destination tray recess " + str(i + 1),
+            [(dest[0] + x, dest[1] + y) for x, y in tray],
+            0.006,
+            0.030,
+            surface("Routed tray board", (206, 196, 176), 0.80, 150, 0.010),
         )
+        K.prism(
+            "Destination colour bed " + str(i + 1),
+            [(dest[0] + x, dest[1] + y) for x, y in pts],
+            0.031,
+            0.040,
+            st.tint("Destination identity", o["rgb"], 0.7, noise=0.1),
+        )
+        outline = [(dest[0] + x, dest[1] + y, 0.046) for x, y in tray + [tray[0]]]
+        b.tube("Permanent destination outline", outline, 0.052, m["black"])
         b.text(
             "Destination label",
             "DESTINATION " + str(i + 1),
-            (dest[0], min(y for x, y, z in outline) - 0.19, 0.028),
-            0.13,
+            (dest[0], min(y for x, y, z in outline) - 0.30, 0.034),
+            0.21,
             m["black"],
         )
         paths = []
@@ -549,7 +575,7 @@ def cakes(P, m, api):
             )
         )
     out = finish(
-        "Separate small sponge cakes on a bakery decorating counter match the exact source silhouettes and colors. Real crumb sides, a cream layer, fondant tops and piped edges identify them as cakes. Every destination is marked from the first frame by its exact matching outline and label. Lift each moving cake above the board while following its native horizontal path, then lower it into its own destination without changing shape or merging with another cake.",
+        "Iced biscuits on a bakery decorating counter, cut to the exact source silhouettes and iced in the source colors. Baked crumb edges, flooded royal icing and a piped outline identify them as biscuits, and their flatness keeps each silhouette readable from above. Every destination is marked from the first frame by its exact matching outline and label. Lift each moving cake above the board while following its native horizontal path, then lower it into its own destination without changing shape or merging with another cake.",
         cakes=records,
     )
     centers = [xy(q) for o in P["objects"] for q in o["path"]]

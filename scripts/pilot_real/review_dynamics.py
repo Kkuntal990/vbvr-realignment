@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import base64
+import json
 import math
 import statistics
+import sys
 import tempfile
+from pathlib import Path
 
 import bpy
 import kits as K
@@ -14,7 +17,30 @@ import stage as st
 from review_objects import S, alpha_material, fade_line, rectangle, result, surface, table, xy
 
 
-def tool(root, size, rgb, kind, m):
+def card_options(api) -> dict:
+    """Return this render's staging card; scene builders receive only (P, m, api).
+
+    render_any.py is always run as `blender ... -- --design <id> ... [--cards <path>]`,
+    so the card is read from the same command line and file that selected the builder.
+    """
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+
+    def value(flag):
+        return argv[argv.index(flag) + 1] if flag in argv[:-1] else None
+
+    design = value("--design")
+    default = Path(getattr(api, "ROOT", ".")) / "configs/pilot_real/cards.json"
+    cards = Path(value("--cards") or default)
+    if design is None or not cards.exists():
+        return {}
+    return json.loads(cards.read_text())["cards"].get(design, {})
+
+
+# Unscaled (bottom, top) z of each tool build below: hammer, screwdriver, wrench.
+TOOL_Z = {0: (0.01, 0.296), 1: (-0.005, 0.216), 2: (0.03, 0.20)}
+
+
+def tool(root, size, rgb, kind, m, stamp=True):
     paint = st.tint("Tool handle", rgb, 0.45, noise=0.03)
     if kind == 0:
         # A carpenter's hammer, including ferrule, steel striking face and claw.
@@ -87,7 +113,8 @@ def tool(root, size, rgb, kind, m):
         ]
         K.prism("Open-ended steel wrench", pts, 0.04, 0.16, m["steel"], root)
         b.box("Wrench colored grip", (0, -0.22, 0.115), (0.16, 0.45, 0.17), paint, root, bevel=0.03)
-        b.text("Forged tool size", "12", (0, 0.03, 0.165), 0.10, m["black"], root)
+        if stamp:
+            b.text("Forged tool size", "12", (0, 0.03, 0.165), 0.10, m["black"], root)
     root.scale = (size, size, size)
     return [(x * size, y * size) for x, y in pts]
 
@@ -96,11 +123,18 @@ def tools_scene(P, m, api):
     table(m)
     rubber = surface("Dark mechanic's mat", (41, 51, 56), 0.93, 120, 0.02)
     b.box("Tool layout mat", (0, 0, 0.015), (12.2, 12.2, 0.03), rubber, bevel=0.04)
+    # Owner review 2026-09-24 (G-24): the dashed outlines alone mark the destinations.
+    # The card drops the DESTINATION captions, the start numbers under the tools and
+    # the wrench's forged size stamp, so no text pairs a tool with its outline.
+    outline_only = bool(card_options(api).get("outline_only_destinations"))
     records = []
+    roots, footprints = [], []
     for i, o in enumerate(P["objects"]):
         size = min(o["bbox"][2:]) * S * 0.83
         root = b.root("Real hand tool " + str(i))
-        outline = tool(root, size, o["rgb"], i % 3, m)
+        outline = tool(root, size, o["rgb"], i % 3, m, stamp=not outline_only)
+        roots.append(root)
+        footprints.append(outline)
         symmetry = 3 if o["shape"] == "triangle" else 4 if o["shape"] == "square" else 1
         angles = []
         for a in o["angles"]:
@@ -149,20 +183,21 @@ def tools_scene(P, m, api):
                     0.018,
                     target,
                 )
-        b.text(
-            "Destination label",
-            "DESTINATION " + str(i + 1),
-            (x, y - size * 0.69, 0.042),
-            min(0.18, size * 0.17),
-            target,
-        )
-        b.text(
-            "Tool start label",
-            str(i + 1),
-            (*xy(path[0]), 0.04),
-            min(0.18, size * 0.17),
-            m["paperwhite"],
-        )
+        if not outline_only:
+            b.text(
+                "Destination label",
+                "DESTINATION " + str(i + 1),
+                (x, y - size * 0.69, 0.042),
+                min(0.18, size * 0.17),
+                target,
+            )
+            b.text(
+                "Tool start label",
+                str(i + 1),
+                (*xy(path[0]), 0.04),
+                min(0.18, size * 0.17),
+                m["paperwhite"],
+            )
         records.append(
             dict(
                 tool=["hammer", "screwdriver", "wrench"][i % 3],
@@ -174,6 +209,41 @@ def tools_scene(P, m, api):
                 destination_outline=rotated,
             )
         )
+    # G-24/00003 (2026-09-25): the source slides its cream square UNDER the green circle.
+    # Two rigid tools on one mat cannot pass through each other, so the tool the source
+    # draws on top is lifted just clear of the other while their footprints would overlap,
+    # then set back down; x/y stay the source path exactly. Only an input carrying
+    # "occlusion" (recovered for G-24/00003 alone) reaches this block.
+    for pair in P.get("occlusion", []):
+        assert P["family"] == "G-24"
+        u, low = pair["upper"], pair["lower"]
+
+        def extent(i, q):
+            x, y = xy(q)
+            xs, ys = [x + p[0] for p in footprints[i]], [y + p[1] for p in footprints[i]]
+            return min(xs), min(ys), max(xs), max(ys)
+
+        pu, pl = records[u]["rendered_path"], records[low]["rendered_path"]
+        near = []
+        for f in range(len(pu)):
+            a, c = extent(u, pu[f]), extent(low, pl[f])
+            if (
+                a[0] < c[2] + 0.05
+                and c[0] < a[2] + 0.05
+                and a[1] < c[3] + 0.05
+                and c[1] < a[3] + 0.05
+            ):
+                near.append(f)
+        height = (
+            records[low]["size"] * TOOL_Z[low % 3][1] - records[u]["size"] * TOOL_Z[u % 3][0] + 0.04
+        )
+        lift = []
+        for f, q in enumerate(pu):
+            s = max(0.0, 1 - min(abs(f - g) for g in near) / 4) if near else 0.0
+            lift.append(round(height * s * s * (3 - 2 * s), 4))
+            roots[u].location = (*xy(q), 0.05 + lift[-1])
+            roots[u].keyframe_insert("location", frame=f + 1)
+        records[u].update(lift=lift, lifted_over=low, footprint_overlap_frames=near)
     output = result(
         "Place each real hand tool in its stationary dashed destination. "
         + (
@@ -186,6 +256,8 @@ def tools_scene(P, m, api):
         ),
         tools=records,
         frame_cache="all",
+        # Recorded only when set, so ungated families (G-25) keep an identical audit.
+        **({"outline_only_destinations": True} if outline_only else {}),
     )
     points = [xy(q) for o in P["objects"] for q in [o["path"][0], o["path"][-1]]]
     margin = max(r["size"] for r in records) * 0.8
@@ -478,6 +550,12 @@ def chart_print(P, z, front=False):
 
 
 def chart_scene(P, m, api):
+    # G-29 r3 (2026-09-24): only 00001 (cake pie) and 00004 (map-pin scatter) are rebuilt;
+    # every other sample falls through to the original scene below, unchanged.
+    import review_chart_props
+
+    if review_chart_props.wants(P):
+        return review_chart_props.BUILDERS[review_chart_props.wants(P)](P, m, api)
     kind = P["chart_type"]
     front = kind == "bar"
     if not front:
@@ -627,6 +705,18 @@ def network_scene(P, m, api):
             (x - ux * 0.12 + uy * 0.12, y - uy * 0.12 - ux * 0.12),
         ]
         K.prism("Clear white direction arrow", pts, 0.18, 0.19, m["paperwhite"])
+    # Owner review 2026-09-24, G-31 only: matte endpoint/trolley paints in the source hues
+    # (glossy enamel reflected the softbox and read pink), endpoint discs at the source's
+    # node size so START stays green around the trolley, and labels placed clear of every
+    # rod, disc, label and trolley pose. See review_network_labels.py.
+    g31 = P.get("family") == "G-31"
+    if g31:
+        import review_network_labels as NL
+
+        endpoint_mats = {
+            P["start_node"]: NL.matte("G-31 start green", NL.START_RGB),
+            P["goal_node"]: NL.matte("G-31 goal red", NL.GOAL_RGB),
+        }
     for i, q in enumerate(P["nodes"]):
         x, y = xy(q)
         color = (
@@ -636,6 +726,9 @@ def network_scene(P, m, api):
             if i == P["goal_node"]
             else m["cream_ptd"]
         )
+        if g31 and i in endpoint_mats:
+            b.cyl("Road junction", (x, y, 0.13), NL.ENDPOINT_RADIUS, 0.18, endpoint_mats[i])
+            continue
         b.cyl("Road junction", (x, y, 0.13), 0.24, 0.18, color)
         if i in (P["start_node"], P["goal_node"]):
             b.text(
@@ -645,8 +738,21 @@ def network_scene(P, m, api):
                 0.16,
                 m["black"],
             )
+    g31_audit = {}
+    if g31:
+        g31_audit = dict(
+            label_layout=NL.build_labels(P, xy, m["black"]),
+            endpoint_paint=dict(
+                start_rgb=NL.START_RGB, goal_rgb=NL.GOAL_RGB, trolley_rgb=NL.AGENT_RGB,
+                endpoint_radius=NL.ENDPOINT_RADIUS, label_size=NL.LABEL_SIZE,
+            ),
+        )
     root = b.root("Blue delivery trolley")
-    b.box("Blue cargo body", (0, 0, 0.24), (0.30, 0.38, 0.22), m["blue"], root, bevel=0.04)
+    b.box(
+        "Blue cargo body", (0, 0, 0.24), (0.30, 0.38, 0.22),
+        NL.matte("G-31 trolley blue", NL.AGENT_RGB) if g31 else m["blue"],
+        root, bevel=0.04,
+    )
     for dx in (-0.18, 0.18):
         for dy in (-0.12, 0.12):
             b.sphere("Trolley wheel", (dx, dy, 0.12), 0.075, m["black"], root)
@@ -674,6 +780,7 @@ def network_scene(P, m, api):
         node_route=P["node_route"],
         trajectory=path,
         frame_cache="all",
+        **g31_audit,
     )
 
 

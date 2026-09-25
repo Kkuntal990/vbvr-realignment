@@ -75,21 +75,13 @@ def stage() -> str:
     build = RUN / "bundle"
     shutil.rmtree(build, ignore_errors=True)
     build.mkdir(parents=True)
-    for name in (
-        "render_pilot.py",
-        "render_any.py",
-        "kits.py",
-        "stage.py",
-        "review_closeups.py",
-        "review_geometry.py",
-        "review_objects.py",
-        "review_dynamics.py",
-        "review_settings.py",
-        "review_new_scenes.py",
-        "review_motion.py",
-        "review_continued.py",
-    ):
+    # `review_closeups` reaches 32 sibling modules transitively, and a hand-kept list of
+    # 12 silently omitted the builders for O-46, O-52 and O-58/59/60 — the pod died on
+    # import after a clean local render. Ship every review module; they are a few KB each.
+    for name in ("render_pilot.py", "render_any.py", "kits.py", "stage.py"):
         shutil.copy2(ROOT / "scripts/pilot_real" / name, build / name)
+    for path in sorted((ROOT / "scripts/pilot_real").glob("review_*.py")):
+        shutil.copy2(path, build / path.name)
     shutil.copy2(ROOT / "configs/pilot_real/cards.json", build / "cards.json")
     shutil.copy2(
         ROOT / "scripts/selected_renders/harness_tracks_a.py", build / "harness_tracks_a.py"
@@ -212,6 +204,9 @@ WORK
 
 
 def submit(name: str, units: list, mode: str, parallel: int, size: int, spp: int) -> None:
+    # Always ship the current code and cards: submitting against the last staged bundle
+    # silently re-rendered two families with the previous round's scene code.
+    stage()
     info = json.loads((RUN / "bundle.json").read_text())
     base = json.loads((ROOT / "k8s/selected-renders/selected-correction-r1.json").read_text())
     affinity = base["spec"]["template"]["spec"]["affinity"]

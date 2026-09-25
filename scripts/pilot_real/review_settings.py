@@ -8,7 +8,49 @@ import random
 import kits as K
 import render_designs as b
 import stage as st
-from review_objects import S, fade_line, rectangle, result, surface, table, xy
+from review_floorplan import floorplan_scene as furnished_floorplan_scene
+from review_objects import S, rectangle, result, surface, table, xy
+
+
+# >>> G-47/G-51 rendered-colour calibration (2026-09-24)
+# Under AgX and the close-up softbox a material given the abstract RGB renders washed out:
+# the G-47 gate bar read pale pink (lit-pixel mean saturation 0.28), the crates pastel and
+# the tractor olive (hue 97 deg vs the abstract agent's 120); the G-51 paints read pastel.
+# These base colours were fitted on RENDERED lit-pixel means (object-index masked) so each
+# element lands on its abstract hue, clearly saturated. Keys are abstract palette colours;
+# an unlisted colour fails loudly instead of rendering an unverified shade.
+CALIBRATED_BASE = {
+    "G-47": {
+        (0, 253, 0): (0, 118, 30),
+        (250, 0, 0): (115, 0, 2),
+        (253, 129, 0): (175, 100, 0),
+        (0, 255, 252): (0, 110, 112),
+        (251, 0, 252): (125, 0, 130),
+        (0, 0, 251): (50, 0, 150),
+    },
+    "G-51": {
+        (235, 66, 64): (140, 12, 12),
+        (247, 114, 20): (170, 82, 0),
+        (248, 203, 18): (140, 120, 0),
+        (57, 129, 244): (12, 48, 150),
+        (31, 195, 90): (0, 100, 48),
+    },
+}
+CALIBRATED_FINISH = {"G-47": [0.7, 0.1], "G-51": [0.6, 0.08]}
+
+
+def calibrated_mat(name, family, rgb, noise=0.0):
+    """A material whose rendered colour matches the abstract ``rgb`` (G-47/G-51 only)."""
+    palette = CALIBRATED_BASE[family]
+    ref = min(palette, key=lambda c: sum((u - v) ** 2 for u, v in zip(c, rgb)))
+    assert sum((u - v) ** 2 for u, v in zip(ref, rgb)) <= 60**2, (family, rgb)
+    rough, spec = CALIBRATED_FINISH[family]
+    m = b.mat(f"{name} {tuple(int(v) for v in rgb)} calibrated", palette[ref], rough, noise=noise)
+    m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = spec
+    return m
+
+
+# <<< G-47/G-51 rendered-colour calibration
 
 
 def art_props(m):
@@ -232,7 +274,7 @@ def paint_scene(P, m, api):
             (0, 0, 0.38),
             radius * 0.90,
             0.67,
-            st.tint("Paint", o["rgb"], 0.32),
+            calibrated_mat("Paint", "G-51", o["rgb"]),
             root,
         )
         b.torus(
@@ -240,7 +282,7 @@ def paint_scene(P, m, api):
             (0, 0, 0.72),
             radius * 0.86,
             0.018,
-            st.tint("Paint", o["rgb"], 0.32),
+            calibrated_mat("Paint", "G-51", o["rgb"]),
             root,
         )
         b.torus("Glass screw lip", (0, 0, 0.77), radius * 0.95, 0.022, glass, root)
@@ -327,290 +369,6 @@ def thread_scene(P, m, api):
     )
 
 
-def floorplan_scene(P, m, api):
-    b.box(
-        "Cutaway apartment foundation",
-        (0, 0, -0.13),
-        (12.4, 12.4, 0.26),
-        m["pale_concrete"],
-        bevel=0.03,
-    )
-    for room in P["rooms"]:
-        x, y, w, h = room["bbox"]
-        cx, cy = xy((x + w / 2, y + h / 2))
-        ww, hh = w * S, h * S
-        kind = room["kind"]
-        b.box(
-            "Room floor",
-            (cx, cy, 0.016),
-            (ww, hh, 0.03),
-            m["tile"] if kind in ("kitchen", "bathroom") else m["maple"],
-        )
-        if kind == "kitchen":
-            depth = hh * 0.20
-            counter_y = cy + hh * 0.31
-            length = ww * 0.91
-            b.box(
-                "Kitchen base cabinets",
-                (cx, counter_y, 0.36),
-                (length, depth, 0.7),
-                st.tint("Kitchen cabinets", (101, 143, 133), 0.6),
-                bevel=0.025,
-            )
-            b.box(
-                "Stone countertop",
-                (cx, counter_y, 0.735),
-                (length + 0.04, depth + 0.04, 0.09),
-                m["cream_ptd"],
-                bevel=0.015,
-            )
-            for j in range(4):
-                xx = cx - length * 0.375 + j * length * 0.25
-                b.box(
-                    "Cabinet door",
-                    (xx, counter_y - depth / 2 - 0.012, 0.38),
-                    (length * 0.24, 0.025, 0.60),
-                    st.tint("Kitchen cabinet door", (115, 158, 146), 0.6),
-                    bevel=0.01,
-                )
-                b.box(
-                    "Cabinet pull",
-                    (xx, counter_y - depth / 2 - 0.035, 0.61),
-                    (length * 0.12, 0.03, 0.035),
-                    m["steel"],
-                    bevel=0.008,
-                )
-            sx = cx - length * 0.26
-            sw = length * 0.29
-            sh = depth * 0.65
-            b.box(
-                "Stainless sink rim", (sx, counter_y, 0.79), (sw, sh, 0.03), m["steel"], bevel=0.045
-            )
-            b.box(
-                "Deep sink interior",
-                (sx, counter_y, 0.81),
-                (sw * 0.80, sh * 0.74, 0.024),
-                m["black"],
-                bevel=0.04,
-            )
-            b.box(
-                "Sink basin bottom",
-                (sx, counter_y, 0.818),
-                (sw * 0.66, sh * 0.60, 0.015),
-                m["steel"],
-                bevel=0.04,
-            )
-            b.cyl("Sink drain", (sx, counter_y, 0.835), min(sw, sh) * 0.08, 0.012, m["black"])
-            b.tube(
-                "Curved kitchen faucet",
-                [
-                    (sx, counter_y + sh * 0.4, 0.81),
-                    (sx, counter_y + sh * 0.4, 1.10),
-                    (sx, counter_y, 1.10),
-                    (sx, counter_y, 0.99),
-                ],
-                0.025,
-                m["steel"],
-            )
-            hx = cx + length * 0.25
-            hw = length * 0.35
-            b.box(
-                "Black four-burner stovetop",
-                (hx, counter_y, 0.805),
-                (hw, sh, 0.04),
-                m["black"],
-                bevel=0.015,
-            )
-            for dx in (-0.24, 0.24):
-                for dy in (-0.25, 0.25):
-                    r = min(hw, sh) * 0.15
-                    b.torus(
-                        "Stovetop burner",
-                        (hx + dx * hw, counter_y + dy * sh, 0.84),
-                        r,
-                        0.017,
-                        m["steel"],
-                    )
-            panx = hx - hw * 0.24
-            pany = counter_y + sh * 0.25
-            b.cyl("Cooking pan", (panx, pany, 0.875), min(hw, sh) * 0.15, 0.06, m["black"])
-            b.box(
-                "Pan handle", (panx - 0.22, pany, 0.90), (0.35, 0.06, 0.04), m["black"], bevel=0.015
-            )
-            fx = cx + ww * 0.32
-            fy = cy - hh * 0.29
-            b.box(
-                "Refrigerator",
-                (fx, fy, 0.70),
-                (ww * 0.25, hh * 0.26, 1.40),
-                m["paperwhite"],
-                bevel=0.035,
-            )
-            b.box(
-                "Refrigerator door seam",
-                (fx, fy - hh * 0.131, 0.92),
-                (ww * 0.24, 0.015, 0.022),
-                m["steel"],
-            )
-            b.box(
-                "Fridge handle",
-                (fx - ww * 0.085, fy - hh * 0.145, 0.78),
-                (0.035, 0.04, 0.42),
-                m["steel"],
-                bevel=0.009,
-            )
-            tx = cx - ww * 0.20
-            ty = cy - hh * 0.22
-            b.box(
-                "Kitchen prep table",
-                (tx, ty, 0.53),
-                (ww * 0.40, hh * 0.31, 0.13),
-                m["maple"],
-                bevel=0.035,
-            )
-            b.box(
-                "Chopping board",
-                (tx, ty, 0.61),
-                (ww * 0.24, hh * 0.17, 0.04),
-                m["walnut"],
-                bevel=0.025,
-            )
-            for j in range(3):
-                b.sphere(
-                    "Tomato on chopping board", (tx - 0.13 + j * 0.13, ty, 0.71), 0.075, m["red"]
-                )
-            b.box(
-                "Kitchen knife",
-                (tx, ty - 0.15, 0.65),
-                (0.30, 0.045, 0.018),
-                m["steel"],
-                bevel=0.008,
-            )
-        elif kind == "bathroom":
-            tx = cx - ww * 0.22
-            ty = cy + hh * 0.04
-            b.box(
-                "Porcelain bathtub",
-                (tx, ty, 0.30),
-                (ww * 0.40, hh * 0.76, 0.60),
-                m["paperwhite"],
-                bevel=0.13,
-            )
-            b.box(
-                "Recessed bathtub well",
-                (tx, ty, 0.608),
-                (ww * 0.30, hh * 0.63, 0.025),
-                st.tint("Bath interior", (118, 167, 180), 0.23),
-                bevel=0.11,
-            )
-            b.tube(
-                "Bathtub faucet",
-                [(tx, ty + hh * 0.3, 0.61), (tx, ty + hh * 0.3, 0.83), (tx, ty + hh * 0.23, 0.83)],
-                0.025,
-                m["steel"],
-            )
-            bx = cx + ww * 0.27
-            by = cy - hh * 0.26
-            b.sphere(
-                "Toilet porcelain bowl",
-                (bx, by, 0.28),
-                ww * 0.13,
-                m["paperwhite"],
-                scale=(0.8, 1.12, 0.65),
-            )
-            b.torus("Toilet seat", (bx, by, 0.48), ww * 0.105, 0.035, m["paperwhite"])
-            b.box(
-                "Toilet cistern",
-                (bx, by + hh * 0.12, 0.40),
-                (ww * 0.21, hh * 0.14, 0.56),
-                m["paperwhite"],
-                bevel=0.035,
-            )
-            b.box(
-                "Bathroom vanity",
-                (bx, cy + hh * 0.29, 0.39),
-                (ww * 0.28, hh * 0.24, 0.76),
-                m["maple"],
-                bevel=0.025,
-            )
-            b.cyl("Vanity washbasin", (bx, cy + hh * 0.29, 0.80), ww * 0.11, 0.055, m["paperwhite"])
-            b.torus("Washbasin rim", (bx, cy + hh * 0.29, 0.84), ww * 0.09, 0.025, m["paperwhite"])
-        elif kind == "bedroom":
-            b.box(
-                "Bed frame", (cx, cy, 0.19), (ww * 0.65, hh * 0.73, 0.32), m["walnut"], bevel=0.02
-            )
-            b.box(
-                "Bed mattress",
-                (cx, cy, 0.41),
-                (ww * 0.62, hh * 0.70, 0.21),
-                m["paperwhite"],
-                bevel=0.07,
-            )
-            b.box(
-                "Bed duvet",
-                (cx, cy - hh * 0.08, 0.56),
-                (ww * 0.62, hh * 0.50, 0.10),
-                surface("Blue woven duvet", (122, 155, 178), 0.95, 90, 0.02),
-                bevel=0.05,
-            )
-            b.box(
-                "Bed pillow",
-                (cx, cy + hh * 0.24, 0.60),
-                (ww * 0.48, hh * 0.15, 0.14),
-                m["paperwhite"],
-                bevel=0.09,
-            )
-        else:
-            for dx in (-0.29, 0.29):
-                b.box(
-                    "Storage cabinet",
-                    (cx + ww * dx, cy, 0.46),
-                    (ww * 0.29, hh * 0.76, 0.90),
-                    m["maple"],
-                    bevel=0.025,
-                )
-                for j in range(3):
-                    b.box(
-                        "Storage boxes",
-                        (cx + ww * dx, cy - hh * 0.23 + j * hh * 0.23, 0.96),
-                        (ww * 0.24, hh * 0.19, 0.12),
-                        m["kraft"],
-                        bevel=0.015,
-                    )
-    for x, y, w, h in P["wall_rects"]:
-        if max(w, h) < 60:
-            continue
-        cx, cy = xy((x + w / 2, y + h / 2))
-        b.box(
-            "Source floorplan partition",
-            (cx, cy, 0.42),
-            (w * S, h * S, 0.84),
-            m["cream_ptd"],
-            bevel=0.012,
-        )
-    x, y, w, h = P["target_room_bbox"]
-    cx, cy = xy((x + w / 2, y + h / 2))
-    fade_line(
-        "Green room selection",
-        rectangle(cx, cy, w * S, h * S, 1.5),
-        P["highlight_alpha"],
-        api,
-        (15, 180, 33),
-        0.055,
-    )
-    return result(
-        P["source_prompt"]
-        + (
-            " Use a detailed furnished cutaway apartment with recognizable functional "
-            "fixtures in every room."
-        ),
-        rooms=P["rooms"],
-        target=P["target_room_type"],
-        target_bbox=P["target_room_bbox"],
-        frame_cache="all",
-    )
-
-
 def farm_scene(P, m, api):
     n = max(c["row"] for c in P["cells"]) + 1
     cell = 12 / n
@@ -662,13 +420,14 @@ def farm_scene(P, m, api):
                 vertices=6,
             )
     b.mesh("Detailed corn leaves", verts, faces, leafmat)
+    agent_paint = calibrated_mat("Tractor paint", "G-47", P["objects"][0]["rgb"], noise=0.3)
     root = b.root("Green farm tractor")
     s = cell
     b.box(
         "Tractor chassis",
         (0, 0, 0.19 * s),
         (0.42 * s, 0.64 * s, 0.20 * s),
-        m["green"],
+        agent_paint,
         root,
         bevel=0.04 * s,
     )
@@ -676,7 +435,7 @@ def farm_scene(P, m, api):
         "Tractor engine hood",
         (0, 0.18 * s, 0.35 * s),
         (0.35 * s, 0.33 * s, 0.18 * s),
-        m["green"],
+        agent_paint,
         root,
         bevel=0.035 * s,
     )
@@ -692,7 +451,7 @@ def farm_scene(P, m, api):
         "Tractor roof",
         (0, -0.14 * s, 0.64 * s),
         (0.43 * s, 0.35 * s, 0.055 * s),
-        m["green"],
+        agent_paint,
         root,
         bevel=0.02 * s,
     )
@@ -735,19 +494,20 @@ def farm_scene(P, m, api):
             continue  # Background or thin red door fragment, not a pickup.
         x, y = xy(o["center"])
         if o["kind"] == "door":
+            gate_paint = calibrated_mat("Destination gate paint", "G-47", o["rgb"])
             for dx in (-0.32, 0.32):
                 b.box(
                     "Farm destination gate post",
                     (x + dx * s, y, 0.32 * s),
                     (0.065 * s, 0.09 * s, 0.64 * s),
-                    m["red"],
+                    gate_paint,
                     bevel=0.01,
                 )
             b.box(
                 "Red farm gate crossbar",
                 (x, y, 0.64 * s),
                 (0.71 * s, 0.10 * s, 0.07 * s),
-                m["red"],
+                gate_paint,
                 bevel=0.01,
             )
             b.box(
@@ -763,7 +523,7 @@ def farm_scene(P, m, api):
         else:
             crate = b.root("Colored harvest crate")
             crate.location = (x, y, 0.01)
-            color = st.tint("Harvest crate color", o["rgb"], 0.65)
+            color = calibrated_mat("Harvest crate color", "G-47", o["rgb"])
             for dx in (-0.19, 0.19):
                 b.box(
                     "Crate side", (dx * s, 0, 0.16 * s), (0.04 * s, 0.40 * s, 0.3 * s), color, crate
@@ -809,6 +569,7 @@ BUILDERS = {
     "craft_placement": placement_scene,
     "paint_sequence": paint_scene,
     "sewing_connections": thread_scene,
-    "furnished_floorplan": floorplan_scene,
+    # G-43 lives in its own module: icon-by-icon furniture recovered from the source.
+    "furnished_floorplan": furnished_floorplan_scene,
     "cornfield_vehicle": farm_scene,
 }

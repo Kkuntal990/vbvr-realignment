@@ -12,6 +12,7 @@ from pathlib import Path
 
 from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi
 from huggingface_hub.utils import disable_progress_bars
+from prompt_guard import carry_prompt, head_prompt_index, report_needs_prompt
 from review_release import validate
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,7 +65,8 @@ def prepare():
 
 def indexes(plan, units):
     text = io.StringIO()
-    writer = csv.DictWriter(text, fieldnames=COLUMNS)
+    # Rows may carry meta-only prompt fields (render_flags, prompt_review); the CSV keeps COLUMNS.
+    writer = csv.DictWriter(text, fieldnames=COLUMNS, extrasaction="ignore")
     writer.writeheader()
     writer.writerows(u["row"] for u in units)
     families = sorted({u["row"]["family"] for u in units})
@@ -168,6 +170,12 @@ def upload(api, plan):
                  and remote[u["row"]["video"]].lfs
                  and remote[u["row"]["video"]].lfs.sha256 == u["row"]["video_sha256"]}
     remaining = [u for u in plan["units"] if u["row"]["video"] not in published]
+    # The prompt column is owned by scripts/natural_prompts (tag natural-prompts-v2): keep
+    # HEAD's prompt for every unchanged clip and leave new or re-rendered clips blank.
+    prompt_index = head_prompt_index(api, REPO, info.sha)
+    needs_prompt: list[str] = []
+    for unit in plan["units"]:
+        carry_prompt(prompt_index, unit["row"], needs_prompt)
     parent = info.sha
     for start in range(0, len(remaining), 50):
         batch = remaining[start:start + 50]
@@ -189,6 +197,7 @@ def upload(api, plan):
         (STATE / "upload-progress.json").write_text(json.dumps(dict(revision=parent, uploaded=len(published),
             target=len(plan["units"])), indent=2) + "\n")
         print(f"Uploaded {len(published)}/{len(plan['units'])}; commit {parent}", flush=True)
+    report_needs_prompt(needs_prompt)
     verify(api, plan)
     from review_hf_code import sync
     sync(api, plan)

@@ -395,7 +395,18 @@ def render(args, P, card, api):
         **CLIMBING_BUILDERS,
         **KITCHEN_MATRIX_BUILDERS,
     }[card["review_scene"]]
+    if card.get("view_transform"):
+        P = dict(P, view_transform=card["view_transform"])
+    if card.get("base_color_map"):
+        # Measured per-colour albedo corrections (scripts/pilot_real/calibrate_colors.py):
+        # the view transform and lighting shift saturated colours, so the builder renders
+        # the albedo that *displays* as the recovered source colour.
+        P = dict(P, base_color_map=card["base_color_map"])
     bounds, audit, hdri, power = builder(P, m, api)
+    if P.get("base_color_map"):
+        audit["base_color_map"] = P["base_color_map"]
+    if P.get("view_transform"):
+        audit["view_transform"] = P["view_transform"]
     if card["review_scene"] in ("physical_analogy", "soap_regions", "paint_mixing"):
         audit["camera_plane"] = "cake"
     if audit.get("perspective_elevation") is not None:
@@ -479,6 +490,7 @@ def render(args, P, card, api):
             sensor_width_mm=36,
             elevation_deg=card["elevation"],
             projection=cam.data.type,
+            ortho_scale=cam.data.ortho_scale if cam.data.type == "ORTHO" else None,
             bounds=list(bounds),
         ),
         source_code_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),

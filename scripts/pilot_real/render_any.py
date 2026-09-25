@@ -23,6 +23,7 @@ import time
 from pathlib import Path
 
 import bpy
+import mathutils
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,6 +43,7 @@ MAX_SPAN_OPEN = 42.0  # a corridor, yard or warehouse floor is long; a bench is 
 CENTRE = [CANVAS / 2, CANVAS / 2]
 HEIGHTS: dict[str, float] = {}
 BUILT_W: list[float] = []
+ANSWER_RING: dict = {}  # G-160 answer_rings provenance
 
 
 def px(p):
@@ -125,7 +127,10 @@ def waypoint_roles(P: dict, lat: dict) -> dict:
     return roles
 
 
-def calibrate(P: dict, open_ground: bool = False, min_element: float | None = None) -> dict:
+def calibrate(
+    P: dict, open_ground: bool = False, min_element: float | None = None,
+    max_span: float | None = None,
+) -> dict:
     """Scale and centre the canvas so every task spans the same width in the world.
 
     Recovered extents run from 1.5 to 8 world units at the fixed canvas scale, against
@@ -153,6 +158,9 @@ def calibrate(P: dict, open_ground: bool = False, min_element: float | None = No
     # be both legible and confined to a table: on an open floor let the span run out to the
     # room, which is what those settings are for.
     ceiling = MAX_SPAN_OPEN if open_ground else MAX_SPAN
+    if max_span:
+        # A room has walls: a grid scaled past them starts its runs inside the plaster.
+        ceiling = min(ceiling, float(max_span))
     want = MIN_ELEMENT if min_element is None else float(min_element)
     factor = min(want / max(med, 1e-6), ceiling / span)
     factor = min(max(factor, 0.35), 6.0)
@@ -285,6 +293,639 @@ def bind_objects(P: dict, card: dict, m: dict) -> None:
             set_visible(root, present(o, f), f + 1)
 
 
+def bind_sorter(P: dict, card: dict, m: dict) -> list:
+    """Iced biscuits cut to the recorded silhouettes, each with its marked destination.
+
+    O-64 and O-65 record an `animal` per object and a polygon that IS the face outline,
+    so the biscuit is the silhouette. No destination is stored, but each object's own
+    polygon at its own final position is exactly the outline it must reach — the target
+    is derived from the answer rather than invented.
+    """
+    built = []
+    for i, o in enumerate(P.get("objects") or []):
+        poly = o.get("polygon") or []
+        if len(poly) < 3:
+            continue
+        cx, cy = centre(o, 0)
+        local = [((q[0] - cx) * S, -(q[1] - cy) * S) for q in poly]
+        root = b.root(f"Sorted biscuit {i}")
+        K.cookie(root, local, o.get("rgb", [220, 180, 140]), m)
+        for f in range(P["frames"]):
+            root.location = (*px(centre(o, f)), 0.04)
+            root.keyframe_insert("location", frame=f + 1)
+            set_visible(root, present(o, f), f + 1)
+        built.append(root)
+        built += K.destination(local, px(centre(o, P["frames"] - 1)),
+                               o.get("rgb", [220, 180, 140]),
+                               (o.get("animal") or f"{i + 1}").upper(), m)
+    return built
+
+
+VERT_LIFT = 0.0
+
+
+def upright(q):
+    """Map a canvas point onto a vertical plane standing on the floor.
+
+    `px` centres the canvas on the origin, so used directly every point lands at or
+    below z=0 and the scene renders underground. Canvas y already decreases upward in
+    `px`, so it is the right sign; it only needs lifting clear of the floor.
+    """
+    x, y = px(q)
+    return (x, 0.0, y + VERT_LIFT)
+
+
+def face_on(cam, built: list, fill: float) -> dict:
+    """Point the camera square at a vertical arrangement and fit its real extent."""
+    xs, zs = [], []
+    for ob in built:
+        if not hasattr(ob, "bound_box"):
+            continue
+        for corner in ob.bound_box:
+            world = ob.matrix_world @ mathutils.Vector(corner)
+            xs.append(world.x)
+            zs.append(world.z)
+    if not xs:
+        return {}
+    x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    span = max(x1 - x0, z1 - z0) / max(fill, 0.05)
+    lens = cam.data.lens
+    distance = span * lens / cam.data.sensor_width + 1.0
+    cam.location = (cx, -distance, cz)
+    cam.rotation_euler = (math.radians(82), 0.0, 0.0)
+    cam.location = (cx, -distance, cz + distance * 0.14)
+    return dict(plane="vertical", x_span=round(x1 - x0, 3), z_span=round(z1 - z0, 3),
+                distance=round(distance, 2))
+
+
+def bind_drop(P: dict, card: dict, m: dict) -> list:
+    """A ball falling vertically past a measured height post.
+
+    The family states its drop height in metres, and the recorded path is already a
+    pure vertical (measured: 1 px of horizontal travel against 509 px of fall), so the
+    post is a readable scale for a motion that is reproduced, not re-simulated.
+    """
+    built = []
+    phys = P.get("physics") or {}
+    objs = P.get("objects") or []
+    if not objs:
+        return built
+    pts = [upright(centre(o, f)) for o in objs for f in range(P["frames"])]
+    xs = [p[0] for p in pts]
+    zs = [p[2] for p in pts]
+    post_x = min(xs) - 1.4
+    top, bottom = max(zs), min(zs)
+    # The ball itself is rebuilt here so it rides the vertical plane, not the floor.
+    for i, o in enumerate(objs):
+        r = max(footprint(o, 0)) / 2 or 0.35
+        ball = b.sphere(f"Falling ball {i}", (0, 0, 0), r,
+                        st.tint("Rubber ball", o.get("rgb", [217, 59, 58]), 0.45))
+        for f in range(P["frames"]):
+            ball.location = upright(centre(o, f))
+            ball.keyframe_insert("location", frame=f + 1)
+            set_visible(ball, present(o, f), f + 1)
+        built.append(ball)
+    built.append(b.box("Height post", (post_x, 0.0, (top + bottom) / 2),
+                       (0.16, 0.16, top - bottom + 0.6),
+                       st.tint("Survey post", [232, 232, 228], 0.6), bevel=0.02))
+    marks = int(float(phys.get("initial_height_m") or card.get("drop_height_m") or 10)) or 10
+    for k in range(marks + 1):
+        z = bottom + (top - bottom) * k / marks
+        wide = k % 5 == 0
+        built.append(b.box("Height graduation", (post_x + 0.16, 0.0, z),
+                           (0.22 if wide else 0.13, 0.02, 0.04),
+                           b.mat("Graduation", (30, 30, 32) if wide else (110, 110, 112), 0.6),
+                           bevel=0))
+        if wide:
+            built.append(b.text(f"Height mark {k}", f"{k}m", (post_x - 0.55, 0.0, z), 0.30,
+                                b.mat("Height numeral", (30, 30, 32), 0.6), plane="XZ"))
+    return built
+
+
+def bind_tank(P: dict, card: dict, m: dict) -> list:
+    """A torch beam entering an aquarium and refracting at the waterline.
+
+    Everything is recorded: `ray_start`, `ray_hit`, `ray_end`, the boundary and the
+    refractive index. The two ray legs are drawn exactly as extracted — measured, they
+    give 53.5 deg in and 36.1 deg out, a ratio of 1.365 against the stated n = 1.43 —
+    so the angles annotated on screen are read off the geometry, never recomputed.
+    """
+    built = []
+    start, hit, end = P.get("ray_start"), P.get("ray_hit"), P.get("ray_end")
+    if not (start and hit and end):
+        return built
+    n = float(P.get("optical_coefficient") or 1.0)
+    A, H, B = upright(start), upright(hit), upright(end)
+    xs = [A[0], H[0], B[0]]
+    zs = [A[2], H[2], B[2]]
+    pad = (max(xs) - min(xs)) * 0.10
+    x0, x1 = min(xs) - pad, max(xs) + pad
+    z0, z1 = min(zs) - pad * 0.35, max(zs) + pad * 0.35
+    built += K.fish_tank(x0, x1, z0, z1, H[2], m)
+
+    beam_in = b.mat("Torch beam", (255, 244, 198), 0.1, emission=9.0)
+    beam_out = b.mat("Refracted beam", (150, 216, 255), 0.1, emission=11.0)
+    r = (x1 - x0) * 0.022
+    # The refracted leg travels through the water body; drawn at the same depth it is
+    # swallowed by the transmissive volume. Both legs ride just inside the front glass
+    # so the path stays readable, which is the whole point of the shot.
+    FRONT = -0.08
+    A = (A[0], FRONT, A[2]); H = (H[0], FRONT, H[2]); B = (B[0], FRONT, B[2])
+    built.append(b.tube("Incident beam", [A, H], r, beam_in))
+    built.append(b.tube("Refracted beam", [H, B], r * 1.25, beam_out))
+    # The beam must reach the glass, so extend it to the tank wall if it stops short.
+    import mathutils as _mu
+    dvec = (_mu.Vector(B) - _mu.Vector(H))
+    if dvec.length > 1e-6:
+        far = _mu.Vector(H) + dvec.normalized() * (x1 - x0) * 1.2
+        built.append(b.tube("Refracted beam to wall", [B, tuple(far)], r * 1.25, beam_out))
+    built.append(b.sphere("Entry point", H, r * 2.0,
+                          b.mat("Entry glow", (255, 255, 240), 0.1, emission=16.0)))
+    built += K.torch(A, H, m, length=(x1 - x0) * 0.22)
+
+    # The normal, and the two angles the task is actually about.
+    top = (H[0], H[1], H[2] + (z1 - z0) * 0.34)
+    bot = (H[0], H[1], H[2] - (z1 - z0) * 0.34)
+    dash = b.mat("Surface normal", (250, 250, 248), 0.4, emission=1.2)
+    for k in range(11):
+        t0, t1 = k / 11.0, (k + 0.55) / 11.0
+        p0 = tuple(top[i] + (bot[i] - top[i]) * t0 for i in range(3))
+        p1 = tuple(top[i] + (bot[i] - top[i]) * t1 for i in range(3))
+        built.append(b.tube("Normal dash", [p0, p1], r * 0.45, dash))
+
+    def arc(p_from, up, label, rgb, radius):
+        v = mathutils.Vector((p_from[0] - H[0], 0.0, p_from[2] - H[2])).normalized()
+        nrm = mathutils.Vector((0.0, 0.0, 1.0 if up else -1.0))
+        steps = 22
+        pts = []
+        for k in range(steps + 1):
+            t = k / steps
+            d = (nrm.lerp(v, t)).normalized() * radius
+            pts.append((H[0] + d.x, H[1], H[2] + d.z))
+        built.append(b.tube(f"Angle arc {label}", pts, r * 0.5,
+                            b.mat(f"Angle ink {label}", rgb, 0.4, emission=1.6)))
+        mid = pts[len(pts) // 2]
+        deg = math.degrees(nrm.angle(v))
+        built.append(b.text(f"Angle label {label}",
+                            f"{label} {deg:.0f}\u00b0",
+                            (mid[0] + radius * 0.34, mid[1], mid[2] + radius * 0.18),
+                            radius * 0.42,
+                            b.mat(f"Angle text {label}", rgb, 0.4, emission=1.2), plane="XZ"))
+
+    arc(A, True, "i", (255, 214, 120), (x1 - x0) * 0.13)
+    arc(B, False, "r", (150, 214, 255), (x1 - x0) * 0.17)
+    built.append(b.text("Refractive index", f"n = {n:g}",
+                        (x0 + (x1 - x0) * 0.06, 0.0, z1 - (z1 - z0) * 0.07),
+                        (x1 - x0) * 0.055,
+                        b.mat("Index text", (248, 248, 244), 0.4, emission=0.9), plane="XZ"))
+    return built
+
+
+_FONTS: dict = {}
+
+
+def bundled_font(name: str):
+    """A font that ships inside Blender itself, so the cluster has it too.
+
+    The default text font fills the theta glyph wrongly (a filled lower half and an
+    open top); Noto Sans Math, bundled with every Blender install, draws it correctly.
+    """
+    if name not in _FONTS:
+        path = Path(bpy.utils.resource_path("LOCAL")) / "datafiles" / "fonts" / name
+        _FONTS[name] = bpy.data.fonts.load(str(path)) if path.exists() else None
+    return _FONTS[name]
+
+
+def show_tree(ob, on: bool, frame: int) -> None:
+    """set_visible for an assembly: Blender does not hide children with their parent."""
+    for x in [ob, *ob.children_recursive]:
+        set_visible(x, on, frame)
+
+
+def ink_stroke(name, p0, p1, width, mat, z):
+    """A straight ink line drawn on the paper between two canvas points."""
+    (x0, y0), (x1, y1) = px(p0), px(p1)
+    length = math.hypot(x1 - x0, y1 - y0)
+    ob = b.box(name, ((x0 + x1) / 2, (y0 + y1) / 2, z), (max(length, 1e-4), width, 0.0006),
+               mat, bevel=0)
+    ob.rotation_euler.z = math.atan2(y1 - y0, x1 - x0)
+    return ob
+
+
+def ink_arrowhead(name, tip, toward, size, mat, z):
+    """A filled arrowhead with its point at `tip`, aimed away from `toward`."""
+    (tx, ty), (fx, fy) = px(tip), px(toward)
+    a = math.atan2(ty - fy, tx - fx)
+    ux, uy, nx, ny = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
+    verts = [(0.0, 0.0, 0.0),
+             (-size * ux + 0.42 * size * nx, -size * uy + 0.42 * size * ny, 0.0),
+             (-size * ux - 0.42 * size * nx, -size * uy - 0.42 * size * ny, 0.0)]
+    root = b.root(name, (tx, ty, z))
+    b.mesh(name + " body", verts, [(0, 1, 2)], mat, root)
+    return root
+
+
+CANVAS_FACE = -0.20  # stretched canvas face, in front of a wall at y=0
+
+
+def trace_progress(P: dict) -> tuple[list, list]:
+    """The outline the source draws, as one path plus how far along it each frame is.
+
+    The extractor records a partly drawn outline as the CONTOUR of a thick red stroke,
+    which runs out along the stroke and back, so its length is about twice the drawn
+    part; once the loop closes it collapses to the single closed outline. Progress is
+    therefore contour length / (2 x final length) until the final outline appears, and
+    the drawing direction is read off the contour's far end rather than assumed.
+    """
+    ann = polyline_frames(P) or []
+    frames = [(a[0].get("polygon") if isinstance(a[0], dict) else a[0]) if a else None for a in ann]
+    fin = next((p for p in reversed(frames) if p), None)
+    if not fin or len(fin) < 3:
+        return [], []
+
+    def length(p):
+        return sum(math.dist(p[i], p[i + 1]) for i in range(len(p) - 1))
+
+    total = length(fin)
+    fwd = list(fin) + [fin[0]]
+    rev = [fin[0]] + list(reversed(fin[1:])) + [fin[0]]
+
+    def at(path, s):
+        acc = 0.0
+        for i in range(len(path) - 1):
+            d = math.dist(path[i], path[i + 1])
+            if acc + d >= s:
+                t = (s - acc) / max(d, 1e-9)
+                return (path[i][0] + (path[i + 1][0] - path[i][0]) * t,
+                        path[i][1] + (path[i + 1][1] - path[i][1]) * t)
+            acc += d
+        return tuple(path[-1])
+
+    prog, best = [], 0.0
+    for p in frames:
+        if not p:
+            v = 0.0
+        elif p == fin:
+            v = 1.0
+        else:
+            v = min(1.0, length(p) / (2 * total))
+        best = max(best, v)
+        prog.append(best)
+    # Direction: at a frame part-way round, the contour point farthest from the start
+    # is the pen; whichever traversal puts the pen there is the one the source drew.
+    path = fwd
+    for p, v in zip(frames, prog):
+        if p and 0.15 < v < 0.45:
+            tip = max(p, key=lambda q: math.dist(q, fin[0]))
+            if math.dist(tip, at(rev, v * total)) < math.dist(tip, at(fwd, v * total)):
+                path = rev
+            break
+    return path, prog
+
+
+def bind_wall_canvas(P: dict, card: dict, m: dict) -> list:
+    """The recorded shapes as a painting on a stretched canvas hanging on a studio wall.
+
+    The canvas is the source frame: every shape keeps its outline and its painter's
+    order, so which one is topmost — the answer — is reproduced, not restaged. The red
+    outline is then painted round the top shape by a brush that follows the source's
+    own trace, frame by frame, in the direction the source drew it.
+    """
+    built = []
+    span = CANVAS * S
+    zc = VERT_LIFT
+    yf = CANVAS_FACE
+    linen = b.mat("Primed canvas", (240, 237, 228), 0.88, noise=0.45)
+    canvas = b.box("Stretched canvas", (0.0, yf / 2, zc), (span, -yf, span), linen, bevel=0.012)
+    built.append(canvas)
+    # Painted shapes, flat films laid on in the recorded order (later = nearer = on top).
+    objs = [o for o in (P.get("objects") or []) if len(o.get("polygon") or []) >= 3]
+    film = 0.0022
+    for i, o in enumerate(objs):
+        if o.get("shape") == "circle" and o.get("bbox"):
+            bx, by, bw, bh = o["bbox"]
+            cx, cy = bx + bw / 2, by + bh / 2
+            poly = [(cx + bw / 2 * math.cos(2 * math.pi * k / 96),
+                     cy + bh / 2 * math.sin(2 * math.pi * k / 96)) for k in range(96)]
+        else:
+            poly = o["polygon"]
+        pts = [upright(q) for q in poly]
+        y0, y1 = yf - film * (i + 1), yf - film * i + 0.0004
+        n = len(pts)
+        verts = [(x, y0, z) for x, _, z in pts] + [(x, y1, z) for x, _, z in pts]
+        faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]
+        faces += [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)]
+        paint = st.tint(f"Oil paint {i}", o.get("rgb", [200, 190, 170]), 0.34, noise=0.12)
+        built.append(b.mesh(f"Painted shape {i}", verts, faces, paint))
+    face = yf - film * len(objs)
+    # The outline, painted on progressively along the source's own trace.
+    path, prog = trace_progress(P)
+    frames = P["frames"]
+    if path:
+        red = b.mat("Cadmium red", (206, 22, 18), 0.32)
+        r = float(card.get("stroke_px", 4.0)) * S
+        pts3 = [upright(q) for q in path]
+        stroke = b.tube("Outline stroke", [(x, face - r * 0.35, z) for x, _, z in pts3], r, red)
+        cu = stroke.data
+        cu.bevel_factor_mapping_end = "SPLINE"
+        cu.use_fill_caps = True
+        f0 = next((f for f, v in enumerate(prog) if v > 0), frames)
+        for f in range(frames):
+            cu.bevel_factor_end = max(prog[min(f, len(prog) - 1)], 0.002)
+            cu.keyframe_insert("bevel_factor_end", frame=f + 1)
+            set_visible(stroke, f >= f0, f + 1)
+        built.append(stroke)
+        built.append(brush_follow(path, prog, face, f0, frames, m))
+    return built
+
+
+def brush_follow(path: list, prog: list, face: float, f0: int, frames: int, m: dict):
+    """A round brush loaded with red, its tip riding the drawn end of the outline."""
+    wood = b.mat("Brush handle", (26, 30, 36), 0.35)
+    ferrule = m.get("steel") or b.mat("Ferrule", (190, 190, 186), 0.25, metal=1)
+    hair = b.mat("Loaded bristle", (186, 26, 20), 0.5)
+    root = b.root("Paint brush")
+    b.lathe("Brush bristles", [(0.0, 0.004), (0.03, 0.022), (0.13, 0.034), (0.17, 0.032)], hair, root)
+    b.lathe("Brush ferrule", [(0.16, 0.036), (0.34, 0.040), (0.36, 0.036)], ferrule, root)
+    b.lathe("Brush handle", [(0.35, 0.034), (0.55, 0.042), (1.25, 0.030), (1.30, 0.0)], wood, root)
+    axis = mathutils.Vector((0.42, -0.78, -0.46)).normalized()
+    root.rotation_euler = axis.to_track_quat("Z", "Y").to_euler()
+    lengths = [0.0]
+    for i in range(len(path) - 1):
+        lengths.append(lengths[-1] + math.dist(path[i], path[i + 1]))
+    total = lengths[-1] or 1.0
+
+    def point(v):
+        s = v * total
+        for i in range(len(path) - 1):
+            if lengths[i + 1] >= s:
+                t = (s - lengths[i]) / max(lengths[i + 1] - lengths[i], 1e-9)
+                return (path[i][0] + (path[i + 1][0] - path[i][0]) * t,
+                        path[i][1] + (path[i + 1][1] - path[i][1]) * t)
+        return path[-1]
+
+    done = next((f for f, v in enumerate(prog) if v >= 1.0), frames)
+    for f in range(frames):
+        v = prog[min(f, len(prog) - 1)]
+        x, _, z = upright(point(v))
+        # Poised just off the canvas before the first touch; lifted clear once closed.
+        lift = 0.0
+        if f < f0:
+            lift = min(0.35, 0.05 * (f0 - f))
+        elif f > done:
+            lift = min(0.45, 0.06 * (f - done))
+        root.location = (x + axis.x * lift, face + axis.y * lift - 0.004, z + axis.z * lift)
+        root.keyframe_insert("location", frame=f + 1)
+    return root
+
+
+def bind_paper_ray(P: dict, card: dict, m: dict) -> list:
+    """O-18 as a worked optics sheet: rays inked on paper lying on a desk.
+
+    Owner review: the tank staging failed; a realistic sheet on a table with the ray
+    drawn on it is what the abstract actually is. Every mark comes from the recorded
+    state and the source frames: the boundary and its hatching, the incident ray, the
+    short normal tick, the angle arc with its printed label (read off each sample's own
+    frames — 55/76/41/20/44 deg — and shown for the same 13 frames as the source), and
+    the red refracted ray, whose tip is replayed frame by frame from `red_annotations`
+    so it grows exactly as the source draws it. Nothing lies along the answer direction
+    before the ray exists: a ruler there would give the answer away at frame 0.
+    """
+    built = []
+    A, H, E = P.get("ray_start"), P.get("ray_hit"), P.get("ray_end")
+    if not (A and H and E):
+        return built
+    frames = P["frames"]
+    unit = S
+    bnd = P.get("boundary") or [0, H[1] / 2, 511, H[1] / 2]
+    # The boundary is recorded on the native 512 grid; the rays on the 1024 canvas.
+    by = bnd[1] * 2.0 if abs(bnd[1] * 2.0 - H[1]) < abs(bnd[1] - H[1]) else bnd[1]
+    zp = 0.012
+
+    paper = b.mat("Cartridge paper", (244, 241, 231), 0.92, noise=0.25)
+    under = b.mat("Under sheet", (236, 232, 220), 0.93, noise=0.2)
+    grid = b.mat("Graph ruling", (176, 198, 212), 0.8)
+    black = b.mat("Black drawing ink", (24, 24, 28), 0.45)
+    pencil = b.mat("Graphite", (96, 96, 102), 0.6)
+    blue = b.mat("Blue drawing ink", (30, 58, 196), 0.4)
+    red = b.mat("Red drawing ink", (204, 30, 32), 0.4)
+
+    cx, cy = px([512, 512])
+    side = 1024 * unit
+    sheet2 = b.box("Under sheet", (cx + side * 0.03, cy - side * 0.02, zp / 2 - 0.002),
+                   (side * 1.08, side * 1.06, zp - 0.004), under, bevel=0)
+    sheet2.rotation_euler.z = math.radians(-2.5)
+    built += [sheet2, b.box("Optics worksheet", (cx, cy, zp / 2), (side * 1.06, side * 1.06, zp),
+                             paper, bevel=0)]
+    for k in range(0, 1025, 64):
+        built.append(ink_stroke("Grid rule", [k, 0], [k, 1024], 1.3 * unit, grid, zp + 0.0003))
+        built.append(ink_stroke("Grid rule", [0, k], [1024, k], 1.3 * unit, grid, zp + 0.0003))
+
+    built.append(ink_stroke("Boundary line", [0, by], [1024, by], 5.0 * unit, black, zp + 0.0010))
+    for x in range(8, 1024, 22):
+        built.append(ink_stroke("Boundary hatch", [x, by + 5], [x + 11, by + 19], 1.8 * unit,
+                                pencil, zp + 0.0008))
+    built.append(ink_stroke("Normal tick", [H[0], H[1] - 36], [H[0], H[1] + 36], 2.2 * unit,
+                            pencil, zp + 0.0009))
+
+    d = math.hypot(H[0] - A[0], H[1] - A[1]) or 1.0
+    base = [H[0] - (H[0] - A[0]) / d * 20, H[1] - (H[1] - A[1]) / d * 20]
+    built.append(ink_stroke("Incident ray", A, base, 6.5 * unit, blue, zp + 0.0014))
+    built.append(ink_arrowhead("Incident arrowhead", H, A, 24 * unit, blue, zp + 0.0016))
+
+    sid = str(P.get("sample", "00000"))
+    deg = (card.get("angle_labels") or {}).get(sid)
+    shown = int(card.get("label_frames", 13))
+    a_norm = math.atan2(-1.0, 0.0)
+    a_ray = math.atan2(A[1] - H[1], A[0] - H[0])
+    r = 60.0
+    arc = []
+    for k in range(25):
+        t = a_norm + (a_ray - a_norm) * k / 24
+        q = px([H[0] + r * math.cos(t), H[1] + r * math.sin(t)])
+        arc.append((q[0], q[1], zp + 0.0015))
+    arc_ob = b.tube("Angle arc", arc, 1.6 * unit, black)
+    label = None
+    if deg is not None:
+        lx, ly = px([H[0] + 150, H[1] - 44])
+        label = b.text("Angle label", f"θ = {deg}°", (lx, ly, zp + 0.0015),
+                       40 * unit, b.mat("Label ink", (6, 6, 8), 0.85), plane="XY")
+        font = bundled_font("NotoSansMath-Regular.woff2")
+        if font is not None:
+            label.data.font = font
+    for f in range(frames):
+        on = f < shown
+        set_visible(arc_ob, on, f + 1)
+        if label is not None:
+            set_visible(label, on, f + 1)
+    built.append(arc_ob)
+    if label is not None:
+        built.append(label)
+
+    n = P.get("optical_coefficient")
+    built.append(b.text("Air note", "AIR", (*px([74, by - 58]), zp + 0.0012), 28 * unit,
+                        pencil, plane="XY"))
+    if n is not None:
+        built.append(b.text("Glass note", f"GLASS  n = {n:g}", (*px([170, by + 62]), zp + 0.0012),
+                            28 * unit, pencil, plane="XY"))
+    for ob in built[-2:]:
+        if getattr(ob, "type", "") == "FONT" and bundled_font("NotoSansMath-Regular.woff2"):
+            ob.data.font = bundled_font("NotoSansMath-Regular.woff2")
+
+    tips = []
+    for ann in P.get("red_annotations") or []:
+        pts = [q for a in (ann or []) for q in a.get("polygon", [])]
+        tips.append(max(pts, key=lambda q: (q[0] - H[0]) ** 2 + (q[1] - H[1]) ** 2) if pts else None)
+    tips += [tips[-1] if tips else None] * max(0, frames - len(tips))
+    (hx, hy), (ex, ey) = px(H), px(E)
+    ang = math.atan2(ey - hy, ex - hx)
+    full = math.hypot(ex - hx, ey - hy) or 1.0
+    ray = b.root("Refracted ray", (hx, hy, zp + 0.0014))
+    ray.rotation_euler.z = ang
+    b.box("Refracted ink", (full / 2, 0, 0), (full, 6.5 * unit, 0.0006), red, ray, bevel=0)
+    head = b.root("Refracted arrowhead", (hx, hy, zp + 0.0016))
+    head.rotation_euler.z = ang
+    s24 = 24 * unit
+    b.mesh("Refracted arrowhead body",
+           [(0, 0, 0), (-s24, 0.42 * s24, 0), (-s24, -0.42 * s24, 0)], [(0, 1, 2)], red, head)
+    pen = b.root("Drawing pen", (hx, hy, zp))
+    L = 330 * unit
+    b.cyl("Pen nib", (0, 0, 0.035 * L), 0.018 * L, 0.07 * L, red, pen)
+    b.lathe("Pen cone", [(0.0, 0.020 * L), (0.10 * L, 0.050 * L), (0.16 * L, 0.052 * L)],
+            b.mat("Pen grip", (40, 42, 46), 0.5), pen)
+    b.cyl("Pen barrel", (0, 0, 0.52 * L), 0.050 * L, 0.72 * L,
+          b.mat("Pen barrel", (236, 236, 232), 0.3), pen)
+    b.cyl("Pen cap end", (0, 0, 0.94 * L), 0.053 * L, 0.12 * L, red, pen)
+    b.box("Pen clip", (0.058 * L, 0, 0.74 * L), (0.012 * L, 0.03 * L, 0.34 * L),
+          b.mat("Pen clip", (200, 202, 206), 0.25, metal=0.8), pen, bevel=0)
+    pen.rotation_euler = (math.radians(-38), 0.0, math.radians(-40))
+    for f in range(frames):
+        tip = tips[f]
+        on = tip is not None
+        if on:
+            tx, ty = px(tip)
+            length = min(full, math.hypot(tx - hx, ty - hy))
+            ray.scale = (max(length, 1e-4) / full, 1, 1)
+            head.location = (hx + length * math.cos(ang), hy + length * math.sin(ang), zp + 0.0016)
+            pen.location = (head.location.x, head.location.y, zp + 0.0005)
+        ray.keyframe_insert("scale", frame=f + 1)
+        head.keyframe_insert("location", frame=f + 1)
+        pen.keyframe_insert("location", frame=f + 1)
+        show_tree(ray, on, f + 1)
+        show_tree(head, on, f + 1)
+        show_tree(pen, on, f + 1)
+    built += [ray, head, pen]
+
+    steel = b.mat("Steel rule", (196, 198, 202), 0.25, metal=0.85)
+    built.append(b.box("Steel rule", (cx - side * 0.05, cy - side * 0.62, 0.012),
+                       (side * 0.9, side * 0.06, 0.012), steel, bevel=0.002))
+    for k in range(31):
+        x = cx - side * 0.5 + k * side * 0.03
+        built.append(b.box("Rule mark", (x, cy - side * 0.62 + side * 0.018, 0.0186),
+                           (0.004, side * (0.022 if k % 5 else 0.034), 0.0008), black, bevel=0))
+    built.append(b.cyl("Pencil", (cx + side * 0.62, cy + side * 0.10, 0.05), 0.045,
+                       side * 0.42, b.mat("Pencil paint", (232, 184, 44), 0.4), axis="Y"))
+    built.append(b.box("Eraser", (cx + side * 0.64, cy - side * 0.30, 0.06),
+                       (side * 0.08, side * 0.05, 0.12), b.mat("Eraser", (236, 150, 150), 0.8),
+                       bevel=0.02))
+    prot = b.root("Protractor", (cx + side * 0.36, cy + side * 0.64, 0.004))
+    b.lathe("Protractor disc", [(0.0, side * 0.16), (0.004, side * 0.16), (0.004, 0.0)],
+            b.mat("Frosted acrylic", (220, 232, 236), 0.35), prot)
+    built.append(prot)
+    return built
+
+
+def frame_rect(cam, x0: float, y0: float, x1: float, y1: float, elevation: float,
+               fill: float) -> dict:
+    """Fit a flat rectangle lying on the desk into frame at the given elevation."""
+    from bpy_extras.object_utils import world_to_camera_view
+    target = mathutils.Vector(((x0 + x1) / 2, (y0 + y1) / 2, 0.0))
+    ang = math.radians(elevation)
+    direction = mathutils.Vector((0.0, -math.cos(ang), math.sin(ang)))
+    corners = [mathutils.Vector((x, y, 0.0)) for x in (x0, x1) for y in (y0, y1)]
+    margin = (1 - fill) / 2
+
+    def fits(dist):
+        cam.location = target + direction * dist
+        cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+        bpy.context.view_layer.update()
+        pts = [world_to_camera_view(bpy.context.scene, cam, c) for c in corners]
+        return all(p.z > 0 and margin <= p.x <= 1 - margin and margin <= p.y <= 1 - margin
+                   for p in pts)
+
+    lo, hi = 0.2, 400.0
+    for _ in range(44):
+        mid = (lo + hi) / 2
+        if fits(mid):
+            hi = mid
+        else:
+            lo = mid
+    fits(hi)
+    cam.data.clip_end = 800
+    return dict(plane="paper", distance=round(hi, 2), elevation=elevation)
+
+
+def bind_manometer(P: dict, card: dict, m: dict) -> list:
+    """Three connected glass tubes whose fluid columns replay the recorded levels."""
+    built = []
+    cols = P.get("fluid_columns") or []
+    if not cols:
+        return built
+    rgb = P.get("fluid_color", [75, 75, 253])
+    glass = b.mat("Borosilicate tube", (228, 234, 238), 0.06, transmission=0.9)
+    fluid = st.tint("Coloured fluid", rgb, 0.18)
+    bore = float(card.get("tube_bore", 22.0)) * S
+    base_y = min(min(c["levels_y"]) for c in cols)
+    floor_y = max(max(c["levels_y"]) for c in cols)
+    zb = upright([0, floor_y])[2]
+    zt = upright([0, base_y])[2]
+    for i, c in enumerate(cols):
+        x = upright([c["x"], 0])[0]
+        built.append(b.cyl(f"Glass tube {i}", (x, 0, (zb + zt) / 2 + 0.6),
+                           bore, abs(zt - zb) + 1.8, glass))
+        col = b.cyl(f"Fluid column {i}", (x, 0, zb), bore * 0.88, 1.0, fluid)
+        for f in range(P["frames"]):
+            level = upright([0, c["levels_y"][min(f, len(c["levels_y"]) - 1)]])[2]
+            h = max(0.02, level - zb)
+            col.scale = (1, 1, h)
+            col.location = (x, 0, zb + h / 2)
+            col.keyframe_insert("scale", frame=f + 1)
+            col.keyframe_insert("location", frame=f + 1)
+        built.append(col)
+        built.append(b.text(f"Tube label {i}", chr(65 + i), (x, 0, zb - 0.45), 0.30,
+                            b.mat("Tube label", (32, 32, 34), 0.6), plane="XZ"))
+    # The manifold that makes them one apparatus rather than three separate tubes.
+    x0, x1 = upright([cols[0]["x"], 0])[0], upright([cols[-1]["x"], 0])[0]
+    built.append(b.cyl("Connecting manifold", ((x0 + x1) / 2, 0, zb - 0.22),
+                       bore * 0.9, abs(x1 - x0) + bore * 2, glass, axis="X"))
+    return built
+
+
+def bind_spin(P: dict, card: dict, m: dict) -> list:
+    """Rigid plates turning about their own centroids by the recorded angle."""
+    built = []
+    total = float(P.get("rotation_degrees", 0)) * float(P.get("rotation_sign", 1))
+    for i, o in enumerate(P.get("objects") or []):
+        poly = o.get("polygon") or []
+        if len(poly) < 3:
+            continue
+        cx, cy = o["center"]
+        g = float(card.get("plate_scale", 1.0))
+        local = [((q[0] - cx) * S * g, -(q[1] - cy) * S * g) for q in poly]
+        root = b.root(f"Turning plate {i}", (*px([cx, cy]), 0.0))
+        K.prism(f"Rigid source plate {i}", local, 0.04, float(card.get("plate_thickness", 0.26)),
+                st.tint(f"Plate {i}", o.get("rgb", [200, 80, 200]), 0.45), root)
+        K.prism(f"Plate face inlay {i}", [(x * 0.82, y * 0.82) for x, y in local],
+                0.26, 0.30, st.tint(f"Inlay {i}", [246, 244, 238], 0.5), root)
+        for f in range(P["frames"]):
+            t = f / max(P["frames"] - 1, 1)
+            root.rotation_euler = (0, 0, math.radians(total * t))
+            root.keyframe_insert("rotation_euler", frame=f + 1)
+        built.append(root)
+    return built
+
+
 def bind_canvas(P: dict, card: dict, m: dict) -> list:
     """Stage the recorded shapes as paint on a stretched canvas.
 
@@ -364,14 +1005,38 @@ SCATTER_RGB = [
 ]
 
 
-def bind_loops(P: dict, card: dict, m: dict) -> list:
-    """Stage overlapping regions as real loops lying on the surface.
+def tape_loop(name: str, ring: list, width: float, z0: float, material) -> list:
+    """A closed loop of floor-marking tape: one straight strip per recorded edge.
 
-    The region polygons are the answer's geometry, so they are traced exactly; what
-    changes is that a loop is a real hoop you can see through, not a filled slab that
-    buries the items it is supposed to contain. A recorded region that lies inside two
-    others is their intersection — it is drawn by the overlap itself, never as a third
-    object on top.
+    Strips run a little past each corner so neighbours overlap the way hand-laid tape
+    does; each sits a hair above the last so the overlaps never z-fight.
+    """
+    t = 0.006
+    made = []
+    for k in range(len(ring)):
+        (ax, ay), (cx, cy) = ring[k], ring[(k + 1) % len(ring)]
+        L = math.hypot(cx - ax, cy - ay) or 1e-6
+        ux, uy = (cx - ax) / L, (cy - ay) / L
+        nx, ny = -uy * width / 2, ux * width / 2
+        ext = width * 0.35
+        a = (ax - ux * ext, ay - uy * ext)
+        c = (cx + ux * ext, cy + uy * ext)
+        z = z0 + k * 0.0008
+        quad = [(a[0] - nx, a[1] - ny), (a[0] + nx, a[1] + ny), (c[0] + nx, c[1] + ny), (c[0] - nx, c[1] - ny)]
+        verts = [(x, y, z) for x, y in quad] + [(x, y, z + t) for x, y in quad]
+        faces = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        made.append(b.mesh(f"{name} strip {k}", verts, faces, material))
+    return made
+
+
+def bind_loops(P: dict, card: dict, m: dict) -> list:
+    """Stage overlapping regions as loops of tape laid flat on the surface.
+
+    The region polygons are the answer's geometry, so they are traced exactly. Two
+    solid hoops cannot occupy the same space where they cross, so each loop is flat
+    marking tape instead, and the second loop's tape simply lies over the first. A
+    recorded region that lies inside two others is their intersection — it is drawn by
+    the overlap itself, never as a third object on top.
     """
     objs = P.get("objects") or []
     polys = [o.get("polygon") or [] for o in objs]
@@ -384,14 +1049,12 @@ def bind_loops(P: dict, card: dict, m: dict) -> list:
             continue  # the intersection region: the two hoops already describe it
         keep.append(i)
     built = []
-    r = float(card.get("loop_radius", 9.0)) * S
-    for i in keep:
+    w = float(card.get("tape_width", 24.0)) * S
+    for layer, i in enumerate(keep):
         o = objs[i]
         ring = [px(q) for q in o["polygon"]]
-        coords = [(x, y, r) for x, y in ring] + [(ring[0][0], ring[0][1], r)]
-        built.append(
-            b.tube(f"Loop {i}", coords, r, st.tint(f"Loop {i}", o.get("rgb", [200, 80, 60]), 0.35))
-        )
+        tape = st.tint(f"Marking tape {i}", o.get("rgb", [200, 80, 60]), 0.58, noise=0.10)
+        built += tape_loop(f"Tape loop {i}", ring, w, 0.001 + layer * 0.02, tape)
     return built
 
 
@@ -416,6 +1079,10 @@ def bind_lattice(P: dict, lat: dict, card: dict, m: dict) -> list:
     built = []
     rows, cols, pw, ph = lat["rows"], lat["cols"], lat["pw"], lat["ph"]
     roles = waypoint_roles(P, lat)
+    if not card.get("stop_numbers", True):
+        # The numerals are the solution's visiting order. Where the source shows plain
+        # stops (G-16's blue blocks), printing them would hand over part of the answer.
+        roles = {rc: dict(spec, label="") for rc, spec in roles.items()}
     cw, ch = pw * S, ph * S
     line = st.tint("Lane paint", [196, 198, 200], 0.72, noise=0.12)
 
@@ -453,7 +1120,8 @@ def bind_lattice(P: dict, lat: dict, card: dict, m: dict) -> list:
     for c in P.get("cells") or []:
         if c.get("blocked"):
             x, y = centre(c["row"], c["col"])
-            built += K.waypoint(card["kit"], "blocked", "", (x, y), min(cw, ch), m)
+            built += K.waypoint(card["kit"], "blocked", "", (x, y), min(cw, ch), m,
+                            style=card.get("waypoint_style", "station"))
 
     for (r, c), spec in roles.items():
         x, y = centre(r, c)
@@ -464,6 +1132,7 @@ def bind_lattice(P: dict, lat: dict, card: dict, m: dict) -> list:
             (x, y),
             min(cw, ch),
             m,
+            style=card.get("waypoint_style", "station"),
             rgb=next(
                 (
                     cc.get("rgb")
@@ -558,12 +1227,20 @@ def bind_extras(P: dict, card: dict, m: dict) -> list:
             )
         )
     # Numeric displays: a real instrument face carrying the recorded reading.
-    for i, num in enumerate(P.get("numbers", []) or []):
+    nums = P.get("numbers", []) or []
+    # Scales stand at the recorded numeral positions; where numerals sit close, shrink every
+    # scale so the nearest pair keeps a clear gap instead of merging.
+    centres = [px([n["bbox"][0] + n["bbox"][2] / 2, n["bbox"][1] + n["bbox"][3] / 2]) for n in nums]
+    gap = min((math.dist(a, c) for i, a in enumerate(centres) for c in centres[i + 1:]), default=0.0)
+    for i, num in enumerate(nums):
         bx = num["bbox"]
-        x, y = px([bx[0] + bx[2] / 2, bx[1] + bx[3] / 2])
+        x, y = centres[i]
         w, h = bx[2] * S, bx[3] * S
         if card.get("layout") == "weighing":
-            built += K.scale(None, x, y, w, h, num.get("text", ""), num.get("rgb"), m, seed=i)
+            d = max(w, h) * float(card.get("scale_size", 1.25))
+            if gap:
+                d = min(d, gap / 1.45)
+            built += K.scale(None, x, y, w, h, num.get("text", ""), num.get("rgb"), m, seed=i, size=d)
             continue
         built.append(
             b.box(
@@ -584,7 +1261,9 @@ def bind_extras(P: dict, card: dict, m: dict) -> list:
         )
     # Crossing lines: real rope or string lying on the surface. Nothing consumed
     # `segments` before, so these families rendered with their lines absent entirely.
-    for i, seg in enumerate(P.get("segments", []) or []):
+    if card.get("layout") == "rope_lines":
+        built += bind_ropes(P, card, m)
+    for i, seg in enumerate([] if card.get("layout") == "rope_lines" else (P.get("segments", []) or [])):
         (ax, ay), (bx, by) = px(seg[0]), px(seg[1])
         r = float(card.get("rope_radius", 7.0)) * S
         rgb = card.get("rope_rgb", [[214, 186, 130], [186, 92, 72]])[i % 2]
@@ -665,6 +1344,92 @@ def polyline_frames(P: dict):
     return None
 
 
+def bind_ropes(P: dict, card: dict, m: dict) -> list:
+    """Two real ropes laid on the ground along the recorded segments, one over the other.
+
+    Each rope is three twisted strands, so it reads as rope rather than a pipe. The
+    centreline is the recorded segment exactly (the crossing point is the answer), and
+    the second rope rises over the first where they cross instead of passing through it.
+    """
+    segs = P.get("segments") or []
+    if len(segs) < 1:
+        return []
+    r = float(card.get("rope_px", 6.0)) * S
+    cols = card.get("rope_rgb", [[196, 158, 102], [36, 70, 140]])
+    made = []
+    cross = None
+    if len(segs) >= 2:
+        (a0, a1), (b0, b1) = segs[0], segs[1]
+        d = (a1[0] - a0[0]) * (b1[1] - b0[1]) - (a1[1] - a0[1]) * (b1[0] - b0[0])
+        if abs(d) > 1e-9:
+            t = ((b0[0] - a0[0]) * (b1[1] - b0[1]) - (b0[1] - a0[1]) * (b1[0] - b0[0])) / d
+            cross = px([a0[0] + t * (a1[0] - a0[0]), a0[1] + t * (a1[1] - a0[1])])
+    for i, (p0, p1) in enumerate(segs[:2]):
+        (ax, ay), (bx, by) = px(p0), px(p1)
+        L = math.hypot(bx - ax, by - ay) or 1e-6
+        ux, uy = (bx - ax) / L, (by - ay) / L
+        nx, ny = -uy, ux
+        n = max(24, int(L / (r * 0.6)))
+        pitch = r * 7.0
+        strand = st.tint(f"Rope fibre {i}", cols[i % len(cols)], 0.9, noise=0.6)
+        for k in range(3):
+            pts = []
+            for j in range(n + 1):
+                s_ = L * j / n
+                x, y = ax + ux * s_, ay + uy * s_
+                z = r
+                if i == 1 and cross is not None:
+                    # Lie over the first rope near the crossing: a smooth hump two radii high.
+                    dist = math.hypot(x - cross[0], y - cross[1])
+                    z += 2.0 * r * math.exp(-((dist / (r * 5.0)) ** 2))
+                th = 2 * math.pi * (s_ / pitch + k / 3.0)
+                off = r * 0.48
+                pts.append((x + nx * off * math.cos(th), y + ny * off * math.cos(th), z + off * math.sin(th)))
+            made.append(b.tube(f"Rope {i} strand {k}", pts, r * 0.56, strand))
+        # Whipped ends, so each rope reads as a cut length of rope.
+        for (ex, ey) in ((ax, ay), (bx, by)):
+            made.append(b.sphere(f"Rope {i} whipping", (ex, ey, r), r * 1.05,
+                                 st.tint("Whipping", [30, 30, 32], 0.6), scale=(1, 1, 0.9)))
+    return made
+
+
+def bind_expanding_ring(P: dict, card: dict, m: dict) -> list:
+    """The source's red circle, as a true ring at the recorded centre and size per frame.
+
+    Some families record the annotation per frame as a centre and a diameter (a circle
+    growing from a dot until it encloses the answer). Tracing the coarse contour polygon
+    instead reads as a square; a ring built from the centre and size keeps the circle
+    round, its stroke constant, and its growth frame-exact.
+    """
+    red = b.mat("Ring red", tuple(card.get("ring_rgb", (224, 34, 28))), 0.45)
+    stroke = float(card.get("stroke_px", 6.0)) * S
+    frames = P["frames"]
+    ann = P.get("red_annotations") or []
+    per_frame = []
+    for f in range(frames):
+        items = [it for it in (ann[f] if f < len(ann) else []) or [] if isinstance(it, dict) and it.get("size")]
+        if not items:
+            per_frame.append(None)
+            continue
+        it = max(items, key=lambda q: max(q["size"]))
+        cx, cy = it.get("center") or [sum(v) / len(v) for v in zip(*it["polygon"])]
+        per_frame.append((round(cx), round(cy), max(2.0, round(max(it["size"]) / 2 - stroke / S / 2))))
+    rings = {}
+    for f, key in enumerate(per_frame):
+        if key and key not in rings:
+            x, y = px(key[:2])
+            # ring_z_px lifts the ring onto a glazed object it starts inside (G-168's frames),
+            # so the small circle is drawn on the glass rather than hidden under it.
+            z = float(card.get("ring_z_px", 0.0)) * S or stroke * 0.6
+            ring = b.torus(f"Marker ring r{key[2]}", (x, y, z), key[2] * S, stroke / 2, red)
+            ring.scale.z = 0.45
+            rings[key] = ring
+    for key, ring in rings.items():
+        for f in range(frames):
+            set_visible(ring, per_frame[f] == key, f + 1)
+    return list(rings.values())
+
+
 def bind_annotation(P: dict, card: dict, m: dict) -> None:
     """The source's red annotation, drawn as a real mark in the scene's own idiom."""
     style = card.get("mark", "paint")
@@ -684,7 +1449,34 @@ def bind_annotation(P: dict, card: dict, m: dict) -> None:
                 strokes.setdefault(j, [f, pl])
                 if len(pl) > len(strokes[j][1]):
                     strokes[j] = [strokes[j][0], pl]
+        grow = float(card.get("mark_grow", 1.0))
         for j, (f0, pl) in strokes.items():
+            if grow != 1.0 and pl:
+                # The mark must clear the object built on the answer (a scale is far wider
+                # than the numeral it stands for): grow it about its own centre.
+                gx = sum(q[0] for q in pl) / len(pl)
+                gy = sum(q[1] for q in pl) / len(pl)
+                pl = [(gx + (q[0] - gx) * grow, gy + (q[1] - gy) * grow) for q in pl]
+            # G-160 (card key `answer_rings`): the traced circle grown about its vertex
+            # centroid ran over neighbouring scales. A sample listed there gets a ring sized
+            # from the answer scale's own footprint plus a small margin, kept off every other
+            # scale (designed by scripts/g160_rerender/geometry.py); timing is unchanged.
+            fit = (card.get("answer_rings") or {}).get(str(P.get("sample")))
+            if fit and j == 0:
+                ring = [px(p) for p in fit["pts_src"]]
+                tube = b.tube(
+                    f"Marker stroke {j}",
+                    [(x, y, float(fit["z"])) for x, y in ring],
+                    float(fit.get("tube_r", 0.055)),
+                    red,
+                )
+                tube.data.splines[0].use_cyclic_u = True
+                ANSWER_RING.update(sample=str(P.get("sample")), z=float(fit["z"]),
+                                   points=len(ring), onset_frame_index=f0,
+                                   spec_sha256=fit.get("spec_sha256"))
+                for f in range(frames):
+                    set_visible(tube, f >= f0, f + 1)
+                continue
             pts = [px(p) for p in pl]
             if len(pts) < 2:
                 continue
@@ -716,6 +1508,58 @@ def bind_annotation(P: dict, card: dict, m: dict) -> None:
         b.cyl("Laser stalk", (0, 0, 10.0), 0.04, 1.0, m["steel"])
 
 
+def restage_sequence_rows(P: dict, spec: dict) -> dict:
+    """Bring a far sequence row toward its candidate row (card `sequence_rows`).
+
+    G-131/G-134 (owner review 2026-09-24): the source puts the sequence 512 px above the
+    candidates, which on a bench lands the sequence at the far table edge, among the
+    back props and shrunk by perspective. Only the row's depth changes: every element
+    keeps its shape, colour, size, left-to-right order and x position, and the candidate
+    row (which carries the answer mark) is not touched. Recorded in render.json.
+    """
+    split = float(spec.get("split_y", CANVAS / 2))
+    gap = float(spec["row_gap_px"])
+    objs = P.get("objects", [])
+    upper = [i for i, o in enumerate(objs) if centre(o)[1] < split]
+    lower = [i for i, o in enumerate(objs) if centre(o)[1] >= split]
+    if not upper or not lower:
+        return {"applied": False}
+    dy = float(
+        np.mean([centre(objs[i])[1] for i in lower])
+        - np.mean([centre(objs[i])[1] for i in upper])
+        - gap
+    )
+
+    def move(q):
+        return [q[0], q[1] + dy]
+
+    for i in upper:
+        o = objs[i]
+        if o.get("center"):
+            o["center"] = move(o["center"])
+        if o.get("bbox"):
+            o["bbox"] = [o["bbox"][0], o["bbox"][1] + dy, *o["bbox"][2:]]
+        for key in ("polygon", "path"):
+            if o.get(key):
+                o[key] = [move(q) for q in o[key]]
+    shifted = 0
+    for key in ("annotation", "red_annotations"):
+        for frame in P.get(key) or []:
+            for j, item in enumerate(frame or []):
+                pl = item.get("polygon") if isinstance(item, dict) else item
+                if pl and np.mean([q[1] for q in pl]) < split:
+                    pl[:] = [move(q) for q in pl]
+                    shifted += 1
+    return {
+        "applied": True,
+        "split_y": split,
+        "row_gap_px": gap,
+        "shift_px": round(dy, 2),
+        "moved_elements": upper,
+        "annotation_strokes_moved": shifted,
+    }
+
+
 def play_extent(P: dict) -> tuple[float, float, float, float]:
     """The world-space rectangle the recovered task actually occupies, over all frames."""
     xs, ys = [], []
@@ -726,6 +1570,13 @@ def play_extent(P: dict) -> tuple[float, float, float, float]:
             x, y = px(p)
             xs += [x - w / 2, x + w / 2]
             ys += [y - h / 2, y + h / 2]
+    if P.get("designated_area"):
+        # G-193: the outlined area the answer is drawn into is part of the task layout.
+        ax0, ay0, ax1, ay1 = P["designated_area"]
+        for q in ((ax0, ay0), (ax1, ay1)):
+            x, y = px(q)
+            xs.append(x)
+            ys.append(y)
     for key in ("annotation", "red_annotations"):
         for frame in P.get(key) or []:
             for item in frame or []:
@@ -863,6 +1714,7 @@ def configure(args, P):
 
 
 def main():
+    global S, VERT_LIFT
     ap = argparse.ArgumentParser()
     ap.add_argument("--design", required=True)
     ap.add_argument("--family", required=True)
@@ -878,13 +1730,31 @@ def main():
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     b.ASSETS = args.assets
     P = json.loads((args.inputs / args.family / args.sample / "input.json").read_text())
+    if args.family == "G-193":
+        # G-193 only: row, designated area and added piece from the frozen state.
+        import review_g193_pattern as g193
+
+        P = g193.prepare(P)
+    if args.family == "O-47":
+        # O-47 only: the eight numbered tiles replace the per-cell colour blobs.
+        import review_o47_puzzle as o47
+
+        P = o47.prepare(P)
     cards = json.loads(args.cards.read_text())
     card = cards["cards"][args.design]
+    # A card may re-stage single samples (G-135 00002) without touching its others.
+    card = {**card, **(card.get("sample_overrides") or {}).get(args.sample, {})}
+    if card.get("objects_from") and card["objects_from"] in P:
+        # The tracked `objects` can be polluted by the annotation itself (G-168: the red
+        # circle split the answer rectangle into fragments and was tracked as an object).
+        # When the scene is static, the recorded initial layout is the truth.
+        P["objects"] = P[card["objects_from"]]
     if card.get("review_scene"):
         from review_closeups import render
 
         render(args, P, card, sys.modules[__name__])
         return
+    rows = restage_sequence_rows(P, card["sequence_rows"]) if card.get("sequence_rows") else None
     scene, devices = configure(args, P)
     started = time.time()
     env_spec = st.ENVIRONMENTS[card["environment"]]
@@ -892,23 +1762,87 @@ def main():
         P,
         env_spec.get("surface", "bench") in ("floor", "ground"),
         card.get("min_element"),
+        card.get("max_span"),
     )
+    if card.get("layout") == "paper_ray":
+        # A sheet on a desk wants a deliberate size, not the element-driven calibration.
+        S = float(card.get("paper_span", 8.4)) / CANVAS
+        CENTRE[0], CENTRE[1] = CANVAS / 2, CANVAS / 2
+        calibration.update(units_per_px=round(S, 6), paper_span=card.get("paper_span", 8.4))
+    if card.get("layout") == "rope_lines":
+        # Ropes on a lawn want a real rope scale, not the calibration (whose only recorded
+        # "object" is the red circle itself).
+        S = float(card.get("canvas_span", 10.0)) / CANVAS
+        CENTRE[0], CENTRE[1] = CANVAS / 2, CANVAS / 2
+        calibration.update(units_per_px=round(S, 6), canvas_span=card.get("canvas_span", 10.0))
+    if card.get("layout") == "wall_canvas":
+        # A painting on a wall: the whole source frame is the canvas, hung at a chosen
+        # height, so its size and height are set rather than calibrated.
+        S = float(card.get("canvas_span", 6.0)) / CANVAS
+        CENTRE[0], CENTRE[1] = CANVAS / 2, CANVAS / 2
+        VERT_LIFT = float(card.get("canvas_centre", 7.4))
+        calibration.update(units_per_px=round(S, 6), canvas_span=card.get("canvas_span", 6.0))
     m = st.mats()
     cam, hdri, power = st.build_environment(card["environment"], m)
+    if card.get("lens"):
+        # A longer lens from further back flattens the depth scaling between rows.
+        cam.data.lens = float(card["lens"])
     # A card may say the recorded regions are loops to lie on the surface rather than
     # elements to extrude; then the region objects are staged here instead.
     loops = bind_loops(P, card, m) if card.get("layout") == "overlap_loops" else []
     work = bind_workpiece(P, card, m) if card.get("layout") == "workpiece" else []
     paint = bind_canvas(P, card, m) if card.get("layout") == "canvas" else []
-    if not loops and not work and not paint:
+    special = {"sorter": bind_sorter, "drop": bind_drop,
+               "manometer": bind_manometer, "spin": bind_spin,
+               "tank": bind_tank, "paper_ray": bind_paper_ray,
+               "wall_canvas": bind_wall_canvas}.get(card.get("layout"))
+    extra_layout = special(P, card, m) if special else []
+    if not loops and not work and not paint and card.get("layout") not in ("sorter", "spin", "manometer", "drop", "tank", "paper_ray", "wall_canvas", "rope_lines"):
         bind_objects(P, card, m)
     scatter = bind_scatter(P, card, m)
-    extras = bind_extras(P, card, m) + loops + work + paint + scatter
+    extras = bind_extras(P, card, m) + loops + work + paint + extra_layout + scatter
     n = len([o for o in P.get("objects", []) if max(footprint(o, 0)) > 0])
     fill = card.get("fill", 0.72 if n <= 2 else 0.52)
+    if card.get("layout") in ("drop", "manometer", "tank"):
+        # A vertical-plane task is framed head-on; an oblique camera foreshortens the
+        # very axis the answer is measured along. Lift the plane so its lowest point
+        # rests on the floor rather than below it.
+        ys = [px([0, q])[1] for q in (0.0, float(P["height"]))]
+        VERT_LIFT = -min(ys) + 0.15
+        card = dict(card, elevation=card.get("elevation", 4))
     framing = aim(cam, card.get("elevation"), P, fill, card.get("camera_height", 0.0))
+    if card.get("layout") in ("drop", "manometer", "tank"):
+        # `aim` frames the ground plane and targets z~0, so a task that happens in
+        # height goes out of shot. Frame the built geometry head-on instead.
+        framing = face_on(cam, extra_layout, fill)
+    if card.get("layout") == "wall_canvas":
+        framing = face_on(cam, [o for o in extra_layout if o.name == "Stretched canvas"], fill)
+    if card.get("layout") == "rope_lines":
+        pts = [q for sg in (P.get("segments") or []) for q in sg]
+        for fr in P.get("red_annotations") or []:
+            for it in fr or []:
+                if isinstance(it, dict) and it.get("center") and it.get("size"):
+                    c_, h_ = it["center"], max(it["size"]) / 2
+                    pts += [[c_[0] - h_, c_[1] - h_], [c_[0] + h_, c_[1] + h_]]
+        xs, ys = [px(q)[0] for q in pts], [px(q)[1] for q in pts]
+        cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+        half = max(max(xs) - min(xs), max(ys) - min(ys), CANVAS * S * 0.45) * 0.62
+        framing = frame_rect(cam, cx - half, cy - half, cx + half, cy + half,
+                             float(card.get("elevation", 55)), fill)
+    if card.get("layout") == "paper_ray":
+        half = 1024 * S * 0.56
+        framing = frame_rect(cam, -half, -half, half, half, float(card.get("elevation", 56)), fill)
     framing.update(calibration)
-    bind_annotation(P, card, m)
+    if rows:
+        framing["sequence_rows"] = rows
+    if card.get("mark_style") == "expanding_ring":
+        bind_expanding_ring(P, card, m)
+    elif card.get("layout") not in ("paper_ray", "wall_canvas"):
+        bind_annotation(P, card, m)
+    if args.family == "G-193":
+        extras += g193.bind(P, card, m, sys.modules[__name__])
+    if args.family == "O-47":
+        extras += o47.bind(P, card, m, sys.modules[__name__])
     b.studio(hdri, power)
     for ob in scene.objects:
         if ob.animation_data and ob.animation_data.action:
@@ -960,6 +1894,7 @@ def main():
         "object_heights": dict(HEIGHTS),
         "framing": framing,
         "extra_parts": len(extras),
+        "answer_ring": dict(ANSWER_RING) or None,
         "source_code_sha256": hashlib.sha256(
             b"".join(
                 Path(__file__).with_name(n).read_bytes()
@@ -968,6 +1903,10 @@ def main():
         ).hexdigest(),
         "status": "started",
     }
+    if args.family == "G-193":
+        report["g193"] = P["g193"]
+    if args.family == "O-47":
+        report["o47"] = {"board": P["o47_board"], "moves": P["o47_moves"]}
     (args.out / "render.json").write_text(json.dumps(report, indent=2))
     frames = (
         [1, round(P["frames"] * 0.45), P["frames"]] if args.probe else range(1, P["frames"] + 1)

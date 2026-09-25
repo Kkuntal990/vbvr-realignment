@@ -28,9 +28,7 @@ TOKEN = (Path.home() / ".cache/huggingface/xvreason_token").read_text().strip()
 # design -> the family key the dataset uses. One design per family: the path carries no
 # room for a second staging of the same family.
 DESIGNS = {
-    "G-13-S1": "G-13", "G-15-S1": "G-15", "G-16-S1": "G-16", "G-136-S1": "G-136",
-    "G-140-S1": "G-140", "G-147-S1": "G-147", "G-160-S1": "G-160", "G-167-S1": "G-167",
-    "G-169-S1": "G-169", "G-174-S1": "G-174",
+    "O-14-S1": "O-14", "O-18-S1": "O-18", "O-56-S1": "O-56", "O-61-S1": "O-61",
 }
 COLUMNS = ["video", "prompt", "source_prompt", "family", "sample", "variant", "domain_key",
            "domain_index", "width", "height", "fps", "frames", "seed", "video_sha256",
@@ -58,7 +56,9 @@ def build() -> tuple[list, list]:
             dest = f"videos/{family}/{sid}/revised/video.mp4"
             rows.append(dict(
                 video=dest,
-                prompt=state.get("natural_prompt", ""),
+                # Prompts are owned by scripts/natural_prompts (tag natural-prompts-v2); a new
+                # clip goes up with an empty prompt and gets one written from its frames.
+                prompt="",
                 source_prompt=state.get("source_prompt", ""),
                 family=family, sample=sid, variant="revised",
                 domain_key=report.get("environment", ""), domain_index="",
@@ -85,25 +85,58 @@ def main() -> None:
 
     rows, ops = build()
     local = hf_hub_download(REPO, "metadata.csv", repo_type="dataset", token=TOKEN)
-    existing = list(csv.DictReader(open(local)))
+    with open(local) as fh:
+        reader = csv.DictReader(fh)
+        # The other track has added columns since this script was written ('cohort').
+        # Take the schema from the live file so a new column never drops our rows.
+        fields = list(reader.fieldnames)
+        existing = list(reader)
+    for row in rows:
+        for key in fields:
+            row.setdefault(key, "")
+        unknown = set(row) - set(fields)
+        assert not unknown, f"row carries columns the dataset lacks: {sorted(unknown)}"
     merged = existing + rows
     buf = io.StringIO()
-    w = csv.DictWriter(buf, fieldnames=COLUMNS, lineterminator="\n")
+    w = csv.DictWriter(buf, fieldnames=fields, lineterminator="\n")
     w.writeheader()
     w.writerows(merged)
+    print(f"{len(rows)} new rows need prompts (scripts/natural_prompts)")
     print(f"{len(rows)} new rows for {len(DESIGNS)} families; "
           f"metadata.csv {len(existing)} -> {len(merged)} rows")
     if not args.upload:
         print("dry run — pass --upload to commit")
         return
-    ops.append(CommitOperationAdd(path_in_repo="metadata.csv",
-                                  path_or_fileobj=buf.getvalue().encode()))
+    # One commit per family. A single 14 MB push kept dying on `Server disconnected`;
+    # smaller commits survive a flaky link, and each is atomic so a failure leaves the
+    # dataset consistent rather than half-written.
+    by_family = {}
+    for op in ops:
+        by_family.setdefault(op.path_in_repo.split("/")[1], []).append(op)
+    parent = info.sha
+    for family in sorted(by_family):
+        for attempt in (1, 2, 3):
+            try:
+                commit = api.create_commit(
+                    REPO, repo_type="dataset", operations=by_family[family],
+                    parent_commit=parent,
+                    commit_message=f"Add revised {family} clips from the owner review",
+                )
+                parent = commit.oid
+                print(f"  {family}: committed {commit.oid[:12]}")
+                break
+            except Exception as exc:
+                print(f"  {family}: attempt {attempt} failed ({type(exc).__name__})")
+                if attempt == 3:
+                    raise
+                parent = api.dataset_info(REPO).sha
     commit = api.create_commit(
-        REPO, repo_type="dataset", operations=ops, parent_commit=info.sha,
-        commit_message=f"Add {len(rows)} revised clips from the owner review "
-                       f"({', '.join(sorted(DESIGNS.values()))})",
+        REPO, repo_type="dataset", parent_commit=parent,
+        operations=[CommitOperationAdd(path_in_repo="metadata.csv",
+                                       path_or_fileobj=buf.getvalue().encode())],
+        commit_message=f"Index {len(rows)} revised clips ({', '.join(sorted(DESIGNS.values()))})",
     )
-    print("committed", commit.oid[:12])
+    print("metadata committed", commit.oid[:12])
 
 
 if __name__ == "__main__":

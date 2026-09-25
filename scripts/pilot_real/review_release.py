@@ -362,6 +362,26 @@ def validate(unit):
             assert marker['peak']==peak
             assert math.dist(marker['world_center'][:2],[(peak[0]-cx)*scale,(cy-peak[1])*scale])<1e-9
         checks += ['complete native wave centerline', 'rigid braided rope', 'local crest center dots and rings', 'native marker timing']
+    elif family == "G-21" and report.get("theatre_curtain"):
+        # 2026-09-24 redesign: cloth-simulated velvet drop lowering into a front-of-stage slot.
+        assert report["opaque"] and report["source_mask_path"] == source["shield"]["path"]
+        assert report["frame_cache"] == "all" and report["camera"]["projection"] == "PERSP"
+        vessels = report["vessels"]
+        assert len(vessels) == len(source["objects"])
+        native_x = sorted(o["center"][0] for o in source["objects"])
+        assert all(abs(v["source_center"][0] - x) <= 3 for v, x in zip(vessels, native_x))
+        for v in vessels:
+            assert abs(v["projected_center"][0] - v["source_center"][0]) <= 3
+            assert abs(v["projected_center"][1] - 512) <= 3
+            twins = [u for u in vessels if u["identity"] == v["identity"]]
+            assert all((u["shape"], u["rgb"], u["width"], u["height"]) == (v["shape"], v["rgb"], v["width"], v["height"]) for u in twins)
+        track, curtain = report["curtain_track"], report["curtain"]
+        assert len(track) == source["frames"]
+        assert all(b["batten_z"] <= a["batten_z"] for a, b in zip(track, track[1:]))
+        hidden = [t["frame"] for t in track if t["assembly_top_z"] < curtain["hide_z"]]
+        assert hidden and hidden[0] == curtain["hide_frame"] and hidden[-1] == source["frames"]
+        checks += ["cloth curtain pinned to a descending batten", "native object count, order and x-centres",
+                   "identical shape+colour -> identical prop", "curtain fully below the slot sightline from the native first empty frame"]
     elif family == "G-21":
         assert report["opaque"] and report["curtain_path"] == source["shield"]["path"]
         checks += ["opaque moving curtain"]

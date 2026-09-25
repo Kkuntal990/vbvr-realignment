@@ -67,6 +67,18 @@ def scene(P,m,api):
             scale=[state['size'][k]/initial['size'][k] for k in (0,1)]
             root.scale=(*scale,1);root.keyframe_insert('scale',frame=f+1)
             sizes.append(scale);fill.append(a if state['visible'] else 0);weights.append(weight);visible.append(state['visible'])
+        # Owner review: make them realistic objects. A cut linen piece with a seam
+        # allowance, notches and a pattern weight sits under the projection, so the
+        # silhouette is a real thing on the table and the light only marks it.
+        cloth=cutout('Cut linen pattern piece',[(a*1.06,v*1.06) for a,v in points],
+                     [[(a*1.06,v*1.06) for a,v in h] for h in inner],.040,.056,
+                     surface('Washed linen piece',[min(255,int(v*.55+110)) for v in rgb],.96,210,.010),root)
+        cbev=cloth.modifiers.new('Soft cloth edge','BEVEL');cbev.width=.006;cbev.segments=2
+        for k in range(0,len(points),max(1,len(points)//6)):
+            a,v=points[k]
+            b.box('Cut notch',(a*1.03,v*1.03,.058),(.055,.055,.008),m['black_ptd'],root,bevel=0)
+        b.cyl('Pattern weight',(0,0,.085),.20,.06,m['steel'],root)
+        b.cyl('Pattern weight knurl',(0,0,.118),.13,.02,m['alu'],root)
         face=alpha_material('Projected fabric template fill '+str(ci),rgb,fill,emission=.55,rough=.96)
         if inner:
             # The offset circular opening is tangent to the outer boundary.
@@ -82,14 +94,26 @@ def scene(P,m,api):
             opacity=[((3-w)/2 if weight==1 else (w-1)/2) if v else 0 for w,v in zip(weights,visible)]
             mat=alpha_material('Projected template edge '+str(ci)+' '+str(weight),rgb,opacity,emission=.6,rough=.96)
             for ring in [points,*inner]:projected_ring('Projected cutting outline',ring,.085*weight,.060+weight*.001,mat,root)
-        b.text('Pattern study label',('DESIGN','CHANGE SCALE','MATCH THE STENCIL')[col],(x,y-2.50,.058),.17,m['black_ptd'])
+        b.text('Pattern study label',('DESIGN','CHANGE SCALE','MATCH THE STENCIL')[col],(x,y-2.50,.058),.26,m['black_ptd'])
         records.append(dict(row=row,col=col,shape=forms[row],rgb=rgb,source_states=c['states'],
                             projected_scales=sizes,projected_fill=fill,outline_weights=weights,
                             fixed_fabric=True,physical_objects_rigid=True,final_style=rules[col],polygon=poly,holes=holes))
+    # Owner review: the direction marks were invisible at the working camera distance.
     for y in (3.2,-3.0):
         for x in (-2.55,2.55):
-            b.tube('Pattern comparison arrow',[(x-.22,y,.062),(x+.22,y,.062)],.012,m['black_ptd'])
-            b.mesh('Pattern arrow head',[(x+.22,y,.064),(x+.08,y+.08,.064),(x+.08,y-.08,.064)],[(0,1,2)],m['black_ptd'])
+            b.box('Arrow track',(x-.05,y,.065),(.86,.10,.02),m['black_ptd'],bevel=.01)
+            b.mesh('Pattern arrow head',[(x+.62,y,.070),(x+.22,y+.30,.070),(x+.22,y-.30,.070)],
+                   [(0,1,2)],m['black_ptd'])
+            b.mesh('Pattern arrow head shadowline',[(x+.62,y,.058),(x+.22,y+.30,.058),(x+.22,y-.30,.058)],
+                   [(0,1,2)],m['steel'])
+    # The cell the task asks for gets a taped destination frame and a label, so the
+    # target is explicit rather than implied by position.
+    for ax, ay in ((5.10, -3.0),):
+        for dx, dy, w, h in ((0, 2.05, 4.3, .10), (0, -2.05, 4.3, .10),
+                             (-2.10, 0, .10, 4.2), (2.10, 0, .10, 4.2)):
+            b.box('Destination tape',(ax+dx,ay+dy,.050),(w,h,.016),
+                  surface('Marking tape',(228,186,54),.72,140,.004),bevel=0)
+        b.text('Destination call','DESTINATION',(ax,ay+2.35,.056),.24,surface('Destination ink',(196,132,20),.6,120,.002))
     return ((-8.65,-6.25,8.65,9.35,2.4),dict(perspective_elevation=59,frame_cache='all',projected_pattern_cells=records,
         source_transform=P['review_transform'],natural_prompt='In a real tailoring studio, an optical pattern projector displays coloured cutting templates on uncut linen laid across a maple cutting table. Follow the demonstrated change of scale, then the outline thickness or filled stencil style. Only the projected light changes size and fill: the linen, fabric roll, scissors, steel ruler, sewing machine and projector remain physically unchanged. The source six-cell analogy, sample-specific size ratio and reveal sequence remain visible in a close perspective view.',
         fidelity_note='The source shapes are explicitly projected templates. Native per-frame scales and reveal timing are preserved; reviewed fill and outline-weight rules avoid contaminated source masks where the two diagram rows overlap.'),'art_studio_2k.hdr',.40)

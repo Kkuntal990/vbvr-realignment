@@ -66,14 +66,17 @@ def signal_unit(label,location,rotation,states,m,api):
         for y in (-.32,-.48):
             pts.extend([(.285*math.cos(t*math.pi/24),y,z+.285*math.sin(t*math.pi/24)) for t in range(25)])
         b.mesh('Deep traffic signal sun visor',pts,[(j,j+1,j+26,j+25) for j in range(24)],m['black_ptd'],root)
-    b.box('Countdown display weatherproof case',(0,-.09,3.88),(1.05,.35,.73),m['black_ptd'],root,bevel=.06)
-    b.box('Countdown display glass',(0,-.281,3.88),(.91,.024,.59),m['black'],root,bevel=.018)
-    amber=b.mat('LED countdown amber',(247,173,33),.4,emission=1.0)
+    # Owner review: the countdown read as a speck at the street camera distance. The case
+    # is now a proper secondary head under the signal, with a brighter, larger digit.
+    b.box('Countdown display weatherproof case',(0,-.09,3.74),(1.52,.38,1.10),m['black_ptd'],root,bevel=.07)
+    b.box('Countdown display glass',(0,-.294,3.74),(1.34,.026,.92),m['black'],root,bevel=.020)
+    b.box('Countdown display hood',(0,-.20,4.32),(1.52,.34,.07),m['black_ptd'],root,bevel=.02)
+    amber=b.mat('LED countdown amber',(255,176,28),.35,emission=3.2)
     for number in sorted({v for v in states['digits'] if v is not None}):
-        ob=b.text('Signal '+label+' countdown '+str(number),str(number),(0,-.305,3.89),.49,amber,root,plane='XZ')
+        ob=b.text('Signal '+label+' countdown '+str(number),str(number),(0,-.318,3.72),.86,amber,root,plane='XZ')
         for f,value in enumerate(states['digits'],1):api.set_visible(ob,value==number,f)
-    b.box('Signal identification plate',(0,-.14,3.28),(.40,.10,.33),m['paperwhite'],root,bevel=.018)
-    b.text('Traffic signal ID',label,(0,-.198,3.28),.23,m['black'],root,plane='XZ')
+    b.box('Signal identification plate',(0,-.14,2.92),(.44,.10,.36),m['paperwhite'],root,bevel=.018)
+    b.text('Traffic signal ID',label,(0,-.198,2.92),.25,m['black'],root,plane='XZ')
     return root
 
 

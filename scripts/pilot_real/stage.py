@@ -144,7 +144,8 @@ def lawn(m):
         shade = (68, 112, 48) if i % 2 else (82, 128, 58)
         b.box(
             "Mow stripe",
-            (0, y, -0.11),
+            # 2 mm proud of the lawn slab: coplanar tops render black in Cycles.
+            (0, y, -0.108),
             (60, 1.9, 0.22),
             b.mat(f"Mow {i % 2}", shade, 0.93, noise=0.8),
             bevel=0,
@@ -245,7 +246,7 @@ def scatter(m, key, n, xr, yr, z, size, seed=1, scale=(1, 1, 0.3), keep_clear=No
 # the play area (the recovered footprints live within roughly +-5 world units).
 
 
-def props_bakery(m, wall_y):
+def props_bakery(m, wall_y, dough=True, pendant_y=2.0):
     for i, x in enumerate((-8.0, -4.2)):
         shelf_unit(
             m,
@@ -283,12 +284,20 @@ def props_bakery(m, wall_y):
         "TODAY'S ORDERS",
         ["sourdough  x6", "sandwich  x4", "focaccia  x2"],
     )
-    pendants(m, (-3.6, 2.6))
+    pendants(m, (-3.6, 2.6), y=pendant_y)
     for x in np.linspace(-6.6, -3.4, 9):
         b.cyl("Cooling rack wire", (x, 5.6, 0.12), 0.018, 2.2, m["steel"], axis="Y")
     b.box("Delivery carton", (5.6, 5.4, 0.55), (2.4, 1.7, 1.1), m["kraft"], bevel=0.02)
     b.cyl("Rolling pin", (0.9, 6.0, 0.22), 0.22, 2.6, m["maple"], axis="X")
-    scatter(m, "paperwhite", 16, (-7, 7), (4.4, 6.2), 0.01, 0.3, seed=3)
+    if dough:
+        scatter(m, "paperwhite", 16, (-7, 7), (4.4, 6.2), 0.01, 0.3, seed=3)
+
+
+def props_bakery_sequence(m, wall_y):
+    """The bakery without the loose dough rounds (G-131/G-134, owner review 2026-09-24):
+    white discs the size of the smallest tins read as extra task objects. The pendants
+    hang nearer the wall so a steep camera does not look through them at the task."""
+    props_bakery(m, wall_y, dough=False, pendant_y=wall_y - 2.5)
 
 
 def props_workshop(m, wall_y):
@@ -735,7 +744,7 @@ def props_climb(m, wall_y):
     )
 
 
-def props_hospital(m, wall_y):
+def props_hospital(m, wall_y, cart_xy=(8.6, 5.4)):
     b.box(
         "Corridor wall band",
         (0, wall_y - 0.14, 0.4),
@@ -746,14 +755,15 @@ def props_hospital(m, wall_y):
     for x in (-8.0, 2.0):
         b.box("Door leaf", (x, wall_y - 0.2, 2.4), (3.0, 0.12, 7.0), m["cream_ptd"], bevel=0.02)
         b.box("Door vision panel", (x, wall_y - 0.28, 4.4), (1.2, 0.03, 1.6), m["glassy"])
-    b.box("Supply cart", (8.6, 5.4, 1.0), (2.6, 1.6, 2.0), m["alu"], bevel=0.04)
+    cx, cy = cart_xy
+    b.box("Supply cart", (cx, cy, 1.0), (2.6, 1.6, 2.0), m["alu"], bevel=0.04)
     for z in (0.4, 1.2, 2.0):
-        b.box("Cart shelf", (8.6, 5.4, z), (2.5, 1.5, 0.06), m["alu"])
+        b.box("Cart shelf", (cx, cy, z), (2.5, 1.5, 0.06), m["alu"])
     for sx in (-1, 1):
         for sy in (-1, 1):
             b.cyl(
                 "Cart castor",
-                (8.6 + sx * 1.1, 5.4 + sy * 0.6, 0.08),
+                (cx + sx * 1.1, cy + sy * 0.6, 0.08),
                 0.16,
                 0.1,
                 m["black"],
@@ -766,6 +776,12 @@ def props_hospital(m, wall_y):
         b.mat("Sign blue", (40, 80, 140), 0.5),
     )
     b.text("Sign text", "PATHOLOGY  >", (-3.0, wall_y - 0.26, 6.2), 0.3, m["white"], plane="XZ")
+
+
+def props_hospital_service(m, wall_y):
+    """The hospital room for a full-floor route (G-13): the supply cart is parked by the
+    side wall, clear of the lane grid, instead of standing on its right-hand columns."""
+    props_hospital(m, wall_y, cart_xy=(-14.6, 8.0))
 
 
 def props_retail(m, wall_y):
@@ -926,7 +942,7 @@ def props_museum(m, wall_y):
 def props_pool_deck(m, wall_y):
     """Poolside: coping, ladder, loungers, skimmer and a rescue ring past the water."""
     tile = b.pbr("Tiles101", (214, 220, 224), 1.4)
-    b.box("Pool deck", (0, 0, 0.02), (90, 90, 0.08), tile, bevel=0)
+    b.box("Pool deck", (0, 0, -0.04), (90, 90, 0.08), tile, bevel=0)  # top flush with z=0: floor markings sit on it
     for sy in (-1, 1):
         b.box("Pool coping", (0, sy * 13.0, 0.18), (34, 1.2, 0.3), m["cream_ptd"], bevel=0.04)
     for sx in (-1, 1):
@@ -963,10 +979,54 @@ def props_pool_deck(m, wall_y):
     )
 
 
+def props_studio_wall(m, wall_y):
+    """A studio wall for a hanging canvas: picture light above, work table to one side.
+
+    The canvas itself is built by the family's layout at the wall; everything here
+    stays outside its footprint (x in -3..3, z in 4.4..10.4 at the default size).
+    """
+    brass = b.mat("Aged brass", (176, 142, 84), 0.32, metal=1)
+    # Brass picture light over the painting, with its own soft downlight.
+    b.box("Picture light plate", (0, wall_y - 0.03, 11.35), (0.9, 0.06, 0.4), brass, bevel=0.01)
+    for sx in (-0.8, 0.8):
+        b.tube("Picture light arm", [(sx * 0.4, wall_y - 0.05, 11.35), (sx, wall_y - 0.72, 11.0)],
+               0.028, brass)
+    b.cyl("Picture light hood", (0, wall_y - 0.78, 10.98), 0.11, 2.3, brass, axis="X")
+    b.area("Picture light", (0, wall_y - 0.95, 10.85), 45, 1.6, target=(0, wall_y - 0.2, 7.2),
+           color=(1.0, 0.93, 0.82))
+    # Soft key from the studio window side.
+    b.area("Studio key", (-4.5, wall_y - 9.0, 12.5), 1300, 5.0, target=(0, wall_y - 0.2, 7.4))
+    # Paint-spattered work table at the right, its top just in the lower corner.
+    pine = b.mat("Spattered pine", (170, 138, 96), 0.74, noise=0.45)
+    b.box("Side table top", (5.0, wall_y - 1.4, 3.6), (2.8, 1.8, 0.12), pine, bevel=0.02)
+    for dx in (-1.25, 1.25):
+        for dy in (-0.75, 0.75):
+            b.box("Side table leg", (5.0 + dx, wall_y - 1.4 + dy, 1.74), (0.12, 0.12, 3.6), pine,
+                  bevel=0.01)
+    b.cyl("Brush jar", (4.2, wall_y - 1.3, 4.1), 0.26, 0.9,
+          b.mat("Glass jar", (228, 234, 236), 0.1, transmission=0.8))
+    for k in range(5):
+        a = k * 1.25
+        b.tube("Standing brush", [(4.2 + 0.1 * math.cos(a), wall_y - 1.3 + 0.1 * math.sin(a), 3.8),
+                                  (4.2 + 0.32 * math.cos(a), wall_y - 1.3 + 0.32 * math.sin(a), 5.1)],
+               0.028, b.mat("Brush handle", (26, 30, 36), 0.35))
+    tube_cols = [(198, 40, 44), (232, 176, 36), (36, 92, 178), (44, 128, 66)]
+    for i, col in enumerate(tube_cols):
+        b.lathe("Paint tube", [(0, 0), (0.02, 0.12), (1.0, 0.14), (1.1, 0.07), (1.2, 0.06)],
+                b.mat(f"Tube {i}", col, 0.45), center=(5.2 + i * 0.32, wall_y - 1.9, 3.8))
+    # Finished canvases leaning against the wall below-left.
+    linen = b.mat("Primed linen", (238, 233, 220), 0.86, noise=0.5)
+    for i, x in enumerate((-5.4, -4.6)):
+        h = 3.0 + 0.6 * i
+        b.box("Leaning canvas", (x, wall_y - 0.5 - i * 0.14, h / 2 - 0.1), (2.2 + 0.3 * i, 0.1, h),
+              linen, bevel=0.02)
+
+
 PROPS = {
     "studio": props_studio,
     "lawn": props_lawn,
     "bakery": props_bakery,
+    "bakery_sequence": props_bakery_sequence,
     "workshop": props_workshop,
     "plumbing": props_plumbing,
     "yard": props_yard,
@@ -982,10 +1042,12 @@ PROPS = {
     "stage": props_stage,
     "climb": props_climb,
     "hospital": props_hospital,
+    "hospital_service": props_hospital_service,
     "retail": props_retail,
     "survey": props_survey,
     "museum": props_museum,
     "pool_deck": props_pool_deck,
+    "studio_wall": props_studio_wall,
 }
 
 
@@ -996,6 +1058,16 @@ PROPS = {
 ENVIRONMENTS = {
     "bakery_bench": dict(
         props="bakery",
+        floor="tile",
+        wall=(226, 214, 190),
+        top="maple",
+        hdri="art_studio_2k.hdr",
+        power=0.6,
+        cam=(2.2, -15.6, 12.4, (0, 1.2, 0.9), 40),
+    ),
+    # bakery_bench minus the loose dough rounds; the size-sequence families (G-131, G-134).
+    "bakery_bench_sequence": dict(
+        props="bakery_sequence",
         floor="tile",
         wall=(226, 214, 190),
         top="maple",
@@ -1149,6 +1221,19 @@ ENVIRONMENTS = {
         power=0.8,
         cam=(2.4, -16.0, 12.4, (0, 1.0, 0.4), 40),
     ),
+    # hospital_lane with the walls set back and the cart parked off the floor grid; pair
+    # with a card `max_span` that keeps the grid inside wall_y / side_x (G-13: 24).
+    "hospital_service_room": dict(
+        props="hospital_service",
+        surface="floor",
+        floor="tile",
+        wall_y=14.0,
+        side_x=-16.5,
+        wall=(214, 220, 220),
+        hdri="hospital_room_2_2k.hdr",
+        power=0.8,
+        cam=(2.4, -16.0, 12.4, (0, 1.0, 0.4), 40),
+    ),
     "retail_floor": dict(
         props="retail",
         surface="floor",
@@ -1165,6 +1250,17 @@ ENVIRONMENTS = {
         power=1.5,
         cam=(1.8, -15.0, 11.0, (0, 0.6, 0.2), 40),
         sun=(-7, -8, 15, 2.6),
+    ),
+    "studio_wall": dict(
+        props="studio_wall",
+        surface="floor",
+        floor="ply",
+        wall=(206, 200, 190),
+        wall_y=0.0,
+        side_x=None,
+        hdri="art_studio_2k.hdr",
+        power=0.5,
+        cam=(0.0, -14.0, 8.4, (0, 0, 7.4), 50),
     ),
     "art_studio": dict(
         props="studio",

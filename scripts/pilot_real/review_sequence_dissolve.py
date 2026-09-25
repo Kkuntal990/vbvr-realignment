@@ -18,10 +18,16 @@ def render(scene, records, frame, dest, cache):
         a,c=partial;left=dict(on);right=dict(on);left[a]=True;right[c]=True
         states=[(values[a],left),(values[c],right)]
     else:
-        assert len({values[n] for n in partial})==1,values
-        t=values[partial[0]];left=dict(on);right=dict(on)
-        for n in partial:right[n]=True
-        states=[(1-t,left),(t,right)]
+        # Distinct objects can have slightly different measured alpha curves.
+        # Blend the independently opaque combinations, including their shadows.
+        # This never makes an individual mesh translucent.
+        from itertools import product
+        states=[]
+        for bits in product((False,True),repeat=len(partial)):
+            visibility=dict(on);weight=1.0
+            for name,active in zip(partial,bits):
+                visibility[name]=active;weight*=values[name] if active else 1-values[name]
+            if weight>0:states.append((weight,visibility))
     buffer=None
     scene.render.image_settings.file_format='OPEN_EXR';scene.render.image_settings.color_depth='32'
     temporary=dest.parent.parent/'dissolve-passes';temporary.mkdir(exist_ok=True)

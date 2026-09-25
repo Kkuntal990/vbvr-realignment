@@ -112,10 +112,23 @@ MANUAL = {
     "G-223-S1": dict(environment="workshop_bench", kit="blocks", elevation=38, mark="paint"),
     # Travelling tasks need a floor, not a table: on a bench their span is capped at 11.5
     # world units and the mover renders ~15 px wide (measured, sweep r1).
-    "G-15-S1": dict(environment="pool_deck", kit="robots", elevation=38, mark="paint"),
+    # G-15-S1: the grid ran 42 units across a room whose walls stand ~10 units out, so the
+    # run started inside a wall. Cap it inside the room; start and goal are floor tape.
+    "G-15-S1": dict(environment="pool_deck", kit="robots", elevation=44, mark="paint",
+                    fill=0.70, element_cells=0.62, max_span=17.0, waypoint_style="tape"),
     "G-45-S1": dict(environment="warehouse_floor", kit="robots", elevation=46, mark="paint"),
     "O-39-S1": dict(environment="survey_ground", kit="robots", elevation=50, mark="paint"),
     "G-3-06": dict(environment="garden_bench", kit="tiles", elevation=38, mark="paint"),
+    # Owner review 2026-09-24 (size-sequence bakery): the far sequence row sat among the
+    # back props (a carton hid the largest tin, a cooling rack held the smallest, dough
+    # rounds mimicked tins) and perspective shrank it. Bring the row 260 px from the
+    # candidates, drop the dough, and view it near-overhead through a long lens.
+    "G-131-S1": dict(environment="bakery_bench_sequence", elevation=66, fill=0.78, lens=100,
+                     sequence_rows={"row_gap_px": 260}),
+    "G-134-S1": dict(environment="bakery_bench_sequence", elevation=66, fill=0.78, lens=100,
+                     sequence_rows={"row_gap_px": 260}),
+    # G-135 00002 only: its two triangle candidates were built as boxes like the square.
+    "G-135-S1": dict(sample_overrides={"00002": {"kit": "cartons_shaped"}}),
     "G-9-S1": {
         "environment": "workshop_bench",
         "kit": "soap_regions",
@@ -256,16 +269,6 @@ MANUAL = {
         "title": "Close-up parts collection",
         "scene": None,
     },
-    "O-18-S1": {
-        "environment": "workshop_bench",
-        "kit": "aquarium_optics",
-        "elevation": 90,
-        "mark": "paint",
-        "review_scene": "aquarium_optics",
-        "fill": 0.9,
-        "title": "Glass demonstration beside aquarium",
-        "scene": None,
-    },
     "O-19-S1": {
         "environment": "workshop_bench",
         "kit": "aquarium_optics",
@@ -396,6 +399,8 @@ MANUAL = {
         fill=0.9,
         title="Tool shadow-board placement",
         scene=None,
+        # Owner 2026-09-24: "remove the destination labels. Only keep the shape outlines."
+        outline_only_destinations=True,
     ),
     "G-25-S1": dict(
         environment="workshop_bench",
@@ -550,12 +555,12 @@ MANUAL = {
     ),
     "G-21-S1": dict(
         environment="workshop_bench",
-        kit="ceramic_vessels",
-        elevation=0,
+        kit="theatre_curtain_ceramics",
+        elevation=16,
         mark="paint",
-        review_scene="cloth_mask",
+        review_scene="theatre_curtain",
         fill=0.95,
-        title="Ceramics shelf with passing cloth curtain",
+        title="Theatre stage with slowly lowering velvet curtain",
     ),
     "G-212-S1": dict(
         environment="workshop_bench",
@@ -594,32 +599,57 @@ MANUAL = {
         environment="art_studio", kit="blocks", elevation=38, mark="paint",
         layout="canvas", fill=0.5, review_scene=None, review_goal=None,
     ),
-    "G-140-S1": dict(
-        environment="art_studio", kit="blocks", elevation=40, mark="paint",
-        layout="canvas", fill=0.88,
+    # O-18: owner rejected both the optical board and the fish tank. A worked optics
+    # sheet on a desk: rays inked on paper, angle label per sample, pen drawing the ray.
+    "O-18-S1": dict(
+        environment="office_desk", kit="pucks", elevation=58, mark="paint", fill=0.9,
+        layout="paper_ray", paper_span=8.4, label_frames=13,
+        angle_labels={"00000": 55, "00001": 76, "00002": 41, "00003": 20, "00004": 44},
+        review_scene=None, review_goal=None,
     ),
+    # G-168: the answer circle grows from a dot, as in the source; built per frame from the
+    # recorded centre and diameter (the contour polygon read as a square).
+    "G-168-S1": dict(
+        environment="workshop_bench", kit="frames", elevation=50, mark="paint",
+        mark_style="expanding_ring", stroke_px=6.0, fill=0.82, objects_from="initial_objects",
+        ring_z_px=10.0,
+    ),
+    # G-169 round 4: two twisted ropes on the lawn, the second lying over the first; the
+    # crossing is circled in red marking paint, built per frame from the recorded circle.
+    "G-169-S1": dict(
+        environment="lawn_yard", kit="signs", elevation=55, mark="paint", fill=0.9,
+        layout="rope_lines", canvas_span=10.0, rope_px=6.0, mark_style="expanding_ring",
+        stroke_px=7.0, objects_from="initial_objects", ring_rgb=[196, 14, 10],
+    ),
+    # G-140: owner asked for a hanging canvas painting. The source frame is the canvas on
+    # a studio wall; a brush paints the red outline along the source's own trace.
+    "G-140-S1": dict(
+        environment="studio_wall", kit="blocks", elevation=8, mark="paint",
+        layout="wall_canvas", canvas_span=6.0, canvas_centre=7.4, stroke_px=4.5, fill=0.8,
+        title="Hanging canvas: outline the top shape",
+    ),
+    # G-16: the robot drove into the stations on its target cells. Targets are floor tape
+    # now, and the grid is capped inside the room.
     "G-16-S1": dict(
         environment="warehouse_floor", kit="robots", elevation=44, mark="paint",
-        fill=0.86, element_cells=0.62,
+        fill=0.70, element_cells=0.62, max_span=17.0, waypoint_style="tape",
+        stop_numbers=False,  # the source's blue blocks carry no numbers; the order is the answer
     ),
     # G-147: owner asked for kitchen containers in place of the abstract discs.
     "G-147-S1": dict(
         environment="kitchen_counter", kit="cruets", elevation=34, mark="paint", fill=0.88,
     ),
     # G-160: four numerals on the floor became four platform scales carrying weights.
+    # G-160 round 4: owner could not read some numbers. Readings are on each scale's front
+    # display facing the camera, scales shrink when crowded, the mark clears the scale.
     "G-160-S1": dict(
-        environment="warehouse_floor", kit="cartons", elevation=40, mark="paint",
-        layout="weighing", fill=0.84,
+        environment="warehouse_floor", kit="cartons", elevation=58, mark="paint",
+        layout="weighing", fill=0.72, scale_size=1.25, mark_grow=1.15,
     ),
     # G-167: the quad is built from its own polygon so the differing edges are visible.
     "G-167-S1": dict(
         environment="workshop_bench", kit="blocks", elevation=42, mark="paint",
         layout="workpiece", stock_thickness=16.0, fill=0.9,
-    ),
-    # G-169: two ropes laid on a back-garden lawn; circle where they cross.
-    "G-169-S1": dict(
-        environment="lawn_yard", kit="signs", elevation=40, mark="paint",
-        fill=0.86, rope_radius=7.0,
     ),
     "G-13-S1": dict(
         environment="hospital_lane",
@@ -629,26 +659,29 @@ MANUAL = {
         fill=0.86,
         min_element=1.8,
     ),
-    # G-136: unclear as staged. Two real loops on a work table, scattered LEGO to
-    # judge, and the items inside the overlap get the mark.
+    # G-136: two loops of marking tape flat on a work table (solid hoops would pass
+    # through each other where they cross), scattered LEGO to judge, and the items
+    # inside the overlap get the mark.
     "G-136-S1": dict(
         environment="workshop_bench",
         kit="lego",
         elevation=46,
         mark="paint",
         layout="overlap_loops",
-        loop_radius=11.0,
+        tape_width=24.0,
         scatter_size=26.0,
         fill=0.9,
     ),
     "G-8-S3": dict(environment="workshop_bench", kit="blocks", elevation=38, mark="paint"),
+    # G-15-S3: owner approved the scene; only the destination object becomes red tape.
     "G-15-S3": dict(
         environment="garden_bench",
         kit="robots",
         elevation=44,
         mark="paint",
-        fill=0.86,
+        fill=0.70,
         element_cells=0.62,
+        waypoint_style="tape",
     ),
 }
 

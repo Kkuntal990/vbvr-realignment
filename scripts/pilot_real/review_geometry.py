@@ -631,10 +631,18 @@ def mugs_scene(P, m, api):
     )
 
 
+def theatre_curtain_scene(P, m, api):
+    """G-21 redesign (2026-09-24): cloth-simulated velvet drop in a small theatre."""
+    from review_theatre_curtain import theatre_scene
+
+    return theatre_scene(P, m, api)
+
+
 BUILDERS = {
     "real_hoops": hoops_scene,
     "clay_peaks": clay_scene,
     "cloth_mask": cloth_scene,
+    "theatre_curtain": theatre_curtain_scene,
     "arrow_signs": arrows_scene,
     "cheesecake_angle": cheesecake_scene,
     "simple_mugs": mugs_scene,

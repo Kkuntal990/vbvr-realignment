@@ -20,11 +20,65 @@ def show(root, on, frame, api):
         api.set_visible(ob, on, frame)
 
 
-def animated_color(name, states, rough=0.45, emission=0):
-    mat = st.tint(name, states[0]["rgb"], rough).copy()
+def color_mapper(table):
+    """Map a recovered source colour to the albedo that renders as that colour.
+
+    ``table`` maps "r,g,b" source keys to calibrated sRGB albedo triples. A colour
+    between keys (the frames of a colour change) takes the inverse-distance blend of
+    the two nearest keys' per-channel linear gains, so the transition stays smooth.
+    Without a table the recovered colour is used unchanged.
+    """
+    if not table:
+        return lambda rgb: rgb
+
+    def lin(v):
+        v = v / 255.0
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+    def enc(v):
+        v = max(0.0, min(1.0, v))
+        return 255.0 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)
+
+    keys = []
+    for key, base in table.items():
+        src = [float(v) for v in key.split(",")]
+        gains = []
+        for s_c, b_c in zip(src, base):
+            ls, lb = lin(s_c), lin(float(b_c))
+            gains.append(("gain", lb / ls) if ls > 0.002 else ("abs", lb))
+        keys.append((src, gains))
+
+    def apply(rgb):
+        dists = sorted(
+            (sum((a - c) ** 2 for a, c in zip(rgb, src)) ** 0.5, gains) for src, gains in keys
+        )
+        near = dists[:2]
+        if near[0][0] < 1e-6 or len(near) == 1:
+            weights = [(1.0, near[0][1])]
+        else:
+            w = [1.0 / d for d, _ in near]
+            weights = [(wi / sum(w), g) for wi, (_, g) in zip(w, near)]
+        out = []
+        for c, value in enumerate(rgb):
+            acc = 0.0
+            for wi, gains in weights:
+                kind, g = gains[c]
+                acc += wi * (lin(value) * g if kind == "gain" else g)
+            out.append(round(enc(acc), 2))
+        return tuple(out)
+
+    return apply
+
+
+def animated_color(name, states, rough=0.45, emission=0, mapper=None, specular=None):
+    mapper = mapper or (lambda rgb: rgb)
+    mat = st.tint(name, mapper(states[0]["rgb"]), rough).copy()
     node = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    if specular is not None:
+        # a white specular layer greys dark saturated colours (O-12 maroon); matte silicone
+        node.inputs["Specular IOR Level"].default_value = specular
     for f, state in enumerate(states, 1):
-        rgba = b.rgba(state["rgb"])
+        rgba = b.rgba(mapper(state["rgb"]))
         node.inputs["Base Color"].default_value = rgba
         node.inputs["Base Color"].keyframe_insert("default_value", frame=f)
         if emission:
@@ -127,6 +181,14 @@ def analogy(P, m, api):
     family = P["family"]
     traffic = family == "O-11"
     lid = family == "O-12"
+    if lid and P.get("view_transform"):
+        # Review (O-12): the analogy IS the colour. AgX compresses saturated dark colours
+        # toward grey (source maroon 125,0,0 displayed at best as 125,55,50), so this scene
+        # can use a non-compressing view transform; albedo is then calibrated against it.
+        import bpy
+
+        bpy.context.scene.view_settings.view_transform = P["view_transform"]
+        bpy.context.scene.view_settings.look = "None"
     table(m, "Signal maintenance bench" if traffic else "Baker pastry workbench")
     if traffic:
         b.box(
@@ -168,7 +230,14 @@ def analogy(P, m, api):
         width, height = [v * S for v in initial["size"]]
         pts = [(q[0] * width, -q[1] * height) for q in cell["polygon"]]
         paint = animated_color(
-            "Stable source color " + str(ci), states, emission=0.6 if traffic else 0
+            "Stable source color " + str(ci),
+            states,
+            # Review (O-12/00000): a satin sheen washed the large maroon covers toward pink;
+            # silicone covers are matte.
+            rough=0.72 if lid else 0.45,
+            specular=0.12 if lid else None,
+            emission=0.6 if traffic else 0,
+            mapper=color_mapper(P.get("base_color_map")) if lid else None,
         )
         if traffic:
             # A genuine signal housing, visor, lens, LED grid and mounting rail.
@@ -243,18 +312,52 @@ def analogy(P, m, api):
                 root,
             )
             if lid:
-                handle = b.root("Silicone lid handle")
+                # Owner review: a flat lid with a pull bar read as an abstract slab. The
+                # analogy is about shape, colour and scale, so the body keeps the source
+                # footprint exactly and the rest is what makes it a real spice container:
+                # a screw collar, a crank grinder head and a glass window on the body.
+                handle = b.root("Spice grinder head")
                 handle.parent = fill
-                b.box(
-                    "Lid pull handle",
-                    (0, 0, 0.28),
-                    (min(width, 0.65), 0.14, 0.12),
+                # Read from straight overhead the head must not cover the body: the
+                # colour and the footprint ARE the analogy, the grinder is context.
+                # Review (O-12/00001, 00003): at 0.30 the head hid thin arms and small
+                # tiles, so the colour that carries the analogy barely showed.
+                cap = min(width, height) * 0.22
+                b.lathe(
+                    "Grinder collar",
+                    [(0.0, cap * 0.92), (0.05, cap * 0.98), (0.16, cap * 0.98),
+                     (0.20, cap * 0.86)],
                     m["steel"],
                     handle,
-                    bevel=0.055,
+                    center=(0, 0, 0.20),
                 )
-                for dx in [-0.20, 0.20]:
-                    b.cyl("Lid handle attachment", (dx, 0, 0.21), 0.045, 0.05, m["steel"], handle)
+                b.lathe(
+                    "Grinder dome",
+                    [(0.0, cap * 0.86), (0.10, cap * 0.80), (0.19, cap * 0.52),
+                     (0.24, cap * 0.20), (0.26, 0.0)],
+                    m["steel"],
+                    handle,
+                    center=(0, 0, 0.40),
+                )
+                b.cyl("Grinder crank shaft", (0, 0, 0.70), cap * 0.07, 0.12, m["steel"], handle)
+                b.tube(
+                    "Grinder crank arm",
+                    [(0, 0, 0.76), (cap * 1.15, 0, 0.78), (cap * 1.15, 0, 0.66)],
+                    cap * 0.055,
+                    m["steel"],
+                    handle,
+                )
+                b.sphere("Grinder crank knob", (cap * 1.15, 0, 0.62), cap * 0.16,
+                         m["black_ptd"], handle)
+                # A glass belly so the contents — and therefore the colour — read as real.
+                b.lathe(
+                    "Grinder glass body",
+                    [(0.0, cap * 0.74), (0.02, cap * 0.80), (0.16, cap * 0.80),
+                     (0.18, cap * 0.74)],
+                    b.mat("Grinder glass", (232, 236, 238), 0.08, transmission=0.84),
+                    handle,
+                    center=(0, 0, 0.02),
+                )
             for f, state in enumerate(states):
                 fill_state = 1 if lid else typ[0] if col == 0 else typ[1]
                 weight = typ[2] if col == 0 else typ[3]
@@ -288,14 +391,21 @@ def analogy(P, m, api):
                 "center"
             ][1]
         )
+        # Owner review: only the y component of the recorded motion was replayed, so the
+        # abstract's x travel (measured up to 58 px on the revealed answer) was dropped.
+        # Both axes now move, relative to each cell's own first frame, which keeps the
+        # laid-out spacing that stops real objects intersecting.
+        origin_x = initial["center"][0]
         for f, state in enumerate(states, 1):
             dy = -(state["center"][1] - reference_y) * S
-            root.location = (x, y + dy, 0.03)
-            root.scale = (
-                state["size"][0] / initial["size"][0],
-                state["size"][1] / initial["size"][1],
-                1,
-            )
+            dx = (state["center"][0] - origin_x) * S
+            root.location = (x + dx, y + dy, 0.03)
+            sx = state["size"][0] / initial["size"][0]
+            sy = state["size"][1] / initial["size"][1]
+            # Review (O-12/00003): a shrinking tile kept its grinder head at full height,
+            # so the head's shadow darkened the small answer tile. Scale the whole
+            # container uniformly, as a smaller real grinder would be.
+            root.scale = (sx, sy, (sx * sy) ** 0.5 if lid else 1)
             root.keyframe_insert("location", frame=f)
             root.keyframe_insert("scale", frame=f)
             # Visibility belongs to the whole object; the fitted insert has its own state.
@@ -420,9 +530,45 @@ def stage_spots(P, m, api):
     return ((-7, -7, 7, 7, 2.3), *output[1:])
 
 
+def _o2_paint(name, albedo, rough, specular, bump=0.0):
+    """Matte, low-specular paint in a solved linear albedo (see o2_paint_colour)."""
+    mat = bpy.data.materials.new(f"O-2 {name} {tuple(round(v, 4) for v in albedo)}")
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    bsdf = nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (*albedo, 1)
+    bsdf.inputs["Roughness"].default_value = rough
+    bsdf.inputs["Specular IOR Level"].default_value = specular
+    if bump:
+        # Knife-worked paint texture on the normal only; the albedo stays the solved colour.
+        tex = nodes.new("ShaderNodeTexNoise")
+        tex.inputs["Scale"].default_value = 70
+        tex.inputs["Detail"].default_value = 3
+        bmp = nodes.new("ShaderNodeBump")
+        bmp.inputs["Distance"].default_value = 0.006
+        bmp.inputs["Strength"].default_value = bump
+        links.new(tex.outputs["Fac"], bmp.inputs["Height"])
+        links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
 def paint_mix(P, m, api):
+    import o2_paint_colour as o2
     from review_settings import art_props
 
+    # O-2 owner review 2026-09-25 ("proper colors during mixing"): this scene alone renders
+    # through a hue-preserving view with every paint albedo solved from the measured scene
+    # response, so dollops, labels and the swatch encode to the abstract colours. The
+    # mixture is still COPIED frame by frame from the recovered state (o2_paint_colour).
+    scene = bpy.context.scene
+    for key, value in o2.VIEW.items():
+        setattr(scene.view_settings, key, value)
+    grey = o2.probe_grey(P["sample"])
+
+    def solve(rgb, element):
+        return (grey,) * 3 if grey is not None else o2.albedo(rgb, element)
+
+    calibration = dict(view=o2.VIEW, response=o2.RESPONSE, probe_grey=grey, elements={})
     table(m, "Artist paint-mixing table")
     art_props(m)
     b.box(
@@ -430,7 +576,12 @@ def paint_mix(P, m, api):
     )
     for i, rgb in enumerate(P["pigments"]):
         x = -2.6 if i == 0 else 2.6
-        color = surface("Thick source oil pigment", rgb, 0.4, 70, 0.018)
+        side = "L" if i == 0 else "R"
+        dollop_albedo = solve(rgb, "dollop_" + side)
+        label_albedo = solve(rgb, "label_" + side)
+        calibration["elements"]["dollop_" + side] = dict(target=list(rgb), albedo=dollop_albedo)
+        calibration["elements"]["label_" + side] = dict(target=list(rgb), albedo=label_albedo)
+        color = _o2_paint("thick source oil pigment", dollop_albedo, 0.5, 0.2, bump=0.018)
         b.sphere("Thick paint dollop", (x, 2.4, 0.18), 0.61, color)
         for k in range(4):
             b.tube(
@@ -444,7 +595,7 @@ def paint_mix(P, m, api):
             "Paint tube color label",
             (x, 3.6, 0.335),
             (0.9, 0.43, 0.016),
-            st.tint("Tube label", rgb),
+            _o2_paint("tube label", label_albedo, 0.7, 0.1),
             bevel=0.01,
         )
         b.cyl("Paint tube cap", (x + 1.0, 3.6, 0.18), 0.16, 0.27, m["black"], axis="X")
@@ -460,8 +611,16 @@ def paint_mix(P, m, api):
         b.box(
             "White tape swatch end", (0, y, 0.17), (5.75, 0.16, 0.022), m["paperwhite"], bevel=0.012
         )
-    states = [dict(rgb=rgb) for rgb in P["mixture"]]
-    paint = animated_color("Benchmark pigment mixing proof", states, 0.49)
+    mixture = [solve(rgb, "zone") for rgb in P["mixture"]]
+    calibration["mixture_albedo"] = [[round(v, 5) for v in a] for a in mixture]
+    paint = _o2_paint("benchmark pigment mixing proof", mixture[0], 0.7, 0.05)
+    base = paint.node_tree.nodes.get("Principled BSDF").inputs["Base Color"]
+    for f, a in enumerate(mixture, 1):
+        base.default_value = (*a, 1)
+        base.keyframe_insert("default_value", frame=f)
+    for fc in paint.node_tree.animation_data.action.fcurves:
+        for key in fc.keyframe_points:
+            key.interpolation = "CONSTANT"
     swatch = b.box(
         "Wet pigment mixture inside tape", (0, -1.3, 0.175), (5.4, 3.2, 0.03), paint, bevel=0.01
     )
@@ -491,9 +650,9 @@ def paint_mix(P, m, api):
         pigments=P["pigments"],
         mixture=P["mixture"],
         color_scope="Benchmark subtractive RGB proof rendered on paint; real pigment spectra are not inferred from RGB alone.",
+        color_calibration=calibration,
         frame_cache="all",
     )
-
 
 BUILDERS = {
     "soap_regions": soap_regions,
