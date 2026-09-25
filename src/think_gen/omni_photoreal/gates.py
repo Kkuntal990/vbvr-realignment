@@ -77,14 +77,25 @@ def consecutive_ssim(frames: list[np.ndarray]) -> np.ndarray:
     return out
 
 
-def camera_drift(frames: list[np.ndarray]) -> float:
-    """Largest translation (px at 320x180) of the whole frame vs frame 0 (phase correlation)."""
-    base = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY).astype(np.float32)
+def camera_drift(frames: list[np.ndarray], static: np.ndarray | None = None) -> float:
+    """Largest translation (px at 320x180) of the static scene vs frame 0 (phase correlation).
+
+    ``static`` (H, W) marks where the guide never moves; everything else is replaced by the
+    frame's mean first, so a large moving object (a curtain sweeping the frame on G-21) is not
+    read as camera motion.
+    """
+
+    def prep(frame: np.ndarray) -> np.ndarray:
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        if static is not None and static.any():
+            gray = np.where(static, gray, float(gray[static].mean()))
+        return gray
+
+    base = prep(frames[0])
     window = cv2.createHanningWindow(base.shape[::-1], cv2.CV_32F)
     worst = 0.0
     for frame in frames[:: max(1, len(frames) // 24)]:
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
-        (dx, dy), _ = cv2.phaseCorrelate(base, gray, window)
+        (dx, dy), _ = cv2.phaseCorrelate(base, prep(frame), window)
         worst = max(worst, float(np.hypot(dx, dy)))
     return worst
 
@@ -148,9 +159,13 @@ def measure(guide: Path, draw: Path) -> dict[str, Any]:
     drop = g_ssim - d_ssim
     cut_frames = [int(t) for t in np.nonzero(drop > bars["cut_ssim_drop"])[0]]
 
-    drift = camera_drift(d)
-
     g_grid, d_grid = motion_grid(g), motion_grid(d)
+    moving_cells = cv2.dilate((g_grid.sum(axis=0) > 0).astype(np.uint8), np.ones((3, 3), np.uint8))
+    static = cv2.resize(1 - moving_cells, (WORK_W, WORK_H), interpolation=cv2.INTER_NEAREST) > 0
+    static_share = float(static.mean())
+    drift: float | None = None
+    if static_share >= 0.2:  # too little still scene to anchor a camera estimate (G-21 curtain)
+        drift = max(0.0, camera_drift(d, static) - camera_drift(g, static))
     g_active, d_active = active_cells(g_grid), active_cells(d_grid)
     halo = cv2.dilate(g_active.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
     d_total = d_grid.sum(axis=0)
@@ -186,7 +201,8 @@ def measure(guide: Path, draw: Path) -> dict[str, Any]:
     result = {
         "frames": len(g),
         "cut_frames": cut_frames,
-        "camera_drift_px": round(drift, 2),
+        "camera_drift_px": None if drift is None else round(drift, 2),
+        "static_share": round(static_share, 3),
         "motion_iou": round(iou(g_active, d_active), 3),
         "extra_motion": round(extra, 3),
         "timing_corr": round(timing, 3),
@@ -203,7 +219,7 @@ def measure(guide: Path, draw: Path) -> dict[str, Any]:
     flags = []
     if cut_frames:
         flags.append("cut")
-    if drift > bars["camera_drift_px"]:
+    if drift is not None and drift > bars["camera_drift_px"]:
         flags.append("camera_moved")
     if result["motion_iou"] < bars["motion_iou_min"]:
         flags.append("motion_elsewhere")
