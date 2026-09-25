@@ -65,11 +65,19 @@ def to_work(frame: np.ndarray, size: int = WORK_SIZE) -> np.ndarray:
     return cv2.resize(frame, (size, size), interpolation=interp)
 
 
-def to_lab(frame_bgr: np.ndarray, blur: int = 3) -> np.ndarray:
+LAB_BLUR = 7
+"""Gaussian pre-smoothing kernel (working pixels) applied before Lab conversion. Measured
+on 28 families (``scripts/eval/natural_evalkit_smoothing_probe.py``): 3 -> 7 raised the
+families whose blur/noise/exposure/re-encode nuisances stay within 0.10 from 10 to 21,
+with every half-width-displacement and gross-negative margin unchanged."""
+
+
+def to_lab(frame_bgr: np.ndarray, blur: int = LAB_BLUR) -> np.ndarray:
     """Convert a BGR uint8 frame to a float32 Lab image on OpenCV's 0-255 scale.
 
-    A light blur removes codec ringing and Cycles sampling noise before any
-    per-pixel difference is taken.
+    A Gaussian blur (:data:`LAB_BLUR`) removes codec ringing, Cycles sampling noise and
+    the sub-pixel softness a generator adds before any per-pixel difference is taken;
+    the ground truth and the candidate go through the same smoothing.
     """
     if blur and blur > 1:
         frame_bgr = cv2.GaussianBlur(frame_bgr, (blur, blur), 0)

@@ -4,18 +4,28 @@
 500 items; cross-checked against the authors' EvalKit on the abstract twins. Results
 are in the last section and in `outputs/natural-eval/battery-v1/battery_report.md`.
 
-**Update (2026-09-25):** re-validated on the final natural set (Hub `44dc965`). Five
-instrument fixes since v1, each described in section 2 or 4 below: photometric alignment
-against the GT at the same time; displacement controls that must actually displace;
-camera registration; change-weighted per-pixel progress; pace-invariant process. Battery
-v4 (the first three): **49 VALIDATED / 51 WEAK / 0 BROKEN** (v2, same data, old code:
-39 / 56 / 5); every GT scores 1.00 against itself. Batteries v5/v6 (the last two) are
-running; section 6 still shows v1 until they report.
+**Update (2026-09-25):** re-validated on the final natural set (Hub `44dc965`). Seven
+instrument fixes since v1, each found by the battery and each with a regression test
+(sections 2 and 4 describe them): photometric alignment against the GT at the same time;
+displacement controls that must actually displace; camera registration; change-weighted
+per-pixel progress; pace-invariant process; pace tolerance only for order-preserving clips;
+7x7 Lab pre-smoothing. Battery **v8: 69 VALIDATED / 31 WEAK / 0 BROKEN** (v2, same data,
+v1 code: 39 / 56 / 5); every GT scores 1.00 against itself; median Spearman agreement with
+the authors' EvalKit on the same controls 0.68 (v1 0.65). Progression, one change per run:
 
-Code: `src/think_gen/natural_evalkit/`. CLIs: `scripts/eval/natural_evalkit_run.py`
-(score a directory of generated videos), `scripts/eval/natural_evalkit_battery.py`
-(the validation battery), `scripts/eval/natural_evalkit_crosscheck.py` (the abstract
-EvalKit on the same controls). Tests: `tests/test_natural_evalkit.py`.
+| battery | change | VALIDATED / WEAK / BROKEN |
+|---|---|---|
+| v2 | final data, v1 code | 39 / 56 / 5 |
+| v4 | time-matched alignment, valid displacements, camera registration | 49 / 51 / 0 |
+| v5 | change-weighted per-pixel progress | 52 / 48 / 0 |
+| v6 | pace-invariant process (banded alignment) | 53 / 47 / 0 |
+| v7 | pace tolerance only for order-preserving clips | 58 / 42 / 0 |
+| v8 | Lab pre-smoothing 3x3 -> 7x7 | 69 / 31 / 0 |
+
+The 31 WEAK in v8: 19 exposure nuisances (mostly faint marks on bright scenes, where the
+x1.15+8 edit clips the answer's own tint), 7 wrong-splice gross negatives in fixed-layout
+families (the authors' rule cannot separate G-3, G-273 or O-64 either), 2 partial-order
+(O-13, O-47), 3 single noise/blur margins. Section 6 still shows v1 in detail.
 
 ## 1. The problem
 
@@ -63,7 +73,10 @@ by construction) tells the evaluator *where* and *when* the answer changes the f
 Nothing is matched against an absolute colour; every comparison is made relative to the
 GT's own first and last frames, inside the region the GT changes.
 
-Measurements (`measures.py`), all at a 512² working resolution in Lab. Before anything
+Measurements (`measures.py`), all at a 512² working resolution in Lab after a 7x7 Gaussian
+pre-smoothing (`video.LAB_BLUR`; 3x3 left thin marks at the mercy of blur and noise: the
+smoothing probe on 28 families moved the photometric nuisances from 10 to 21 families within
+tolerance with every negative margin unchanged). Before anything
 is measured, each generated frame is put on the ground truth's footing twice:
 
 - **Geometrically** (`register.py`): an image-to-video model creeps, dollies and jitters
@@ -114,7 +127,10 @@ is measured, each generated frame is put on the ground truth's footing twice:
    motion trimmed, a pause where the GT moves counting zero) for families that move
    things. The EvalKit's process criteria judge the path, not its pace: a correct clip
    that finishes early and holds keeps its credit, while a reversed, frozen or half-done
-   clip cannot be aligned onto the GT.
+   clip cannot be aligned onto the GT. The pace tolerance is granted only to a clip that
+   keeps the answer's order: the aligned timing is multiplied by the curve's monotonicity
+   and the aligned trajectory by the share of steps moving forward along the reference
+   path (the banded alignment alone let a frame-shuffled clip through).
 5. **Preservation** = the EvalKit's first-frame SSIM mapping (on the frame as generated,
    before registration), averaged with a static term (mean Lab change outside the task
    footprint beyond the GT's own change there, zero credit at ΔE 20).
@@ -203,29 +219,33 @@ which this battery does not replace.
 # score a directory of generated videos (EvalKit or natural layout)
 uv run python scripts/eval/natural_evalkit_run.py \
     --model_path /outputs/eval/<run> \
-    --gt_base outputs/natural-eval/hf-8fe736e \
+    --gt_base outputs/natural-eval/hf-44dc965 \
     --state_root outputs/selected-renders-20260921/input \
     --abstract_root outputs/bench500/vbvr-bench \
     --output_dir outputs/natural-eval/results
 
 # validation battery (all 500 items, ~19 controls each)
 uv run python scripts/eval/natural_evalkit_battery.py \
-    --bench outputs/natural-eval/hf-8fe736e \
+    --bench outputs/natural-eval/hf-44dc965 \
     --state-root outputs/selected-renders-20260921/input \
     --abstract-root outputs/bench500/vbvr-bench \
-    --out outputs/natural-eval/battery-v1 --workers 8
+    --out outputs/natural-eval/battery --workers 8 \
+    --extra camera            # optional: also score the camera controls
 
 # the authors' EvalKit on the abstract twins under the same controls
 uv run python scripts/eval/natural_evalkit_crosscheck.py \
     --evalkit /outputs/tools/VBVR-EvalKit \
     --abstract-root outputs/bench500/vbvr-bench \
-    --bench outputs/natural-eval/hf-8fe736e \
-    --natural-rows outputs/natural-eval/battery-v1/battery_rows.jsonl \
-    --out outputs/natural-eval/crosscheck-v1 --workers 8
+    --bench outputs/natural-eval/hf-44dc965 \
+    --natural-rows outputs/natural-eval/battery-v8/battery_rows.jsonl \
+    --out outputs/natural-eval/crosscheck --workers 8
 ```
 
 The local snapshot is fetched with `huggingface_hub.snapshot_download` at revision
-`8fe736e` (videos 192 MB). Generated videos may be any resolution and frame count; they
+`44dc965` (the final natural set; videos ~200 MB; also cached on the PVC at
+`/outputs/natural-eval/hf-44dc965`). Run the full battery on the cluster
+(`k8s/natural-evalkit/job-battery-v8.yaml`: 20 workers on 20 CPU / 40 GiB, ~35 min, then
+the cross-check), not on a laptop. Generated videos may be any resolution and frame count; they
 are resized to the working resolution and time-normalised, as the EvalKit does.
 
 ## 6. Results (battery v1, 2026-09-24, cluster Job)

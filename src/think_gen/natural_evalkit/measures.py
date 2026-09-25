@@ -567,7 +567,26 @@ def compare_tracks(gen: Track, ref: Track, size: int) -> Tuple[float, float]:
     pairs = [(i, j) for i, j in banded_alignment(cost) if r[j] is not None]
     agreement = float(np.mean([sim[i, j] for i, j in pairs])) if pairs else 0.0
     coverage = float(np.mean([g[i] is not None for i, _ in pairs])) if pairs else 0.0
-    return agreement, coverage
+    return agreement * track_order(g, r), coverage
+
+
+def track_order(gen: Track, ref: Track) -> float:
+    """Share of the candidate's steps that move forward along the reference path.
+
+    Each defined candidate point is located at its nearest reference point (an index
+    along the reference path); a step counts as forward unless that index falls back
+    by more than a tenth of the path. Pace changes keep the order (1.0); a shuffled
+    clip does not (~0.5), which the pace-tolerant alignment alone would forgive.
+    """
+    rp = [p for p in ref if p is not None]
+    gp = [p for p in gen if p is not None]
+    if len(rp) < 2 or len(gp) < 2:
+        return 1.0
+    ra = np.array(rp, dtype=float)
+    pos = [int(np.argmin(np.hypot(ra[:, 0] - x, ra[:, 1] - y))) for x, y in gp]
+    slack = max(1, int(round(0.1 * len(rp))))
+    steps = np.diff(pos)
+    return float(np.mean(steps >= -slack))
 
 
 def object_endpoints(
@@ -678,9 +697,10 @@ def measure(gen_frames_bgr: Sequence[np.ndarray], ref: Reference) -> Measurement
             for k, i in enumerate(idx)
         ]
     )
-    m.timing = curve_agreement(curve, ref.progress_curve)
     steps = np.diff(curve)
     m.monotone = float(np.mean(steps >= -0.05)) if len(steps) else 1.0
+    # pace tolerance is granted only to a clip that keeps the answer's order
+    m.timing = curve_agreement(curve, ref.progress_curve) * m.monotone
     track = motion_track(labs)
     displaced = displaced_track(labs, labs[0], ref.start_zone)
     m.tracks = (track, displaced)
