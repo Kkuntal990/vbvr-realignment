@@ -1,0 +1,87 @@
+"""Build media + data for the smoke-20260925 review page."""
+import json, subprocess
+from pathlib import Path
+
+RUN = Path('/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/omni-photoreal/runs/smoke-20260925')
+OUT = Path('/private/tmp/claude-501/-Users-kuntalkokate-svcl-projects-vbvr-realignment/213fcf9e-32d3-4120-8406-cf013ddf375a/scratchpad/review')
+MEDIA = OUT / 'media'
+
+ARMS = {
+    'faithful': 'Keep-everything prompt, no reference image',
+    'camera': '"Film it for real" prompt, no reference image',
+    'camera+plate': '"Film it for real" + photographic opening frame as reference',
+    'camera+plate+still': 'as above + "nothing moves after the last movement"',
+    'camera+plate+trim': 'photo reference + still tail cut from the guide',
+    'camera+plate+trim+still': 'photo reference + tail cut + stillness clause',
+    'camera+bgplate+still': 'room-only photo reference (objects removed) + stillness clause',
+    'camera+plates2+still': 'photographic first AND last frames as references + stillness clause',
+    'camera+frames+still': 'photographic first/last frames as frame roles + stillness clause',
+    'camera2+still': '"Film it for real" (no tripod wording) + stillness clause, no reference image',
+}
+NOTES = {  # verified by eye in this session
+    'O-24/00000/attempt-01': 'Near-identical to the Blender render. Around 4–5 s two standing dominoes in the middle twist into each other and settle back.',
+    'O-24/00000/attempt-02': 'The grey void became a real room. A tripod appears under the table (from the word "tripod"). A third domino falls; the chain should stop after two.',
+    'O-24/00000/attempt-03': 'Most camera-like O-24 draw. Near the end a ninth domino stands at the start of the chain.',
+    'O-24/00000/attempt-05': 'No movement after the cascade, but the extra domino at the start of the chain is back in the last frame.',
+    'O-24/00000/attempt-09': 'The opening layout is wrong: three dominoes, gap, five (should be two, gap, six), copied from the reference image\'s ghost patches.',
+    'O-62/00000/attempt-01': 'Looks like real footage. The flight matches; at the end the ball lands and rolls away, while the Blender ball vanishes into the ground (the original task lets it fall through).',
+    'G-21/00000/attempt-01': 'The blue backdrop became a second red curtain, and at the end the curtain valance is back at the top. The three objects end the same.',
+    'O-39/00000/attempt-01': 'From the contact sheet: the maze holds, but most of the path markers never appear.',
+}
+PLATES = {'+plate': ['plate'], '+bgplate': ['plate-background'], '+plates2': ['plate', 'plate-last'], '+frames': ['plate', 'plate-last']}
+
+def sh(cmd):
+    subprocess.run(cmd, check=True)
+
+draws, blocked, plates_done = [], [], set()
+for result_path in sorted(RUN.glob('*/*/attempt-*/result.json')):
+    a = result_path.parent
+    item_dir = a.parent
+    r = json.loads(result_path.read_text())
+    key = f"{r['item']}/{a.name}"
+    if r.get('status') != 'ok':
+        blocked.append({'key': key, 'item': r['item'], 'attempt': a.name, 'arm': r.get('arm', ''), 'error': r.get('error', '')[:160]})
+        continue
+    slug = f"{r['item'].replace('/', '_')}_{a.name}"
+    guide = item_dir / (r['guide'] if isinstance(r.get('guide'), str) else 'guide/guide.mp4')
+    clip = MEDIA / f'{slug}.mp4'
+    if not clip.exists():
+        sh(['ffmpeg', '-v', 'error', '-y', '-i', str(guide), '-i', str(a / 'omni.mp4'),
+            '-filter_complex', '[0:v]scale=640:360,setsar=1[g];[1:v]scale=640:360,setsar=1[d];[g][d]vstack=inputs=2[v]',
+            '-map', '[v]', '-map', '1:a?', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p',
+            '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', '-shortest', str(clip)])
+    poster = MEDIA / f'{slug}.jpg'
+    if not poster.exists():
+        dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(clip)], capture_output=True, text=True).stdout)
+        sh(['ffmpeg', '-v', 'error', '-y', '-ss', f'{dur * 0.55:.2f}', '-i', str(clip), '-frames:v', '1', '-q:v', '5', str(poster)])
+    arm = r.get('arm', 'faithful')
+    refs = []
+    for tag, folders in PLATES.items():
+        if arm.split('+still')[0].endswith(tag) or f'{tag}+' in arm + '+':
+            for f in folders:
+                src = item_dir / f / 'plate.png'
+                name = f"{r['item'].replace('/', '_')}_{f}.jpg"
+                if src.exists():
+                    if name not in plates_done:
+                        sh(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-vf', 'scale=480:-2', '-q:v', '4', str(MEDIA / name)])
+                        plates_done.add(name)
+                    refs.append({'file': f'media/{name}', 'label': {'plate': 'Opening frame', 'plate-background': 'Room only', 'plate-last': 'Final frame'}[f]})
+            break
+    gates = json.loads((a / 'gates.json').read_text()) if (a / 'gates.json').exists() else {}
+    review = json.loads((a / 'review.json').read_text()) if (a / 'review.json').exists() else {}
+    scene = json.loads((item_dir / 'scene.json').read_text())
+    draws.append({
+        'key': key, 'slug': slug, 'item': r['item'], 'family': r['item'].split('/')[0], 'attempt': a.name,
+        'arm': arm, 'arm_text': ARMS.get(arm, arm), 'clip': f'media/{slug}.mp4', 'poster': f'media/{slug}.jpg',
+        'refs': refs, 'scene': scene['scene'], 'prompt': r['prompt'], 'seconds': r.get('elapsed_s'),
+        'gate_flags': [f for f in gates.get('flags', []) if f != 'barely_restyled'],
+        'barely_restyled': 'barely_restyled' in gates.get('flags', []),
+        'gate_numbers': {k: gates.get(k) for k in ('outside_window_share', 'outcome_extra', 'outcome_missing', 'motion_iou', 'camera_drift_px')},
+        'review': {k: review.get(k) for k in ('count_mismatch', 'added_in_draw', 'missing_in_draw', 'same_ending', 'ending_difference', 'realism', 'realism_problems')},
+        'note': NOTES.get(key, ''),
+    })
+data = {'run': 'smoke-20260925', 'draws': draws, 'blocked': blocked}
+(OUT / 'review-data.json').write_text(json.dumps(data, indent=1, ensure_ascii=False))
+total = sum(p.stat().st_size for p in MEDIA.iterdir())
+print(len(draws), 'draws,', len(blocked), 'blocked,', len(list(MEDIA.iterdir())), 'media files,', f'{total/1e6:.1f} MB')
+print('largest', max((p.stat().st_size, p.name) for p in MEDIA.iterdir()))

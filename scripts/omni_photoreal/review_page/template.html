@@ -1,0 +1,304 @@
+<title>Omni Smoke Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #eef0f2; --surface: #ffffff; --ink: #16191d; --muted: #5a6472; --line: #d5dae0;
+  --accent: #0e6e68; --accent-soft: #d8eeec;
+  --fail: #b42318; --fail-soft: #fde7e5; --pass: #0b7a4b; --pass-soft: #ddf3e8;
+  --warn: #9a5705; --warn-soft: #fcefd9; --chip: #e8ebef;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f1215; --surface: #171b20; --ink: #e7eaee; --muted: #9aa4b2; --line: #2a3038;
+    --accent: #3cc2b4; --accent-soft: #12302d;
+    --fail: #f97066; --fail-soft: #3a1a18; --pass: #4acb8b; --pass-soft: #10301f;
+    --warn: #f2b84b; --warn-soft: #3a2a10; --chip: #232931;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1215; --surface: #171b20; --ink: #e7eaee; --muted: #9aa4b2; --line: #2a3038;
+  --accent: #3cc2b4; --accent-soft: #12302d;
+  --fail: #f97066; --fail-soft: #3a1a18; --pass: #4acb8b; --pass-soft: #10301f;
+  --warn: #f2b84b; --warn-soft: #3a2a10; --chip: #232931;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--body); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; display: grid; gap: 22px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: 30px; letter-spacing: -0.01em; }
+h2 { font-size: 19px; }
+h3 { font-size: 15px; }
+p { margin: 0; }
+.lede { max-width: 72ch; color: var(--muted); }
+.lede strong { color: var(--ink); font-weight: 600; }
+.meta { font: 12px/1.4 var(--mono); color: var(--muted); letter-spacing: 0.02em; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; }
+@media (max-width: 860px) { .summary { grid-template-columns: 1fr; } }
+.progress { display: grid; gap: 10px; align-content: start; }
+.bignum { font: 600 28px/1 var(--display); font-variant-numeric: tabular-nums; }
+.bar { height: 8px; border-radius: 4px; background: var(--chip); overflow: hidden; display: flex; }
+.bar span { display: block; height: 100%; }
+.bar .p { background: var(--pass); } .bar .f { background: var(--fail); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: baseline; }
+.tablebox { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.findings { display: grid; gap: 8px; }
+.findings ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; max-width: 80ch; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filter { font: 500 13px var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.filter:focus-visible, button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid; }
+.card.v-pass { border-color: var(--pass); } .card.v-fail { border-color: var(--fail); }
+.card-head { padding: 12px 14px 10px; display: grid; gap: 4px; }
+.card-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.armchip { font: 500 11.5px/1.3 var(--mono); background: var(--accent-soft); color: var(--accent); border-radius: 5px; padding: 2px 7px; white-space: nowrap; }
+.armtext { color: var(--muted); font-size: 12.5px; }
+.stage { position: relative; background: #000; }
+.stage video { display: block; width: 100%; height: auto; aspect-ratio: 640 / 720; max-width: 100%; }
+.tag { position: absolute; left: 8px; font: 500 11px/1 var(--mono); color: #fff; background: rgba(0,0,0,0.55); padding: 4px 6px; border-radius: 4px; pointer-events: none; letter-spacing: 0.03em; }
+.tag.top { top: 8px; } .tag.bottom { top: calc(50% + 8px); }
+.speed { display: flex; gap: 6px; padding: 8px 14px 0; align-items: center; color: var(--muted); font-size: 12px; }
+.speed button { font: 500 12px var(--mono); border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 5px; padding: 2px 7px; cursor: pointer; }
+.speed button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.body { padding: 10px 14px 14px; display: grid; gap: 12px; }
+.sect { display: grid; gap: 6px; }
+.label { font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font-size: 12px; border-radius: 5px; padding: 2px 7px; background: var(--chip); color: var(--ink); }
+.chip.bad { background: var(--fail-soft); color: var(--fail); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.ok { background: var(--pass-soft); color: var(--pass); }
+.refs { display: flex; gap: 8px; flex-wrap: wrap; }
+.refs figure { margin: 0; display: grid; gap: 3px; width: calc(50% - 4px); min-width: 120px; }
+.refs img { width: 100%; border-radius: 5px; border: 1px solid var(--line); display: block; }
+.refs figcaption { font-size: 11.5px; color: var(--muted); }
+.review-line { font-size: 13px; }
+.review-line b { font-weight: 600; }
+.eye { border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; font-size: 13px; }
+details summary { cursor: pointer; font-size: 12.5px; color: var(--muted); }
+details pre { white-space: pre-wrap; font: 12px/1.5 var(--mono); background: var(--bg); border-radius: 6px; padding: 8px 10px; margin: 6px 0 0; max-height: 220px; overflow: auto; }
+.verdict { border-top: 1px solid var(--line); padding: 12px 14px 14px; display: grid; gap: 8px; background: var(--bg); }
+.vrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.vrow .q { width: 100%; font-size: 12.5px; color: var(--muted); }
+.vbtn { font: 500 13px var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+.vbtn[aria-pressed="true"].yes { background: var(--pass); border-color: var(--pass); color: var(--surface); }
+.vbtn[aria-pressed="true"].no { background: var(--fail); border-color: var(--fail); color: var(--surface); }
+.vbtn:disabled { opacity: 0.5; cursor: not-allowed; }
+textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+.savestate { font-size: 12px; color: var(--muted); min-height: 1.2em; }
+.blocked { display: grid; gap: 6px; }
+.blocked div { font-size: 13px; }
+.empty { color: var(--muted); padding: 20px 0; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <div class="meta">vbvr-natural-omni-photoreal · run smoke-20260925 · gemini-omni-1.1-flash · 720p · 24 fps</div>
+    <h1>Omni Smoke Review</h1>
+    <p class="lede">Each clip plays the <strong>Blender guide on top</strong> and the <strong>Omni draw below</strong>, frame-aligned. For every draw, mark whether the task plays out right and whether it looks like footage from a real camera. Your verdicts are saved with the page and set the thresholds for the automatic checks.</p>
+  </header>
+
+  <section class="summary">
+    <div class="panel progress" aria-live="polite">
+      <div class="label">Your verdicts</div>
+      <div class="bignum" id="p-count">0 / 21</div>
+      <div class="bar" id="p-bar" aria-hidden="true"><span class="p" style="width:0"></span><span class="f" style="width:0"></span></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--pass)"></span><span id="p-pass">0</span> task right</span>
+        <span><span class="dot" style="background:var(--fail)"></span><span id="p-fail">0</span> task wrong</span>
+        <span id="p-real">0 camera-real</span>
+      </div>
+      <p class="savestate" id="db-state">Connecting to the verdict store…</p>
+    </div>
+    <div class="panel findings">
+      <div class="label">What the automatic checks found</div>
+      <ul>
+        <li>No draw passed every check and the review; both are uncalibrated, so read them as pointers.</li>
+        <li>A photographic opening-frame reference gave the most camera-like look, and duplicated the moving object in every draw that used it.</li>
+        <li>Omni invents movement once the scene sits still; the stillness clause stopped that, cutting the still tail made it worse.</li>
+        <li>All 13 domino draws (O-24) change the ending: more dominoes fall, or one comes back.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel" style="display:grid;gap:10px">
+    <div class="label">By recipe</div>
+    <div class="tablebox"><table id="arm-table"><thead><tr><th>Recipe</th><th>Draws</th><th>No check fired</th><th>Your verdict: task right</th><th>Camera-real</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section style="display:grid;gap:12px">
+    <div class="controls" role="group" aria-label="Filter by family" id="filters"></div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>No draws match this filter.</p>
+  </section>
+
+  <section class="panel blocked" id="blocked">
+    <div class="label">Not produced</div>
+  </section>
+</div>
+
+<script id="review-data" type="application/json">__DATA__</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById("review-data").textContent);
+  const FLAG_TEXT = {
+    motion_outside_window: ["Moves after things came to rest", "bad"],
+    outcome_extra_change: ["Ending changed more than the guide", "bad"],
+    outcome_missing_change: ["Part of the guide's ending is missing", "bad"],
+    extra_motion: ["Motion where the guide has none", "bad"],
+    motion_elsewhere: ["Motion in the wrong places", "bad"],
+    timing: ["Motion timing differs", "warn"],
+    camera_moved: ["Camera moved", "bad"],
+    cut: ["Scene cut", "bad"],
+  };
+  const verdicts = {};
+  let db = null, dbReady = false, filter = "All";
+
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid) n.append(kid);
+    return n;
+  };
+
+  function docId(d) { return d.slug.replace(/[^A-Za-z0-9_.~:@+-]/g, "-"); }
+
+  function card(d) {
+    const c = el("article", { class: "card", "data-family": d.family, id: "d-" + d.slug });
+    const head = el("div", { class: "card-head" },
+      el("div", { class: "card-title" }, el("h3", { text: `${d.item} · ${d.attempt.replace("attempt-", "draw ")}` }), el("span", { class: "armchip", text: d.arm })),
+      el("p", { class: "armtext", text: d.arm_text }));
+    const video = el("video", { src: d.clip, poster: d.poster, controls: "", muted: "", loop: "", playsinline: "", preload: "none", "aria-label": `Blender guide above, Omni draw below, ${d.item} ${d.attempt}` });
+    video.muted = true;
+    const stage = el("div", { class: "stage" }, video, el("span", { class: "tag top", text: "BLENDER GUIDE" }), el("span", { class: "tag bottom", text: "OMNI DRAW" }));
+    const speed = el("div", { class: "speed" }, el("span", { text: "Speed" }));
+    [1, 0.5, 0.25].forEach(r => {
+      const b = el("button", { type: "button", "aria-pressed": r === 1 ? "true" : "false", text: r === 1 ? "1×" : r === 0.5 ? "½×" : "¼×" });
+      b.addEventListener("click", () => { video.playbackRate = r; speed.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); });
+      speed.append(b);
+    });
+    const body = el("div", { class: "body" });
+    if (d.note) body.append(el("div", { class: "sect" }, el("div", { class: "label", text: "Seen by eye" }), el("p", { class: "eye", text: d.note })));
+    const gates = el("div", { class: "chips" });
+    if (!d.gate_flags.length) gates.append(el("span", { class: "chip ok", text: "No check fired" }));
+    d.gate_flags.forEach(f => { const [t, k] = FLAG_TEXT[f] || [f, "warn"]; gates.append(el("span", { class: "chip " + k, text: t })); });
+    if (d.barely_restyled) gates.append(el("span", { class: "chip warn", text: "Barely changed from the render" }));
+    body.append(el("div", { class: "sect" }, el("div", { class: "label", text: "Automatic checks" }), gates));
+    const r = d.review || {};
+    const rev = el("div", { class: "sect" }, el("div", { class: "label", text: `Vision review · realism ${r.realism ?? "–"}/5` }));
+    if (r.ending_difference) rev.append(el("p", { class: "review-line" }, el("b", { text: "Ending: " }), r.ending_difference));
+    else if (r.same_ending) rev.append(el("p", { class: "review-line", text: "Ending: same as the guide." }));
+    if (r.added_in_draw && r.added_in_draw.length) rev.append(el("p", { class: "review-line" }, el("b", { text: "Added: " }), r.added_in_draw.join("; ")));
+    if (r.missing_in_draw && r.missing_in_draw.length) rev.append(el("p", { class: "review-line" }, el("b", { text: "Missing: " }), r.missing_in_draw.join("; ")));
+    if (r.count_mismatch && r.count_mismatch.length) rev.append(el("p", { class: "review-line" }, el("b", { text: "Counts: " }), r.count_mismatch.join("; ")));
+    if (r.realism_problems && r.realism_problems.length) rev.append(el("p", { class: "review-line" }, el("b", { text: "Looks unreal: " }), r.realism_problems.join("; ")));
+    body.append(rev);
+    if (d.refs.length) {
+      const refs = el("div", { class: "refs" });
+      d.refs.forEach(x => refs.append(el("figure", {}, el("img", { src: x.file, alt: `${x.label} reference image for ${d.item}`, loading: "lazy" }), el("figcaption", { text: x.label }))));
+      body.append(el("div", { class: "sect" }, el("div", { class: "label", text: "Reference image sent to Omni" }), refs));
+    }
+    body.append(el("details", {}, el("summary", { text: `Prompt sent to Omni · ${d.seconds ?? "?"} s to generate` }), el("pre", { text: d.prompt })));
+
+    const v = el("div", { class: "verdict" });
+    const mk = (field, question, yes, no) => {
+      const row = el("div", { class: "vrow" }, el("span", { class: "q", text: question }));
+      const by = el("button", { type: "button", class: "vbtn yes", "aria-pressed": "false", "data-field": field, "data-value": "yes", text: yes });
+      const bn = el("button", { type: "button", class: "vbtn no", "aria-pressed": "false", "data-field": field, "data-value": "no", text: no });
+      [by, bn].forEach(b => b.addEventListener("click", () => save(d, { [field]: b.getAttribute("aria-pressed") === "true" ? null : b.dataset.value })));
+      row.append(by, bn);
+      return row;
+    };
+    const note = el("textarea", { id: "note-" + d.slug, placeholder: "What is wrong or right (optional)", "aria-label": "Note for " + d.item + " " + d.attempt });
+    const noteBtn = el("button", { type: "button", class: "vbtn", text: "Save note" });
+    noteBtn.addEventListener("click", () => save(d, { note: note.value.trim() }));
+    const state = el("p", { class: "savestate", text: "" });
+    v.append(mk("task", "Does the task play out as in the guide?", "Right", "Wrong"),
+      mk("real", "Does it look like footage from a real camera?", "Camera-real", "Not real"),
+      note, el("div", { class: "vrow" }, noteBtn), state);
+    c.append(head, stage, speed, body, v);
+    c._refs = { v, note, state };
+    return c;
+  }
+
+  async function save(d, patch) {
+    const c = document.getElementById("d-" + d.slug);
+    if (!db) { c._refs.state.textContent = "Verdicts can't be saved in this view."; return; }
+    const next = Object.assign({ task: null, real: null, note: "" }, verdicts[d.slug] || {}, patch, { item: d.item, attempt: d.attempt, arm: d.arm, updated: new Date().toISOString() });
+    verdicts[d.slug] = next; paint(d); summarise();
+    c._refs.state.textContent = "Saving…";
+    try { await db.doc("verdicts/" + docId(d)).set(next); c._refs.state.textContent = "Saved"; }
+    catch (e) { c._refs.state.textContent = e && e.code === "invalid_argument" ? "You can view this page but not save verdicts." : "Not saved: " + (e && e.message ? e.message : "try again"); }
+  }
+
+  function paint(d) {
+    const c = document.getElementById("d-" + d.slug); if (!c) return;
+    const s = verdicts[d.slug] || {};
+    c.classList.toggle("v-pass", s.task === "yes"); c.classList.toggle("v-fail", s.task === "no");
+    c._refs.v.querySelectorAll(".vbtn[data-field]").forEach(b => b.setAttribute("aria-pressed", s[b.dataset.field] === b.dataset.value ? "true" : "false"));
+    if (document.activeElement !== c._refs.note && typeof s.note === "string") c._refs.note.value = s.note;
+  }
+
+  function summarise() {
+    const draws = DATA.draws;
+    const all = draws.map(d => verdicts[d.slug] || {});
+    const reviewed = all.filter(v => v.task).length, pass = all.filter(v => v.task === "yes").length, fail = all.filter(v => v.task === "no").length, real = all.filter(v => v.real === "yes").length;
+    document.getElementById("p-count").textContent = `${reviewed} / ${draws.length}`;
+    document.getElementById("p-pass").textContent = pass; document.getElementById("p-fail").textContent = fail;
+    document.getElementById("p-real").textContent = `${real} camera-real`;
+    const [bp, bf] = document.getElementById("p-bar").children;
+    bp.style.width = (100 * pass / draws.length) + "%"; bf.style.width = (100 * fail / draws.length) + "%";
+    const arms = {};
+    draws.forEach(d => { const a = arms[d.arm] ||= { text: d.arm_text, n: 0, clean: 0, right: 0, judged: 0, real: 0, realJudged: 0 }; a.n++; if (!d.gate_flags.length) a.clean++; const v = verdicts[d.slug] || {}; if (v.task) { a.judged++; if (v.task === "yes") a.right++; } if (v.real) { a.realJudged++; if (v.real === "yes") a.real++; } });
+    const tb = document.querySelector("#arm-table tbody"); tb.replaceChildren();
+    Object.entries(arms).sort((x, y) => y[1].n - x[1].n).forEach(([k, a]) => tb.append(el("tr", {},
+      el("td", {}, el("span", { class: "armchip", text: k }), el("div", { class: "armtext", text: a.text })),
+      el("td", { class: "n", text: String(a.n) }), el("td", { class: "n", text: `${a.clean}/${a.n}` }),
+      el("td", { class: "n", text: a.judged ? `${a.right}/${a.judged}` : "–" }), el("td", { class: "n", text: a.realJudged ? `${a.real}/${a.realJudged}` : "–" }))));
+  }
+
+  function applyFilter() {
+    let shown = 0;
+    document.querySelectorAll(".card").forEach(c => { const on = filter === "All" || c.dataset.family === filter; c.hidden = !on; if (on) shown++; });
+    document.getElementById("empty").hidden = shown > 0;
+    document.querySelectorAll(".filter").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter ? "true" : "false"));
+  }
+
+  const grid = document.getElementById("grid");
+  DATA.draws.forEach(d => grid.append(card(d)));
+  const fams = ["All", ...new Set(DATA.draws.map(d => d.family))];
+  const counts = DATA.draws.reduce((m, d) => (m[d.family] = (m[d.family] || 0) + 1, m), {});
+  fams.forEach(f => { const b = el("button", { type: "button", class: "filter", "data-f": f, "aria-pressed": "false", text: f === "All" ? `All (${DATA.draws.length})` : `${f} (${counts[f]})` }); b.addEventListener("click", () => { filter = f; applyFilter(); }); document.getElementById("filters").append(b); });
+  const blocked = document.getElementById("blocked");
+  DATA.blocked.forEach(b => blocked.append(el("div", {}, el("b", { text: `${b.item} · ${b.attempt.replace("attempt-", "draw ")} (${b.arm}): ` }), "Google's input filter refused the request (HTTP 400, \"Input blocked\"). The same video went through with the earlier prompt wording.")));
+  applyFilter(); summarise();
+
+  const dbState = document.getElementById("db-state");
+  (async () => {
+    db = await (window.claude && window.claude.use ? window.claude.use("db") : Promise.resolve(null));
+    if (!db) { dbState.textContent = "Verdicts can't be saved in this view."; document.querySelectorAll(".verdict .vbtn").forEach(b => b.disabled = true); return; }
+    dbState.textContent = "Verdicts save automatically.";
+    db.collection("verdicts").onSnapshot(snap => {
+      snap.docs.forEach(doc => { const body = doc.data(); const d = DATA.draws.find(x => docId(x) === doc.id); if (d && body) { verdicts[d.slug] = Object.assign({}, body); paint(d); } });
+      summarise();
+    }, err => { dbState.textContent = "Lost the connection to the verdict store; reload to keep saving."; });
+  })();
+})();
+</script>
