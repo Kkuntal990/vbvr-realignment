@@ -268,7 +268,7 @@ def draw(
         interaction_id=response.get("id"),
         usage=response.get("usage"),
         output=probe(video),
-        guide=probe(guide),
+        guide_probe=probe(guide),
     )
     (attempt / "result.json").write_text(json.dumps(record, indent=1))
     logger.info("%s %s [%s]: ok in %d s", item.key, attempt.name, arm.name, record["elapsed_s"])

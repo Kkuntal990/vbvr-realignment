@@ -15,7 +15,11 @@ where and when things change, which survives a restyle:
   (measured 2026-09-25 on O-24: both invented events, a wobble and a ninth domino, came in the
   render's four-second still tail);
 * **outcome**: the change field last-vs-first (Natural EvalKit's adaptive detector) in the draw vs
-  the guide, inside the content box: what ended up different from the start;
+  the guide, inside the content box: what ended up different from the start. Each clip is
+  compared with its own first frame, so a restyle does not register; the draw's change outside
+  the guide's (``outcome_extra``: a third domino fell) and the guide's change the draw lacks
+  (``outcome_missing``: a fallen domino stood back up) are measured separately. On the three
+  O-24 draws: correct ending 0.15/0.00, third domino 0.46/0.00, re-stood + ninth 0.26/0.24;
 * **appearance**: how much the draw's first frame differs from the guide's (a near-identity draw
   is a realism failure, measured 2026-09-25 on O-24).
 
@@ -45,7 +49,8 @@ PROVISIONAL = {
     "motion_iou_min": 0.35,
     "extra_motion_max": 0.35,
     "timing_corr_min": 0.5,
-    "outcome_iou_min": 0.3,
+    "outcome_extra_max": 0.30,  # share of the draw's end-vs-start change outside the guide's
+    "outcome_missing_max": 0.15,  # share of the guide's end-vs-start change the draw lacks
     "appearance_min": 0.15,  # 1 - SSIM(first frames); below = barely restyled
     "window_grace_s": 0.5,  # draw motion allowed this long before/after the guide's motion
     "outside_window_max": 0.10,  # share of the draw's motion outside the guide's motion window
@@ -169,6 +174,12 @@ def measure(guide: Path, draw: Path) -> dict[str, Any]:
     g_field = change_field(to_lab(content_crop(g[-1])), to_lab(content_crop(g[0])), min_area=6)
     d_field = change_field(to_lab(content_crop(d[-1])), to_lab(content_crop(d[0])), min_area=6)
     outcome = iou(dilate(g_field.mask, 3), dilate(d_field.mask, 3))
+    outcome_extra = float(
+        (d_field.mask & ~dilate(g_field.mask, 4)).sum() / max(1, d_field.mask.sum())
+    )
+    outcome_missing = float(
+        (g_field.mask & ~dilate(d_field.mask, 4)).sum() / max(1, g_field.mask.sum())
+    )
 
     appearance = 1.0 - ssim_gray(g[0], d[0])
 
@@ -183,6 +194,8 @@ def measure(guide: Path, draw: Path) -> dict[str, Any]:
         "outside_window_share": round(outside_share, 3),
         "outside_window_frames": invented[:40],
         "outcome_iou": round(outcome, 3),
+        "outcome_extra": round(outcome_extra, 3),
+        "outcome_missing": round(outcome_missing, 3),
         "outcome_components": [len(g_field.components), len(d_field.components)],
         "appearance_change": round(appearance, 3),
         "bars": bars,
@@ -200,8 +213,10 @@ def measure(guide: Path, draw: Path) -> dict[str, Any]:
         flags.append("timing")
     if outside_share > bars["outside_window_max"]:
         flags.append("motion_outside_window")
-    if outcome < bars["outcome_iou_min"]:
-        flags.append("outcome_differs")
+    if outcome_extra > bars["outcome_extra_max"]:
+        flags.append("outcome_extra_change")
+    if outcome_missing > bars["outcome_missing_max"]:
+        flags.append("outcome_missing_change")
     if appearance < bars["appearance_min"]:
         flags.append("barely_restyled")
     result["flags"] = flags
@@ -212,7 +227,8 @@ def measure_attempt(attempt: Path) -> dict[str, Any]:
     """Measure ``attempt/omni.mp4`` against the guide it was made from; save ``gates.json``."""
     record_path = attempt / "result.json"
     record = json.loads(record_path.read_text()) if record_path.exists() else {}
-    guide = attempt.parent / record.get("guide", "guide/guide.mp4")
+    relative = record.get("guide")
+    guide = attempt.parent / (relative if isinstance(relative, str) else "guide/guide.mp4")
     result = measure(guide, attempt / "omni.mp4")
     (attempt / "gates.json").write_text(json.dumps(result, indent=1))
     return result
