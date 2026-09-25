@@ -1,0 +1,160 @@
+{
+  "provenance_note": "Image prompts recovered verbatim from historical tool calls, not reconstructed from preparation templates. The tool did not expose a backend model ID. Each saved reference matches the corresponding VACE batch reference by SHA-256. Historical paths used the former repository name think-gen. O-15 billiards_table destination is confirmed by the copy command at session line 11122.",
+  "items": [
+    {
+      "family": "O-15",
+      "variant": "billiards_table",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame for a controlled video-reasoning benchmark\nPrimary request: Transform this abstract diagram into a photorealistic locked straight-down photograph of a regulation billiards table. Replace the white background with deep green wool felt and dark walnut cushion rails. Replace the small black circle with exactly one polished black billiard ball at precisely the same center and apparent diameter. Replace the short orange velocity arrow with the tip of a real wooden cue aligned in exactly the same direction, stopping just behind the ball without touching it.\nComposition/framing: square, perfectly top-down, full bounded playing surface visible, no perspective tilt, no camera movement implied\nLighting/mood: soft overhead sports-hall lighting, physically plausible contact shadow, documentary realism\nConstraints: preserve the exact rectangle, ball location, ball size, and arrow direction from the input; exactly one ball; empty table otherwise; no pockets that intrude into the playing region\nAvoid: illustration, CGI, miniature, toy, diagram, text, labels, watermark, extra balls, changed geometry, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11092,
+        "call_id": "call_zoGRhsm9Zkzo2rij6FZ63x5a",
+        "destination": "outputs/natural-vace-50/references/O-15/billiards_table.png"
+      },
+      "reference_sha256": "37320964b711efcc7e79c9598906817b71bc3a0429a7695265a46ea09944a66d",
+      "abstract_video_sha256": "240fe226f95467fbe06814265f84f655549d8d8aa42f39a15a7cc92f08a5e34a",
+      "control_video_sha256": "25ac2eee76eb4c4b75e547c7aecf189a661cdc661f6352b949da9d1cbf6227b8",
+      "video_prompt": "Photorealistic documentary video of a tournament billiards table with green wool felt and walnut rails. One moving object begins at the exact reference position and follows every segment, boundary collision, and final stopping point in the control video. Keep exactly one moving object and preserve the complete five-bounce timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 81,
+        "native_frames": 80,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260825
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-15/00/variants/billiards_table"
+    },
+    {
+      "family": "O-15",
+      "variant": "carom_table",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Edit the abstract input into a photorealistic locked straight-down photograph of a pocketless competition carom table with rich royal-blue worsted cloth and polished hardwood cushions. Replace the black circle with exactly one glossy dark carom ball at precisely the same normalized center and diameter. Replace the orange arrow with the tip of a wooden cue aligned in exactly the same direction, ending behind the ball.\nComposition/framing: square, perfect overhead view, full rectangular playing boundary visible\nConstraints: preserve boundary geometry, ball location and size, and launch direction exactly; exactly one ball; empty table otherwise\nAvoid: pockets, extra balls, illustration, CGI, text, labels, watermark, changed layout, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11135,
+        "call_id": "call_Gu6OZVIi1AzoeEewI9A1p5F7",
+        "destination": "outputs/natural-vace-50/references/O-15/carom_table.png"
+      },
+      "reference_sha256": "9c6064547ad4931b8df5c2860e318ed856e885c845229bd32123c6dcde803763",
+      "abstract_video_sha256": "240fe226f95467fbe06814265f84f655549d8d8aa42f39a15a7cc92f08a5e34a",
+      "control_video_sha256": "25ac2eee76eb4c4b75e547c7aecf189a661cdc661f6352b949da9d1cbf6227b8",
+      "video_prompt": "Photorealistic documentary video of a pocketless blue-cloth carom table with polished hardwood cushions. One moving object begins at the exact reference position and follows every segment, boundary collision, and final stopping point in the control video. Keep exactly one moving object and preserve the complete five-bounce timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 81,
+        "native_frames": 80,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260826
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-15/00/variants/carom_table"
+    },
+    {
+      "family": "O-15",
+      "variant": "air_hockey",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Edit the abstract input into a photorealistic locked straight-down photograph of a real white air-hockey table with fine perforations and brushed aluminum rebound rails. Replace the black circle with exactly one dark graphite puck at precisely the same normalized center and diameter. Replace the orange arrow with a short real orange striker indicator positioned and aimed in exactly the same direction.\nComposition/framing: square, perfect overhead view, full rectangular rebound boundary visible\nConstraints: preserve boundary geometry, puck location and size, and direction exactly; exactly one puck; no players or extra objects\nAvoid: cartoon, CGI, videogame, text, score display, watermark, changed layout, heavy blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11135,
+        "call_id": "call_Gu6OZVIi1AzoeEewI9A1p5F7",
+        "destination": "outputs/natural-vace-50/references/O-15/air_hockey.png"
+      },
+      "reference_sha256": "056d4c8561d68efc581d01ba89b4d39e8c90b39b762cf1909349c34f327a522e",
+      "abstract_video_sha256": "240fe226f95467fbe06814265f84f655549d8d8aa42f39a15a7cc92f08a5e34a",
+      "control_video_sha256": "25ac2eee76eb4c4b75e547c7aecf189a661cdc661f6352b949da9d1cbf6227b8",
+      "video_prompt": "Photorealistic documentary video of a real white air-hockey table with a single dark puck and aluminum rails. One moving object begins at the exact reference position and follows every segment, boundary collision, and final stopping point in the control video. Keep exactly one moving object and preserve the complete five-bounce timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 81,
+        "native_frames": 80,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260827
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-15/00/variants/air_hockey"
+    },
+    {
+      "family": "O-15",
+      "variant": "marble_tray",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Edit the input into a locked straight-down macro photograph of a cork-lined rectangular laboratory collision tray with raised dark rubber walls. Replace the black circle with exactly one polished steel marble at precisely the same normalized center and diameter. Replace the orange arrow with a short orange calibration marker aligned in exactly the same direction.\nComposition/framing: square overhead, full rectangular boundary visible\nConstraints: preserve rectangle, marble center and size, direction; exactly one marble and no other equipment inside\nAvoid: illustration, CGI, toy, text, watermark, changed geometry, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11148,
+        "call_id": "call_nBhnJHOQkkT3T9ieCB82EROk",
+        "destination": "outputs/natural-vace-50/references/O-15/marble_tray.png"
+      },
+      "reference_sha256": "06d3e14f8eaed43728011033f809d172c2682626e5addb01981864f4639b7b37",
+      "abstract_video_sha256": "240fe226f95467fbe06814265f84f655549d8d8aa42f39a15a7cc92f08a5e34a",
+      "control_video_sha256": "25ac2eee76eb4c4b75e547c7aecf189a661cdc661f6352b949da9d1cbf6227b8",
+      "video_prompt": "Photorealistic documentary video of a cork-lined laboratory collision tray with one polished steel marble. One moving object begins at the exact reference position and follows every segment, boundary collision, and final stopping point in the control video. Keep exactly one moving object and preserve the complete five-bounce timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 81,
+        "native_frames": 80,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260828
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-15/00/variants/marble_tray"
+    },
+    {
+      "family": "O-15",
+      "variant": "shuffleboard_table",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Edit the input into a locked straight-down photograph of a waxed maple tabletop shuffleboard court enclosed by dark wooden rebound rails. Replace the black circle with exactly one black competition puck at precisely the same normalized center and diameter. Replace the orange arrow with a small real orange aiming marker aligned in exactly the same direction.\nComposition/framing: square overhead, full rectangular rebound boundary visible\nConstraints: preserve rectangle, puck center and size, direction; exactly one puck; empty court\nAvoid: people, scores, text, illustration, CGI, watermark, changed geometry, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11148,
+        "call_id": "call_nBhnJHOQkkT3T9ieCB82EROk",
+        "destination": "outputs/natural-vace-50/references/O-15/shuffleboard_table.png"
+      },
+      "reference_sha256": "ac253d446d92405c50f9437bab0e13ca179528db98824fd8c52f6110dfc39b63",
+      "abstract_video_sha256": "240fe226f95467fbe06814265f84f655549d8d8aa42f39a15a7cc92f08a5e34a",
+      "control_video_sha256": "25ac2eee76eb4c4b75e547c7aecf189a661cdc661f6352b949da9d1cbf6227b8",
+      "video_prompt": "Photorealistic documentary video of a waxed maple tabletop shuffleboard court with one dark puck. One moving object begins at the exact reference position and follows every segment, boundary collision, and final stopping point in the control video. Keep exactly one moving object and preserve the complete five-bounce timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 81,
+        "native_frames": 80,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260829
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-15/00/variants/shuffleboard_table"
+    }
+  ]
+}

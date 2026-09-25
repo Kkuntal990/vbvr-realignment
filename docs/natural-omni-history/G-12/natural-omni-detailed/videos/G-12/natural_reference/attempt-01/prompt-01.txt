@@ -1,0 +1,15 @@
+[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]
+Edit Video1 into a straight-down photograph of a solar-farm maintenance courtyard with an exact 10-by-10 grid of flat traversable square paving tiles, one compact yellow maintenance robot, a green start tile, a red docking tile, and three small diamond-shaped parts colored orange, purple and coral-red. Subtle outdoor materials and contact shadows make the entire scene coherent; the courtyard fills the square image. Image1 is the NATURALIZED ABSTRACT first frame. Use its coherent natural materials and opening appearance. Video1 still governs exact task geometry and motion. 
+
+One continuous shot, locked camera, unchanged framing and playback duration. Both inputs show the same task. The central square inside the black side bars is the coordinate space: x increases rightward, y downward, normalized 0 to 1. Keep the black side bars fixed. Prioritize correct task states over decorative motion. Do not add scene cuts, dialogue or music.
+
+INITIAL STATE AND OBJECT MAPPING
+The grid has ten equal rows and ten equal columns, filling the full square. Normalized centers (x,y): robot (0.05,0.15), orange part (0.15,0.25), purple part (0.15,0.85), coral-red part (0.65,0.95), red docking tile (0.35,0.45). The robot occupies less than half a tile. Every tile is traversable; grout lines are flat boundaries. The green tile under the robot is an empty painted tile, not a second robot. All three parts are present in this initial frame.
+
+ACTION AND INTERMEDIATE STATES
+Use zero-based (row,column) cells. The only moving agent is the yellow robot; colored parts remain stationary until collected. [0-0.875s] Robot waits at green start (1,0). [0.9375-1.25s] It moves right to (1,1), then down to (2,1), collecting the orange part at about 1.25s. That part disappears from the floor and stays collected. [1.25-2.375s] Continue straight down column 1 to (8,1), collecting purple at about 2.375s. [2.375-3.50s] Move right along row 8 to (8,6), then down to (9,6), collecting the coral-red part at about 3.50s. [3.50-5.00s] Move left along row 9 to (9,3), then straight up column 3 to the red docking tile (4,3). Follow every intermediate adjacent-cell move in Video1. [5-6s] Hold the completed state motionless.
+
+REQUIRED FINAL PICTURE
+Exactly one robot is parked on the red docking tile centered at (x=0.35,y=0.45). The green start tile is empty. All three colored parts have been collected and are absent from their original floor locations. The complete 10-by-10 grid and camera framing are unchanged. The robot does not move again during the final one-second hold.
+
+Keep all other task content and event ordering the same as Video1. The ending is a target to reach through the source actions, never something to show early.

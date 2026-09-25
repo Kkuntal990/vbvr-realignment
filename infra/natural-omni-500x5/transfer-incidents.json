@@ -1,0 +1,22 @@
+{
+  "run": "natural-omni-500x5-v1",
+  "stage": "source staging before preparation or generation",
+  "events": [
+    {
+      "issue": "Direct tar streaming into CephFS hit a kubectl socket timeout.",
+      "resolution": "Spool the complete archive onto pod-local disk, then extract with progress heartbeats."
+    },
+    {
+      "issue": "Serial CephFS extraction was metadata-bound.",
+      "resolution": "Eight concurrent atomic writers with at most 16 queued files; preserve file timestamps and modes."
+    },
+    {
+      "issue": "The disconnected original tar server process continued extracting after its client failed, overlapping replacement writes.",
+      "detected_by": "Source size/SHA256 verification before preparation.",
+      "observed_transient_file": "In-Domain_50/G-43_understand_scene_structure_data-generator/00002/ground_truth.mp4",
+      "repaired_file": "In-Domain_50/G-51_predict_next_color_data-generator/00001/ground_truth.mp4",
+      "resolution": "Explicitly terminated the old tar process, atomically recopied its partial final file, and reran verification of all 2020 source files."
+    }
+  ],
+  "api_generation_during_incidents": false
+}

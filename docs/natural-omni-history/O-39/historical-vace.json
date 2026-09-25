@@ -1,0 +1,160 @@
+{
+  "provenance_note": "Image prompts recovered verbatim from historical tool calls, not reconstructed from preparation templates. The tool did not expose a backend model ID. Each saved reference matches the corresponding VACE batch reference by SHA-256. Historical paths used the former repository name think-gen. O-15 billiards_table destination is confirmed by the copy command at session line 11122.",
+  "items": [
+    {
+      "family": "O-39",
+      "variant": "hedge_maze",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert this exact 15x15 binary maze into a photorealistic straight-down drone photograph of a real manicured hedge maze. Every black wall in the input becomes dense dark-green hedge and every white corridor becomes pale compacted gravel. Preserve the complete maze topology pixel-for-pixel: do not add, remove, shift, widen, narrow, or connect any wall or corridor. Keep the green circular start marker and red goal marker at exactly their original cells and sizes.\nComposition: square, locked orthographic aerial view, entire maze fills frame\nConstraints: exact topology is the highest priority; exactly one green start and one red goal\nAvoid: altered maze, softened or missing walls, perspective tilt, people, text, illustration, CGI, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11206,
+        "call_id": "call_sADDxuhh6fu2yoyuvK0rnW2D",
+        "destination": "outputs/natural-vace-50/references/O-39/hedge_maze.png"
+      },
+      "reference_sha256": "6ecc2c3420530fe4287a9cd807580603ca549065b51252eb7dd133087cc61ca9",
+      "abstract_video_sha256": "2302e4c6cc0e988ef5a12ce4911dcaf456762505582e132e3a668eaf23bf1f08",
+      "control_video_sha256": "eb65b922f12cf5a7e2d945526c5f4c8caffda1eef6ebfc4c388a683c83d84ed2",
+      "video_prompt": "Photorealistic documentary video of an aerial photograph of a dense real hedge maze with gravel paths. A single route marker starts at the exact green start point, traverses the identical solution cells in the control video without crossing any wall, leaves the complete visited-route trace, and reaches the exact red goal. Preserve every wall and corridor. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 113,
+        "native_frames": 110,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260825
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-39/00/variants/hedge_maze"
+    },
+    {
+      "family": "O-39",
+      "variant": "corn_maze",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert this exact 15x15 binary maze into a photorealistic straight-down drone photograph of a mature corn maze. Every black wall becomes a dense uninterrupted band of tall green corn and every white corridor becomes compacted brown soil. Preserve the complete maze topology pixel-for-pixel: no wall or corridor may be added, removed, shifted, widened, narrowed, or connected. Keep the green circular start marker and red goal marker at exactly their original cells and sizes.\nComposition: square, locked orthographic aerial, full maze\nConstraints: exact topology is highest priority; one start and one goal\nAvoid: altered maze, organic redesign, missing walls, camera tilt, people, labels, CGI, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11206,
+        "call_id": "call_sADDxuhh6fu2yoyuvK0rnW2D",
+        "destination": "outputs/natural-vace-50/references/O-39/corn_maze.png"
+      },
+      "reference_sha256": "ab87549ff427e310f5e0f3dc37071179820c43bc91f1568160eb0fa728438461",
+      "abstract_video_sha256": "2302e4c6cc0e988ef5a12ce4911dcaf456762505582e132e3a668eaf23bf1f08",
+      "control_video_sha256": "eb65b922f12cf5a7e2d945526c5f4c8caffda1eef6ebfc4c388a683c83d84ed2",
+      "video_prompt": "Photorealistic documentary video of a drone photograph of a mature corn maze with compacted soil paths. A single route marker starts at the exact green start point, traverses the identical solution cells in the control video without crossing any wall, leaves the complete visited-route trace, and reaches the exact red goal. Preserve every wall and corridor. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 113,
+        "native_frames": 110,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260826
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-39/00/variants/corn_maze"
+    },
+    {
+      "family": "O-39",
+      "variant": "warehouse_aisles",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the exact input maze into a photorealistic ceiling-mounted straight-down view of a real warehouse. Every black wall becomes continuous tall dark warehouse shelving and every white corridor becomes pale concrete aisle. Preserve the complete maze topology pixel-for-pixel with no added, removed, shifted, widened, narrowed or connected wall. Keep exactly one green start floor marker and one red goal marker in the original cells.\nConstraints: topology and marker coordinates are inviolable; full maze visible\nAvoid: altered aisle layout, products blocking aisles, people, perspective tilt, illustration, CGI, text, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11222,
+        "call_id": "call_7AbVoPpwLaKXGaYJfPoVSgP5",
+        "destination": "outputs/natural-vace-50/references/O-39/warehouse_aisles.png"
+      },
+      "reference_sha256": "5b7c6823a01bc5766744057e834e39639b1a2fbe256b2043f564a03e5a1c5e4a",
+      "abstract_video_sha256": "2302e4c6cc0e988ef5a12ce4911dcaf456762505582e132e3a668eaf23bf1f08",
+      "control_video_sha256": "eb65b922f12cf5a7e2d945526c5f4c8caffda1eef6ebfc4c388a683c83d84ed2",
+      "video_prompt": "Photorealistic documentary video of a ceiling-mounted view of warehouse shelving and concrete aisles. A single route marker starts at the exact green start point, traverses the identical solution cells in the control video without crossing any wall, leaves the complete visited-route trace, and reaches the exact red goal. Preserve every wall and corridor. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 113,
+        "native_frames": 110,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260827
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-39/00/variants/warehouse_aisles"
+    },
+    {
+      "family": "O-39",
+      "variant": "museum_partitions",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the exact input maze into a photorealistic overhead security-camera photograph of a modern museum layout. Every black wall becomes an opaque dark exhibition partition and every white corridor becomes pale terrazzo walkway. Preserve the complete maze topology pixel-for-pixel; no partition or corridor may be added, removed, shifted, widened, narrowed or connected. Keep the green start marker and red destination marker at the exact original cells and sizes.\nConstraints: exact topology, one green start, one red goal, entire square layout visible\nAvoid: altered walls, visitors, art blocking paths, camera tilt, diagram, CGI, labels, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11222,
+        "call_id": "call_7AbVoPpwLaKXGaYJfPoVSgP5",
+        "destination": "outputs/natural-vace-50/references/O-39/museum_partitions.png"
+      },
+      "reference_sha256": "262048e81bb5ff4853a6d5ee4cd48a3e1c406188d978dafebe106180f0657d93",
+      "abstract_video_sha256": "2302e4c6cc0e988ef5a12ce4911dcaf456762505582e132e3a668eaf23bf1f08",
+      "control_video_sha256": "eb65b922f12cf5a7e2d945526c5f4c8caffda1eef6ebfc4c388a683c83d84ed2",
+      "video_prompt": "Photorealistic documentary video of an overhead security-camera view of museum partitions and walkways. A single route marker starts at the exact green start point, traverses the identical solution cells in the control video without crossing any wall, leaves the complete visited-route trace, and reaches the exact red goal. Preserve every wall and corridor. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 113,
+        "native_frames": 110,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260828
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-39/00/variants/museum_partitions"
+    },
+    {
+      "family": "O-39",
+      "variant": "city_blocks",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the exact input maze into a photorealistic straight-down aerial photograph of compact city blocks. Every black wall becomes a continuous dark-roofed building footprint and every white corridor becomes a pale pedestrian-only street. Preserve the entire maze topology pixel-for-pixel: do not add, remove, shift, widen, narrow or connect any block or street. Keep exactly one green start marker and one red destination marker in their original cells and sizes.\nConstraints: exact topology and coordinates, locked orthographic aerial, full maze visible\nAvoid: altered streets, cars, people, perspective, illustration, CGI, labels, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11229,
+        "call_id": "call_p0B7k2Ypqrs0HtMDLwjG7Ooz",
+        "destination": "outputs/natural-vace-50/references/O-39/city_blocks.png"
+      },
+      "reference_sha256": "2410880aac9bd9f66e05de52afc5da760f8770fe6584bb16cc70fecd1c043154",
+      "abstract_video_sha256": "2302e4c6cc0e988ef5a12ce4911dcaf456762505582e132e3a668eaf23bf1f08",
+      "control_video_sha256": "eb65b922f12cf5a7e2d945526c5f4c8caffda1eef6ebfc4c388a683c83d84ed2",
+      "video_prompt": "Photorealistic documentary video of a straight-down aerial view of compact city blocks and pale pedestrian streets. A single route marker starts at the exact green start point, traverses the identical solution cells in the control video without crossing any wall, leaves the complete visited-route trace, and reaches the exact red goal. Preserve every wall and corridor. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 113,
+        "native_frames": 110,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260829
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-39/00/variants/city_blocks"
+    }
+  ]
+}

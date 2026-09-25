@@ -290,7 +290,12 @@ def review_candidates(root: Path, family: str, attempt: int, budget: float) -> N
 
 
 def make_video_request(
-    root: Path, item: dict[str, Any], arm: str, directory: Path
+    root: Path,
+    item: dict[str, Any],
+    arm: str,
+    directory: Path,
+    seed: int | None = None,
+    background: bool = False,
 ) -> dict[str, Any]:
     """Require a reviewed natural frame and unchanged source before a billed video call."""
     family = item["family"]
@@ -309,7 +314,11 @@ def make_video_request(
     if sha256(source) != item["padded_sha256"]:
         raise ValueError(f"Abstract video changed: {family}")
     prompt = (root / "prompts" / family / f"{arm}.txt").read_text().strip()
-    return video_request(source, reference, prompt, item["source"]["stream"]["duration"])
+    request = video_request(source, reference, prompt, item["source"]["stream"]["duration"])
+    if seed is not None:
+        request["generation_config"]["seed"] = seed
+    request["background"] = background
+    return request
 
 
 def audit_videos(root: Path, family: str, attempt: int, budget: float) -> None:
@@ -410,9 +419,15 @@ def main() -> None:
     parser.add_argument("--count", type=int, default=1)
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--image-model", default="gemini-3-pro-image")
+    parser.add_argument("--seed", type=int, help="Requested video decoding seed")
+    parser.add_argument("--background", action="store_true", help="Poll a stored Omni video job")
     parser.add_argument("--correction", type=Path, help="Additional image-edit directions")
     parser.add_argument("--budget", type=float, default=50)
     args = parser.parse_args()
+    if args.seed is not None and args.stage != "videos":
+        parser.error("--seed applies only to the videos stage")
+    if args.background and args.stage != "videos":
+        parser.error("--background applies only to the videos stage")
     root = args.root.resolve()
     if args.stage == "prepare":
         prepare(root, args.previous.resolve())
@@ -435,7 +450,9 @@ def main() -> None:
         elif args.stage == "videos":
             for arm in args.arms:
                 directory = root / "videos" / family / arm / f"attempt-{args.attempt:02d}"
-                request = make_video_request(root, item, arm, directory)
+                request = make_video_request(
+                    root, item, arm, directory, seed=args.seed, background=args.background
+                )
                 jobs.append((family + "/" + arm, directory, request, "video"))
         else:
             jobs.append((family, None, None, args.stage))

@@ -1,0 +1,55 @@
+{
+  "catalog_id": "natural-omni-500x5-domain-catalog-v1",
+  "catalog_sha256": "5024f2e81b900aa727de1ea1ad32eb7c8372fb65afc9f0d51ccfa348dd61295a",
+  "status": "ready_for_review",
+  "coverage": {
+    "families": 100,
+    "in_domain": 50,
+    "out_of_domain": 50,
+    "original_source_ids_per_family": [
+      "00000",
+      "00001",
+      "00002",
+      "00003",
+      "00004"
+    ],
+    "requested_videos": 2500
+  },
+  "novelty": {
+    "selected_unused": 100,
+    "reserved_unused": 200,
+    "unique_domain_ids": 300,
+    "unique_titles_across_selected_and_reserved": 300,
+    "unique_selected_scene_texts": 100,
+    "exact_previous_scene_reuse": 0,
+    "historical_scene_records": 300,
+    "linked_completed_image_evidence": 323,
+    "standalone_prompt_evidence": 252,
+    "embedded_request_prompt_evidence": 71,
+    "linked_prompt_paths_missing": 0,
+    "semantic_review_corrections": [
+      "O-53: replaced clockmaker workshop with ferry-terminal departure clock after checking earlier sample00001.",
+      "O-39: replaced miniature hedge maze with hydraulic drainage basin after checking five historic VACE maze settings. Replaced previously used warehouse alternative."
+    ],
+    "semantic_audit_limit": "Author compared current per-family choices with linked earlier scenes. Semantic uniqueness is not mathematically guaranteed; related physical surfaces or industries can recur across different families. Every future alternative still requires full prompt and novelty review."
+  },
+  "geometry": {
+    "native_task_footprint_preserved": true,
+    "external_padding_policy": "fixed black, never furnished"
+  },
+  "representation": {
+    "physical_objects_with_source_annotations": 72,
+    "symbolic_or_nonphysical_operation_on_real_display_or_proofing_surface": 28,
+    "nonphysical_operation_exceptions_reviewed_by_root": [
+      "O-29",
+      "O-31",
+      "O-38",
+      "O-43"
+    ]
+  },
+  "generation": {
+    "new_api_calls_by_catalog_author": 0,
+    "no_success_or_usage_claimed": true,
+    "freeze_required_before_generation": true
+  }
+}

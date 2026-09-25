@@ -1,0 +1,2677 @@
+{
+  "family": "O-17",
+  "runs": [
+    {
+      "run": "natural-omni-detailed",
+      "scope": "Two outputs per family, same abstract video in both arms",
+      "manifest": {
+        "scope": "Two outputs per family, same abstract video in both arms",
+        "arms": [
+          "abstract_reference",
+          "natural_reference"
+        ],
+        "families": [
+          {
+            "family": "O-17",
+            "source": {
+              "original_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/theme-smoke/probe-v2/O-17/00/abstract/ground_truth.mp4",
+              "sha256": "16f6716c8ea6316717ec475a7cbdd68a0cd4f0b3449520c7cc6216f3088736ff",
+              "stream": {
+                "width": 1024,
+                "height": 1024,
+                "fps": 16.0,
+                "duration": 5.0,
+                "frames": 80,
+                "codec": "h264",
+                "pixel_format": "yuv420p"
+              },
+              "box": {
+                "x": 280,
+                "y": 0,
+                "width": 720,
+                "height": 720,
+                "canvas_width": 1280,
+                "canvas_height": 720,
+                "source_width": 1024,
+                "source_height": 1024
+              }
+            },
+            "parameter_hash": "dd705346cda5c34c",
+            "scene": "a fixed straight-down view of two circular pools of colored stage light on a matte charcoal theatrical stage floor, created by off-camera programmable projection equipment. Fine floor texture remains visible through the light; circular edges are clearly defined with a very narrow optical penumbra. The stage fills the square image; there are no visible lamps or performers"
+          }
+        ]
+      },
+      "steps": [
+        "Inspect each complete abstract source, including intermediate events and final state. Write family-specific object substitutions and event instructions.",
+        "Generate natural opening references with Google; archive all image edits and repairs.",
+        "Generate two edit arms using the same full abstract VIDEO_0: abstract opening IMAGE_REF_0 and natural opening IMAGE_REF_0.",
+        "Compare task events and final state, retaining exact prompts and failed attempts."
+      ],
+      "method_evidence": [
+        "docs/natural-omni-detailed-prompting.md",
+        "docs/natural-omni-detailed-results.md"
+      ],
+      "review_evidence": [
+        "outputs/natural-omni-detailed/reference_review.json",
+        "outputs/natural-omni-detailed/video_review.json"
+      ],
+      "attempts": [
+        {
+          "attempt": "images/O-17/attempt-01",
+          "stage": "image",
+          "started_at_utc": "2026-09-05T00:45:22Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3-pro-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "text",
+                "text": "Edit Image1 into a fixed straight-down view of two circular pools of colored stage light on a matte charcoal theatrical stage floor, created by off-camera programmable projection equipment. Fine floor texture remains visible through the light; circular edges are clearly defined with a very narrow optical penumbra. The stage fills the square image; there are no visible lamps or performers. Image1 is the geometric authority. Keep the square composition and all projected coordinates; treat coordinates as fractions of the square, with x rightward and y downward. There are exactly two separate circular light footprints with radius 0.1171875 of image width. Upper pool center is (0.36914,0.28516), lower pool center is (0.24805,0.82227). Retain the two original source colors, upper burnt red RGB(213,78,56), lower coral-pink RGB(239,120,112). They do not touch. This frame shows only the initial separated pools, with no third pool or future result. Preserve initial-state information only. Use coherent photographic materials, lighting and scale across the entire image. Output one image showing this initial arrangement."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "d73c9b2beefaa5a40ec4cf6775f676247a63d7ba4a1f68e1e8b980981304ae22",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-detailed/images/O-17/attempt-01/prompt-01.txt",
+              "sha256": "dcd36711905901c1b19b689122b595d2f151a26808350c8905fd06da36669721",
+              "text": "Edit Image1 into a fixed straight-down view of two circular pools of colored stage light on a matte charcoal theatrical stage floor, created by off-camera programmable projection equipment. Fine floor texture remains visible through the light; circular edges are clearly defined with a very narrow optical penumbra. The stage fills the square image; there are no visible lamps or performers. Image1 is the geometric authority. Keep the square composition and all projected coordinates; treat coordinates as fractions of the square, with x rightward and y downward. There are exactly two separate circular light footprints with radius 0.1171875 of image width. Upper pool center is (0.36914,0.28516), lower pool center is (0.24805,0.82227). Retain the two original source colors, upper burnt red RGB(213,78,56), lower coral-pink RGB(239,120,112). They do not touch. This frame shows only the initial separated pools, with no third pool or future result. Preserve initial-state information only. Use coherent photographic materials, lighting and scale across the entire image. Output one image showing this initial arrangement."
+            }
+          ],
+          "output_sha256": "ebcc82c08b56631316c7bb5b63b216de355bd562617b3e41388fe5314a892fe0",
+          "output_bytes": 2779190,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-detailed/images/O-17/attempt-01/request.json",
+          "original_response": "outputs/natural-omni-detailed/images/O-17/attempt-01/response.json",
+          "output": "outputs/natural-omni-detailed/images/O-17/attempt-01/raw.jpg"
+        },
+        {
+          "attempt": "videos/O-17/abstract_reference/attempt-01",
+          "stage": "video",
+          "started_at_utc": "2026-09-05T00:48:17Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+                "bytes": 166251
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "387542d7aa309f2e64ffe8b0b54a80962e4962ea4182929e9540b9d289636c8c",
+                "bytes": 42604
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nEdit Video1 into a fixed straight-down view of two circular pools of colored stage light on a matte charcoal theatrical stage floor, created by off-camera programmable projection equipment. Fine floor texture remains visible through the light; circular edges are clearly defined with a very narrow optical penumbra. The stage fills the square image; there are no visible lamps or performers. Image1 is the ORIGINAL ABSTRACT first frame. Use it only to identify the initial objects and layout. Convert its flat drawing into the requested real scene immediately in output frame zero; do not retain the abstract appearance or crossfade into realism. \n\nOne continuous shot, locked camera, unchanged framing and playback duration. Both inputs show the same task. The central square inside the black side bars is the coordinate space: x increases rightward, y downward, normalized 0 to 1. Keep the black side bars fixed. Prioritize correct task states over decorative motion. Do not add scene cuts, dialogue or music.\n\nINITIAL STATE AND OBJECT MAPPING\nThere are exactly two separate circular light footprints with radius 0.1171875 of image width. Upper pool center is (0.36914,0.28516), lower pool center is (0.24805,0.82227). Retain the two original source colors, upper burnt red RGB(213,78,56), lower coral-pink RGB(239,120,112). They do not touch. This frame shows only the initial separated pools, with no third pool or future result.\n\nACTION AND INTERMEDIATE STATES\n[0-0.5s] Hold the two separated circular light pools at their initial positions. [0.5-2.75s] Translate both smoothly toward their shared midpoint along the exact straight source paths at equal speeds. Their radii stay constant: this is translation, not expansion or shrinking. [About 2.81-4.4375s] As soon as the circles overlap, the lens-shaped intersection ALREADY has the final teal color RGB(0,144,161), hex #0090A1. The upper-only crescent retains burnt red, and the lower-only crescent retains coral-pink. Only the intersection is teal. Its area grows continuously with increasing overlap; its hue is the final teal from its first appearance. Programmed stage projection mapping creates this exact color rule: it is not ordinary additive red-light mixing. Keep the non-overlapping crescents in their source colors until those regions are covered. The teal lens is small around 3s, broad around 3.6s, and almost circular around 4.1s. [4.4375-5s] The two footprints coincide exactly and remain stationary as a single uniformly teal circular pool, with the floor texture visible through it. Nothing sloshes, becomes paint, forms a solid ball, or leaves a colored trail.\n\nREQUIRED FINAL PICTURE\nExactly ONE circular teal light footprint, RGB(0,144,161), centered at (0.308594,0.553711), radius 0.1171875 of square width. It is the full overlap of the two original footprints, not a third new spot. No red/pink crescent, ring, trail, split region or separate spot remains. Hold this complete uniform teal disk unchanged through the last frame.\n\nKeep all other task content and event ordering the same as Video1. The ending is a target to reach through the source actions, never something to show early."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "439b0b00e4783cd7f1264956d5a7012c9f0a77095a5437247488ac77cfd0028d",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "IMAGE_REF_0",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+              "bytes": 166251
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "387542d7aa309f2e64ffe8b0b54a80962e4962ea4182929e9540b9d289636c8c",
+              "bytes": 42604
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-detailed/videos/O-17/abstract_reference/attempt-01/prompt-01.txt",
+              "sha256": "127c95bcfd034c3a948242aba45cd1bb0c9b552b625d02dc2808d1b98c5db65e",
+              "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nEdit Video1 into a fixed straight-down view of two circular pools of colored stage light on a matte charcoal theatrical stage floor, created by off-camera programmable projection equipment. Fine floor texture remains visible through the light; circular edges are clearly defined with a very narrow optical penumbra. The stage fills the square image; there are no visible lamps or performers. Image1 is the ORIGINAL ABSTRACT first frame. Use it only to identify the initial objects and layout. Convert its flat drawing into the requested real scene immediately in output frame zero; do not retain the abstract appearance or crossfade into realism. \n\nOne continuous shot, locked camera, unchanged framing and playback duration. Both inputs show the same task. The central square inside the black side bars is the coordinate space: x increases rightward, y downward, normalized 0 to 1. Keep the black side bars fixed. Prioritize correct task states over decorative motion. Do not add scene cuts, dialogue or music.\n\nINITIAL STATE AND OBJECT MAPPING\nThere are exactly two separate circular light footprints with radius 0.1171875 of image width. Upper pool center is (0.36914,0.28516), lower pool center is (0.24805,0.82227). Retain the two original source colors, upper burnt red RGB(213,78,56), lower coral-pink RGB(239,120,112). They do not touch. This frame shows only the initial separated pools, with no third pool or future result.\n\nACTION AND INTERMEDIATE STATES\n[0-0.5s] Hold the two separated circular light pools at their initial positions. [0.5-2.75s] Translate both smoothly toward their shared midpoint along the exact straight source paths at equal speeds. Their radii stay constant: this is translation, not expansion or shrinking. [About 2.81-4.4375s] As soon as the circles overlap, the lens-shaped intersection ALREADY has the final teal color RGB(0,144,161), hex #0090A1. The upper-only crescent retains burnt red, and the lower-only crescent retains coral-pink. Only the intersection is teal. Its area grows continuously with increasing overlap; its hue is the final teal from its first appearance. Programmed stage projection mapping creates this exact color rule: it is not ordinary additive red-light mixing. Keep the non-overlapping crescents in their source colors until those regions are covered. The teal lens is small around 3s, broad around 3.6s, and almost circular around 4.1s. [4.4375-5s] The two footprints coincide exactly and remain stationary as a single uniformly teal circular pool, with the floor texture visible through it. Nothing sloshes, becomes paint, forms a solid ball, or leaves a colored trail.\n\nREQUIRED FINAL PICTURE\nExactly ONE circular teal light footprint, RGB(0,144,161), centered at (0.308594,0.553711), radius 0.1171875 of square width. It is the full overlap of the two original footprints, not a third new spot. No red/pink crescent, ring, trail, split region or separate spot remains. Hold this complete uniform teal disk unchanged through the last frame.\n\nKeep all other task content and event ordering the same as Video1. The ending is a target to reach through the source actions, never something to show early."
+            }
+          ],
+          "output_sha256": "45e38f0c4712e6b3b7eec23dab0cd30eb38fa4fb2cb1ea638b5cc7b140a11c7f",
+          "output_bytes": 464367,
+          "stream": {
+            "width": 1280,
+            "height": 720,
+            "fps": 24.0,
+            "duration": 5.0,
+            "frames": 120,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "evidence": [],
+          "original_request": "outputs/natural-omni-detailed/videos/O-17/abstract_reference/attempt-01/request.json",
+          "original_response": "outputs/natural-omni-detailed/videos/O-17/abstract_reference/attempt-01/response.json",
+          "output": "outputs/natural-omni-detailed/videos/O-17/abstract_reference/attempt-01/raw.mp4"
+        },
+        {
+          "attempt": "images/O-17/attempt-02",
+          "stage": "image",
+          "started_at_utc": "2026-09-05T00:49:17Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3-pro-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "text",
+                "text": "Edit the supplied image in place. Change only the white background into a dark matte theatrical stage floor and change each flat colored circle into a circular luminous spotlight footprint. Keep BOTH circles pixel-aligned to their original centers and radii. Preserve their exact sizes, spacing and original red/coral colors. Treat the source circle boundaries as fixed masks. The upper circle stays left of image center and the lower circle stays close to the bottom-left corner. Do not enlarge, reposition, crop, merge or add circles. Subtle floor texture and a very narrow soft optical edge make the scene photographic. No lamps or other objects are visible. Output the same square composition."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "8ed7c333b112590313cec13e3ab173aae34695dd00285686e0612f3716b84ab4",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-detailed/images/O-17/attempt-02/prompt-01.txt",
+              "sha256": "c5ac40619782f7b8714b846958f979cecb9244a204bfaa1c9f1bbaf269e4662e",
+              "text": "Edit the supplied image in place. Change only the white background into a dark matte theatrical stage floor and change each flat colored circle into a circular luminous spotlight footprint. Keep BOTH circles pixel-aligned to their original centers and radii. Preserve their exact sizes, spacing and original red/coral colors. Treat the source circle boundaries as fixed masks. The upper circle stays left of image center and the lower circle stays close to the bottom-left corner. Do not enlarge, reposition, crop, merge or add circles. Subtle floor texture and a very narrow soft optical edge make the scene photographic. No lamps or other objects are visible. Output the same square composition."
+            }
+          ],
+          "output_sha256": "19911663e705aa017cfbb6507b2a9b654cdb5ef13ebe9159727e36f82e164a84",
+          "output_bytes": 1655812,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-detailed/images/O-17/attempt-02/request.json",
+          "original_response": "outputs/natural-omni-detailed/images/O-17/attempt-02/response.json",
+          "output": "outputs/natural-omni-detailed/images/O-17/attempt-02/raw.jpg"
+        },
+        {
+          "attempt": "videos/O-17/natural_reference/attempt-01",
+          "stage": "video",
+          "started_at_utc": "2026-09-05T00:51:56Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+                "bytes": 166251
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+                "bytes": 532182
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nEdit Video1 into a fixed straight-down view of two circular pools of colored stage light on a matte charcoal theatrical stage floor, created by off-camera programmable projection equipment. Fine floor texture remains visible through the light; circular edges are clearly defined with a very narrow optical penumbra. The stage fills the square image; there are no visible lamps or performers. Image1 is the NATURALIZED ABSTRACT first frame. Use its coherent natural materials and opening appearance. Video1 still governs exact task geometry and motion. \n\nOne continuous shot, locked camera, unchanged framing and playback duration. Both inputs show the same task. The central square inside the black side bars is the coordinate space: x increases rightward, y downward, normalized 0 to 1. Keep the black side bars fixed. Prioritize correct task states over decorative motion. Do not add scene cuts, dialogue or music.\n\nINITIAL STATE AND OBJECT MAPPING\nThere are exactly two separate circular light footprints with radius 0.1171875 of image width. Upper pool center is (0.36914,0.28516), lower pool center is (0.24805,0.82227). Retain the two original source colors, upper burnt red RGB(213,78,56), lower coral-pink RGB(239,120,112). They do not touch. This frame shows only the initial separated pools, with no third pool or future result.\n\nACTION AND INTERMEDIATE STATES\n[0-0.5s] Hold the two separated circular light pools at their initial positions. [0.5-2.75s] Translate both smoothly toward their shared midpoint along the exact straight source paths at equal speeds. Their radii stay constant: this is translation, not expansion or shrinking. [About 2.81-4.4375s] As soon as the circles overlap, the lens-shaped intersection ALREADY has the final teal color RGB(0,144,161), hex #0090A1. The upper-only crescent retains burnt red, and the lower-only crescent retains coral-pink. Only the intersection is teal. Its area grows continuously with increasing overlap; its hue is the final teal from its first appearance. Programmed stage projection mapping creates this exact color rule: it is not ordinary additive red-light mixing. Keep the non-overlapping crescents in their source colors until those regions are covered. The teal lens is small around 3s, broad around 3.6s, and almost circular around 4.1s. [4.4375-5s] The two footprints coincide exactly and remain stationary as a single uniformly teal circular pool, with the floor texture visible through it. Nothing sloshes, becomes paint, forms a solid ball, or leaves a colored trail.\n\nREQUIRED FINAL PICTURE\nExactly ONE circular teal light footprint, RGB(0,144,161), centered at (0.308594,0.553711), radius 0.1171875 of square width. It is the full overlap of the two original footprints, not a third new spot. No red/pink crescent, ring, trail, split region or separate spot remains. Hold this complete uniform teal disk unchanged through the last frame.\n\nKeep all other task content and event ordering the same as Video1. The ending is a target to reach through the source actions, never something to show early."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "5ff3cd58ae5ad8dec77e02a704a4f95a1f5bd0ba88d95a7dcb2f5fa1f5d07f06",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "IMAGE_REF_0",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+              "bytes": 166251
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+              "bytes": 532182
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-detailed/videos/O-17/natural_reference/attempt-01/prompt-01.txt",
+              "sha256": "689d6ede4647fcbe75334982755dc6ca9527aa27c4e15d99121e27b2eb8d0aa8",
+              "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nEdit Video1 into a fixed straight-down view of two circular pools of colored stage light on a matte charcoal theatrical stage floor, created by off-camera programmable projection equipment. Fine floor texture remains visible through the light; circular edges are clearly defined with a very narrow optical penumbra. The stage fills the square image; there are no visible lamps or performers. Image1 is the NATURALIZED ABSTRACT first frame. Use its coherent natural materials and opening appearance. Video1 still governs exact task geometry and motion. \n\nOne continuous shot, locked camera, unchanged framing and playback duration. Both inputs show the same task. The central square inside the black side bars is the coordinate space: x increases rightward, y downward, normalized 0 to 1. Keep the black side bars fixed. Prioritize correct task states over decorative motion. Do not add scene cuts, dialogue or music.\n\nINITIAL STATE AND OBJECT MAPPING\nThere are exactly two separate circular light footprints with radius 0.1171875 of image width. Upper pool center is (0.36914,0.28516), lower pool center is (0.24805,0.82227). Retain the two original source colors, upper burnt red RGB(213,78,56), lower coral-pink RGB(239,120,112). They do not touch. This frame shows only the initial separated pools, with no third pool or future result.\n\nACTION AND INTERMEDIATE STATES\n[0-0.5s] Hold the two separated circular light pools at their initial positions. [0.5-2.75s] Translate both smoothly toward their shared midpoint along the exact straight source paths at equal speeds. Their radii stay constant: this is translation, not expansion or shrinking. [About 2.81-4.4375s] As soon as the circles overlap, the lens-shaped intersection ALREADY has the final teal color RGB(0,144,161), hex #0090A1. The upper-only crescent retains burnt red, and the lower-only crescent retains coral-pink. Only the intersection is teal. Its area grows continuously with increasing overlap; its hue is the final teal from its first appearance. Programmed stage projection mapping creates this exact color rule: it is not ordinary additive red-light mixing. Keep the non-overlapping crescents in their source colors until those regions are covered. The teal lens is small around 3s, broad around 3.6s, and almost circular around 4.1s. [4.4375-5s] The two footprints coincide exactly and remain stationary as a single uniformly teal circular pool, with the floor texture visible through it. Nothing sloshes, becomes paint, forms a solid ball, or leaves a colored trail.\n\nREQUIRED FINAL PICTURE\nExactly ONE circular teal light footprint, RGB(0,144,161), centered at (0.308594,0.553711), radius 0.1171875 of square width. It is the full overlap of the two original footprints, not a third new spot. No red/pink crescent, ring, trail, split region or separate spot remains. Hold this complete uniform teal disk unchanged through the last frame.\n\nKeep all other task content and event ordering the same as Video1. The ending is a target to reach through the source actions, never something to show early."
+            }
+          ],
+          "output_sha256": "94a59709753db21a3a4aa290a313db96100a55fd81d17f0c61aa66f537491724",
+          "output_bytes": 529815,
+          "stream": {
+            "width": 1280,
+            "height": 720,
+            "fps": 24.0,
+            "duration": 5.0,
+            "frames": 120,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "evidence": [],
+          "original_request": "outputs/natural-omni-detailed/videos/O-17/natural_reference/attempt-01/request.json",
+          "original_response": "outputs/natural-omni-detailed/videos/O-17/natural_reference/attempt-01/response.json",
+          "output": "outputs/natural-omni-detailed/videos/O-17/natural_reference/attempt-01/raw.mp4"
+        },
+        {
+          "attempt": "videos/O-17/abstract_reference/attempt-02",
+          "stage": "video",
+          "started_at_utc": "2026-09-05T00:59:24Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+                "bytes": 166251
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "387542d7aa309f2e64ffe8b0b54a80962e4962ea4182929e9540b9d289636c8c",
+                "bytes": 42604
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nEdit Video1 into a fixed straight-down view of two circular pools of colored stage light on a matte charcoal theatrical stage floor, created by off-camera programmable projection equipment. Fine floor texture remains visible through the light; circular edges are clearly defined with a very narrow optical penumbra. The stage fills the square image; there are no visible lamps or performers. Image1 is the ORIGINAL ABSTRACT first frame. Use it only to identify the initial objects and layout. Convert its flat drawing into the requested real scene immediately in output frame zero; do not retain the abstract appearance or crossfade into realism. \n\nA single continuous locked overhead shot. The stage and camera remain stationary. Keep the central square and black side bars fixed. The image contains light and floor texture only: all instructions here are off-screen directions, with no visible text, numbers, labels, diagrams, lamps or performers.\n\nINITIAL PICTURE: two separated equally sized round light footprints, upper burnt-red and lower coral-pink, exactly matching the positions and circle boundaries in the abstract source. These are projected light, not solid balls or liquid paint.\n\nACTION: Hold their initial positions for the first half-second. Then move both toward the midpoint between their starting centers, at equal speeds along the same straight trajectories as Video1. Each footprint keeps its original diameter and circular boundary for the entire sequence.\n\nPARTIAL OVERLAP: beginning around 2.81 seconds, the first tiny lens where the footprints intersect is ALREADY the final teal-blue color shown in the source ending. Wherever both circles cover the floor, show that teal color immediately. Upper-only areas stay burnt-red; lower-only areas stay coral-pink. The teal lens grows gradually as the circles slide together, while the two outside crescents shrink continuously. The overlapping region stays teal throughout; it does not wait until the ending to change color. Programmable stage projection mapping implements this exact red/coral-to-teal effect. Keep the source color assignments.\n\nEXACT END PICTURE: at about 4.44 seconds, the two equal footprints align perfectly at the original midpoint and stop. Their overlap is ONE uniformly teal circle with exactly the SAME DIAMETER as either initial circle. Its outside edge is the coincident boundary of those original circles: it never expands into a larger spot. No red or pink crescent remains, and there is no separate third light. Hold that same-size teal disk completely still for the remaining half-second, until the five-second clip ends. Fine stage-floor texture remains visible through the light. No trails, rings, splashes, solid objects or post-merge enlargement. Preserve all intermediate source positions and timings. Silent scene."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "4b60e7e30120711d38e8a46e6ccda56bbb978b6c2c252dc7fc8f7ce62c728ecd",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "IMAGE_REF_0",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+              "bytes": 166251
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "387542d7aa309f2e64ffe8b0b54a80962e4962ea4182929e9540b9d289636c8c",
+              "bytes": 42604
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-detailed/videos/O-17/abstract_reference/attempt-02/prompt-01.txt",
+              "sha256": "8361e16525fc2d3fc299ab3efc04d62710e71c23f8913dd3547dc2e29697f1f7",
+              "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nEdit Video1 into a fixed straight-down view of two circular pools of colored stage light on a matte charcoal theatrical stage floor, created by off-camera programmable projection equipment. Fine floor texture remains visible through the light; circular edges are clearly defined with a very narrow optical penumbra. The stage fills the square image; there are no visible lamps or performers. Image1 is the ORIGINAL ABSTRACT first frame. Use it only to identify the initial objects and layout. Convert its flat drawing into the requested real scene immediately in output frame zero; do not retain the abstract appearance or crossfade into realism. \n\nA single continuous locked overhead shot. The stage and camera remain stationary. Keep the central square and black side bars fixed. The image contains light and floor texture only: all instructions here are off-screen directions, with no visible text, numbers, labels, diagrams, lamps or performers.\n\nINITIAL PICTURE: two separated equally sized round light footprints, upper burnt-red and lower coral-pink, exactly matching the positions and circle boundaries in the abstract source. These are projected light, not solid balls or liquid paint.\n\nACTION: Hold their initial positions for the first half-second. Then move both toward the midpoint between their starting centers, at equal speeds along the same straight trajectories as Video1. Each footprint keeps its original diameter and circular boundary for the entire sequence.\n\nPARTIAL OVERLAP: beginning around 2.81 seconds, the first tiny lens where the footprints intersect is ALREADY the final teal-blue color shown in the source ending. Wherever both circles cover the floor, show that teal color immediately. Upper-only areas stay burnt-red; lower-only areas stay coral-pink. The teal lens grows gradually as the circles slide together, while the two outside crescents shrink continuously. The overlapping region stays teal throughout; it does not wait until the ending to change color. Programmable stage projection mapping implements this exact red/coral-to-teal effect. Keep the source color assignments.\n\nEXACT END PICTURE: at about 4.44 seconds, the two equal footprints align perfectly at the original midpoint and stop. Their overlap is ONE uniformly teal circle with exactly the SAME DIAMETER as either initial circle. Its outside edge is the coincident boundary of those original circles: it never expands into a larger spot. No red or pink crescent remains, and there is no separate third light. Hold that same-size teal disk completely still for the remaining half-second, until the five-second clip ends. Fine stage-floor texture remains visible through the light. No trails, rings, splashes, solid objects or post-merge enlargement. Preserve all intermediate source positions and timings. Silent scene."
+            }
+          ],
+          "output_sha256": "395e72b7d53a89671ba8bf367c708d3661f07bf3d7104d66668601336e7917ff",
+          "output_bytes": 464546,
+          "stream": {
+            "width": 1280,
+            "height": 720,
+            "fps": 24.0,
+            "duration": 5.0,
+            "frames": 120,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "evidence": [],
+          "original_request": "outputs/natural-omni-detailed/videos/O-17/abstract_reference/attempt-02/request.json",
+          "original_response": "outputs/natural-omni-detailed/videos/O-17/abstract_reference/attempt-02/response.json",
+          "output": "outputs/natural-omni-detailed/videos/O-17/abstract_reference/attempt-02/raw.mp4"
+        },
+        {
+          "attempt": "videos/O-17/natural_reference/attempt-02",
+          "stage": "video",
+          "started_at_utc": "2026-09-05T00:59:25Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+                "bytes": 166251
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+                "bytes": 532182
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nEdit Video1 into a fixed straight-down view of two circular pools of colored stage light on a matte charcoal theatrical stage floor, created by off-camera programmable projection equipment. Fine floor texture remains visible through the light; circular edges are clearly defined with a very narrow optical penumbra. The stage fills the square image; there are no visible lamps or performers. Image1 is the NATURALIZED ABSTRACT first frame. Use its coherent natural materials and opening appearance. Video1 still governs exact task geometry and motion. \n\nA single continuous locked overhead shot. The stage and camera remain stationary. Keep the central square and black side bars fixed. The image contains light and floor texture only: all instructions here are off-screen directions, with no visible text, numbers, labels, diagrams, lamps or performers.\n\nINITIAL PICTURE: two separated equally sized round light footprints, upper burnt-red and lower coral-pink, exactly matching the positions and circle boundaries in the abstract source. These are projected light, not solid balls or liquid paint.\n\nACTION: Hold their initial positions for the first half-second. Then move both toward the midpoint between their starting centers, at equal speeds along the same straight trajectories as Video1. Each footprint keeps its original diameter and circular boundary for the entire sequence.\n\nPARTIAL OVERLAP: beginning around 2.81 seconds, the first tiny lens where the footprints intersect is ALREADY the final teal-blue color shown in the source ending. Wherever both circles cover the floor, show that teal color immediately. Upper-only areas stay burnt-red; lower-only areas stay coral-pink. The teal lens grows gradually as the circles slide together, while the two outside crescents shrink continuously. The overlapping region stays teal throughout; it does not wait until the ending to change color. Programmable stage projection mapping implements this exact red/coral-to-teal effect. Keep the source color assignments.\n\nEXACT END PICTURE: at about 4.44 seconds, the two equal footprints align perfectly at the original midpoint and stop. Their overlap is ONE uniformly teal circle with exactly the SAME DIAMETER as either initial circle. Its outside edge is the coincident boundary of those original circles: it never expands into a larger spot. No red or pink crescent remains, and there is no separate third light. Hold that same-size teal disk completely still for the remaining half-second, until the five-second clip ends. Fine stage-floor texture remains visible through the light. No trails, rings, splashes, solid objects or post-merge enlargement. Preserve all intermediate source positions and timings. Silent scene."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "17e90d8f2031eadd972a6e32e48d80b95fb4aff0d08524a84afd023db822fd60",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "IMAGE_REF_0",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+              "bytes": 166251
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+              "bytes": 532182
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-detailed/videos/O-17/natural_reference/attempt-02/prompt-01.txt",
+              "sha256": "4955ab92d4f0d9d0b88001bdd9255961d4af1f6d5c4ad13d8a79ebe698be13b4",
+              "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nEdit Video1 into a fixed straight-down view of two circular pools of colored stage light on a matte charcoal theatrical stage floor, created by off-camera programmable projection equipment. Fine floor texture remains visible through the light; circular edges are clearly defined with a very narrow optical penumbra. The stage fills the square image; there are no visible lamps or performers. Image1 is the NATURALIZED ABSTRACT first frame. Use its coherent natural materials and opening appearance. Video1 still governs exact task geometry and motion. \n\nA single continuous locked overhead shot. The stage and camera remain stationary. Keep the central square and black side bars fixed. The image contains light and floor texture only: all instructions here are off-screen directions, with no visible text, numbers, labels, diagrams, lamps or performers.\n\nINITIAL PICTURE: two separated equally sized round light footprints, upper burnt-red and lower coral-pink, exactly matching the positions and circle boundaries in the abstract source. These are projected light, not solid balls or liquid paint.\n\nACTION: Hold their initial positions for the first half-second. Then move both toward the midpoint between their starting centers, at equal speeds along the same straight trajectories as Video1. Each footprint keeps its original diameter and circular boundary for the entire sequence.\n\nPARTIAL OVERLAP: beginning around 2.81 seconds, the first tiny lens where the footprints intersect is ALREADY the final teal-blue color shown in the source ending. Wherever both circles cover the floor, show that teal color immediately. Upper-only areas stay burnt-red; lower-only areas stay coral-pink. The teal lens grows gradually as the circles slide together, while the two outside crescents shrink continuously. The overlapping region stays teal throughout; it does not wait until the ending to change color. Programmable stage projection mapping implements this exact red/coral-to-teal effect. Keep the source color assignments.\n\nEXACT END PICTURE: at about 4.44 seconds, the two equal footprints align perfectly at the original midpoint and stop. Their overlap is ONE uniformly teal circle with exactly the SAME DIAMETER as either initial circle. Its outside edge is the coincident boundary of those original circles: it never expands into a larger spot. No red or pink crescent remains, and there is no separate third light. Hold that same-size teal disk completely still for the remaining half-second, until the five-second clip ends. Fine stage-floor texture remains visible through the light. No trails, rings, splashes, solid objects or post-merge enlargement. Preserve all intermediate source positions and timings. Silent scene."
+            }
+          ],
+          "output_sha256": "2238238ba447518722385f3309b9003617a3e7c1f18b348ae6dc917733c0dfde",
+          "output_bytes": 488321,
+          "stream": {
+            "width": 1280,
+            "height": 720,
+            "fps": 24.0,
+            "duration": 5.0,
+            "frames": 120,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "evidence": [],
+          "original_request": "outputs/natural-omni-detailed/videos/O-17/natural_reference/attempt-02/request.json",
+          "original_response": "outputs/natural-omni-detailed/videos/O-17/natural_reference/attempt-02/response.json",
+          "output": "outputs/natural-omni-detailed/videos/O-17/natural_reference/attempt-02/raw.mp4"
+        }
+      ]
+    },
+    {
+      "run": "natural-omni-groundtruth",
+      "scope": "See saved requests and method evidence.",
+      "manifest": {},
+      "steps": [
+        "Extract geometry and task states from the complete abstract source.",
+        "Use Google image models to generate family-specific material plates and object assets; retain all candidates.",
+        "Render natural drafts locally using source-controlled geometry and selected photographic assets; this is the historical compositor approach.",
+        "Submit recorded drafts to Google video polishing/edit calls and inspect fidelity and appearance. User later rejected the insufficient naturalness; see the result evidence."
+      ],
+      "method_evidence": [
+        "docs/natural-omni-groundtruth-results.md"
+      ],
+      "review_evidence": [
+        "outputs/natural-omni-groundtruth/asset_review.json",
+        "outputs/natural-omni-groundtruth/material_visual_review.json",
+        "outputs/natural-omni-groundtruth/results.json",
+        "outputs/natural-omni-groundtruth/video_review.json"
+      ],
+      "attempts": [
+        {
+          "attempt": "assets/stage/attempt-01",
+          "stage": "image",
+          "started_at_utc": "2026-09-06T03:26:07Z",
+          "provider_status": "request_failed_or_unknown",
+          "error": "Google HTTP 500: gemini-3-pro-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.",
+          "request": {
+            "model": "gemini-3-pro-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+                "bytes": 3573433
+              },
+              {
+                "type": "text",
+                "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "55ec7375e7ee84c895a5cb1e5655f50be49b51c346fed88a20831a9210a771e4",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+              "bytes": 3573433
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-groundtruth/assets/stage/attempt-01/prompt-01.txt",
+              "sha256": "20251f47938390582fe4782d07291a5c75949e6dad14ab803d396c495be8b43a",
+              "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+            }
+          ],
+          "output_sha256": null,
+          "output_bytes": null,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-groundtruth/assets/stage/attempt-01/request.json",
+          "original_response": "outputs/natural-omni-groundtruth/assets/stage/attempt-01/response.json",
+          "output": null
+        },
+        {
+          "attempt": "assets/stage/attempt-02",
+          "stage": "image",
+          "started_at_utc": "2026-09-06T03:31:57Z",
+          "provider_status": "request_failed_or_unknown",
+          "error": "Client stopped after repeated Pro endpoint high-demand HTTP 500s. Server-side outcome unknown; not automatically retried.",
+          "request": {
+            "model": "gemini-3-pro-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+                "bytes": 3573433
+              },
+              {
+                "type": "text",
+                "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "55ec7375e7ee84c895a5cb1e5655f50be49b51c346fed88a20831a9210a771e4",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+              "bytes": 3573433
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-groundtruth/assets/stage/attempt-02/prompt-01.txt",
+              "sha256": "20251f47938390582fe4782d07291a5c75949e6dad14ab803d396c495be8b43a",
+              "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+            }
+          ],
+          "output_sha256": null,
+          "output_bytes": null,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-groundtruth/assets/stage/attempt-02/request.json",
+          "original_response": "outputs/natural-omni-groundtruth/assets/stage/attempt-02/response.json",
+          "output": null
+        },
+        {
+          "attempt": "assets/stage/attempt-06",
+          "stage": "image",
+          "started_at_utc": "2026-09-06T03:32:14Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3.1-flash-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+                "bytes": 3573433
+              },
+              {
+                "type": "text",
+                "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "d3036276718348f47c893868787c61dc8124b3632ed1741a497923201f393b37",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+              "bytes": 3573433
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-groundtruth/assets/stage/attempt-06/prompt-01.txt",
+              "sha256": "20251f47938390582fe4782d07291a5c75949e6dad14ab803d396c495be8b43a",
+              "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+            }
+          ],
+          "output_sha256": "a3a60c1977e20fc293f3dde1f1c2b878878c674b008dd9613b169e8c2598b138",
+          "output_bytes": 1761759,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-groundtruth/assets/stage/attempt-06/request.json",
+          "original_response": "outputs/natural-omni-groundtruth/assets/stage/attempt-06/response.json",
+          "output": "outputs/natural-omni-groundtruth/assets/stage/attempt-06/raw.jpg"
+        },
+        {
+          "attempt": "assets/stage/attempt-07",
+          "stage": "image",
+          "started_at_utc": "2026-09-06T03:35:34Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3.1-flash-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+                "bytes": 3573433
+              },
+              {
+                "type": "text",
+                "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "d3036276718348f47c893868787c61dc8124b3632ed1741a497923201f393b37",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+              "bytes": 3573433
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-groundtruth/assets/stage/attempt-07/prompt-01.txt",
+              "sha256": "20251f47938390582fe4782d07291a5c75949e6dad14ab803d396c495be8b43a",
+              "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+            }
+          ],
+          "output_sha256": "b76f3cc113c3e0b02dbc3a73dab26d8d2aaf3e9082aed2ff7711a068e79ad666",
+          "output_bytes": 1848696,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-groundtruth/assets/stage/attempt-07/request.json",
+          "original_response": "outputs/natural-omni-groundtruth/assets/stage/attempt-07/response.json",
+          "output": "outputs/natural-omni-groundtruth/assets/stage/attempt-07/raw.jpg"
+        },
+        {
+          "attempt": "assets/stage/attempt-08",
+          "stage": "image",
+          "started_at_utc": "2026-09-06T03:37:15Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3.1-flash-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+                "bytes": 3573433
+              },
+              {
+                "type": "text",
+                "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "d3036276718348f47c893868787c61dc8124b3632ed1741a497923201f393b37",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+              "bytes": 3573433
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-groundtruth/assets/stage/attempt-08/prompt-01.txt",
+              "sha256": "20251f47938390582fe4782d07291a5c75949e6dad14ab803d396c495be8b43a",
+              "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+            }
+          ],
+          "output_sha256": "44a1acaf1faf3ee359a445b09b8ad02e295731a7f369d710eb1f4d3857de5196",
+          "output_bytes": 2044339,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-groundtruth/assets/stage/attempt-08/request.json",
+          "original_response": "outputs/natural-omni-groundtruth/assets/stage/attempt-08/response.json",
+          "output": "outputs/natural-omni-groundtruth/assets/stage/attempt-08/raw.jpg"
+        },
+        {
+          "attempt": "assets/stage/attempt-09",
+          "stage": "image",
+          "started_at_utc": "2026-09-06T03:39:31Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3.1-flash-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+                "bytes": 3573433
+              },
+              {
+                "type": "text",
+                "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "d3036276718348f47c893868787c61dc8124b3632ed1741a497923201f393b37",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+              "bytes": 3573433
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-groundtruth/assets/stage/attempt-09/prompt-01.txt",
+              "sha256": "20251f47938390582fe4782d07291a5c75949e6dad14ab803d396c495be8b43a",
+              "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+            }
+          ],
+          "output_sha256": "ff0f2451c2a352a8697dc5dff4ed8e0f18703e8bf50cc8d61df023619e5037f9",
+          "output_bytes": 1835716,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-groundtruth/assets/stage/attempt-09/request.json",
+          "original_response": "outputs/natural-omni-groundtruth/assets/stage/attempt-09/response.json",
+          "output": "outputs/natural-omni-groundtruth/assets/stage/attempt-09/raw.jpg"
+        },
+        {
+          "attempt": "assets/stage/attempt-10",
+          "stage": "image",
+          "started_at_utc": "2026-09-06T03:42:41Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3.1-flash-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+                "bytes": 3573433
+              },
+              {
+                "type": "text",
+                "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "d3036276718348f47c893868787c61dc8124b3632ed1741a497923201f393b37",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "279a215c27963a97335152c62ff01372b8a7478429b6cec72f3873388517c5dc",
+              "bytes": 3573433
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-groundtruth/assets/stage/attempt-10/prompt-01.txt",
+              "sha256": "20251f47938390582fe4782d07291a5c75949e6dad14ab803d396c495be8b43a",
+              "text": "Image1 is the original abstract task. Image2 shows the chosen natural material direction. Create the following APPEARANCE ASSET for a controlled compositor; it is not a finished task frame. An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements. All instructions are off-screen. Produce one coherent square photograph."
+            }
+          ],
+          "output_sha256": "bd94cc35b6b17367dc6d3f8ea1639f3f2cacb35935c77555c96a10299c8c8b98",
+          "output_bytes": 1929810,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-groundtruth/assets/stage/attempt-10/request.json",
+          "original_response": "outputs/natural-omni-groundtruth/assets/stage/attempt-10/response.json",
+          "output": "outputs/natural-omni-groundtruth/assets/stage/attempt-10/raw.jpg"
+        },
+        {
+          "attempt": "polished/O-17/attempt-01",
+          "stage": "video",
+          "started_at_utc": "2026-09-06T03:56:35Z",
+          "provider_status": "request_failed_or_unknown",
+          "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.",
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "991dec4521245e7ed32c89b4d273ff3cb5a08a631673da320ed18995c0ef539e",
+                "bytes": 347507
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "6e6d35a07d2192cf91f51255b5fc3d38fdfae277cc8e15f0506349858d430d3d",
+                "bytes": 535268
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nImprove the photographic stage-floor texture only. Preserve the exact two projected light footprints at every instant. Their partial intersection is immediately teal, uncovered areas retain their original colors, and full overlap ends as one same-size teal disk. Keep the programmed projection effect and all timing from Video1. Image1 gives the opening appearance. One locked continuous shot, with the same framing and side bars. No extra objects, labels, camera motion or scene cuts. Keep the source ending and duration. Silent scene."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "85c319eb82ca97d2f7b0e73d46fdad3d1a6d2704a6868a38a28339825c867699",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "IMAGE_REF_0",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "991dec4521245e7ed32c89b4d273ff3cb5a08a631673da320ed18995c0ef539e",
+              "bytes": 347507
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "6e6d35a07d2192cf91f51255b5fc3d38fdfae277cc8e15f0506349858d430d3d",
+              "bytes": 535268
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-groundtruth/polished/O-17/attempt-01/prompt-01.txt",
+              "sha256": "35d6b7bfae500c11aaa3a6ebd1c140af9d5ba7c37bb85db1a87c33e449071b45",
+              "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nImprove the photographic stage-floor texture only. Preserve the exact two projected light footprints at every instant. Their partial intersection is immediately teal, uncovered areas retain their original colors, and full overlap ends as one same-size teal disk. Keep the programmed projection effect and all timing from Video1. Image1 gives the opening appearance. One locked continuous shot, with the same framing and side bars. No extra objects, labels, camera motion or scene cuts. Keep the source ending and duration. Silent scene."
+            }
+          ],
+          "output_sha256": null,
+          "output_bytes": null,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-groundtruth/polished/O-17/attempt-01/request.json",
+          "original_response": "outputs/natural-omni-groundtruth/polished/O-17/attempt-01/response.json",
+          "output": null
+        },
+        {
+          "attempt": "polished/O-17/attempt-02",
+          "stage": "video",
+          "started_at_utc": "2026-09-06T04:00:59Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "991dec4521245e7ed32c89b4d273ff3cb5a08a631673da320ed18995c0ef539e",
+                "bytes": 347507
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "6e6d35a07d2192cf91f51255b5fc3d38fdfae277cc8e15f0506349858d430d3d",
+                "bytes": 535268
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nImprove the photographic stage-floor texture only. Preserve the exact two projected light footprints at every instant. Their partial intersection is immediately teal, uncovered areas retain their original colors, and full overlap ends as one same-size teal disk. Keep the programmed projection effect and all timing from Video1. Image1 gives the opening appearance. One locked continuous shot, with the same framing and side bars. No extra objects, labels, camera motion or scene cuts. Keep the source ending and duration. Silent scene."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "85c319eb82ca97d2f7b0e73d46fdad3d1a6d2704a6868a38a28339825c867699",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "IMAGE_REF_0",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "991dec4521245e7ed32c89b4d273ff3cb5a08a631673da320ed18995c0ef539e",
+              "bytes": 347507
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "6e6d35a07d2192cf91f51255b5fc3d38fdfae277cc8e15f0506349858d430d3d",
+              "bytes": 535268
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-groundtruth/polished/O-17/attempt-02/prompt-01.txt",
+              "sha256": "35d6b7bfae500c11aaa3a6ebd1c140af9d5ba7c37bb85db1a87c33e449071b45",
+              "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nImprove the photographic stage-floor texture only. Preserve the exact two projected light footprints at every instant. Their partial intersection is immediately teal, uncovered areas retain their original colors, and full overlap ends as one same-size teal disk. Keep the programmed projection effect and all timing from Video1. Image1 gives the opening appearance. One locked continuous shot, with the same framing and side bars. No extra objects, labels, camera motion or scene cuts. Keep the source ending and duration. Silent scene."
+            }
+          ],
+          "output_sha256": "7e6a8bd267c51f314c72a916f814cfe6c7cdb3cb2a2e1e06de4d8df3a2058e61",
+          "output_bytes": 581027,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-groundtruth/polished/O-17/attempt-02/request.json",
+          "original_response": "outputs/natural-omni-groundtruth/polished/O-17/attempt-02/response.json",
+          "output": "outputs/natural-omni-groundtruth/polished/O-17/attempt-02/raw.mp4"
+        }
+      ]
+    },
+    {
+      "run": "natural-omni-role-probe",
+      "scope": "See saved requests and method evidence.",
+      "manifest": {
+        "family": "O-17",
+        "source_sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+        "reference_sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+        "changed_variable": "Only the media-role declaration; all body text is identical",
+        "combined_role_status": "Undocumented combination; requires behavioral evaluation",
+        "reservation_ceiling_usd": 4,
+        "reference_limitation": "Previously inspected natural anchor; narrow edge glow remains"
+      },
+      "steps": [
+        "Reuse the selected color-mixing fixture and frame.",
+        "Compare the saved first-frame and reference-image role declarations while keeping the remaining request controls as archived.",
+        "Treat this as an API role probe; consult the exact request metadata and result review."
+      ],
+      "method_evidence": [],
+      "review_evidence": [],
+      "attempts": [
+        {
+          "attempt": "first_frame",
+          "stage": "video",
+          "started_at_utc": "2026-09-05T01:31:40Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+                "bytes": 166251
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+                "bytes": 532182
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1 <FIRST_FRAME>@Image1]\nUse the photographic stage appearance in Image1 to restyle Video1.\nThe two source circles become circular pools of projected light on the same matte\ncharcoal stage. Preserve their exact outlines, positions, sizes and movement\nthroughout Video1. Keep the camera, stage and side bars stationary in one continuous shot.\nThe overlapping lens is teal from its first appearance; uncovered regions retain\ntheir source red and coral colors. Programmable stage projection mapping produces\nthis color rule. As the circles move together, the teal intersection grows while\nthe uncovered crescents shrink. Finish with one stationary teal circle at the\nsource midpoint, the same diameter as either initial circle, for the source's\nfinal hold. Preserve all other source timing and geometry. Show only the floor and\nlight footprints, with no text or additional objects. Silent scene."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "f3d81feb7acdc0fcd483cbd96b861e36f576c8fae1c85323ff976c88fe9cc892",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "FIRST_FRAME",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+              "bytes": 166251
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+              "bytes": 532182
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-role-probe/first_frame/prompt-01.txt",
+              "sha256": "2b70101ad819720ea6d955a9e004d1c6975dc36e5888a29d56b20b42eed96bf2",
+              "text": "[# Sources <VIDEO_0>@Video1 <FIRST_FRAME>@Image1]\nUse the photographic stage appearance in Image1 to restyle Video1.\nThe two source circles become circular pools of projected light on the same matte\ncharcoal stage. Preserve their exact outlines, positions, sizes and movement\nthroughout Video1. Keep the camera, stage and side bars stationary in one continuous shot.\nThe overlapping lens is teal from its first appearance; uncovered regions retain\ntheir source red and coral colors. Programmable stage projection mapping produces\nthis color rule. As the circles move together, the teal intersection grows while\nthe uncovered crescents shrink. Finish with one stationary teal circle at the\nsource midpoint, the same diameter as either initial circle, for the source's\nfinal hold. Preserve all other source timing and geometry. Show only the floor and\nlight footprints, with no text or additional objects. Silent scene."
+            }
+          ],
+          "output_sha256": "d522b6dd8c99a278b33042082a46eccc46b0d3f493ee28012040cf11f7c80672",
+          "output_bytes": 470610,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-role-probe/first_frame/request.json",
+          "original_response": "outputs/natural-omni-role-probe/first_frame/response.json",
+          "output": "outputs/natural-omni-role-probe/first_frame/raw.mp4"
+        },
+        {
+          "attempt": "reference",
+          "stage": "video",
+          "started_at_utc": "2026-09-05T01:31:40Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+                "bytes": 166251
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+                "bytes": 532182
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nUse the photographic stage appearance in Image1 to restyle Video1.\nThe two source circles become circular pools of projected light on the same matte\ncharcoal stage. Preserve their exact outlines, positions, sizes and movement\nthroughout Video1. Keep the camera, stage and side bars stationary in one continuous shot.\nThe overlapping lens is teal from its first appearance; uncovered regions retain\ntheir source red and coral colors. Programmable stage projection mapping produces\nthis color rule. As the circles move together, the teal intersection grows while\nthe uncovered crescents shrink. Finish with one stationary teal circle at the\nsource midpoint, the same diameter as either initial circle, for the source's\nfinal hold. Preserve all other source timing and geometry. Show only the floor and\nlight footprints, with no text or additional objects. Silent scene."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "ecc25dd3f03bcc428b43e2e77d8332c4467f07a90adbf88d44688d9855d24f7b",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "IMAGE_REF_0",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+              "bytes": 166251
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "9a520bbb4417dfb577484aea2a4a37406928251fbf50c33d7521cf0ef9c7e4f3",
+              "bytes": 532182
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-role-probe/reference/prompt-01.txt",
+              "sha256": "2427a083d752cc6453a67e29e29d266534c9c766813b59805274f338760334d7",
+              "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nUse the photographic stage appearance in Image1 to restyle Video1.\nThe two source circles become circular pools of projected light on the same matte\ncharcoal stage. Preserve their exact outlines, positions, sizes and movement\nthroughout Video1. Keep the camera, stage and side bars stationary in one continuous shot.\nThe overlapping lens is teal from its first appearance; uncovered regions retain\ntheir source red and coral colors. Programmable stage projection mapping produces\nthis color rule. As the circles move together, the teal intersection grows while\nthe uncovered crescents shrink. Finish with one stationary teal circle at the\nsource midpoint, the same diameter as either initial circle, for the source's\nfinal hold. Preserve all other source timing and geometry. Show only the floor and\nlight footprints, with no text or additional objects. Silent scene."
+            }
+          ],
+          "output_sha256": "819923802e4e04f265f537a03d8a6ff55fb3a8d86bc74a9cf010cdc23d10598c",
+          "output_bytes": 474946,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-role-probe/reference/request.json",
+          "original_response": "outputs/natural-omni-role-probe/reference/response.json",
+          "output": "outputs/natural-omni-role-probe/reference/raw.mp4"
+        }
+      ]
+    },
+    {
+      "run": "natural-omni-smoke",
+      "scope": "Five established diagnostic smoke families, not bench yield",
+      "manifest": {
+        "families": [
+          {
+            "family": "O-17",
+            "variant": "watercolour_paper",
+            "label": "Watercolour mixing",
+            "scene": "two circular wet watercolor pigment pools on textured watercolor paper on a wood desk",
+            "parameter_hash": "dd705346cda5c34c",
+            "natural_source_kind": "Arm C composite",
+            "sources": {
+              "A": {
+                "original_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/theme-smoke/probe-v2/O-17/00/abstract/ground_truth.mp4",
+                "sha256": "16f6716c8ea6316717ec475a7cbdd68a0cd4f0b3449520c7cc6216f3088736ff",
+                "stream": {
+                  "width": 1024,
+                  "height": 1024,
+                  "fps": 16.0,
+                  "duration": 5.0,
+                  "frames": 80,
+                  "codec": "h264",
+                  "pixel_format": "yuv420p"
+                },
+                "box": {
+                  "x": 280,
+                  "y": 0,
+                  "width": 720,
+                  "height": 720,
+                  "canvas_width": 1280,
+                  "canvas_height": 720,
+                  "source_width": 1024,
+                  "source_height": 1024
+                }
+              },
+              "C": {
+                "original_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/natural-realism-gallery/O-17/00/variants/watercolour_paper/arm_c.mp4",
+                "sha256": "39ba905afb922188c75fbab1dc9f42c0abd31ba5ff589fd05779892c3a72806f",
+                "stream": {
+                  "width": 1024,
+                  "height": 1024,
+                  "fps": 16.0,
+                  "duration": 5.0,
+                  "frames": 80,
+                  "codec": "h264",
+                  "pixel_format": "yuv420p"
+                },
+                "box": {
+                  "x": 280,
+                  "y": 0,
+                  "width": 720,
+                  "height": 720,
+                  "canvas_width": 1280,
+                  "canvas_height": 720,
+                  "source_width": 1024,
+                  "source_height": 1024
+                }
+              }
+            }
+          }
+        ],
+        "scope": "Five established diagnostic smoke families, not bench yield",
+        "reference_design": "Separate source-aligned image edits for A and C; C0 omits C's image",
+        "image_model": "gemini-3-pro-image",
+        "video_model": "gemini-omni-1.1-flash"
+      },
+      "steps": [
+        "Pair the abstract and existing natural Arm C fixture for each family; verify source parameters and preserve the complete source clock.",
+        "Google edits the abstract opening for arm A and the Arm C opening separately for arm C, because their framing differs. Keep image candidates and corrections.",
+        "Run A: abstract VIDEO_0 plus naturalized abstract IMAGE_REF_0; C: Arm C VIDEO_0 plus its edited IMAGE_REF_0; C0: the same Arm C VIDEO_0 alone. All are video edits.",
+        "Decode outputs and compare source timestamps and endings. Read family-specific observations in the smoke results; none is certified here."
+      ],
+      "method_evidence": [
+        "docs/natural-omni-smoke-results.md"
+      ],
+      "review_evidence": [
+        "outputs/natural-omni-smoke/reference_review.json",
+        "outputs/natural-omni-smoke/video_review.json",
+        "outputs/natural-omni-smoke/videos/O-17/A/attempt-03/reference_review.json",
+        "outputs/natural-omni-smoke/videos/O-17/C/attempt-03/reference_review.json"
+      ],
+      "attempts": [
+        {
+          "attempt": "images/O-17/A/attempt-02",
+          "stage": "image",
+          "started_at_utc": "2026-09-04T20:37:37Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3-pro-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "481ab97cec585dcabbb177f5e1bedf96f8abb4092ba0c60d6e77948c22973154",
+                "bytes": 1386792
+              },
+              {
+                "type": "text",
+                "text": "Edit Image1 into a coherent photorealistic natural scene: two circular wet watercolor pigment pools on textured watercolor paper on a wood desk. Image1 is the sole authority for geometry, camera view and initial object positions. Keep the same framing, proportions and projected object footprints. Keep exactly two pigment circles at the identical centers and diameters, matching their original colors. Do not add a mixed pool or indicate the later result. Use consistent natural materials, illumination and contact shadows across the whole scene. Keep task marks that communicate initial conditions. Add no people, occluders, objects or future-action clues. Output only the edited image. Image2 shows an existing natural variant of the same item. Use it for material and scene coherence only; do not copy its different framing or object positions."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "bf4842b33a94a4e1484b05e87df43482fcf81f16c1aa1e2b71434e29abcc3470",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "481ab97cec585dcabbb177f5e1bedf96f8abb4092ba0c60d6e77948c22973154",
+              "bytes": 1386792
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-smoke/images/O-17/A/attempt-02/prompt-01.txt",
+              "sha256": "9dad7e0c65643ee72b190bf6b62cc9bfe4c16792a22f6e065ec5844508813e20",
+              "text": "Edit Image1 into a coherent photorealistic natural scene: two circular wet watercolor pigment pools on textured watercolor paper on a wood desk. Image1 is the sole authority for geometry, camera view and initial object positions. Keep the same framing, proportions and projected object footprints. Keep exactly two pigment circles at the identical centers and diameters, matching their original colors. Do not add a mixed pool or indicate the later result. Use consistent natural materials, illumination and contact shadows across the whole scene. Keep task marks that communicate initial conditions. Add no people, occluders, objects or future-action clues. Output only the edited image. Image2 shows an existing natural variant of the same item. Use it for material and scene coherence only; do not copy its different framing or object positions."
+            }
+          ],
+          "output_sha256": "eae75359eaee8af73427de673a5ba81f3590cdeda18393d32a405f510cbff94d",
+          "output_bytes": 3002216,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-smoke/images/O-17/A/attempt-02/request.json",
+          "original_response": "outputs/natural-omni-smoke/images/O-17/A/attempt-02/response.json",
+          "output": "outputs/natural-omni-smoke/images/O-17/A/attempt-02/raw.jpg"
+        },
+        {
+          "attempt": "images/O-17/C/attempt-02",
+          "stage": "image",
+          "started_at_utc": "2026-09-04T20:38:05Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3-pro-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "481ab97cec585dcabbb177f5e1bedf96f8abb4092ba0c60d6e77948c22973154",
+                "bytes": 1386792
+              },
+              {
+                "type": "text",
+                "text": "Edit Image1 into a coherent photorealistic natural scene: two circular wet watercolor pigment pools on textured watercolor paper on a wood desk. Image1 is the sole authority for geometry, camera view and initial object positions. Keep the same framing, proportions and projected object footprints. Keep exactly two pigment circles at the identical centers and diameters, matching their original colors. Do not add a mixed pool or indicate the later result. Use consistent natural materials, illumination and contact shadows across the whole scene. Keep task marks that communicate initial conditions. Add no people, occluders, objects or future-action clues. Output only the edited image. Improve the source's photographic realism and unify its composited objects with the environment; preserve its initial arrangement exactly."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "bbdb31ed886bd8cf58aa73c341b97637460364526004c8ee71b9ca6327b1cd6a",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "481ab97cec585dcabbb177f5e1bedf96f8abb4092ba0c60d6e77948c22973154",
+              "bytes": 1386792
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-smoke/images/O-17/C/attempt-02/prompt-01.txt",
+              "sha256": "bd86c7c10236f84af01cf4cbcdba53b87daf052e52c0ba3ea2e0613d1d7e0f93",
+              "text": "Edit Image1 into a coherent photorealistic natural scene: two circular wet watercolor pigment pools on textured watercolor paper on a wood desk. Image1 is the sole authority for geometry, camera view and initial object positions. Keep the same framing, proportions and projected object footprints. Keep exactly two pigment circles at the identical centers and diameters, matching their original colors. Do not add a mixed pool or indicate the later result. Use consistent natural materials, illumination and contact shadows across the whole scene. Keep task marks that communicate initial conditions. Add no people, occluders, objects or future-action clues. Output only the edited image. Improve the source's photographic realism and unify its composited objects with the environment; preserve its initial arrangement exactly."
+            }
+          ],
+          "output_sha256": "89093a141dacd2bee3261dd101992cc2882e461b69140fdb18401a31ed04e929",
+          "output_bytes": 2830170,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-smoke/images/O-17/C/attempt-02/request.json",
+          "original_response": "outputs/natural-omni-smoke/images/O-17/C/attempt-02/response.json",
+          "output": "outputs/natural-omni-smoke/images/O-17/C/attempt-02/raw.jpg"
+        },
+        {
+          "attempt": "videos/O-17/A/attempt-03",
+          "stage": "video",
+          "started_at_utc": "2026-09-04T20:42:51Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+                "bytes": 166251
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "0f784cca7e1ab5575e006c6b59dcb5bd0db7ced9020dd42cd5e6159a65cf6d55",
+                "bytes": 950676
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nEdit Video1 into photorealistic footage of two circular wet watercolor pigment pools on textured watercolor paper on a wood desk. Use Image1 as the appearance reference and desired opening composition. It depicts this source's initial state; propagate those appearances through the clip. Video1 is the authoritative source for all motion, object counts, spatial layout, camera behavior and timing. Improve materials and lighting without reimagining events. Keep both original pigment colors and circular footprints, their translation and merging schedule, and the exact resulting color and position shown in the video. This is a calibrated color demonstration; do not substitute a different mixing law. Keep the complete 5-second sequence, every intermediate event and the same final state. One continuous fixed-camera shot. No zoom, pan, cuts, extra action or extra objects. Keep the central content rectangle and its black side bars fixed. Do not extend the clip. No music or dialogue."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "c9d7b86a983a0652102e79ce15e2975808d8b03a33da6065c9ec5cad1a18cd5c",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "IMAGE_REF_0",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+              "bytes": 166251
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "0f784cca7e1ab5575e006c6b59dcb5bd0db7ced9020dd42cd5e6159a65cf6d55",
+              "bytes": 950676
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-smoke/videos/O-17/A/attempt-03/prompt-01.txt",
+              "sha256": "cdbee1c3117cfa99ab3a15111724d9f48d37488c6c08ccff02c9bde2c8a802d0",
+              "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nEdit Video1 into photorealistic footage of two circular wet watercolor pigment pools on textured watercolor paper on a wood desk. Use Image1 as the appearance reference and desired opening composition. It depicts this source's initial state; propagate those appearances through the clip. Video1 is the authoritative source for all motion, object counts, spatial layout, camera behavior and timing. Improve materials and lighting without reimagining events. Keep both original pigment colors and circular footprints, their translation and merging schedule, and the exact resulting color and position shown in the video. This is a calibrated color demonstration; do not substitute a different mixing law. Keep the complete 5-second sequence, every intermediate event and the same final state. One continuous fixed-camera shot. No zoom, pan, cuts, extra action or extra objects. Keep the central content rectangle and its black side bars fixed. Do not extend the clip. No music or dialogue."
+            }
+          ],
+          "output_sha256": "d3151fdb978c83795fff88676a962d9538fc84acbf66569f7f3fbdbabbf3e950",
+          "output_bytes": 1130696,
+          "stream": {
+            "width": 1280,
+            "height": 720,
+            "fps": 24.0,
+            "duration": 5.0,
+            "frames": 120,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "evidence": [
+            "outputs/natural-omni-smoke/videos/O-17/A/attempt-03/reference_review.json"
+          ],
+          "original_request": "outputs/natural-omni-smoke/videos/O-17/A/attempt-03/request.json",
+          "original_response": "outputs/natural-omni-smoke/videos/O-17/A/attempt-03/response.json",
+          "output": "outputs/natural-omni-smoke/videos/O-17/A/attempt-03/raw.mp4"
+        },
+        {
+          "attempt": "videos/O-17/C/attempt-03",
+          "stage": "video",
+          "started_at_utc": "2026-09-04T20:43:44Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "b187aa7e99163814b8af3f2d787b169e9ba0fbb10fbafdde7f5ba8d244a811cf",
+                "bytes": 301734
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "aeb5ca9d13c984f4e12d3fd52a7cad5165ae2e619035f60358514d69405d3815",
+                "bytes": 869580
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nEdit Video1 into photorealistic footage of two circular wet watercolor pigment pools on textured watercolor paper on a wood desk. Use Image1 as the appearance reference and desired opening composition. It depicts this source's initial state; propagate those appearances through the clip. Video1 is the authoritative source for all motion, object counts, spatial layout, camera behavior and timing. Improve materials and lighting without reimagining events. Keep both original pigment colors and circular footprints, their translation and merging schedule, and the exact resulting color and position shown in the video. This is a calibrated color demonstration; do not substitute a different mixing law. Keep the complete 5-second sequence, every intermediate event and the same final state. One continuous fixed-camera shot. No zoom, pan, cuts, extra action or extra objects. Keep the central content rectangle and its black side bars fixed. Do not extend the clip. No music or dialogue."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "9b763e4fa7b8f38c58c9f6237559c23f759f16a27d5855fa5a04f1d174e210af",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "IMAGE_REF_0",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "b187aa7e99163814b8af3f2d787b169e9ba0fbb10fbafdde7f5ba8d244a811cf",
+              "bytes": 301734
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "aeb5ca9d13c984f4e12d3fd52a7cad5165ae2e619035f60358514d69405d3815",
+              "bytes": 869580
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-smoke/videos/O-17/C/attempt-03/prompt-01.txt",
+              "sha256": "cdbee1c3117cfa99ab3a15111724d9f48d37488c6c08ccff02c9bde2c8a802d0",
+              "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nEdit Video1 into photorealistic footage of two circular wet watercolor pigment pools on textured watercolor paper on a wood desk. Use Image1 as the appearance reference and desired opening composition. It depicts this source's initial state; propagate those appearances through the clip. Video1 is the authoritative source for all motion, object counts, spatial layout, camera behavior and timing. Improve materials and lighting without reimagining events. Keep both original pigment colors and circular footprints, their translation and merging schedule, and the exact resulting color and position shown in the video. This is a calibrated color demonstration; do not substitute a different mixing law. Keep the complete 5-second sequence, every intermediate event and the same final state. One continuous fixed-camera shot. No zoom, pan, cuts, extra action or extra objects. Keep the central content rectangle and its black side bars fixed. Do not extend the clip. No music or dialogue."
+            }
+          ],
+          "output_sha256": "10867e8a44f71158841b31656c10543d4f2348ee4ed7ac9b320007aab95e4162",
+          "output_bytes": 814701,
+          "stream": {
+            "width": 1280,
+            "height": 720,
+            "fps": 24.0,
+            "duration": 5.0,
+            "frames": 120,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "evidence": [
+            "outputs/natural-omni-smoke/videos/O-17/C/attempt-03/reference_review.json"
+          ],
+          "original_request": "outputs/natural-omni-smoke/videos/O-17/C/attempt-03/request.json",
+          "original_response": "outputs/natural-omni-smoke/videos/O-17/C/attempt-03/response.json",
+          "output": "outputs/natural-omni-smoke/videos/O-17/C/attempt-03/raw.mp4"
+        },
+        {
+          "attempt": "videos/O-17/C0/attempt-03",
+          "stage": "video",
+          "started_at_utc": "2026-09-04T20:45:00Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "b187aa7e99163814b8af3f2d787b169e9ba0fbb10fbafdde7f5ba8d244a811cf",
+                "bytes": 301734
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1]\nEdit Video1 into photorealistic footage of two circular wet watercolor pigment pools on textured watercolor paper on a wood desk. Video1 is the authoritative source for all motion, object counts, spatial layout, camera behavior and timing. Improve materials and lighting without reimagining events. Keep both original pigment colors and circular footprints, their translation and merging schedule, and the exact resulting color and position shown in the video. This is a calibrated color demonstration; do not substitute a different mixing law. Keep the complete 5-second sequence, every intermediate event and the same final state. One continuous fixed-camera shot. No zoom, pan, cuts, extra action or extra objects. Keep the central content rectangle and its black side bars fixed. Do not extend the clip. No music or dialogue."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "7792fd4b2f952273e79a9ca3577e9c9f13ac71993c8b0cdb2db96ab36ad6af9b",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "b187aa7e99163814b8af3f2d787b169e9ba0fbb10fbafdde7f5ba8d244a811cf",
+              "bytes": 301734
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-smoke/videos/O-17/C0/attempt-03/prompt-01.txt",
+              "sha256": "1d7f48f4f5429af1d27d29b2097d285642a8093e90819c1b2198c54b5e49037d",
+              "text": "[# Sources <VIDEO_0>@Video1]\nEdit Video1 into photorealistic footage of two circular wet watercolor pigment pools on textured watercolor paper on a wood desk. Video1 is the authoritative source for all motion, object counts, spatial layout, camera behavior and timing. Improve materials and lighting without reimagining events. Keep both original pigment colors and circular footprints, their translation and merging schedule, and the exact resulting color and position shown in the video. This is a calibrated color demonstration; do not substitute a different mixing law. Keep the complete 5-second sequence, every intermediate event and the same final state. One continuous fixed-camera shot. No zoom, pan, cuts, extra action or extra objects. Keep the central content rectangle and its black side bars fixed. Do not extend the clip. No music or dialogue."
+            }
+          ],
+          "output_sha256": "48033fc25098834df76c77ca3f45a4fb502db414c393e0eeadc457ba574c2b01",
+          "output_bytes": 916360,
+          "stream": {
+            "width": 1280,
+            "height": 720,
+            "fps": 24.0,
+            "duration": 5.0,
+            "frames": 120,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "evidence": [],
+          "original_request": "outputs/natural-omni-smoke/videos/O-17/C0/attempt-03/request.json",
+          "original_response": "outputs/natural-omni-smoke/videos/O-17/C0/attempt-03/response.json",
+          "output": "outputs/natural-omni-smoke/videos/O-17/C0/attempt-03/raw.mp4"
+        }
+      ]
+    },
+    {
+      "run": "natural-omni-whole-scene",
+      "scope": "Whole-scene Google edits; two references, identical abstract video",
+      "manifest": {
+        "scope": "Whole-scene Google edits; two references, identical abstract video",
+        "arms": [
+          "abstract_reference",
+          "natural_reference"
+        ],
+        "families": [
+          {
+            "family": "O-17",
+            "source": {
+              "original_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/theme-smoke/probe-v2/O-17/00/abstract/ground_truth.mp4",
+              "sha256": "16f6716c8ea6316717ec475a7cbdd68a0cd4f0b3449520c7cc6216f3088736ff",
+              "stream": {
+                "width": 1024,
+                "height": 1024,
+                "fps": 16.0,
+                "duration": 5.0,
+                "frames": 80,
+                "codec": "h264",
+                "pixel_format": "yuv420p"
+              },
+              "box": {
+                "x": 280,
+                "y": 0,
+                "width": 720,
+                "height": 720,
+                "canvas_width": 1280,
+                "canvas_height": 720,
+                "source_width": 1024,
+                "source_height": 1024
+              }
+            },
+            "parameter_hash": "dd705346cda5c34c",
+            "scene": "two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment",
+            "padded_sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc"
+          }
+        ],
+        "presentation": {
+          "eyebrow": "Google API \u00b7 Complete-scene edits with VACE-style prompts",
+          "image_models": "Google Pro / Flash image candidates, reviewed as complete scenes",
+          "titles": {
+            "O-39": "Hedge-maze route"
+          }
+        }
+      },
+      "steps": [
+        "Recover the historical VACE scene and object-substitution prompts.",
+        "Use Google to edit complete abstract opening scenes into coherent photographic scenes; repair references and record which candidate was selected.",
+        "Feed the full abstract VIDEO_0 to Google edit mode, paired either with its abstract opening or the selected natural IMAGE_REF_0.",
+        "Compare intermediate task events and endpoints; archive provider failures and visual errors for each family."
+      ],
+      "method_evidence": [
+        "docs/natural-omni-whole-scene-results.md"
+      ],
+      "review_evidence": [
+        "outputs/natural-omni-whole-scene/reference_review.json",
+        "outputs/natural-omni-whole-scene/review-failures-01.json",
+        "outputs/natural-omni-whole-scene/review-failures-02.json",
+        "outputs/natural-omni-whole-scene/video_review.json"
+      ],
+      "attempts": [
+        {
+          "attempt": "images/O-17/attempt-01",
+          "stage": "image",
+          "started_at_utc": "2026-09-07T20:00:23Z",
+          "provider_status": "request_failed_or_unknown",
+          "error": "Google HTTP 500: gemini-3-pro-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.",
+          "request": {
+            "model": "gemini-3-pro-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "text",
+                "text": "Use case: photorealistic-natural\nAsset type: complete first frame for a controlled natural video\nPrimary request: Transform this abstract input into a photorealistic documentary photograph of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Replace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nComposition: square, fixed camera facing the source plane squarely, unchanged framing and projected coordinates.\nLighting: coherent realistic materials, natural texture, physically plausible shadows and one consistent scene scale.\nConstraints: keep exactly the initial arrangement shown in the input, with one-to-one correspondence of all task elements. Render the entire scene together.\nAvoid: illustration, CGI appearance, video-game graphics, toy diorama, flat texture collage, extra objects, changed geometry, added labels, watermark or blur."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "c2dd73465218e745cb08df4df1d2106406bb85e107433781ef98c342cd130278",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-whole-scene/images/O-17/attempt-01/prompt-01.txt",
+              "sha256": "3cadca1d86db04d6ed74856e8035c01356ea8a7d260c1c12e043a47f90e40af0",
+              "text": "Use case: photorealistic-natural\nAsset type: complete first frame for a controlled natural video\nPrimary request: Transform this abstract input into a photorealistic documentary photograph of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Replace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nComposition: square, fixed camera facing the source plane squarely, unchanged framing and projected coordinates.\nLighting: coherent realistic materials, natural texture, physically plausible shadows and one consistent scene scale.\nConstraints: keep exactly the initial arrangement shown in the input, with one-to-one correspondence of all task elements. Render the entire scene together.\nAvoid: illustration, CGI appearance, video-game graphics, toy diorama, flat texture collage, extra objects, changed geometry, added labels, watermark or blur."
+            }
+          ],
+          "output_sha256": null,
+          "output_bytes": null,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-whole-scene/images/O-17/attempt-01/request.json",
+          "original_response": "outputs/natural-omni-whole-scene/images/O-17/attempt-01/response.json",
+          "output": null
+        },
+        {
+          "attempt": "videos/O-17/abstract_reference/attempt-01",
+          "stage": "video",
+          "started_at_utc": "2026-09-07T20:02:53Z",
+          "provider_status": "request_failed_or_unknown",
+          "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.",
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+                "bytes": 166251
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "387542d7aa309f2e64ffe8b0b54a80962e4962ea4182929e9540b9d289636c8c",
+                "bytes": 42604
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nPhotorealistic documentary video of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Image1 is the original abstract opening. Transform its complete scene into the photographic setting described here, preserving its task arrangement.\n\nSCENE CORRESPONDENCE\nReplace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\n\nCONTROLLED ACTION AND ENDING\nThe two light pools initially hold still for half a second, then translate toward their shared midpoint at equal speeds along the exact source paths. Their diameters remain constant. When their footprints first overlap, around 2.81 seconds, the intersection is immediately the source's final teal-blue color. Upper-only areas stay burnt red and lower-only areas stay coral-pink. The teal intersection grows continuously while the warm outer crescents shrink. This specific effect is programmed projection mapping: reproduce the source's colors instead of substituting an additive light-mixing result. At about 4.44 seconds the footprints coincide completely and stop as ONE teal pool of the SAME diameter as either initial circle. Hold it through the final half-second. The floor texture stays visible through the light.\n\nVideo1 is the complete abstract control video and the authority for object positions, counts, event order, timing and the final arrangement. Re-stage the whole video in the photographic scene. Real materials, physically plausible contact shadows, natural texture and coherent object identity. The camera and environment remain stable except for the controlled action. Keep the source's central square and black side bars fixed. One continuous static shot, with no zoom, pan, cuts or extra actions. All written directions are off-screen. Silent scene."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "3498430cd671b19d29dc535ccb4675bed4d01c500f8754b7511472c2772d7ed7",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "IMAGE_REF_0",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+              "bytes": 166251
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "387542d7aa309f2e64ffe8b0b54a80962e4962ea4182929e9540b9d289636c8c",
+              "bytes": 42604
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-whole-scene/videos/O-17/abstract_reference/attempt-01/prompt-01.txt",
+              "sha256": "6badbe0da3a7beaf93bfc8e426270d1752ac590d0f4f3373ed307b3c1714ffd9",
+              "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nPhotorealistic documentary video of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Image1 is the original abstract opening. Transform its complete scene into the photographic setting described here, preserving its task arrangement.\n\nSCENE CORRESPONDENCE\nReplace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\n\nCONTROLLED ACTION AND ENDING\nThe two light pools initially hold still for half a second, then translate toward their shared midpoint at equal speeds along the exact source paths. Their diameters remain constant. When their footprints first overlap, around 2.81 seconds, the intersection is immediately the source's final teal-blue color. Upper-only areas stay burnt red and lower-only areas stay coral-pink. The teal intersection grows continuously while the warm outer crescents shrink. This specific effect is programmed projection mapping: reproduce the source's colors instead of substituting an additive light-mixing result. At about 4.44 seconds the footprints coincide completely and stop as ONE teal pool of the SAME diameter as either initial circle. Hold it through the final half-second. The floor texture stays visible through the light.\n\nVideo1 is the complete abstract control video and the authority for object positions, counts, event order, timing and the final arrangement. Re-stage the whole video in the photographic scene. Real materials, physically plausible contact shadows, natural texture and coherent object identity. The camera and environment remain stable except for the controlled action. Keep the source's central square and black side bars fixed. One continuous static shot, with no zoom, pan, cuts or extra actions. All written directions are off-screen. Silent scene."
+            }
+          ],
+          "output_sha256": null,
+          "output_bytes": null,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-whole-scene/videos/O-17/abstract_reference/attempt-01/request.json",
+          "original_response": "outputs/natural-omni-whole-scene/videos/O-17/abstract_reference/attempt-01/response.json",
+          "output": null
+        },
+        {
+          "attempt": "images/O-17/attempt-02",
+          "stage": "image",
+          "started_at_utc": "2026-09-07T20:08:35Z",
+          "provider_status": "request_failed_or_unknown",
+          "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.",
+          "request": {
+            "model": "gemini-3.1-flash-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "text",
+                "text": "Use case: photorealistic-natural\nAsset type: complete first frame for a controlled natural video\nPrimary request: Transform this abstract input into a photorealistic documentary photograph of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Replace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nComposition: square, fixed camera facing the source plane squarely, unchanged framing and projected coordinates.\nLighting: coherent realistic materials, natural texture, physically plausible shadows and one consistent scene scale.\nConstraints: keep exactly the initial arrangement shown in the input, with one-to-one correspondence of all task elements. Render the entire scene together.\nAvoid: illustration, CGI appearance, video-game graphics, toy diorama, flat texture collage, extra objects, changed geometry, added labels, watermark or blur."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "c0cf9ef13f0671240d8f4c4e661888428c88923021972ab593a3e4e8dfaa0756",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-whole-scene/images/O-17/attempt-02/prompt-01.txt",
+              "sha256": "3cadca1d86db04d6ed74856e8035c01356ea8a7d260c1c12e043a47f90e40af0",
+              "text": "Use case: photorealistic-natural\nAsset type: complete first frame for a controlled natural video\nPrimary request: Transform this abstract input into a photorealistic documentary photograph of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Replace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nComposition: square, fixed camera facing the source plane squarely, unchanged framing and projected coordinates.\nLighting: coherent realistic materials, natural texture, physically plausible shadows and one consistent scene scale.\nConstraints: keep exactly the initial arrangement shown in the input, with one-to-one correspondence of all task elements. Render the entire scene together.\nAvoid: illustration, CGI appearance, video-game graphics, toy diorama, flat texture collage, extra objects, changed geometry, added labels, watermark or blur."
+            }
+          ],
+          "output_sha256": null,
+          "output_bytes": null,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-whole-scene/images/O-17/attempt-02/request.json",
+          "original_response": "outputs/natural-omni-whole-scene/images/O-17/attempt-02/response.json",
+          "output": null
+        },
+        {
+          "attempt": "images/O-17/attempt-03",
+          "stage": "image",
+          "started_at_utc": "2026-09-07T20:10:01Z",
+          "provider_status": "request_failed_or_unknown",
+          "error": "Google HTTP 500: gemini-3.1-flash-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.",
+          "request": {
+            "model": "gemini-3.1-flash-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "text",
+                "text": "Use case: photorealistic-natural\nAsset type: complete first frame for a controlled natural video\nPrimary request: Transform this abstract input into a photorealistic documentary photograph of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Replace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nComposition: square, fixed camera facing the source plane squarely, unchanged framing and projected coordinates.\nLighting: coherent realistic materials, natural texture, physically plausible shadows and one consistent scene scale.\nConstraints: keep exactly the initial arrangement shown in the input, with one-to-one correspondence of all task elements. Render the entire scene together.\nAvoid: illustration, CGI appearance, video-game graphics, toy diorama, flat texture collage, extra objects, changed geometry, added labels, watermark or blur."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "c0cf9ef13f0671240d8f4c4e661888428c88923021972ab593a3e4e8dfaa0756",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-whole-scene/images/O-17/attempt-03/prompt-01.txt",
+              "sha256": "3cadca1d86db04d6ed74856e8035c01356ea8a7d260c1c12e043a47f90e40af0",
+              "text": "Use case: photorealistic-natural\nAsset type: complete first frame for a controlled natural video\nPrimary request: Transform this abstract input into a photorealistic documentary photograph of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Replace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nComposition: square, fixed camera facing the source plane squarely, unchanged framing and projected coordinates.\nLighting: coherent realistic materials, natural texture, physically plausible shadows and one consistent scene scale.\nConstraints: keep exactly the initial arrangement shown in the input, with one-to-one correspondence of all task elements. Render the entire scene together.\nAvoid: illustration, CGI appearance, video-game graphics, toy diorama, flat texture collage, extra objects, changed geometry, added labels, watermark or blur."
+            }
+          ],
+          "output_sha256": null,
+          "output_bytes": null,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-whole-scene/images/O-17/attempt-03/request.json",
+          "original_response": "outputs/natural-omni-whole-scene/images/O-17/attempt-03/response.json",
+          "output": null
+        },
+        {
+          "attempt": "images/O-17/attempt-04",
+          "stage": "image",
+          "started_at_utc": "2026-09-07T20:10:16Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3.1-flash-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "text",
+                "text": "Use case: photorealistic-natural\nAsset type: complete first frame for a controlled natural video\nPrimary request: Transform this abstract input into a photorealistic documentary photograph of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Replace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nComposition: square, fixed camera facing the source plane squarely, unchanged framing and projected coordinates.\nLighting: coherent realistic materials, natural texture, physically plausible shadows and one consistent scene scale.\nConstraints: keep exactly the initial arrangement shown in the input, with one-to-one correspondence of all task elements. Render the entire scene together.\nAvoid: illustration, CGI appearance, video-game graphics, toy diorama, flat texture collage, extra objects, changed geometry, added labels, watermark or blur."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "c0cf9ef13f0671240d8f4c4e661888428c88923021972ab593a3e4e8dfaa0756",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-whole-scene/images/O-17/attempt-04/prompt-01.txt",
+              "sha256": "3cadca1d86db04d6ed74856e8035c01356ea8a7d260c1c12e043a47f90e40af0",
+              "text": "Use case: photorealistic-natural\nAsset type: complete first frame for a controlled natural video\nPrimary request: Transform this abstract input into a photorealistic documentary photograph of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Replace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nComposition: square, fixed camera facing the source plane squarely, unchanged framing and projected coordinates.\nLighting: coherent realistic materials, natural texture, physically plausible shadows and one consistent scene scale.\nConstraints: keep exactly the initial arrangement shown in the input, with one-to-one correspondence of all task elements. Render the entire scene together.\nAvoid: illustration, CGI appearance, video-game graphics, toy diorama, flat texture collage, extra objects, changed geometry, added labels, watermark or blur."
+            }
+          ],
+          "output_sha256": "c59050d54382d885038bbf73d0a726bd1e4a773e78139b1ad3904673bae4e1b4",
+          "output_bytes": 2555619,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-whole-scene/images/O-17/attempt-04/request.json",
+          "original_response": "outputs/natural-omni-whole-scene/images/O-17/attempt-04/response.json",
+          "output": "outputs/natural-omni-whole-scene/images/O-17/attempt-04/raw.jpg"
+        },
+        {
+          "attempt": "images/O-17/attempt-05",
+          "stage": "image",
+          "started_at_utc": "2026-09-07T20:11:22Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3.1-flash-image",
+            "input": [
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "text",
+                "text": "Use case: photorealistic-natural\nAsset type: complete first frame for a controlled natural video\nPrimary request: Transform this abstract input into a photorealistic documentary photograph of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Replace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nComposition: square, fixed camera facing the source plane squarely, unchanged framing and projected coordinates.\nLighting: coherent realistic materials, natural texture, physically plausible shadows and one consistent scene scale.\nConstraints: keep exactly the initial arrangement shown in the input, with one-to-one correspondence of all task elements. Render the entire scene together.\nAvoid: illustration, CGI appearance, video-game graphics, toy diorama, flat texture collage, extra objects, changed geometry, added labels, watermark or blur."
+              }
+            ],
+            "response_format": {
+              "type": "image",
+              "mime_type": "image/jpeg",
+              "image_size": "2K",
+              "aspect_ratio": "1:1"
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "c0cf9ef13f0671240d8f4c4e661888428c88923021972ab593a3e4e8dfaa0756",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-whole-scene/images/O-17/attempt-05/prompt-01.txt",
+              "sha256": "3cadca1d86db04d6ed74856e8035c01356ea8a7d260c1c12e043a47f90e40af0",
+              "text": "Use case: photorealistic-natural\nAsset type: complete first frame for a controlled natural video\nPrimary request: Transform this abstract input into a photorealistic documentary photograph of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Replace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nComposition: square, fixed camera facing the source plane squarely, unchanged framing and projected coordinates.\nLighting: coherent realistic materials, natural texture, physically plausible shadows and one consistent scene scale.\nConstraints: keep exactly the initial arrangement shown in the input, with one-to-one correspondence of all task elements. Render the entire scene together.\nAvoid: illustration, CGI appearance, video-game graphics, toy diorama, flat texture collage, extra objects, changed geometry, added labels, watermark or blur."
+            }
+          ],
+          "output_sha256": "bbd07ff7d254faece3860a0e007df2904b2c39b071b03e8dcf6c7a1a89e9580d",
+          "output_bytes": 2265690,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-whole-scene/images/O-17/attempt-05/request.json",
+          "original_response": "outputs/natural-omni-whole-scene/images/O-17/attempt-05/response.json",
+          "output": "outputs/natural-omni-whole-scene/images/O-17/attempt-05/raw.jpg"
+        },
+        {
+          "attempt": "reviews/O-17/attempt-01",
+          "stage": "text",
+          "started_at_utc": "2026-09-07T20:13:36Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3.1-pro-preview",
+            "input": [
+              {
+                "type": "text",
+                "text": "Original abstract first frame:"
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+                "bytes": 57555
+              },
+              {
+                "type": "text",
+                "text": "attempt-04"
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "a81ac12fefa1adc14eb8f1a735ebe6b078a39352519f88107a2f55899a9347a8",
+                "bytes": 1315187
+              },
+              {
+                "type": "text",
+                "text": "attempt-05"
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "8d3a8118709d119101a17ac33a34937829eb72bf75dc9a8a2e1a9615886ed843",
+                "bytes": 1189635
+              },
+              {
+                "type": "text",
+                "text": "Select a complete photographed first frame for natural video transfer. Compare each candidate with the original abstract image, not only with the other candidates. Independently assess (1) photographic realism: coherent material scale, depth, lighting, shadows and integrated objects; (2) structural fidelity: exact task object count, arrangement, sizes, colors, boundary geometry and initial state. Reject flat texture collages, game boards disguised with textures, large misplaced objects, changed maze topology, premature solution marks and wrong optical angles. A candidate must satisfy both criteria to be selected. Select none if all fail. Do not excuse a structural change because the image is attractive. Give a short specific observation for each candidate, realism score 1-5, structure score 1-5, and usable boolean. Scores are subjective review judgments, not measured accuracy. Return candidate IDs exactly as labeled. Intended edit:\nUse case: photorealistic-natural\nAsset type: complete first frame for a controlled natural video\nPrimary request: Transform this abstract input into a photorealistic documentary photograph of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Replace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nComposition: square, fixed camera facing the source plane squarely, unchanged framing and projected coordinates.\nLighting: coherent realistic materials, natural texture, physically plausible shadows and one consistent scene scale.\nConstraints: keep exactly the initial arrangement shown in the input, with one-to-one correspondence of all task elements. Render the entire scene together.\nAvoid: illustration, CGI appearance, video-game graphics, toy diorama, flat texture collage, extra objects, changed geometry, added labels, watermark or blur."
+              }
+            ],
+            "response_format": {
+              "type": "text",
+              "mime_type": "application/json",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "selected": {
+                    "type": "string"
+                  },
+                  "candidates": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "candidate": {
+                          "type": "string"
+                        },
+                        "realism": {
+                          "type": "integer"
+                        },
+                        "structure": {
+                          "type": "integer"
+                        },
+                        "usable": {
+                          "type": "boolean"
+                        },
+                        "observation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "candidate",
+                        "realism",
+                        "structure",
+                        "usable",
+                        "observation"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "selected",
+                  "candidates"
+                ]
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "6ee65fd1521431101507c0e2892a11d59fffc0e8165bc26a50ab8bdfc57b6db4",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "e7401492f8d0d6f3243b2fc3a931ebd5dfc53065806ac217ec247cf0f6b2d9a0",
+              "bytes": 57555
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "a81ac12fefa1adc14eb8f1a735ebe6b078a39352519f88107a2f55899a9347a8",
+              "bytes": 1315187
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "8d3a8118709d119101a17ac33a34937829eb72bf75dc9a8a2e1a9615886ed843",
+              "bytes": 1189635
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-whole-scene/reviews/O-17/attempt-01/prompt-01.txt",
+              "sha256": "3c2d90c4caf758ae89f8293c29b830ce44fbc78fa38eaefacb57be514e8bcff6",
+              "text": "Original abstract first frame:"
+            },
+            {
+              "path": "O-17/natural-omni-whole-scene/reviews/O-17/attempt-01/prompt-02.txt",
+              "sha256": "0f392d13419a8820e3b307f82175cc6a3c4292eb01160f335d424c68df150367",
+              "text": "attempt-04"
+            },
+            {
+              "path": "O-17/natural-omni-whole-scene/reviews/O-17/attempt-01/prompt-03.txt",
+              "sha256": "fa713820f7bbccffd851e21a7fc0131e9700bcfdd51952150cc46f58f9b1c257",
+              "text": "attempt-05"
+            },
+            {
+              "path": "O-17/natural-omni-whole-scene/reviews/O-17/attempt-01/prompt-04.txt",
+              "sha256": "58177341eed9d572ef78df430b490d495c28657098905baa97410faf19195178",
+              "text": "Select a complete photographed first frame for natural video transfer. Compare each candidate with the original abstract image, not only with the other candidates. Independently assess (1) photographic realism: coherent material scale, depth, lighting, shadows and integrated objects; (2) structural fidelity: exact task object count, arrangement, sizes, colors, boundary geometry and initial state. Reject flat texture collages, game boards disguised with textures, large misplaced objects, changed maze topology, premature solution marks and wrong optical angles. A candidate must satisfy both criteria to be selected. Select none if all fail. Do not excuse a structural change because the image is attractive. Give a short specific observation for each candidate, realism score 1-5, structure score 1-5, and usable boolean. Scores are subjective review judgments, not measured accuracy. Return candidate IDs exactly as labeled. Intended edit:\nUse case: photorealistic-natural\nAsset type: complete first frame for a controlled natural video\nPrimary request: Transform this abstract input into a photorealistic documentary photograph of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Replace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nComposition: square, fixed camera facing the source plane squarely, unchanged framing and projected coordinates.\nLighting: coherent realistic materials, natural texture, physically plausible shadows and one consistent scene scale.\nConstraints: keep exactly the initial arrangement shown in the input, with one-to-one correspondence of all task elements. Render the entire scene together.\nAvoid: illustration, CGI appearance, video-game graphics, toy diorama, flat texture collage, extra objects, changed geometry, added labels, watermark or blur."
+            }
+          ],
+          "output_sha256": "d34049678fa7bf177beba9df1ff7b083d9ba434fb4d6d615856f077b20c81242",
+          "output_bytes": 502,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-whole-scene/reviews/O-17/attempt-01/request.json",
+          "original_response": "outputs/natural-omni-whole-scene/reviews/O-17/attempt-01/response.json",
+          "output": "outputs/natural-omni-whole-scene/reviews/O-17/attempt-01/raw.txt"
+        },
+        {
+          "attempt": "videos/O-17/abstract_reference/attempt-02",
+          "stage": "video",
+          "started_at_utc": "2026-09-07T20:15:08Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+                "bytes": 166251
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "387542d7aa309f2e64ffe8b0b54a80962e4962ea4182929e9540b9d289636c8c",
+                "bytes": 42604
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nPhotorealistic documentary video of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Image1 is the original abstract opening. Transform its complete scene into the photographic setting described here, preserving its task arrangement.\n\nSCENE CORRESPONDENCE\nReplace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\n\nCONTROLLED ACTION AND ENDING\nThe two light pools initially hold still for half a second, then translate toward their shared midpoint at equal speeds along the exact source paths. Their diameters remain constant. When their footprints first overlap, around 2.81 seconds, the intersection is immediately the source's final teal-blue color. Upper-only areas stay burnt red and lower-only areas stay coral-pink. The teal intersection grows continuously while the warm outer crescents shrink. This specific effect is programmed projection mapping: reproduce the source's colors instead of substituting an additive light-mixing result. At about 4.44 seconds the footprints coincide completely and stop as ONE teal pool of the SAME diameter as either initial circle. Hold it through the final half-second. The floor texture stays visible through the light.\n\nVideo1 is the complete abstract control video and the authority for object positions, counts, event order, timing and the final arrangement. Re-stage the whole video in the photographic scene. Real materials, physically plausible contact shadows, natural texture and coherent object identity. The camera and environment remain stable except for the controlled action. Keep the source's central square and black side bars fixed. One continuous static shot, with no zoom, pan, cuts or extra actions. All written directions are off-screen. Silent scene."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "3498430cd671b19d29dc535ccb4675bed4d01c500f8754b7511472c2772d7ed7",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "IMAGE_REF_0",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+              "bytes": 166251
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "387542d7aa309f2e64ffe8b0b54a80962e4962ea4182929e9540b9d289636c8c",
+              "bytes": 42604
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-whole-scene/videos/O-17/abstract_reference/attempt-02/prompt-01.txt",
+              "sha256": "6badbe0da3a7beaf93bfc8e426270d1752ac590d0f4f3373ed307b3c1714ffd9",
+              "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nPhotorealistic documentary video of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Image1 is the original abstract opening. Transform its complete scene into the photographic setting described here, preserving its task arrangement.\n\nSCENE CORRESPONDENCE\nReplace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\n\nCONTROLLED ACTION AND ENDING\nThe two light pools initially hold still for half a second, then translate toward their shared midpoint at equal speeds along the exact source paths. Their diameters remain constant. When their footprints first overlap, around 2.81 seconds, the intersection is immediately the source's final teal-blue color. Upper-only areas stay burnt red and lower-only areas stay coral-pink. The teal intersection grows continuously while the warm outer crescents shrink. This specific effect is programmed projection mapping: reproduce the source's colors instead of substituting an additive light-mixing result. At about 4.44 seconds the footprints coincide completely and stop as ONE teal pool of the SAME diameter as either initial circle. Hold it through the final half-second. The floor texture stays visible through the light.\n\nVideo1 is the complete abstract control video and the authority for object positions, counts, event order, timing and the final arrangement. Re-stage the whole video in the photographic scene. Real materials, physically plausible contact shadows, natural texture and coherent object identity. The camera and environment remain stable except for the controlled action. Keep the source's central square and black side bars fixed. One continuous static shot, with no zoom, pan, cuts or extra actions. All written directions are off-screen. Silent scene."
+            }
+          ],
+          "output_sha256": "ce7930a8424b6e171579ec690b46231f9a7fdca4b523fef57ded894ac3f1a965",
+          "output_bytes": 765162,
+          "stream": {
+            "width": 1280,
+            "height": 720,
+            "fps": 24.0,
+            "duration": 5.0,
+            "frames": 120,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "evidence": [],
+          "original_request": "outputs/natural-omni-whole-scene/videos/O-17/abstract_reference/attempt-02/request.json",
+          "original_response": "outputs/natural-omni-whole-scene/videos/O-17/abstract_reference/attempt-02/response.json",
+          "output": "outputs/natural-omni-whole-scene/videos/O-17/abstract_reference/attempt-02/raw.mp4"
+        },
+        {
+          "attempt": "videos/O-17/natural_reference/attempt-02",
+          "stage": "video",
+          "started_at_utc": "2026-09-07T20:15:08Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-omni-1.1-flash",
+            "input": [
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+                "bytes": 166251
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "11c0ee3dd08628e1b1e5d06e486bdfb95861a8a003c6ad7e1d23e2a687479321",
+                "bytes": 675129
+              },
+              {
+                "type": "text",
+                "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nPhotorealistic documentary video of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Image1 shows the photographed opening scene. Carry its exact scene design, materials, lighting and object identity through the entire video.\n\nSCENE CORRESPONDENCE\nReplace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\n\nCONTROLLED ACTION AND ENDING\nThe two light pools initially hold still for half a second, then translate toward their shared midpoint at equal speeds along the exact source paths. Their diameters remain constant. When their footprints first overlap, around 2.81 seconds, the intersection is immediately the source's final teal-blue color. Upper-only areas stay burnt red and lower-only areas stay coral-pink. The teal intersection grows continuously while the warm outer crescents shrink. This specific effect is programmed projection mapping: reproduce the source's colors instead of substituting an additive light-mixing result. At about 4.44 seconds the footprints coincide completely and stop as ONE teal pool of the SAME diameter as either initial circle. Hold it through the final half-second. The floor texture stays visible through the light.\n\nVideo1 is the complete abstract control video and the authority for object positions, counts, event order, timing and the final arrangement. Re-stage the whole video in the photographic scene. Real materials, physically plausible contact shadows, natural texture and coherent object identity. The camera and environment remain stable except for the controlled action. Keep the source's central square and black side bars fixed. One continuous static shot, with no zoom, pan, cuts or extra actions. All written directions are off-screen. Silent scene."
+              }
+            ],
+            "response_format": {
+              "type": "video",
+              "resolution": "720p",
+              "delivery": "inline"
+            },
+            "generation_config": {
+              "video_config": {
+                "task": "edit"
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "ac805122c1e4c2499510b49a6a57e00750705de8c0e81a262a76a166aee8e8e8",
+          "input_roles": [
+            {
+              "role": "VIDEO_0",
+              "name": "Video1"
+            },
+            {
+              "role": "IMAGE_REF_0",
+              "name": "Image1"
+            }
+          ],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "2b685f80adfd8967f27a2c552192d7577252018c37dd4aa7457ed5034924ebbc",
+              "bytes": 166251
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "11c0ee3dd08628e1b1e5d06e486bdfb95861a8a003c6ad7e1d23e2a687479321",
+              "bytes": 675129
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-whole-scene/videos/O-17/natural_reference/attempt-02/prompt-01.txt",
+              "sha256": "f0c09db9ba7df4d3dfd4b4c53d2b8336411ec2bffa26ed5730827181a97369dc",
+              "text": "[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]\nPhotorealistic documentary video of two real theatrical light pools projected onto a dark matte timber stage by off-camera programmable projection equipment. Image1 shows the photographed opening scene. Carry its exact scene design, materials, lighting and object identity through the entire video.\n\nSCENE CORRESPONDENCE\nReplace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\n\nCONTROLLED ACTION AND ENDING\nThe two light pools initially hold still for half a second, then translate toward their shared midpoint at equal speeds along the exact source paths. Their diameters remain constant. When their footprints first overlap, around 2.81 seconds, the intersection is immediately the source's final teal-blue color. Upper-only areas stay burnt red and lower-only areas stay coral-pink. The teal intersection grows continuously while the warm outer crescents shrink. This specific effect is programmed projection mapping: reproduce the source's colors instead of substituting an additive light-mixing result. At about 4.44 seconds the footprints coincide completely and stop as ONE teal pool of the SAME diameter as either initial circle. Hold it through the final half-second. The floor texture stays visible through the light.\n\nVideo1 is the complete abstract control video and the authority for object positions, counts, event order, timing and the final arrangement. Re-stage the whole video in the photographic scene. Real materials, physically plausible contact shadows, natural texture and coherent object identity. The camera and environment remain stable except for the controlled action. Keep the source's central square and black side bars fixed. One continuous static shot, with no zoom, pan, cuts or extra actions. All written directions are off-screen. Silent scene."
+            }
+          ],
+          "output_sha256": "9df6760e676dc3c95c55ccf96567f7da1d375281610f80be59d0e6d5324f52b6",
+          "output_bytes": 519767,
+          "stream": {
+            "width": 1280,
+            "height": 720,
+            "fps": 24.0,
+            "duration": 5.0,
+            "frames": 120,
+            "codec": "h264",
+            "pixel_format": "yuv420p"
+          },
+          "evidence": [],
+          "original_request": "outputs/natural-omni-whole-scene/videos/O-17/natural_reference/attempt-02/request.json",
+          "original_response": "outputs/natural-omni-whole-scene/videos/O-17/natural_reference/attempt-02/response.json",
+          "output": "outputs/natural-omni-whole-scene/videos/O-17/natural_reference/attempt-02/raw.mp4"
+        },
+        {
+          "attempt": "video-audit/O-17/attempt-01",
+          "stage": "text",
+          "started_at_utc": "2026-09-07T20:21:19Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3.1-pro-preview",
+            "input": [
+              {
+                "type": "text",
+                "text": "Video1: original abstract ground truth"
+              },
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "16f6716c8ea6316717ec475a7cbdd68a0cd4f0b3449520c7cc6216f3088736ff",
+                "bytes": 654729
+              },
+              {
+                "type": "text",
+                "text": "Video2: abstract_reference"
+              },
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "ce7930a8424b6e171579ec690b46231f9a7fdca4b523fef57ded894ac3f1a965",
+                "bytes": 765162
+              },
+              {
+                "type": "text",
+                "text": "Video3: natural_reference"
+              },
+              {
+                "type": "video",
+                "mime_type": "video/mp4",
+                "sha256": "9df6760e676dc3c95c55ccf96567f7da1d375281610f80be59d0e6d5324f52b6",
+                "bytes": 519767
+              },
+              {
+                "type": "text",
+                "text": "Critically review both generated videos against Video1, the abstract ground truth. Report photographic realism separately from task fidelity. A natural-looking scene can be wrong. Check opening object counts/positions, camera stability, intermediate motion/events, identities, preserved geometry, progressive changes and final state. Identify specific visible errors and approximate timestamps, including duplication, premature completion, changed paths, delayed overlap color, missing collected items or route markers and altered walls. Do not infer correctness from the last frame. Give each arm realism 1-5, fidelity 1-5, final_state_matches boolean, a list of observed violations and a concise summary. Explicitly state uncertainty when temporal sampling prevents verification. Do not claim pixel-exact timing from visual review. The requested photographic mapping and action are:\nReplace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nThe two light pools initially hold still for half a second, then translate toward their shared midpoint at equal speeds along the exact source paths. Their diameters remain constant. When their footprints first overlap, around 2.81 seconds, the intersection is immediately the source's final teal-blue color. Upper-only areas stay burnt red and lower-only areas stay coral-pink. The teal intersection grows continuously while the warm outer crescents shrink. This specific effect is programmed projection mapping: reproduce the source's colors instead of substituting an additive light-mixing result. At about 4.44 seconds the footprints coincide completely and stop as ONE teal pool of the SAME diameter as either initial circle. Hold it through the final half-second. The floor texture stays visible through the light."
+              }
+            ],
+            "response_format": {
+              "type": "text",
+              "mime_type": "application/json",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reviews": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "arm": {
+                          "type": "string"
+                        },
+                        "realism": {
+                          "type": "integer"
+                        },
+                        "fidelity": {
+                          "type": "integer"
+                        },
+                        "final_state_matches": {
+                          "type": "boolean"
+                        },
+                        "violations": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "summary": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "arm",
+                        "realism",
+                        "fidelity",
+                        "final_state_matches",
+                        "violations",
+                        "summary"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "reviews"
+                ]
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "faf940f6606f351cbdef41c5a3e0d63760daa6f100389537fea97a38ada2965c",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "16f6716c8ea6316717ec475a7cbdd68a0cd4f0b3449520c7cc6216f3088736ff",
+              "bytes": 654729
+            },
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "ce7930a8424b6e171579ec690b46231f9a7fdca4b523fef57ded894ac3f1a965",
+              "bytes": 765162
+            },
+            {
+              "type": "video",
+              "mime_type": "video/mp4",
+              "sha256": "9df6760e676dc3c95c55ccf96567f7da1d375281610f80be59d0e6d5324f52b6",
+              "bytes": 519767
+            }
+          ],
+          "prompts": [
+            {
+              "path": "O-17/natural-omni-whole-scene/video-audit/O-17/attempt-01/prompt-01.txt",
+              "sha256": "c9ac7db6faf2fd3dac0d3b4c924e07001abc85501046b90f846ba868ddf6c01d",
+              "text": "Video1: original abstract ground truth"
+            },
+            {
+              "path": "O-17/natural-omni-whole-scene/video-audit/O-17/attempt-01/prompt-02.txt",
+              "sha256": "8c06dd65a4abff013879d08f76f49f1bf3351f52abec511dbd81fdb37c4ac370",
+              "text": "Video2: abstract_reference"
+            },
+            {
+              "path": "O-17/natural-omni-whole-scene/video-audit/O-17/attempt-01/prompt-03.txt",
+              "sha256": "cf7ce274eded90cc128cb8a0a5b584d75f7d73b99cc2ab5c50057a68faf27410",
+              "text": "Video3: natural_reference"
+            },
+            {
+              "path": "O-17/natural-omni-whole-scene/video-audit/O-17/attempt-01/prompt-04.txt",
+              "sha256": "a66a2e4778a8b1c09d4b0bf442ff2e1d2ca823af6f2f8c544d4df3a681716dc9",
+              "text": "Critically review both generated videos against Video1, the abstract ground truth. Report photographic realism separately from task fidelity. A natural-looking scene can be wrong. Check opening object counts/positions, camera stability, intermediate motion/events, identities, preserved geometry, progressive changes and final state. Identify specific visible errors and approximate timestamps, including duplication, premature completion, changed paths, delayed overlap color, missing collected items or route markers and altered walls. Do not infer correctness from the last frame. Give each arm realism 1-5, fidelity 1-5, final_state_matches boolean, a list of observed violations and a concise summary. Explicitly state uncertainty when temporal sampling prevents verification. Do not claim pixel-exact timing from visual review. The requested photographic mapping and action are:\nReplace the white background with a real dark charcoal timber stage floor. Replace the two filled circles with exactly two circular pools of projected stage light: burnt red in the upper original circle and coral-pink in the lower original circle. Preserve their exact original centers, equal diameters and colors. The light reveals fine timber grain within each pool; narrow soft optical edges and gentle light spill make the scene look photographed. Their main circular footprints remain clearly defined. Both pools are separate in this first frame. Only the stage and its two light pools are visible, with no lamps or performers in frame.\nThe two light pools initially hold still for half a second, then translate toward their shared midpoint at equal speeds along the exact source paths. Their diameters remain constant. When their footprints first overlap, around 2.81 seconds, the intersection is immediately the source's final teal-blue color. Upper-only areas stay burnt red and lower-only areas stay coral-pink. The teal intersection grows continuously while the warm outer crescents shrink. This specific effect is programmed projection mapping: reproduce the source's colors instead of substituting an additive light-mixing result. At about 4.44 seconds the footprints coincide completely and stop as ONE teal pool of the SAME diameter as either initial circle. Hold it through the final half-second. The floor texture stays visible through the light."
+            }
+          ],
+          "output_sha256": "bb935f892b89812e4c02dd1ab92c24a73d3a82cc2699a0558db2f913c687081f",
+          "output_bytes": 700,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-whole-scene/video-audit/O-17/attempt-01/request.json",
+          "original_response": "outputs/natural-omni-whole-scene/video-audit/O-17/attempt-01/response.json",
+          "output": "outputs/natural-omni-whole-scene/video-audit/O-17/attempt-01/raw.txt"
+        }
+      ]
+    }
+  ],
+  "historical_vace": null
+}

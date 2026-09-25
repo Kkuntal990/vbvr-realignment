@@ -1,0 +1,27 @@
+[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]
+Photorealistic overhead video of the exact home interior in Image1: one off-white circular robot vacuum cleaning three small crumpled paper balls from an ivory porcelain tiled floor, with a linen sofa at the upper-right edge. One continuous static shot.
+
+INPUT ROLES
+Image1 is the approved photographed opening scene. Begin with this exact arrangement and preserve its robot design and apparent size, paper appearance, tile layout, two colored floor insets, sofa, camera framing, daylight and material textures throughout.
+Video1 is the full six-second abstract ground-truth motion guide. Its yellow circle controls the CENTER POSITION of the single robot vacuum at every time. Its three diamonds control the paper locations and collection times. Transfer that complete motion and event sequence into Image1's photographed scene. Keep the larger, approved photographic robot footprint from Image1; use the abstract circle only for its center trajectory, not its appearance or diameter. Do not render the yellow circle or diamonds in the result.
+
+OPENING AND OBJECT IDENTITIES
+Rows count from top to bottom and columns from left to right, both starting at 1, within the central square's ten-by-ten tile grid. The single robot starts on the sage-green tile at column 1 row 2. Peach paper is at column 2 row 3, lavender paper at column 2 row 9, and coral paper at column 7 row 10. The terracotta destination at column 4 row 5 is initially empty. Exactly three paper balls and one robot are visible initially.
+
+GROUND-TRUTH ROUTE AND TIMING
+Keep the source's initial pause through about 0.875 seconds. Then reproduce the source's continuous, straight, horizontal and vertical movements, with the same turns and speed:
+- Move RIGHT from column 1 row 2 to column 2 row 2, arriving at 1.0625 seconds.
+- Move DOWN column 2, collecting peach paper at row 3 at 1.25 seconds. Continue straight down without pausing, collecting lavender paper at row 9 at 2.375 seconds.
+- Turn RIGHT and travel along row 9 to column 7, arriving at 3.3125 seconds.
+- Move DOWN one tile to column 7 row 10 and collect coral paper at 3.5 seconds.
+- Turn LEFT and travel along row 10 to column 4, arriving at 4.0625 seconds.
+- Move UP column 4 to row 5, stopping at the CENTER of the terracotta destination tile at 5.0 seconds.
+- Hold the completed scene stationary from 5.0 seconds through the end at 6.0 seconds.
+Match Video1 between these landmarks as well as at them. The route never cuts diagonally across cells, skips a corner, takes a shortcut or passes beneath the sofa. Do not add pauses for turning or pickup. The camera never follows the robot.
+
+PICKUP BEHAVIOR AND FINAL PICTURE
+Each paper ball stays motionless at its original location until the robot reaches it at the specified source pickup time. As the robot passes directly over it, the paper is drawn beneath the cleaning body and becomes hidden inside the vacuum. Once collected, it remains absent. No paper sliding ahead of the robot, being pushed aside, teleporting, reappearing or disappearing remotely. Peach disappears first, then lavender, then coral; all other paper remains visible until its own pickup.
+The final picture contains exactly ONE stationary robot centered on the terracotta tile and ZERO paper balls anywhere. The sage-green starting tile is empty. The sofa, floor, grout lines, lighting and both colored tile insets are unchanged. Hold this exact clean, completed state for the final second.
+
+VISUAL CONTINUITY
+Keep the approved first frame's coherent photographic materials, natural daylight and small contact shadows. Keep the central square and black side bars fixed as in both inputs. No zoom, pan, crop change, cuts, floor warping, extra robots, extra objects, route trails, arrows, text, crosshairs or plus signs. All instructions are off-screen. Silent scene.

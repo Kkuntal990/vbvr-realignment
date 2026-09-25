@@ -1,0 +1,160 @@
+{
+  "provenance_note": "Image prompts recovered verbatim from historical tool calls, not reconstructed from preparation templates. The tool did not expose a backend model ID. Each saved reference matches the corresponding VACE batch reference by SHA-256. Historical paths used the former repository name think-gen. O-15 billiards_table destination is confirmed by the copy command at session line 11122.",
+  "items": [
+    {
+      "family": "O-62",
+      "variant": "lab_drop_tower",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the diagram into a photorealistic locked front-view laboratory drop-tower experiment. Keep exactly one red test sphere at the original normalized height and size. Replace the left ticks with a real vertical calibrated scale labeled 5 m, 10 m and 15 m at the exact original heights. Preserve the downward blue gravity arrow at upper right with the exact label g=8.3. Keep the dark floor at the bottom.\nConstraints: one sphere, exact height scale, gravity annotation and initial position; tall portrait apparatus centered in square frame\nAvoid: changed numbers, added balls, people, illustration, CGI, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11427,
+        "call_id": "call_wfhwIIIP7jQ3GbdgewUbgBkq",
+        "destination": "outputs/natural-vace-50/references/O-62/lab_drop_tower.png"
+      },
+      "reference_sha256": "79f7083e296217f2b56cd267d5e4d35bc2a08170a47910d9013188f6923d29fc",
+      "abstract_video_sha256": "08562f51982a3b3eba2edb4c0ea4a7920ff31708443c9a03eaffa908d47cbecb",
+      "control_video_sha256": "044b1bf50ed9b86c891a14f9e5d00c90860f4fde4e148336177bfebdb5589499",
+      "video_prompt": "Photorealistic documentary video of a red test sphere beside a real laboratory drop-tower height scale. The single red object follows the exact vertical rise and fall in the control video for three seconds and reaches the identical final height. Preserve the 5 m, 10 m, and 15 m scale, the downward gravity indicator, object size, timing, and endpoint. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 49,
+        "native_frames": 48,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260825
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-62/00/variants/lab_drop_tower"
+    },
+    {
+      "family": "O-62",
+      "variant": "sports_facility",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the input into a locked front-facing photograph of a tall indoor sports-testing wall. Preserve exactly one red training ball at the original normalized height and diameter. Put real wall measurement marks at the exact original levels labeled 5 m, 10 m and 15 m. Retain a small blue downward instrument arrow at upper right labeled g=8.3, and the dark floor below.\nConstraints: exact single ball position, scale and labels, empty facility\nAvoid: athletes, hoop, extra balls, wrong numbers, illustration, CGI, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11427,
+        "call_id": "call_wfhwIIIP7jQ3GbdgewUbgBkq",
+        "destination": "outputs/natural-vace-50/references/O-62/sports_facility.png"
+      },
+      "reference_sha256": "971b70559193e032409e130dd22139c86a067f858e40a1eb8a640ab0c7f25c84",
+      "abstract_video_sha256": "08562f51982a3b3eba2edb4c0ea4a7920ff31708443c9a03eaffa908d47cbecb",
+      "control_video_sha256": "044b1bf50ed9b86c891a14f9e5d00c90860f4fde4e148336177bfebdb5589499",
+      "video_prompt": "Photorealistic documentary video of a red training ball beside height marks on an indoor sports wall. The single red object follows the exact vertical rise and fall in the control video for three seconds and reaches the identical final height. Preserve the 5 m, 10 m, and 15 m scale, the downward gravity indicator, object size, timing, and endpoint. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 49,
+        "native_frames": 48,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260826
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-62/00/variants/sports_facility"
+    },
+    {
+      "family": "O-62",
+      "variant": "weather_balloon",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the diagram into a locked telephoto photograph of an outdoor calibrated mast against an overcast sky. Keep exactly one small red weather balloon at the original normalized height and size. Preserve clear mast markers at the original levels labeled 5 m, 10 m and 15 m, a blue downward measurement arrow at upper right labeled g=8.3, and a dark ground strip below.\nConstraints: one red balloon, exact scale placement and initial height, stable vertical composition\nAvoid: clouds hiding marks, extra balloon, wrong labels, people, illustration, CGI, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11434,
+        "call_id": "call_fYtKhxALhL9SeP2EuJ0ggWgn",
+        "destination": "outputs/natural-vace-50/references/O-62/weather_balloon.png"
+      },
+      "reference_sha256": "1a4cc5721b2e48f3e54a5f17d9a23df138c25e9951eff888d26eb22bed92929a",
+      "abstract_video_sha256": "08562f51982a3b3eba2edb4c0ea4a7920ff31708443c9a03eaffa908d47cbecb",
+      "control_video_sha256": "044b1bf50ed9b86c891a14f9e5d00c90860f4fde4e148336177bfebdb5589499",
+      "video_prompt": "Photorealistic documentary video of a small red weather balloon beside a calibrated outdoor mast. The single red object follows the exact vertical rise and fall in the control video for three seconds and reaches the identical final height. Preserve the 5 m, 10 m, and 15 m scale, the downward gravity indicator, object size, timing, and endpoint. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 49,
+        "native_frames": 48,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260827
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-62/00/variants/weather_balloon"
+    },
+    {
+      "family": "O-62",
+      "variant": "construction_lift",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the input into a locked front-view photograph of a real construction test tower. Preserve exactly one red lifting weight at the original normalized height and diameter. Add physical tower marks at the exact source levels labeled 5 m, 10 m and 15 m, retain the downward blue arrow at upper right labeled g=8.3, and keep a dark concrete base at bottom.\nConstraints: one red weight, correct three labels, unchanged initial coordinate and scale\nAvoid: workers, crane cables obscuring object, extra weight, wrong numbers, illustration, CGI, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11434,
+        "call_id": "call_fYtKhxALhL9SeP2EuJ0ggWgn",
+        "destination": "outputs/natural-vace-50/references/O-62/construction_lift.png"
+      },
+      "reference_sha256": "446c8e73adefc7286bbf4d1b0f907f529e61dd3536fe3d2548793c9a3da650c8",
+      "abstract_video_sha256": "08562f51982a3b3eba2edb4c0ea4a7920ff31708443c9a03eaffa908d47cbecb",
+      "control_video_sha256": "044b1bf50ed9b86c891a14f9e5d00c90860f4fde4e148336177bfebdb5589499",
+      "video_prompt": "Photorealistic documentary video of a red lifting weight beside a construction test tower. The single red object follows the exact vertical rise and fall in the control video for three seconds and reaches the identical final height. Preserve the 5 m, 10 m, and 15 m scale, the downward gravity indicator, object size, timing, and endpoint. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 49,
+        "native_frames": 48,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260828
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-62/00/variants/construction_lift"
+    },
+    {
+      "family": "O-62",
+      "variant": "science_museum",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the diagram into a locked front-facing photograph of a full-height science museum gravity exhibit. Keep exactly one red demonstration ball at the original normalized height and diameter. Preserve a professional vertical scale on the left with marks at the original heights labeled 5 m, 10 m and 15 m, a blue downward arrow at upper right labeled g=8.3, and the dark floor at bottom.\nConstraints: one ball, exact initial coordinate, correct labels and scale, empty exhibit\nAvoid: visitors, extra objects, wrong text, illustration, CGI, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11441,
+        "call_id": "call_mnQ2gX0fNg6cGG8hBmDMLqVn",
+        "destination": "outputs/natural-vace-50/references/O-62/science_museum.png"
+      },
+      "reference_sha256": "9e74bc6611ec98cf17026af02e4d93b8c616035cc90e5f1567ab9aaf6a635f2a",
+      "abstract_video_sha256": "08562f51982a3b3eba2edb4c0ea4a7920ff31708443c9a03eaffa908d47cbecb",
+      "control_video_sha256": "044b1bf50ed9b86c891a14f9e5d00c90860f4fde4e148336177bfebdb5589499",
+      "video_prompt": "Photorealistic documentary video of a red demonstration ball in a full-height science museum gravity exhibit. The single red object follows the exact vertical rise and fall in the control video for three seconds and reaches the identical final height. Preserve the 5 m, 10 m, and 15 m scale, the downward gravity indicator, object size, timing, and endpoint. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 49,
+        "native_frames": 48,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260829
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-62/00/variants/science_museum"
+    }
+  ]
+}

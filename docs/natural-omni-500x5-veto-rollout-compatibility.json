@@ -1,0 +1,144 @@
+{
+  "observed_at_utc": "2026-09-15T05:21:37.057050+00:00",
+  "remote_pod": "natural-omni-500x5-v1-gallery-p2-kpgsd",
+  "remote": {
+    "scripts/natural_omni/campaign_report.py": {
+      "file_sha256": "56688d1dc2d26bbb5a02135a5b09d560f94f58b83bec56e06c25cb49b8aa3a8c",
+      "functions": {
+        "watch": "6b5601f60fd24fc13b63d19aad39a3e5f4c3991c96fd4690e74bfff5b83f3346",
+        "_bounded_publish": "fed2202686d8c1a5ca2ff19a643ea4201c41e72ba1a6386caf382a3385b20357",
+        "write_json": "b98cd2e833837ec471a882210d86e3bad393b4ab59bd2c2c5a3a30704b29f8a6",
+        "write_changed": "c5e556b5d67f26763ec7a7eea29ca2938a953ebc0348f69c200d6af0ae3106ce",
+        "main": "2a558940c63d2331934cd4043d0e5e3546cf5c721e8e3c17541c08f78a4fa6b8"
+      }
+    },
+    "scripts/natural_omni/campaign_finisher.py": {
+      "file_sha256": "cc46096d9ccb15ba8a42196a3ac9fdc3725aa69b9d678588e1587f857aee697c",
+      "functions": {
+        "completion": "27faad64d90e22f57cb5ef95be9e01a84fec796d995185792f252278086a8787",
+        "lock_free": "6eed0c44719c976e4398d694844b7bb976a5522deb39cb97210597a19201d886",
+        "archive_record": "6ed869afd893bedba7f9eadac95bfbf4b545829972297ea8e17e8668a29067c8",
+        "final_report": "b53342093d45d7d83cf16d568e4f6a5402eb2174c1bc74744a53c7acbaa7397e"
+      }
+    },
+    "scripts/natural_omni/campaign_delivery.py": {
+      "file_sha256": "d09afe013556f058182fceae26d53ff3f22449e0e54bb1d1102b86debf311f26",
+      "functions": {
+        "validate_coverage": "e4cc8bda9e0beade880b951e578f4a825defc83f41a974561dbf42045f9faedd"
+      }
+    }
+  },
+  "local": {
+    "scripts/natural_omni/campaign_report.py": {
+      "file_sha256": "b046b11300267767dd786f52cbfb555f819aa3bfca96152043609ae885216661",
+      "functions": {
+        "watch": "bae25c62c3e5d452105bfae5b9da631a3a2b5944ec82d1096b5a0ef075bb4a61",
+        "_bounded_publish": "5a21b7ffba0859b01377b45d2485124b6ee74bd7ab238e2dbefeaa59747febda",
+        "write_json": "62d59c71a567e027268d890094db11d406462482921326d03ef32408fa33a87d",
+        "write_changed": "dd7a3e14c4729c4af3d1e0ae88c9b86d6f4fbb5206718fde84dbe39934737b4a",
+        "main": "4ed39581b8afc5d87a0add76fd5cd6ea2e3478ec4df2add2e3ada6133e4b33b8"
+      }
+    },
+    "scripts/natural_omni/campaign_finisher.py": {
+      "file_sha256": "867b59a6178de9d670a32fa71f5c5509668e1f107a378516121632cf26ad84df",
+      "functions": {
+        "completion": "b849dd9f99d652e526aa5d68fedf005dc244b1f37b1ea2de9a6640300392e9fc",
+        "lock_free": "a9d0c0c689572e5dbcc4e5ba7dc18204f180516e1a6104846c01a8de41c83307",
+        "archive_record": "b0b1170c38e1a0f062ca732c984b7aabca26137a23d3daf82de951e01f9edd29",
+        "final_report": "e37944915c22d0b067424ed535ec62fbcda3747f099f6e2be0a458c86edef717"
+      }
+    },
+    "scripts/natural_omni/campaign_delivery.py": {
+      "file_sha256": "7005bdaa0fd4ea31d2e649c06f396e3610fb0a74041d8bc2db9079197c1723bd",
+      "functions": {
+        "validate_coverage": "49f31d7bdf13b768b3b9bf9bf1064dd6c6471097e4bbfc25e47b15431ccec8be"
+      }
+    }
+  },
+  "function_compatibility": {
+    "scripts/natural_omni/campaign_report.py": {
+      "watch": {
+        "same_source_bytes": true,
+        "same_ast_using_one_parser": true,
+        "deployed_source_sha256": "627c133913e8a9bd809e81811e7db56c90a1a33f73ab4dc0afd3a1b371dc872c",
+        "local_source_sha256": "627c133913e8a9bd809e81811e7db56c90a1a33f73ab4dc0afd3a1b371dc872c"
+      },
+      "_bounded_publish": {
+        "same_source_bytes": true,
+        "same_ast_using_one_parser": true,
+        "deployed_source_sha256": "b304cc67430bbf5321b6519cf5a54a302e3752ba964975856dae94b968f8a3bc",
+        "local_source_sha256": "b304cc67430bbf5321b6519cf5a54a302e3752ba964975856dae94b968f8a3bc"
+      },
+      "write_json": {
+        "same_source_bytes": true,
+        "same_ast_using_one_parser": true,
+        "deployed_source_sha256": "236bf9c7cae05d46c59ae53643a1abb73cce0aca6d3272bc4907a34c1b48875d",
+        "local_source_sha256": "236bf9c7cae05d46c59ae53643a1abb73cce0aca6d3272bc4907a34c1b48875d"
+      },
+      "write_changed": {
+        "same_source_bytes": true,
+        "same_ast_using_one_parser": true,
+        "deployed_source_sha256": "63ad5802195432fc012af0e26a9dcb924475388b7e202db6eec5f8da68ca433b",
+        "local_source_sha256": "63ad5802195432fc012af0e26a9dcb924475388b7e202db6eec5f8da68ca433b"
+      },
+      "main": {
+        "same_source_bytes": true,
+        "same_ast_using_one_parser": true,
+        "deployed_source_sha256": "d6c5a0cc92a775294267b9ef987a4075d5a89f0146335bb7db9db972a0db9328",
+        "local_source_sha256": "d6c5a0cc92a775294267b9ef987a4075d5a89f0146335bb7db9db972a0db9328"
+      }
+    },
+    "scripts/natural_omni/campaign_finisher.py": {
+      "completion": {
+        "same_source_bytes": true,
+        "same_ast_using_one_parser": true,
+        "deployed_source_sha256": "189aacaf72dd6700c939a80a0224c8eb1bbdc1b006043611e3747b3aaf318986",
+        "local_source_sha256": "189aacaf72dd6700c939a80a0224c8eb1bbdc1b006043611e3747b3aaf318986"
+      },
+      "lock_free": {
+        "same_source_bytes": true,
+        "same_ast_using_one_parser": true,
+        "deployed_source_sha256": "e4904bf4741527a780f85f21c3a5ec0f35876c1797d6199a6ab23fde61c74676",
+        "local_source_sha256": "e4904bf4741527a780f85f21c3a5ec0f35876c1797d6199a6ab23fde61c74676"
+      },
+      "archive_record": {
+        "same_source_bytes": false,
+        "same_ast_using_one_parser": false,
+        "deployed_source_sha256": "290338b3ccb4256182cae95668429caf5de9a9c16d1e0d3f05a1c68cd283bbd4",
+        "local_source_sha256": "5fd60b1633cb76287e7d26187bcc5d2bac225ff6f411dcfee15fa294c1334a18"
+      },
+      "final_report": {
+        "same_source_bytes": true,
+        "same_ast_using_one_parser": true,
+        "deployed_source_sha256": "9f9365cc5964afbcda40ac51aeccc1937807190c4dc7f0cca42f489ee0a475c5",
+        "local_source_sha256": "9f9365cc5964afbcda40ac51aeccc1937807190c4dc7f0cca42f489ee0a475c5"
+      }
+    },
+    "scripts/natural_omni/campaign_delivery.py": {
+      "validate_coverage": {
+        "same_source_bytes": true,
+        "same_ast_using_one_parser": true,
+        "deployed_source_sha256": "7f43ce3cf91b635088c5d14c5c229862eaee3606d423e141b41e9858e64ced8c",
+        "local_source_sha256": "7f43ce3cf91b635088c5d14c5c229862eaee3606d423e141b41e9858e64ced8c"
+      }
+    }
+  },
+  "remote_changes_made": false,
+  "comparison_method": "Both exact function source and AST parsed with the same local Python; cross-Python ast.dump serialization differs and is not used.",
+  "r3_deployed_archive_sha256": "1acb2142b2d691644288a73bb977357afb4a59d43987b0b820329c09fcda2302",
+  "recommendation": {
+    "publisher_parent": "retain; bounded SIGSTOP/drain only during coordinated stage, then SIGCONT",
+    "finisher": "replace waiting r3 with a new r4 Job after bundle verification",
+    "gallery_uid_binding": "preserve",
+    "job_apply_performed": false,
+    "publisher_signals_performed": false
+  },
+  "new_infrastructure": {
+    "infra/natural-omni-500x5/finisher-r4-job.yaml": "7195a5a667465a39e6d13b80e21ddb7b1791398b5f48657012a0f581b6de134a"
+  },
+  "finisher_handoff": {
+    "path": "preflight/finisher-r3-r4-handoff/handoff.json",
+    "status": "expected_controlled_shutdown",
+    "sha256": "8585019b27a1d39714eeb2fae71ed21f6d4ba14d3b1bdb4f0deba7535421e44f"
+  }
+}

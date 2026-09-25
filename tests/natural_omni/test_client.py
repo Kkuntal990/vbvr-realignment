@@ -3,12 +3,42 @@
 import base64
 import fcntl
 import json
+from io import BytesIO
+from urllib.error import HTTPError
 from urllib.request import Request
 
 import pytest
 
 from scripts.natural_omni import client
 from scripts.natural_omni.smoke import fit_box, pad_image
+
+
+def test_http_error_retains_safe_diagnostics_and_does_not_change_retry_status(
+    tmp_path, monkeypatch
+):
+    key = "test-private-value"
+    monkeypatch.setattr(client, "api_key", lambda: key)
+
+    def reject(request, timeout):
+        body = {"error": {"code": 401, "status": "UNAUTHENTICATED",
+                          "message": "Rejected " + key,
+                          "details": [{"reason": "AUTHENTICATION_MISSING"}]}}
+        raise HTTPError(client.API + "/interactions?secret=" + key, 401, "Unauthorized",
+                        {}, BytesIO(json.dumps(body).encode()))
+
+    monkeypatch.setattr(client, "urlopen", reject)
+    directory = tmp_path / "attempt-01"
+    with pytest.raises(client.GoogleAPIError, match="Google HTTP 401:"):
+        client.generate({"model": client.VIDEO_MODEL, "input": []}, directory, "video",
+                        tmp_path / "ledger.json")
+    raw = (directory / "response.json").read_text()
+    assert key not in raw
+    response = json.loads(raw)
+    assert response["status"] == "request_failed_or_unknown"
+    assert response["http_error"]["final_host"] == "generativelanguage.googleapis.com"
+    assert response["http_error"]["provider_reasons"] == ["AUTHENTICATION_MISSING"]
+    assert response["elapsed_s"] >= 0
+    assert not (directory / "raw.mp4").exists()
 
 
 def test_video_edit_keeps_source_and_reference_distinct(tmp_path):
@@ -28,6 +58,28 @@ def test_video_edit_keeps_source_and_reference_distinct(tmp_path):
     assert clean["input"][0]["sha256"] == client.sha256(source)
     with pytest.raises(ValueError):
         client.video_request(source, reference, "", 10.1)
+
+
+def test_sdk_user_input_metadata_hashes_nested_media_without_mutating_request(tmp_path):
+    source = tmp_path / "source.mp4"
+    source.write_bytes(b"abstract motion reference")
+    request = {
+        "model": client.VIDEO_MODEL,
+        "input": [{"type": "user_input", "content": [client.media(source, "video")]}],
+    }
+    original = json.dumps(request, sort_keys=True)
+    clean = client.sanitized_request(request)
+    part = clean["input"][0]["content"][0]
+    assert "data" not in part
+    assert part["sha256"] == client.sha256(source)
+    assert part["bytes"] == source.stat().st_size
+    assert json.dumps(request, sort_keys=True) == original
+    source.write_bytes(b"changed reference")
+    changed = {
+        **request,
+        "input": [{"type": "user_input", "content": [client.media(source, "video")]}],
+    }
+    assert client.sanitized_request(changed) != clean
 
 
 def test_parser_never_returns_input_or_thought_media():
@@ -111,6 +163,110 @@ def test_reservation_limit_stops_before_network(tmp_path, monkeypatch):
             tmp_path / "ledger.json",
             budget=1,
         )
+
+
+def test_run_local_allowance_is_explicit_bounded_and_preserves_default(tmp_path):
+    ledger = tmp_path / "ledger.json"
+    assert client.request_allowance(ledger, 9000) == (9000, {})
+    policy = {
+        "version": "campaign-request-allowance-v1",
+        "max_internal_reservation": 25000,
+        "financial_spend_cap": False,
+        "reason": "Finite full benchmark with retained known service-error retries",
+    }
+    path = tmp_path / "request-allowance.json"
+    client.write_json(path, policy)
+    maximum, provenance = client.request_allowance(ledger, 9000)
+    assert maximum == 25000
+    assert provenance["allowance_policy_sha256"] == client.sha256(path)
+    assert provenance["financial_spend_cap"] is False
+    for change in ({"financial_spend_cap": True}, {"max_internal_reservation": True},
+                   {"max_internal_reservation": float("inf")}, {"reason": ""}):
+        client.write_json(path, {**policy, **change})
+        with pytest.raises(ValueError, match="Invalid explicit"):
+            client.request_allowance(ledger, 9000)
+
+
+def test_explicit_retry_rejects_a_changed_request_before_credentials_or_network(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(client, "api_key", lambda: pytest.fail("Credential access before guard"))
+    directory = tmp_path / "attempt-03"
+    client.write_json(directory / "explicit-retry-parent.json", {
+        "request_sha256": "0" * 64,
+        "parent_response_sha256": "1" * 64,
+    })
+    with pytest.raises(ValueError, match="Explicit retry request changed"):
+        client.generate({"model": client.VIDEO_MODEL, "input": []}, directory, "video",
+                        tmp_path / "ledger.json")
+    assert not (tmp_path / "ledger.json").exists()
+
+
+def test_explicit_allowance_records_new_entries_without_rewriting_prior_failures(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(client, "api_key", lambda: "test-only")
+    calls = []
+
+    def fail(*args):
+        calls.append(args)
+        raise RuntimeError("Google HTTP 500: known service rejection")
+
+    monkeypatch.setattr(client, "request_json", fail)
+    ledger = tmp_path / "ledger.json"
+    prior = {"directory": "preserved-old-attempt", "reserved_usd": 2.0}
+    client.write_json(ledger, [prior])
+    client.write_json(tmp_path / "request-allowance.json", {
+        "version": "campaign-request-allowance-v1",
+        "max_internal_reservation": 4.0,
+        "financial_spend_cap": False,
+        "reason": "Explicit bounded campaign allowance",
+    })
+    request = {"model": client.VIDEO_MODEL, "input": []}
+    with pytest.raises(RuntimeError, match="Google HTTP 500"):
+        client.generate(request, tmp_path / "attempt-02", "video", ledger, budget=2)
+    entries = json.loads(ledger.read_text())
+    assert entries[0] == prior
+    assert entries[1]["internal_reservation_ceiling"] == 4
+    assert len(calls) == 1
+    with pytest.raises(RuntimeError, match="budget reached"):
+        client.generate(request, tmp_path / "attempt-03", "video", ledger, budget=2)
+    assert len(calls) == 1
+    assert json.loads(ledger.read_text()) == entries
+
+
+def test_background_request_polls_saved_id_without_duplicate_post(tmp_path, monkeypatch):
+    monkeypatch.setattr(client, "api_key", lambda: "private-key")
+    monkeypatch.setattr(client.time, "sleep", lambda _: None)
+    directory, ledger = tmp_path / "request", tmp_path / "ledger.json"
+    calls = []
+
+    def respond(url, key, body=None):
+        calls.append((url, body))
+        if body is not None:
+            return {"id": "pending-id", "status": "in_progress", "steps": []}
+        assert (
+            json.loads((directory / "response.json").read_text())["interaction_id"] == "pending-id"
+        )
+        return {
+            "id": "pending-id",
+            "status": "completed",
+            "steps": [
+                {
+                    "type": "model_output",
+                    "content": [{"type": "video", "data": base64.b64encode(b"finished").decode()}],
+                }
+            ],
+        }
+
+    monkeypatch.setattr(client, "request_json", respond)
+    client.generate(
+        {"model": client.VIDEO_MODEL, "input": [], "background": True}, directory, "video", ledger
+    )
+    assert sum(body is not None for _, body in calls) == 1
+    assert calls[-1] == (client.API + "/interactions/pending-id", None)
+    assert len(json.loads(ledger.read_text())) == 1
+    assert (directory / "raw.mp4").read_bytes() == b"finished"
 
 
 def test_cross_host_redirect_strips_credential():

@@ -1,0 +1,160 @@
+{
+  "provenance_note": "Image prompts recovered verbatim from historical tool calls, not reconstructed from preparation templates. The tool did not expose a backend model ID. Each saved reference matches the corresponding VACE batch reference by SHA-256. Historical paths used the former repository name think-gen. O-15 billiards_table destination is confirmed by the copy command at session line 11122.",
+  "items": [
+    {
+      "family": "O-18",
+      "variant": "aquarium_tank",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Turn the abstract optics diagram into a photorealistic locked overhead view of a real rectangular glass aquarium on a dark wooden laboratory bench. The horizontal line is the exact air-water interface. Replace the blue incident line with a narrow white-blue laboratory laser beam entering the interface at precisely the same center and 55-degree angle. Keep a small professional 55\u00b0 angle marker beside the entry point.\nConstraints: preserve interface height, entry point and incident angle exactly; water below interface, air above; no refracted ray visible yet\nAvoid: illustration, CGI, extra rays, changed angle, moved interface, text corruption, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11164,
+        "call_id": "call_cET27mbCzuaYbuOXJ5aqPWDC",
+        "destination": "outputs/natural-vace-50/references/O-18/aquarium_tank.png"
+      },
+      "reference_sha256": "8b03fbacabffb36ed0dd32aac15252785950d423cdd5dcc5f4968fa9cdb495c1",
+      "abstract_video_sha256": "9b4bd5e811c852db3a7be580367e01a1a9cf75886f38559edfb6b8cfee40561e",
+      "control_video_sha256": "2f4aee047c91d49eb5edd9ced0cdde667e47e2cbbe2dd6d7fd5bf735f1c90939",
+      "video_prompt": "Photorealistic documentary video of a real glass aquarium filled with clear water on a wooden optical bench. The incident laboratory ray enters at the exact interface point and angle in the control, then the refracted ray grows to the exact controlled endpoint. Preserve the interface, incident ray, refracted angle, direction, and timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 57,
+        "native_frames": 56,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260825
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-18/00/variants/aquarium_tank"
+    },
+    {
+      "family": "O-18",
+      "variant": "acrylic_block",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Turn the input into a photorealistic locked straight-down photograph of a thick transparent acrylic optics block mounted below a precise horizontal interface on a black laboratory mat. A narrow blue-white laser arrives from upper left and touches the interface at exactly the original center and 55-degree incident angle. Retain a small engraved 55\u00b0 laboratory angle marker at that point.\nConstraints: preserve line, interface, entry point and angle exactly; no refracted ray below the interface in the first frame\nAvoid: diagram, cartoon, CGI, extra beam, changed geometry, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11164,
+        "call_id": "call_cET27mbCzuaYbuOXJ5aqPWDC",
+        "destination": "outputs/natural-vace-50/references/O-18/acrylic_block.png"
+      },
+      "reference_sha256": "b75ce397334703bfc2c92715175b93eb3a388ad92b10d76bac08a64a5de818ad",
+      "abstract_video_sha256": "9b4bd5e811c852db3a7be580367e01a1a9cf75886f38559edfb6b8cfee40561e",
+      "control_video_sha256": "2f4aee047c91d49eb5edd9ced0cdde667e47e2cbbe2dd6d7fd5bf735f1c90939",
+      "video_prompt": "Photorealistic documentary video of a transparent acrylic optics block on a black laboratory mat. The incident laboratory ray enters at the exact interface point and angle in the control, then the refracted ray grows to the exact controlled endpoint. Preserve the interface, incident ray, refracted angle, direction, and timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 57,
+        "native_frames": 56,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260826
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-18/00/variants/acrylic_block"
+    },
+    {
+      "family": "O-18",
+      "variant": "glass_slab",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Edit the diagram into a photorealistic locked top-down university optics experiment with a thick crown-glass slab below a horizontal polished boundary. A thin cobalt laboratory laser travels from upper left to the exact original center at the exact 55-degree incident angle. Preserve a neat physical protractor arc and 55\u00b0 marking next to the contact point.\nConstraints: exact interface height, contact point and incident direction; first frame has no refracted ray below\nAvoid: illustration, CGI, extra rays, wrong angle, moved boundary, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11175,
+        "call_id": "call_jFovkJRzoqBR4fn88lZGl9s2",
+        "destination": "outputs/natural-vace-50/references/O-18/glass_slab.png"
+      },
+      "reference_sha256": "f9108a464dc54be7bb56ace6acb3c334c3db6c5ca71d917ac7810106fc90614c",
+      "abstract_video_sha256": "9b4bd5e811c852db3a7be580367e01a1a9cf75886f38559edfb6b8cfee40561e",
+      "control_video_sha256": "2f4aee047c91d49eb5edd9ced0cdde667e47e2cbbe2dd6d7fd5bf735f1c90939",
+      "video_prompt": "Photorealistic documentary video of a thick crown-glass slab mounted in a university optics apparatus. The incident laboratory ray enters at the exact interface point and angle in the control, then the refracted ray grows to the exact controlled endpoint. Preserve the interface, incident ray, refracted angle, direction, and timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 57,
+        "native_frames": 56,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260827
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-18/00/variants/glass_slab"
+    },
+    {
+      "family": "O-18",
+      "variant": "pool_surface",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Edit the diagram into a realistic locked straight-down photograph of a controlled water-channel experiment on a weathered stone deck. The horizontal boundary is the exact air-water interface. A narrow blue-white measurement laser enters from upper left and ends exactly at the original center at 55 degrees, with a small real protractor marker.\nConstraints: preserve boundary, entry coordinate and angle exactly; clear water below; no refracted beam yet\nAvoid: people, waves, illustration, CGI, extra beam, text errors, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11175,
+        "call_id": "call_jFovkJRzoqBR4fn88lZGl9s2",
+        "destination": "outputs/natural-vace-50/references/O-18/pool_surface.png"
+      },
+      "reference_sha256": "7e9bd1b98bcdc4bc3427ee459aaee7e52ac46bd7e134fda297d04f3ff8b13039",
+      "abstract_video_sha256": "9b4bd5e811c852db3a7be580367e01a1a9cf75886f38559edfb6b8cfee40561e",
+      "control_video_sha256": "2f4aee047c91d49eb5edd9ced0cdde667e47e2cbbe2dd6d7fd5bf735f1c90939",
+      "video_prompt": "Photorealistic documentary video of a controlled water-channel experiment photographed from directly above. The incident laboratory ray enters at the exact interface point and angle in the control, then the refracted ray grows to the exact controlled endpoint. Preserve the interface, incident ray, refracted angle, direction, and timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 57,
+        "native_frames": 56,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260828
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-18/00/variants/pool_surface"
+    },
+    {
+      "family": "O-18",
+      "variant": "optical_gel",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Edit the input into a photorealistic locked overhead shot of a clear rectangular optical-gel cuvette on a brushed steel laboratory table. The exact horizontal line is the gel interface. A narrow blue laboratory laser arrives from upper left and stops at the original center at precisely 55 degrees, next to a small calibrated angle scale.\nConstraints: preserve interface height, entry point, ray direction and angle exactly; no refracted beam below in the first frame\nAvoid: diagram, illustration, CGI, extra rays, moved geometry, text corruption, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11184,
+        "call_id": "call_rzy6WQeTrxyBQbjjVGJHG6gG",
+        "destination": "outputs/natural-vace-50/references/O-18/optical_gel.png"
+      },
+      "reference_sha256": "8fbf14a4cc868874ac7276748038f687b75228e6ed7996d4877c37abb8045f9a",
+      "abstract_video_sha256": "9b4bd5e811c852db3a7be580367e01a1a9cf75886f38559edfb6b8cfee40561e",
+      "control_video_sha256": "2f4aee047c91d49eb5edd9ced0cdde667e47e2cbbe2dd6d7fd5bf735f1c90939",
+      "video_prompt": "Photorealistic documentary video of a clear rectangular cuvette filled with optical gel on a steel lab table. The incident laboratory ray enters at the exact interface point and angle in the control, then the refracted ray grows to the exact controlled endpoint. Preserve the interface, incident ray, refracted angle, direction, and timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 57,
+        "native_frames": 56,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260829
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-18/00/variants/optical_gel"
+    }
+  ]
+}

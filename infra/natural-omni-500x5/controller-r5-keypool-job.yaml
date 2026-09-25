@@ -1,0 +1,66 @@
+# Prepared key-pool controller: requires verified code staging, populated pool Secret,
+# and a drained prior controller. This template does not deploy itself.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-omni-500x5-v1-controller-r5
+  namespace: svcl-self-improve
+  labels:
+    app: natural-omni
+    run: natural-omni-500x5-v1
+    role: controller
+    revision: r5
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 604800
+  template:
+    metadata:
+      labels:
+        app: natural-omni
+        run: natural-omni-500x5-v1
+        role: controller
+        revision: r5
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 2850
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu]
+              - key: kubernetes.io/arch
+                operator: In
+                values: [amd64]
+      containers:
+      - name: controller
+        image: docker.io/library/python@sha256:f5cf0344c9886ff24d34797578d5d7dd6e8911ae0fe5962bb55d0f89603ec361
+        command: [bash, /opt/omni-bootstrap/bootstrap.sh, run]
+        env:
+        - name: GOOGLE_API_KEY
+          valueFrom:
+            secretKeyRef: {name: natural-omni-500x5-v1-google, key: api-key}
+        - {name: GOOGLE_API_KEYS_FILE, value: /var/run/omni-google/keys.json}
+        - {name: PYTHONUNBUFFERED, value: '1'}
+        - {name: OMP_NUM_THREADS, value: '1'}
+        - {name: OPENBLAS_NUM_THREADS, value: '1'}
+        - {name: MKL_NUM_THREADS, value: '1'}
+        resources:
+          requests: {cpu: '8', memory: 16Gi, ephemeral-storage: 4Gi}
+          limits: {cpu: '8', memory: 16Gi, ephemeral-storage: 4Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: google-pool, mountPath: /var/run/omni-google, readOnly: true}
+        - {name: bootstrap, mountPath: /opt/omni-bootstrap, readOnly: true}
+      volumes:
+      - name: google-pool
+        secret:
+          secretName: natural-omni-500x5-v1-google-pool
+          defaultMode: 256
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: bootstrap
+        configMap: {name: natural-omni-500x5-v1-bootstrap}

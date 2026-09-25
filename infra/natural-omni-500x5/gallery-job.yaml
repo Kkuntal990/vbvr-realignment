@@ -1,0 +1,62 @@
+# Separate publication runtime. Start and verify server-only before explicit publisher
+# activation or moving the local port-forward; preserve the existing staging Job.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-omni-500x5-v1-gallery-p2
+  namespace: svcl-self-improve
+  labels: {app: natural-omni, run: natural-omni-500x5-v1, role: gallery, publication-revision: p2}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 691200
+  template:
+    metadata:
+      labels: {app: natural-omni, run: natural-omni-500x5-v1, role: gallery, publication-revision: p2}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu]
+              - key: kubernetes.io/arch
+                operator: In
+                values: [amd64]
+      containers:
+      - name: gallery
+        image: docker.io/library/python@sha256:f5cf0344c9886ff24d34797578d5d7dd6e8911ae0fe5962bb55d0f89603ec361
+        command: [bash, /opt/omni-gallery/gallery-bootstrap.sh]
+        env:
+        - {name: PYTHONUNBUFFERED, value: '1'}
+        - {name: OMP_NUM_THREADS, value: '1'}
+        - {name: OPENBLAS_NUM_THREADS, value: '1'}
+        - {name: MKL_NUM_THREADS, value: '1'}
+        - name: POD_UID
+          valueFrom: {fieldRef: {fieldPath: metadata.uid}}
+        - name: POD_NAME
+          valueFrom: {fieldRef: {fieldPath: metadata.name}}
+        resources:
+          requests: {cpu: '1', memory: 2Gi, ephemeral-storage: 3Gi}
+          limits: {cpu: '1', memory: 2Gi, ephemeral-storage: 3Gi}
+        readinessProbe:
+          exec:
+            command:
+            - python
+            - -c
+            - "import urllib.request; response=urllib.request.urlopen('http://127.0.0.1:8783/', timeout=3); assert response.status == 200"
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: gallery-bootstrap, mountPath: /opt/omni-gallery, readOnly: true}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: gallery-bootstrap
+        configMap: {name: natural-omni-500x5-v1-gallery-p2}

@@ -1,0 +1,106 @@
+{
+  "decision": "rejected",
+  "model": "gemini-omni-flash-preview",
+  "sample_times": [
+    0,
+    0.5,
+    0.875,
+    1.0625,
+    1.25,
+    1.75,
+    2.375,
+    2.75,
+    3.3125,
+    3.5,
+    4.0625,
+    4.5,
+    5,
+    5.5,
+    5.95
+  ],
+  "observations": [
+    "Opening retains abstract yellow dot on start tile and adds a large robot about two columns to the right.",
+    "Robot about two tiles wide, inconsistent with selected reference about0.75tile.",
+    "Opening has an extra peach-colored paper near c3r8.",
+    "Robot follows a displaced and delayed route; paper is pushed ahead and remains visible after source collection times.",
+    "Robot develops and changes raised sensor details absent from selected reference.",
+    "Final samples place robot near destination, but required5s arrival and hold are not followed."
+  ],
+  "limitation": "Manual review of15 decoded frames; no claim of exhaustive timing measurement.",
+  "status": "incomplete_no_accepted_video",
+  "first_frame_status": "selected_larger_complete_robot_frame_ready",
+  "first_frame": "delivery/robot-home-first-frame.png",
+  "first_frame_origin": "Earlier Google-generated home attempt03 before size reduction; no local scene compositing.",
+  "video": "delivery/robot-home-seed-202-preview-rejected.mp4",
+  "attempts": [
+    {
+      "attempt": "images/G-12/attempt-01",
+      "model": "gemini-3-pro-image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-3-pro-image is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "attempt": "images/G-12/attempt-02",
+      "model": "gemini-3.1-flash-image",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 400: Model 'gemini-3.1-flash-image' does not support background interactions."
+    },
+    {
+      "attempt": "images/G-12/attempt-03",
+      "model": "gemini-3.1-flash-image",
+      "status": "completed",
+      "api_status": "completed",
+      "output_sha256": "076a5af5062b6b19f48e60d82f4186df534a66688f42cda0ef7b86b872dee2d0",
+      "elapsed_s": 190.51
+    },
+    {
+      "attempt": "videos/G-12/natural_reference/attempt-01",
+      "model": "gemini-omni-1.1-flash",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "attempt": "videos/G-12/natural_reference/attempt-02",
+      "model": "gemini-omni-1.1-flash",
+      "status": "received",
+      "api_status": "in_progress",
+      "retrieval_status": "Polling failed HTTP500; two subsequent GET attempts returned HTTP400 invalid_request.",
+      "elapsed_s": 104.21
+    },
+    {
+      "attempt": "videos/G-12/natural_reference/attempt-03",
+      "model": "gemini-omni-1.1-flash",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "attempt": "videos/G-12/natural_reference/attempt-04",
+      "model": "gemini-omni-flash-preview",
+      "status": "completed",
+      "api_status": "completed",
+      "output_sha256": "76d9aded756bbf2a4ab8a26e0dc445efcc2745a74da06e570ec19abd631cc63b",
+      "elapsed_s": 140.58
+    },
+    {
+      "attempt": "videos/G-12/natural_reference/attempt-05",
+      "model": "gemini-omni-1.1-flash",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 401: Request is missing required authentication credential. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project."
+    },
+    {
+      "attempt": "videos/G-12/natural_reference/attempt-06",
+      "model": "gemini-omni-flash-preview",
+      "status": "request_failed_or_unknown",
+      "error": "Google HTTP 500: gemini-omni-flash-preview is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+    }
+  ],
+  "code_validation": {
+    "natural_omni_tests": "26 passed",
+    "subsequent_background_cli_change": "5 whole-scene tests passed",
+    "ruff": "passed"
+  },
+  "remaining": [
+    "Omni 1.1 successful video response with selected reference and replacement prompt.",
+    "Verify opening body identity and size, original robot centers, stationary papers until physical coverage, timed pickups and final hold."
+  ]
+}

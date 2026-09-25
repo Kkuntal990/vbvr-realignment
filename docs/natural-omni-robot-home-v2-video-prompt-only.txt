@@ -1,0 +1,26 @@
+Create a photorealistic overhead cleaning video in the exact home shown in Image1. The complete real vacuum cleaner in Image1 is present at its full operating size from the very first output frame and remains that same physical appliance for the entire shot.
+
+APPEARANCE AND SIZE THROUGHOUT
+Image1 defines the opening photograph, complete robot body, bumper, brush, paper size, room, sofa, floor and lighting. Match it at time zero. Keep the robot's diameter relative to the floor tiles CONSTANT in every frame. Preserve the reference design exactly, including which parts are present; do not introduce a new turret or enlarge the chassis. Its whole rigid body is already assembled and clearly visible during the initial pause, during movement and at the end. Movement changes only its position and, if needed, rigid orientation. No growth, unfolding, morphing, replacement, duplicate robot, detached disk or size transition. The complete robot remains inside the image and follows the same physical floor plane with natural contact shadows.
+
+GROUND-TRUTH CONTROL
+Video1 supplies the complete six-second trajectory and collection schedule. Follow the CENTER of its yellow marker, never its marker diameter or flat shape. Render Image1's full-size robot at that center from the beginning. The abstract diamonds specify paper centers and pickup times only; render the crumpled paper pieces from Image1, preserving their reference size and shape until physical contact and occlusion. Use Video1 for every intermediate position, turn, pickup event and final position; use Image1 for the complete natural appearance. The ten-by-ten tile grid, both colored tile insets and the sofa remain fixed. All coordinates below refer to the central square, excluding black side bars. Count columns from left and rows from top, both starting at 1.
+
+EXACT ROUTE
+Begin at the center of the sage-green tile, column 1 row 2, and hold through about 0.875 seconds.
+Move right to column 2 row 2 at 1.0625 seconds.
+Move straight down column 2, crossing the PEACH paper center in row 3 at 1.25 seconds. Continue down the same column to cross the LAVENDER paper center in row 9 at 2.375 seconds.
+Turn right along row 9 and reach column 7 at 3.3125 seconds.
+Move down to column 7 row 10, crossing the CORAL paper center at 3.5 seconds.
+Move left along row 10 to column 4 at 4.0625 seconds.
+Move up column 4 to the center of the terracotta tile, row 5, at 5.0 seconds.
+Remain stationary there from 5.0 to 6.0 seconds. Match Video1 between all listed times, with its straight segments, speed and exact corners. Do not add a pause at a turn or collection, round off corners, take shortcuts, or depart from the route.
+
+PHYSICAL PICKUP: PASS DIRECTLY OVER EACH PAPER
+The three soft crumpled paper pieces are stationary floor objects. Each stays at its ORIGINAL WORLD POSITION until the vacuum moves directly over it. The robot's center must pass through the paper's original center, not beside it. At physical contact, the soft paper compresses beneath the advancing front edge and is drawn under the underside suction intake. It must not slide away ahead of the robot.
+As the front of the vacuum passes over a paper, the advancing robot body naturally occludes that paper. The paper must NOT remain visible in front of the moving bumper by sliding ahead. At the specified collection instant the robot is centered over the paper's location: the paper is fully beneath the body and is sucked inside, hidden by the body. When the trailing edge passes, bare clean tile is revealed at that original location. The paper never reappears.
+Peach at column 2 row 3 is fully underneath and collected at 1.25 seconds; lavender at column 2 row 9 at 2.375 seconds; coral at column 7 row 10 at 3.5 seconds. Other papers stay still and visible until the robot physically covers their own positions. No remote disappearance, attraction from a distance, paper chasing the robot, pushing a paper down the floor, dragging it toward another paper, floating, teleporting or collecting two papers together.
+
+FINAL PICTURE AND CAMERA
+End with exactly ONE unchanged full-size vacuum centered on the original terracotta tile and ZERO remaining paper. Keep the terracotta tile in place; the portions not covered by the robot stay visible. The empty sage-green start tile, all ivory tiles, grout, sofa and lighting remain unchanged. Hold the finished clean scene for the complete final second.
+One static overhead shot with fixed framing and constant object scale. Preserve both black side bars; furniture never extends into them. No camera pan, zoom, cuts, added objects, arrows, labels, trails or captions. All instructions are off-screen. Silent scene.

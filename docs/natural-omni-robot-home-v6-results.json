@@ -1,0 +1,115 @@
+{
+  "decision": "neither_meets_ground_truth_requirements",
+  "comparison": "Natural-reference output is the closer candidate on opening location, approximate route and persistent destination tile, and retains the supplied home appearance. Video-only output has the correct opening paper count but worse starting position, route and floor stability. Both fail source size and direct-contact pickup requirements.",
+  "limits": [
+    "One completed sample per arm at requested seed 202, not a statistical model comparison.",
+    "Natural image body was approximately 0.48 tile rather than source 0.35; prompt gave source geometry precedence.",
+    "16 timestamped output samples per arm, not exhaustive per-frame measurement."
+  ],
+  "input_checks": {
+    "same_source_video_bytes": true,
+    "same_seed": 202,
+    "same_model": "gemini-omni-1.1-flash",
+    "shared_conversion_and_motion_prompt": true,
+    "natural_reference_media_types": [
+      "video",
+      "image",
+      "text"
+    ],
+    "video_only_media_types": [
+      "video",
+      "text"
+    ]
+  },
+  "natural_reference": {
+    "model": "gemini-omni-1.1-flash",
+    "seed": 202,
+    "stream": {
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "duration": 6.0,
+      "frames": 144,
+      "codec": "h264",
+      "pixel_format": "yuv420p"
+    },
+    "sha256": "3e5ee4bc4cc9f1e2f156822975103d94314d2da7035d11345848027031df3c8c",
+    "raw_delivery_byte_identical": true,
+    "full_decode": "passed",
+    "manual_review": "rejected_for_ground_truth_inaccuracies",
+    "delivery": "delivery/robot-home-natural_reference-seed-202-attempt-01.mp4",
+    "sample_times": [
+      0,
+      0.25,
+      0.5,
+      0.875,
+      1.0625,
+      1.25,
+      1.75,
+      2.375,
+      2.75,
+      3.3125,
+      3.5,
+      4.0625,
+      4.5,
+      5,
+      5.5,
+      5.95
+    ],
+    "observations": [
+      "Opening robot body is visually approximately 1.4 tile sides wide rather than source 0.35; its center is shifted right from the green-tile center and it has a raised top feature absent from the reference flat-top design.",
+      "Five paper balls appear in the opening: the three source-position papers plus extra peach near column 2 row 6 and extra lavender near column 6 row 5.",
+      "The robot pushes peach paper ahead of its bumper; peach is still visible after the source pickup time of 1.25s.",
+      "The additional lavender paper changes position and disappears without the corresponding source pickup. The route and paper motion do not faithfully match ground truth.",
+      "Coral remains visible at 3.5s and moves away from its source position before disappearing. Contact and timing are incorrect.",
+      "The ending contains no visible paper in the reviewed samples, but the oversized robot continues moving during the required 5\u20136s destination hold. Home appearance is retained."
+    ],
+    "review_method": "Visual review of 16 timestamped samples; dimensions estimated against the tile grid, not segmented pixel measurements. Full decode passed."
+  },
+  "video_only": {
+    "model": "gemini-omni-1.1-flash",
+    "seed": 202,
+    "stream": {
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "duration": 6.0,
+      "frames": 144,
+      "codec": "h264",
+      "pixel_format": "yuv420p"
+    },
+    "sha256": "416dfc4b84c497ab2c08519a227bbadd08ae34414e63f6f9e026b05f04108628",
+    "raw_delivery_byte_identical": true,
+    "full_decode": "passed",
+    "manual_review": "rejected_for_ground_truth_inaccuracies",
+    "delivery": "delivery/robot-home-video_only-seed-202-attempt-02.mp4",
+    "sample_times": [
+      0,
+      0.25,
+      0.5,
+      0.875,
+      1.0625,
+      1.25,
+      1.75,
+      2.375,
+      2.75,
+      3.3125,
+      3.5,
+      4.0625,
+      4.5,
+      5,
+      5.5,
+      5.95
+    ],
+    "observations": [
+      "Opening robot is visually approximately two tile sides in diameter, versus source 0.35. It starts near column 2 row 3, off the green tile. These are estimates from the tile grid, not segmentation measurements.",
+      "Three paper balls appear initially. Peach is misplaced near column 2 row 6 instead of row 3; lavender and coral are approximately at their source tiles but enlarged.",
+      "The terracotta destination tile is absent through the early and middle samples. It appears near 5s and becomes a vertical shape spanning approximately two rows by 5.5s.",
+      "The robot takes a different trajectory and misses source pickup times. Peach remains visible through 2.75s, lavender through 3.5s, and coral through 4.0625s.",
+      "Paper is pushed or slides toward the robot rather than staying fixed until the robot passes directly over its original center. In the reviewed samples lavender shifts right and coral shifts left before disappearing.",
+      "The ending has no visible paper, but the robot continues moving during the required 5\u20136s hold and the destination floor geometry changes."
+    ],
+    "review_method": "Visual review of 16 timestamped samples; dimensions estimated against the tile grid, not segmented pixel measurements. Full decode passed."
+  },
+  "api_note": "Video-only attempt 01 returned HTTP 403. One subsequent identical request in attempt 02 completed. Cause of initial permission error is undetermined."
+}

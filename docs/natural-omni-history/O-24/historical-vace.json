@@ -1,0 +1,160 @@
+{
+  "provenance_note": "Image prompts recovered verbatim from historical tool calls, not reconstructed from preparation templates. The tool did not expose a backend model ID. Each saved reference matches the corresponding VACE batch reference by SHA-256. Historical paths used the former repository name think-gen. O-15 billiards_table destination is confirmed by the copy command at session line 11122.",
+  "items": [
+    {
+      "family": "O-24",
+      "variant": "wood_dominoes",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the diagram into a locked low side-angle photograph of exactly eight upright blue wooden dominoes on a walnut tabletop. Preserve every domino's horizontal center, height, spacing and the two larger gaps exactly. Retain small clear white numbers 1 through 8 on the corresponding pieces and a subtle push indicator at the first domino.\nComposition: wide domino row centered within a square documentary frame\nConstraints: exactly eight upright dominoes, order 1-8, exact gap pattern; no fallen piece yet\nAvoid: extra or missing domino, changed gap, unreadable numbering, hands, illustration, CGI, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11307,
+        "call_id": "call_00bfsV4Mde7LXw5CZ4cr3ldq",
+        "destination": "outputs/natural-vace-50/references/O-24/wood_dominoes.png"
+      },
+      "reference_sha256": "03332dcd89d891f77889a6224df245758a5bfef413f5b6480ef3dbc5e1b7e7f3",
+      "abstract_video_sha256": "b5255cdb67cc162c5cf9c5f8db780c20bab781058930f258594af2ed12d60bef",
+      "control_video_sha256": "c64d57d225ad4b173e48f6d1e6ffce93beb6a6af077b66b6feca2e88379124a2",
+      "video_prompt": "Photorealistic documentary video of eight real blue wooden dominoes arranged on a walnut tabletop. The first domino is pushed and the chain falls with the exact timing in the control video. The propagation must stop at the same gap and the same numbered domino; all domino positions, spacings, order, and count remain unchanged. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 109,
+        "native_frames": 106,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260825
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-24/00/variants/wood_dominoes"
+    },
+    {
+      "family": "O-24",
+      "variant": "ceramic_dominoes",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the input into a locked side-view photograph of exactly eight upright glazed blue ceramic domino tiles on a pale limestone counter. Preserve all horizontal centers, heights, spacing and larger gaps exactly. Put small white numbers 1 through 8 on the matching tiles and keep a minimal push marker by tile 1.\nConstraints: eight upright pieces only, exact numbered order and gap geometry, no motion yet\nAvoid: added or missing tile, changed spacing, decorative dots, hands, illustration, CGI, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11307,
+        "call_id": "call_00bfsV4Mde7LXw5CZ4cr3ldq",
+        "destination": "outputs/natural-vace-50/references/O-24/ceramic_dominoes.png"
+      },
+      "reference_sha256": "646a8ab2fa2d69546153cd93052e3ca053adbad8da0c00363910cd17500d6223",
+      "abstract_video_sha256": "b5255cdb67cc162c5cf9c5f8db780c20bab781058930f258594af2ed12d60bef",
+      "control_video_sha256": "c64d57d225ad4b173e48f6d1e6ffce93beb6a6af077b66b6feca2e88379124a2",
+      "video_prompt": "Photorealistic documentary video of eight glazed blue ceramic dominoes on a pale stone counter. The first domino is pushed and the chain falls with the exact timing in the control video. The propagation must stop at the same gap and the same numbered domino; all domino positions, spacings, order, and count remain unchanged. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 109,
+        "native_frames": 106,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260826
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-24/00/variants/ceramic_dominoes"
+    },
+    {
+      "family": "O-24",
+      "variant": "patio_dominoes",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the diagram into a locked ground-level photograph of exactly eight upright weathered blue outdoor domino blocks on a concrete patio. Preserve the original horizontal centers, relative heights, spacing and two larger gaps exactly. Keep small painted white numbers 1 through 8 and the first-piece push direction.\nConstraints: exactly eight upright blocks in numbered order, exact gap pattern, no people\nAvoid: extra or missing block, shifted gaps, fallen piece, illustration, CGI, text besides numbers, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11314,
+        "call_id": "call_FqHukcEPsBwYdvEWFTjvxw3F",
+        "destination": "outputs/natural-vace-50/references/O-24/patio_dominoes.png"
+      },
+      "reference_sha256": "111ba85231af748128e4f5cfef5858324700a72d86fa9e3995fc35ebec7b1ece",
+      "abstract_video_sha256": "b5255cdb67cc162c5cf9c5f8db780c20bab781058930f258594af2ed12d60bef",
+      "control_video_sha256": "c64d57d225ad4b173e48f6d1e6ffce93beb6a6af077b66b6feca2e88379124a2",
+      "video_prompt": "Photorealistic documentary video of eight weathered outdoor domino blocks on a concrete patio. The first domino is pushed and the chain falls with the exact timing in the control video. The propagation must stop at the same gap and the same numbered domino; all domino positions, spacings, order, and count remain unchanged. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 109,
+        "native_frames": 106,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260827
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-24/00/variants/patio_dominoes"
+    },
+    {
+      "family": "O-24",
+      "variant": "metal_tiles",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the input into a locked side-view industrial photograph of exactly eight upright blue anodized metal reaction tiles on a scratched steel workbench. Preserve every tile center, height, spacing and the larger gaps exactly. Laser-etch small white numbers 1 through 8 on the corresponding tiles and retain the push marker at tile 1.\nConstraints: exactly eight upright numbered tiles, exact gap geometry, nothing moving yet\nAvoid: added tiles, missing number, changed spacing, hands, illustration, CGI, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11314,
+        "call_id": "call_FqHukcEPsBwYdvEWFTjvxw3F",
+        "destination": "outputs/natural-vace-50/references/O-24/metal_tiles.png"
+      },
+      "reference_sha256": "d7163dacf0b88e64ccf2e11f8b20bb77c8993914b300711b53f9c1d307deaef9",
+      "abstract_video_sha256": "b5255cdb67cc162c5cf9c5f8db780c20bab781058930f258594af2ed12d60bef",
+      "control_video_sha256": "c64d57d225ad4b173e48f6d1e6ffce93beb6a6af077b66b6feca2e88379124a2",
+      "video_prompt": "Photorealistic documentary video of eight numbered blue metal reaction tiles on an industrial workbench. The first domino is pushed and the chain falls with the exact timing in the control video. The propagation must stop at the same gap and the same numbered domino; all domino positions, spacings, order, and count remain unchanged. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 109,
+        "native_frames": 106,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260828
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-24/00/variants/metal_tiles"
+    },
+    {
+      "family": "O-24",
+      "variant": "classroom_blocks",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the diagram into a locked child-height photograph of exactly eight upright blue classroom construction blocks on a cork activity table. Preserve every block's original horizontal center, height, spacing and both larger gaps exactly. Print small white numbers 1 through 8 on the corresponding blocks and retain a subtle push arrow beside block 1.\nConstraints: exactly eight upright numbered blocks, original order and gaps, empty table otherwise\nAvoid: toys in background, extra block, changed gap, hands, illustration, CGI, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11321,
+        "call_id": "call_fTtEg3fAjB3Anvje0MXJA6dm",
+        "destination": "outputs/natural-vace-50/references/O-24/classroom_blocks.png"
+      },
+      "reference_sha256": "152410e912389a2f8b35abb86f3257d5bc37fd20f98fc09bdf95fade106683d3",
+      "abstract_video_sha256": "b5255cdb67cc162c5cf9c5f8db780c20bab781058930f258594af2ed12d60bef",
+      "control_video_sha256": "c64d57d225ad4b173e48f6d1e6ffce93beb6a6af077b66b6feca2e88379124a2",
+      "video_prompt": "Photorealistic documentary video of eight blue classroom construction blocks on a cork activity table. The first domino is pushed and the chain falls with the exact timing in the control video. The propagation must stop at the same gap and the same numbered domino; all domino positions, spacings, order, and count remain unchanged. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 109,
+        "native_frames": 106,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260829
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-24/00/variants/classroom_blocks"
+    }
+  ]
+}

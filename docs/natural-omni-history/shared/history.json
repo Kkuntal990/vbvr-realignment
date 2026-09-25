@@ -1,0 +1,270 @@
+{
+  "family": "shared",
+  "runs": [
+    {
+      "run": "natural-omni-groundtruth",
+      "scope": "See saved requests and method evidence.",
+      "manifest": {},
+      "steps": [
+        "Extract geometry and task states from the complete abstract source.",
+        "Use Google image models to generate family-specific material plates and object assets; retain all candidates.",
+        "Render natural drafts locally using source-controlled geometry and selected photographic assets; this is the historical compositor approach.",
+        "Submit recorded drafts to Google video polishing/edit calls and inspect fidelity and appearance. User later rejected the insufficient naturalness; see the result evidence."
+      ],
+      "method_evidence": [
+        "docs/natural-omni-groundtruth-results.md"
+      ],
+      "review_evidence": [
+        "outputs/natural-omni-groundtruth/asset_review.json",
+        "outputs/natural-omni-groundtruth/material_visual_review.json",
+        "outputs/natural-omni-groundtruth/results.json",
+        "outputs/natural-omni-groundtruth/video_review.json"
+      ],
+      "attempts": [
+        {
+          "attempt": "material-review/attempt-01",
+          "stage": "text",
+          "started_at_utc": "2026-09-06T03:48:57Z",
+          "provider_status": "completed",
+          "error": null,
+          "request": {
+            "model": "gemini-3.1-pro-preview",
+            "input": [
+              {
+                "type": "text",
+                "text": "courtyard candidates: attempt-01, attempt-02, attempt-07, attempt-08, attempt-09, attempt-10"
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "84019ba4ac3c53daebc4723b94304d46b8790f507c58f91986faac68c48fe184",
+                "bytes": 1069376
+              },
+              {
+                "type": "text",
+                "text": "table candidates: attempt-06, attempt-07, attempt-08, attempt-09, attempt-10"
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "7d57f6113a027a44123fc3841f676fd610703b8987c344a6af12f982d2b761c5",
+                "bytes": 848571
+              },
+              {
+                "type": "text",
+                "text": "stage candidates: attempt-06, attempt-07, attempt-08, attempt-09, attempt-10"
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "48ab8384883c877ae5ad53d7377a81df56c7ed677790f0a8822daba6413a16b2",
+                "bytes": 607450
+              },
+              {
+                "type": "text",
+                "text": "glass candidates: attempt-06, attempt-07, attempt-08, attempt-09, attempt-10"
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "ae76b6906396beb02ee3cca292b3ce049c2bf25cf9f06ff88a98a2d04a886359",
+                "bytes": 701483
+              },
+              {
+                "type": "text",
+                "text": "soil candidates: attempt-01, attempt-06, attempt-07, attempt-08, attempt-09, attempt-10"
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "3beefd54d8c534096b03c21289d54525d236e85e262adf7c3d51bb8e774e3ae2",
+                "bytes": 1513727
+              },
+              {
+                "type": "text",
+                "text": "foliage candidates: attempt-01, attempt-07"
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "4b73828cbb1d082383ed0594e35b307fcc95b5c7abee921cee6bd1c684f4f295",
+                "bytes": 683724
+              },
+              {
+                "type": "text",
+                "text": "puck candidates: attempt-01, attempt-06, attempt-07"
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "4f22c77eb679016798ab624a01ce51437c4faa851188252c6b60acfb9b7ccc65",
+                "bytes": 424474
+              },
+              {
+                "type": "text",
+                "text": "ball candidates: attempt-06, attempt-07"
+              },
+              {
+                "type": "image",
+                "mime_type": "image/png",
+                "sha256": "6ba5b9a18a70bcefc484254d9453e97bb5d7bf1a9e880a77fb2a848764a5c4d0",
+                "bytes": 172903
+              },
+              {
+                "type": "text",
+                "text": "Review these labeled candidate sheets as a strict photographic material selector. Choose one usable candidate for each asset, or reject the entire group if none is usable. These are MATERIALS for a deterministic compositor, not finished benchmark frames. The compositor will place all moving objects and task geometry. Reject extra objects, fake text, perspective tilt, wrong camera view and materially incoherent surfaces. For glass choose the cleanest SINGLE horizontal air/glass interface, favor no bottom edge. Small side-edge margins may be cropped before registration to the exact source interface. For the table favor photographic wood rails reaching the image edge and clean unmarked felt. For props require one circular footprint with good shading and no protruding parts. Do not claim that material selection validates motion or reasoning correctness. For each group return asset, candidate (attempt-NN or none), usable boolean, and short reason.\ncourtyard: A straight-down photograph of an empty pale warm-gray concrete maintenance courtyard floor. Fine natural mineral grain, subtle weathering and soft daylight. The continuous flat floor fills the entire square. Remove all grid lines, tiles, colored markers, tokens, robots and shadows of removed objects. No cracks that resemble boundaries. This is an empty material plate; geometric paving joints and task objects will be placed separately.\ntable: A straight-down photograph of an empty square pocketless billiards practice table. Continuous dark emerald wool felt inside four straight brown wooden rails with dark green cushions. Symmetric square framing, inner rectangle aligned with the source rectangle. Remove the ball, arrow and every marking. No pockets, balls, cue, lettering, numbers or added accessories. Soft upper-left studio illumination.\nstage: An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements.\nglass: A straight-on macro photograph of an optical teaching apparatus. Clear air against a softly textured dark laboratory background occupies the upper half. A clear colorless optical glass block occupies the full lower half, with one straight horizontal top edge precisely across the middle. Its side edges lie outside the image. Subtle refraction and realistic glass texture. Remove every beam, ray, arrow, angle annotation and letter. This is an empty photographic plate for projected optical traces. No second interface, aquarium, base ledge or perspective tilt.\nsoil: A vertical overhead photograph of an empty garden path surface: fine compacted sandy brown earth, tiny grains and subtle natural variation, softly lit from upper left. Remove the maze, all plants, all shadows cast by plants, all colored markers and vehicles. Soil fills the entire square evenly. No grooves, footprints, paths, large stones or objects. This is a soil material plate.\nfoliage: A vertical close overhead photograph of the continuous top surface of a dense, neatly clipped boxwood hedge. Tiny photorealistic deep green leaves with varied orientation and natural self-shadowing, soft upper-left daylight. Foliage fills the square edge to edge. No gaps, dirt, colored markers, lamps, vehicles, maze outlines or text. A seamless-looking material study, not a diagram.\npuck: A single small circular yellow inspection robot, viewed exactly from above, isolated on a pure white seamless background. Round yellow anodized metal housing, subtle beveled edge, tiny dark inset sensor and two discreet screws. Its outer silhouette is an exact circle; all parts fit inside that circle. Center the robot and make its diameter about half the image width. Photographic product lighting from upper left. No wheels protruding, labels, colored floor, other objects or large cast shadow. This is one reusable object appearance asset.\nball: A single solid green polished billiard ball isolated on a pure white seamless background, viewed from directly above. The ball is round, unnumbered and unstriped, with realistic curved shading and a small softbox reflection in its upper-left quadrant. Center it and make its diameter about half the image width. No table, arrow, other ball, markings or large cast shadow. This is one reusable photographic object appearance asset."
+              }
+            ],
+            "response_format": {
+              "type": "text",
+              "mime_type": "application/json",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "selections": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "asset": {
+                          "type": "string"
+                        },
+                        "candidate": {
+                          "type": "string"
+                        },
+                        "usable": {
+                          "type": "boolean"
+                        },
+                        "reason": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "asset",
+                        "candidate",
+                        "usable",
+                        "reason"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "selections"
+                ]
+              }
+            },
+            "store": true,
+            "background": false
+          },
+          "request_sha256": "d2bd328cfdb93d093900ae0b8475b18035c827179863aa0048ec62a924608328",
+          "input_roles": [],
+          "input_media": [
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "84019ba4ac3c53daebc4723b94304d46b8790f507c58f91986faac68c48fe184",
+              "bytes": 1069376
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "7d57f6113a027a44123fc3841f676fd610703b8987c344a6af12f982d2b761c5",
+              "bytes": 848571
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "48ab8384883c877ae5ad53d7377a81df56c7ed677790f0a8822daba6413a16b2",
+              "bytes": 607450
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "ae76b6906396beb02ee3cca292b3ce049c2bf25cf9f06ff88a98a2d04a886359",
+              "bytes": 701483
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "3beefd54d8c534096b03c21289d54525d236e85e262adf7c3d51bb8e774e3ae2",
+              "bytes": 1513727
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "4b73828cbb1d082383ed0594e35b307fcc95b5c7abee921cee6bd1c684f4f295",
+              "bytes": 683724
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "4f22c77eb679016798ab624a01ce51437c4faa851188252c6b60acfb9b7ccc65",
+              "bytes": 424474
+            },
+            {
+              "type": "image",
+              "mime_type": "image/png",
+              "sha256": "6ba5b9a18a70bcefc484254d9453e97bb5d7bf1a9e880a77fb2a848764a5c4d0",
+              "bytes": 172903
+            }
+          ],
+          "prompts": [
+            {
+              "path": "shared/natural-omni-groundtruth/material-review/attempt-01/prompt-01.txt",
+              "sha256": "24ae2f70f6c9f8d8a287679705fdc7ff3269d61d209b734129444361a804e225",
+              "text": "courtyard candidates: attempt-01, attempt-02, attempt-07, attempt-08, attempt-09, attempt-10"
+            },
+            {
+              "path": "shared/natural-omni-groundtruth/material-review/attempt-01/prompt-02.txt",
+              "sha256": "0bde3f327eb06abe5e226130aa5b0b161c99f3db5428dd2711580b3ca74cedaa",
+              "text": "table candidates: attempt-06, attempt-07, attempt-08, attempt-09, attempt-10"
+            },
+            {
+              "path": "shared/natural-omni-groundtruth/material-review/attempt-01/prompt-03.txt",
+              "sha256": "0063c0740e9fc11eeab9d9d7e80a43f628180492888c0afc2fa7feeb2373437d",
+              "text": "stage candidates: attempt-06, attempt-07, attempt-08, attempt-09, attempt-10"
+            },
+            {
+              "path": "shared/natural-omni-groundtruth/material-review/attempt-01/prompt-04.txt",
+              "sha256": "0243346f51b95cb9fe1be798ab4f9234b8044d4cd8d47106a87835f1abbf66e5",
+              "text": "glass candidates: attempt-06, attempt-07, attempt-08, attempt-09, attempt-10"
+            },
+            {
+              "path": "shared/natural-omni-groundtruth/material-review/attempt-01/prompt-05.txt",
+              "sha256": "0bae2e548f4bf410cfb1f5315bf96993e41827eafef3bf084a591bf331cc5b3f",
+              "text": "soil candidates: attempt-01, attempt-06, attempt-07, attempt-08, attempt-09, attempt-10"
+            },
+            {
+              "path": "shared/natural-omni-groundtruth/material-review/attempt-01/prompt-06.txt",
+              "sha256": "391470d3e67783d4575a08198fabfb04333cf72a659c96652683af40fc5630ec",
+              "text": "foliage candidates: attempt-01, attempt-07"
+            },
+            {
+              "path": "shared/natural-omni-groundtruth/material-review/attempt-01/prompt-07.txt",
+              "sha256": "8ae2507a95941539cffd81b2b55fde3fdcc19d1037d526bc51512a71f157e5d0",
+              "text": "puck candidates: attempt-01, attempt-06, attempt-07"
+            },
+            {
+              "path": "shared/natural-omni-groundtruth/material-review/attempt-01/prompt-08.txt",
+              "sha256": "00d157714ee200c006d2f111d87879e2b6eb5806ec61163934415c597db7d498",
+              "text": "ball candidates: attempt-06, attempt-07"
+            },
+            {
+              "path": "shared/natural-omni-groundtruth/material-review/attempt-01/prompt-09.txt",
+              "sha256": "08cfbdfeef18e302edc1b3f6146576684324d55e717579d3ab0f9103bf139224",
+              "text": "Review these labeled candidate sheets as a strict photographic material selector. Choose one usable candidate for each asset, or reject the entire group if none is usable. These are MATERIALS for a deterministic compositor, not finished benchmark frames. The compositor will place all moving objects and task geometry. Reject extra objects, fake text, perspective tilt, wrong camera view and materially incoherent surfaces. For glass choose the cleanest SINGLE horizontal air/glass interface, favor no bottom edge. Small side-edge margins may be cropped before registration to the exact source interface. For the table favor photographic wood rails reaching the image edge and clean unmarked felt. For props require one circular footprint with good shading and no protruding parts. Do not claim that material selection validates motion or reasoning correctness. For each group return asset, candidate (attempt-NN or none), usable boolean, and short reason.\ncourtyard: A straight-down photograph of an empty pale warm-gray concrete maintenance courtyard floor. Fine natural mineral grain, subtle weathering and soft daylight. The continuous flat floor fills the entire square. Remove all grid lines, tiles, colored markers, tokens, robots and shadows of removed objects. No cracks that resemble boundaries. This is an empty material plate; geometric paving joints and task objects will be placed separately.\ntable: A straight-down photograph of an empty square pocketless billiards practice table. Continuous dark emerald wool felt inside four straight brown wooden rails with dark green cushions. Symmetric square framing, inner rectangle aligned with the source rectangle. Remove the ball, arrow and every marking. No pockets, balls, cue, lettering, numbers or added accessories. Soft upper-left studio illumination.\nstage: An empty theatrical stage floor photographed directly from above. Matte charcoal-painted timber, fine subtle floor texture, neutral dim diffuse lighting. Remove both colored light pools and all their spill completely. No colored light, spotlight, disk, performers, lamps, labels or rings. Keep the whole square floor evenly visible, without a vignette or new scene elements.\nglass: A straight-on macro photograph of an optical teaching apparatus. Clear air against a softly textured dark laboratory background occupies the upper half. A clear colorless optical glass block occupies the full lower half, with one straight horizontal top edge precisely across the middle. Its side edges lie outside the image. Subtle refraction and realistic glass texture. Remove every beam, ray, arrow, angle annotation and letter. This is an empty photographic plate for projected optical traces. No second interface, aquarium, base ledge or perspective tilt.\nsoil: A vertical overhead photograph of an empty garden path surface: fine compacted sandy brown earth, tiny grains and subtle natural variation, softly lit from upper left. Remove the maze, all plants, all shadows cast by plants, all colored markers and vehicles. Soil fills the entire square evenly. No grooves, footprints, paths, large stones or objects. This is a soil material plate.\nfoliage: A vertical close overhead photograph of the continuous top surface of a dense, neatly clipped boxwood hedge. Tiny photorealistic deep green leaves with varied orientation and natural self-shadowing, soft upper-left daylight. Foliage fills the square edge to edge. No gaps, dirt, colored markers, lamps, vehicles, maze outlines or text. A seamless-looking material study, not a diagram.\npuck: A single small circular yellow inspection robot, viewed exactly from above, isolated on a pure white seamless background. Round yellow anodized metal housing, subtle beveled edge, tiny dark inset sensor and two discreet screws. Its outer silhouette is an exact circle; all parts fit inside that circle. Center the robot and make its diameter about half the image width. Photographic product lighting from upper left. No wheels protruding, labels, colored floor, other objects or large cast shadow. This is one reusable object appearance asset.\nball: A single solid green polished billiard ball isolated on a pure white seamless background, viewed from directly above. The ball is round, unnumbered and unstriped, with realistic curved shading and a small softbox reflection in its upper-left quadrant. Center it and make its diameter about half the image width. No table, arrow, other ball, markings or large cast shadow. This is one reusable photographic object appearance asset."
+            }
+          ],
+          "output_sha256": "1b2bb59d99e12542245834a07b39e7e855cc18d1270390d065a16ef4c80ee06b",
+          "output_bytes": 1674,
+          "stream": null,
+          "evidence": [],
+          "original_request": "outputs/natural-omni-groundtruth/material-review/attempt-01/request.json",
+          "original_response": "outputs/natural-omni-groundtruth/material-review/attempt-01/response.json",
+          "output": "outputs/natural-omni-groundtruth/material-review/attempt-01/raw.txt"
+        }
+      ]
+    }
+  ],
+  "historical_vace": null
+}

@@ -1,0 +1,40 @@
+{
+  "publication_revision": "p1",
+  "status": "ready_for_root_sync",
+  "run_id": "natural-omni-500x5-v1",
+  "generation_and_review_protocols_changed": false,
+  "catalog_or_generation_snapshot_modified_by_this_revision": false,
+  "remote_jobs_applied_by_author": false,
+  "remote_processes_changed_by_author": false,
+  "publisher_version": "campaign-gallery-v4",
+  "publisher_restart_required": true,
+  "publisher_dependency_note": "Stage finisher, report and delivery together; revision is an unchanged dependency.",
+  "completion_scope": {
+    "sources": 500,
+    "current_seed_candidates": 2500,
+    "current_selections": 500,
+    "superseded_attempts_retained_separately": true
+  },
+  "resource_request": {
+    "cpu": 4,
+    "memory": "8Gi",
+    "gpu": 0
+  },
+  "validation": {
+    "own_tests_passed": 68,
+    "ruff": "passed",
+    "bootstrap_bash_syntax": "passed",
+    "yaml_parsing_and_no_secret_mount_check": "passed",
+    "production_verify_or_package_run": false
+  },
+  "files": {
+    "scripts/natural_omni/campaign_finisher.py": "cc46096d9ccb15ba8a42196a3ac9fdc3725aa69b9d678588e1587f857aee697c",
+    "scripts/natural_omni/campaign_report.py": "0c5d64194e47ab2800a8b19aaebe072933017aadbba2a9c95ac10eb98a4f6543",
+    "scripts/natural_omni/campaign_delivery.py": "15567a4faa5a7715fe0675e0e25150e01f546e8e838a1fdaa6e1d294f0cc85e3",
+    "scripts/natural_omni/campaign_revision.py": "1b8e8f8ad7de79a2e63897aac3ca1e8f3a3c215a1ee2e746973cf2b41cac21d1",
+    "infra/natural-omni-500x5/finisher-bootstrap.sh": "acca796f270f0433c5eab7d1c0d317bcc9c8bfbd3548bf62e80fd2adf25cdc03",
+    "infra/natural-omni-500x5/finisher-configmap.yaml": "9db2d9e71ff78a59ca77d76fa2f3c83123a6fc10bd76b36cd8721a0be9f3d1d5",
+    "infra/natural-omni-500x5/finisher-job.yaml": "1caf27bfd31d74306297e66767574452b74eaf78a2543da64e2cca271818f8a8",
+    "docs/natural-omni-500x5-publication-p1.md": "9428f68d1fb4295575caedb3493755bf40dcb43b88763a9aa2d8c895a0f2d803"
+  }
+}

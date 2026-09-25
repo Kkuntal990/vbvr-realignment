@@ -1,0 +1,12 @@
+Critically compare this complete natural video, including intermediate events and actual last frame to the source. Original task: Given a row of lemon books (existing books on shelf) and indigo books (to insert), determine where each indigo book should be inserted. lemon books form clusters based on adjacent height differences: adjacent books with similar heights belong to the same cluster. Each cluster has a representative height (mean of all books in that cluster). Assign each indigo book to the cluster with the nearest representative height, and insert it at the end of that cluster. If multiple indigo books target the same position, insert them sorted by height (ascending). Output the 0-based insertion position for each indigo book.
+Intended mapping: Horizontal brown line to a wooden bookshelf surface. Lemon green bars to yellow-green hardcover books. Indigo blue bars to dark blue hardcover books.
+Opening: 11 yellow-green books arranged in 4 distinct clusters of varying heights on the left. 4 dark blue books positioned together on the right.
+Events: 0.0s-0.7s: Initial state hold.
+0.7s-1.1s: The third dark blue book (short) slides left, inserting after the first yellow-green cluster.
+1.5s-1.8s: The first dark blue book (tallest) slides left, inserting after the fourth yellow-green cluster.
+2.2s-2.5s: The fourth dark blue book slides left, inserting after the second yellow-green cluster.
+2.9s-3.3s: The second dark blue book slides left, inserting after the third cluster.
+3.6s-4.1s: Final sorted state hold.
+End: 15 books on the shelf, with one dark blue book appended to each yellow-green cluster of matching height.
+Camera: Fixed frontal view throughout.
+Check actual visible count, geometry, identity, dimensions, source-timed motion, contact before collection, source solution, textual task information, background details and realism separately. Do not accept wrong task behavior because it looks real. Provide integer realism/fidelity scores 1-5, usable boolean, final_state_matches (for an opening image this means matching the source opening), concrete observations and approximate timestamps, uncertainties, and a concise targeted correction. These are advisory visual judgments, not measured pixel-accuracy; say when something cannot be determined.

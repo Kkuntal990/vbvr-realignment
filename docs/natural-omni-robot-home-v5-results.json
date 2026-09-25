@@ -1,0 +1,87 @@
+{
+  "decision": "rejected_for_ground_truth_inaccuracies",
+  "video": {
+    "model": "gemini-omni-1.1-flash",
+    "seed": 202,
+    "stream": {
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "duration": 6.0,
+      "frames": 144,
+      "codec": "h264",
+      "pixel_format": "yuv420p"
+    },
+    "sha256": "acbb22a275b4d326813c3cb7f202c3e4c59f89f8004c85515c786e0c2a0826fe",
+    "raw_delivery_byte_identical": true,
+    "full_decode": "passed",
+    "manual_review": "rejected_for_ground_truth_inaccuracies",
+    "delivery": "delivery/robot-home-seed-202-omni11-attempt-01.mp4",
+    "sample_times": [
+      0,
+      0.25,
+      0.5,
+      0.875,
+      1.0625,
+      1.25,
+      1.75,
+      2.375,
+      2.75,
+      3.3125,
+      3.5,
+      4.0625,
+      4.5,
+      5,
+      5.5,
+      5.95
+    ],
+    "observations": [
+      "Opening robot is off the green starting tile, approximately near column 2 row 3. Body is visually about 2 tile sides wide rather than the source 0.35 tile. This is a visual estimate, not a segmentation measurement.",
+      "Opening papers are misplaced: peach near column 2 row 7, lavender near column 8 row 7, coral near column 8 row 9, rather than the source locations (2,3), (2,9), (7,10). Paper footprints are also enlarged.",
+      "A pale diamond-like artifact appears near column 4 row 9 in the early samples.",
+      "Peach remains visible at 1.25s and is pushed later; lavender remains in its incorrect position through 3.5s, rather than being collected at 2.375s.",
+      "The generated rightward leg and coral pickup do not match the source center trajectory; lavender and coral disappear by 4.0625s despite the incorrect route.",
+      "All paper is absent in the ending samples, but the robot is oversized and continues moving during the required 5\u20136s hold. The output does not preserve ground-truth geometry or contact events."
+    ],
+    "review_method": "Visual review of 16 output samples and 8 source samples. Source reference image also inspected. Not an exhaustive per-frame trajectory measurement."
+  },
+  "actual_inputs": "Original padded abstract video + original padded abstract first frame; natural scene specified in text. No generated natural image was used.",
+  "prompt": "prompts/G-12/abstract_reference.txt",
+  "image_attempts": [
+    {
+      "attempt": 1,
+      "status": "completed",
+      "review": {
+        "decision": "rejected_size_too_large",
+        "note": "Correct center and scene preserved, but body visually about 0.47\u20130.50 tile rather than 0.35. Needs further local shrink."
+      }
+    },
+    {
+      "attempt": 2,
+      "status": "completed",
+      "review": {
+        "decision": "rejected_size_too_large",
+        "note": "Shrink instruction not followed: body approximately 0.55 tile, larger than attempt 01. Do not use for video."
+      }
+    },
+    {
+      "attempt": 3,
+      "status": "request_failed_or_unknown",
+      "review": {
+        "decision": "no_output",
+        "note": "Local 300-second deadline reached; provider outcome unknown. Request not automatically repeated."
+      }
+    },
+    {
+      "attempt": 4,
+      "status": "completed",
+      "review": {
+        "decision": "rejected_geometry",
+        "note": "Robot approximately 0.75 tile, changed design; four papers rather than three, coral misplaced. Do not use as video conditioning."
+      }
+    }
+  ],
+  "source_video_sha256": "71ef18258eaa44165781c13ca5535115b1610ae688a83729ec7e3e032b9dacb2",
+  "source_dimension_policy": "Original circle diameter approximately 0.35 tile; previous one-tile instruction superseded.",
+  "limitation": "The submitted prompt explicitly requests source dimensions, positions, axis-aligned route and direct-contact collection. This returned sample fails those instructions. It does not establish that every possible Google prompt will fail."
+}

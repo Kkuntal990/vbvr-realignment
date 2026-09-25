@@ -1,0 +1,160 @@
+{
+  "provenance_note": "Image prompts recovered verbatim from historical tool calls, not reconstructed from preparation templates. The tool did not expose a backend model ID. Each saved reference matches the corresponding VACE batch reference by SHA-256. Historical paths used the former repository name think-gen. O-15 billiards_table destination is confirmed by the copy command at session line 11122.",
+  "items": [
+    {
+      "family": "O-16",
+      "variant": "stage_spotlights",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the two abstract circles into a photorealistic locked straight-on photograph of exactly two real theatrical spotlight pools projected on a dark matte stage floor. Preserve the original centers, equal diameters and colors exactly: violet-blue on the left and warm brown-amber on the right. The light circles are separate and not overlapping in this first frame.\nConstraints: exactly two circular light pools, same positions/sizes/colors, dark empty stage\nAvoid: visible performers, extra beams, overlap, changed hue, illustration, CGI, text, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11367,
+        "call_id": "call_frGcczEGBKtZyfCX3kaLyiUo",
+        "destination": "outputs/natural-vace-50/references/O-16/stage_spotlights.png"
+      },
+      "reference_sha256": "e42c59eeb135f90248ad7f4cbc660243aef15d29b1da9bc666ea2227d2f15028",
+      "abstract_video_sha256": "183b63e38a69de1fddb9af70bc28c441a23a642417b9139a9b7bc1635acbcf7c",
+      "control_video_sha256": "147176a39ba01927ef957ae03dc58838279d6768a0dc538d4d6bcbab95f79e13",
+      "video_prompt": "Photorealistic documentary video of two real theatrical spotlights projected onto a dark stage floor. Two colored light regions begin at the exact controlled positions, move together at equal speed, overlap progressively, and become one region with the exact additive mixture color at the midpoint. Preserve input colors, sizes, positions, and timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 57,
+        "native_frames": 56,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260825
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-16/00/variants/stage_spotlights"
+    },
+    {
+      "family": "O-16",
+      "variant": "studio_gels",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the input into a locked photograph of exactly two calibrated photographic gel-light circles projected onto a textured neutral studio wall. Preserve the exact original centers, equal diameters and colors: saturated violet-blue left and muted brown-amber right. Keep the circles fully separate at frame one.\nConstraints: exactly two light regions, identical geometry and color order, stable real wall\nAvoid: overlap, extra lights, colored objects, illustration, CGI, labels, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11367,
+        "call_id": "call_frGcczEGBKtZyfCX3kaLyiUo",
+        "destination": "outputs/natural-vace-50/references/O-16/studio_gels.png"
+      },
+      "reference_sha256": "b9cd7235b2f57fd2e3f42b94348b3dece7234fef60421adf1902ea8f70fac0e5",
+      "abstract_video_sha256": "183b63e38a69de1fddb9af70bc28c441a23a642417b9139a9b7bc1635acbcf7c",
+      "control_video_sha256": "147176a39ba01927ef957ae03dc58838279d6768a0dc538d4d6bcbab95f79e13",
+      "video_prompt": "Photorealistic documentary video of two colored photographic gel lights overlapping on a neutral studio wall. Two colored light regions begin at the exact controlled positions, move together at equal speed, overlap progressively, and become one region with the exact additive mixture color at the midpoint. Preserve input colors, sizes, positions, and timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 57,
+        "native_frames": 56,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260826
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-16/00/variants/studio_gels"
+    },
+    {
+      "family": "O-16",
+      "variant": "led_lab",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the input into a photorealistic locked overhead optics-lab photograph of exactly two round LED beam spots on a matte calibration screen. Preserve original centers, equal diameters and exact colors: violet-blue left, brown-amber right. Both spots remain separate at the initial frame, with subtle real light falloff.\nConstraints: two spots only, exact positions/sizes/color order, fixed screen and camera\nAvoid: overlap, added apparatus over spots, text, illustration, CGI, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11374,
+        "call_id": "call_UttoM5vuJQA6Qnn8cRGwszKL",
+        "destination": "outputs/natural-vace-50/references/O-16/led_lab.png"
+      },
+      "reference_sha256": "4afb04ba8bcb871a428ec9836cbd1e54f5c071b3adbef85f078646a36c35555e",
+      "abstract_video_sha256": "183b63e38a69de1fddb9af70bc28c441a23a642417b9139a9b7bc1635acbcf7c",
+      "control_video_sha256": "147176a39ba01927ef957ae03dc58838279d6768a0dc538d4d6bcbab95f79e13",
+      "video_prompt": "Photorealistic documentary video of two calibrated LED beams on a matte optical laboratory screen. Two colored light regions begin at the exact controlled positions, move together at equal speed, overlap progressively, and become one region with the exact additive mixture color at the midpoint. Preserve input colors, sizes, positions, and timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 57,
+        "native_frames": 56,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260827
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-16/00/variants/led_lab"
+    },
+    {
+      "family": "O-16",
+      "variant": "planetarium",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the input into a locked photograph of exactly two circular planetarium light projections on a dark slightly textured dome panel. Preserve the original centers, equal diameters and colors exactly: violet-blue on the left and warm brown-amber on the right. No overlap in the first frame.\nConstraints: exactly two separated projections, same geometry and color order\nAvoid: stars, extra lights, labels, illustration, CGI, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11374,
+        "call_id": "call_UttoM5vuJQA6Qnn8cRGwszKL",
+        "destination": "outputs/natural-vace-50/references/O-16/planetarium.png"
+      },
+      "reference_sha256": "c86ac4d2d642836c5e801ea741a465658df9648c0d8bc7f0eaa08a410e4df1b9",
+      "abstract_video_sha256": "183b63e38a69de1fddb9af70bc28c441a23a642417b9139a9b7bc1635acbcf7c",
+      "control_video_sha256": "147176a39ba01927ef957ae03dc58838279d6768a0dc538d4d6bcbab95f79e13",
+      "video_prompt": "Photorealistic documentary video of two colored planetarium light projections on a dark dome panel. Two colored light regions begin at the exact controlled positions, move together at equal speed, overlap progressively, and become one region with the exact additive mixture color at the midpoint. Preserve input colors, sizes, positions, and timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 57,
+        "native_frames": 56,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260828
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-16/00/variants/planetarium"
+    },
+    {
+      "family": "O-16",
+      "variant": "gallery_lights",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the input into a photorealistic locked front-facing gallery photograph of exactly two colored circular light pools projected onto finely textured plaster. Preserve the original centers, equal diameters and exact colors: violet-blue left and brown-amber right. Keep them fully separate initially.\nConstraints: exactly two light pools, original position/size/color order, empty wall\nAvoid: paintings, fixtures, overlap, extra light, illustration, CGI, labels, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11381,
+        "call_id": "call_zWf5E3LwGP42T0W2Y1jbjPlp",
+        "destination": "outputs/natural-vace-50/references/O-16/gallery_lights.png"
+      },
+      "reference_sha256": "4a9c19cd93503dab3ace700364564e0caf732ebce667c7f6e93906b29bb990c6",
+      "abstract_video_sha256": "183b63e38a69de1fddb9af70bc28c441a23a642417b9139a9b7bc1635acbcf7c",
+      "control_video_sha256": "147176a39ba01927ef957ae03dc58838279d6768a0dc538d4d6bcbab95f79e13",
+      "video_prompt": "Photorealistic documentary video of two colored gallery light pools projected on textured plaster. Two colored light regions begin at the exact controlled positions, move together at equal speed, overlap progressively, and become one region with the exact additive mixture color at the midpoint. Preserve input colors, sizes, positions, and timing. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 57,
+        "native_frames": 56,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260829
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-16/00/variants/gallery_lights"
+    }
+  ]
+}

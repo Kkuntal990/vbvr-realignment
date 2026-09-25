@@ -1,0 +1,14 @@
+Critically compare this complete natural video, including intermediate events and actual last frame to the source. Original task: The scene shows a 4x4 grid with cost values displayed in each cell, a green start cell (containing a yellow Pac-Man agent) at the top-left, and a red goal cell at the bottom-right. Starting from the green start cell, the agent can move to adjacent cells (up, down, left, right) one step at a time. Move the agent to the red goal cell along the path with the highest total cost (the sum of all cost values of cells visited along the path), showing the complete movement process step by step.
+Intended mapping: Grid & cost values: 4x4 drawn grid on the board with numbered white wooden tiles. Green start cell: Green painted tile at top-left. Red goal cell: Red painted tile at bottom-right. Agent: Yellow wooden puck with a white wedge painted on the left.
+Opening: 4x4 grid of tiles. Top-left tile (0,0) is green and holds the yellow puck. Bottom-right tile (3,3) is red. Other tiles are white. All tiles display black numbers matching the source layout.
+Events: 0.0-0.5s: Puck holds on green tile (0,0).
+0.5-1.6s: Puck slides down to (2,0).
+1.6-2.1s: Puck slides right to (2,1).
+2.1-2.7s: Puck slides up to (1,1).
+2.7-3.8s: Puck slides up to (0,1), then right to (0,3).
+3.8-4.3s: Puck slides down to (2,3).
+4.3-5.4s: Puck slides left to (2,2), down to (3,2), and right to the red tile (3,3).
+5.4-6.0s: Puck remains on the red tile.
+End: The yellow puck is stationary on the bottom-right red tile (3,3).
+Camera: Fixed overhead view.
+Check actual visible count, geometry, identity, dimensions, source-timed motion, contact before collection, source solution, textual task information, background details and realism separately. Do not accept wrong task behavior because it looks real. Provide integer realism/fidelity scores 1-5, usable boolean, final_state_matches (for an opening image this means matching the source opening), concrete observations and approximate timestamps, uncertainties, and a concise targeted correction. These are advisory visual judgments, not measured pixel-accuracy; say when something cannot be determined.

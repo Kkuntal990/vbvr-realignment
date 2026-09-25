@@ -19,6 +19,14 @@ IMAGE_MODEL = "gemini-3-pro-image"
 VIDEO_MODEL = "gemini-omni-1.1-flash"
 
 
+class GoogleAPIError(RuntimeError):
+    """Retain nonsecret HTTP diagnostics without changing the retry decision."""
+
+    def __init__(self, message: str, evidence: dict):
+        super().__init__(message)
+        self.evidence = evidence
+
+
 class SafeRedirect(HTTPRedirectHandler):
     """Do not forward a Google credential when a media download redirects hosts."""
 
@@ -47,6 +55,29 @@ def write_json(path: Path, value: Any) -> None:
 def sha256(path: Path) -> str:
     """Hash an input or output file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def request_allowance(ledger: Path, default: float) -> tuple[float, dict]:
+    """Read an optional run-local request allowance, independently of provider billing."""
+    path = ledger.parent / "request-allowance.json"
+    if not path.exists():
+        return default, {}
+    raw = path.read_bytes()
+    policy = json.loads(raw)
+    maximum = policy.get("max_internal_reservation")
+    if (
+        policy.get("version") != "campaign-request-allowance-v1"
+        or policy.get("financial_spend_cap") is not False
+        or type(maximum) not in {int, float}
+        or not 0 < maximum <= 100000
+        or not str(policy.get("reason", "")).strip()
+    ):
+        raise ValueError("Invalid explicit campaign request allowance")
+    return maximum, {
+        "allowance_policy_sha256": hashlib.sha256(raw).hexdigest(),
+        "internal_reservation_ceiling": maximum,
+        "financial_spend_cap": False,
+    }
 
 
 def api_key() -> str:
@@ -128,15 +159,18 @@ def output_media(response: dict[str, Any], kind: str) -> dict[str, Any]:
 
 def sanitized_request(request: dict[str, Any]) -> dict[str, Any]:
     """Keep request settings and prompts, substituting hashes for large media payloads."""
-    result = dict(request)
-    result["input"] = []
-    for part in request["input"]:
-        clean = {k: v for k, v in part.items() if k != "data"}
-        if "data" in part:
-            raw = base64.b64decode(part["data"])
+    def sanitize(value: Any) -> Any:
+        if isinstance(value, list):
+            return [sanitize(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        clean = {key: sanitize(item) for key, item in value.items() if key != "data"}
+        if "data" in value:
+            raw = base64.b64decode(value["data"])
             clean.update(sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
-        result["input"].append(clean)
-    return result
+        return clean
+
+    return {**request, "input": sanitize(request["input"])}
 
 
 def request_json(url: str, key: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -151,12 +185,29 @@ def request_json(url: str, key: str, body: dict[str, Any] | None = None) -> dict
         with urlopen(req, timeout=1200) as response:
             return json.load(response)
     except HTTPError as exc:
+        error = {}
         try:
             error = json.loads(exc.read()).get("error", {})
             message = str(error.get("message", "request rejected")).replace(key, "[REDACTED]")
         except (ValueError, AttributeError):
             message = "non-JSON error response"
-        raise RuntimeError(f"Google HTTP {exc.code}: {message[:600]}") from None
+        if not isinstance(error, dict):
+            error = {}
+        def clean(value):
+            return str(value).replace(key, "[REDACTED]")[:160] if value is not None else None
+
+        details = error.get("details", [])
+        if not isinstance(details, list):
+            details = []
+        evidence = {
+            "http_status": exc.code,
+            "final_host": clean(urlparse(exc.url).hostname),
+            "provider_code": clean(error.get("code")),
+            "provider_status": clean(error.get("status")),
+            "provider_reasons": [clean(detail["reason"]) for detail in details
+                                 if isinstance(detail, dict) and "reason" in detail],
+        }
+        raise GoogleAPIError(f"Google HTTP {exc.code}: {message[:600]}", evidence) from None
 
 
 def save_media(part: dict[str, Any], destination: Path, key: str) -> None:
@@ -214,6 +265,11 @@ def _generate_unlocked(
     directory.mkdir(parents=True, exist_ok=True)
     metadata = sanitized_request(request)
     fingerprint = hashlib.sha256(json.dumps(metadata, sort_keys=True).encode()).hexdigest()
+    explicit_parent = directory / "explicit-retry-parent.json"
+    if explicit_parent.exists():
+        grant = json.loads(explicit_parent.read_text())
+        if grant.get("request_sha256") != fingerprint:
+            raise ValueError("Explicit retry request changed; inspect the reviewed grant")
     report_path = directory / "response.json"
     destination = directory / {"image": "raw.jpg", "video": "raw.mp4", "text": "raw.txt"}[kind]
     prior = json.loads(report_path.read_text()) if report_path.exists() else {}
@@ -225,18 +281,41 @@ def _generate_unlocked(
         return prior
     if prior and not prior.get("interaction_id"):
         raise RuntimeError(f"Unresolved prior request; use a new attempt after review: {directory}")
-    key = api_key()
+    credential_pin = {}
+    pool_file = os.environ.get("GOOGLE_API_KEYS_FILE")
+    if prior.get("credential_id") and not pool_file:
+        raise RuntimeError("Resuming this interaction requires its Google key file")
+    if pool_file and (not prior or prior.get("credential_id")):
+        from .credentials import select_credential
+
+        avoid_identifier = None
+        if explicit_parent.exists() and not prior:
+            parent_number = grant.get("parent_attempt")
+            if isinstance(parent_number, int):
+                parent_path = directory.parent / f"attempt-{parent_number:02d}" / "response.json"
+                parent = json.loads(parent_path.read_text()) if parent_path.exists() else {}
+                if parent.get("http_error", {}).get("http_status") == 401:
+                    avoid_identifier = parent.get("credential_id")
+        credential = select_credential(
+            Path(pool_file), f"{request['model']}|{fingerprint}|{directory.resolve()}",
+            prior=prior if prior else None, avoid_identifier=avoid_identifier,
+        )
+        key, credential_pin = credential.api_key, credential.provenance()
+    else:
+        # Legacy in-flight interactions retain their original single credential.
+        key = api_key()
     start = time.monotonic()
     if prior:
         response = request_json(f"{API}/interactions/{prior['interaction_id']}", key)
         record = prior
     else:
         reservation = {"image": 0.50, "video": 2.00, "text": 0.25}[kind]
+        ceiling, allowance_provenance = request_allowance(ledger, budget)
         ledger.parent.mkdir(parents=True, exist_ok=True)
         with ledger.with_suffix(".lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             entries = json.loads(ledger.read_text()) if ledger.exists() else []
-            if sum(e["reserved_usd"] for e in entries) + reservation > budget:
+            if sum(e["reserved_usd"] for e in entries) + reservation > ceiling:
                 raise RuntimeError("Pilot reservation budget reached")
             entries.append(
                 {
@@ -244,6 +323,8 @@ def _generate_unlocked(
                     "reserved_usd": reservation,
                     "model": request["model"],
                     "request_sha256": fingerprint,
+                    **credential_pin,
+                    **allowance_provenance,
                 }
             )
             write_json(ledger, entries)
@@ -254,14 +335,19 @@ def _generate_unlocked(
             "model": request["model"],
             "kind": kind,
             "started_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            **credential_pin,
         }
         write_json(report_path, record)
         try:
             response = request_json(f"{API}/interactions", key, request)
         except Exception as exc:
             record.update(
-                status="request_failed_or_unknown", error=str(exc).replace(key, "[REDACTED]")
+                status="request_failed_or_unknown", error=str(exc).replace(key, "[REDACTED]"),
+                elapsed_s=round(time.monotonic() - start, 2),
+                finished_at_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             )
+            if isinstance(exc, GoogleAPIError):
+                record["http_error"] = exc.evidence
             write_json(report_path, record)
             raise
     record.update(
@@ -273,6 +359,24 @@ def _generate_unlocked(
         status="received",
     )
     write_json(report_path, record)
+    # Background creation returns an ID before media is ready. Persist that ID
+    # before polling so an interrupted worker can resume without another POST.
+    poll_deadline = time.monotonic() + 900
+    while response.get("status") in {"in_progress", "queued"}:
+        if not record.get("interaction_id"):
+            raise RuntimeError("Pending interaction returned no ID; outcome unknown")
+        if time.monotonic() >= poll_deadline:
+            raise TimeoutError("Interaction still pending; resume by its saved ID")
+        time.sleep(10)
+        response = request_json(f"{API}/interactions/{record['interaction_id']}", key)
+        record.update(
+            api_status=response.get("status"),
+            usage=response.get("usage", {}),
+            elapsed_s=round(time.monotonic() - start, 2),
+        )
+        write_json(report_path, record)
+    if response.get("status") in {"failed", "cancelled", "requires_action"}:
+        raise RuntimeError(f"Interaction ended with status {response['status']}; see saved ID")
     if kind == "text":
         final_text = "\n".join(
             part["text"]
@@ -292,6 +396,7 @@ def _generate_unlocked(
         save_media(part, destination, key)
     record.update(
         status="completed",
+        finished_at_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         output=str(destination),
         output_sha256=sha256(destination),
         output_bytes=destination.stat().st_size,

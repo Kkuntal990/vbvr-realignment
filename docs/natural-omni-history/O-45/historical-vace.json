@@ -1,0 +1,160 @@
+{
+  "provenance_note": "Image prompts recovered verbatim from historical tool calls, not reconstructed from preparation templates. The tool did not expose a backend model ID. Each saved reference matches the corresponding VACE batch reference by SHA-256. Historical paths used the former repository name think-gen. O-15 billiards_table destination is confirmed by the copy command at session line 11122.",
+  "items": [
+    {
+      "family": "O-45",
+      "variant": "puzzle_card",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Transform the input into a photorealistic locked overhead photograph of a premium cream logic-puzzle card on a walnut desk. Recreate exactly six positions in one horizontal row: green circular token, orange circular token, blue circular token, red circular token, green circular token, then one black question mark. Preserve their original left-to-right centers, sizes, spacing and colors exactly.\nConstraints: exactly five physical colored circles plus one question mark; order must be green-orange-blue-red-green-question mark; no other tokens or text\nAvoid: changed order, missing or extra token, color drift, illustration, CGI, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11245,
+        "call_id": "call_KpHEt2Uk0ep6qkx5em7yUgus",
+        "destination": "outputs/natural-vace-50/references/O-45/puzzle_card.png"
+      },
+      "reference_sha256": "af4361221b110cd2a87b880c67d0216c59c6eceb3a5d5b94b1ad505486099ae7",
+      "abstract_video_sha256": "eaf53697d3fddcfd8bda87f0ad7152b01ff0356d02e815f7602be75fcaaceffc",
+      "control_video_sha256": "3a73ab7185bd3861fb5c616181ee5d07cd8c54c8cd700a8c0d87a7fb75b61770",
+      "video_prompt": "Photorealistic documentary video of a photographed premium logic-puzzle card on a walnut desk. Keep the five given colored tokens fixed. The final question-mark position changes into the exact next colored token shown by the control video, with the same onset and timing. Preserve token order, colors, count, spacing, and the missing position. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 41,
+        "native_frames": 40,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260825
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-45/00/variants/puzzle_card"
+    },
+    {
+      "family": "O-45",
+      "variant": "magnetic_board",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Transform the input into a photorealistic locked front-facing photograph of a real classroom magnetic board. Preserve exactly six aligned positions: round green magnet, round orange magnet, round blue magnet, round red magnet, round green magnet, and a black question-mark magnet. Keep the original centers, sizes, spacing and exact order.\nConstraints: exactly six positions; green-orange-blue-red-green-question mark; clean empty board otherwise\nAvoid: extra magnets, changed order or color, handwriting, labels, illustration, CGI, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11245,
+        "call_id": "call_KpHEt2Uk0ep6qkx5em7yUgus",
+        "destination": "outputs/natural-vace-50/references/O-45/magnetic_board.png"
+      },
+      "reference_sha256": "d400a83af173c7437315166c03e511611947fe83cd749dc62aa4e8f1c5ca954b",
+      "abstract_video_sha256": "eaf53697d3fddcfd8bda87f0ad7152b01ff0356d02e815f7602be75fcaaceffc",
+      "control_video_sha256": "3a73ab7185bd3861fb5c616181ee5d07cd8c54c8cd700a8c0d87a7fb75b61770",
+      "video_prompt": "Photorealistic documentary video of a classroom magnetic board with six physical round magnets. Keep the five given colored tokens fixed. The final question-mark position changes into the exact next colored token shown by the control video, with the same onset and timing. Preserve token order, colors, count, spacing, and the missing position. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 41,
+        "native_frames": 40,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260826
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-45/00/variants/magnetic_board"
+    },
+    {
+      "family": "O-45",
+      "variant": "wooden_tokens",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Transform the input into a locked straight-down photograph of physical painted wooden learning tokens on a natural linen activity mat. Preserve exactly six horizontal positions: green disc, orange disc, blue disc, red disc, green disc, then a separate dark wooden tile printed only with a black question mark. Keep all original centers, diameters and spacing.\nConstraints: exact order green-orange-blue-red-green-question mark; exactly six positions; no other pieces or writing\nAvoid: changed sequence, extra token, letters, illustration, CGI, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11252,
+        "call_id": "call_w73tD6EYKT8JzuVYvoiWtQDR",
+        "destination": "outputs/natural-vace-50/references/O-45/wooden_tokens.png"
+      },
+      "reference_sha256": "5ca496627f11bcc491045239c2c59c8f6244dd9bacec1f2bf257b8b8ec159459",
+      "abstract_video_sha256": "eaf53697d3fddcfd8bda87f0ad7152b01ff0356d02e815f7602be75fcaaceffc",
+      "control_video_sha256": "3a73ab7185bd3861fb5c616181ee5d07cd8c54c8cd700a8c0d87a7fb75b61770",
+      "video_prompt": "Photorealistic documentary video of six painted wooden learning tokens arranged on a linen activity mat. Keep the five given colored tokens fixed. The final question-mark position changes into the exact next colored token shown by the control video, with the same onset and timing. Preserve token order, colors, count, spacing, and the missing position. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 41,
+        "native_frames": 40,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260827
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-45/00/variants/wooden_tokens"
+    },
+    {
+      "family": "O-45",
+      "variant": "museum_exhibit",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Transform the input into a locked straight-on photograph of a real interactive museum pattern exhibit on a dark metal panel. Preserve exactly six evenly spaced circular controls: illuminated green, amber-orange, blue, red, green, followed by one unlit circular control bearing a crisp question mark. Keep original centers, size and order.\nConstraints: exactly six controls; green-orange-blue-red-green-question mark; panel otherwise empty\nAvoid: labels, extra lights, changed order, neon fantasy, illustration, CGI, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11252,
+        "call_id": "call_w73tD6EYKT8JzuVYvoiWtQDR",
+        "destination": "outputs/natural-vace-50/references/O-45/museum_exhibit.png"
+      },
+      "reference_sha256": "c1eaced35623777793e771d198e166e73d64a3af4661d6cf9a055359e4e93ea3",
+      "abstract_video_sha256": "eaf53697d3fddcfd8bda87f0ad7152b01ff0356d02e815f7602be75fcaaceffc",
+      "control_video_sha256": "3a73ab7185bd3861fb5c616181ee5d07cd8c54c8cd700a8c0d87a7fb75b61770",
+      "video_prompt": "Photorealistic documentary video of an interactive museum pattern exhibit with illuminated colored buttons. Keep the five given colored tokens fixed. The final question-mark position changes into the exact next colored token shown by the control video, with the same onset and timing. Preserve token order, colors, count, spacing, and the missing position. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 41,
+        "native_frames": 40,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260828
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-45/00/variants/museum_exhibit"
+    },
+    {
+      "family": "O-45",
+      "variant": "ceramic_tiles",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Transform the input into a photorealistic locked overhead photograph of six positions on a pale stone workbench: five glazed circular ceramic tiles colored green, orange, cobalt blue, red, green, followed by one matching pale ceramic disc marked with a single black question mark. Preserve original centers, diameters, spacing and order exactly.\nConstraints: exactly six positions, green-orange-blue-red-green-question mark, no other objects or text\nAvoid: reordered colors, extra tiles, illustration, CGI, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11259,
+        "call_id": "call_VqtUm7fXLDND265LFn7jky9K",
+        "destination": "outputs/natural-vace-50/references/O-45/ceramic_tiles.png"
+      },
+      "reference_sha256": "978de9d91016422278312b1fc0ce78626f94d641c4b9b478aa112da66cef025d",
+      "abstract_video_sha256": "eaf53697d3fddcfd8bda87f0ad7152b01ff0356d02e815f7602be75fcaaceffc",
+      "control_video_sha256": "3a73ab7185bd3861fb5c616181ee5d07cd8c54c8cd700a8c0d87a7fb75b61770",
+      "video_prompt": "Photorealistic documentary video of six glazed circular ceramic tiles laid on a stone workbench. Keep the five given colored tokens fixed. The final question-mark position changes into the exact next colored token shown by the control video, with the same onset and timing. Preserve token order, colors, count, spacing, and the missing position. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 41,
+        "native_frames": 40,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260829
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-45/00/variants/ceramic_tiles"
+    }
+  ]
+}

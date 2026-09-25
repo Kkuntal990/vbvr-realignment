@@ -1,0 +1,57 @@
+# Apply only after the 500-source manifest and family scene catalog are frozen.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-omni-500x5-v1-controller
+  namespace: svcl-self-improve
+  labels:
+    app: natural-omni
+    run: natural-omni-500x5-v1
+    role: controller
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 172800
+  template:
+    metadata:
+      labels:
+        app: natural-omni
+        run: natural-omni-500x5-v1
+        role: controller
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 1500
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu]
+              - key: kubernetes.io/arch
+                operator: In
+                values: [amd64]
+      containers:
+      - name: controller
+        image: docker.io/library/python@sha256:f5cf0344c9886ff24d34797578d5d7dd6e8911ae0fe5962bb55d0f89603ec361
+        command: [bash, /opt/omni-bootstrap/bootstrap.sh, run]
+        env:
+        - name: GOOGLE_API_KEY
+          valueFrom:
+            secretKeyRef: {name: natural-omni-500x5-v1-google, key: api-key}
+        - {name: PYTHONUNBUFFERED, value: '1'}
+        - {name: OMP_NUM_THREADS, value: '1'}
+        - {name: OPENBLAS_NUM_THREADS, value: '1'}
+        - {name: MKL_NUM_THREADS, value: '1'}
+        resources:
+          requests: {cpu: '8', memory: 16Gi, ephemeral-storage: 4Gi}
+          limits: {cpu: '8', memory: 16Gi, ephemeral-storage: 4Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: bootstrap, mountPath: /opt/omni-bootstrap, readOnly: true}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: bootstrap
+        configMap: {name: natural-omni-500x5-v1-bootstrap}

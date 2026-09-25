@@ -1,0 +1,34 @@
+{
+  "revision": "publication-manual-veto-v1",
+  "status": "ready_for_root_review",
+  "scope": "Review/publication only; reject-only exact-media evidence and stale-archive refusal",
+  "versions": {
+    "gallery": "campaign-gallery-v6",
+    "delivery": "campaign-delivery-v3",
+    "finisher": "campaign-finisher-v2"
+  },
+  "api_requests_made": 0,
+  "generation_inputs_changed": false,
+  "provider_reviews_rewritten": false,
+  "staged_or_deployed": false,
+  "r3_snapshots_changed": false,
+  "tests": {
+    "passed": 83,
+    "command": "pytest tests/natural_omni/test_campaign_report.py tests/natural_omni/test_campaign_delivery.py tests/natural_omni/test_campaign_finisher.py tests/natural_omni/test_campaign_gallery.py tests/natural_omni/test_selection_review.py -q",
+    "ruff": "passed"
+  },
+  "files": {
+    "scripts/natural_omni/campaign_report.py": "b046b11300267767dd786f52cbfb555f819aa3bfca96152043609ae885216661",
+    "scripts/natural_omni/campaign_delivery.py": "7005bdaa0fd4ea31d2e649c06f396e3610fb0a74041d8bc2db9079197c1723bd",
+    "scripts/natural_omni/campaign_finisher.py": "867b59a6178de9d670a32fa71f5c5509668e1f107a378516121632cf26ad84df",
+    "tests/natural_omni/test_campaign_report.py": "07ae4e9c56e141a19588decbaa234fdd067a99a72814bad8519897bcfe851253",
+    "tests/natural_omni/test_campaign_delivery.py": "3b6cc9afd0ebde352000dbccc61a06a1d138e2952070f86f6d8ce9d85e8710d3",
+    "tests/natural_omni/test_campaign_finisher.py": "4dd2fefb907bd62d5a1132e68b7e82ae737ad4c004a2a7bf3ad4a6c81bb8093d",
+    "docs/natural-omni-500x5-publication-veto-v1.md": "833cfe65f470cb7578f7337b32b2a07ed34733822e6a3379704f6f85b396423a"
+  },
+  "specialist_dependency_hashes": {
+    "scripts/natural_omni/manual_veto.py": "0f5a4ab5766435e886153a11b0c148e657d7a63233d24f47990be068c00731d9",
+    "scripts/natural_omni/selection_review.py": "5d403f3905d63bf29cba4eae91b76f2dd189c18bb2ee41ee554cef698bddd9f7"
+  },
+  "rollout": "Root must coordinate a review-only rollout and refresh applicable derived decisions/selections; no running process has been changed by this revision."
+}

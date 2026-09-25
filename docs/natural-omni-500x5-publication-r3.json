@@ -1,0 +1,24 @@
+{
+  "revision": "publication-r3",
+  "status": "ready_for_root_freeze",
+  "api_calls": 0,
+  "gallery_version": "campaign-gallery-v5",
+  "delivery_version": "campaign-delivery-v2",
+  "provider_data_mutated": false,
+  "gallery_measurement_policy": "Read existing small sidecars only; no media decoding or effective-review refresh",
+  "finisher_handoff": "preflight/finisher-p1-r3-handoff/handoff.json",
+  "required_migration": "Drain old publisher before staging existing modules; replace stopped p1 finisher with new r3 Job; keep gallery server alive",
+  "tests": {
+    "passed": 57,
+    "command": "pytest tests/natural_omni/test_campaign_report.py tests/natural_omni/test_campaign_delivery.py tests/natural_omni/test_campaign_finisher.py tests/natural_omni/test_campaign_gallery.py -q"
+  },
+  "files": {
+    "scripts/natural_omni/campaign_report.py": "56688d1dc2d26bbb5a02135a5b09d560f94f58b83bec56e06c25cb49b8aa3a8c",
+    "scripts/natural_omni/campaign_delivery.py": "d09afe013556f058182fceae26d53ff3f22449e0e54bb1d1102b86debf311f26",
+    "tests/natural_omni/test_campaign_report.py": "c4479d680f799ac615f5c045bcb8c466f10209df2a3f3a271ccd2a22376a9a91",
+    "tests/natural_omni/test_campaign_delivery.py": "22bafcff32d955d9ee2869af8c4dc71477626654b39b435a3fbe999bd1e7f277",
+    "docs/natural-omni-500x5-gallery-and-usage.md": "c740dd9553f4dd77d8ef90bf4242ee961fc9ec5a86f4ec7269c4296f966256a6",
+    "docs/natural-omni-500x5-delivery.md": "d384295fe8d046ded893a429d1a03db07444a6f4cc885d305abfabf4e08818f9",
+    "infra/natural-omni-500x5/finisher-r3-job.yaml": "8e731b4590981c59ae2600f76242a41426520cb013e4fe0c01d3549f2957fdb9"
+  }
+}

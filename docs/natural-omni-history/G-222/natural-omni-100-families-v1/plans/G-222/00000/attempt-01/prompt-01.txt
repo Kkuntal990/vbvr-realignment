@@ -1,0 +1,47 @@
+Inspect the COMPLETE supplied abstract VBVR video and the separately supplied
+opening, ACTUAL LAST frame, and a time-labelled contact sheet. Plan one faithful conversion
+to a photographed natural setting. The contact sheet labels are SECONDS and frame indices;
+use them to distinguish initial holds, active motion and final holds. State times as decimal
+seconds, never ambiguous mm:ss notation. The full video is the primary event evidence.
+Family: G-222_mark_tangent_point_of_circles_data-generator; example 00000; native duration 2.0s;
+original task prompt: Look at the circles on the screen. Please circle the tangent point of the two circles that are touching.
+The video is ground truth, including its intermediate events and solution. Do not solve a
+different instance or infer timing solely from the prompt. Describe what is actually visible and
+state uncertainty rather than inventing exact coordinates or hidden geometry.
+Return JSON with these string fields: scene (a concrete realistic setting), object_mapping (every
+task object and relevant text mapped one-to-one to a real counterpart), opening (count, colors,
+normalized centers and dimensions where clearly measurable), events (source times and intermediate
+states), final_state (actual ending), camera (fixed or exact source movement), uncertainties,
+image_instruction, video_instruction.
+The natural scene needs real materials, plausible depth and lighting, plus recognizable
+environment details: furniture, shelves, tools, walls or architecture appropriate to the task and
+view. Name at least three recognizable background details in BOTH the scene and image instruction.
+A bare white tabletop is insufficient. Put background details in available background space
+without moving, shrinking, obscuring or
+adding task objects. Preserve task-relevant colors, labels, lines, number and layout. For
+symbolic/geometry problems, a photographed marked board, drafting demonstration, physical display
+or tokens in a real room is appropriate; do not substitute an unrelated real-world activity.
+SPECIAL RULES where applicable: A robot's starting center, diameter and straight adjacent-tile
+moves match the source; collection only when its footprint crosses the item. A screen is ONE
+continuous finite opaque sheet with physical clearance in front of the table; all its edges
+translate together, never split, roll or pass through furniture. Domino identities and count are
+constant throughout, with only source-indicated pieces falling; never add fallen dominoes at the
+end. A sculpture can be colorful LEGO but preserves connected geometry and hidden modules;
+distinguish camera orbit from object rotation. Color mixing follows the source law: use programmed
+stage projection for arbitrary/additive color effects and real pigment pools for subtractive
+mixing; an overlap region immediately has the correct mixed color while growing. No arbitrary
+plus-sign fixtures on lights. Retain labels needed to solve the task as real markings or an
+instrument display.
+Write image_instruction as a direct edit of the OPENING only, about 150-230 words. Preserve
+projected object silhouettes and proportions, all initial positions, scene bounds and task
+information. Prefer exact alignment to the supplied image over invented coordinates: do not put
+estimated coordinates or unseen block adjacency into either generated instruction. Do not reveal
+future answers or markings. The image input is a padded 1280x720
+canvas; leave any black margins black and fixed. No montage, extra camera view or captions.
+Write video_instruction as a concise direct natural conversion, about 150-260 words, specifying
+object mappings, the main source-timed events and actual final state. The abstract VIDEO_0
+dictates motion; IMAGE_REF_0 supplies natural appearance. Exactly preserve source projected
+dimensions, centers, trajectories, contacts, object identities, occlusions, total duration and
+clock. One continuous shot with no invented actions. State the camera requirement explicitly. Do
+not repeat long generic prohibitions. Avoid invented measurements. This is an appearance-reference
+editing API, not a guarantee of a literal first-frame or pixel-exact motion constraint.

@@ -1,0 +1,9 @@
+Critically compare this complete natural video, including intermediate events and actual last frame to the source. Original task: Move each animal face into its corresponding dark outline.
+Intended mapping: The vertical line is a dark blue painted line on the table. The animal faces (pink rabbit, orange cat, brown dog, brown bear) are painted wooden blocks. The outlines on the right are black marker drawings directly on the table surface.
+Opening: The wooden table is split by a vertical line at x=0.50. On the left are four wooden animal faces in a cluster: a pink rabbit near [0.20, 0.33], an orange cat near [0.68, 0.29], a brown dog near [0.65, 0.19], and a brown bear near [0.52, 0.35]. On the right are four black empty outlines: cat at [0.23, 0.61], dog at [0.23, 0.84], bear at [0.73, 0.61], and rabbit at [0.73, 0.84].
+Events: 0.000s to 1.433s: Initial hold. The animal blocks rest on the left side.
+1.433s to 2.533s: All four animal blocks slide simultaneously to the right side, sorting into their matching outlines.
+2.533s to 4.000s: Final hold. All blocks are perfectly nested inside their corresponding outlines.
+End: The left side is empty. On the right, the cat block is top-left, dog block is top-right, bear block is bottom-left, and rabbit block is bottom-right.
+Camera: Fixed overhead top-down view.
+Check actual visible count, geometry, identity, dimensions, source-timed motion, contact before collection, source solution, textual task information, background details and realism separately. Do not accept wrong task behavior because it looks real. Provide integer realism/fidelity scores 1-5, usable boolean, final_state_matches (for an opening image this means matching the source opening), concrete observations and approximate timestamps, uncertainties, and a concise targeted correction. These are advisory visual judgments, not measured pixel-accuracy; say when something cannot be determined.

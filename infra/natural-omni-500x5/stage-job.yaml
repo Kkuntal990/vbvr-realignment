@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-omni-500x5-v1-stage
+  namespace: svcl-self-improve
+  labels:
+    app: natural-omni
+    run: natural-omni-500x5-v1
+    role: staging
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 172800
+  template:
+    metadata:
+      labels:
+        app: natural-omni
+        run: natural-omni-500x5-v1
+        role: staging
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu]
+              - key: kubernetes.io/arch
+                operator: In
+                values: [amd64]
+      containers:
+      - name: stage
+        image: docker.io/library/python@sha256:f5cf0344c9886ff24d34797578d5d7dd6e8911ae0fe5962bb55d0f89603ec361
+        command: [bash, /opt/omni-bootstrap/bootstrap.sh, stage]
+        resources:
+          requests: {cpu: '1', memory: 2Gi, ephemeral-storage: 3Gi}
+          limits: {cpu: '1', memory: 2Gi, ephemeral-storage: 3Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: bootstrap, mountPath: /opt/omni-bootstrap, readOnly: true}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: bootstrap
+        configMap: {name: natural-omni-500x5-v1-bootstrap}

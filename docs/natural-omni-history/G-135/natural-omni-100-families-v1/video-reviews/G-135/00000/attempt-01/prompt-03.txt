@@ -1,0 +1,7 @@
+Critically compare this complete natural video, including intermediate events and actual last frame to the source. Original task: A sequence of shapes arranged in a 'small-big-small' pattern. Circle the next shape in the candidate area that continues this 'small-big-small-big' pattern.
+Intended mapping: Blue shapes are blue wooden blocks (cubes for squares, cylinder for circle). Red circle is a red laser trace.
+Opening: Top row: small block at [0.25, 0.35], large block at [0.50, 0.35], small block at [0.75, 0.35]. Bottom row: large block at [0.25, 0.65], small block at [0.50, 0.65], large cylinder at [0.75, 0.65].
+Events: 0.00-0.36s: Initial hold. 0.36-1.06s: Red laser draws a circle expanding from the center of the bottom-left large block. 1.06-2.00s: Final hold with the red circle surrounding the block.
+End: Bottom-left large block is encircled by the red laser.
+Camera: Fixed top-down.
+Check actual visible count, geometry, identity, dimensions, source-timed motion, contact before collection, source solution, textual task information, background details and realism separately. Do not accept wrong task behavior because it looks real. Provide integer realism/fidelity scores 1-5, usable boolean, final_state_matches (for an opening image this means matching the source opening), concrete observations and approximate timestamps, uncertainties, and a concise targeted correction. These are advisory visual judgments, not measured pixel-accuracy; say when something cannot be determined.

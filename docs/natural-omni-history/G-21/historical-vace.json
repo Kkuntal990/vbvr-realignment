@@ -1,0 +1,160 @@
+{
+  "provenance_note": "Image prompts recovered verbatim from historical tool calls, not reconstructed from preparation templates. The tool did not expose a backend model ID. Each saved reference matches the corresponding VACE batch reference by SHA-256. Historical paths used the former repository name think-gen. O-15 billiards_table destination is confirmed by the copy command at session line 11122.",
+  "items": [
+    {
+      "family": "G-21",
+      "variant": "desk_screen",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Edit the abstract frame into a locked front-facing photograph of a real desk setup. Preserve exactly three stationary objects at the original lower centers: one yellow round desk object, one mint-green triangular object, and one yellow square object. Replace the upper gray rectangle with one opaque dark privacy screen at exactly the same position, width and height, suspended above them before descending.\nConstraints: exactly three objects plus one rectangular screen; same positions, sizes and left-to-right order; screen starts above objects\nAvoid: extra object, changed order, screen covering objects in first frame, illustration, CGI, text, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11337,
+        "call_id": "call_dFhRkRh9z6mqoj4wcUzYOSJQ",
+        "destination": "outputs/natural-vace-50/references/G-21/desk_screen.png"
+      },
+      "reference_sha256": "011d1de4afbafd5b9e51561e3011bb5df3f05457bfb5987749881586ea0e7473",
+      "abstract_video_sha256": "d73e780d10d98cb173ac7c47af1889365b88dd472301590f1b4de6876bb0a257",
+      "control_video_sha256": "a8b918510455f56953e2c3be6a3efcc75b554f51abd212d6ebbcbba0adf9549b",
+      "video_prompt": "Photorealistic documentary video of three real desk objects beneath a descending dark privacy screen. Exactly three stationary objects remain fixed while one opaque rectangular occluder moves vertically downward along the exact control trajectory, passes in front of all three objects, and exits the frame. Preserve identities, positions, and visibility order. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 65,
+        "native_frames": 64,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260825
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/G-21/00/variants/desk_screen"
+    },
+    {
+      "family": "G-21",
+      "variant": "theatre_curtain",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Turn the input into a locked frontal theatre photograph. Preserve exactly three stage props at their original centers: a yellow circular prop, mint-green triangular prop, and yellow square prop. Replace the upper gray rectangle with one opaque dark charcoal theatre curtain panel of the exact original dimensions, currently raised above the props.\nConstraints: exact three props, original order and positions, one rectangular occluder above, no people\nAvoid: curtain already covering props, extra scenery, changed shapes or colors, illustration, CGI, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11337,
+        "call_id": "call_dFhRkRh9z6mqoj4wcUzYOSJQ",
+        "destination": "outputs/natural-vace-50/references/G-21/theatre_curtain.png"
+      },
+      "reference_sha256": "c7cc81e77e2791a332d7b2f469af46e3c52fbf66c1b48ae7c73d752d3b1d2091",
+      "abstract_video_sha256": "d73e780d10d98cb173ac7c47af1889365b88dd472301590f1b4de6876bb0a257",
+      "control_video_sha256": "a8b918510455f56953e2c3be6a3efcc75b554f51abd212d6ebbcbba0adf9549b",
+      "video_prompt": "Photorealistic documentary video of three stage props beneath a descending black theatre curtain. Exactly three stationary objects remain fixed while one opaque rectangular occluder moves vertically downward along the exact control trajectory, passes in front of all three objects, and exits the frame. Preserve identities, positions, and visibility order. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 65,
+        "native_frames": 64,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260826
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/G-21/00/variants/theatre_curtain"
+    },
+    {
+      "family": "G-21",
+      "variant": "shop_shutter",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Edit the input into a locked straight-on photograph of a minimalist shop display. Preserve exactly three products at the original lower centers: yellow round package, mint triangular package, yellow square package. Replace the upper gray rectangle with one dark metal security shutter panel at exactly the same position and dimensions, fully raised above the products.\nConstraints: exactly three products, same order and geometry, one rectangular shutter above\nAvoid: brands, labels, extra products, shutter covering objects initially, illustration, CGI, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11344,
+        "call_id": "call_Ow7nVUs0Sxd7gUWM8vEfVld4",
+        "destination": "outputs/natural-vace-50/references/G-21/shop_shutter.png"
+      },
+      "reference_sha256": "f7ea558f0c5957d4973bbbb1b80f23c1902505e76c5bbe4418f5cd7d47c63e80",
+      "abstract_video_sha256": "d73e780d10d98cb173ac7c47af1889365b88dd472301590f1b4de6876bb0a257",
+      "control_video_sha256": "a8b918510455f56953e2c3be6a3efcc75b554f51abd212d6ebbcbba0adf9549b",
+      "video_prompt": "Photorealistic documentary video of three products behind a descending dark shop security shutter. Exactly three stationary objects remain fixed while one opaque rectangular occluder moves vertically downward along the exact control trajectory, passes in front of all three objects, and exits the frame. Preserve identities, positions, and visibility order. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 65,
+        "native_frames": 64,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260827
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/G-21/00/variants/shop_shutter"
+    },
+    {
+      "family": "G-21",
+      "variant": "lab_scanner",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Edit the input into a locked front-view laboratory photograph. Preserve exactly three physical calibration samples at the original lower centers: yellow circular puck, mint triangular prism, yellow square block. Replace the upper gray rectangle with a single opaque dark scanner shield of identical position, width and height, held above the samples.\nConstraints: exactly three samples, original colors/order/positions, one rectangular shield above\nAvoid: added equipment in front, changed shapes, shield covering samples, illustration, CGI, text, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11344,
+        "call_id": "call_Ow7nVUs0Sxd7gUWM8vEfVld4",
+        "destination": "outputs/natural-vace-50/references/G-21/lab_scanner.png"
+      },
+      "reference_sha256": "0108511c3f339e01d2c072e206a6e021f7c112fb08439c7be116043cd74dde34",
+      "abstract_video_sha256": "d73e780d10d98cb173ac7c47af1889365b88dd472301590f1b4de6876bb0a257",
+      "control_video_sha256": "a8b918510455f56953e2c3be6a3efcc75b554f51abd212d6ebbcbba0adf9549b",
+      "video_prompt": "Photorealistic documentary video of three laboratory samples beneath a moving opaque scanner shield. Exactly three stationary objects remain fixed while one opaque rectangular occluder moves vertically downward along the exact control trajectory, passes in front of all three objects, and exits the frame. Preserve identities, positions, and visibility order. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 65,
+        "native_frames": 64,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260828
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/G-21/00/variants/lab_scanner"
+    },
+    {
+      "family": "G-21",
+      "variant": "warehouse_door",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Edit the input into a locked front-facing warehouse photograph. Preserve exactly three parcels at the original lower centers: one yellow round parcel, one mint-green triangular parcel, and one yellow square parcel. Replace the upper gray rectangle with one opaque dark rolling warehouse door panel at precisely the same initial position and dimensions, raised above the parcels.\nConstraints: exactly three parcels, same order/position/size, one rectangular door above\nAvoid: people, forklifts, extra boxes, door covering parcels initially, illustration, CGI, text, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11351,
+        "call_id": "call_bGX8dIqb01WR9cSZtF55bUBW",
+        "destination": "outputs/natural-vace-50/references/G-21/warehouse_door.png"
+      },
+      "reference_sha256": "63227ee5287a81d022ddb66a30b01719e9f19429803bc8dcfa5a9f86861b0839",
+      "abstract_video_sha256": "d73e780d10d98cb173ac7c47af1889365b88dd472301590f1b4de6876bb0a257",
+      "control_video_sha256": "a8b918510455f56953e2c3be6a3efcc75b554f51abd212d6ebbcbba0adf9549b",
+      "video_prompt": "Photorealistic documentary video of three colored parcels behind a descending warehouse door panel. Exactly three stationary objects remain fixed while one opaque rectangular occluder moves vertically downward along the exact control trajectory, passes in front of all three objects, and exits the frame. Preserve identities, positions, and visibility order. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 65,
+        "native_frames": 64,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260829
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/G-21/00/variants/warehouse_door"
+    }
+  ]
+}

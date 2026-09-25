@@ -1,0 +1,13 @@
+Critically compare this complete natural video, including intermediate events and actual last frame to the source. Original task: Delete the symbol ♥ at position 4 from the sequence. First, fade out the symbol at position 4 and all symbols to its right. Then, remove the symbol at position 4. Finally, make all the symbols that were originally to the right of position 4 reappear and smoothly shift left to close the gap.
+
+Intended mapping: The sequence of abstract symbols corresponds to brightly illuminated digital shapes rendered on the touchscreen tablet. The top and bottom black bars are the physical bezels of the tablet.
+Opening: Six digital shapes are aligned horizontally on the screen. From left to right: a solid blue triangle [0.50, 0.21], a teal diamond outline [0.50, 0.31], a yellow triangle outline [0.50, 0.41], a solid green heart [0.50, 0.51], a solid red star [0.50, 0.61], and a solid purple right-pointing triangle [0.50, 0.71]. Each shape occupies a roughly 0.05x0.05 bounding box.
+Events: 0.0s to 0.5s: All six shapes hold their starting positions. 
+0.5s: The red star and purple right-triangle instantly vanish. 
+0.5s to 1.2s: The green heart gradually fades to complete transparency. 
+1.3s: The red star and purple right-triangle instantly reappear at their original coordinates. 
+1.3s to 2.0s: The red star and purple right-triangle slide leftwards simultaneously to fill the empty space. 
+2.0s to 2.3s: The five remaining shapes hold their new condensed formation.
+End: Five digital shapes form a continuous horizontal row: solid blue triangle, teal diamond outline, yellow triangle outline, solid red star, and solid purple right-pointing triangle.
+Camera: Fixed overhead camera, maintaining a stable top-down view of the desk and screen.
+Check actual visible count, geometry, identity, dimensions, source-timed motion, contact before collection, source solution, textual task information, background details and realism separately. Do not accept wrong task behavior because it looks real. Provide integer realism/fidelity scores 1-5, usable boolean, final_state_matches (for an opening image this means matching the source opening), concrete observations and approximate timestamps, uncertainties, and a concise targeted correction. These are advisory visual judgments, not measured pixel-accuracy; say when something cannot be determined.

@@ -1,0 +1,38 @@
+{
+  "decision": "rejected_as_corrected_video",
+  "model": "gemini-omni-1.1-flash",
+  "seed": 202,
+  "improvement": "A complete robot body is visible from frame0; sampled frames do not show the prior small-disk-to-large-robot transition. No abstract yellow guide dot is visible in the sampled output.",
+  "violations": [
+    "Robot is about1.9tiles wide instead of reference about0.75tile; opening center is shifted right and up from the green tile center.",
+    "A raised turret replaces the selected flat-top design from the opening frame.",
+    "Four paper balls appear initially: an extra peach paper is present around column2 row6.",
+    "Robot begins descending during the required opening hold.",
+    "Peach paper is pushed well away from its original position and is still visible in front of the bumper at1.25seconds.",
+    "Motion and pickup timing differ from ground truth; coral remains visible at3.5seconds.",
+    "Robot has not reached the destination center at5seconds and continues moving during the required final hold."
+  ],
+  "manual_sample_times": [
+    0,
+    0.25,
+    0.5,
+    0.875,
+    1.0625,
+    1.25,
+    1.75,
+    2.375,
+    2.75,
+    3.3125,
+    3.5,
+    4.0625,
+    4.5,
+    5,
+    5.5,
+    5.95
+  ],
+  "limitation": "Manual review of16 decoded time samples and full-resolution opening/pickup frames; not an exhaustive framewise trajectory measurement.",
+  "delivery": "delivery/robot-home-seed-202-omni11-attempt-07.mp4",
+  "media_verification": "diagnostics/attempt-07/verification.json",
+  "source_sha256": "3ac38d65e982b4828a69f857f6b2260724f6b979eaa72e7bf06404c27a5505d0",
+  "reference_sha256": "b04b826a1af99376b66959cf896982184a5fef298e3fe11564a9e087d42116cd"
+}

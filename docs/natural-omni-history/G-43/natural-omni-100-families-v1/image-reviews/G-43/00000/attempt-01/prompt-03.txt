@@ -1,0 +1,7 @@
+Critically compare this natural opening image; do not penalize it for lacking the later answer to the source. Original task: The scene shows a floorplan with multiple rooms. Identify the kitchen and draw a green rectangular box around it to highlight it.
+Intended mapping: Floorplan lines -> printed architectural drawing; furniture/appliance symbols -> printed blueprint icons; green box -> green marker outline.
+Opening: A 2x2 printed floorplan grid. Top-left, top-right, and bottom-left rooms contain bed symbols. The bottom-right room contains kitchen symbols (sink, stove, counter).
+Events: 0.0s to 0.7s: Initial static hold. 0.7s to 1.5s: A green marker outline progressively draws itself around the perimeter of the bottom-right kitchen. 1.5s to 2.8s: Final static hold.
+End: The bottom-right kitchen is fully outlined by a thick green marker rectangle.
+Camera: Fixed top-down perspective.
+Check actual visible count, geometry, identity, dimensions, source-timed motion, contact before collection, source solution, textual task information, background details and realism separately. Do not accept wrong task behavior because it looks real. Provide integer realism/fidelity scores 1-5, usable boolean, final_state_matches (for an opening image this means matching the source opening), concrete observations and approximate timestamps, uncertainties, and a concise targeted correction. These are advisory visual judgments, not measured pixel-accuracy; say when something cannot be determined.

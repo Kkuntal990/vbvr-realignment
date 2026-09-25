@@ -1,0 +1,482 @@
+{
+  "experiment": {
+    "scope": "Four additional robot-home video variants; only generation_config.seed changes.",
+    "model": "gemini-omni-1.1-flash",
+    "api_seed_reference": "https://ai.google.dev/api/interactions-api",
+    "seed_semantics": "Requested API decoding seeds. Same-seed video reproducibility has not been tested.",
+    "approved_image_sha256": "92d07e6572414e9e8ecf4d078b3e9dc99489bb84c814d3bfbadaf1c5b2602fde",
+    "source_video_sha256": "3ac38d65e982b4828a69f857f6b2260724f6b979eaa72e7bf06404c27a5505d0",
+    "prompt_sha256": "b2d691545e936351dedd9a60b62de4b12f4e12fdfad373354764f05bc3092fb8",
+    "variants": [
+      {
+        "seed": 101,
+        "attempts": [
+          5,
+          9
+        ],
+        "status": "completed",
+        "selected_attempt": "attempt-09",
+        "output": "delivery/robot-home-seed-101.mp4",
+        "output_sha256": "76b52de0a3178cc9b75c659a8151651d8e8e9b39fe1e68975bdbcb02fb78fde6"
+      },
+      {
+        "seed": 202,
+        "attempts": [
+          6,
+          10
+        ],
+        "status": "completed",
+        "selected_attempt": "attempt-10",
+        "output": "delivery/robot-home-seed-202.mp4",
+        "output_sha256": "4a6356e77cec14df33da356ce78d4eeec85a3ab7029130aa7d156c016e68b05f"
+      },
+      {
+        "seed": 303,
+        "attempts": [
+          7
+        ],
+        "status": "completed",
+        "selected_attempt": "attempt-07",
+        "output": "delivery/robot-home-seed-303.mp4",
+        "output_sha256": "850aff2a5295befac18cdb7eff7c030b76b495bc588522e2ec918ecb32810512"
+      },
+      {
+        "seed": 404,
+        "attempts": [
+          8
+        ],
+        "status": "completed",
+        "selected_attempt": "attempt-08",
+        "output": "delivery/robot-home-seed-404.mp4",
+        "output_sha256": "2d66277407ef4dbfe3b5a37fe22cc59dbff0140bc2d7c84810f683a0594b6141"
+      }
+    ]
+  },
+  "results": {
+    "scope": "Four additional robot-home video variants; only generation_config.seed changes.",
+    "model": "gemini-omni-1.1-flash",
+    "seed_semantics": "Requested API decoding seeds. Same-seed video reproducibility has not been tested.",
+    "variants": [
+      {
+        "seed": 101,
+        "attempts": [
+          {
+            "attempt": 5,
+            "request_sha256": "ab639d2b3b297a4fbf0eae3a917d2355590b10bff5b79a7d9c3ec201d75ff0d1",
+            "status": "request_failed_or_unknown",
+            "model": "gemini-omni-1.1-flash",
+            "kind": "video",
+            "started_at_utc": "2026-09-08T01:07:23Z",
+            "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+          },
+          {
+            "attempt": 9,
+            "request_sha256": "ab639d2b3b297a4fbf0eae3a917d2355590b10bff5b79a7d9c3ec201d75ff0d1",
+            "status": "completed",
+            "model": "gemini-omni-1.1-flash",
+            "kind": "video",
+            "started_at_utc": "2026-09-08T01:15:27Z",
+            "interaction_id": "v1_Chc4R0dmYXRyWkJhVDZxdHNQd3B2YXlRcxIXOEdHZmF0clpCYVQ2cXRzUHdwdmF5UXM",
+            "api_status": "completed",
+            "usage": {
+              "total_tokens": 72142,
+              "total_input_tokens": 35108,
+              "input_tokens_by_modality": [
+                {
+                  "modality": "video",
+                  "tokens": 33120
+                },
+                {
+                  "modality": "text",
+                  "tokens": 888
+                },
+                {
+                  "modality": "image",
+                  "tokens": 1100
+                }
+              ],
+              "total_cached_tokens": 0,
+              "total_output_tokens": 36345,
+              "output_tokens_by_modality": [
+                {
+                  "modality": "video",
+                  "tokens": 34752
+                }
+              ],
+              "total_tool_use_tokens": 0,
+              "total_thought_tokens": 689,
+              "raw_prompt_token": 46642,
+              "model_invocation_token_counts": [
+                {
+                  "prompt_tokens_details": [
+                    {
+                      "modality": "text",
+                      "tokens": 2701
+                    },
+                    {
+                      "modality": "image",
+                      "tokens": 1100
+                    }
+                  ],
+                  "candidates_tokens_details": [
+                    {
+                      "modality": "text",
+                      "tokens": 1599
+                    }
+                  ],
+                  "thoughts_tokens_details": [
+                    {
+                      "modality": "text",
+                      "tokens": 689
+                    }
+                  ]
+                }
+              ]
+            },
+            "elapsed_s": 65.0,
+            "output": "/Users/kuntalkokate/svcl-projects/vbvr-natural-omni-v2v-codex/outputs/natural-omni-robot-home/videos/G-12/natural_reference/attempt-09/raw.mp4",
+            "output_sha256": "76b52de0a3178cc9b75c659a8151651d8e8e9b39fe1e68975bdbcb02fb78fde6",
+            "output_bytes": 511650,
+            "output_mime_type": "video/mp4"
+          }
+        ],
+        "status": "completed",
+        "video": "delivery/robot-home-seed-101.mp4",
+        "selected_attempt": "attempt-09",
+        "sha256": "76b52de0a3178cc9b75c659a8151651d8e8e9b39fe1e68975bdbcb02fb78fde6",
+        "stream": {
+          "width": 1280,
+          "height": 720,
+          "fps": 24.0,
+          "duration": 6.0,
+          "frames": 144,
+          "codec": "h264",
+          "pixel_format": "yuv420p"
+        },
+        "full_decode": true,
+        "review": {
+          "decision": "fidelity_errors",
+          "review_method": "Manual inspection of 12 timeline frames and the uncropped opening; no frame-by-frame semantic certification.",
+          "note": "Opening layout is retained, but robot grows/redesigns during motion; peach is pushed, pickups are late, and destination arrival occurs after the required 5s.",
+          "observations": [
+            "Opening retains one small robot, both colored tiles and three paper balls in the source cells.",
+            "Robot is visibly larger and gains a raised sensor during motion.",
+            "Peach paper is pushed ahead and remains visible at 1.5 seconds; lavender remains visible at 2.375 seconds and coral at 3.5 seconds.",
+            "Later positions lag or deviate from the source. At 5 seconds the robot is still below the target; at the ending it is approximately over the target with all paper absent."
+          ]
+        }
+      },
+      {
+        "seed": 202,
+        "attempts": [
+          {
+            "attempt": 6,
+            "request_sha256": "f8a0e8255cba372056adf2c412ee8ffb9fa91f0dc341a0e8baa9756e32cd609e",
+            "status": "request_failed_or_unknown",
+            "model": "gemini-omni-1.1-flash",
+            "kind": "video",
+            "started_at_utc": "2026-09-08T01:07:23Z",
+            "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+          },
+          {
+            "attempt": 10,
+            "request_sha256": "f8a0e8255cba372056adf2c412ee8ffb9fa91f0dc341a0e8baa9756e32cd609e",
+            "status": "completed",
+            "model": "gemini-omni-1.1-flash",
+            "kind": "video",
+            "started_at_utc": "2026-09-08T01:16:45Z",
+            "interaction_id": "v1_ChdSbUtmYXJmZ0xzNzhxdHNQaTRYcGtBNBIXUm1LZmFyZmdMczc4cXRzUGk0WHBrQTQ",
+            "api_status": "completed",
+            "usage": {
+              "total_tokens": 71556,
+              "total_input_tokens": 35108,
+              "input_tokens_by_modality": [
+                {
+                  "modality": "video",
+                  "tokens": 33120
+                },
+                {
+                  "modality": "text",
+                  "tokens": 888
+                },
+                {
+                  "modality": "image",
+                  "tokens": 1100
+                }
+              ],
+              "total_cached_tokens": 0,
+              "total_output_tokens": 35971,
+              "output_tokens_by_modality": [
+                {
+                  "modality": "video",
+                  "tokens": 34752
+                }
+              ],
+              "total_tool_use_tokens": 0,
+              "total_thought_tokens": 477,
+              "raw_prompt_token": 45535,
+              "model_invocation_token_counts": [
+                {
+                  "prompt_tokens_details": [
+                    {
+                      "modality": "text",
+                      "tokens": 2701
+                    },
+                    {
+                      "modality": "image",
+                      "tokens": 1100
+                    }
+                  ],
+                  "candidates_tokens_details": [
+                    {
+                      "modality": "text",
+                      "tokens": 1225
+                    }
+                  ],
+                  "thoughts_tokens_details": [
+                    {
+                      "modality": "text",
+                      "tokens": 477
+                    }
+                  ]
+                }
+              ]
+            },
+            "elapsed_s": 74.08,
+            "output": "/Users/kuntalkokate/svcl-projects/vbvr-natural-omni-v2v-codex/outputs/natural-omni-robot-home/videos/G-12/natural_reference/attempt-10/raw.mp4",
+            "output_sha256": "4a6356e77cec14df33da356ce78d4eeec85a3ab7029130aa7d156c016e68b05f",
+            "output_bytes": 530258,
+            "output_mime_type": "video/mp4"
+          }
+        ],
+        "status": "completed",
+        "video": "delivery/robot-home-seed-202.mp4",
+        "selected_attempt": "attempt-10",
+        "sha256": "4a6356e77cec14df33da356ce78d4eeec85a3ab7029130aa7d156c016e68b05f",
+        "stream": {
+          "width": 1280,
+          "height": 720,
+          "fps": 24.0,
+          "duration": 6.0,
+          "frames": 144,
+          "codec": "h264",
+          "pixel_format": "yuv420p"
+        },
+        "full_decode": true,
+        "review": {
+          "decision": "fidelity_errors",
+          "review_method": "Manual inspection of 12 timeline frames and the uncropped opening; no frame-by-frame semantic certification.",
+          "note": "Opening layout and approximate final target position are retained, but robot grows, peach is pushed until near lavender, and pickup timing differs from the source.",
+          "observations": [
+            "Opening retains one small robot, both colored tiles and three paper balls.",
+            "Robot grows and changes design after the opening.",
+            "Peach remains visible in front of the robot at 2 seconds, close to the lavender paper; the source collected peach at 1.25 seconds.",
+            "Coral remains visible in front of the robot at 3.5 seconds.",
+            "Robot is approximately over the destination at 5 seconds and at the ending, with no paper remaining. Intermediate timing and positions are not source-equivalent."
+          ]
+        }
+      },
+      {
+        "seed": 303,
+        "attempts": [
+          {
+            "attempt": 7,
+            "request_sha256": "2fb0b170c5bc8d1ffe6f6fd93049e91c2ed6376c612ffe87baa44b2c1db695df",
+            "status": "completed",
+            "model": "gemini-omni-1.1-flash",
+            "kind": "video",
+            "started_at_utc": "2026-09-08T01:11:33Z",
+            "interaction_id": "v1_ChdtV0dmYXI2bUdmZlF6N0lQdzhmaHlROBIXbVdHZmFyNm1HZmZRejdJUHc4Zmh5UTg",
+            "api_status": "completed",
+            "usage": {
+              "total_tokens": 71696,
+              "total_input_tokens": 35108,
+              "input_tokens_by_modality": [
+                {
+                  "modality": "image",
+                  "tokens": 1100
+                },
+                {
+                  "modality": "text",
+                  "tokens": 888
+                },
+                {
+                  "modality": "video",
+                  "tokens": 33120
+                }
+              ],
+              "total_cached_tokens": 0,
+              "total_output_tokens": 36014,
+              "output_tokens_by_modality": [
+                {
+                  "modality": "video",
+                  "tokens": 34752
+                }
+              ],
+              "total_tool_use_tokens": 0,
+              "total_thought_tokens": 574,
+              "raw_prompt_token": 45664,
+              "model_invocation_token_counts": [
+                {
+                  "prompt_tokens_details": [
+                    {
+                      "modality": "text",
+                      "tokens": 2701
+                    },
+                    {
+                      "modality": "image",
+                      "tokens": 1100
+                    }
+                  ],
+                  "candidates_tokens_details": [
+                    {
+                      "modality": "text",
+                      "tokens": 1268
+                    }
+                  ],
+                  "thoughts_tokens_details": [
+                    {
+                      "modality": "text",
+                      "tokens": 574
+                    }
+                  ]
+                }
+              ]
+            },
+            "elapsed_s": 212.65,
+            "output": "/Users/kuntalkokate/svcl-projects/vbvr-natural-omni-v2v-codex/outputs/natural-omni-robot-home/videos/G-12/natural_reference/attempt-07/raw.mp4",
+            "output_sha256": "850aff2a5295befac18cdb7eff7c030b76b495bc588522e2ec918ecb32810512",
+            "output_bytes": 534923,
+            "output_mime_type": "video/mp4"
+          }
+        ],
+        "status": "completed",
+        "video": "delivery/robot-home-seed-303.mp4",
+        "selected_attempt": "attempt-07",
+        "sha256": "850aff2a5295befac18cdb7eff7c030b76b495bc588522e2ec918ecb32810512",
+        "stream": {
+          "width": 1280,
+          "height": 720,
+          "fps": 24.0,
+          "duration": 6.0,
+          "frames": 144,
+          "codec": "h264",
+          "pixel_format": "yuv420p"
+        },
+        "full_decode": true,
+        "review": {
+          "decision": "fidelity_errors",
+          "review_method": "Manual inspection of 12 timeline frames and the uncropped opening; no frame-by-frame semantic certification.",
+          "note": "Extra robot-like disk at the opening, enlarged/misplaced robot, paper pushed or displaced, and delayed route and final arrival.",
+          "observations": [
+            "Opening has a large robot at column 2 alongside a smaller round object on the original start tile.",
+            "Peach paper remains visible ahead of the robot at 1.5 and 2 seconds, after its required 1.25-second pickup.",
+            "Lavender paper remains visible at 2.375 seconds and later changes position before disappearing.",
+            "Coral paper is displaced and still visible at 3.5 seconds.",
+            "Robot is still below the destination at 5 seconds and moves during the required final hold. All paper is absent at the ending."
+          ]
+        }
+      },
+      {
+        "seed": 404,
+        "attempts": [
+          {
+            "attempt": 8,
+            "request_sha256": "52c7d5272b5dbc60363cc5d101355f4372af4bb2d843f8eb693dc80fba645191",
+            "status": "completed",
+            "model": "gemini-omni-1.1-flash",
+            "kind": "video",
+            "started_at_utc": "2026-09-08T01:14:13Z",
+            "interaction_id": "v1_Chd6bUdmYXNHcE5hZl9xdHNQbk5XcGtBRRIXem1HZmFzR3BOYWZfcXRzUG5OV3BrQUU",
+            "api_status": "completed",
+            "usage": {
+              "total_tokens": 71953,
+              "total_input_tokens": 35108,
+              "input_tokens_by_modality": [
+                {
+                  "modality": "image",
+                  "tokens": 1100
+                },
+                {
+                  "modality": "text",
+                  "tokens": 888
+                },
+                {
+                  "modality": "video",
+                  "tokens": 33120
+                }
+              ],
+              "total_cached_tokens": 0,
+              "total_output_tokens": 36092,
+              "output_tokens_by_modality": [
+                {
+                  "modality": "video",
+                  "tokens": 34752
+                }
+              ],
+              "total_tool_use_tokens": 0,
+              "total_thought_tokens": 753,
+              "raw_prompt_token": 45892,
+              "model_invocation_token_counts": [
+                {
+                  "prompt_tokens_details": [
+                    {
+                      "modality": "text",
+                      "tokens": 2701
+                    },
+                    {
+                      "modality": "image",
+                      "tokens": 1100
+                    }
+                  ],
+                  "candidates_tokens_details": [
+                    {
+                      "modality": "text",
+                      "tokens": 1346
+                    }
+                  ],
+                  "thoughts_tokens_details": [
+                    {
+                      "modality": "text",
+                      "tokens": 753
+                    }
+                  ]
+                }
+              ]
+            },
+            "elapsed_s": 106.84,
+            "output": "/Users/kuntalkokate/svcl-projects/vbvr-natural-omni-v2v-codex/outputs/natural-omni-robot-home/videos/G-12/natural_reference/attempt-08/raw.mp4",
+            "output_sha256": "2d66277407ef4dbfe3b5a37fe22cc59dbff0140bc2d7c84810f683a0594b6141",
+            "output_bytes": 533988,
+            "output_mime_type": "video/mp4"
+          }
+        ],
+        "status": "completed",
+        "video": "delivery/robot-home-seed-404.mp4",
+        "selected_attempt": "attempt-08",
+        "sha256": "2d66277407ef4dbfe3b5a37fe22cc59dbff0140bc2d7c84810f683a0594b6141",
+        "stream": {
+          "width": 1280,
+          "height": 720,
+          "fps": 24.0,
+          "duration": 6.0,
+          "frames": 144,
+          "codec": "h264",
+          "pixel_format": "yuv420p"
+        },
+        "full_decode": true,
+        "review": {
+          "decision": "fidelity_errors",
+          "review_method": "Manual inspection of 12 timeline frames and the uncropped opening; no frame-by-frame semantic certification.",
+          "note": "Terracotta destination tile is missing. Robot grows during motion, pushes peach paper, and follows incorrect pickup and route timing.",
+          "observations": [
+            "The terracotta destination tile is absent from the opening and sampled later frames.",
+            "Robot starts small on the green tile but grows and changes design during movement.",
+            "Peach remains visible ahead of the robot at 1.5 seconds; lavender is still visible beneath it at 2.375 seconds; coral remains visible at 3.5 seconds.",
+            "The rightward route and coral approach differ from the ground truth. All paper is absent at the end."
+          ]
+        }
+      }
+    ]
+  }
+}

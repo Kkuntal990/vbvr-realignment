@@ -1,0 +1,58 @@
+# Publication-only deployment. Do not apply until root verifies this code revision and
+# restarts the independent publisher with gallery v4's completion handoff enabled.
+# Existing controller, gallery HTTP server, source data and old Jobs stay unchanged.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-omni-500x5-v1-finisher-p1
+  namespace: svcl-self-improve
+  labels:
+    app: natural-omni
+    run: natural-omni-500x5-v1
+    role: finisher
+    publication-revision: p1
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 604800
+  template:
+    metadata:
+      labels:
+        app: natural-omni
+        run: natural-omni-500x5-v1
+        role: finisher
+        publication-revision: p1
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu]
+              - key: kubernetes.io/arch
+                operator: In
+                values: [amd64]
+      containers:
+      - name: finisher
+        image: docker.io/library/python@sha256:f5cf0344c9886ff24d34797578d5d7dd6e8911ae0fe5962bb55d0f89603ec361
+        command: [bash, /opt/omni-finisher/finisher-bootstrap.sh]
+        env:
+        - {name: PYTHONUNBUFFERED, value: '1'}
+        - {name: OMP_NUM_THREADS, value: '1'}
+        - {name: OPENBLAS_NUM_THREADS, value: '1'}
+        - {name: MKL_NUM_THREADS, value: '1'}
+        resources:
+          requests: {cpu: '4', memory: 8Gi, ephemeral-storage: 4Gi}
+          limits: {cpu: '4', memory: 8Gi, ephemeral-storage: 4Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: finisher-bootstrap, mountPath: /opt/omni-finisher, readOnly: true}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: finisher-bootstrap
+        configMap: {name: natural-omni-500x5-v1-finisher-p1}

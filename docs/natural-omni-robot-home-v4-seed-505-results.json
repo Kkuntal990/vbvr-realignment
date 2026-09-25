@@ -1,0 +1,77 @@
+{
+  "reference_unchanged": true,
+  "source_video_unchanged": true,
+  "reference_sha256": "d4caadde5c60a0870908be1688dd59a1430f6e87e588b373b391a3a16b29523c",
+  "video": {
+    "decision": "rejected_for_ground_truth_inaccuracies",
+    "model": "gemini-omni-1.1-flash",
+    "seed": 505,
+    "attempt": 2,
+    "path": "delivery/robot-home-seed-505-omni11-attempt-02.mp4",
+    "prompt": "prompts/G-12/natural_reference-attempt-02-seed-505.txt",
+    "observations": [
+      "The opening robot is approximately 1.8\u20132.0 tile sides in diameter and centered near column 2 row 3\u20134, rather than one tile wide on the green starting tile. It has a raised top feature absent from the approved flat-top reference. Size is visually estimated, not a segmentation measurement.",
+      "Exactly three papers appear in the opening samples, but the peach paper is misplaced near column 2 row 6 rather than row 3.",
+      "The peach paper is still visible at 1.25s and lavender at 2.375s, missing their source pickup times; both disappear later.",
+      "The robot does not traverse the full rightward leg to column 7. Additional samples from 3.5\u20134.0s show coral sliding left across multiple tiles toward the vacuum, rather than the vacuum passing over its fixed source position.",
+      "All papers are absent in the ending samples, with no observed reappearance or extra colored tile. This improves object count and floor stability over attempt 01 in the reviewed samples.",
+      "The robot continues moving during 5\u20136s rather than holding at the exact destination from 5s. The oversized body obscures the destination tile."
+    ],
+    "review_method": "16 timeline samples and 6 additional samples around coral pickup; not exhaustive per-frame measurement. Full file decoded successfully.",
+    "timeline": "diagnostics/attempt-02/timeline.jpg",
+    "coral_contact": "diagnostics/attempt-02/coral-contact.jpg"
+  },
+  "verification": {
+    "model": "gemini-omni-1.1-flash",
+    "seed": 505,
+    "stream": {
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "duration": 6.0,
+      "frames": 144,
+      "codec": "h264",
+      "pixel_format": "yuv420p"
+    },
+    "sha256": "80e550734b8e85a86aae15b490dbfc929c651d51f1022557947eb48d1d492e55",
+    "raw_delivery_byte_identical": true,
+    "full_decode": "passed",
+    "manual_review": "rejected_for_ground_truth_inaccuracies",
+    "delivery": "delivery/robot-home-seed-505-omni11-attempt-02.mp4",
+    "sample_times": [
+      0,
+      0.25,
+      0.5,
+      0.875,
+      1.0625,
+      1.25,
+      1.75,
+      2.375,
+      2.75,
+      3.3125,
+      3.5,
+      4.0625,
+      4.5,
+      5,
+      5.5,
+      5.95
+    ],
+    "observations": [
+      "The opening robot is approximately 1.8\u20132.0 tile sides in diameter and centered near column 2 row 3\u20134, rather than one tile wide on the green starting tile. It has a raised top feature absent from the approved flat-top reference. Size is visually estimated, not a segmentation measurement.",
+      "Exactly three papers appear in the opening samples, but the peach paper is misplaced near column 2 row 6 rather than row 3.",
+      "The peach paper is still visible at 1.25s and lavender at 2.375s, missing their source pickup times; both disappear later.",
+      "The robot does not traverse the full rightward leg to column 7. Additional samples from 3.5\u20134.0s show coral sliding left across multiple tiles toward the vacuum, rather than the vacuum passing over its fixed source position.",
+      "All papers are absent in the ending samples, with no observed reappearance or extra colored tile. This improves object count and floor stability over attempt 01 in the reviewed samples.",
+      "The robot continues moving during 5\u20136s rather than holding at the exact destination from 5s. The oversized body obscures the destination tile."
+    ],
+    "additional_sample_times": [
+      3.5,
+      3.6,
+      3.7,
+      3.8,
+      3.9,
+      4.0
+    ]
+  },
+  "comparison_limit": "Both prompt and seed changed, so differences cannot be attributed to either variable alone."
+}

@@ -1,0 +1,10 @@
+Critically compare this natural opening image; do not penalize it for lacking the later answer to the source. Original task: The scene shows a 10x10 grid with a green start square (containing an orange circular agent), a red end square, and multiple blue rectangular blocks. Starting from the green start square, the agent can move to adjacent cells (up, down, left, right) each step. The goal is to move the agent to the red end square along the shortest path that passes through all blue blocks (the agent must visit every blue block before reaching the red end square).
+Intended mapping: 10x10 grid: drawn lines; Green start: green-painted cell; Red end: red-painted cell; Blue blocks: blue-painted cells; Orange agent: orange wooden puck.
+Opening: Grid centered. Red cell: row 2, col 6. Blue cells: row 4, cols 4-5; row 6, col 10. Green cell: row 4, col 6, holding the orange puck.
+Events: 0.0-0.8s: Puck slides left to cover the two blue cells in row 4.
+0.8-2.6s: Puck slides right to the grid's right edge, then down to the blue cell at row 6, col 10.
+2.6-4.0s: Puck slides left to col 6, then up to the red cell.
+4.0-5.0s: Puck rests on the red cell.
+End: Orange puck stationary on the red cell. All other elements unchanged.
+Camera: Fixed top-down.
+Check actual visible count, geometry, identity, dimensions, source-timed motion, contact before collection, source solution, textual task information, background details and realism separately. Do not accept wrong task behavior because it looks real. Provide integer realism/fidelity scores 1-5, usable boolean, final_state_matches (for an opening image this means matching the source opening), concrete observations and approximate timestamps, uncertainties, and a concise targeted correction. These are advisory visual judgments, not measured pixel-accuracy; say when something cannot be determined.

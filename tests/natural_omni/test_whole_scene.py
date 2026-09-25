@@ -70,6 +70,23 @@ def test_changed_source_and_reference_are_rejected(experiment):
         make_video_request(root, item, "abstract_reference", root / "video")
 
 
+def test_seed_variants_change_only_decoding_seed(experiment):
+    root, _, item = experiment
+    requests = [
+        sanitized_request(
+            make_video_request(root, item, "natural_reference", root / str(seed), seed=seed)
+        )
+        for seed in [101, 202]
+    ]
+    assert requests[0] != requests[1]
+    assert [r["generation_config"].pop("seed") for r in requests] == [101, 202]
+    assert requests[0] == requests[1]
+    default = sanitized_request(
+        make_video_request(root, item, "natural_reference", root / "default")
+    )
+    assert default == requests[0]
+
+
 def test_rejected_reference_cannot_be_submitted(experiment):
     root, _, item = experiment
     write_json(root / "reference_review.json", {"O-15": {"decision": "rejected"}})

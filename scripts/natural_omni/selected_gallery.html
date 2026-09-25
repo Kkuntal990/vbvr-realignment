@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selected videos · VBVR</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#202522;background:#f4f2ed;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}main{max-width:1500px;margin:auto;padding:28px}
+a{color:#075b78}h1{font-size:2rem;letter-spacing:-.04em;margin:22px 0 6px}p{margin:6px 0}
+.muted{color:#59635e}.intro{max-width:850px}.toolbar{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 16px;align-items:end}
+label{display:grid;gap:5px;font-size:.88rem}input,select,button{font:inherit;border:1px solid #bbc5bc;border-radius:7px;background:white;color:inherit;padding:10px 13px}
+input{width:min(370px,80vw)}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #075b78;outline-offset:3px}
+.summary{font-size:1rem;margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+article{min-width:0;background:white;border:1px solid #d5dbd6;border-radius:10px;overflow:hidden}
+.copy{padding:14px 16px 18px}h2{font-size:1.04rem;margin:8px 0 4px;line-height:1.4}
+video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#171c1b}
+.badge{display:inline-block;padding:3px 8px;border-radius:5px;font-size:.8rem;background:#fff0d6;color:#785214}
+.badge.good{background:#d9efdf;color:#235a35}.meta,.score,.links{font-size:.86rem}.links{display:flex;gap:15px;flex-wrap:wrap;margin-top:12px}
+.pagination{display:flex;gap:18px;align-items:center;justify-content:center;margin:28px 0}.error{color:#8b271b}
+[hidden]{display:none!important}footer{font-size:.85rem;margin-top:30px;color:#59635e}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){main{padding:18px}.grid{grid-template-columns:1fr}.toolbar label{width:100%}input{width:100%}}
+</style>
+</head>
+<body><main>
+<nav><a href="./">← Full campaign gallery</a></nav>
+<h1>Selected videos</h1>
+<p class="intro">One best-of-five winner for each source with a completed comparison. Use the review filter to see only winners that passed automated checks.</p>
+<p class="muted intro">Selection alone is not a quality pass. Manual quality sign-off is still pending.</p>
+<div class="toolbar">
+<label>Find a video<input id="search" type="search" placeholder="Family, setting or sample"></label>
+<label>Review status<select id="review"><option value="all">All selected winners</option><option value="passed">Passed automated review</option><option value="failed">Did not pass automated review</option></select></label>
+<button id="refresh" type="button">Refresh selections</button>
+</div>
+<p id="summary" class="summary" role="status" aria-live="polite">Loading current selections…</p>
+<div id="gallery" class="grid"></div>
+<div id="pagination" class="pagination" hidden><button id="previous" type="button">Previous</button><span id="page-label"></span><button id="next" type="button">Next</button></div>
+<footer id="updated"></footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const root = new URL('./', location.href);
+  const $ = id => document.getElementById(id);
+  const pageSize = 18;
+  let entries = [], page = 0, failures = 0;
+  const element = (tag, text, className) => {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  const safeUrl = (value, base) => {
+    if (!value) throw new Error('Missing published media URL');
+    const url = new URL(value, base);
+    if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) throw new Error('Unexpected media location');
+    return url.href;
+  };
+  async function documentAt(url) {
+    const response = await fetch(url, {cache:'no-store'});
+    if (!response.ok) throw new Error(`Gallery request failed (${response.status})`);
+    return new DOMParser().parseFromString(await response.text(), 'text/html');
+  }
+  function card(item) {
+    const article = element('article');
+    const video = element('video');
+    video.controls = true; video.preload = 'none'; video.playsInline = true;
+    video.src = item.video;
+    if (item.poster) video.poster = item.poster;
+    video.setAttribute('aria-label', `${item.title}, sample ${item.sample}, seed ${item.seed}`);
+    article.append(video);
+    const copy = element('div', undefined, 'copy');
+    copy.append(element('span', item.passed ? 'Passed automated review' : 'Did not pass automated review', item.passed ? 'badge good' : 'badge'));
+    copy.append(element('h2', item.title));
+    copy.append(element('p', `Sample ${item.sample} · selected seed ${item.seed}`, 'meta muted'));
+    if (item.score) copy.append(element('p', item.score, 'score'));
+    const links = element('div', undefined, 'links');
+    for (const [label, href] of [['Compare with source & all seeds', item.comparison], ['Open video', item.video]]) {
+      const link = element('a', label); link.href = href; links.append(link);
+    }
+    copy.append(links); article.append(copy);
+    video.addEventListener('play', () => {
+      document.querySelectorAll('video').forEach(other => { if (other !== video) other.pause(); });
+    });
+    video.addEventListener('error', () => copy.append(element('p', 'Video unavailable. Try refreshing the selections.', 'error')));
+    return article;
+  }
+  function render() {
+    const query = $('search').value.trim().toLowerCase();
+    const review = $('review').value;
+    const filtered = entries.filter(item => (!query || `${item.title} ${item.sample} ${item.seed}`.toLowerCase().includes(query)) && (review === 'all' || item.passed === (review === 'passed')));
+    const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    page = Math.min(page, pages - 1);
+    const grid = $('gallery'); grid.querySelectorAll('video').forEach(video => video.pause());
+    grid.replaceChildren(...filtered.slice(page * pageSize, (page + 1) * pageSize).map(card));
+    const accepted = entries.filter(item => item.passed).length;
+    $('summary').textContent = `${entries.length} selected winners · ${accepted} passed automated review · ${filtered.length} match your filters${failures ? ` · ${failures} families could not be loaded; refresh to retry` : ''}`;
+    $('pagination').hidden = filtered.length <= pageSize;
+    $('page-label').textContent = `Page ${page + 1} of ${pages}`;
+    $('previous').disabled = page === 0; $('next').disabled = page >= pages - 1;
+    if (!filtered.length) grid.append(element('p', 'No selected videos match this filter.', 'muted'));
+  }
+  async function load() {
+    $('refresh').disabled = true; $('summary').textContent = 'Loading current selections…';
+    try {
+      const index = await documentAt(new URL('index.html', root));
+      const familyLinks = [...index.querySelectorAll('.family-card')].filter(node => /[1-5]\/5 selections/.test(node.textContent)).map(node => safeUrl(node.querySelector('a[href]').getAttribute('href'), root));
+      const queue = [...new Set(familyLinks)];
+      const nextEntries = []; failures = 0;
+      async function worker() {
+        while (queue.length) {
+          const familyUrl = queue.shift();
+          try {
+            const doc = await documentAt(familyUrl);
+            const title = doc.querySelector('h1').textContent.trim();
+            for (const sample of doc.querySelectorAll('details.sample')) {
+              // Only use winners already validated and published by campaign_report.
+              const best = sample.querySelector('section.card.best');
+              const media = best && best.querySelector('video');
+              if (!media) continue;
+              const seed = best.querySelector('h3').textContent.replace(/^Seed\s+/, '').trim();
+              const number = sample.id.replace(/^sample-/, '');
+              const score = [...best.children].find(node => node.tagName === 'P' && /^Rank /.test(node.textContent));
+              const src = media.getAttribute('src') || media.querySelector('source')?.getAttribute('src');
+              nextEntries.push({title, sample:number, seed, passed:!!sample.querySelector(':scope > p.badge.good'), score:score ? score.textContent.trim() : '', video:safeUrl(src, familyUrl), poster:media.getAttribute('poster') ? safeUrl(media.getAttribute('poster'), familyUrl) : '', comparison:`${familyUrl}#${sample.id}`});
+            }
+          } catch (error) { failures += 1; console.error(error); }
+        }
+      }
+      await Promise.all(Array.from({length:Math.min(4, queue.length)}, worker));
+      entries = nextEntries.sort((a,b) => Number(b.passed)-Number(a.passed) || a.title.localeCompare(b.title, undefined, {numeric:true}) || a.sample.localeCompare(b.sample));
+      page = 0; render();
+      $('updated').textContent = `Selections refreshed ${new Date().toLocaleString()}. New winners appear when you refresh. Playback uses the original generated files.`;
+    } catch (error) {
+      $('summary').textContent = `Could not refresh the gallery: ${error.message}. Check that the live gallery is connected, then try again.`;
+    } finally { $('refresh').disabled = false; }
+  }
+  $('search').addEventListener('input', () => { page = 0; render(); });
+  $('review').addEventListener('change', () => { page = 0; render(); });
+  $('refresh').addEventListener('click', load);
+  $('previous').addEventListener('click', () => { page -= 1; render(); window.scrollTo({top:0}); });
+  $('next').addEventListener('click', () => { page += 1; render(); window.scrollTo({top:0}); });
+  load();
+})();
+</script>
+</body></html>

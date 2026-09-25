@@ -1,0 +1,14 @@
+Critically compare this complete natural video, including intermediate events and actual last frame to the source. Original task: Animate the black ball using a greedy largest-first strategy to eat all red balls. At each step, the black ball targets the largest red ball that is smaller than or equal to its current size. After eating each red ball, the black ball grows larger (1.4x). Show smooth movement as the black ball approaches each target, the red ball disappearing when eaten, and the black ball growing after each consumption. Continue until all red balls are eaten.
+Intended mapping: Black ball -> Black clay blob. Red balls -> Red clay balls. White area -> White cutting mat. Black margins -> Solid black.
+Opening: One small black clay blob top-right. Three red clay balls (large mid-left, medium bottom, small bottom-left) on the white mat.
+Events: 0.0-0.4s: Hold.
+0.4-2.8s: Black blob moves to smallest red ball.
+2.8-3.2s: Small ball consumed; black blob grows.
+3.2-4.4s: Black blob moves to medium red ball.
+4.4-4.8s: Medium ball consumed; black blob grows.
+4.8-6.8s: Black blob moves to largest red ball.
+6.8-7.2s: Large ball consumed; black blob grows to max size.
+7.2-8.9s: Final hold.
+End: A single large black clay blob on the left side of the mat.
+Camera: Fixed top-down.
+Check actual visible count, geometry, identity, dimensions, source-timed motion, contact before collection, source solution, textual task information, background details and realism separately. Do not accept wrong task behavior because it looks real. Provide integer realism/fidelity scores 1-5, usable boolean, final_state_matches (for an opening image this means matching the source opening), concrete observations and approximate timestamps, uncertainties, and a concise targeted correction. These are advisory visual judgments, not measured pixel-accuracy; say when something cannot be determined.

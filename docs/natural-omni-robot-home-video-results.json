@@ -1,0 +1,72 @@
+{
+  "status": "completed_with_fidelity_errors",
+  "video_produced": true,
+  "model": "gemini-omni-1.1-flash",
+  "same_request_across_attempts": true,
+  "attempts": [
+    {
+      "request_sha256": "4db865740043dfe8a930fcbf57ec8ebbd3b8197f832110b8c2497daee5fad9a1",
+      "status": "request_failed_or_unknown",
+      "started_at_utc": "2026-09-07T23:37:41Z",
+      "error": "Google HTTP 401: Request is missing required authentication credential. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.",
+      "attempt": "attempt-01"
+    },
+    {
+      "request_sha256": "4db865740043dfe8a930fcbf57ec8ebbd3b8197f832110b8c2497daee5fad9a1",
+      "status": "request_failed_or_unknown",
+      "started_at_utc": "2026-09-07T23:54:26Z",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.",
+      "attempt": "attempt-02"
+    },
+    {
+      "request_sha256": "4db865740043dfe8a930fcbf57ec8ebbd3b8197f832110b8c2497daee5fad9a1",
+      "status": "request_failed_or_unknown",
+      "started_at_utc": "2026-09-07T23:56:53Z",
+      "error": "Google HTTP 500: gemini-omni-1.1-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.",
+      "attempt": "attempt-03"
+    },
+    {
+      "request_sha256": "4db865740043dfe8a930fcbf57ec8ebbd3b8197f832110b8c2497daee5fad9a1",
+      "status": "completed",
+      "started_at_utc": "2026-09-08T00:45:15Z",
+      "elapsed_s": 437.84,
+      "output_sha256": "2d3956d75c1400492e8bfa1c8ba058eb051c815a166bbad7f0489cb2407ba4bf",
+      "attempt": "attempt-04"
+    }
+  ],
+  "approved_image_sha256": "92d07e6572414e9e8ecf4d078b3e9dc99489bb84c814d3bfbadaf1c5b2602fde",
+  "source_video_sha256": "3ac38d65e982b4828a69f857f6b2260724f6b979eaa72e7bf06404c27a5505d0",
+  "padded_source_video_sha256": "71ef18258eaa44165781c13ca5535115b1610ae688a83729ec7e3e032b9dacb2",
+  "prompt_path": "docs/natural-omni-robot-home-video-prompt.txt",
+  "prompt_sha256": "b2d691545e936351dedd9a60b62de4b12f4e12fdfad373354764f05bc3092fb8",
+  "auth_diagnostics": "Both model lookups and reading the completed image interaction succeeded using the configured API key.",
+  "next_unused_attempt": 5,
+  "selected_attempt": 4,
+  "output": "delivery/robot-home-video.mp4",
+  "output_sha256": "2d3956d75c1400492e8bfa1c8ba058eb051c815a166bbad7f0489cb2407ba4bf",
+  "review": {
+    "decision": "diagnostic_only",
+    "semantic_decision": "fidelity_failure",
+    "review_method": "Manual comparison at 15 shared times plus full-frame opening, pickup and ending inspection. Full stream decoded successfully. Not a frame-by-frame semantic certification.",
+    "observations": [
+      "Six-second photographic home video with one robot and three initial paper balls; all paper is absent at the end.",
+      "Robot is substantially enlarged relative to the approved frame and gains a prominent raised sensor housing.",
+      "At 1.5 seconds the peach paper has been pushed down the floor ahead of the robot and remains visible, although the source collected it at 1.25 seconds.",
+      "Coral paper remains visible at 3.5 seconds, after the source pickup event. At 3.3125 and 3.5 seconds the robot has not reached the correct source column and row.",
+      "Final robot center lies below the terracotta tile center instead of matching the source final position.",
+      "The sofa extends into the right black side bar, changing the approved framing."
+    ],
+    "note": "Natural home appearance, but enlarged robot, pushed peach paper, late coral pickup, route/timing and final-position errors, and sofa intrusion into the right side bar.",
+    "video": "delivery/robot-home-video.mp4",
+    "sha256": "2d3956d75c1400492e8bfa1c8ba058eb051c815a166bbad7f0489cb2407ba4bf",
+    "stream": {
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "duration": 6.0,
+      "frames": 144,
+      "codec": "h264",
+      "pixel_format": "yuv420p"
+    }
+  }
+}

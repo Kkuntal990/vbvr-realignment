@@ -1,0 +1,15 @@
+[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]
+Edit Video1 into a fixed vertical aerial photograph of the exact source maze made of dense corn walls and bare dirt corridors. Black source wall cells become corn; white source corridor cells become dirt. One tiny quad bike begins at the green start marker. A red flag marks the goal. The maze fills the square image edge to edge. Image1 is the ORIGINAL ABSTRACT first frame. Use it only to identify the initial objects and layout. Convert its flat drawing into the requested real scene immediately in output frame zero; do not retain the abstract appearance or crossfade into realism. 
+
+One continuous shot, locked camera, unchanged framing and playback duration. Both inputs show the same task. The central square inside the black side bars is the coordinate space: x increases rightward, y downward, normalized 0 to 1. Keep the black side bars fixed. Prioritize correct task states over decorative motion. Do not add scene cuts, dialogue or music.
+
+INITIAL STATE AND OBJECT MAPPING
+Preserve every wall and corridor of the 15-by-15 source grid at the same projected coordinates. Cells are equally sized; do not inset or rotate the maze. Coordinates here are zero-based (row,column): one quad centered at start (5,0), the red goal flag at (10,12). The quad footprint must fit inside one corridor cell. All corridors are initially bare: no tire route or solution marks yet. Exactly one vehicle is present.
+
+ACTION AND INTERMEDIATE STATES
+The yellow dots appearing cumulatively in Video1 mark the already visited route; they are NOT separate agents. Animate exactly one quad at the advancing end of that route. As it moves, leave a narrow continuous tire track only on the already traversed dirt. Previous track remains; future corridors stay unmarked until reached. Follow every adjacent grid cell and every turn of the source, keeping all corn walls fixed. The quad fits within the corridor and never crosses a corn wall. At 1.375s it is around cell (2,6), at 2.375s around (2,8), at 3.375s around (7,11), at 4.375s around (10,2), and at 5.375s around (13,11). These are zero-based (row,column) checkpoints, not new goals. At about 5.6s it reaches the red flag at (10,12), stops, and the fully completed route remains visible through 6s. The video source remains authoritative at every intermediate frame.
+
+REQUIRED FINAL PICTURE
+The same single quad is parked at the red goal flag in cell (10,12). The green start is empty. One completed continuous tire track follows the entire source solution from start to goal through all its turns. Every corn wall and unused corridor is unchanged. No extra vehicles, unfinished route, teleportation, or post-arrival movement.
+
+Keep all other task content and event ordering the same as Video1. The ending is a target to reach through the source actions, never something to show early.

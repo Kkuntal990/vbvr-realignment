@@ -1,0 +1,190 @@
+{
+    "apiVersion": "batch/v1",
+    "kind": "Job",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"batch/v1\",\"kind\":\"Job\",\"metadata\":{\"annotations\":{},\"labels\":{\"app\":\"natural-omni\",\"role\":\"controller\",\"run\":\"natural-omni-500x5-v1\"},\"name\":\"natural-omni-500x5-v1-controller\",\"namespace\":\"svcl-self-improve\"},\"spec\":{\"activeDeadlineSeconds\":172800,\"backoffLimit\":2,\"template\":{\"metadata\":{\"labels\":{\"app\":\"natural-omni\",\"role\":\"controller\",\"run\":\"natural-omni-500x5-v1\"}},\"spec\":{\"affinity\":{\"nodeAffinity\":{\"requiredDuringSchedulingIgnoredDuringExecution\":{\"nodeSelectorTerms\":[{\"matchExpressions\":[{\"key\":\"kubernetes.io/hostname\",\"operator\":\"NotIn\",\"values\":[\"alveo.sdsu.edu\"]},{\"key\":\"kubernetes.io/arch\",\"operator\":\"In\",\"values\":[\"amd64\"]}]}]}}},\"automountServiceAccountToken\":false,\"containers\":[{\"command\":[\"bash\",\"/opt/omni-bootstrap/bootstrap.sh\",\"run\"],\"env\":[{\"name\":\"GOOGLE_API_KEY\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"api-key\",\"name\":\"natural-omni-500x5-v1-google\"}}},{\"name\":\"PYTHONUNBUFFERED\",\"value\":\"1\"},{\"name\":\"OMP_NUM_THREADS\",\"value\":\"1\"},{\"name\":\"OPENBLAS_NUM_THREADS\",\"value\":\"1\"},{\"name\":\"MKL_NUM_THREADS\",\"value\":\"1\"}],\"image\":\"docker.io/library/python@sha256:f5cf0344c9886ff24d34797578d5d7dd6e8911ae0fe5962bb55d0f89603ec361\",\"name\":\"controller\",\"resources\":{\"limits\":{\"cpu\":\"8\",\"ephemeral-storage\":\"4Gi\",\"memory\":\"16Gi\"},\"requests\":{\"cpu\":\"8\",\"ephemeral-storage\":\"4Gi\",\"memory\":\"16Gi\"}},\"volumeMounts\":[{\"mountPath\":\"/outputs\",\"name\":\"outputs\"},{\"mountPath\":\"/opt/omni-bootstrap\",\"name\":\"bootstrap\",\"readOnly\":true}]}],\"restartPolicy\":\"Never\",\"terminationGracePeriodSeconds\":1500,\"volumes\":[{\"name\":\"outputs\",\"persistentVolumeClaim\":{\"claimName\":\"think-gen-outputs-pvc\"}},{\"configMap\":{\"name\":\"natural-omni-500x5-v1-bootstrap\"},\"name\":\"bootstrap\"}]}}}}\n",
+            "nrp.ai/username": "http://cilogon.org/serverE/users/402254"
+        },
+        "creationTimestamp": "2026-09-15T03:03:07Z",
+        "generation": 1,
+        "labels": {
+            "app": "natural-omni",
+            "role": "controller",
+            "run": "natural-omni-500x5-v1"
+        },
+        "name": "natural-omni-500x5-v1-controller",
+        "namespace": "svcl-self-improve",
+        "resourceVersion": "14813611203",
+        "uid": "bc6f562e-567e-48b3-b0a7-b4963ce6baa4"
+    },
+    "spec": {
+        "activeDeadlineSeconds": 172800,
+        "backoffLimit": 2,
+        "completionMode": "NonIndexed",
+        "completions": 1,
+        "manualSelector": false,
+        "parallelism": 1,
+        "podReplacementPolicy": "TerminatingOrFailed",
+        "selector": {
+            "matchLabels": {
+                "batch.kubernetes.io/controller-uid": "bc6f562e-567e-48b3-b0a7-b4963ce6baa4"
+            }
+        },
+        "suspend": false,
+        "template": {
+            "metadata": {
+                "creationTimestamp": null,
+                "labels": {
+                    "app": "natural-omni",
+                    "batch.kubernetes.io/controller-uid": "bc6f562e-567e-48b3-b0a7-b4963ce6baa4",
+                    "batch.kubernetes.io/job-name": "natural-omni-500x5-v1-controller",
+                    "controller-uid": "bc6f562e-567e-48b3-b0a7-b4963ce6baa4",
+                    "job-name": "natural-omni-500x5-v1-controller",
+                    "role": "controller",
+                    "run": "natural-omni-500x5-v1"
+                }
+            },
+            "spec": {
+                "affinity": {
+                    "nodeAffinity": {
+                        "requiredDuringSchedulingIgnoredDuringExecution": {
+                            "nodeSelectorTerms": [
+                                {
+                                    "matchExpressions": [
+                                        {
+                                            "key": "kubernetes.io/hostname",
+                                            "operator": "NotIn",
+                                            "values": [
+                                                "alveo.sdsu.edu"
+                                            ]
+                                        },
+                                        {
+                                            "key": "kubernetes.io/arch",
+                                            "operator": "In",
+                                            "values": [
+                                                "amd64"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                },
+                "automountServiceAccountToken": false,
+                "containers": [
+                    {
+                        "command": [
+                            "bash",
+                            "/opt/omni-bootstrap/bootstrap.sh",
+                            "run"
+                        ],
+                        "env": [
+                            {
+                                "name": "GOOGLE_API_KEY",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "api-key",
+                                        "name": "natural-omni-500x5-v1-google"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "PYTHONUNBUFFERED",
+                                "value": "1"
+                            },
+                            {
+                                "name": "OMP_NUM_THREADS",
+                                "value": "1"
+                            },
+                            {
+                                "name": "OPENBLAS_NUM_THREADS",
+                                "value": "1"
+                            },
+                            {
+                                "name": "MKL_NUM_THREADS",
+                                "value": "1"
+                            }
+                        ],
+                        "image": "docker.io/library/python@sha256:f5cf0344c9886ff24d34797578d5d7dd6e8911ae0fe5962bb55d0f89603ec361",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "controller",
+                        "resources": {
+                            "limits": {
+                                "cpu": "8",
+                                "ephemeral-storage": "4Gi",
+                                "memory": "16Gi"
+                            },
+                            "requests": {
+                                "cpu": "8",
+                                "ephemeral-storage": "4Gi",
+                                "memory": "16Gi"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/outputs",
+                                "name": "outputs"
+                            },
+                            {
+                                "mountPath": "/opt/omni-bootstrap",
+                                "name": "bootstrap",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "restartPolicy": "Never",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "terminationGracePeriodSeconds": 1500,
+                "volumes": [
+                    {
+                        "name": "outputs",
+                        "persistentVolumeClaim": {
+                            "claimName": "think-gen-outputs-pvc"
+                        }
+                    },
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "name": "natural-omni-500x5-v1-bootstrap"
+                        },
+                        "name": "bootstrap"
+                    }
+                ]
+            }
+        },
+        "ttlSecondsAfterFinished": 86400
+    },
+    "status": {
+        "completionTime": "2026-09-15T03:19:33Z",
+        "conditions": [
+            {
+                "lastProbeTime": "2026-09-15T03:19:33Z",
+                "lastTransitionTime": "2026-09-15T03:19:33Z",
+                "message": "Reached expected number of succeeded pods",
+                "reason": "CompletionsReached",
+                "status": "True",
+                "type": "SuccessCriteriaMet"
+            },
+            {
+                "lastProbeTime": "2026-09-15T03:19:33Z",
+                "lastTransitionTime": "2026-09-15T03:19:33Z",
+                "message": "Reached expected number of succeeded pods",
+                "reason": "CompletionsReached",
+                "status": "True",
+                "type": "Complete"
+            }
+        ],
+        "ready": 0,
+        "startTime": "2026-09-15T03:03:07Z",
+        "succeeded": 1,
+        "terminating": 0,
+        "uncountedTerminatedPods": {}
+    }
+}

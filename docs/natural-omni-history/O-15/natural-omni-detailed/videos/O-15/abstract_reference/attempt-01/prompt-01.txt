@@ -1,0 +1,15 @@
+[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]
+Edit Video1 into a fixed straight-down photograph of a square pocketless billiards practice table, green wool felt, four straight wooden cushion rails, and exactly one small solid green billiard ball. The source square boundary is the inner cushion edge. The small initial orange direction arrow is a removable training overlay. Image1 is the ORIGINAL ABSTRACT first frame. Use it only to identify the initial objects and layout. Convert its flat drawing into the requested real scene immediately in output frame zero; do not retain the abstract appearance or crossfade into realism. 
+
+One continuous shot, locked camera, unchanged framing and playback duration. Both inputs show the same task. The central square inside the black side bars is the coordinate space: x increases rightward, y downward, normalized 0 to 1. Keep the black side bars fixed. Prioritize correct task states over decorative motion. Do not add scene cuts, dialogue or music.
+
+INITIAL STATE AND OBJECT MAPPING
+In the conceptual 1024-by-1024 square, cushion boundaries lie at x=60, x=964, y=60, y=964. Ball center is (111.109,322.125), radius 30 pixels: normalized center (0.1085,0.3146), radius 0.0293. Preserve that location and size precisely. The orange direction overlay points nearly upward and slightly left, parallel to the source arrow. The playable surface contains exactly one ball; all four rails are uninterrupted and pocketless. The scene has no cue stick.
+
+ACTION AND INTERMEDIATE STATES
+The same single ball moves continuously along Video1's full trajectory. Its six rail contacts, in order, are TOP, LEFT, BOTTOM, TOP, BOTTOM, TOP. The first two contacts occur close together near the upper-left corner, roughly 0.28s and 0.31s; keep them distinct. Later contacts occur roughly 1.32s, 2.36s, 3.39s and 4.44s. Use Video1's frame timing as the authority between these rounded checkpoints. The ball first travels upward-left, reflects off the top rail, then off the left rail; thereafter it zigzags between bottom and top rails while progressing slowly to the right. At each contact only the velocity component normal to the rail reverses. Keep speed between collisions and conserve the ball's size and identity. The initial orange arrow is visible only when it appears in Video1 and then disappears. At the sixth contact around 4.44s, stop immediately; hold the final ball position through the end at 5s.
+
+REQUIRED FINAL PICTURE
+Exactly one green ball, radius 30/1024 of the square width, is stationary at normalized center (0.367516,0.087891), tangent to the TOP cushion. The table is otherwise empty; no arrow remains. There is no seventh bounce, second ball, fade, or additional movement in the last half second.
+
+Keep all other task content and event ordering the same as Video1. The ending is a target to reach through the source actions, never something to show early.

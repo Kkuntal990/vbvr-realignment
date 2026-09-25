@@ -1,0 +1,9 @@
+Critically compare this complete natural video, including intermediate events and actual last frame to the source. Original task: The scene shows 10 circular lights in a horizontal row on a white background. Lights on are gold/yellow with glow; lights off are gray. Initially, some lights are on and some are off.
+
+Your task: Modify the light states so that the 1st, 4th, 7th, and 9th lights from the left (counting from left to right) are on (gold/yellow with glow), and all other lights are off (gray). Turn lights on/off as needed. Lights change from gray to gold/yellow (with glow) when turned on, and from gold/yellow to gray (glow disappears) when turned off. Lights stay in fixed positions; only their states change.
+Intended mapping: Circles -> frosted glass indicator lights. Gray -> unlit. Gold/yellow -> lit amber. White background -> control panel.
+Opening: 10 horizontal lights. Lights 2, 3, 6, 7, 9, 10 are lit. Lights 1, 4, 5, 8 are unlit.
+Events: 1.0s: Light 1 on. 1.2s: Light 2 off. 1.4s: Light 3 off. 1.6s: Light 4 on. 1.8s: Light 6 off. 2.0s: Light 10 off.
+End: Lights 1, 4, 7, 9 lit; others unlit.
+Camera: Fixed.
+Check actual visible count, geometry, identity, dimensions, source-timed motion, contact before collection, source solution, textual task information, background details and realism separately. Do not accept wrong task behavior because it looks real. Provide integer realism/fidelity scores 1-5, usable boolean, final_state_matches (for an opening image this means matching the source opening), concrete observations and approximate timestamps, uncertainties, and a concise targeted correction. These are advisory visual judgments, not measured pixel-accuracy; say when something cannot be determined.

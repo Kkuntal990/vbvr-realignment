@@ -1,0 +1,160 @@
+{
+  "provenance_note": "Image prompts recovered verbatim from historical tool calls, not reconstructed from preparation templates. The tool did not expose a backend model ID. Each saved reference matches the corresponding VACE batch reference by SHA-256. Historical paths used the former repository name think-gen. O-15 billiards_table destination is confirmed by the copy command at session line 11122.",
+  "items": [
+    {
+      "family": "O-32",
+      "variant": "wooden_marble_run",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the abstract red ball and blue curved marker sequence into a photorealistic locked side-view photograph of a real wooden marble-run track. Keep exactly one glossy red ball at its original center and size. Replace the blue squares with individual blue wooden support pads following the exact same curved centers and order, forming a continuous rising track.\nConstraints: preserve every marker center and curve, ball location/size, exactly one ball, no motion yet\nAvoid: changed curve, missing support, extra ball, cartoon, CGI, toy-like plastic, text, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11395,
+        "call_id": "call_MDFYHYcgLlyyVQNx8uMmMj5D",
+        "destination": "outputs/natural-vace-50/references/O-32/wooden_marble_run.png"
+      },
+      "reference_sha256": "448a216be6602e935373916550fd83ec1db06a26c3f6f4157a2ee0263f1fdeda",
+      "abstract_video_sha256": "c4084162a9587a475a10b919ff0318fbbb01c667d2cf0c993d4283c105e203e0",
+      "control_video_sha256": "40bcb23ef0280f71f85a1644afe080f6a02555262ed6476641c6a11bef89b2b7",
+      "video_prompt": "Photorealistic documentary video of a real wooden marble-run track with a glossy red ball. A single red ball rolls along the identical continuous curved trajectory and platform sequence encoded by the control, with the same speed profile, transitions, and final resting point. Keep exactly one ball and preserve the full path geometry. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 81,
+        "native_frames": 80,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260825
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-32/00/variants/wooden_marble_run"
+    },
+    {
+      "family": "O-32",
+      "variant": "physics_ramp",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the input into a locked laboratory photograph of a mechanics trajectory ramp. Preserve one red test ball at the exact original position and diameter. Replace every blue square with a real blue calibration pad centered at the same coordinate, together defining the identical smooth upward-curving rail.\nConstraints: exact curve and pad sequence, one ball only, stable camera and apparatus\nAvoid: altered trajectory, straight ramp, extra markers, illustration, CGI, text, watermark, blur",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11395,
+        "call_id": "call_MDFYHYcgLlyyVQNx8uMmMj5D",
+        "destination": "outputs/natural-vace-50/references/O-32/physics_ramp.png"
+      },
+      "reference_sha256": "ac6e4812f4eb606a93a555008e1de8540b6807e3761c8c409525e1d3a2c237d2",
+      "abstract_video_sha256": "c4084162a9587a475a10b919ff0318fbbb01c667d2cf0c993d4283c105e203e0",
+      "control_video_sha256": "40bcb23ef0280f71f85a1644afe080f6a02555262ed6476641c6a11bef89b2b7",
+      "video_prompt": "Photorealistic documentary video of a university mechanics ramp with blue markers and a red test ball. A single red ball rolls along the identical continuous curved trajectory and platform sequence encoded by the control, with the same speed profile, transitions, and final resting point. Keep exactly one ball and preserve the full path geometry. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 81,
+        "native_frames": 80,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260826
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-32/00/variants/physics_ramp"
+    },
+    {
+      "family": "O-32",
+      "variant": "playground_track",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the input into a locked documentary photograph of a small outdoor molded play track. Keep exactly one red ball at the original center and diameter. Replace the blue squares with blue rubber track sections centered on every original marker, following the identical smooth rising curve and sequence.\nConstraints: preserve full curved path, every support position, and one ball only; empty playground\nAvoid: changed curve, missing segment, people, extra ball, illustration, CGI, text, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11406,
+        "call_id": "call_gj2KVnawvzkzTheIaK09O0NU",
+        "destination": "outputs/natural-vace-50/references/O-32/playground_track.png"
+      },
+      "reference_sha256": "e496b44069aaadd27df54c92b409e014742b74ee778edafb3b3a0122c7949944",
+      "abstract_video_sha256": "c4084162a9587a475a10b919ff0318fbbb01c667d2cf0c993d4283c105e203e0",
+      "control_video_sha256": "40bcb23ef0280f71f85a1644afe080f6a02555262ed6476641c6a11bef89b2b7",
+      "video_prompt": "Photorealistic documentary video of a molded outdoor play track carrying a small red ball. A single red ball rolls along the identical continuous curved trajectory and platform sequence encoded by the control, with the same speed profile, transitions, and final resting point. Keep exactly one ball and preserve the full path geometry. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 81,
+        "native_frames": 80,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260827
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-32/00/variants/playground_track"
+    },
+    {
+      "family": "O-32",
+      "variant": "steel_ball_track",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the input into a locked side-view industrial photograph of a brushed-steel ball track. Preserve exactly one red coated test sphere at the original center and size. Replace each blue square with a blue metal support pad at precisely the same center, forming the exact original upward-curved track.\nConstraints: exact path geometry and pad order, single ball, static apparatus\nAvoid: straightened or reversed curve, extra hardware over path, added ball, illustration, CGI, labels, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11406,
+        "call_id": "call_gj2KVnawvzkzTheIaK09O0NU",
+        "destination": "outputs/natural-vace-50/references/O-32/steel_ball_track.png"
+      },
+      "reference_sha256": "f346ae4cbfaa7ea2c17b50bc22ee6b8344463e1450ca0824621cf0fca68553ea",
+      "abstract_video_sha256": "c4084162a9587a475a10b919ff0318fbbb01c667d2cf0c993d4283c105e203e0",
+      "control_video_sha256": "40bcb23ef0280f71f85a1644afe080f6a02555262ed6476641c6a11bef89b2b7",
+      "video_prompt": "Photorealistic documentary video of a brushed-steel industrial ball track with blue support pads. A single red ball rolls along the identical continuous curved trajectory and platform sequence encoded by the control, with the same speed profile, transitions, and final resting point. Keep exactly one ball and preserve the full path geometry. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 81,
+        "native_frames": 80,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260828
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-32/00/variants/steel_ball_track"
+    },
+    {
+      "family": "O-32",
+      "variant": "tabletop_raceway",
+      "image_prompt": "Use case: photorealistic-natural\nAsset type: VACE reference frame\nPrimary request: Convert the input into a locked premium tabletop raceway photograph. Keep exactly one glossy red racing ball at the original center and diameter. Replace every blue square with a blue gate or track tile centered at the same coordinate, preserving the complete original rising curved trajectory and order.\nConstraints: exact curve, all marker centers, one ball only, uncluttered real tabletop\nAvoid: changed path, decorative redesign, missing gate, extra ball, cartoon, CGI, text, watermark",
+      "image_prompt_provenance": {
+        "tool": "image_gen.imagegen",
+        "backend_model_id": null,
+        "session_file": "rollout-2026-08-10T16-54-27-019fee19-5e97-7e82-a7c5-68b65e2fd518.jsonl",
+        "session_line": 11413,
+        "call_id": "call_SsrPypYYK3kE4aQDcKkz26N3",
+        "destination": "outputs/natural-vace-50/references/O-32/tabletop_raceway.png"
+      },
+      "reference_sha256": "12cc533803bc6bd383ec9e7c03470ef291bdd655d7a0c9befd80a70c076aba45",
+      "abstract_video_sha256": "c4084162a9587a475a10b919ff0318fbbb01c667d2cf0c993d4283c105e203e0",
+      "control_video_sha256": "40bcb23ef0280f71f85a1644afe080f6a02555262ed6476641c6a11bef89b2b7",
+      "video_prompt": "Photorealistic documentary video of a premium tabletop curved raceway with blue gates and one red ball. A single red ball rolls along the identical continuous curved trajectory and platform sequence encoded by the control, with the same speed profile, transitions, and final resting point. Keep exactly one ball and preserve the full path geometry. The camera and environment remain stable except for the controlled action. Real materials, physically plausible contact shadows, natural texture, coherent object identity.",
+      "negative_prompt": "animation, illustration, CGI, videogame, miniature, toy, synthetic plastic, diagram, white studio void, camera jitter, zoom, crop, geometry drift, background motion, extra object, duplicated object, missing object, changed count, changed color, wrong path, wrong collision, wrong endpoint, changed timing, text corruption, watermark, heavy blur, flicker",
+      "inference": {
+        "model_id": "alibaba-pai/Wan2.2-VACE-Fun-A14B",
+        "height": 512,
+        "width": 512,
+        "num_frames": 81,
+        "native_frames": 80,
+        "fps": 16,
+        "steps": 16,
+        "cfg_scale": 5.0,
+        "vace_scale": 1.0,
+        "seed": 20260829
+      },
+      "saved_batch_path": "outputs/natural-vace-50/batch/O-32/00/variants/tabletop_raceway"
+    }
+  ]
+}
