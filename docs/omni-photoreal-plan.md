@@ -232,7 +232,7 @@ Tier every family from measured features of its render and state:
 | R4 | Codex-style long descriptive prompt (control for the "simple prompts" rule) |
 
 - **Size:** 12 × 5 arms × 2 draws ≈ **120 clips ≈ 650 output-s** (≈ $66 at list price; $0 on these
-  keys). Roughly 1–2 h on one project.
+  keys). About 1.1 h at Tier 1 on the single shared project.
 - **Decision rule, declared now:** adopt the arm with the highest all-gate pass rate, provided its
   G7 realism is ≥ R0's and the owner's blind gallery verdict does not reject it. Ties go to the
   cheaper arm. **Do not interpret any arm with n=2 per family on its own.** Read pass rates per tier.
@@ -252,21 +252,34 @@ Tier every family from measured features of its render and state:
 
 - **Output volume** (computed from `metadata.csv`): 2,703 output-s per draw of all 500 (≥3 s floor
   + 1 s hold; mean 5.4 s). With adaptive N averaging about 2.5 draws, that is about 6,800 s.
-- **The binding limit is per-project quota, not money.** Google limits per *project*, not per key.
-  **All 5 keys are recorded `project=unknown`**, and the Codex client treated them as one group.
-  Omni RPM/RPD are unpublished (AI Studio only), and there is also a rolling 10-min spend cap
-  ($10 Tier 1 ≈ 100 s of 720p per 10 min ≈ 600 output-s/h per project). If 5 separate projects:
-  ≈ 2.3 h for the full set. If 1 project: ≈ 11 h. **Measure it in stage 0.**
+- **The binding limit is one project's quota, not money.** Google limits per *project*, not per key,
+  and **the owner believes all 5 keys are in the same project (2026-09-25)**. So the pool buys
+  resilience, not capacity: one key failing does not stop the run, but five keys give one quota.
+  Omni RPM/RPD are unpublished (AI Studio only), and there is a rolling 10-min spend cap by tier.
+  The tier, not the key count, now sets the schedule:
+
+  | Tier (10-min cap) | ≈ output-s/h | Pilot (≈650 s) | Full set (≈6,800 s) |
+  |---|---|---|---|
+  | 1 ($10) | ≈ 600 | ≈ 1.1 h | ≈ 11 h |
+  | 2 ($50) | ≈ 3,000 | ≈ 15 min | ≈ 2.3 h |
+  | 3 ($200) | ≈ 12,000 | minutes | ≈ 35 min |
+
+  RPM/RPD may bind before the spend cap. Stage 0 measures the real ceiling. Because quota is
+  scarce, **spend it where it can pay off**: run the triage (§5) before the scale-up, so predicted
+  failures (Tier C) cost one pilot draw, not four. Keep 720p as the default (1080p only if R3 wins),
+  and keep adaptive N. If a separate GCP project with Vertex AI access exists, Vertex is the only
+  way to add capacity (separate quota).
 - **Retry policy** (keeps what the Codex controller proved and drops what hurt):
 
 | Response | Handling |
 |---|---|
-| 429 | Per-project cooldown plus halve that project's concurrency |
+| 429 | Cooldown for the WHOLE pool (the keys share one quota) plus halve concurrency; never "fail over" to another key |
 | 5xx / 408 | Exponential backoff with jitter, at most 6 attempts |
 | 400 / 402 / 403 | Never retried |
 | Unknown POST outcome | Never automatically re-sent |
 | Every interaction | Pinned to its key |
-| Concurrency | Starts at 2 per project |
+| Concurrency | Starts at 2 for the whole pool; raised only after 30 min without a 429 |
+| Key choice | Round-robin across the 5 keys for resilience; a key that returns 400 "API key not valid" or 403 is benched and reported |
 
 - **Runs on a CPU Kubernetes Job**, like the Codex controller. That avoids laptop sleep and the macOS
   `/tmp` purge that already destroyed the Claude line's per-draw outputs. State and outputs go to the
@@ -282,7 +295,7 @@ Tier every family from measured features of its render and state:
 
 | Stage | Deliverable | Spend |
 |---|---|---|
-| 0 | Key/project/quota probe: one tiny call per key; record project and tier; measure RPM and 429 behaviour at concurrency 1→4 | ~$1 |
+| 0 | Key + quota probe: one 3 s 360p call per key (validity); confirm the shared project by driving one key to its first 429 and checking the others 429 too; read the tier in AI Studio; measure the sustained output-s/h at concurrency 1→4 | ~$2 |
 | 1 | `omni_photoreal/prepare.py`: fetch clip + `render.json` + caption; P padding with static outpaint band; 24 fps retime with time map; holds; manifest. `prompt.py` template + linter. Unit tests | 0 |
 | 2 | Gates G1–G5 + the restyle-aware Natural EvalKit wrapper (G6) + G7; the control battery, including Blender nuisance restyles, rendered on cluster pods; calibration report | GPU only |
 | 3 | `client.py`: request builder ported from `natural-alt-ff:scripts/natural_alt/google_client.py`, key pool and ledger ported from the Codex `credentials.py`/`campaign.py`, synchronous mode. `campaign.py`: adaptive best-of-N controller, K8s Job | 0 |
@@ -318,7 +331,9 @@ Worktrees were removed 2026-09-25. All uncommitted and ignored text was snapshot
 
 ## 10. Open questions for the owner
 
-1. Are the 5 keys in **5 separate Google Cloud projects** (or accounts), and what tier? This sets throughput ×1 vs ×5.
+1. ~~Separate projects?~~ Owner: **probably the same project** (2026-09-25) → one quota. Still open:
+   which **tier** (AI Studio → the project's usage tier), which now sets the schedule (§7), and
+   whether a second GCP project with Vertex access exists for extra capacity.
 2. **Output shape:** keep the published 1024² square (the item-matched twin), or also deliver 16:9?
 3. **Scope on failure:** is "Omni where it passes, Blender elsewhere" acceptable, or must every family get an Omni clip?
 4. **Realism target:** 5–10 examples the owner considers "photographic enough" (real footage or prior bests), to anchor G7.
