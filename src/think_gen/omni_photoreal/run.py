@@ -21,7 +21,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-from think_gen.omni_photoreal import client, gates, prepare, prompt, sources
+from think_gen.omni_photoreal import client, gates, prepare, prompt, review, sources
 
 logger = logging.getLogger(__name__)
 
@@ -322,8 +322,22 @@ def main() -> None:
             for _ in range(args.draws):
                 record = draw(item, item_dir, scene, arm, keys, args.band)
                 if record.get("status") == "ok":
-                    record["gates"] = gates.measure_attempt(item_dir / record["attempt"])
-                    print(json.dumps({"flags": record["gates"]["flags"]}), flush=True)
+                    attempt = item_dir / record["attempt"]
+                    measured = gates.measure_attempt(attempt)
+                    try:
+                        reviewed = review.review(
+                            item_dir / record["guide"],
+                            attempt / "omni.mp4",
+                            review.kinds_from_scene(scene),
+                            attempt,
+                            keys[int(record["attempt"][-2:]) % len(keys)],
+                        )
+                        review_flags = reviewed["flags"]
+                    except (client.GoogleApiError, client.UnknownOutcomeError) as exc:
+                        logger.error("%s review failed: %s", item.key, exc)
+                        review_flags = ["review_failed"]
+                    flags = {"gates": measured["flags"], "review": review_flags}
+                    print(json.dumps(flags), flush=True)
                 keep = ("item", "attempt", "arm", "status", "elapsed_s")
                 print(json.dumps({k: record.get(k) for k in keep}), flush=True)
 
