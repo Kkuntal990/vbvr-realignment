@@ -1,0 +1,130 @@
+"""Tests for the Omni photoreal pass (no network)."""
+
+import base64
+import hashlib
+import math
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from think_gen.omni_photoreal import client, prepare, prompt
+
+
+class TestPlanTiming:
+    def test_normal_clip_gets_one_second_end_hold(self) -> None:
+        start, end, timemap = prepare.plan_timing(99, 15.0)
+        assert start == 0.0
+        assert end == pytest.approx(1.0)
+        assert len(timemap) == math.ceil((99 / 15 + 1.0) * 24 - 1e-9)
+
+    def test_short_clip_is_padded_to_three_seconds(self) -> None:
+        start, end, timemap = prepare.plan_timing(10, 10.0)
+        assert start == pytest.approx(0.5)
+        assert start + 1.0 + end == pytest.approx(3.0)
+        assert len(timemap) == 72
+        assert timemap[:12] == [0] * 12  # half a second of start hold
+
+    def test_long_clip_gives_up_end_hold(self) -> None:
+        start, end, timemap = prepare.plan_timing(95, 10.0)
+        assert start == 0.0
+        assert end == pytest.approx(0.5)
+        assert len(timemap) / 24 <= 10.0 + 1e-9
+
+    def test_over_ten_seconds_needs_segmenting(self) -> None:
+        with pytest.raises(ValueError, match="segmenting"):
+            prepare.plan_timing(110, 10.0)
+
+    @pytest.mark.parametrize("frames,fps", [(50, 10.0), (99, 15.0), (228, 30.0), (11, 12.0)])
+    def test_timemap_is_monotone_and_spans_the_clip(self, frames: int, fps: float) -> None:
+        _, _, timemap = prepare.plan_timing(frames, fps)
+        assert timemap[0] == 0 and timemap[-1] == frames - 1
+        assert all(b >= a for a, b in zip(timemap, timemap[1:]))
+        if fps <= 24:  # upsampling never skips a native frame
+            assert set(timemap) == set(range(frames))
+
+
+class TestGuide:
+    def test_band_mask_feathers_only_at_the_seams(self) -> None:
+        alpha = prepare.band_mask()[..., 0]
+        x, _, w, _ = prepare.content_box()
+        assert alpha.shape == (prepare.OUT_H, prepare.OUT_W)
+        assert alpha[:, :x].max() == 0 and alpha[:, x + w :].max() == 0
+        assert alpha[:, x + w // 2].min() == 1
+        assert 0 < alpha[0, x + prepare.FEATHER_PX // 2] < 1
+
+    def test_build_guide_writes_a_16_9_24fps_video(self, tmp_path: Path) -> None:
+        frames = []
+        for i in range(20):
+            frame = np.full((256, 256, 3), 40, np.uint8)
+            frame[100:150, 10 * i : 10 * i + 40] = (0, 0, 255)
+            frames.append(frame)
+        source = tmp_path / "source.mp4"
+        prepare.write_video(frames, source, fps=10)
+        spec = prepare.build_guide(source, 10.0, tmp_path / "guide")
+        decoded = prepare.read_frames(tmp_path / "guide" / "guide.mp4")
+        assert decoded[0].shape == (720, 1280, 3)
+        assert len(decoded) == len(spec.timemap) == 72  # 2 s clip + 1 s hold
+        assert spec.band == "mirror"
+        assert (tmp_path / "guide" / "guide.json").exists()
+
+
+class TestPrompt:
+    def test_template_with_a_clean_scene_passes_lint(self) -> None:
+        text = prompt.build_prompt("Ivory dominoes stand in a row on a wooden game table")
+        assert prompt.lint(text) == []
+        assert text.count("table.") == 1
+
+    @pytest.mark.parametrize(
+        "scene,problem",
+        [
+            ("A ball of radius 56.66px on felt", "contains digits"),
+            ("Animate the ball on the felt", "task word: 'animate'"),
+            ("A close-up of a pool table", "camera word: 'close-up'"),
+            ("A highly detailed workshop", "meta word: 'highly detailed'"),
+        ],
+    )
+    def test_lint_catches_each_rule(self, scene: str, problem: str) -> None:
+        assert problem in prompt.lint(prompt.build_prompt(scene))
+
+    def test_role_names_are_not_digits(self) -> None:
+        assert prompt.lint("Use Video1 and Image1 as given.") == []
+
+    def test_heuristic_scene_skips_task_sentences(self) -> None:
+        caption = "Push the first once. Ivory dominoes stand on a table."
+        assert prompt.heuristic_scene(caption, "") == "Ivory dominoes stand on a table."
+
+
+class TestClient:
+    def test_sanitize_replaces_media_with_hashes(self) -> None:
+        raw = b"not really a video"
+        body = {"input": [{"type": "user_input", "content": [
+            {"type": "video", "data": base64.b64encode(raw).decode()},
+            {"type": "text", "text": "hi"},
+        ]}]}  # fmt: skip
+        clean = client.sanitize(body)
+        part = clean["input"][0]["content"][0]
+        assert "data" not in part
+        assert part["sha256"] == hashlib.sha256(raw).hexdigest() and part["bytes"] == len(raw)
+        assert clean["input"][0]["content"][1]["text"] == "hi"
+
+    def test_video_request_declares_the_source_and_omits_aspect(self, tmp_path: Path) -> None:
+        guide = tmp_path / "guide.mp4"
+        guide.write_bytes(b"x")
+        body = client.video_edit_request(guide, "Film Video1 for real.")
+        parts = body["input"][0]["content"]
+        assert parts[-1]["text"].startswith("[# Sources <VIDEO_0>@Video1]")
+        assert body["generation_config"]["video_config"]["task"] == "edit"
+        assert "aspect_ratio" not in body["response_format"]
+        assert body["background"] is False
+
+    def test_output_parts_ignore_echoed_inputs(self) -> None:
+        response = {"steps": [
+            {"type": "user_input", "content": [{"type": "video", "data": "aW4="}]},
+            {"type": "model_output", "content": [{"type": "video", "data": "b3V0"}]},
+        ]}  # fmt: skip
+        parts = client.output_parts(response, "video")
+        assert [p["data"] for p in parts] == ["b3V0"]
+
+    def test_key_repr_never_shows_the_secret(self) -> None:
+        assert "SECRET" not in repr(client.Key("key-01", "SECRET"))

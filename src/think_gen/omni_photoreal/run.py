@@ -1,0 +1,235 @@
+"""Run the Omni photoreal pass on a list of items: scene -> side bands -> guide -> Omni draws.
+
+Every stage is cached per item, so a rerun only spends on what is missing. Every Omni draw gets its
+own ``attempt-NN`` folder with the sanitized request, response metadata, video, contact sheet
+and result record; a draw is never overwritten.
+
+Usage:
+    python -m think_gen.omni_photoreal.run --run smoke-20260925 --items O-24/00000 --draws 1
+"""
+
+import argparse
+import hashlib
+import json
+import logging
+import subprocess
+import time
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+
+from think_gen.omni_photoreal import client, prepare, prompt, sources
+
+logger = logging.getLogger(__name__)
+
+REPO = Path(__file__).resolve().parents[3]
+OUTPUTS = REPO / "outputs"
+RUN_ROOT = OUTPUTS / "omni-photoreal" / "runs"
+
+OUTPAINT_PROMPT = (
+    "This picture has two flat grey bands, one on the left and one on the right. Fill both bands "
+    "so the whole picture becomes one continuous wide photograph of the same place seen from the "
+    "same camera position: continue the floor, surfaces, walls, surroundings and lighting outward "
+    "naturally. Leave the centre square exactly as it is. Keep the bands to background and "
+    "surroundings only: do not put in any object that looks like the objects in the centre."
+)
+
+
+def align_band(band: np.ndarray, canvas: np.ndarray) -> tuple[np.ndarray, float]:
+    """Register the outpainted image to the canvas on the centre square (ECC, affine).
+
+    The image model may shift or rescale the whole picture slightly; the bands are only usable if
+    their inner edges meet the untouched centre.
+
+    Returns:
+        (aligned band image, ECC correlation of the centre after alignment).
+    """
+    x, y, w, h = prepare.content_box()
+    band = cv2.resize(band, (prepare.OUT_W, prepare.OUT_H), interpolation=cv2.INTER_AREA)
+    reference = cv2.cvtColor(canvas, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
+    moving = cv2.cvtColor(band, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
+    mask = np.zeros(reference.shape, np.uint8)
+    mask[y : y + h, x + 8 : x + w - 8] = 255
+    warp = np.eye(2, 3, dtype=np.float32)
+    criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6)
+    try:
+        score, warp = cv2.findTransformECC(
+            reference, moving, warp, cv2.MOTION_AFFINE, criteria, mask, 5
+        )
+    except cv2.error:
+        return band, 0.0
+    aligned = cv2.warpAffine(
+        band,
+        warp,
+        (prepare.OUT_W, prepare.OUT_H),
+        flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP,
+        borderMode=cv2.BORDER_REFLECT,
+    )
+    return aligned, float(score)
+
+
+def outpaint_band(item: sources.Item, item_dir: Path, keys: list[client.Key]) -> Path:
+    """Outpaint frame 0 to 16:9 with Nano Banana Pro; cached as ``band/band.png``."""
+    folder = item_dir / "band"
+    band_path = folder / "band.png"
+    if band_path.exists():
+        return band_path
+    canvas_path = prepare.outpaint_canvas(item.video, folder / "canvas.png")
+    body = client.image_edit_request(canvas_path, OUTPAINT_PROMPT, aspect_ratio="16:9")
+    key = keys[int(hashlib.sha256(item.key.encode()).hexdigest(), 16) % len(keys)]
+    response, log = client.interact(body, key, timeout=600, attempts=4, base_delay=20)
+    raw = np.frombuffer(client.output_bytes(response, "image", key), np.uint8)
+    image = cv2.imdecode(raw, cv2.IMREAD_COLOR)
+    aligned, score = align_band(image, cv2.imread(str(canvas_path)))
+    cv2.imwrite(str(folder / "raw.jpg"), image)
+    cv2.imwrite(str(band_path), aligned)
+    meta = {"request": client.sanitize(body), "call": log, "ecc_centre": round(score, 4)}
+    (folder / "meta.json").write_text(json.dumps(meta, indent=1))
+    logger.info("%s: side bands outpainted (centre ECC %.3f)", item.key, score)
+    return band_path
+
+
+def first_frame(video: Path, path: Path) -> Path:
+    """Save frame 0 of a video as PNG (cached)."""
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(path), prepare.read_frames(video)[0])
+    return path
+
+
+def probe(video: Path) -> dict[str, Any]:
+    """Width, height, fps, frame count and duration of a video via ffprobe."""
+    output = subprocess.run(
+        ["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
+         "stream=width,height,r_frame_rate,nb_read_frames:format=duration", "-of", "json",
+         str(video)],
+        capture_output=True, text=True, check=True,
+    ).stdout  # fmt: skip
+    data = json.loads(output)
+    stream = data["streams"][0]
+    num, den = (int(v) for v in stream["r_frame_rate"].split("/"))
+    return {
+        "width": stream["width"],
+        "height": stream["height"],
+        "fps": round(num / den, 3),
+        "frames": int(stream["nb_read_frames"]),
+        "duration_s": round(float(data["format"]["duration"]), 3),
+    }
+
+
+def contact_sheet(guide: Path, omni: Path, path: Path, columns: int = 6) -> None:
+    """Two rows (guide above, Omni below) at the same relative times."""
+    rows = []
+    for video in (guide, omni):
+        frames = prepare.read_frames(video)
+        picks = np.linspace(0, len(frames) - 1, columns).round().astype(int)
+        cells = [cv2.resize(frames[i], (320, 180), interpolation=cv2.INTER_AREA) for i in picks]
+        rows.append(np.hstack(cells))
+    cv2.imwrite(str(path), np.vstack(rows), [cv2.IMWRITE_JPEG_QUALITY, 88])
+
+
+def next_attempt(item_dir: Path) -> Path:
+    """First unused ``attempt-NN`` folder."""
+    number = 1
+    while (item_dir / f"attempt-{number:02d}").exists():
+        number += 1
+    return item_dir / f"attempt-{number:02d}"
+
+
+def run_item(
+    item: sources.Item,
+    run_dir: Path,
+    keys: list[client.Key],
+    draws: int,
+    band: str,
+    omni: bool,
+) -> list[dict[str, Any]]:
+    """Prepare one item and make ``draws`` Omni draws; returns the draws' result records."""
+    item_dir = run_dir / item.family / item.sample
+    frame0 = first_frame(item.video, item_dir / "blender_first.png")
+    scene = prompt.describe_scene(
+        frame0, item.design_caption, item.prompt, item_dir / "scene.json", keys
+    )
+    text = prompt.build_prompt(scene["scene"])
+    problems = prompt.lint(text)
+    (item_dir / "prompt.txt").write_text(text + "\n")
+    if problems:
+        logger.warning("%s: prompt lint %s", item.key, problems)
+    band_image = outpaint_band(item, item_dir, keys) if band == "outpaint" else None
+    guide_dir = item_dir / "guide"
+    if not (guide_dir / "guide.mp4").exists():
+        prepare.build_guide(item.video, item.fps, guide_dir, band_image=band_image)
+    results = []
+    if not omni:
+        return results
+    for _ in range(draws):
+        attempt = next_attempt(item_dir)
+        attempt.mkdir(parents=True)
+        body = client.video_edit_request(guide_dir / "guide.mp4", text)
+        salt = f"{item.key}|{attempt.name}"
+        key = keys[int(hashlib.sha256(salt.encode()).hexdigest(), 16) % len(keys)]
+        (attempt / "request.json").write_text(json.dumps(client.sanitize(body), indent=1))
+        record: dict[str, Any] = {"item": item.key, "attempt": attempt.name, "key": key.name,
+                                  "prompt": text, "prompt_lint": problems}  # fmt: skip
+        started = time.time()
+        try:
+            response, log = client.interact(body, key)
+        except (client.GoogleApiError, client.UnknownOutcomeError) as exc:
+            record.update(status="error", error=str(exc), elapsed_s=round(time.time() - started))
+            (attempt / "result.json").write_text(json.dumps(record, indent=1))
+            logger.error("%s %s: %s", item.key, attempt.name, exc)
+            results.append(record)
+            continue
+        (attempt / "response.json").write_text(json.dumps(client.sanitize(response), indent=1))
+        video = attempt / "omni.mp4"
+        video.write_bytes(client.output_bytes(response, "video", key))
+        contact_sheet(guide_dir / "guide.mp4", video, attempt / "sheet.jpg")
+        record.update(
+            status="ok",
+            elapsed_s=round(time.time() - started),
+            call=log,
+            interaction_id=response.get("id"),
+            usage=response.get("usage"),
+            output=probe(video),
+            guide=probe(guide_dir / "guide.mp4"),
+        )
+        (attempt / "result.json").write_text(json.dumps(record, indent=1))
+        logger.info("%s %s: ok in %d s", item.key, attempt.name, record["elapsed_s"])
+        results.append(record)
+    return results
+
+
+def main() -> None:
+    """CLI entry point."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--run", required=True, help="run name (folder under outputs/omni-photoreal/runs)"
+    )
+    parser.add_argument("--items", nargs="+", required=True, help="FAMILY/SAMPLE keys")
+    parser.add_argument("--draws", type=int, default=1)
+    parser.add_argument("--band", choices=("outpaint", "mirror"), default="outpaint")
+    parser.add_argument("--no-omni", action="store_true", help="prepare only; no video spend")
+    parser.add_argument("--keys-file", default=client.DEFAULT_KEYS_FILE)
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+    index = sources.build_render_index(
+        OUTPUTS,
+        OUTPUTS / sources.DEFAULT_SNAPSHOT,
+        cache=OUTPUTS / "omni-photoreal" / "render-index.json",
+    )
+    items = sources.load_items(OUTPUTS, render_index=index)
+    keys = client.load_keys(args.keys_file)
+    run_dir = RUN_ROOT / args.run
+    for key in args.items:
+        results = run_item(items[key], run_dir, keys, args.draws, args.band, not args.no_omni)
+        for record in results:
+            print(
+                json.dumps({k: record.get(k) for k in ("item", "attempt", "status", "elapsed_s")})
+            )
+
+
+if __name__ == "__main__":
+    main()

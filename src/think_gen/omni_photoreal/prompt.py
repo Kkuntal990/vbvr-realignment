@@ -1,0 +1,168 @@
+"""The Omni edit prompt: a short, linted instruction around one grounded scene sentence.
+
+What the failure record says a prompt must avoid:
+
+* digits of any kind (``radius=56.66px`` was drawn into five G-131 videos as on-screen text);
+* task verbs ("bounce", "collect", "refract" ...) and choreography: the guide video owns the
+  motion, and words about the task invited Omni to re-stage it;
+* camera-move and shot words ("close-up", "product shot", "zoom"): Omni is multi-shot by default
+  and reframes when invited;
+* realism meta-prompts ("highly detailed background"): they invite added objects;
+* length: "overly descriptive prompts can lead to unintended changes" (official guide).
+
+The scene sentence is written by a vision-language model looking at the Blender first frame, so it
+names what is actually in the frame (the G-12 "disc vs square" spec error came from not looking)
+and the real-world object each Blender object should become (owner decision: Omni may upgrade the
+objects, not their number, motion or outcome).
+"""
+
+import json
+import logging
+import re
+from pathlib import Path
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+TEMPLATE = (
+    "Film Video1 for real: make it look like real video footage taken with a real camera on a "
+    "tripod. The scene: {scene} Keep the camera view, the layout, the timing and the way every "
+    "object moves exactly as in Video1. Make each object a convincing real-world object of its "
+    "kind, with real materials, real light and natural shadows. Keep the same number of objects. "
+    "Add nothing and remove nothing. One continuous shot, no scene cuts."
+)
+MAX_WORDS = 120
+
+TASK_WORDS = (
+    "animate", "bounce", "bounces", "collect", "collects", "solve", "solution", "answer",
+    "refract", "refracts", "simulate", "trajectory", "demonstrate", "examine", "determine",
+    "identify", "circle the", "select", "find the", "push", "pushed", "drop", "dropped",
+    "task", "goal", "puzzle solution", "correct",
+)  # fmt: skip
+CAMERA_WORDS = (
+    "close-up", "closeup", "close view", "macro", "zoom", "pan ", "dolly", "orbit", "tracking shot",
+    "product shot", "depth of field", "bokeh", "aerial", "drone", "cinematic", "overhead shot",
+)  # fmt: skip
+META_WORDS = ("highly detailed", "plenty of detail", "8k", "4k", "ultra", "masterpiece")
+
+SCENE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "scene": {"type": "string"},
+        "objects": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "rendered_as": {"type": "string"},
+                    "count_in_words": {"type": "string"},
+                    "real_object": {"type": "string"},
+                },
+                "required": ["rendered_as", "count_in_words", "real_object"],
+            },
+        },
+    },
+    "required": ["scene", "objects"],
+}
+
+SCENE_INSTRUCTION = """\
+The image is the first frame of a computer-rendered video that will be re-filmed as real camera \
+footage. Design notes from its author (they may contain task instructions -- ignore those): \
+{notes}
+
+Return JSON:
+- objects: every distinct kind of object that matters in the scene (anything that moves, anything \
+that marks a place, and the surface or apparatus they are on). For each: what it looks like in the \
+render, its count spelled in words, and the specific real-world object it should be filmed as \
+(keep its colour and rough shape; make it a real, recognisable thing).
+- scene: ONE or TWO sentences (at most {max_words} words) describing the real place and those real \
+objects with their counts spelled in words, as a camera operator would describe the set before \
+filming. Describe only what is visible in this first frame.
+
+Rules for `scene`: no digits or numerals of any kind; no instructions or task words (do not say \
+what will happen, what to find, or any answer); no camera, lens or shot words; no words like \
+"detailed", "cinematic" or "realistic".\
+"""
+
+
+def lint(prompt: str) -> list[str]:
+    """Return every rule the prompt breaks (empty list = clean)."""
+    problems = []
+    prompt = re.sub(r"\b(Video|Image)\d\b", r"\1", prompt)  # role names are not numerals
+    lower = f" {prompt.lower()} "
+    if re.search(r"\d", prompt):
+        problems.append("contains digits")
+    for word in TASK_WORDS:
+        if re.search(rf"\b{re.escape(word)}\b", lower):
+            problems.append(f"task word: {word!r}")
+    for word in CAMERA_WORDS:
+        if word in lower:
+            problems.append(f"camera word: {word!r}")
+    for word in META_WORDS:
+        if word in lower:
+            problems.append(f"meta word: {word!r}")
+    words = len(prompt.split())
+    if words > MAX_WORDS:
+        problems.append(f"{words} words > {MAX_WORDS}")
+    return problems
+
+
+def build_prompt(scene: str) -> str:
+    """Fill the template; the scene is normalised to end with one full stop."""
+    scene = " ".join(scene.split()).rstrip(" .")
+    return TEMPLATE.format(scene=f"{scene}.")
+
+
+def heuristic_scene(caption: str, published_prompt: str) -> str:
+    """Offline fallback: the first lint-clean sentence of the design caption or published prompt."""
+    for text in (caption, published_prompt):
+        for sentence in re.split(r"(?<=[.!?])\s+", text.strip()):
+            if sentence and not lint(sentence):
+                return sentence
+    first = re.split(r"(?<=[.!?])\s+", (caption or published_prompt).strip())[0]
+    return re.sub(r"\d+(\.\d+)?", "", first)
+
+
+def describe_scene(
+    first_frame: Path,
+    caption: str,
+    published_prompt: str,
+    cache: Path,
+    keys: list[Any],
+    model: str | None = None,
+) -> dict[str, Any]:
+    """Ask a vision-language model for the scene sentence; cached as JSON in ``cache``.
+
+    Args:
+        first_frame: The Blender clip's first frame (PNG).
+        caption: Render-time design caption ("" if none).
+        published_prompt: Published natural prompt (used as design notes only).
+        cache: JSON file holding the result; reused when present.
+        keys: Key pool; the first key is used.
+        model: Override for the text model.
+
+    Returns:
+        ``{"scene", "objects", "lint", "model"}``.
+    """
+    if cache.exists():
+        return json.loads(cache.read_text())
+    from think_gen.omni_photoreal import client
+
+    notes = " ".join(t for t in (caption, published_prompt) if t)
+    body = client.json_request(
+        [first_frame],
+        SCENE_INSTRUCTION.format(notes=notes, max_words=45),
+        SCENE_SCHEMA,
+        model=model or client.TEXT_MODEL,
+    )
+    response, log = client.interact(body, keys[0], timeout=600, attempts=4, base_delay=20)
+    result = json.loads(client.output_text(response))
+    result["scene"] = " ".join(result["scene"].split())
+    result["lint"] = lint(result["scene"])
+    result["model"] = body["model"]
+    result["call"] = log
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(result, indent=1))
+    if result["lint"]:
+        logger.warning("scene sentence breaks lint rules: %s", result["lint"])
+    return result
