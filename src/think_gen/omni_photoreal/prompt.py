@@ -314,7 +314,10 @@ def transfer_prompt(design: dict, mode: str) -> str:
         else:
             swaps.append(f"the {obj['rendered_as']} with {obj['real_object']}")
     replace = ("Replace " + "; ".join(swaps) + ".") if swaps and mode != "firstframe" else ""
-    counts = " and ".join(f"{o['count_in_words']} {o['real_object']}" for o in active) or (
+    present = [
+        o for o in active if o["count_in_words"].strip().lower() not in {"zero", "none", "no"}
+    ]
+    counts = " and ".join(f"{o['count_in_words']} {o['real_object']}" for o in present) or (
         "the same objects as in Video1"
     )
     core = TRANSFER_CORE.format(replace=replace, counts=counts)

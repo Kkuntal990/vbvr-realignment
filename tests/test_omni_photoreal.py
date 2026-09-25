@@ -200,3 +200,17 @@ class TestTransferPrompt:
         assert body["input"][0]["content"][-1]["text"].startswith(
             "[# Sources <VIDEO_0>@Video1 <FIRST_FRAME>@Image1]"
         )
+
+
+def test_objects_absent_at_frame_zero_are_never_drawn_or_counted() -> None:
+    from think_gen.omni_photoreal import design
+
+    objects = [
+        {"rendered_as": "figure", "count_in_words": "one", "role": "moves", "real_object": "hiker"},
+        {"rendered_as": "yellow dots", "count_in_words": "zero", "role": "changes",
+         "real_object": "piles of corn kernels"},
+    ]  # fmt: skip
+    assert "corn" not in design.swaps_text(objects)
+    text = prompt.transfer_prompt({"setting": "A farm field", "objects": objects}, "transfer")
+    assert "exactly one hiker." in text and "zero" not in text
+    assert "yellow dots with the piles of corn kernels shown in Image3" in text

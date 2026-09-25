@@ -101,9 +101,18 @@ def swaps_text(objects: list[dict[str, Any]]) -> str:
     parts = [
         f"the {o['rendered_as']} with {o['count_in_words']} {o['real_object']}"
         for o in objects
-        if o["role"] != "scenery"
+        if o["role"] != "scenery" and not absent(o)
     ]
     return "; ".join(parts) if parts else "every object with a real one of its kind"
+
+
+def absent(obj: dict[str, Any]) -> bool:
+    """True for objects not in the first frame (they appear later): never draw them at frame 0.
+
+    Measured 2026-09-25 on O-39: "replace the dots with zero piles of corn kernels" made the image
+    model draw kernel piles along the maze at frame 0, revealing the path.
+    """
+    return obj["count_in_words"].strip().lower() in {"zero", "none", "no", "0"}
 
 
 def active_objects(design: dict[str, Any]) -> list[dict[str, Any]]:
