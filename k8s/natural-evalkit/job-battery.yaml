@@ -1,0 +1,99 @@
+# Natural EvalKit validation battery + abstract cross-check as a CPU Job.
+#
+# Inputs on the PVC:
+#   /outputs/natural-evalkit-src/            staged source (tar of src/, scripts/eval/, tests/)
+#   /outputs/natural-evalkit-data/state/input/<F>/<S>/input.json   recovered abstract states
+#   /outputs/vbvr-bench/                     abstract VBVR-Bench (In-Domain_50 / Out-of-Domain_50)
+#   /outputs/tools/VBVR-EvalKit/             the authors' EvalKit (staged copy)
+# The natural snapshot (xvreason/vbvr-natural-2500 @ 8fe736e) is downloaded to the pod's
+# local disk with the org token; it is 0.2 GB.
+# Outputs: /outputs/natural-eval/battery-v1/ and /outputs/natural-eval/crosscheck-v1/.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-evalkit-battery-v1
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: natural-evalkit
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: natural-evalkit
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["alveo.sdsu.edu"]
+      containers:
+      - name: battery
+        image: python:3.11-slim
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: hf-token-xvreason
+              key: token
+        - name: WORKERS
+          value: "22"
+        - name: SNAPSHOT_REV
+          value: "8fe736e42dd1b14d248585c590070325feffa2a1"
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends ffmpeg libgl1 libglib2.0-0 >/dev/null
+          pip install -q --no-cache-dir "numpy<2.3" opencv-python-headless huggingface_hub tqdm pillow imageio imageio-ffmpeg
+          SRC=/outputs/natural-evalkit-src
+          DATA=/tmp/natural-eval
+          mkdir -p "$DATA"
+          python - <<'EOF'
+          import os
+          from huggingface_hub import snapshot_download
+          snapshot_download("xvreason/vbvr-natural-2500", repo_type="dataset",
+                            revision=os.environ["SNAPSHOT_REV"], local_dir="/tmp/natural-eval/hf-8fe736e",
+                            allow_patterns=["README.md", "metadata.csv", "meta/*", "videos/*"], max_workers=16)
+          EOF
+          find "$DATA/hf-8fe736e/videos" -name video.mp4 | wc -l
+          export PYTHONPATH="$SRC/src"
+          cd "$SRC"
+          mkdir -p /outputs/natural-eval/battery-v1 /outputs/natural-eval/crosscheck-v1
+          python scripts/eval/natural_evalkit_battery.py \
+            --bench "$DATA/hf-8fe736e" \
+            --state-root /outputs/natural-evalkit-data/state/input \
+            --abstract-root /outputs/vbvr-bench \
+            --out /outputs/natural-eval/battery-v1 --workers "$WORKERS" 2>&1 | tee /outputs/natural-eval/battery-v1/job.log
+          python scripts/eval/natural_evalkit_crosscheck.py \
+            --evalkit /outputs/tools/VBVR-EvalKit \
+            --abstract-root /outputs/vbvr-bench \
+            --bench "$DATA/hf-8fe736e" \
+            --natural-rows /outputs/natural-eval/battery-v1/battery_rows.jsonl \
+            --out /outputs/natural-eval/crosscheck-v1 --workers "$WORKERS" 2>&1 | tee /outputs/natural-eval/crosscheck-v1/job.log
+          echo NATURAL_EVALKIT_JOB_DONE
+        resources:
+          requests:
+            cpu: "24"
+            memory: "32Gi"
+            ephemeral-storage: "10Gi"
+          limits:
+            cpu: "24"
+            memory: "32Gi"
+            ephemeral-storage: "10Gi"
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
