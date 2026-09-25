@@ -17,6 +17,9 @@ ARMS = {
     'camera+plates2+still': 'photographic first AND last frames as references + stillness clause',
     'camera+frames+still': 'photographic first/last frames as frame roles + stillness clause',
     'camera2+still': '"Film it for real" (no tripod wording) + stillness clause, no reference image',
+    'transfer:transfer': 'NEW: natural first frame split into a room plate + object cut-outs, sent as references; Omni edits the Blender motion',
+    'transfer:text': 'NEW: the same natural design described in words only (no images)',
+    'transfer:firstframe': 'NEW: the whole natural first frame declared as the first frame of the edit (undocumented form)',
 }
 NOTES = {  # verified by eye in this session
     'O-24/00000/attempt-01': 'Near-identical to the Blender render. Around 4–5 s two standing dominoes in the middle twist into each other and settle back.',
@@ -27,7 +30,16 @@ NOTES = {  # verified by eye in this session
     'O-62/00000/attempt-01': 'Looks like real footage. The flight matches; at the end the ball lands and rolls away, while the Blender ball vanishes into the ground (the original task lets it fall through).',
     'G-21/00000/attempt-01': 'The blue backdrop became a second red curtain, and at the end the curtain valance is back at the top. The three objects end the same.',
     'O-39/00000/attempt-01': 'From the contact sheet: the maze holds, but most of the path markers never appear.',
+    'O-24/00000/attempt-16': 'A real parlor (green banker\'s lamp, bookshelf, leather chair). The whole chain falls: the gap does not stop it.',
+    'O-24/00000/attempt-17': 'Same look as draw 16; the whole chain falls again.',
+    'O-15/00000/attempt-06': 'Real billiard parlor. The ball follows the guide\'s position frame by frame, with no second ball.',
+    'O-62/00000/attempt-06': 'Foggy concrete lot, forest, real mast. The flight matches the guide; at the end the ball lands and rolls (the Blender ball vanishes).',
+    'O-39/00000/attempt-06': 'Farm-field corn maze from above. Corn markers appear along part of the route.',
+    'O-39/00000/attempt-07': 'The walker crosses the maze to the exit tyre; one frame may show a second person (check); few markers appear.',
+    'G-21/00000/attempt-06': 'Attic puppet theatre. The curtain drops and rises; the three objects are unchanged; it ends raised rather than gone.',
+    'G-21/00000/attempt-07': 'As draw 6; the objects show through the half-lowered curtain.',
 }
+IMPORTANT_ROLES = ('moves', 'changes', 'marker')
 PLATES = {'+plate': ['plate'], '+bgplate': ['plate-background'], '+plates2': ['plate', 'plate-last'], '+frames': ['plate', 'plate-last']}
 
 def sh(cmd):
@@ -39,6 +51,8 @@ for result_path in sorted(RUN.glob('*/*/attempt-*/result.json')):
     item_dir = a.parent
     r = json.loads(result_path.read_text())
     key = f"{r['item']}/{a.name}"
+    if r.get('status') == 'not_sent':
+        continue
     if r.get('status') != 'ok':
         blocked.append({'key': key, 'item': r['item'], 'attempt': a.name, 'arm': r.get('arm', ''), 'error': r.get('error', '')[:160]})
         continue
@@ -56,7 +70,22 @@ for result_path in sorted(RUN.glob('*/*/attempt-*/result.json')):
         sh(['ffmpeg', '-v', 'error', '-y', '-ss', f'{dur * 0.55:.2f}', '-i', str(clip), '-frames:v', '1', '-q:v', '5', str(poster)])
     arm = r.get('arm', 'faithful')
     refs = []
-    for tag, folders in PLATES.items():
+    design_path = item_dir / 'design' / 'design.json'
+    design = json.loads(design_path.read_text()) if design_path.exists() else None
+    if arm.startswith('transfer:'):
+        wanted = []
+        if arm == 'transfer:transfer':
+            wanted = [('environment.png', 'Room plate (objects removed)')] + [
+                (p.name, 'Object cut-out') for p in sorted((item_dir / 'design').glob('object-*.png'))]
+        elif arm == 'transfer:firstframe':
+            wanted = [('natural_first.png', 'Natural first frame')]
+        for fname, label in wanted:
+            name = f"{r['item'].replace('/', '_')}_design_{fname.replace('.png', '')}.jpg"
+            if name not in plates_done:
+                sh(['ffmpeg', '-v', 'error', '-y', '-i', str(item_dir / 'design' / fname), '-vf', 'scale=480:-2', '-q:v', '4', str(MEDIA / name)])
+                plates_done.add(name)
+            refs.append({'file': f'media/{name}', 'label': label})
+    for tag, folders in ({} if arm.startswith('transfer:') else PLATES).items():
         if arm.split('+still')[0].endswith(tag) or f'{tag}+' in arm + '+':
             for f in folders:
                 src = item_dir / f / 'plate.png'
@@ -70,8 +99,15 @@ for result_path in sorted(RUN.glob('*/*/attempt-*/result.json')):
     gates = json.loads((a / 'gates.json').read_text()) if (a / 'gates.json').exists() else {}
     review = json.loads((a / 'review.json').read_text()) if (a / 'review.json').exists() else {}
     scene = json.loads((item_dir / 'scene.json').read_text())
+    review_counts = review.get('count_mismatch') or []
+    if design and arm.startswith('transfer:'):
+        keep = [o['real_object'].lower() for o in design['objects'] if o['role'] in IMPORTANT_ROLES]
+        review_counts = [c for c in review_counts if any(k in c.lower() for k in keep)]
+        review = dict(review, count_mismatch=review_counts)
     draws.append({
         'key': key, 'slug': slug, 'item': r['item'], 'family': r['item'].split('/')[0], 'attempt': a.name,
+        'group': 'new' if arm.startswith('transfer:') else 'earlier',
+        'design_setting': design['setting'] if design and arm.startswith('transfer:') else '',
         'arm': arm, 'arm_text': ARMS.get(arm, arm), 'clip': f'media/{slug}.mp4', 'poster': f'media/{slug}.jpg',
         'refs': refs, 'scene': scene['scene'], 'prompt': r['prompt'], 'seconds': r.get('elapsed_s'),
         'gate_flags': [f for f in gates.get('flags', []) if f != 'barely_restyled'],

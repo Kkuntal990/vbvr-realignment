@@ -110,13 +110,13 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
   <header style="display:grid;gap:10px">
     <div class="meta">vbvr-natural-omni-photoreal · run smoke-20260925 · gemini-omni-1.1-flash · 720p · 24 fps</div>
     <h1>Omni Smoke Review</h1>
-    <p class="lede">Each clip plays the <strong>Blender guide on top</strong> and the <strong>Omni draw below</strong>, frame-aligned. For every draw, mark whether the task plays out right and whether it looks like footage from a real camera. Your verdicts are saved with the page and set the thresholds for the automatic checks.</p>
+    <p class="lede">Each clip plays the <strong>Blender guide on top</strong> and the <strong>Omni draw below</strong>, frame-aligned. The <strong>new recipe</strong> borrows only the Blender design: a natural first frame is made first, split into a room plate and object cut-outs, and Omni moves those objects along the Blender trajectories. For every draw, mark whether the task plays out right and whether it looks like footage from a real camera; your verdicts are saved with the page and set the thresholds for the automatic checks.</p>
   </header>
 
   <section class="summary">
     <div class="panel progress" aria-live="polite">
       <div class="label">Your verdicts</div>
-      <div class="bignum" id="p-count">0 / 21</div>
+      <div class="bignum" id="p-count">0 / 49</div>
       <div class="bar" id="p-bar" aria-hidden="true"><span class="p" style="width:0"></span><span class="f" style="width:0"></span></div>
       <div class="legend">
         <span><span class="dot" style="background:var(--pass)"></span><span id="p-pass">0</span> task right</span>
@@ -126,12 +126,12 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
       <p class="savestate" id="db-state">Connecting to the verdict store…</p>
     </div>
     <div class="panel findings">
-      <div class="label">What the automatic checks found</div>
+      <div class="label">What we know so far</div>
       <ul>
-        <li>No draw passed every check and the review; both are uncalibrated, so read them as pointers.</li>
-        <li>A photographic opening-frame reference gave the most camera-like look, and duplicated the moving object in every draw that used it.</li>
-        <li>Omni invents movement once the scene sits still; the stillness clause stopped that, cutting the still tail made it worse.</li>
-        <li>All 13 domino draws (O-24) change the ending: more dominoes fall, or one comes back.</li>
+        <li><strong>New recipe:</strong> sending the room and each object as separate references gave natural scenes in every family, and the moving object was not duplicated in the draws checked by eye. The billiard ball and the ball drop follow the guide's positions frame by frame.</li>
+        <li>The dominoes (O-24) still fall past the gap under every recipe, new or old.</li>
+        <li>Earlier recipes: a photographic opening frame as the reference duplicated the moving object in every draw; the stillness clause stops invented movement after things come to rest.</li>
+        <li>The automatic checks are uncalibrated and flag almost every draw (timing and scenery counts are noisy). Your verdicts are what calibrate them.</li>
       </ul>
     </div>
   </section>
@@ -142,6 +142,7 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
   </section>
 
   <section style="display:grid;gap:12px">
+    <div class="controls" role="group" aria-label="Filter by recipe" id="groups"></div>
     <div class="controls" role="group" aria-label="Filter by family" id="filters"></div>
     <div class="grid" id="grid"></div>
     <p class="empty" id="empty" hidden>No draws match this filter.</p>
@@ -167,7 +168,7 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
     cut: ["Scene cut", "bad"],
   };
   const verdicts = {};
-  let db = null, dbReady = false, filter = "All";
+  let db = null, dbReady = false, filter = "All", group = "new";
 
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
@@ -181,7 +182,7 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
   function docId(d) { return d.slug.replace(/[^A-Za-z0-9_.~:@+-]/g, "-"); }
 
   function card(d) {
-    const c = el("article", { class: "card", "data-family": d.family, id: "d-" + d.slug });
+    const c = el("article", { class: "card", "data-family": d.family, "data-group": d.group, id: "d-" + d.slug });
     const head = el("div", { class: "card-head" },
       el("div", { class: "card-title" }, el("h3", { text: `${d.item} · ${d.attempt.replace("attempt-", "draw ")}` }), el("span", { class: "armchip", text: d.arm })),
       el("p", { class: "armtext", text: d.arm_text }));
@@ -196,11 +197,12 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
     });
     const body = el("div", { class: "body" });
     if (d.note) body.append(el("div", { class: "sect" }, el("div", { class: "label", text: "Seen by eye" }), el("p", { class: "eye", text: d.note })));
+    if (d.design_setting) body.append(el("div", { class: "sect" }, el("div", { class: "label", text: "Natural design" }), el("p", { class: "review-line", text: d.design_setting })));
     const gates = el("div", { class: "chips" });
     if (!d.gate_flags.length) gates.append(el("span", { class: "chip ok", text: "No check fired" }));
     d.gate_flags.forEach(f => { const [t, k] = FLAG_TEXT[f] || [f, "warn"]; gates.append(el("span", { class: "chip " + k, text: t })); });
     if (d.barely_restyled) gates.append(el("span", { class: "chip warn", text: "Barely changed from the render" }));
-    body.append(el("div", { class: "sect" }, el("div", { class: "label", text: "Automatic checks" }), gates));
+    body.append(el("div", { class: "sect" }, el("div", { class: "label", text: "Automatic checks (uncalibrated)" }), gates));
     const r = d.review || {};
     const rev = el("div", { class: "sect" }, el("div", { class: "label", text: `Vision review · realism ${r.realism ?? "–"}/5` }));
     if (r.ending_difference) rev.append(el("p", { class: "review-line" }, el("b", { text: "Ending: " }), r.ending_difference));
@@ -276,13 +278,20 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
 
   function applyFilter() {
     let shown = 0;
-    document.querySelectorAll(".card").forEach(c => { const on = filter === "All" || c.dataset.family === filter; c.hidden = !on; if (on) shown++; });
+    document.querySelectorAll(".card").forEach(c => { const on = (filter === "All" || c.dataset.family === filter) && (group === "all" || c.dataset.group === group); c.hidden = !on; if (on) shown++; });
     document.getElementById("empty").hidden = shown > 0;
-    document.querySelectorAll(".filter").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter ? "true" : "false"));
+    document.querySelectorAll("#filters .filter").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter ? "true" : "false"));
+    document.querySelectorAll("#groups .filter").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === group ? "true" : "false"));
   }
 
   const grid = document.getElementById("grid");
   DATA.draws.forEach(d => grid.append(card(d)));
+  const groupCount = g => DATA.draws.filter(d => g === "all" || d.group === g).length;
+  [["new", "New recipe: natural frame + motion transfer"], ["earlier", "Earlier recipes"], ["all", "Everything"]].forEach(([g, label]) => {
+    const b = el("button", { type: "button", class: "filter", "data-g": g, "aria-pressed": "false", text: `${label} (${groupCount(g)})` });
+    b.addEventListener("click", () => { group = g; applyFilter(); });
+    document.getElementById("groups").append(b);
+  });
   const fams = ["All", ...new Set(DATA.draws.map(d => d.family))];
   const counts = DATA.draws.reduce((m, d) => (m[d.family] = (m[d.family] || 0) + 1, m), {});
   fams.forEach(f => { const b = el("button", { type: "button", class: "filter", "data-f": f, "aria-pressed": "false", text: f === "All" ? `All (${DATA.draws.length})` : `${f} (${counts[f]})` }); b.addEventListener("click", () => { filter = f; applyFilter(); }); document.getElementById("filters").append(b); });

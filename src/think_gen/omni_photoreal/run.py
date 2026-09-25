@@ -410,7 +410,11 @@ def main() -> None:
                     try:
                         design_file = item_dir / "design" / "design.json"
                         kinds = (
-                            review.kinds_from_scene(json.loads(design_file.read_text()))
+                            [
+                                o["real_object"]
+                                for o in json.loads(design_file.read_text())["objects"]
+                                if o["role"] in ("moves", "changes", "marker")
+                            ]
                             if arm.plate in TRANSFER_MODES and design_file.exists()
                             else review.kinds_from_scene(scene)
                         )

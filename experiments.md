@@ -256,7 +256,7 @@ Artifacts: `outputs/natural-eval/battery-v1/{battery_rows.jsonl,battery_summary.
 
 **Cross-check (same Job, `scripts/eval/natural_evalkit_crosscheck.py`):** the same 19 edits scored on the abstract twins by the authors' evaluator, 95 families (the O-18/O-19/O-23/O-34/O-53 rules crash on every re-encoded control). Abstract EvalKit: identity 0.90 (31 families below 0.85), frozen 0.38, reversed 0.39, wrong-splice 0.49, wrong-instance 0.65, displaced-two 0.52. Its median drop on the worst gating negative is **0.18 vs 0.55** for the natural evaluator; in 51/95 families a gating negative stays within 0.2 of its ceiling (4/95 natural). Where the abstract rule itself separates (34 families) the two instruments agree at Spearman 0.76 over the 19 control means (0.66 overall). The natural evaluator separates where the abstract one does not in 45 families; the reverse in 2 (G-13, O-5). Results: `docs/analysis/natural-evalkit-battery-v1/crosscheck_{summary.json,report.md}`.
 
-## 2026-09-25 — Omni photoreal smoke: 22 draws on 6 families, 10 arms (branch `natural-omni-photoreal`)
+## 2026-09-25 — Omni photoreal smoke: 21 draws on 6 families, 10 arms (branch `natural-omni-photoreal`)
 
 **What.** First draws of the Omni pass over the final Blender set (`docs/omni-photoreal-plan.md`):
 the published Blender clip, padded to 16:9 with outpainted side bands and retimed to 24 fps, is
@@ -266,7 +266,7 @@ O-15, O-39, O-62 (2 each), G-21, O-32 (1 each + 1 input-blocked each). Code
 `python -m think_gen.omni_photoreal.summarize --run smoke-20260925`. Omni latency 38–122 s, no
 5xx/401 in 24 calls across the 5 keys (which have isolated file stores → very likely 5 projects).
 
-**Result: 0/22 clean** on the provisional gates + paired VLM review (neither is calibrated yet).
+**Result: 0/21 clean** on the provisional gates + paired VLM review (neither is calibrated yet).
 Measured, one change per arm:
 
 - *faithful* prompt ("keep … exactly"): near-identity (first-frame SSIM change 0.023) — Omni
@@ -297,3 +297,29 @@ Omni lands and rolls it — an owner call, not a model bug.
 guide (G-21's curtain read as 106–119 px). The paired VLM review catches added objects and count
 changes but missed a third fallen domino; the deterministic end-vs-start change comparison
 (`outcome_extra/missing`) caught it. All bars are provisional until owner verdicts calibrate them.
+
+## 2026-09-25 — Motion transfer: natural first frame split into references (28 draws, 5 families)
+
+**Owner direction:** borrow only the Blender *design*; make a natural first frame (natural objects,
+setting, detail) and have the objects follow the reference video's trajectories. Research (plan
+§11): Google's own motion transfer is an **edit** of the motion video with the new look given as
+reference images; `<VIDEO_REF>` carries likeness, not paths; and every earlier plate duplicated
+the mover because it showed the mover at its start.
+
+**Recipe `transfer:transfer`** (`src/think_gen/omni_photoreal/design.py`): a VLM names a natural
+setting + each object's role and real counterpart from the guide's first/middle/last frames;
+Nano Banana Pro makes the natural first frame, an **environment plate with every mover removed
+seamlessly**, and **one cut-out per moving kind on white**; Omni edits the Blender clip with those
+as `<IMAGE_REF_n>`. Controls: `transfer:text` (same replacements in words), `transfer:firstframe`
+(undocumented `[# Sources <VIDEO_0>@Video1 <FIRST_FRAME>@Image1]`).
+
+**Result (by eye; the provisional gates flag all 28 and are not calibrated — "timing" fires on 27,
+the review counted scenery):** natural, camera-like scenes in every family; no duplicated mover in
+the draws inspected; O-15's small ball and O-62's flight follow the guide frame by frame (O-15 was
+0/28 on the abstract route); G-21's curtain drops and rises with the three objects intact; O-39
+lays markers along part of the route; **O-24 still over-falls past the gap (2/2)**. Stage-1
+defects: O-39's first frame drew the not-yet-present path markers ("zero piles" in the prompt,
+fixed in ff404cf); cut-outs sometimes include a sliver of the scene or an adjacent marker.
+Engineering: two half-applied scripted edits (arm-name table, first-frame branch) crashed or
+silently mis-sent requests; six attempt folders were marked `not_sent`; pytest had been piped into
+`tail`, hiding a failure. Review page v2: https://claude.ai/artifact/SeQWMCVNjxruih3fFoFx2z
