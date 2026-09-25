@@ -27,6 +27,16 @@ Blender objects with better real-world versions.
 4. **No Blender fallback.** A failing item is re-iterated until it is right (§3.4 escalation
    ladder), never replaced by its Blender clip.
 5. **Tier does not matter; start working.**
+6. **Revised after the smoke review (2026-09-25, supersedes the "re-photograph the render" framing):**
+   "We do not want to stick to the Blender VBVR videos; we just want to borrow the design." The
+   pipeline is now two stages:
+   1. **Natural first frame.** Replace the objects in the first frame with natural objects in a
+      natural setting and add detail (image model), keeping each task object's place, count and
+      role.
+   2. **Motion from the reference.** Animate that frame so the objects follow the trajectory and
+      timing of the reference video (the Blender clip, or the abstract clip), which is used only
+      as a motion reference, never as the look.
+   Which Omni request form does stage 2 best is the open research question (§11).
 
 ---
 
