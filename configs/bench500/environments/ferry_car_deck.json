@@ -1,0 +1,196 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "ferry_car_deck",
+ "catalogue_id": "N48",
+ "scale": {
+  "m_per_unit_nominal": 1.2,
+  "frame_m": [
+   4.92,
+   19.68
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Metal027",
+   "value_target_l": 18.0,
+   "roughness": 0.5,
+   "tile_m": 1.4,
+   "note": "painted steel deck plate -- Metal027 (measured L* 18.9) tinted to L* 18, gain x0.93"
+  },
+  "P": {
+   "pbr": "Plaster001",
+   "value_target_l": 86.0,
+   "roughness": 0.7,
+   "tile_m": 2.2,
+   "note": "painted steel deck plate -- Plaster001 (measured L* 84.8) tinted to L* 86, gain x1.04"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "stripe_marks",
+   "on": "ground",
+   "side": "bottom",
+   "style": "hazard",
+   "width": 0.13,
+   "offset": 0.3,
+   "rgb": [
+    153,
+    149,
+    144
+   ],
+   "note": "a painted edge marking outside the play area"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rope",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a lashing chain",
+   "length": 1.2,
+   "radius": 0.045
+  },
+  {
+   "model": "proc:cardboard_box",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a chock",
+   "size": 0.292,
+   "height": 0.292
+  },
+  {
+   "model": "proc:traffic_cone",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a deckhand's cone",
+   "radius": 0.146,
+   "height": 0.417,
+   "tall": true,
+   "min_out": 0.6
+  }
+ ],
+ "wear": [
+  "ring_stains:margin",
+  "paint_drips:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "parking_garage",
+   "docklands_01"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "deck_quoit",
+  "lifebuoy",
+  "rivet_head"
+ ],
+ "mechanisms": [
+  {
+   "name": "self_driving_dolly",
+   "motions": [
+    "straight",
+    "turn_in_place",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  },
+  {
+   "name": "turntable",
+   "motions": [
+    "rotate_about_point"
+   ]
+  },
+  {
+   "name": "line_marking_robot",
+   "motions": [
+    "mark_drawn"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "the vehicle deck between lashing rings (transport). Scaffolded from the natural-2500 environment vocabulary; tone note 'D/P'."
+}

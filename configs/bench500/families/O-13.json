@@ -1,0 +1,915 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-13",
+ "split": "In-Domain_50",
+ "generator": "O-13_shape_outline_then_move_data-generator",
+ "task": "Apply the top row's two steps, a style change (fill, outline or thin outline) then a vertical shift up or down, to the bottom-left shape.",
+ "reasoning_type": "visual analogy (style and position)",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_ex_start",
+   "abstract": "top-left example shape in the start style",
+   "rgb_hint": [
+    [
+     252,
+     12,
+     132
+    ],
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     84,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|ring|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_ex_styled",
+   "abstract": "top-middle example after the style change",
+   "rgb_hint": [
+    [
+     252,
+     12,
+     132
+    ],
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     84,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|ring|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_ex_moved",
+   "abstract": "top-right styled example shifted up or down",
+   "rgb_hint": [
+    [
+     252,
+     12,
+     132
+    ],
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     84,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|ring|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_query",
+   "abstract": "bottom-left query shape in the start style",
+   "rgb_hint": [
+    [
+     252,
+     12,
+     132
+    ],
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     84,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|ring|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_ans_styled",
+   "abstract": "bottom-middle query in the new style",
+   "rgb_hint": [
+    [
+     252,
+     12,
+     132
+    ],
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     84,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|ring|disc",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_ans_moved",
+   "abstract": "bottom-right styled query sliding vertically to its offset",
+   "rgb_hint": [
+    [
+     252,
+     12,
+     132
+    ],
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     84,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|ring|disc",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_arrow",
+   "abstract": "small black arrows",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "arrow",
+   "role": "annotation_info",
+   "answer_bearing": false,
+   "count": "4"
+  }
+ ],
+ "dynamics": "The middle answer appears and settles in the new style, then the right answer appears level with the row and slides up or down to the example offset.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Stroke weight, fill and vertical offset are answer-bearing; keep the slide's per-frame path."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o13_vlm_tray_inserts",
+   "world": "vertical-lift module tray with shape inserts",
+   "world_category": "warehouse_logistics",
+   "setting": "A vertical-lift storage module presents a tray lined in white HDPE holding coloured foam shape inserts.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool LED access-bay light",
+    "hdri_hint": "indoor_warehouse",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white HDPE tray liner",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "tile",
+     "description": "coloured foam insert in the start style",
+     "material_hint": "dyed closed-cell foam",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "tile",
+     "description": "coloured foam insert in the new style",
+     "material_hint": "dyed closed-cell foam",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_moved",
+     "archetype": "tile",
+     "description": "restyled foam insert offset up or down the tray",
+     "material_hint": "dyed closed-cell foam",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "tile",
+     "description": "coloured foam query insert",
+     "material_hint": "dyed closed-cell foam",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "tile",
+     "description": "foam insert rising flush through a lift slot in the new style",
+     "material_hint": "dyed closed-cell foam",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_moved",
+     "archetype": "tile",
+     "description": "foam insert on a hidden under-tray slide moving to the example offset",
+     "material_hint": "dyed closed-cell foam",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_paint",
+     "description": "black stencilled paint arrows on the liner",
+     "material_hint": "black paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "steel tray guide rails beyond the liner edge"
+   ],
+   "affordance": "Pin lifts under the tray raise an insert into its slot and a hidden linear slide carries an insert along the tray.",
+   "answer_preservation": "The inserts sit on their recovered footprints and follow the recovered appear time and vertical track.",
+   "distinct_from": "The only storage-automation world, unlike the shadow theatre, quarry, cooler door and school window."
+  },
+  {
+   "index": 1,
+   "key": "o13_quarry_face_laser_show",
+   "world": "laser graphics show on a pale limestone quarry face",
+   "world_category": "nature_outdoor",
+   "setting": "A festival laser scanner draws coloured symbols on a smooth sawn limestone quarry wall.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "dark night with faint moonlight",
+    "hdri_hint": "outdoor_night",
+    "time": "night"
+   },
+   "ground": {
+    "description": "pale sawn limestone face",
+    "material_hint": "stone",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "decal_paint",
+     "description": "laser-drawn symbol",
+     "material_hint": "laser line",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "decal_paint",
+     "description": "laser symbol in new style",
+     "material_hint": "laser line",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_moved",
+     "archetype": "decal_paint",
+     "description": "laser symbol offset vertically",
+     "material_hint": "laser line",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_paint",
+     "description": "laser query symbol",
+     "material_hint": "laser line",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_paint",
+     "description": "laser redrawing the new style",
+     "material_hint": "laser line",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_moved",
+     "archetype": "decal_paint",
+     "description": "galvo-shifted symbol sliding vertically",
+     "material_hint": "laser line",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_paint",
+     "description": "black stencil-painted arrows on stone",
+     "material_hint": "masonry paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "pine silhouettes above the"
+   ],
+   "affordance": "Galvo laser scanners redraw, hatch and offset graphics with no contact.",
+   "answer_preservation": "Marks follow the recovered per-frame masks.",
+   "distinct_from": "Only outdoor laser-show world."
+  },
+  {
+   "index": 2,
+   "key": "o13_transparent_lcd_fridge",
+   "world": "transparent LCD cooler door in a convenience store",
+   "world_category": "retail_market",
+   "setting": "A drinks cooler's transparent LCD door shows symbol promos.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool fluorescent shop light",
+    "hdri_hint": "indoor_supermarket",
+    "time": "night, artificial"
+   },
+   "ground": {
+    "description": "white-lit cooler back panel",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "decal_print",
+     "description": "LCD symbol",
+     "material_hint": "LCD pixels",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "decal_print",
+     "description": "LCD symbol in new style",
+     "material_hint": "LCD pixels",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_moved",
+     "archetype": "decal_print",
+     "description": "LCD symbol offset vertically",
+     "material_hint": "LCD pixels",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_print",
+     "description": "LCD query symbol",
+     "material_hint": "LCD pixels",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_print",
+     "description": "symbol drawing in new style",
+     "material_hint": "LCD pixels",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_moved",
+     "archetype": "decal_print",
+     "description": "symbol scrolling vertically",
+     "material_hint": "LCD pixels",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black LCD arrows",
+     "material_hint": "LCD pixels",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "crisp packets on a"
+   ],
+   "affordance": "A transparent LCD redraws and scrolls graphics over its backlight.",
+   "answer_preservation": "Marks follow the recovered per-frame masks.",
+   "distinct_from": "Only shop-cooler world."
+  },
+  {
+   "index": 3,
+   "key": "o13_polarised_window_exhibit",
+   "world": "polarised-light window exhibit in a sunlit school corridor",
+   "world_category": "office_school",
+   "setting": "Birefringent film shapes between polarisers show colours that switch as a motorised polariser turns.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright daylight through glass",
+    "hdri_hint": "outdoor_sky",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale frosted daylight window",
+    "material_hint": "frosted_glass",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "tile",
+     "description": "birefringent film shape",
+     "material_hint": "coloured cellophane",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "tile",
+     "description": "film shape in new style",
+     "material_hint": "coloured cellophane",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_moved",
+     "archetype": "tile",
+     "description": "film shape offset vertically",
+     "material_hint": "coloured cellophane",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "tile",
+     "description": "query film shape",
+     "material_hint": "coloured cellophane",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_paint",
+     "description": "film patch colouring as polariser turns",
+     "material_hint": "polarisation colour",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_moved",
+     "archetype": "tile",
+     "description": "film shape on hidden magnetic slider",
+     "material_hint": "coloured cellophane",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black printed arrows",
+     "material_hint": "black ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "school notice board beside"
+   ],
+   "affordance": "Film is colourless until a motorised polariser turns, and a magnetic slider moves a shape vertically.",
+   "answer_preservation": "Marks follow the recovered per-frame masks.",
+   "distinct_from": "Only daylight polarisation world."
+  },
+  {
+   "index": 4,
+   "key": "o13_facade_mockup_rig",
+   "world": "fa\u00e7ade glazing mock-up rig with fritted-film shapes",
+   "world_category": "construction_site",
+   "setting": "A curtain-wall mock-up rig on a construction site shows coloured fritted-film shapes on white opal spandrel glass.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "flat overcast site daylight",
+    "hdri_hint": "outdoor_construction_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white opal back-painted spandrel glass",
+    "material_hint": "glass",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "decal_print",
+     "description": "coloured fritted-film shape in the start style",
+     "material_hint": "ceramic frit film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "decal_print",
+     "description": "fritted-film shape in the new style",
+     "material_hint": "ceramic frit film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_moved",
+     "archetype": "decal_print",
+     "description": "fritted-film shape offset up or down",
+     "material_hint": "ceramic frit film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_print",
+     "description": "fritted-film query shape",
+     "material_hint": "ceramic frit film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_print",
+     "description": "fritted-film shape uncovered as a hidden roller blind behind the glass retracts",
+     "material_hint": "ceramic frit film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_moved",
+     "archetype": "tile",
+     "description": "clear glass tab with a fritted shape sliding in a motorised mullion track",
+     "material_hint": "ceramic frit on clear glass",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black fritted arrows on the glass",
+     "material_hint": "black ceramic frit",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "scaffold tube and site hoarding beyond the rig frame"
+   ],
+   "affordance": "A motorised blind behind the opal glass uncovers a shape and the rig's powered mullion track moves a glass tab vertically.",
+   "answer_preservation": "The shapes keep their recovered footprints and the glass tab follows the recovered vertical track and timing.",
+   "distinct_from": "The only building-site world, unlike the shadow theatre, quarry, cooler door and storage tray."
+  },
+  {
+   "index": 5,
+   "key": "o13_pigment_slate_magnets",
+   "world": "magnetic pigment slate where a plotter magnet under the sheet raises and drags a coloured figure",
+   "world_category": "toys_games",
+   "setting": "Deep magenta, violet and orange pigment figures stand on a seamless near-white magnetic slate; black direction arrows are printed on the slate margin between the rows.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K panel, even, no specular highlight, no backlight",
+    "hdri_hint": "indoor_room_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "near-white matte magnetic slate face, L* about 87, chroma under 4, seamless with sub-resolution grain",
+    "material_hint": "matte white slate skin, unvarnished",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "decal_paint",
+     "description": "opaque deep pigment figure in the start style, fill or stroke of full rendered width",
+     "material_hint": "matte magnetic pigment, opaque, zero height",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "decal_paint",
+     "description": "same figure in the new style, stroke weight held at full rendered width",
+     "material_hint": "matte magnetic pigment, opaque, zero height",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_moved",
+     "archetype": "decal_paint",
+     "description": "styled figure at the example vertical offset",
+     "material_hint": "matte magnetic pigment, opaque, zero height",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_paint",
+     "description": "query figure in the start style",
+     "material_hint": "matte magnetic pigment, opaque, zero height",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_paint",
+     "description": "query figure rising to the surface in the new style at full opacity",
+     "material_hint": "matte magnetic pigment, opaque, zero height",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_moved",
+     "archetype": "decal_paint",
+     "description": "styled query figure dragged vertically to the offset",
+     "material_hint": "matte magnetic pigment, opaque, zero height",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black arrow printed on the slate between the rows",
+     "material_hint": "matte black ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the slate face is the play area.",
+   "dressing": [
+    "slate frame and stylus clip outside the writing face"
+   ],
+   "affordance": "A plotter magnet running under the slate lifts coloured magnetic pigment to the surface to form the styled figure, then drags that figure vertically to the offset; nothing sits above the face.",
+   "answer_preservation": "Each figure is raised on its recovered footprint in its recovered style and the drag follows the recovered per-frame path, so fill, stroke weight and offset are unchanged.",
+   "distinct_from": "Contactless magnetic pigment raised through the sheet, unlike the tray lift slot, projected laser graphics, transparent LCD, polarised film and fritted glazing; opaque deep pigment on a near-white matte ground instead of pale foam or washed-out film."
+  },
+  {
+   "index": 6,
+   "key": "o13_uv_cure_ink_bed",
+   "world": "UV-curing ink bed where a laid pigment figure darkens to full depth under a fixed cure bar",
+   "world_category": "workshop_industrial",
+   "setting": "Deep pigment figures sit on a matte white ceramic-coated bed; a cure bar is fixed along the bed's far edge, outside the play area, and black index arrows are printed on the bed.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K bay light, diffuse, no glare, no coloured cure glow in frame",
+    "hdri_hint": "indoor_workshop_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte white ceramic-coated bed, L* about 88, chroma under 3, fine uniform, no seams or printed grid",
+    "material_hint": "matte white ceramic coating, unvarnished",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "decal_paint",
+     "description": "cured pigment figure in the start style at full depth",
+     "material_hint": "matte UV-cured pigment ink, opaque, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "decal_paint",
+     "description": "figure in the new style, stroke laid at full rendered width",
+     "material_hint": "matte UV-cured pigment ink, opaque, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_moved",
+     "archetype": "decal_paint",
+     "description": "styled figure at the example vertical offset",
+     "material_hint": "matte UV-cured pigment ink, opaque, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_paint",
+     "description": "query figure in the start style",
+     "material_hint": "matte UV-cured pigment ink, opaque, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_paint",
+     "description": "query figure curing from colourless to full deep colour in the new style",
+     "material_hint": "matte UV-cured pigment ink, opaque, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_moved",
+     "archetype": "tile",
+     "description": "thin matte pigment chip carrying the styled figure, drawn vertically to the offset",
+     "material_hint": "matte pigmented chip, 1 mm, no clear coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black index arrow printed on the bed",
+     "material_hint": "matte black ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the coated bed is the play area.",
+   "dressing": [
+    "ink cartridges and the cure bar's gantry beyond the bed edge"
+   ],
+   "affordance": "The fixed cure bar at the bed edge polymerises a pre-laid photo-developing pigment so the styled figure darkens in place, and a vacuum-gripped lead screw in a channel under the bed skin draws the chip vertically.",
+   "answer_preservation": "Ink is laid on the recovered footprints in the recovered style and the chip's travel follows the recovered per-frame path, so style and offset survive.",
+   "distinct_from": "Chemical cure plus a lead-screw carrier, unlike the lift slot, laser projection, LCD panel, polarised film and fritted glazing; full-depth opaque ink on white ceramic rather than pale foam on a liner."
+  },
+  {
+   "index": 7,
+   "key": "o13_piezo_chip_stage",
+   "world": "ultrasonic stage where travelling waves carry a pigment chip whose colour develops on heat",
+   "world_category": "electronics_tech",
+   "setting": "Flat pigment chips rest on a matte white alumina stage under a still hood; black index arrows are etched and inked on the stage between the two rows.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K ring light, even, no specular highlight",
+    "hdri_hint": "indoor_lab_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte white alumina stage, L* about 85, chroma under 3, fine uniform surface, no grid or seams",
+    "material_hint": "matte sintered alumina, unpolished",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "tile",
+     "description": "flat pigment chip in the start style",
+     "material_hint": "matte pigmented ceramic chip, opaque, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "tile",
+     "description": "chip in the new style, stroke at full rendered width",
+     "material_hint": "matte pigmented ceramic chip, opaque, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_moved",
+     "archetype": "tile",
+     "description": "styled chip at the example vertical offset",
+     "material_hint": "matte pigmented ceramic chip, opaque, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "tile",
+     "description": "query chip in the start style",
+     "material_hint": "matte pigmented ceramic chip, opaque, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_paint",
+     "description": "query chip's face developing to full deep colour in the new style",
+     "material_hint": "matte thermochromic pigment, opaque at full depth",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_moved",
+     "archetype": "tile",
+     "description": "developed chip carried vertically to the offset on the stage surface",
+     "material_hint": "matte pigmented ceramic chip, opaque, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black arrow inked into the stage between the rows",
+     "material_hint": "matte black ink in an etched line",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the alumina stage is the play area.",
+   "dressing": [
+    "driver electronics and connector block beyond the stage edge"
+   ],
+   "affordance": "Infrared emitters under the stage develop the chip's pigment to full depth, and piezo travelling waves in the stage float that chip a hair's height and carry it vertically to the offset; no arm enters the frame.",
+   "answer_preservation": "Development happens on the recovered footprint in the recovered style and the wave transport follows the recovered per-frame path, so fill, stroke and offset are preserved.",
+   "distinct_from": "Ultrasonic travelling-wave transport with a thermal reveal, unlike the lift slot, laser projection, LCD, polarised film and fritted glazing; opaque ceramic pigment on matte white alumina, never translucent film."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Thin outlines versus fills are the answer and blur under oblique_low or laser bloom.",
+  "The sliding track must keep its exact vertical path and timing."
+ ]
+}

@@ -1,0 +1,708 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-25",
+ "split": "In-Domain_50",
+ "generator": "O-25_LEGO_construction_assembly_data-generator",
+ "task": "Following an instruction-step callout and arrow, place the shown brick at the correct stud position and height on the existing structure.",
+ "reasoning_type": "spatial assembly (placement and alignment)",
+ "tier": "T2",
+ "view": "side",
+ "elements": [
+  {
+   "id": "e_base_structure",
+   "abstract": "isometric coloured brick assembly (red wall, blue chassis plate or light grey stairs) near the lower middle",
+   "rgb_hint": [
+    [
+     180,
+     12,
+     12
+    ],
+    [
+     12,
+     84,
+     180
+    ],
+    [
+     204,
+     204,
+     204
+    ]
+   ],
+   "shape_class": "polygon",
+   "role": "structure",
+   "answer_bearing": true,
+   "count": "1-4 bricks"
+  },
+  {
+   "id": "e_moving_piece",
+   "abstract": "red or black isometric brick that appears upper right inside a yellow halo and slides down into its seat",
+   "rgb_hint": [
+    [
+     204,
+     12,
+     12
+    ],
+    [
+     36,
+     36,
+     36
+    ]
+   ],
+   "shape_class": "polygon",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_callout_piece",
+   "abstract": "small copy of the brick inside the parts callout with size and 'x1' text, gone after ~2 frames",
+   "rgb_hint": [
+    [
+     204,
+     12,
+     12
+    ],
+    [
+     36,
+     36,
+     36
+    ]
+   ],
+   "shape_class": "polygon",
+   "role": "vanishing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_callout_box",
+   "abstract": "white square with a thin grey border at upper left",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "square",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_arrow",
+   "abstract": "thin black curved arrow from the callout to the seat, gone after ~2 frames",
+   "rgb_hint": [
+    36,
+    36,
+    36
+   ],
+   "shape_class": "curve|arrow",
+   "role": "vanishing",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_highlight_ring",
+   "abstract": "pale yellow ellipse around the moving brick, gone once seated",
+   "rgb_hint": [
+    250,
+    236,
+    140
+   ],
+   "shape_class": "ring",
+   "role": "annotation_info",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_step_badge",
+   "abstract": "dark grey disc with a white step digit at top-left",
+   "rgb_hint": [
+    60,
+    60,
+    60
+   ],
+   "shape_class": "disc|text",
+   "role": "text_label",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "pale cream field inside a thin light border",
+   "rgb_hint": [
+    242,
+    242,
+    236
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "dynamics": "The callout brick and arrow vanish, the brick appears upper right in a yellow halo, slides down to its seat on the structure over a few frames, then the halo vanishes and the brick stays.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Isometric bricks are polygon layers; the mover is one translating track with a halo track riding on it."
+ },
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Isometric abstract bricks must be built as extruded polygons, so real 3D blocks may read differently from the drawing.",
+  "The black piece on dark carriers or cords could lose contrast.",
+  "Visible grippers or cords must not cover the mover footprint.",
+  "Pale grey stairs need a background with enough value contrast."
+ ],
+ "domains": [
+  {
+   "index": 0,
+   "key": "o25_crane_precast_blocks",
+   "world": "tower crane setting coloured precast interlocking wall blocks",
+   "world_category": "construction_site",
+   "setting": "A crane lowers a precast interlocking block onto a coloured block wall against an overcast sky, with a step sign and a crane display on the hoarding.",
+   "camera": "side",
+   "lighting": {
+    "mood": "bright overcast daylight",
+    "hdri_hint": "outdoor_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale overcast sky and white hoarding behind",
+    "material_hint": "sky with painted plywood",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_base_structure",
+     "archetype": "block",
+     "description": "pigmented precast blocks with shear-key bosses",
+     "material_hint": "coloured concrete",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "precast block on a thin chain under a yellow lamp ring on the lifting frame",
+     "material_hint": "coloured concrete",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_callout_piece",
+     "archetype": "decal_print",
+     "description": "block icon on the crane operator's hoarding display, blanked once the lift starts",
+     "material_hint": "LCD screen",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The callout box is the display casing and the step badge is a painted sign.",
+   "dressing": [
+    "stacked pallets of blocks beyond the frame edge"
+   ],
+   "affordance": "The crane hook lowers the block along its planned path while the lamp ring lights until release and the display clears.",
+   "answer_preservation": "Blocks keep recovered positions, sizes and timing, so the seated block sits exactly where the abstract brick does.",
+   "distinct_from": "Outdoor construction, not any ledger lego or brick world."
+  },
+  {
+   "index": 1,
+   "key": "o25_fixture_robot_cell",
+   "world": "robot cell assembling modular machining-fixture blocks",
+   "world_category": "workshop_industrial",
+   "setting": "A robot gripper places a fixture block onto a coloured modular fixture base before a white cell panel.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "cool LED cell lighting",
+    "hdri_hint": "indoor_industrial",
+    "time": "day shift"
+   },
+   "ground": {
+    "description": "white powder-coated cell back panel",
+    "material_hint": "white steel panel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_base_structure",
+     "archetype": "block",
+     "description": "anodised modular fixture blocks with locating pins",
+     "material_hint": "anodised aluminium",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "fixture block held by a slim gripper inside its yellow LED ring",
+     "material_hint": "anodised aluminium",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_callout_piece",
+     "archetype": "decal_print",
+     "description": "part icon on the cell HMI screen, cleared when picking starts",
+     "material_hint": "HMI screen",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The callout box is the HMI bezel and the step badge is a printed station sign.",
+   "dressing": [
+    "parts rack outside the cell"
+   ],
+   "affordance": "The robot moves the block on its taught path, the gripper ring light stays on until release and the HMI clears.",
+   "answer_preservation": "Recovered footprints and timing are kept, so the placed block matches the abstract seat.",
+   "distinct_from": "Cool-lit industrial cell, unlike the other four."
+  },
+  {
+   "index": 2,
+   "key": "o25_garage_crate_wall",
+   "world": "home garage wall of stacking storage crates",
+   "world_category": "domestic_indoor",
+   "setting": "A motorised ceiling storage hoist lowers a crate onto a coloured stack of interlocking storage crates against a mid-grey garage wall.",
+   "camera": "side",
+   "lighting": {
+    "mood": "cool fluorescent garage tube light",
+    "hdri_hint": "indoor_garage",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "mid-value warm grey painted concrete block wall",
+    "material_hint": "painted_concrete_grey",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_base_structure",
+     "archetype": "block",
+     "description": "coloured interlocking storage crates with moulded lid studs",
+     "material_hint": "moulded polypropylene",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "crate hanging from two thin hoist straps with a yellow LED ring on the hoist carriage",
+     "material_hint": "moulded polypropylene",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_callout_piece",
+     "archetype": "decal_print",
+     "description": "crate icon on the wall-mounted hoist control e-paper panel, cleared when lifting starts",
+     "material_hint": "e-paper panel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "thin dark guide arc shown by the hoist's wall projector, switched off after the first frames",
+     "material_hint": "projected dark line on the wall",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The callout box is the white control panel casing and the step badge is a printed shelf-plan sticker.",
+   "dressing": [
+    "bicycle hanging on a wall hook beyond the stack",
+    "paint tins on a shelf outside the play area"
+   ],
+   "affordance": "The ceiling hoist lowers the crate on its straps along its programmed path, its ring light switches off on release and the panel and projector clear.",
+   "answer_preservation": "Crates keep the recovered footprints and timing, so the lowered crate seats exactly on the abstract stud position.",
+   "distinct_from": "Domestic garage storage, unlike the construction, factory cell, transporter and studio worlds."
+  },
+  {
+   "index": 3,
+   "key": "o25_car_transporter_deck",
+   "world": "car-transporter trailer with a stepped loading deck",
+   "world_category": "transport_vehicle",
+   "setting": "At a truck depot a boxy coloured car block slides down the transporter's upper ramp onto its slot on a stepped deck of parked car blocks before a grey depot wall.",
+   "camera": "side",
+   "lighting": {
+    "mood": "flat overcast depot daylight",
+    "hdri_hint": "outdoor_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "mid-value grey concrete depot wall behind the trailer",
+    "material_hint": "concrete_grey",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_base_structure",
+     "archetype": "block",
+     "description": "boxy compact cars and light grey steel deck steps with raised wheel chocks",
+     "material_hint": "painted car body and galvanised steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "boxy compact car held on a thin winch cable with a yellow LED ring on the ramp head",
+     "material_hint": "glossy painted car body",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_callout_piece",
+     "archetype": "decal_print",
+     "description": "car icon on the trailer's load-plan display, cleared once the winch starts",
+     "material_hint": "LCD screen",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "thin dark guide arc on the load-plan projector beam, switched off after the first frames",
+     "material_hint": "projected dark line on the wall",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The callout box is the cab-side load display and the step badge is a painted deck number plate.",
+   "dressing": [
+    "tractor unit cab edge beyond the frame",
+    "spare wheel chocks stacked outside the play area"
+   ],
+   "affordance": "The deck winch lets the car roll down its tilted ramp along the planned path, the ring light goes off when the chocks engage and the display clears.",
+   "answer_preservation": "Cars and deck steps keep the recovered footprints and timing, so the car stops at the abstract deck position and height.",
+   "distinct_from": "Vehicle logistics world, unlike the crane, robot cell, garage and studio worlds."
+  },
+  {
+   "index": 4,
+   "key": "o25_studio_massing_model",
+   "world": "architecture-school studio stepped massing model",
+   "world_category": "office_school",
+   "setting": "A desktop model gantry lowers a painted foam block onto a coloured stepped massing model before a grey felt pinboard in a school studio.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "soft daylight through tall studio windows",
+    "hdri_hint": "indoor_office_daylight",
+    "time": "day"
+   },
+   "ground": {
+    "description": "mid-grey wool felt pinboard wall",
+    "material_hint": "felt_grey",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_base_structure",
+     "archetype": "block",
+     "description": "painted foam and basswood massing blocks with small dowel pegs",
+     "material_hint": "painted foam board",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "painted foam block on a thin gantry thread with a yellow LED ring on the gantry head",
+     "material_hint": "painted foam board",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_callout_piece",
+     "archetype": "decal_print",
+     "description": "block icon on a tablet pinned to the board, cleared when the gantry lifts",
+     "material_hint": "tablet screen",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "thin dark guide arc from the gantry's pico projector, switched off after the first frames",
+     "material_hint": "projected dark line on felt",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The callout box is the white tablet case and the step badge is a printed pin-up step card.",
+   "dressing": [
+    "cutting mats and scale rulers on a desk beyond the model"
+   ],
+   "affordance": "The gantry lowers the block on its thread along the programmed path, its ring light turns off on seating and the tablet and projector clear.",
+   "answer_preservation": "Blocks keep the recovered footprints and timing, so the seated block sits at the abstract seat.",
+   "distinct_from": "School design studio, unlike the construction, factory, garage and transporter worlds."
+  },
+  {
+   "index": 5,
+   "key": "o25_pharmacy_tray_rack",
+   "world": "pharmacy dispensing cabinet releasing a coloured tray plate down a fixed guide slot",
+   "world_category": "medical_care",
+   "setting": "Shallow coloured tray plates are seated in a rack against a matte charcoal cabinet panel; the next plate waits at the top right of its guide slot beside a printed parts card.",
+   "camera": "side",
+   "lighting": {
+    "mood": "neutral white 5000K cabinet light, no warm tube, no coloured gel, no bounce from tinted surfaces",
+    "hdri_hint": "indoor_clinic",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte charcoal back panel, L* about 22, chroma under 4, powder-coat grain sub-pixel",
+    "material_hint": "matte charcoal powder coat",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_base_structure",
+     "archetype": "block",
+     "description": "shallow coloured tray plates already seated in the rack, faced square to camera",
+     "material_hint": "matte ABS, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "the released tray plate, same shallow depth, sliding down to its seat",
+     "material_hint": "matte ABS, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_callout_piece",
+     "archetype": "decal_print",
+     "description": "small matte thumbnail of the plate on the parts card, clears after two frames",
+     "material_hint": "monochrome e-paper, no backlight",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_callout_box",
+     "archetype": "tile",
+     "description": "white matte card frame recessed flush in the panel",
+     "material_hint": "matte white card",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black route line on a matte e-paper strip flush in the panel, clears with the callout",
+     "material_hint": "matte e-paper, no projector",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_highlight_ring",
+     "archetype": "ring_hoop",
+     "description": "pale yellow matte painted bezel on the slot mouth, non-emissive, covered once the plate seats",
+     "material_hint": "matte pale yellow paint, no lamp",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_step_badge",
+     "archetype": "decal_print",
+     "description": "printed dark grey step disc with a white digit",
+     "material_hint": "matte printed label",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the charcoal panel field behind the rack",
+     "material_hint": "matte charcoal powder coat",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The callout box is a recessed white card frame and the step badge a printed disc, both flush with the panel.",
+   "dressing": [],
+   "affordance": "A solenoid latch releases the plate and gravity carries it down the fixed guide slot onto its seat; no gripper, hook or strap enters the frame.",
+   "answer_preservation": "Plates keep the recovered footprints and the release timing, so the seated plate lands on the abstract stud position and height.",
+   "distinct_from": "Gravity release down a fixed slot rather than a crane hook, robot gripper, hoist strap, deck winch or gantry thread, and the halo is painted, not a lamp."
+  },
+  {
+   "index": 6,
+   "key": "o25_bakery_lift_rack",
+   "world": "bakery rack where a screw-driven shelf lifts a coloured silicone plate into its slot from below",
+   "world_category": "kitchen_food",
+   "setting": "Coloured matte silicone baking plates are stacked in a slotted rack against a bone-white enamel splashback; the next plate rides a shelf at the upper right.",
+   "camera": "side",
+   "lighting": {
+    "mood": "neutral white daylight LED, no warm kitchen tungsten, no specular highlight on the plates",
+    "hdri_hint": "indoor_daylight",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte bone-white enamel splashback, L* about 86, chroma under 3, enamel grain sub-pixel",
+    "material_hint": "matte white vitreous enamel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_base_structure",
+     "archetype": "block",
+     "description": "coloured silicone plates already seated in the rack, faced square to camera",
+     "material_hint": "matte silicone, zero gloss, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "the plate riding the shelf down into its seat",
+     "material_hint": "matte silicone, zero gloss, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_callout_piece",
+     "archetype": "decal_print",
+     "description": "printed thumbnail of the plate on the run card, removed after two frames",
+     "material_hint": "matte printed card",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_callout_box",
+     "archetype": "tile",
+     "description": "white matte run-card holder set flush in the splashback",
+     "material_hint": "matte white card",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black route line printed on the run card strip, removed with the callout",
+     "material_hint": "matte printed ink, no projector",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_highlight_ring",
+     "archetype": "ring_hoop",
+     "description": "pale yellow matte silicone collar round the shelf, non-emissive, withdrawn on seating",
+     "material_hint": "matte pale yellow silicone, no lamp",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_step_badge",
+     "archetype": "decal_print",
+     "description": "printed dark grey step disc on the splashback",
+     "material_hint": "matte printed label",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the bone-white splashback field behind the rack",
+     "material_hint": "matte vitreous enamel",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The callout box is a flush white run-card holder and the step badge a printed disc on the splashback.",
+   "dressing": [],
+   "affordance": "A screw-driven shelf under the plate lowers it into its slot, so the only carrier is beneath the piece and nothing overhangs or crosses in front of it.",
+   "answer_preservation": "Plates keep the recovered footprints and the descent timing, so the seated plate matches the abstract seat position and height.",
+   "distinct_from": "Support from below on a lift shelf instead of suspension from above, and a pale near-neutral backdrop rather than the mid-grey walls and felt of the earlier five."
+  },
+  {
+   "index": 7,
+   "key": "o25_letterpress_magnet_wall",
+   "world": "letterpress studio composing wall where a magnet carriage inside the panel walks a lino plate down",
+   "world_category": "arts_crafts",
+   "setting": "Coloured matte lino plates are composed against a slate-dark steel wall; the next plate stands at the upper right of the wall, held flat against it.",
+   "camera": "side",
+   "lighting": {
+    "mood": "neutral white studio softbox, flat, no warm lamp and no coloured bounce",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte slate-dark steel composing panel, L* about 24, chroma under 3, ground-steel grain sub-pixel",
+    "material_hint": "matte dark grey steel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_base_structure",
+     "archetype": "block",
+     "description": "coloured lino plates already composed on the wall, shallow and face-on",
+     "material_hint": "matte unvarnished lino, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "the lino plate walking down the wall to its seat",
+     "material_hint": "matte unvarnished lino, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_callout_piece",
+     "archetype": "decal_print",
+     "description": "small printed proof of the plate on the spec card, pulled after two frames",
+     "material_hint": "matte proof print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_callout_box",
+     "archetype": "tile",
+     "description": "white matte spec card recessed flush in the panel",
+     "material_hint": "matte white card",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black route line inked on the spec card strip, pulled with the callout",
+     "material_hint": "matte printing ink, no projector",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_highlight_ring",
+     "archetype": "ring_hoop",
+     "description": "pale yellow matte tape ring marking the seat, non-emissive, hidden once the plate lands",
+     "material_hint": "matte pale yellow tape, no lamp",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_step_badge",
+     "archetype": "decal_print",
+     "description": "printed dark grey step disc on the panel",
+     "material_hint": "matte printed label",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the slate-dark panel field behind the composition",
+     "material_hint": "matte dark grey steel",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The callout box is a recessed white spec card and the step badge a printed disc, both flush with the composing panel.",
+   "dressing": [],
+   "affordance": "A magnet carriage running in a channel inside the panel couples through the steel face and walks the plate down its path, then releases; no carrier is ever in front of the plate.",
+   "answer_preservation": "Plates keep the recovered footprints and the walk-down timing, so the released plate stops at the abstract seat.",
+   "distinct_from": "Through-panel magnetic coupling with no visible carrier at all, unlike the hook, gripper, straps, winch and thread of the earlier five."
+  }
+ ]
+}

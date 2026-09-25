@@ -1,0 +1,653 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "G-136",
+ "split": "Out-of-Domain_50",
+ "generator": "G-136_locate_point_in_overlapping_area_data-generator",
+ "task": "Among hundreds of scattered black points, find the few that lie inside the region where two semi-transparent shapes overlap and circle each one in red.",
+ "reasoning_type": "spatial set intersection + point-in-region test",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_shape",
+   "abstract": "semi-transparent pastel disc, rectangle, triangle or hexagon; two per sample in different hues",
+   "rgb_hint": [
+    [
+     180,
+     132,
+     180
+    ],
+    [
+     252,
+     204,
+     132
+    ],
+    [
+     252,
+     252,
+     132
+    ],
+    [
+     132,
+     132,
+     252
+    ],
+    [
+     132,
+     252,
+     252
+    ],
+    [
+     252,
+     132,
+     132
+    ]
+   ],
+   "shape_class": "disc|rect|triangle|polygon",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "2"
+  },
+  {
+   "id": "e_overlap",
+   "abstract": "darker blended-colour lens where the two shapes overlap",
+   "rgb_hint": [
+    [
+     228,
+     156,
+     84
+    ],
+    [
+     180,
+     180,
+     132
+    ],
+    [
+     132,
+     228,
+     180
+    ],
+    [
+     180,
+     60,
+     132
+    ],
+    [
+     228,
+     60,
+     84
+    ]
+   ],
+   "shape_class": "region",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_dot",
+   "abstract": "tiny black point scattered over the whole canvas, inside and outside the shapes",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "dot",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "hundreds"
+  },
+  {
+   "id": "e_mark_ring",
+   "abstract": "small red ring drawn around a point inside the overlap",
+   "rgb_hint": [
+    252,
+    12,
+    12
+   ],
+   "shape_class": "ring",
+   "role": "annotation_answer",
+   "answer_bearing": true,
+   "count": "1-3"
+  },
+  {
+   "id": "e_ground",
+   "abstract": "white background",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "Nothing moves; after about a second small red rings appear one after another around each point inside the overlap and stay to the end of the 69-frame clip.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Shapes, overlap lens and dots are static; rings are small appearing tracks concentric with dots; the dots are numerous and tiny, so the dot layer must be kept as one fine mask."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "g136_histology_lightbox_overlays",
+   "world": "histopathology slide viewer with two tinted translucent stain overlays over black cell nuclei",
+   "world_category": "medical_care",
+   "setting": "A pathology teaching lab's large backlit slide viewer shows a printed tissue transparency of scattered black cell nuclei, with two tinted translucent stain-guide films laid over it and an overhead annotation laser pointer above the viewer.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "dim cool lab room with the backlit viewer as the main light",
+    "hdri_hint": "hospital_room_2",
+    "time": "day"
+   },
+   "ground": {
+    "description": "evenly backlit near-white diffuser of the slide viewer carrying a clear tissue transparency",
+    "material_hint": "plastic (opal diffuser, backlit, near white)",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "tinted translucent stain-guide film cut to the shape",
+     "material_hint": "thin tinted polyester film, matte, light transmissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Footprint is the recovered shape polygon, lying flat over the transparency."
+    },
+    {
+     "element": "e_overlap",
+     "archetype": "tile",
+     "description": "zone where the two stain-guide films stack",
+     "material_hint": "two stacked tinted films reading as the recovered blend colour",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Footprint is the recovered overlap region and its tint must match the recovered blend."
+    },
+    {
+     "element": "e_dot",
+     "archetype": "decal_print",
+     "description": "black cell nucleus printed on the tissue transparency",
+     "material_hint": "opaque black printed ink dot",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Each dot keeps its recovered position and size so none crosses the overlap boundary."
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "red ring projected by the overhead annotation laser around a flagged nucleus",
+     "material_hint": "emissive red laser line",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Each ring appears at its recovered birth frame on its recovered mask and then holds."
+    }
+   ],
+   "structure_map": "No structure; the viewer surface is the play area.",
+   "dressing": [
+    "grey microscope slide box beside the viewer frame",
+    "white lab coat sleeve draped over a chair back beyond the margin",
+    "steel slide forceps in a tray corner"
+   ],
+   "affordance": "The films lie still on the viewer, and a programmed annotation laser above it lights one ring after another around nuclei flagged inside the stain overlap.",
+   "answer_preservation": "Films, overlap and nuclei keep their recovered footprints, and each ring matches its recovered mask and birth frame, so the circled nuclei are the abstract answer.",
+   "distinct_from": "The only medical world in this card, stain films on a backlit viewer rather than masking films on a PCB, acetates on a press, propagator lids or shade-sail shadows on gravel."
+  },
+  {
+   "index": 1,
+   "key": "g136_pcb_masking_films",
+   "world": "PCB rework bench with tinted polyimide masking films over via fields",
+   "world_category": "electronics_tech",
+   "setting": "Two tinted translucent masking films overlap on a matte grey circuit board covered in black-plugged vias.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool clean-room LED light",
+    "hdri_hint": "indoor_cleanroom",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "matte mid-grey solder-mask board",
+    "material_hint": "matte solder mask",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "tinted translucent polyimide masking film",
+     "material_hint": "translucent film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_overlap",
+     "archetype": "tile",
+     "description": "double film layer where the masks overlap",
+     "material_hint": "translucent film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_dot",
+     "archetype": "decal_print",
+     "description": "black epoxy-plugged via hole",
+     "material_hint": "black epoxy",
+     "colour_rule": "keep_hue"
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "red ring traced by the rework station's inspection laser",
+     "material_hint": "emissive red laser line",
+     "colour_rule": "keep_hue"
+    }
+   ],
+   "structure_map": "No structure; the board face is the play area.",
+   "dressing": [
+    "a soldering station at the bench corner"
+   ],
+   "affordance": "The optical inspection head's galvo laser traces rings around flagged vias one at a time.",
+   "answer_preservation": "Films, overlap and vias keep recovered footprints and each laser ring follows the recovered mask and timing.",
+   "distinct_from": "Only electronics world; unlike G-138 it marks vias under films."
+  },
+  {
+   "index": 2,
+   "key": "g136_screenprint_acetates",
+   "world": "screen-printing studio press bed with overlapping tinted acetate positives",
+   "world_category": "arts_crafts",
+   "setting": "Two tinted acetate positives overlap on a grey rubber press bed dusted with black flock specks.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "warm afternoon studio daylight",
+    "hdri_hint": "indoor_studio_warm",
+    "time": "afternoon"
+   },
+   "ground": {
+    "description": "mid-grey rubber press bed",
+    "material_hint": "grey rubber",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "tinted translucent acetate positive",
+     "material_hint": "tinted acetate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_overlap",
+     "archetype": "tile",
+     "description": "stacked zone of the two acetates",
+     "material_hint": "tinted acetate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_dot",
+     "archetype": "decal_paint",
+     "description": "black flock speck on the bed",
+     "material_hint": "black flock fibre",
+     "colour_rule": "keep_hue"
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "red ring from the press's registration laser",
+     "material_hint": "emissive red laser line",
+     "colour_rule": "keep_hue"
+    }
+   ],
+   "structure_map": "No structure; the press bed is the play area.",
+   "dressing": [
+    "a squeegee resting on the press frame outside the bed"
+   ],
+   "affordance": "The registration laser on the press arm projects rings around flagged specks under program control.",
+   "answer_preservation": "Acetates, overlap and specks keep recovered footprints and rings match recovered masks and birth frames.",
+   "distinct_from": "Only print-studio world; warm daylight on rubber."
+  },
+  {
+   "index": 3,
+   "key": "g136_propagator_lids_seeds",
+   "world": "greenhouse germination bench with tinted propagator lids over seed trays",
+   "world_category": "garden_farm",
+   "setting": "Two tinted translucent propagator lid panels overlap on a grey vermiculite bed sown with black seeds.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright diffuse greenhouse daylight",
+    "hdri_hint": "greenhouse_day",
+    "time": "day"
+   },
+   "ground": {
+    "description": "mid-grey vermiculite seed bed",
+    "material_hint": "vermiculite",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "glass_block",
+     "description": "tinted translucent propagator lid panel",
+     "material_hint": "tinted polycarbonate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_overlap",
+     "archetype": "glass_block",
+     "description": "zone where both lid panels stack",
+     "material_hint": "tinted polycarbonate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_dot",
+     "archetype": "decal_paint",
+     "description": "black seed on the vermiculite",
+     "material_hint": "glossy black seed",
+     "colour_rule": "keep_hue"
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "red ring from the overhead phenotyping gantry laser",
+     "material_hint": "emissive red laser line",
+     "colour_rule": "keep_hue"
+    }
+   ],
+   "structure_map": "No structure; the seed bed is the play area.",
+   "dressing": [
+    "watering can on the bench end"
+   ],
+   "affordance": "A stationary phenotyping gantry projects laser rings around selected seeds on command.",
+   "answer_preservation": "Lids, overlap and seeds keep recovered footprints and each ring is the recovered mask at its birth frame.",
+   "distinct_from": "Only horticulture world; daylight greenhouse."
+  },
+  {
+   "index": 4,
+   "key": "g136_gravel_pad_shade_sails",
+   "world": "pale gravel site pad under two overlapping tinted shade-sail shadows with black survey nails",
+   "world_category": "construction_site",
+   "setting": "A levelled site pad of pale crushed gravel is studded with black-headed survey nails and lies under two overlapping tinted translucent shade sails whose coloured shadows fall on it, with a mast-mounted layout laser beside the pad.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "bright overcast daylight filtered through the tinted sails",
+    "hdri_hint": "construction_yard",
+    "time": "day"
+   },
+   "ground": {
+    "description": "compacted pale grey-white crushed limestone gravel, fine and level",
+    "material_hint": "gravel (pale, matte)",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "decal_paint",
+     "description": "tinted light patch cast on the gravel by one translucent shade sail",
+     "material_hint": "coloured transmitted light on gravel, soft but sharp-edged",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Footprint is the recovered shape polygon; the sails themselves stay above and outside the frame."
+    },
+    {
+     "element": "e_overlap",
+     "archetype": "decal_paint",
+     "description": "zone where both sails' tinted light patches stack",
+     "material_hint": "doubly filtered coloured light on gravel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Footprint is the recovered overlap region and its tint must match the recovered blend."
+    },
+    {
+     "element": "e_dot",
+     "archetype": "coin_token",
+     "description": "black-headed steel survey nail driven flush into the gravel",
+     "material_hint": "matte black painted steel nail head",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Each nail head keeps its recovered position and size."
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "red ring projected by the mast-mounted layout laser around a nail inside the overlap",
+     "material_hint": "emissive red laser line",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Each ring appears at its recovered birth frame on its recovered mask and then holds."
+    }
+   ],
+   "structure_map": "No structure; the gravel pad is the play area.",
+   "dressing": [
+    "grey steel sail mast base beyond the pad edge",
+    "stacked concrete kerbs outside the margin",
+    "white site cabin corner cut by the frame"
+   ],
+   "affordance": "Fixed shade sails cast still coloured shadows, the nails are driven in, and a programmed layout laser lights red rings one after another around the nails that fall inside the overlap.",
+   "answer_preservation": "Shadow patches, overlap and nails keep their recovered footprints, and each ring matches its recovered mask and birth frame, so the circled nails are the abstract answer.",
+   "distinct_from": "The only construction world in this card, coloured sail shadows on outdoor gravel rather than stain films, masking films, acetates or propagator lids."
+  },
+  {
+   "index": 5,
+   "key": "g136_thermochromic_lesson_panel",
+   "world": "classroom set-theory teaching panel with opaque printed colour fields and thermochromic marker rings",
+   "world_category": "office_school",
+   "setting": "A matte white laminate teaching panel lies flat on a demonstration table. Two opaque colour fields and a separately printed overlap patch are screen-printed on it, black specks are printed across the whole panel, and a resistive ring trace is laminated behind the panel under each speck that falls inside the overlap.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white 5600K softbox bank straight overhead, no warm fill, no backlight, no glare",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte white laminate panel, L* about 90, chroma under 4, grain far finer than a printed speck",
+    "material_hint": "matte white melamine laminate, zero gloss, zero metallic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "opaque screen-printed matte pigment field cut to the recovered shape",
+     "material_hint": "flat opaque poster ink, no transmission, no varnish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Printed as an opaque field at the recovered hue; nothing is seen through it, so no transmission path can shift the colour."
+    },
+    {
+     "element": "e_overlap",
+     "archetype": "tile",
+     "description": "separately printed pre-mixed ink patch covering the recovered overlap region",
+     "material_hint": "flat opaque poster ink mixed to the recovered blend colour",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "The blend is printed as its own opaque patch rather than produced by stacking two translucent layers, so its hue is set directly, not derived."
+    },
+    {
+     "element": "e_dot",
+     "archetype": "decal_print",
+     "description": "black printed speck on the panel",
+     "material_hint": "opaque matte carbon ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Each speck keeps its recovered position and size so none crosses the overlap boundary."
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "vermilion ring that develops in place around a flagged speck",
+     "material_hint": "opaque matte leuco-dye ink, non-emissive, full chroma when developed",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Colourless until developed; each ring appears at its recovered birth frame on its recovered mask and then holds."
+    },
+    {
+     "element": "e_ground",
+     "archetype": "extruded_slab",
+     "description": "the white laminate panel itself",
+     "material_hint": "matte white melamine laminate",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the panel face is the play area.",
+   "dressing": [],
+   "affordance": "A resistive trace array laminated behind the panel warms one ring-shaped element at a time, so the leuco-dye ink directly over it turns vermilion in place. Nothing is projected and nothing passes above the panel.",
+   "answer_preservation": "Printed fields, overlap patch and specks hold their recovered footprints and hues, and each ring develops on its recovered mask at its recovered birth frame, so the circled specks are the abstract answer.",
+   "distinct_from": "The mark develops by heat inside the surface instead of the projected laser ring used by all five existing domains, and the colour fields are opaque prints rather than stacked translucent film, acetate, polycarbonate or transmitted sail light."
+  },
+  {
+   "index": 6,
+   "key": "g136_epaper_shelf_planogram",
+   "world": "retail electronic-paper planogram panel lying face-up, drawing the fields, specks and flagged rings itself",
+   "world_category": "retail_market",
+   "setting": "A large full-colour reflective electronic-paper shelf panel lies face-up on a stockroom bench. The two colour fields, their overlap, the black specks and the flagged rings are all rendered by the panel's own pigment channels; nothing is laid on top of it.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white LED ceiling wash, fully diffuse, no specular hotspot, no backlight",
+    "hdri_hint": "indoor_daylight",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "the panel's matte white reflective substrate, L* about 88, chroma under 3, anti-glare, sub-pixel grain",
+    "material_hint": "reflective e-paper front plane, matte anti-glare, zero gloss",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "colour field rendered at the recovered hue by the panel's pigment channels",
+     "material_hint": "reflective pigment particles, matte, opaque, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Rendered, not overlaid; there is no film to see through and no bounce from a coloured surround."
+    },
+    {
+     "element": "e_overlap",
+     "archetype": "tile",
+     "description": "the overlap region rendered directly in the recovered blend colour",
+     "material_hint": "reflective pigment particles mixed to the recovered blend",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "The blend is addressed as its own colour value, so it cannot drift the way a physical stack of two tints does."
+    },
+    {
+     "element": "e_dot",
+     "archetype": "decal_print",
+     "description": "black speck rendered by the panel",
+     "material_hint": "black reflective pigment, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Each speck keeps its recovered position and size."
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "vermilion ring switched on around a flagged speck",
+     "material_hint": "red reflective pigment, matte and opaque, non-emissive at full chroma",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Each ring switches on at its recovered birth frame on its recovered mask and holds to the end."
+    },
+    {
+     "element": "e_ground",
+     "archetype": "extruded_slab",
+     "description": "the panel's white substrate",
+     "material_hint": "matte white reflective front plane",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the panel face is the play area.",
+   "dressing": [],
+   "affordance": "The panel's electrode grid migrates pigment particles cell by cell, switching one ring's cells to vermilion at a time. The surface is reflective, so nothing is lit from behind and nothing sits above it.",
+   "answer_preservation": "Fields, overlap and specks are addressed at their recovered footprints and hues, and each ring switches on at its recovered mask and birth frame, so the circled specks are the abstract answer.",
+   "distinct_from": "Marks are switched by pigment migration inside a reflective panel rather than projected by a laser, and unlike the backlit histology viewer nothing is transmitted or lit from behind."
+  },
+  {
+   "index": 7,
+   "key": "g136_chromogenic_assay_membrane",
+   "world": "opaque assay membrane on a reader stage where a vermilion chromogen develops around flagged specks",
+   "world_category": "lab_science",
+   "setting": "An opaque white assay membrane lies flat on a reader stage. Two stencil-sprayed opaque pigment zones overlap, the overlap zone sprayed in a single pre-mixed pigment, and black specks sit across the whole membrane. The addressable electrode array is buried in the stage beneath the membrane.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white 5000K lab bank, diffuse and shadowless, no coloured gel, no ring flash",
+    "hdri_hint": "indoor_lab_cool",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "opaque white nitrocellulose membrane, L* about 91, chroma under 3, fibre grain far finer than a speck",
+    "material_hint": "matte opaque membrane, dry, zero gloss, no translucency",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "stencil-sprayed opaque pigment zone in the recovered shape",
+     "material_hint": "matte opaque sprayed pigment, dry, no transmission",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Sprayed opaque so the membrane beneath contributes nothing to its rendered hue."
+    },
+    {
+     "element": "e_overlap",
+     "archetype": "tile",
+     "description": "overlap region sprayed in a single pre-mixed pigment at the recovered blend",
+     "material_hint": "matte opaque sprayed pigment mixed to the recovered blend",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Sprayed as its own colour instead of being the physical product of two tints, so a non-physical recovered blend still renders exactly."
+    },
+    {
+     "element": "e_dot",
+     "archetype": "decal_print",
+     "description": "black speck deposited on the membrane",
+     "material_hint": "opaque matte black deposit",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Each speck keeps its recovered position and size."
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "vermilion chromogen ring that precipitates around a flagged speck",
+     "material_hint": "opaque matte chromogen precipitate, non-emissive, high chroma",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Each ring develops at its recovered birth frame on its recovered mask and holds."
+    },
+    {
+     "element": "e_ground",
+     "archetype": "extruded_slab",
+     "description": "the white membrane and the stage carrying it",
+     "material_hint": "matte opaque membrane on a matte stage",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the membrane face is the play area.",
+   "dressing": [],
+   "affordance": "An addressable micro-electrode array in the stage under the membrane drives a local redox reaction that precipitates the pre-coated chromogen into a ring around one flagged speck at a time. Nothing is projected, nothing pours, and nothing sits above the membrane.",
+   "answer_preservation": "Sprayed zones, overlap and specks hold their recovered footprints and hues, and each chromogen ring forms on its recovered mask at its recovered birth frame, so the circled specks are the abstract answer.",
+   "distinct_from": "The mark is a chemical precipitate formed within the surface rather than a projected laser ring, and the colour zones are opaque sprayed pigment rather than the translucent films, acetates, lids or filtered sail light of the existing five."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Hundreds of tiny dots may alias or vanish at render resolution.",
+  "Translucent materials can shift the overlap hue away from its recovered blend.",
+  "Mid-grey grounds change the pastel shapes' apparent colour; tint to keep hue.",
+  "Oblique cameras can move a dot across the overlap boundary visually."
+ ]
+}

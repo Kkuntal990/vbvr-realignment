@@ -1,0 +1,296 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-37",
+  "split": "In-Domain_50",
+  "generator": "O-37_light_sequence_data-generator",
+  "task": "Given a row of lamps and a positional rule (named positions, odd positions, left or right half, rightmost k), switch each lamp so that exactly the lamps the rule selects are lit.",
+  "reasoning_type": "positional indexing and rule application",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_lamp",
+      "abstract": "circular lamp in an evenly spaced horizontal row, gold with a pale glow halo when on and flat grey when off",
+      "rgb_hint": [
+        [
+          252,
+          204,
+          12
+        ],
+        [
+          132,
+          132,
+          132
+        ]
+      ],
+      "shape_class": "disc",
+      "role": "recolouring",
+      "answer_bearing": true,
+      "count": "4-10"
+    },
+    {
+      "id": "e_glow",
+      "abstract": "pale yellow halo ring around a lit lamp that fades when it turns off",
+      "rgb_hint": [
+        252,
+        252,
+        180
+      ],
+      "shape_class": "ring",
+      "role": "recolouring",
+      "answer_bearing": false,
+      "count": "0-10"
+    },
+    {
+      "id": "e_background",
+      "abstract": "plain near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Nothing moves; lamps that must change cross-fade between grey and gold (glow appearing or fading) over about two seconds while correct lamps hold their state.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Each lamp is one fixed disc track with a recolour event; the glow halo should merge into its lamp track rather than become a separate layer."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o37_switch_port_leds",
+      "world": "network switch status LEDs on a repair bench",
+      "world_category": "electronics_tech",
+      "setting": "An opened rack switch lies on an ESD bench, its row of round amber port-status LEDs set in a black front panel.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool fluorescent lab light, low glare",
+        "hdri_hint": "indoor_lab_cool",
+        "time": "artificial"
+      },
+      "ground": {
+        "description": "matte black anodised front panel",
+        "material_hint": "anodised_aluminium",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_lamp",
+          "archetype": "emissive_light",
+          "description": "round LED lens, amber when lit and grey diffuser when dark",
+          "material_hint": "frosted polycarbonate lens over an LED",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_glow",
+          "archetype": "emissive_light",
+          "description": "soft amber bloom around a lit LED",
+          "material_hint": "emissive halo",
+          "colour_rule": "free",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the panel face is the play area.",
+      "dressing": [
+        "patch cables coiled beyond the panel",
+        "screwdriver on the ESD mat"
+      ],
+      "affordance": "Port LEDs are driven by firmware, so any lamp can turn on or off with no visible actor.",
+      "answer_preservation": "Each LED sits on its recovered lamp disc and shows the abstract on/off state every frame.",
+      "distinct_from": "Electronics panel; unlike G-51's colour memory game it has single-colour status LEDs only."
+    },
+    {
+      "index": 1,
+      "key": "o37_ferry_lounge_ceiling_lights",
+      "world": "ferry passenger lounge overhead light row",
+      "world_category": "transport_vehicle",
+      "setting": "A ferry passenger lounge ceiling has a straight row of round recessed downlights set in a dark walnut veneer panel, viewed straight up.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "dim evening cabin lighting with sea glow at the windows",
+        "hdri_hint": "indoor_cabin_dim",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "Dark walnut veneer ceiling panel.",
+        "material_hint": "wood_veneer_dark",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_lamp",
+          "archetype": "emissive_light",
+          "description": "Round recessed downlight, gold when lit and grey frosted lens when off.",
+          "material_hint": "frosted glass lens in a brushed bezel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_glow",
+          "archetype": "emissive_light",
+          "description": "Soft gold bloom on the veneer around a lit downlight.",
+          "material_hint": "emissive halo",
+          "colour_rule": "free",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the ceiling panel is the play area.",
+      "dressing": [
+        "air vent grille beyond the light row",
+        "emergency exit sign outside the play area"
+      ],
+      "affordance": "The ship's lighting controller dims or raises each downlight electronically, so lamps change with no one touching them.",
+      "answer_preservation": "Each downlight sits on its recovered lamp disc and shows the abstract lit or unlit state every frame.",
+      "distinct_from": "Only transport world in the card; unlike the bench LEDs or heritage lamps it is a ship cabin ceiling."
+    },
+    {
+      "index": 2,
+      "key": "o37_track_pacing_lights",
+      "world": "athletics track in-kerb pacing lights in daylight",
+      "world_category": "sports_recreation",
+      "setting": "An outdoor stadium track kerb fitted with a row of round pacing lamps used to set target splits for runners.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright overcast outdoor daylight",
+        "hdri_hint": "outdoor_stadium_day",
+        "time": "day"
+      },
+      "ground": {
+        "description": "blue synthetic running-track surface",
+        "material_hint": "rubber_track",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_lamp",
+          "archetype": "emissive_light",
+          "description": "round high-brightness amber pacing lamp, grey lens when off",
+          "material_hint": "sealed polycarbonate dome",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_glow",
+          "archetype": "emissive_light",
+          "description": "amber bloom around a lit pacing lamp",
+          "material_hint": "emissive halo",
+          "colour_rule": "free",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the track lane is the play area.",
+      "dressing": [
+        "white lane line beyond the lamp row",
+        "infield grass edge at the frame border"
+      ],
+      "affordance": "Pacing light systems are programmed from a trackside computer, so each lamp switches independently without anyone touching it.",
+      "answer_preservation": "Each pacing lamp occupies its recovered disc and is lit exactly when the abstract lamp is gold.",
+      "distinct_from": "Outdoor daylight sports world, unlike G-51's indoor footwork reaction pads."
+    },
+    {
+      "index": 3,
+      "key": "o37_stair_riser_lights",
+      "world": "home staircase riser light row",
+      "world_category": "domestic_indoor",
+      "setting": "A wide home staircase has one long smoked-oak riser fitted with a straight row of round step lights on a smart-home circuit.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "dim night hallway lighting",
+        "hdri_hint": "indoor_home_night",
+        "time": "night"
+      },
+      "ground": {
+        "description": "Dark smoked oak riser board.",
+        "material_hint": "wood_dark_oak",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_lamp",
+          "archetype": "emissive_light",
+          "description": "Round step light, gold when on and grey frosted lens when off.",
+          "material_hint": "frosted polycarbonate lens in a dark bezel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_glow",
+          "archetype": "emissive_light",
+          "description": "Warm gold light pool on the oak around a lit step light.",
+          "material_hint": "emissive halo",
+          "colour_rule": "free",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the riser face is the play area.",
+      "dressing": [
+        "carpet runner edge on the tread above",
+        "banister post outside the play area"
+      ],
+      "affordance": "The smart-home hub cross-fades each wired step light on its own, so lamps change state without anyone present.",
+      "answer_preservation": "Step lights are fixed on the recovered lamp positions and match the abstract lit set in every frame.",
+      "distinct_from": "Only domestic world in the card; unlike the ferry ceiling it is a home stair riser at night."
+    },
+    {
+      "index": 4,
+      "key": "o37_signal_box_diagram_lamps",
+      "world": "restored railway signal-box track-diagram indicator lamps",
+      "world_category": "museum_heritage",
+      "setting": "A heritage signal box displays its track-occupancy desk, a dark green enamelled panel with a row of round indicator lamps run by the museum's relay rack.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "late afternoon daylight through signal-box windows",
+        "hdri_hint": "indoor_heritage_window",
+        "time": "dusk"
+      },
+      "ground": {
+        "description": "dark green enamelled steel diagram panel",
+        "material_hint": "enamel_metal",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_lamp",
+          "archetype": "emissive_light",
+          "description": "round jewel indicator lamp, amber when lit and grey glass when dark",
+          "material_hint": "faceted glass jewel in a chrome bezel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_glow",
+          "archetype": "emissive_light",
+          "description": "amber glow around a lit jewel lamp",
+          "material_hint": "emissive halo",
+          "colour_rule": "free",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the enamel panel is the play area.",
+      "dressing": [
+        "lever tops below the panel edge",
+        "brass plaque outside the lamp row"
+      ],
+      "affordance": "The restored relay rack switches each indicator lamp electrically, so lamps change state with no one present.",
+      "answer_preservation": "Indicator lamps are pinned to the recovered lamp positions and mirror the abstract on/off states.",
+      "distinct_from": "Heritage railway interior, unlike G-51's pumping-station flag indicators."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Daylight on the track can wash out the gold versus grey difference, so lamp emission must stay strong.",
+    "Glow halos must not bleed into neighbouring lamps in the 10-lamp rows.",
+    "Oblique cameras must keep all lamps in one readable left-to-right row."
+  ]
+}

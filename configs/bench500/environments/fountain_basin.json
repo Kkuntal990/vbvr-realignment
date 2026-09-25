@@ -1,0 +1,191 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "fountain_basin",
+ "catalogue_id": "N79",
+ "scale": {
+  "m_per_unit_nominal": 0.8,
+  "frame_m": [
+   3.28,
+   13.12
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "P": {
+   "pbr": "Marble012",
+   "value_target_l": 89.0,
+   "roughness": 0.4,
+   "tile_m": 2.6,
+   "note": "pale limestone basin floor under still water (P) -- Marble012 (measured L* 71.3) tinted to L* 89, gain x1.74"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "channel",
+   "on": "ground",
+   "sides": "bottom",
+   "width": 0.3,
+   "depth": 0.1,
+   "rgb": [
+    70,
+    70,
+    70
+   ],
+   "note": "an overflow channel along the near margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:bollard",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a bollard",
+   "radius": 0.165,
+   "height": 0.9,
+   "tall": true,
+   "min_out": 1.0
+  },
+  {
+   "model": "proc:hoop",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "radius": 0.1625,
+   "tube": 0.039
+  },
+  {
+   "model": "proc:rod",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "length": 0.9,
+   "radius": 0.034
+  }
+ ],
+ "wear": [
+  "water_marks:margin",
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "alps_field",
+   "overcast_industrial_courtyard"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": true,
+  "time": "day",
+  "warm_ok": false,
+  "sun_elevation_min": 55,
+  "tall_props_down_sun": true,
+  "tall_props_min_out": 1.0
+ },
+ "object_classes": [
+  "dive_ring"
+ ],
+ "mechanisms": [
+  {
+   "name": "current_drift",
+   "motions": [
+    "drift",
+    "rotate_about_point",
+    "settle"
+   ]
+  },
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "rest"
+   ]
+  },
+  {
+   "name": "buoyancy_rise",
+   "motions": [
+    "lift",
+    "settle"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a shallow civic basin, pump off (water). Scaffolded from the natural-2500 environment vocabulary; tone note 'P'."
+}

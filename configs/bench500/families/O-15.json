@@ -1,0 +1,628 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-15",
+ "split": "In-Domain_50",
+ "generator": "O-15_ball_bounces_given_time_data-generator",
+ "task": "Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+ "reasoning_type": "physics (elastic reflection, trajectory prediction)",
+ "tier": "T1",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_ball",
+   "abstract": "small black ball",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "disc",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_trail",
+   "abstract": "thin orange path drawn behind the ball",
+   "rgb_hint": [
+    252,
+    132,
+    12
+   ],
+   "shape_class": "polyline",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_velocity_arrow",
+   "abstract": "short orange arrow from the ball showing launch direction, first frame only",
+   "rgb_hint": [
+    252,
+    132,
+    12
+   ],
+   "shape_class": "arrow",
+   "role": "vanishing",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_box_wall",
+   "abstract": "thin grey rectangular boundary",
+   "rgb_hint": [
+    132,
+    132,
+    132
+   ],
+   "shape_class": "rect",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_stop_marker",
+   "abstract": "small red-yellow dot on the ball at the final bounce",
+   "rgb_hint": [
+    220,
+    40,
+    20
+   ],
+   "shape_class": "dot",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "0-1"
+  }
+ ],
+ "dynamics": "The ball moves at constant speed in straight lines, reflects off the walls with equal angles, leaves a growing orange trail and stops at the 2nd, 3rd or 5th bounce.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "The trail and ball track are the answer; the arrow shares the trail hue, so bind it by shape and first-frame-only life."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o15_kinetic_sand_table",
+   "world": "kinetic sand-art coffee table in a living room",
+   "world_category": "domestic_indoor",
+   "setting": "A walnut-framed sand table where a hidden magnet arm drags a steel ball through white sand over an orange sand base.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm lamp light at night",
+    "hdri_hint": "indoor_living_night",
+    "time": "night"
+   },
+   "ground": {
+    "description": "raked white fine sand",
+    "material_hint": "sand",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ball",
+     "archetype": "ball",
+     "description": "black steel ball bearing",
+     "material_hint": "blackened steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_trail",
+     "archetype": "groove",
+     "description": "groove exposing orange base sand",
+     "material_hint": "orange sand",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_velocity_arrow",
+     "archetype": "decal_paint",
+     "description": "orange LED arrow in the frame glass that switches off",
+     "material_hint": "emissive orange",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_box_wall",
+     "archetype": "rod_rail",
+     "description": "grey inner steel sand-tray rim",
+     "material_hint": "brushed steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_stop_marker",
+     "archetype": "emissive_light",
+     "description": "red status LED under the ball",
+     "material_hint": "red LED",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "steel tray rim forms the box",
+   "dressing": [
+    "sofa arm beyond the table"
+   ],
+   "affordance": "A magnet carriage under the tray drives the ball on programmed straight reflecting paths.",
+   "answer_preservation": "The carriage follows the recovered ball track, so the groove equals the abstract trail.",
+   "distinct_from": "Only sand-table world; unlike billiards or carrom it has a magnet drive and groove trail."
+  },
+  {
+   "index": 1,
+   "key": "o15_roller_hockey_rink",
+   "world": "roller-hockey rink with rebound boards seen from the gallery",
+   "world_category": "sports_recreation",
+   "setting": "An empty roller-hockey rink with a white sport-court floor holds a self-driving training ball inside grey rebound boards.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "even arena floodlight",
+    "hdri_hint": "indoor_arena",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "white polished sport-court floor",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ball",
+     "archetype": "ball",
+     "description": "black motorised roller-hockey training ball",
+     "material_hint": "matte black plastic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_trail",
+     "archetype": "decal_paint",
+     "description": "orange chalk line laid by a chalk wick under the ball",
+     "material_hint": "orange marking chalk",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_velocity_arrow",
+     "archetype": "decal_paint",
+     "description": "orange launch arrow from the rink's ceiling projector that switches off",
+     "material_hint": "projected orange light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_box_wall",
+     "archetype": "wall_strip",
+     "description": "grey rebound boards",
+     "material_hint": "grey HDPE board",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_stop_marker",
+     "archetype": "emissive_light",
+     "description": "red-yellow stop LED on the ball",
+     "material_hint": "red LED",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "the rebound boards form the box",
+   "dressing": [
+    "gallery seating and goal nets beyond the boards"
+   ],
+   "affordance": "The training ball's internal drive rolls it straight at constant speed and it rebounds off the boards.",
+   "answer_preservation": "The ball follows the recovered track and bounce count, so the chalk line is the abstract trail.",
+   "distinct_from": "The only sports rink world, unlike the sand table, microchamber, toy-shop arena and bug-robot arena."
+  },
+  {
+   "index": 2,
+   "key": "o15_bacterium_microchamber",
+   "world": "motile bacterium in a rectangular microchamber under a tracking microscope",
+   "world_category": "lab_science",
+   "setting": "A bright-field tracking microscope views a single dark-stained bacterium inside a rectangular PDMS microchamber.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright even transmitted light",
+    "hdri_hint": "indoor_lab_bright",
+    "time": "day"
+   },
+   "ground": {
+    "description": "bright-field illuminated glass chamber floor",
+    "material_hint": "glass",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ball",
+     "archetype": "ball",
+     "description": "dark-stained rounded bacterium",
+     "material_hint": "stained cell body",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_trail",
+     "archetype": "decal_paint",
+     "description": "orange track overlay drawn by the tracking system",
+     "material_hint": "orange overlay light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_velocity_arrow",
+     "archetype": "decal_paint",
+     "description": "orange heading overlay that clears at launch",
+     "material_hint": "orange overlay light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_box_wall",
+     "archetype": "wall_strip",
+     "description": "grey PDMS chamber walls",
+     "material_hint": "grey PDMS",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_stop_marker",
+     "archetype": "emissive_light",
+     "description": "red-yellow photoactivated fluorescence flash in the cell",
+     "material_hint": "red fluorescence",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "the microchamber walls form the box",
+   "dressing": [
+    "out-of-focus inlet channel beyond the chamber walls"
+   ],
+   "affordance": "The bacterium swims straight under its own flagellar drive and is deflected by the chamber walls.",
+   "answer_preservation": "The cell follows the recovered track and bounce count, so the track overlay is the abstract trail.",
+   "distinct_from": "The only microscopy world, unlike the sand table, hockey rink, toy-shop arena and bug-robot arena."
+  },
+  {
+   "index": 3,
+   "key": "o15_doodle_top_arena",
+   "world": "doodle spinning-top demo arena in a toy shop",
+   "world_category": "retail_market",
+   "setting": "A ripcord-launched black spinning top with an orange felt tip glides across a walled white demo board.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm shop spotlights",
+    "hdri_hint": "indoor_shop_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "white melamine demo board",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ball",
+     "archetype": "stone_puck",
+     "description": "black spinning top seen from above",
+     "material_hint": "black plastic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_trail",
+     "archetype": "decal_paint",
+     "description": "orange felt-tip line drawn by the top",
+     "material_hint": "orange marker ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_velocity_arrow",
+     "archetype": "decal_paint",
+     "description": "orange arrow on a board-edge display that switches off",
+     "material_hint": "emissive orange",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_box_wall",
+     "archetype": "wall_strip",
+     "description": "grey rubber bumper walls",
+     "material_hint": "grey rubber",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_stop_marker",
+     "archetype": "emissive_light",
+     "description": "red light in the top's cap",
+     "material_hint": "red LED",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "bumper walls form the box",
+   "dressing": [
+    "boxed tops on shelves beyond"
+   ],
+   "affordance": "A fast top glides with little friction after launch and rebounds off rubber bumpers.",
+   "answer_preservation": "The top follows the recovered track, so its ink line is the abstract trail.",
+   "distinct_from": "Only spinning-top world; not O-15 bumper cars or carrom."
+  },
+  {
+   "index": 4,
+   "key": "o15_bug_robot_arena",
+   "world": "walled toy arena with a small vibrating bug robot",
+   "world_category": "toys_games",
+   "setting": "A round black vibrating bug robot runs inside a grey-walled toy arena on a white floor.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm playroom lamp light",
+    "hdri_hint": "indoor_living_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "white corrugated plastic arena floor",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ball",
+     "archetype": "stone_puck",
+     "description": "round black vibrating bug robot",
+     "material_hint": "matte black plastic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_trail",
+     "archetype": "decal_paint",
+     "description": "orange felt-tip line from a marker nib under the robot",
+     "material_hint": "orange marker ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_velocity_arrow",
+     "archetype": "decal_paint",
+     "description": "orange LED arrow on the start pad that switches off",
+     "material_hint": "orange LED",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_box_wall",
+     "archetype": "wall_strip",
+     "description": "grey plastic arena walls",
+     "material_hint": "grey moulded plastic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_stop_marker",
+     "archetype": "emissive_light",
+     "description": "red-yellow status LED on the robot",
+     "material_hint": "red LED",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "the arena walls form the box",
+   "dressing": [
+    "toy storage boxes beyond the arena walls"
+   ],
+   "affordance": "The robot's vibration motor drives it straight and its bumper bounces it off the walls.",
+   "answer_preservation": "The robot follows the recovered track and bounce count, so the ink line is the abstract trail.",
+   "distinct_from": "The only toy-robot world, unlike the sand table, hockey rink, microchamber and toy-shop spinning-top arena."
+  },
+  {
+   "index": 5,
+   "key": "o15_carrom_powder_board",
+   "world": "club carrom board where a struck disc coasts on a dry powder film",
+   "world_category": "hospitality_venue",
+   "setting": "In a club games room a flat black striker is flicked across a pale carrom bed dusted with fine boric powder. It runs straight, rebounds off the flush rubber cushions at the four rails, and a wick in its rim lays a thin orange chalk line behind it.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K ceiling panel, even, soft shadows",
+    "hdri_hint": "indoor_hall_cool",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "pale sealed board bed under a fine boric-powder film, L* about 84, near-neutral (chroma under 5), grain below pixel scale",
+    "material_hint": "matte pale laminate with sub-resolution powder dusting",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ball",
+     "archetype": "stone_puck",
+     "description": "flat black striker disc, 3 mm thick",
+     "material_hint": "matte black phenolic, no gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Flat and thin so its visible top face and its footprint coincide under the top-down camera, removing the parallax offset a sphere carries."
+    },
+    {
+     "element": "e_trail",
+     "archetype": "decal_paint",
+     "description": "thin orange chalk line laid by a wick in the striker's rim",
+     "material_hint": "matte orange chalk, zero height",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_velocity_arrow",
+     "archetype": "decal_paint",
+     "description": "short orange chalk arrow dusted on the bed at the launch point, first frame only",
+     "material_hint": "matte orange chalk",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_box_wall",
+     "archetype": "wall_strip",
+     "description": "grey rubber cushion band flush with the bed on all four rails",
+     "material_hint": "matte grey rubber, level with the playing surface",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Flush, so no rim overhangs or shadows the disc at wall contacts."
+    },
+    {
+     "element": "e_stop_marker",
+     "archetype": "decal_paint",
+     "description": "small matte red-orange pigment dot released on the disc at the final bounce",
+     "material_hint": "matte red-orange pigment, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "the four flush cushion bands form the rectangular boundary; nothing else is in the play area",
+   "dressing": [],
+   "affordance": "One finger-flick gives the striker its speed; the dry powder film makes friction negligible so it holds a straight line at constant speed and the rubber cushions rebound it at equal angles.",
+   "answer_preservation": "The disc follows the recovered polyline at constant speed with equal-angle rebounds and stops at the recovered bounce, and the chalk covers exactly the recovered trail mask.",
+   "distinct_from": "Motion is a single impulse plus a dry powder film, not a magnet carriage under the tray, an onboard drive, a swimming cell or a spun top; and every element here is flat, unlike the raised balls and rails of those five."
+  },
+  {
+   "index": 6,
+   "key": "o15_air_bearing_wafer_stage",
+   "world": "fab transfer stage where a carrier disc floats on a pressurised air film",
+   "world_category": "electronics_tech",
+   "setting": "A thin black carrier disc floats on the air film of a perforated white ceramic transfer stage, crosses it in straight lines after the loading impulse and rebounds off flush steel bumper bands; its warm rim writes a thin orange line into the stage's thermal film as it goes.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K cleanroom panel, even and shadowless",
+    "hdri_hint": "indoor_cleanroom_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "perforated matte white ceramic stage, L* about 86, near-neutral (chroma under 3), perforations below pixel scale",
+    "material_hint": "matte white alumina stage plate",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ball",
+     "archetype": "stone_puck",
+     "description": "thin black carrier disc riding the air film",
+     "material_hint": "matte black alumina, no gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "A 2 mm disc, so top face and footprint coincide from above."
+    },
+    {
+     "element": "e_trail",
+     "archetype": "decal_paint",
+     "description": "thin orange line written into the stage's thermal film by the disc's warm rim",
+     "material_hint": "matte orange leuco-dye film, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_velocity_arrow",
+     "archetype": "decal_paint",
+     "description": "short orange arrow pre-written in the thermal film at the launch point, first frame only",
+     "material_hint": "matte orange leuco-dye film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_box_wall",
+     "archetype": "wall_strip",
+     "description": "grey steel bumper band set flush with the stage on all four sides",
+     "material_hint": "bead-blasted matte grey steel, level with the stage face",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_stop_marker",
+     "archetype": "decal_paint",
+     "description": "matte red-orange dot that develops on the disc at the final bounce",
+     "material_hint": "matte red-orange leuco dye, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "the four flush bumper bands bound the stage; the stage face carries nothing else",
+   "dressing": [],
+   "affordance": "Pressurised air through the stage lifts the disc clear of the surface, so after the loading impulse it coasts frictionlessly and rebounds elastically off the bumper bands.",
+   "answer_preservation": "The disc tracks the recovered polyline at constant speed with equal-angle rebounds, and the thermal line marks exactly the recovered trail up to the recovered stop bounce.",
+   "distinct_from": "The mover never touches the surface - an externally supplied air film carries it - unlike a powder-film glide, a magnet carriage or any self-propelled mover; the trail is written by contact heat rather than deposited ink or projected light."
+  },
+  {
+   "index": 7,
+   "key": "o15_curling_sheet_rebound",
+   "world": "short indoor curling sheet where a flat stone rides its own melt film",
+   "world_category": "water_marine_ice",
+   "setting": "On a short indoor curling sheet a flat black stone is delivered down freshly scraped pale ice. Pressure melt under its running band lubricates it so it holds a straight line, and sprung cushion boards set flush with the ice return it at equal angles.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K rink LED, even, no coloured spill",
+    "hdri_hint": "indoor_arena_cool",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "freshly scraped pale ice, L* about 82, near-neutral (chroma under 3), matte-frosted with pebble below pixel scale",
+    "material_hint": "matte frosted ice, no specular sheen",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ball",
+     "archetype": "stone_puck",
+     "description": "flat low-profile black granite stone",
+     "material_hint": "honed matte black granite, no polish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Low and flat so the visible disc equals its footprint from above."
+    },
+    {
+     "element": "e_trail",
+     "archetype": "decal_paint",
+     "description": "thin orange mineral-pigment line dusted from the stone's running band",
+     "material_hint": "matte orange mineral pigment, frozen into the surface",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_velocity_arrow",
+     "archetype": "decal_paint",
+     "description": "short orange pigment arrow at the delivery point, first frame only",
+     "material_hint": "matte orange mineral pigment",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_box_wall",
+     "archetype": "wall_strip",
+     "description": "grey sprung cushion board flush with the ice on all four sides",
+     "material_hint": "matte grey closed-cell foam board, level with the ice",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_stop_marker",
+     "archetype": "decal_paint",
+     "description": "matte red-orange pigment dot on the stone at the final bounce",
+     "material_hint": "matte red-orange pigment, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "the four flush cushion boards bound the sheet; the ice carries nothing else",
+   "dressing": [],
+   "affordance": "The delivery push sets the speed; pressure melt under the running band lubricates the stone so it runs straight at constant speed, and the sprung boards return it at equal angles.",
+   "answer_preservation": "The stone follows the recovered polyline with equal-angle rebounds and halts at the recovered bounce, and the pigment line covers exactly the recovered trail mask.",
+   "distinct_from": "Lubrication is a self-generated melt film on solid ice, neither a dry powder film nor a supplied air film, and the stone is a passive mass, unlike the driven, swimming or spinning movers of the first five."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "The velocity arrow and trail share orange, so the arrow must vanish before the trail starts.",
+  "Dye and paint trails must stay thin and not spread.",
+  "Oblique cameras must not let rims hide the ball at wall contacts."
+ ]
+}

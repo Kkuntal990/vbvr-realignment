@@ -1,0 +1,453 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-36",
+ "split": "In-Domain_50",
+ "generator": "O-36_grid_shift_data-generator",
+ "task": "Translate every coloured block on a square grid by the stated number of cells in the stated direction, all blocks moving together and staying inside the grid.",
+ "reasoning_type": "spatial translation on a grid",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_block",
+   "abstract": "filled square block one cell in size with a thin black border, one colour per sample (blue, yellow, grey-purple, orange)",
+   "rgb_hint": [
+    [
+     12,
+     132,
+     252
+    ],
+    [
+     252,
+     180,
+     12
+    ],
+    [
+     108,
+     108,
+     132
+    ],
+    [
+     252,
+     156,
+     12
+    ]
+   ],
+   "shape_class": "square",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "3-34"
+  },
+  {
+   "id": "e_grid",
+   "abstract": "thin grey grid lines dividing the square into NxN cells (5x5 to 10x10)",
+   "rgb_hint": [
+    60,
+    60,
+    60
+   ],
+   "shape_class": "grid",
+   "role": "structure",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "near-white background filling the cells",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "All blocks slide together in straight lines by 1-3 cells left, right or down and stop aligned to cells; the grid never moves.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Block tracks are rigid translations; the grey-purple blocks sit close to the grid-line grey so bind by fill area, not colour alone."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o36_hospital_tray_line",
+   "world": "hospital kitchen tray-line grid of coloured meal trays",
+   "world_category": "medical_care",
+   "setting": "A hospital kitchen patient-tray marshalling table is divided into square powered roller cells, each holding one colour-coded diet tray.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright even white kitchen lighting",
+    "hdri_hint": "indoor_kitchen_bright",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "Pale brushed stainless roller deck plates.",
+    "material_hint": "brushed_stainless",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "tile",
+     "description": "Square colour-coded diet tray with a black moulded rim.",
+     "material_hint": "glossy melamine tray",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_grid",
+     "archetype": "rod_rail",
+     "description": "Dark steel divider rails between roller cells.",
+     "material_hint": "dark powder-coated steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The grid becomes dark steel divider rails between powered roller cells.",
+   "dressing": [
+    "insulated meal trolleys beyond the table edge",
+    "diet card rack outside the play area"
+   ],
+   "affordance": "Each powered roller cell drives its tray onto the neighbouring cell, so the controller indexes every tray the same number of cells together.",
+   "answer_preservation": "Trays occupy exactly the recovered block cells each frame and index by the stated cell count and direction.",
+   "distinct_from": "Only medical world in the card; unlike the ready-meal sealing plate it is a patient-tray marshalling table on roller cells."
+  },
+  {
+   "index": 1,
+   "key": "o36_rail_pallet_car_park",
+   "world": "automated rail-pallet puzzle car park deck",
+   "world_category": "transport_vehicle",
+   "setting": "An open-air automated parking deck where cars sit on steel pallets that shuttle between square bays on hidden rails.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "bright clear midday sun with crisp shadows",
+    "hdri_hint": "outdoor_parking_day",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale brushed concrete deck",
+    "material_hint": "concrete",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "block",
+     "description": "compact car seen from above on a square pallet, roof painted in the block colour",
+     "material_hint": "glossy automotive paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_grid",
+     "archetype": "decal_paint",
+     "description": "charcoal painted bay lines",
+     "material_hint": "road marking paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The grid becomes charcoal painted bay lines over the pallet rails.",
+   "dressing": [
+    "control kiosk beyond the deck edge",
+    "perimeter guard rail"
+   ],
+   "affordance": "Rail-guided pallets are winched cell by cell by the parking system, so every parked car can be shifted the same number of bays together.",
+   "answer_preservation": "Each car pallet covers the recovered block cell and moves with it in lockstep, so final bays equal the abstract final cells.",
+   "distinct_from": "Automated puzzle parking, unlike G-12's open car_park or the conveyor world; outdoor daylight."
+  },
+  {
+   "index": 2,
+   "key": "o36_moving_gutter_grow_room",
+   "world": "vertical-farm grow room moving-gutter seedling table",
+   "world_category": "garden_farm",
+   "setting": "A plant-factory table of square tray bays where a gutter-shuttle mechanism under the bench shifts coloured seedling trays.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool white horticultural LED panels, even",
+    "hdri_hint": "indoor_greenhouse_led",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "white HDPE bench surface",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "block",
+     "description": "square coloured plastic seedling tray with a black rim and small sprouts",
+     "material_hint": "injection-moulded plastic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_grid",
+     "archetype": "groove",
+     "description": "dark grey drainage grooves between tray bays",
+     "material_hint": "moulded HDPE channel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The grid becomes dark drainage grooves moulded into the bench.",
+   "dressing": [
+    "nutrient pipes along the bench edge",
+    "LED fixture rails overhead outside frame"
+   ],
+   "affordance": "Moving-gutter benches use a mechanical shuttle under the surface that pushes all trays one bay per stroke together.",
+   "answer_preservation": "Trays sit on the recovered block cells and advance one bay per stroke to the abstract final cells.",
+   "distinct_from": "Indoor hydroponic grow room, unlike G-31's glasshouse pot robot or G-13's nursery spacing bed."
+  },
+  {
+   "index": 3,
+   "key": "o36_hot_desk_locker_wall",
+   "world": "office hot-desk locker grid with coloured sliding drawer fronts",
+   "world_category": "office_school",
+   "setting": "An office hot-desk wall of pale laminate locker cells has coloured drawer-front plates carried cell to cell by a hidden XY linear drive behind the face.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool open-plan office daylight",
+    "hdri_hint": "indoor_office_day",
+    "time": "day"
+   },
+   "ground": {
+    "description": "Pale white laminate locker face.",
+    "material_hint": "laminate_white",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "tile",
+     "description": "Square coloured drawer-front plate with a black edge trim.",
+     "material_hint": "satin painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_grid",
+     "archetype": "groove",
+     "description": "Dark shadow-gap joints between locker cells.",
+     "material_hint": "dark recessed aluminium channel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The grid becomes the dark shadow-gap joints between locker cells.",
+   "dressing": [
+    "potted plant beside the locker wall",
+    "booking screen outside the play area"
+   ],
+   "affordance": "A motorised XY carriage behind the locker face slides every drawer-front plate along its track by whole cells at once.",
+   "answer_preservation": "Plates cover the recovered block cells and translate together by the abstract cell count and direction.",
+   "distinct_from": "Only office world in the card; unlike the roller, rail, gutter and index-plate mechanisms it is a vertical locker face."
+  },
+  {
+   "index": 4,
+   "key": "o36_meal_tray_index_plate",
+   "world": "ready-meal factory tray-sealing index plate",
+   "world_category": "kitchen_food",
+   "setting": "A stainless tray-sealing station where film-lidded meal trays rest in square nests on a stepper-driven transfer plate beneath a fixed guide grille.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "daylight from high windows mixed with bright white food-plant lighting",
+    "hdri_hint": "indoor_factory_day",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale food-grade white polymer cutting-board surface",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "tile",
+     "description": "square meal tray with coloured printed lidding film and black rim",
+     "material_hint": "printed plastic film over black tray",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_grid",
+     "archetype": "rod_rail",
+     "description": "thin dark stainless guide grille bars",
+     "material_hint": "dark stainless steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The grid becomes a fixed dark guide grille over the index plate.",
+   "dressing": [
+    "sealing head housing beyond the plate",
+    "stacked empty trays on a side table"
+   ],
+   "affordance": "The stepper-driven plate under the grille indexes every tray by whole nests at once.",
+   "answer_preservation": "Each tray rides its recovered block cell and indexes the same cells as the abstract shift.",
+   "distinct_from": "Food-plant sealing station, unlike G-194's pastry slab or G-138's cookie engraver."
+  },
+  {
+   "index": 5,
+   "key": "o36_electrostatic_sheet_table",
+   "world": "print-finishing table that walks coloured sheets a cell at a time on a travelling electrostatic wave",
+   "world_category": "electronics_tech",
+   "camera": "top_down",
+   "setting": "Square coloured pigment sheets lie on a seamless white dielectric table printed with a crisp near-black cell grid. Buried electrode phases switch in sequence and every sheet steps whole cells together; the grid never moves.",
+   "lighting": {
+    "mood": "neutral white diffuse LED, no warm cast, no glare, no coloured bounce",
+    "hdri_hint": "indoor_cleanroom_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "seamless matte white dielectric table, L* about 90, chroma under 3, glass-smooth with no brushing, weave, pore or seam, so a one-pixel line still reads",
+    "material_hint": "matte white cast dielectric",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "tile",
+     "description": "one-cell square coloured pigment sheet with a crisp near-black printed rim",
+     "material_hint": "matte pigment print, zero gloss, no clear coat, no specular highlight",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_grid",
+     "archetype": "decal_print",
+     "description": "crisp near-black cell lines printed flat into the table, at least two pixels wide",
+     "material_hint": "matte near-black pigment print, hard edges, no groove and no shadow gap",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the white table field filling each cell",
+     "material_hint": "matte white cast dielectric",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The grid becomes crisp near-black cell lines printed flat into the table top.",
+   "dressing": [],
+   "affordance": "Electrode phases buried under the table switch in sequence and electroadhesion drags every sheet one cell per step, so all sheets index the same whole number of cells together and stop dead.",
+   "answer_preservation": "Each sheet covers exactly its recovered block cell every frame and steps the recovered cell count and direction, so the final cells match the abstract ones.",
+   "distinct_from": "Sheets are dragged by a field with no contact drive, unlike the powered rollers, winched rail pallets, gutter shuttle, XY carriage and stepper index plate of the existing five."
+  },
+  {
+   "index": 6,
+   "key": "o36_air_bearing_carrier_table",
+   "world": "cleanroom air-bearing table that floats coloured carrier plates a cell at a time on jets",
+   "world_category": "lab_science",
+   "camera": "top_down",
+   "setting": "Flat coloured carrier plates float a hair above a porous white ceramic table ruled with a crisp near-black cell grid. Edge jets index every plate the same whole number of cells and the air film sets them down in the next cells.",
+   "lighting": {
+    "mood": "neutral white diffuse cleanroom light, no warm cast, no coloured bounce",
+    "hdri_hint": "indoor_lab_clean",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte white porous ceramic table, L* about 88, chroma under 3, pore scale far below one pixel and no brushing, grout or seam inside the play area",
+    "material_hint": "matte white porous ceramic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "tile",
+     "description": "one-cell square coloured carrier plate with a crisp near-black edge",
+     "material_hint": "matte anodised colour, zero gloss, no clear coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_grid",
+     "archetype": "decal_print",
+     "description": "crisp near-black cell lines fired flat into the ceramic glaze, at least two pixels wide",
+     "material_hint": "matte near-black ceramic pigment, hard edges, flush with the surface",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the white ceramic field filling each cell",
+     "material_hint": "matte white porous ceramic",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The grid becomes crisp near-black cell lines fired flat into the table glaze.",
+   "dressing": [],
+   "affordance": "The porous table blows a thin air film so the plates float frictionless, and a programmed jet manifold at the table edge pushes them all the same number of cells into shallow detents, where the film is cut and they stop.",
+   "answer_preservation": "Every plate occupies its recovered block cell each frame and translates by the recovered cell count and direction, so the settled cells equal the abstract ones.",
+   "distinct_from": "Motion comes from a fluid air film and edge jets, not from rollers, rails, a gutter shuttle, an XY carriage or a stepper plate, and the table is top_down unlike the oblique car-park deck."
+  },
+  {
+   "index": 7,
+   "key": "o36_lazy_tong_index_bed",
+   "world": "assembly bed where a lazy-tong linkage under the deck steps every coloured coupon one pitch",
+   "world_category": "workshop_industrial",
+   "camera": "top_down",
+   "setting": "Square coloured coupons sit on a seamless pale composite bed inlaid with a crisp near-black cell grid. A single lever drives a scissor linkage below the deck and every coupon travels the same whole number of cells.",
+   "lighting": {
+    "mood": "neutral white diffuse high-bay LED, no warm cast, no glare, no coloured bounce",
+    "hdri_hint": "indoor_factory_cool",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "seamless pale grey-white composite bed, L* about 84, chroma under 4, honed glass-smooth with no grain, weave or joint inside the play area",
+    "material_hint": "matte pale mineral composite",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "tile",
+     "description": "one-cell square coloured coupon with a crisp near-black rim",
+     "material_hint": "matte pigment laminate, zero gloss, no varnish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_grid",
+     "archetype": "decal_print",
+     "description": "crisp near-black cell lines inlaid flush in the bed, at least two pixels wide",
+     "material_hint": "matte near-black resin inlay, hard edges, no recess and no shadow gap",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the pale bed field filling each cell",
+     "material_hint": "matte pale mineral composite",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The grid becomes crisp near-black lines inlaid flush in the bed surface.",
+   "dressing": [],
+   "affordance": "A lazy-tong scissor linkage under the deck carries a pin into each coupon, so one lever stroke positively translates every coupon by exactly one cell pitch and repeated strokes give the stated cell count.",
+   "answer_preservation": "Pinned coupons cover the recovered block cells and move rigidly in lockstep by the recovered cell count and direction, so the final cells are the abstract ones.",
+   "distinct_from": "A rigid single-degree-of-freedom linkage positively positions every coupon, unlike the friction rollers, winched rails, gutter shuttle, XY carriage and stepper index plate already used."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Yellow blocks on pale grounds have low value contrast, so the black rim must stay visible.",
+  "Tall pallet or car heights under oblique_low could hide neighbouring cells.",
+  "Grey-purple blocks may bind to the grid if colour thresholds are loose."
+ ]
+}

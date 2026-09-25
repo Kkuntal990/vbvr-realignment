@@ -1,0 +1,708 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-64",
+ "split": "Out-of-Domain_50",
+ "generator": "O-64_animal_matching_data-generator",
+ "task": "Move each of four coloured animal faces from the left pile into the dark outline on the right whose silhouette matches it.",
+ "reasoning_type": "shape matching and assignment",
+ "tier": "T2",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_bear",
+   "abstract": "dark brown bear face with round ears",
+   "rgb_hint": [
+    156,
+    108,
+    84
+   ],
+   "shape_class": "polygon",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_dog",
+   "abstract": "light brown dog face with floppy side ears",
+   "rgb_hint": [
+    180,
+    132,
+    108
+   ],
+   "shape_class": "polygon",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_cat",
+   "abstract": "orange cat face with pointed ears",
+   "rgb_hint": [
+    252,
+    180,
+    108
+   ],
+   "shape_class": "polygon",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_rabbit",
+   "abstract": "pink rabbit face with tall ears",
+   "rgb_hint": [
+    252,
+    204,
+    228
+   ],
+   "shape_class": "polygon",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_outline",
+   "abstract": "dark grey silhouette outlines of the four faces in a 2x2 grid, order varies",
+   "rgb_hint": [
+    84,
+    84,
+    84
+   ],
+   "shape_class": "polyline",
+   "role": "structure",
+   "answer_bearing": true,
+   "count": "4"
+  },
+  {
+   "id": "e_divider",
+   "abstract": "thin light grey vertical divider line at centre",
+   "rgb_hint": [
+    192,
+    192,
+    192
+   ],
+   "shape_class": "line",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "The four faces start overlapping on the left, then glide one after another in straight moves into their matching outlines and stay there.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Four colour-distinct mover tracks; faces overlap at start so tracks must be separated by hue."
+ },
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Faces overlap in the first frame so tile heights must not hide a whole face.",
+  "Outline silhouettes must keep ear shapes legible, since ears are the only matching cue.",
+  "Tan dog and brown bear hues are close and must stay separable under warm light."
+ ],
+ "domains": [
+  {
+   "index": 0,
+   "key": "o64_peg_puzzle_board",
+   "world": "wooden animal-face peg puzzle board on a nursery rug with a hidden magnetic tray",
+   "world_category": "toys_games",
+   "setting": "Painted wooden animal-face puzzle pieces glide on a hidden magnetic tray across a pale birch board into printed recessed silhouettes.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft window daylight",
+    "hdri_hint": "indoor_nursery_soft",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale cream birch plywood puzzle board",
+    "material_hint": "birch plywood",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_bear",
+     "archetype": "tile",
+     "description": "dark brown painted wooden bear piece",
+     "material_hint": "painted birch",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_dog",
+     "archetype": "tile",
+     "description": "tan painted wooden dog piece",
+     "material_hint": "painted birch",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_cat",
+     "archetype": "tile",
+     "description": "orange painted wooden cat piece",
+     "material_hint": "painted birch",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_rabbit",
+     "archetype": "tile",
+     "description": "pink painted wooden rabbit piece",
+     "material_hint": "painted birch",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_print",
+     "description": "dark grey printed silhouettes in shallow recesses",
+     "material_hint": "printed ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_divider",
+     "archetype": "groove",
+     "description": "light grey routed groove down the board centre",
+     "material_hint": "birch plywood",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Outlines are printed recess silhouettes; the divider is a routed groove.",
+   "dressing": [
+    "nursery rug edge and stacking rings outside the board"
+   ],
+   "affordance": "A magnet carriage in the hidden tray under the board drags each steel-backed piece.",
+   "answer_preservation": "Pieces keep their recovered footprints and paths, ending in the matching silhouettes.",
+   "distinct_from": "Toy puzzle board, unlike the hall hooks, caf\u00e9 counter, clinic wall or underpass mural."
+  },
+  {
+   "index": 1,
+   "key": "o64_hall_hook_board",
+   "world": "home entrance-hall peg board with animal-face coat hooks on a hidden track",
+   "world_category": "domestic_indoor",
+   "setting": "Painted animal-face coat hooks start clustered left on a pale hall board and glide on a hidden track into matching painted silhouettes.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm hallway lamp light",
+    "hdri_hint": "indoor_home_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "pale warm-white painted MDF wall board",
+    "material_hint": "painted MDF",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_bear",
+     "archetype": "tile",
+     "description": "dark brown painted bear coat hook",
+     "material_hint": "painted beech",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_dog",
+     "archetype": "tile",
+     "description": "tan painted dog coat hook",
+     "material_hint": "painted beech",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_cat",
+     "archetype": "tile",
+     "description": "orange painted cat coat hook",
+     "material_hint": "painted beech",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_rabbit",
+     "archetype": "tile",
+     "description": "pink painted rabbit coat hook",
+     "material_hint": "painted beech",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_paint",
+     "description": "dark grey painted hook silhouettes",
+     "material_hint": "wall paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_divider",
+     "archetype": "rod_rail",
+     "description": "light grey painted batten down the centre",
+     "material_hint": "painted pine",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Outlines are painted silhouettes; the divider is a thin batten.",
+   "dressing": [
+    "shoe rack and doormat below the board"
+   ],
+   "affordance": "A motorised magnetic track behind the board slides each steel-backed hook.",
+   "answer_preservation": "Hooks keep their recovered footprints and paths, ending in the matching silhouettes.",
+   "distinct_from": "Domestic hall board, unlike the toy puzzle, caf\u00e9 counter, clinic wall or underpass."
+  },
+  {
+   "index": 2,
+   "key": "o64_zoo_cafe_counter",
+   "world": "zoo caf\u00e9 counter with animal-face cookie plates on a hidden conveyor",
+   "world_category": "hospitality_venue",
+   "setting": "Glazed animal-face cookie plates glide one by one across a pale quartz caf\u00e9 counter into printed outlines.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright caf\u00e9 daylight",
+    "hdri_hint": "indoor_cafe_bright",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale cool-white quartz counter top",
+    "material_hint": "quartz",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_bear",
+     "archetype": "tile",
+     "description": "dark brown glazed bear cookie plate",
+     "material_hint": "glazed ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_dog",
+     "archetype": "tile",
+     "description": "tan glazed dog cookie plate",
+     "material_hint": "glazed ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_cat",
+     "archetype": "tile",
+     "description": "orange glazed cat cookie plate",
+     "material_hint": "glazed ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_rabbit",
+     "archetype": "tile",
+     "description": "pink glazed rabbit cookie plate",
+     "material_hint": "glazed ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_print",
+     "description": "dark grey printed plate outlines on a counter mat",
+     "material_hint": "printed vinyl mat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_divider",
+     "archetype": "rod_rail",
+     "description": "light grey steel strip inlaid in the counter",
+     "material_hint": "brushed steel",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Outlines are a printed mat; the divider is an inlaid steel strip.",
+   "dressing": [
+    "cake stand and napkin holder beyond the counter edge"
+   ],
+   "affordance": "A magnetic conveyor under the quartz drags each steel-footed plate along its path.",
+   "answer_preservation": "Plates keep their recovered footprints and paths, ending in the matching outlines.",
+   "distinct_from": "Hospitality caf\u00e9 counter, unlike the puzzle board, hall hooks, clinic wall or underpass."
+  },
+  {
+   "index": 3,
+   "key": "o64_paediatric_puzzle_wall",
+   "world": "paediatric clinic waiting-room kinetic puzzle wall",
+   "world_category": "medical_care",
+   "setting": "Painted wooden animal plaques glide over a pale blue wall panel moved by a hidden XY carriage behind it, filmed straight on.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool clinical ceiling panels",
+    "hdri_hint": "hospital_room",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "pale powder-blue laminate wall panel",
+    "material_hint": "laminate",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_bear",
+     "archetype": "tile",
+     "description": "brown painted bear plaque",
+     "material_hint": "painted plywood",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_dog",
+     "archetype": "tile",
+     "description": "tan painted dog plaque",
+     "material_hint": "painted plywood",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_cat",
+     "archetype": "tile",
+     "description": "orange painted cat plaque",
+     "material_hint": "painted plywood",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_rabbit",
+     "archetype": "tile",
+     "description": "pink painted rabbit plaque",
+     "material_hint": "painted plywood",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_paint",
+     "description": "dark grey painted silhouettes on the panel",
+     "material_hint": "paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_divider",
+     "archetype": "rod_rail",
+     "description": "light grey aluminium trim strip",
+     "material_hint": "anodised aluminium",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Outlines are painted silhouettes; the divider is a trim strip.",
+   "dressing": [
+    "edge of a waiting-room bench below the panel"
+   ],
+   "affordance": "A carriage behind the panel holds each plaque by magnet and moves it along its path.",
+   "answer_preservation": "Plaques follow the recovered tracks and settle in the matching painted silhouettes.",
+   "distinct_from": "Clinic wall toy, unlike therapy apartment or pharmacy worlds."
+  },
+  {
+   "index": 4,
+   "key": "o64_underpass_mural_tiles",
+   "world": "pedestrian underpass mural wall with animal-face tiles on a magnetic track",
+   "world_category": "urban_street",
+   "setting": "Glazed animal-face mural tiles slide across a pale rendered underpass wall into matching dark painted silhouettes.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even cool underpass strip lighting",
+    "hdri_hint": "urban_tunnel",
+    "time": "night"
+   },
+   "ground": {
+    "description": "pale blue-grey rendered wall",
+    "material_hint": "rendered concrete",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_bear",
+     "archetype": "tile",
+     "description": "dark brown glazed bear tile",
+     "material_hint": "glazed ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_dog",
+     "archetype": "tile",
+     "description": "tan glazed dog tile",
+     "material_hint": "glazed ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_cat",
+     "archetype": "tile",
+     "description": "orange glazed cat tile",
+     "material_hint": "glazed ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_rabbit",
+     "archetype": "tile",
+     "description": "pink glazed rabbit tile",
+     "material_hint": "glazed ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_paint",
+     "description": "dark grey painted silhouettes in the mural",
+     "material_hint": "masonry paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_divider",
+     "archetype": "groove",
+     "description": "light grey expansion joint down the wall",
+     "material_hint": "sealant joint",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Outlines are painted silhouettes; the divider is an expansion joint.",
+   "dressing": [
+    "handrail and light fittings outside the mural panel"
+   ],
+   "affordance": "A magnetic track behind the wall panel slides each steel-backed tile.",
+   "answer_preservation": "Tiles keep their recovered footprints and paths, ending in the matching silhouettes.",
+   "distinct_from": "Urban underpass mural, unlike the puzzle board, hall hooks, caf\u00e9 counter or clinic wall."
+  },
+  {
+   "index": 5,
+   "key": "o64_die_sort_esd_bench",
+   "world": "electronics die-sort bench where charged deck phases walk matte carriers into printed outlines",
+   "world_category": "electronics_tech",
+   "setting": "A near-black matte ESD worktop carries four coloured animal-face carriers piled at the left and four dark grey printed silhouettes in a 2x2 grid at the right, split by a pale grey inlaid centre line.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000K cleanroom light, flat and diffuse, no warm fill, no specular glare on the top",
+    "hdri_hint": "indoor_cleanroom",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "matte near-black ESD laminate worktop, L* about 18, chroma under 3, uniform with no grain, weave or seam",
+    "material_hint": "matte_esd_laminate_black",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_bear",
+     "archetype": "tile",
+     "description": "dark brown matte-painted bear carrier",
+     "material_hint": "matte ceramic-filled polymer, zero gloss, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_dog",
+     "archetype": "tile",
+     "description": "tan matte-painted dog carrier with floppy side ears",
+     "material_hint": "matte ceramic-filled polymer",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_cat",
+     "archetype": "tile",
+     "description": "orange matte-painted cat carrier with pointed ears",
+     "material_hint": "matte ceramic-filled polymer",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_rabbit",
+     "archetype": "tile",
+     "description": "pink matte-painted rabbit carrier with tall ears",
+     "material_hint": "matte ceramic-filled polymer",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_print",
+     "description": "dark grey silhouettes screen-printed flush on the worktop, ear shapes kept sharp",
+     "material_hint": "matte grey screen-print ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_divider",
+     "archetype": "rod_rail",
+     "description": "pale grey earthing strip inlaid flush down the centre",
+     "material_hint": "matte anodised strip",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Outlines are flush screen-printed silhouettes; the divider is a flush inlaid earthing strip. Nothing else stands in the play area.",
+   "dressing": [
+    "a matte grey wrist-strap post at the far bench edge beyond the printed grid, outside the play area"
+   ],
+   "affordance": "Electrode phases buried under the laminate walk each dielectric carrier by electroadhesion along its straight path; no magnet, no arm and nothing above the top.",
+   "answer_preservation": "Carriers keep their recovered footprints and straight paths and stop in the matching printed silhouettes.",
+   "distinct_from": "Electroadhesive deck phases on a near-black ESD top, not the magnet trays of the toy board, hall hooks, cafe counter, clinic wall or underpass mural."
+  },
+  {
+   "index": 6,
+   "key": "o64_piezo_walk_tray",
+   "world": "instrument workshop piezo tray that walks matte parts across an anodised plate",
+   "world_category": "workshop_industrial",
+   "setting": "A matte black-anodised aluminium tray holds four coloured animal-face parts overlapping at the left and four dark grey etched silhouettes in a 2x2 grid at the right, with a pale grey scribed centre line between them.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000K bench light, even and diffuse, no sodium lamp, no warm bounce",
+    "hdri_hint": "indoor_lab",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "bead-blasted matte black-anodised aluminium tray, L* about 20, chroma under 3, non-directional with no brush lines",
+    "material_hint": "matte_anodised_aluminium_black",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_bear",
+     "archetype": "tile",
+     "description": "dark brown matte-coated bear part",
+     "material_hint": "matte powder coat, zero metallic, no clear coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_dog",
+     "archetype": "tile",
+     "description": "tan matte-coated dog part with floppy side ears",
+     "material_hint": "matte powder coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_cat",
+     "archetype": "tile",
+     "description": "orange matte-coated cat part with pointed ears",
+     "material_hint": "matte powder coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_rabbit",
+     "archetype": "tile",
+     "description": "pink matte-coated rabbit part with tall ears",
+     "material_hint": "matte powder coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "groove",
+     "description": "dark grey shallow etched silhouettes in the tray face, ears kept legible",
+     "material_hint": "matte etched anodise, grey",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_divider",
+     "archetype": "groove",
+     "description": "pale grey scribed line down the tray centre",
+     "material_hint": "scribed bare aluminium",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Outlines are shallow etched silhouettes flush in the tray; the divider is a scribed line. Nothing stands proud in the play area.",
+   "dressing": [
+    "a matte grey drive amplifier on the bench behind the tray, outside the play area"
+   ],
+   "affordance": "Piezo transducers bonded under the tray raise travelling surface waves that walk each part along its straight path at a set speed; no magnet and nothing above the tray.",
+   "answer_preservation": "Parts keep their recovered footprints and straight paths and settle in the matching etched silhouettes.",
+   "distinct_from": "Ultrasonic surface-wave transport on a black-anodised tray, not the hidden magnet tracks of the four board worlds or the cafe conveyor."
+  },
+  {
+   "index": 7,
+   "key": "o64_air_jet_sort_deck",
+   "world": "parcel-hub air-bearing deck that floats matte face plates into painted outlines",
+   "world_category": "warehouse_logistics",
+   "setting": "A matte charcoal micro-perforated sorting deck holds four coloured animal-face plates piled at the left and four dark grey painted silhouettes in a 2x2 grid at the right, divided by a pale grey painted centre line.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white high-bay LED, flat and diffuse, no warm lamp, no coloured signage spill",
+    "hdri_hint": "indoor_warehouse",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "matte charcoal composite deck, L* about 22, chroma under 3, micro-perforation pitch far finer than a plate ear, no visible grid",
+    "material_hint": "matte_charcoal_composite",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_bear",
+     "archetype": "tile",
+     "description": "dark brown matte-laminated bear plate",
+     "material_hint": "matte laminate, opaque, no sheen",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_dog",
+     "archetype": "tile",
+     "description": "tan matte-laminated dog plate with floppy side ears",
+     "material_hint": "matte laminate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_cat",
+     "archetype": "tile",
+     "description": "orange matte-laminated cat plate with pointed ears",
+     "material_hint": "matte laminate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_rabbit",
+     "archetype": "tile",
+     "description": "pink matte-laminated rabbit plate with tall ears",
+     "material_hint": "matte laminate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_paint",
+     "description": "dark grey silhouettes painted flush on the deck, ear shapes kept sharp",
+     "material_hint": "matte deck paint, grey",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_divider",
+     "archetype": "decal_paint",
+     "description": "pale grey painted lane line down the deck centre",
+     "material_hint": "matte deck paint",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Outlines are flush painted silhouettes; the divider is a painted line. The deck is otherwise bare.",
+   "dressing": [
+    "a matte grey blower plenum cabinet at the deck edge beyond the painted grid, outside the play area"
+   ],
+   "affordance": "Phased micro-jets in the deck float each plate on a thin air film and steer it along its straight path; only the plates move and nothing crosses above them.",
+   "answer_preservation": "Plates keep their recovered footprints and straight paths and come to rest in the matching painted silhouettes.",
+   "distinct_from": "Air-bearing jet steering on a charcoal deck, not the magnet trays, hidden tracks or magnetic conveyor of the existing five."
+  }
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "marker_trail",
+ "name": "felt-tip marker trail",
+ "kind": "mark",
+ "build": {
+  "kind": "param",
+  "archetype": "decal_paint",
+  "recipe": "exact per-frame mask as matte ink (roughness 0.7) laid by a wick under the mover; rim carrier when not waived",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "polyline|curve|line",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "polyline|curve|line",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "polyline|curve|line",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "stroke_width",
+  "nominal": 0.004,
+  "min": 0.003,
+  "max": 0.012,
+  "variability": "continuous"
+ },
+ "height_ratio": 0.0,
+ "colour": {
+  "colourable": true,
+  "region": "ink",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 1.0,
+   "side": 1.0
+  },
+  "finish": "matte",
+  "roughness": 0.7,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "rim"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": false,
+  "rotate": false,
+  "scale": false,
+  "recolour": false,
+  "appear": "drawn",
+  "vanish": false,
+  "overlap": "penetrable",
+  "stack": false
+ },
+ "roles_ok": [
+  "annotation_answer",
+  "appearing",
+  "annotation_info"
+ ],
+ "envs": [
+  "air_hockey_table",
+  "craft_table",
+  "kitchen_counter",
+  "workbench",
+  "lego_table"
+ ],
+ "frame_m": [
+  0.3,
+  3.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "12": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "30": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   }
+  },
+  "albedo_lab": null,
+  "roughness_min": 0.7,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.004,
+   0.004,
+   0.0
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "O-15 B: orange felt-tip under the puck on the white air-hockey top (P surface, tier 3)."
+}

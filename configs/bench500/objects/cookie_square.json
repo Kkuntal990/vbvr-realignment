@@ -1,0 +1,132 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "cookie_square",
+ "name": "square iced cracker",
+ "kind": "flat_item",
+ "build": {
+  "kind": "param",
+  "archetype": "tile",
+  "recipe": "lathe/extrude the recovered square 8 mm thick, 2 mm edge fillet; icing = colourable top material (satin 0.4), dough = free warm brown side band",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "square",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "square",
+   "iou": 0.97,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "across",
+  "nominal": 0.07,
+  "min": 0.04,
+  "max": 0.1,
+  "variability": "discrete",
+  "values": [
+   0.04,
+   0.055,
+   0.07,
+   0.085,
+   0.1
+  ]
+ },
+ "height_ratio": 0.114,
+ "colour": {
+  "colourable": true,
+  "region": "icing",
+  "visible_fraction": {
+   "top_down": 0.95,
+   "oblique_low": 0.95
+  },
+  "finish": "satin",
+  "roughness": 0.4,
+  "highlight_fraction": 0.05,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 1,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_only",
+  "overlap": "stack",
+  "stack": true
+ },
+ "roles_ok": [
+  "mover",
+  "static",
+  "appearing",
+  "vanishing"
+ ],
+ "envs": [
+  "kitchen_counter"
+ ],
+ "frame_m": [
+  0.4,
+  2.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 0.95
+   },
+   "12": null,
+   "30": null
+  },
+  "albedo_lab": null,
+  "roughness_min": 0.4,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.07,
+   0.07,
+   0.008
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "cookie_kit member (G-3 A, G-158 B). Dark biscuit edge absorbs the abstract outline; the rect member covers G-3's square|rect union (PILOT lists the minimum classes)."
+}

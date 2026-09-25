@@ -1,0 +1,266 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "parking_lot",
+ "catalogue_id": "E01",
+ "scale": {
+  "m_per_unit_nominal": 2.5,
+  "frame_m": [
+   4.0,
+   30.0
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Asphalt025C",
+   "value_target_l": 14,
+   "roughness": 0.55,
+   "tile_m": 1.1,
+   "note": "outdoor asphalt; roughness lifted off the rain-wet scan value"
+  },
+  "P": {
+   "pbr": "Concrete034",
+   "value_target_l": 86,
+   "roughness": 0.55,
+   "tile_m": 2.2,
+   "note": "indoor deck level (painted)",
+   "lighting_override": {
+    "hdri_hints": [
+     "parking_garage"
+    ],
+    "sun": false,
+    "time": "day"
+   }
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": "kerb",
+  "grid": "bay_lines",
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "top,bottom",
+   "width": 0.16,
+   "height": 0.1,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "kerb"
+  },
+  {
+   "type": "ticks",
+   "on": "ground",
+   "sides": "left,right",
+   "width": 0.05,
+   "length": 0.5,
+   "pitch": 0.96,
+   "rgb": [
+    212,
+    212,
+    212
+   ],
+   "note": "bay ticks, L* 80"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_left",
+   "size": [
+    0.7,
+    0.15
+   ],
+   "height": 0.06,
+   "count": 4,
+   "along": "top",
+   "rgb": [
+    150,
+    148,
+    142
+   ],
+   "note": "wheel stops on the top kerb"
+  },
+  {
+   "type": "slab",
+   "on": "ground",
+   "side": "top",
+   "width": 1.2,
+   "height": 0.02,
+   "offset": 0.3,
+   "pbr": "Grass004",
+   "value_target_l": 44,
+   "drop_rule": "answer_hue_within_deg:[95,25]",
+   "note": "grass verge past the kerb (never a surface); dropped for green answers"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.4,
+    0.4
+   ],
+   "height": 3.0,
+   "count": 2,
+   "when_surface": "P",
+   "rgb": [
+    180,
+    180,
+    176
+   ],
+   "note": "deck columns >= 1.0 out"
+  },
+  {
+   "type": "channel",
+   "on": "ground",
+   "sides": "bottom",
+   "width": 0.3,
+   "depth": 0.08,
+   "when_surface": "P",
+   "rgb": [
+    60,
+    60,
+    62
+   ],
+   "note": "drainage channel along the bottom margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:bollard",
+   "on": "ground",
+   "anchor": "corners",
+   "radius": 0.06,
+   "height": 0.45,
+   "rgb": [
+    90,
+    90,
+    94
+   ],
+   "tall": true,
+   "min_out": 1.0,
+   "note": "bollards, down-sun only"
+  },
+  {
+   "model": "proc:toy_car",
+   "on": "ground",
+   "anchor": "left_margin",
+   "size": [
+    1.8,
+    0.72
+   ],
+   "tall": true,
+   "min_out": 1.0,
+   "rgb": [
+    120,
+    122,
+    126
+   ],
+   "note": "parked car (procedural fallback until wave 1)"
+  },
+  {
+   "model": "proc:toy_car",
+   "on": "ground",
+   "anchor": "right_margin",
+   "size": [
+    1.8,
+    0.72
+   ],
+   "tall": true,
+   "min_out": 1.0,
+   "rgb": [
+    150,
+    150,
+    148
+   ],
+   "note": "second parked car"
+  }
+ ],
+ "wear": [
+  "oil_stain:margin",
+  "crack_decals:margin",
+  "faded_tick_ends:left,right",
+  "tyre_scuff_arcs:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "construction_yard",
+   "overcast_industrial_courtyard",
+   "dikhololo_night"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": true,
+  "time": "day",
+  "warm_ok": false,
+  "sun_elevation_min": 50,
+  "tall_props_down_sun": true,
+  "tall_props_min_out": 1.0
+ },
+ "object_classes": [
+  "bay_lines",
+  "chalk_arrow",
+  "chalk_dot",
+  "chalk_trail",
+  "hoop",
+  "kerb",
+  "paint_ring",
+  "plain_ball",
+  "robot_vacuum",
+  "rod",
+  "sign_blank_kit",
+  "stage_crate",
+  "tape_strip",
+  "toy_car"
+ ],
+ "mechanisms": [
+  {
+   "name": "automated_valet",
+   "motions": [
+    "straight",
+    "turn_in_place",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  },
+  {
+   "name": "robot_dolly",
+   "motions": [
+    "straight",
+    "turn_in_place"
+   ]
+  },
+  {
+   "name": "car_turntable",
+   "motions": [
+    "rotate_about_point"
+   ]
+  },
+  {
+   "name": "line_marking_robot",
+   "motions": [
+    "mark_drawn"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "E01. First open-ground outdoor environment; sun rule (>= 50 deg, tall props down-sun and >= 1.0 out). The P surface is the indoor deck level and carries its own HDRI hint."
+}

@@ -103,9 +103,7 @@ class TestClipFrames:
     @staticmethod
     def _write_clip(path: Path, frames: int) -> None:
         cv2 = pytest.importorskip("cv2")
-        writer = cv2.VideoWriter(
-            str(path), cv2.VideoWriter_fourcc(*"mp4v"), 10.0, (32, 32)
-        )
+        writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 10.0, (32, 32))
         for i in range(frames):
             frame = np.full((32, 32, 3), i * 8 % 256, dtype=np.uint8)
             writer.write(frame)

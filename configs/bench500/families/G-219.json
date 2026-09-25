@@ -1,0 +1,82 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-219",
+  "split": "Out-of-Domain_50",
+  "generator": "G-219_select_leftmost_shape_data-generator",
+  "task": "Among a few scattered flat coloured shapes (squares, triangles, discs), find the leftmost one and circle it in red.",
+  "reasoning_type": "spatial extremum (leftmost) selection",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {"id": "e_shape", "abstract": "flat filled shape (square, triangle or disc) in a random colour, from pastel to mid-dark; one is leftmost", "rgb_hint": [[84, 180, 132], [132, 108, 108], [84, 228, 156], [180, 204, 180], [252, 180, 108], [228, 132, 108], [180, 108, 228], [228, 132, 204], [228, 156, 84], [108, 108, 204], [204, 180, 84], [84, 132, 180], [180, 228, 252], [252, 228, 60], [84, 108, 228], [180, 156, 156], [84, 156, 156], [180, 180, 156], [156, 60, 180], [180, 84, 60], [204, 228, 204]], "shape_class": "square|triangle|disc", "role": "static", "answer_bearing": true, "count": "2-6"},
+    {"id": "e_mark_ring", "abstract": "thin red circle centred on the leftmost shape that grows from a point to enclose it", "rgb_hint": [220, 40, 40], "shape_class": "ring", "role": "morphing", "answer_bearing": true, "count": "1"},
+    {"id": "e_background", "abstract": "uniform near-white background", "rgb_hint": [252, 252, 252], "shape_class": "region", "role": "background", "answer_bearing": false, "count": "1"}
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Shapes stay still; after a short pause a red ring grows outward from the centre of the leftmost shape until it encloses it, then holds for the rest of the 120 frames.",
+  "recovery": {"generic_ok": true, "needs": [], "notes": "The ring is a morphing track whose radius grows; several shape colours are pastel or near-grey, so colour classes must be kept per sample rather than merged."},
+  "domains": [
+    {
+      "index": 0, "key": "g219_petits_fours_counter",
+      "world": "chef's-table black glass counter with pastel petits fours",
+      "world_category": "kitchen_food",
+      "setting": "Flat glazed petits fours cut as squares, triangles and rounds sit on a black glass chef's counter fitted with concentric under-glass LED rings.",
+      "camera": "oblique_low",
+      "lighting": {"mood": "warm restaurant pendant glow", "hdri_hint": "indoor_warm", "time": "evening"},
+      "ground": {"description": "glossy near-black glass counter top", "material_hint": "black glass", "keep_colour": false},
+      "element_map": [
+        {"element": "e_shape", "archetype": "tile", "description": "flat fondant-glazed petit four", "material_hint": "satin sugar glaze tinted to the shape colour", "colour_rule": "keep_hue", "height_rule": "low"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "red under-glass LED rings lighting outward in sequence", "material_hint": "emissive red LED ring under glass", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "No structure; the counter is the play area.",
+      "dressing": ["folded linen napkin beyond the counter edge", "copper pastry tongs outside the frame"],
+      "affordance": "A counter controller lights its concentric LED rings from the centre outward, so the red ring grows with no hand involved.",
+      "answer_preservation": "Each pastry sits on its recovered footprint and the ring grows on the recovered mask, so the encircled pastry is the leftmost shape.",
+      "distinct_from": "Only food world; not G-138's projected dessert or G-194's sugar slab."
+    },
+    {
+      "index": 1, "key": "g219_lantern_pool",
+      "world": "black-lined reflecting pool with moored paper floating lanterns",
+      "world_category": "water_marine_ice",
+      "setting": "At a lantern festival, flat square, triangular and round coloured lanterns are moored on a still black-lined pool above a submerged ring light.",
+      "camera": "top_down",
+      "lighting": {"mood": "night with soft lantern glow", "hdri_hint": "outdoor_night", "time": "night"},
+      "ground": {"description": "still dark water over a black pool liner", "material_hint": "dark water", "keep_colour": false},
+      "element_map": [
+        {"element": "e_shape", "archetype": "tile", "description": "flat coloured paper floating lantern moored by a fine line", "material_hint": "translucent tinted rice paper, softly lit", "colour_rule": "keep_hue", "height_rule": "low"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "red ring of submerged LEDs lighting outward beneath the water", "material_hint": "emissive red light seen through water", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "No structure; the pool surface is the play area.",
+      "dressing": ["stone coping at the pool rim", "bamboo torches beyond the rim"],
+      "affordance": "A submerged programmable LED array lights rings outward, and moored lanterns hold position on still water.",
+      "answer_preservation": "Moored lanterns keep their recovered footprints and the lit ring follows the recovered growing mask, so the encircled lantern is the leftmost shape.",
+      "distinct_from": "Only water world; not G-194's water-mirror plaza or the omni drained_lido."
+    },
+    {"index": 2, "key": "g219_sleep_clinic_pads", "world": "sleep-clinic bedside table with coloured shaped sensor pads", "world_category": "medical_care", "setting": "Coloured adhesive sensor pads cut as squares, triangles and rounds lie on a dark sleep-clinic bedside table under a ceiling monitoring unit with a zoom ring projector.", "camera": "top_down", "lighting": {"mood": "dim warm night-ward light", "hdri_hint": "indoor_warm", "time": "night"}, "ground": {"description": "matte charcoal laminate bedside table top", "material_hint": "laminate", "keep_colour": false}, "element_map": [{"element": "e_shape", "archetype": "tile", "description": "flat coloured foam sensor pad", "material_hint": "matte foam backing in the shape colour", "colour_rule": "keep_hue", "height_rule": "flat"}, {"element": "e_mark_ring", "archetype": "decal_paint", "description": "thin red projected light ring widening on the table", "material_hint": "emissive saturated red projected light", "colour_rule": "keep_hue", "height_rule": "flat"}], "structure_map": "No structure; the table top is the play area.", "dressing": ["a coiled sensor lead beyond the table edge", "a water glass outside the play area"], "affordance": "The ceiling unit's motorised zoom projector opens its ring from a point under software control, so the red ring grows unaided.", "answer_preservation": "Pads rest on the recovered footprints and the light ring follows the recovered growing mask, so the encircled pad is the leftmost shape.", "distinct_from": "Only clinical world here, unlike the petits fours counter, lantern pool, dojo and site road."},
+    {
+      "index": 3, "key": "g219_tatami_drill_spots",
+      "world": "martial-arts dojo on black tatami with coloured footwork spots",
+      "world_category": "sports_recreation",
+      "setting": "Flat vinyl footwork spots cut as squares, triangles and rounds are stuck on black tatami mats under a ceiling laser that draws training circles.",
+      "camera": "oblique_low",
+      "lighting": {"mood": "cool LED sports-hall light", "hdri_hint": "indoor_industrial", "time": "day, artificial"},
+      "ground": {"description": "matte black woven tatami mats", "material_hint": "vinyl tatami", "keep_colour": false},
+      "element_map": [
+        {"element": "e_shape", "archetype": "decal_paint", "description": "flat coloured vinyl footwork spot", "material_hint": "matte vinyl in the shape colour", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "red laser circle expanding on the mat", "material_hint": "emissive red laser line", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "No structure; the tatami is the play area.",
+      "dressing": ["folded belts on a bench beyond the mats", "wooden wall rack outside the frame"],
+      "affordance": "A ceiling galvo laser draws a circle whose radius its software ramps, so the ring grows unaided.",
+      "answer_preservation": "Spots are fixed on the recovered footprints and the laser traces the recovered growing ring, so the circled spot is the leftmost shape.",
+      "distinct_from": "Only combat-sport world; not G-131's projection training floor or G-158's LED glass floor."
+    },
+    {"index": 4, "key": "g219_site_road_pit_covers", "world": "rain-darkened tarmac site road with coloured shaped cable-pit covers", "world_category": "construction_site", "setting": "On a rain-darkened tarmac haul road at a building site, flush coloured cable-pit covers shaped as squares, triangles and rounds sit under a mast-mounted survey beacon.", "camera": "top_down", "lighting": {"mood": "grey wet overcast daylight", "hdri_hint": "outdoor_overcast", "time": "day"}, "ground": {"description": "rain-wet tarmac darkened to near black", "material_hint": "wet asphalt", "keep_colour": false}, "element_map": [{"element": "e_shape", "archetype": "tile", "description": "flush coloured composite cable-pit cover", "material_hint": "matte composite resin in the shape colour", "colour_rule": "keep_hue", "height_rule": "flat"}, {"element": "e_mark_ring", "archetype": "decal_paint", "description": "thin red beacon light ring growing on the road", "material_hint": "emissive saturated red projected laser line", "colour_rule": "keep_hue", "height_rule": "flat"}], "structure_map": "No structure; the road surface is the play area.", "dressing": ["orange barrier fencing beyond the road edge", "a site cabin corner outside the play area"], "affordance": "The mast survey beacon's motorised zoom widens its projected ring from a point, so the red ring grows with no crew present.", "answer_preservation": "Covers sit on the recovered footprints and the beacon ring follows the recovered growing mask, so the flagged cover is the leftmost shape.", "distinct_from": "Only construction world here, unlike the petits fours counter, lantern pool, sleep clinic and dojo."}
+  ],
+  "plugin": {"needed": false, "reason": ""},
+  "risks": [
+    "Several shapes are pastel and some are muted grey-brown, so a dark ground is required; mid-dark blue or brown pieces may lose contrast on black and need a thin light rim.",
+    "Leftmost selection depends on horizontal position only; oblique_low must not introduce perspective that reorders near-tie shapes.",
+    "Red or orange-red shapes (e.g. 180,84,60) could be confused with the red ring; keep the ring thin and bright."
+  ]
+}

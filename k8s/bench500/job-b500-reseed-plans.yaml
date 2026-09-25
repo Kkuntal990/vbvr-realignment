@@ -1,0 +1,54 @@
+# bench500 re-seed plan compile (2026-09-15).  compile_plans.py used to emit exactly five
+# plans per sample; it now emits one per declared domain, so the 44 families that gained
+# corrective domains 5..7 need their plans rebuilt.  A Job, not a kubectl exec: the compile
+# runs for many minutes and an exec dies with the connection.
+#
+# CPU only.  No tolerations, no priorityClassName (cluster policy).  requests == limits.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: b500-reseed-plans
+  namespace: svcl-self-improve
+  labels:
+    app: bench500-blender
+    b500-role: compile
+spec:
+  completions: 1
+  parallelism: 1
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: bench500-blender
+        b500-role: compile
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: compile
+          image: python:3.11-slim
+          command: ["/bin/bash", "-lc"]
+          args:
+            - |
+              set -e
+              set -o pipefail
+              pip install --quiet numpy pillow
+              cd /outputs/bench500-blender/src-snapshots/reseed-20260916a
+              cat STAGED.json
+              python3 scripts/bench500/compile_plans.py \
+                --cards-dir configs/bench500/families \
+                --state-root /outputs/bench500-blender/state \
+                --plans-root /outputs/bench500-blender/plans \
+                --state-ref-root /outputs/bench500-blender/state \
+                --families 'G-136,G-140,G-174,G-221,G-222,G-223,G-24,G-240,G-248,G-25,G-250,G-273,G-43,G-8,G-9,O-10,O-11,O-13,O-14,O-15,O-18,O-21,O-22,O-23,O-24,O-25,O-29,O-30,O-32,O-36,O-37,O-38,O-45,O-46,O-47,O-49,O-5,O-52,O-55,O-60,O-64,O-65,O-75,O-85' \
+                --report /outputs/bench500-blender/reseed/compile_report.json
+              echo "new-domain plans: $(find /outputs/bench500-blender/plans -name '[567].json' | wc -l)"
+          resources:
+            requests: { cpu: "8", memory: "12Gi" }
+            limits: { cpu: "8", memory: "12Gi" }
+          volumeMounts:
+            - { name: outputs, mountPath: /outputs }
+      volumes:
+        - name: outputs
+          persistentVolumeClaim:
+            claimName: think-gen-outputs-pvc

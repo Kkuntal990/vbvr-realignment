@@ -1,0 +1,174 @@
+{
+  "schema": "bench500-card/v2",
+  "family": "G-158",
+  "split": "In-Domain_50",
+  "generator": "G-158_identify_all_hollow_points_data-generator",
+  "task": "Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+  "reasoning_type": "visual attribute discrimination (filled vs hollow) + exhaustive marking",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_solid_point",
+      "abstract": "filled black disc, all points in a sample share one diameter (55-67 px across the 5 samples), fill ratio 1.0",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1-8 (samples 00000-00004: 3/1/8/4/3)"
+    },
+    {
+      "id": "e_hollow_point",
+      "abstract": "hollow point: thin black outline circle (~2 px stroke, fill ratio 0.11-0.13) whose interior is the background colour; same diameter as the solid points",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "ring",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "2-8 (samples 00000-00004: 4/8/4/2/3)"
+    },
+    {
+      "id": "e_mark_ring",
+      "abstract": "pure red (255,0,0) annotation ring, ~2-3 px stroke, diameter = point diameter + 9-10 px, concentric with one hollow point with a ~2 px background gap to its outline",
+      "rgb_hint": [
+        255,
+        0,
+        0
+      ],
+      "shape_class": "ring",
+      "role": "annotation_answer",
+      "answer_bearing": true,
+      "count": "one per hollow point, 2-8 (4/8/4/2/3)"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background (252,252,252); also visible through every hollow interior",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Nothing moves and no point changes. All solid and hollow points are static for the whole clip. From frame 15 onward one red ring appears fully formed (in a single frame) around one hollow point every 15 frames (1.5 s at 10 fps) and stays until the last frame, so clip length = 16 + 15 x hollow count (76/136/76/46/61 frames). No ring ever appears around a solid point; the final frame shows every hollow point ringed. Order observed in 00000: bottom-most hollow point first, moving upward.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Generic recovery is sufficient: static layers = black discs + black outline circles, tracks = appear-only red rings with no motion. The one trap is that solid and hollow points are the SAME colour, so binding relies on shape_class alone: the extractor must label outline circles 'ring' (fill ratio ~0.12, keep the hole so the ground shows through) and filled ones 'disc' (fill ratio 1.0). Measured from first/last frames: counts solid 3/1/8/4/3, hollow 4/8/4/2/3, red rings = hollow count in all 5 samples; all points in a sample share one diameter. Tiny codec tints ((252,252,228), (228,252,228), (228,228,228), <0.1% of pixels) are noise, not layers. Each red track should be concentric with exactly one hollow layer; a gate can assert that 1:1 pairing and that no red track is concentric with a disc layer."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g158_workbench_pucks_rings",
+      "environment": "workbench",
+      "surface": "P",
+      "camera": "top_down",
+      "element_map": [
+        {
+          "element": "e_solid_point",
+          "object": "hockey_puck",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": true,
+          "notes": "black rubber puck; (12,12,12) achromatic so the L* 25 floor applies; black on birch (L* 86) predicts dL > 60. Anchor: 0.0762 m fixed over the 64 px point at 512 px predicts metres_per_px 0.00119 and frame_m ~0.61 (workbench [0.4, 2.0])"
+        },
+        {
+          "element": "e_hollow_point",
+          "object": "o_ring",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "fixed",
+            "size_m.nominal": 0.0762,
+            "size_m.min": 0.0762,
+            "size_m.max": 0.0762
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "black nitrile O-ring on the recovered ring footprint: the cord is the ~2 px outline and the bench shows through the centre - the hole is the answer attribute, so the torus minor radius follows the stroke and is never thickened; every point shares the puck's 64 px diameter, so the O-ring's outer diameter is fixed at the puck's 0.0762 m (not one of the stock sizes)"
+        },
+        {
+          "element": "e_mark_ring",
+          "object": "hoop",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "red silicone ring (74 px = 0.088 m), promoted solid (section 4.3 rule 1: appears fully formed = placed between frames, the section 6.3 stop-motion question); a torus on the recovered 74 px ring whose tube follows the ~3 px stroke and is never grown, so the ~2 px gap to the hollow point survives; gated as a body (placement, presence, silhouette at the exact 0.75 bar, colour <= 18 deg)"
+        }
+      ],
+      "structure_map": {},
+      "description": "birch-ply workbench top-down; black pucks and black O-rings lie scattered; a red silicone ring is set around each O-ring in turn",
+      "answer_preservation": "pucks sit on the recovered disc footprints, O-rings on the recovered ring footprints with the bench visible inside, and each red hoop is the recovered ring mask present from its birth frame, so the ringed set is exactly the hollow set",
+      "distinct_from": "domain 1 is kitchen_counter / P"
+    },
+    {
+      "index": 1,
+      "key": "g158_baking_tray_donuts",
+      "environment": "kitchen_counter",
+      "surface": "P",
+      "camera": "top_down",
+      "element_map": [
+        {
+          "element": "e_solid_point",
+          "kit": "cookie_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "fixed",
+            "size_m.nominal": 0.095
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "black-glazed round cookie (kit disc member); (12,12,12) achromatic so the L* 25 floor applies (black_ok); black glaze on quartz (L* 88) predicts dL > 60; every point shares the doughnut's 64 px diameter, so the cookie is one fixed 0.095 m size, not the kit's stock sizes"
+        },
+        {
+          "element": "e_hollow_point",
+          "object": "donut",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": true,
+          "notes": "ring doughnut with a dark glaze on the recovered ring footprint, tray visible through the hole. Anchor: 0.095 m fixed over the 64 px point at 512 px predicts metres_per_px 0.00148 and frame_m ~0.76 (kitchen_counter [0.4, 2.0]). Known tension for the reviewer: the abstract wall is ~2 px of 64 (fill 0.11), far thinner than a doughnut's - the torus must follow the stroke, so it reads as a thin glazed ring; the descriptor's footprint class must admit a thin ring or blocked_footprint is the honest result"
+        },
+        {
+          "element": "e_mark_ring",
+          "object": "hoop",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "red silicone cake ring (74 px = 0.11 m), promoted solid (section 4.3 rule 1: appears fully formed = placed between frames, the section 6.3 stop-motion question); a torus on the recovered 74 px ring whose tube follows the ~3 px stroke and is never grown, so the ~2 px gap to the hollow point survives; gated as a body (placement, presence, silhouette at the exact 0.75 bar, colour <= 18 deg)"
+        }
+      ],
+      "structure_map": {},
+      "description": "baking tray on a pale quartz counter (the kitchen_counter registry's baking-tray frame-kit variant); black-glazed round cookies and dark-glazed ring doughnuts; a red silicone cake ring is set around each doughnut in turn",
+      "answer_preservation": "cookies sit on the recovered disc footprints, doughnuts on the recovered ring footprints with the tray visible inside, and each red cake ring is the recovered ring mask present from its birth frame, so the ringed set is exactly the hollow set",
+      "distinct_from": "domain 0 is workbench / P"
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Solid and hollow points share one colour, so element binding depends entirely on shape_class: if the extractor labels outline circles as curve/polyline, or fills their hole, hollow points bind to e_solid_point and the answer is destroyed. Gate: every e_hollow_point binding must be a ring layer with ground visible inside.",
+    "The hollow outline is only ~2 px (about 5.5% of the radius) at native 512 px: ring_hoop must not thicken the cord or add a tab/screw inside the footprint, and thin rings may alias under oblique_low; supersample and check outline continuity in the id pass.",
+    "Every red mark is light (laser, LED, gobo, rear projection, projector) rendered via decal_paint with an emissive material; if decal_paint cannot emit, the mark degrades to red paint that appears from nowhere, which is answer-preserving but breaks the physical reason for sudden appearance.",
+    "The evaluator is very likely red-keyed: AgX tone mapping, daylight (wheel floor) or a warm cast can desaturate or shift the mark toward orange; gate on R >> G,B inside the mark mask and on the ~2 px gap not being closed by bloom.",
+    "Dressing must contain no black round objects and no red items anywhere near the play area, or the solver/evaluator may count false points or false marks.",
+    "Back-lit tabletop (tangible table) must stay moderate so thin black outlines keep contrast; disc wheels and pucks stay low so the oblique cameras never let a side face cover a neighbouring point or its ring.",
+    "Real-world size ratios are forced by the footprint (coasters and napkin rings, disc wheels and rims rendered at one diameter); acceptable, but a realism reviewer may flag it."
+  ]
+}

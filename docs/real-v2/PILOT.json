@@ -1,0 +1,73 @@
+{
+  "schema": "bench500-real-v2-pilot/v1",
+  "authority": "docs/real-v2/SPEC.md (sections 2, 3, 4, 5); this file only pins the identifiers every builder must agree on",
+  "gate_version": "real-v2.0",
+  "card_schema": "bench500-card/v2",
+  "object_schema": "bench500-object/v1",
+  "environment_schema": "bench500-environment/v1",
+  "gate_schema": "bench500-gate/v2",
+  "geometry_schema": "bench500-geometry/v1",
+  "archetype_prefixes": {"procedural": "proc:", "model": "model:"},
+  "paths": {
+    "objects": "configs/bench500/objects/<key>.json",
+    "environments": "configs/bench500/environments/<id>.json",
+    "cards": "configs/bench500/families/<F>.json",
+    "pilot_cards_copy": "configs/bench500/pilot/<F>.json",
+    "models_root_pvc": "/outputs/bench500-blender/assets/models/<source>/<id>/",
+    "attribution": "docs/real-v2/ATTRIBUTION.md"
+  },
+  "environments": [
+    "billiards_table", "air_hockey_table", "craft_table", "kitchen_counter",
+    "workbench", "theatre_stage", "parking_lot", "lego_table"
+  ],
+  "surface_classes": ["D", "P", "C", "auto"],
+  "cue_kinds_new": ["ticks", "pocket", "channel", "arc_marks", "cone", "roller_bank", "lathe", "model_instance"],
+  "object_kinds": ["solid", "flat_item", "mark", "light", "fluid", "emissive_device", "structure", "kit"],
+  "objects": {
+    "solid": ["billiard_ball", "hockey_puck", "plain_ball", "wood_block", "stage_crate", "o_ring", "hoop", "donut", "push_pin", "rod", "toy_car", "robot_vacuum"],
+    "flat_item": ["tape_strip", "label_card", "printed_card"],
+    "mark": ["chalk_trail", "chalk_dot", "chalk_arrow", "marker_trail", "paint_ring"],
+    "light": ["led_ring", "led_dot", "led_line", "light_pool", "led_sign"],
+    "kit": ["cookie_kit", "foam_cutout_kit", "sign_blank_kit", "wooden_block_kit"],
+    "structure_bindings": ["cushion_rail", "table_rail", "bench_lip", "deck_edge", "kerb", "bay_lines", "baseplate_grid"]
+  },
+  "kit_members_required": {
+    "cookie_kit": ["disc", "square", "triangle", "polygon", "ring"],
+    "foam_cutout_kit": ["disc", "square", "triangle", "polygon", "rect", "ring"],
+    "sign_blank_kit": ["disc", "triangle", "square", "polygon", "rect"],
+    "wooden_block_kit": ["disc", "square", "rect", "triangle"]
+  },
+  "pilot": [
+    {"family": "O-15", "sample": "00000", "domains": [
+      {"index": 0, "key": "o15_billiards_green_cloth", "environment": "billiards_table", "surface": "C", "camera": "top_down"},
+      {"index": 1, "key": "o15_air_hockey_white", "environment": "air_hockey_table", "surface": "P", "camera": "top_down"}]},
+    {"family": "G-3", "sample": "00000", "domains": [
+      {"index": 0, "key": "g3_baking_tray_cookies", "environment": "kitchen_counter", "surface": "P", "camera": "top_down"},
+      {"index": 1, "key": "g3_craft_mat_foam", "environment": "craft_table", "surface": "D", "camera": "top_down"}]},
+    {"family": "O-22", "sample": "00000", "domains": [
+      {"index": 0, "key": "o22_workbench_wood_blocks", "environment": "workbench", "surface": "P", "camera": "side"},
+      {"index": 1, "key": "o22_stage_road_cases", "environment": "theatre_stage", "surface": "D", "camera": "side"}]},
+    {"family": "G-206", "sample": "00000", "domains": [
+      {"index": 0, "key": "g206_craft_mat_foam_polygons", "environment": "craft_table", "surface": "D", "camera": "top_down"},
+      {"index": 1, "key": "g206_sign_yard_blanks", "environment": "parking_lot", "surface": "D", "camera": "top_down"}]},
+    {"family": "G-158", "sample": "00000", "domains": [
+      {"index": 0, "key": "g158_workbench_pucks_rings", "environment": "workbench", "surface": "P", "camera": "top_down"},
+      {"index": 1, "key": "g158_baking_tray_donuts", "environment": "kitchen_counter", "surface": "P", "camera": "top_down"}]}
+  ],
+  "plan_keys_v2": ["environment", "surface_class", "surface_fallback", "scale", "bindings[].object", "bindings[].kind", "bindings[].heading", "bindings[].carrier", "presentation.predicted_delta_l", "presentation.predicted_de00", "presentation.v1_mark_risk", "occlusion.predicted_visible"],
+  "plan_statuses_new": ["blocked_contrast", "blocked_dynamics", "blocked_scale", "blocked_heading", "blocked_occlusion", "blocked_carrier", "blocked_footprint"],
+  "engine_outputs_new": ["geometry.npz", "matpass.npz", "diffcol/", "render.json.models[]", "render.json.objects[]"],
+  "gates_new_or_changed": ["embodiment", "asset_provenance", "visibility(body test, D16)", "stability(shadow exclusion)", "placement(footprint channel for model:)", "presence(predicted occlusion for model:)"],
+  "reused_builders": {
+    "file": "scripts/themes/render_real_variants_blender.py",
+    "functions": ["make_car", "make_robot", "add_lego_studs", "lego_material", "mat_billiard_ball", "book_template", "build_maze_wall", "add_box", "add_cylinder", "add_sphere", "mat_principled"],
+    "fix_on_lift": "rgb() divides by 255 without sRGB->linear; use a proper srgb_to_linear (see scratchpad realv2/proto_objects.py srgb()); parent parts with matrix_parent_inverse = parent.matrix_world.inverted()"
+  },
+  "local_blender": "/Applications/Blender.app/Contents/MacOS/Blender (4.3.2, same as the cluster tarball)",
+  "invariants": [
+    "every v1 card, plan, gate and test keeps working byte-for-byte through the v1 path; the 871 existing tests must pass",
+    "answer preservation is by construction from state.json tracks; no gate value comes from taste",
+    "no generative image models anywhere; assets CC0/CC-BY with provenance",
+    "every part a build emits carries the element's pass_index so the ID pass resolves one mask per answer element"
+  ]
+}

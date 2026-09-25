@@ -1,0 +1,214 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "fitters_bench",
+ "catalogue_id": "N18",
+ "scale": {
+  "m_per_unit_nominal": 0.12,
+  "frame_m": [
+   0.492,
+   1.968
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Concrete033"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Metal027",
+   "value_target_l": 18.0,
+   "roughness": 0.5,
+   "tile_m": 1.4,
+   "note": "a steel plate with mill scale and a machined surface-plate insert (D) -- Metal027 (measured L* 18.9) tinted to L* 18, gain x0.93"
+  },
+  "P": {
+   "pbr": "Terrazzo004",
+   "value_target_l": 87.0,
+   "roughness": 0.5,
+   "tile_m": 2.0,
+   "note": "a white epoxy top -- Terrazzo004 (measured L* 86.1) tinted to L* 87, gain x1.03"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "a vice, a pillar drill, a tool chest"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Wood062",
+   "value_target_l": 34,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "slab",
+   "on": "surround",
+   "side": "left",
+   "width": 0.35,
+   "height": 0.02,
+   "offset": 0.3,
+   "rgb": [
+    164,
+    160,
+    154
+   ],
+   "note": "a ledge / shelf board running down the left margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:candle",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "scribe",
+   "radius": 0.165,
+   "height": 0.9,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "dividers",
+   "length": 1.8,
+   "radius": 0.068
+  },
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a can of cutting fluid",
+   "radius": 0.338,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  }
+ ],
+ "wear": [
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "storeroom",
+   "gear_store"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "ball_bearing",
+  "bearing_ball_large",
+  "hex_nut",
+  "sprocket",
+  "steel_rule",
+  "steel_washer",
+  "welding_rod"
+ ],
+ "mechanisms": [
+  {
+   "name": "xy_gantry",
+   "motions": [
+    "straight",
+    "lift",
+    "place",
+    "stack"
+   ]
+  },
+  {
+   "name": "magnetic_chuck",
+   "motions": [
+    "slide",
+    "rest"
+   ]
+  },
+  {
+   "name": "indexing_table",
+   "motions": [
+    "rotate_about_point"
+   ]
+  },
+  {
+   "name": "pneumatic_pusher",
+   "motions": [
+    "straight"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a metalworker's bench, steel-topped (workshop). Scaffolded from the natural-2500 environment vocabulary; tone note 'D/P'."
+}

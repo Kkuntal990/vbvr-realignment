@@ -1,0 +1,134 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "wooden_plank",
+ "name": "wooden plank",
+ "kind": "flat_item",
+ "build": {
+  "kind": "param",
+  "archetype": "tile",
+  "recipe": "extrude the recovered rect 20 mm (beech), 1.5 mm bevel; painted face + sides = colourable matte 0.6",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "rect",
+   "iou": 1.0,
+   "aspect": [
+    1.5,
+    4.0
+   ]
+  },
+  "oblique_low": {
+   "class": "rect",
+   "iou": 0.97,
+   "aspect": [
+    1.5,
+    4.0
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "across",
+  "nominal": 0.05,
+  "min": 0.03,
+  "max": 0.08,
+  "variability": "discrete",
+  "values": [
+   0.03,
+   0.045,
+   0.06,
+   0.08
+  ]
+ },
+ "height_ratio": 0.4,
+ "colour": {
+  "colourable": true,
+  "region": "paint",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 1.0
+  },
+  "finish": "matte",
+  "roughness": 0.6,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 1,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_only",
+  "overlap": "stack",
+  "stack": true
+ },
+ "roles_ok": [
+  "mover",
+  "static",
+  "appearing",
+  "vanishing"
+ ],
+ "envs": [
+  "craft_table",
+  "kitchen_counter",
+  "workbench",
+  "lego_table"
+ ],
+ "frame_m": [
+  0.3,
+  2.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "12": null,
+   "30": null
+  },
+  "albedo_lab": null,
+  "roughness_min": 0.6,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.05,
+   0.03333333333333333,
+   0.02
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "wooden_block_kit member: one material, one thickness."
+}

@@ -1,0 +1,248 @@
+{
+  "schema": "bench500-card/v2",
+  "family": "G-206",
+  "split": "Out-of-Domain_50",
+  "generator": "G-206_identify_pentagons_data-generator",
+  "task": "Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+  "reasoning_type": "shape classification by side count",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_pentagon",
+      "abstract": "the single filled five-sided polygon, colour varies by sample",
+      "rgb_hint": [
+        [
+          156,
+          132,
+          132
+        ],
+        [
+          132,
+          252,
+          204
+        ],
+        [
+          156,
+          156,
+          228
+        ],
+        [
+          108,
+          204,
+          108
+        ],
+        [
+          156,
+          228,
+          156
+        ]
+      ],
+      "shape_class": "polygon",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_distractor",
+      "abstract": "filled non-pentagon polygons (triangle, diamond, hexagon, heptagon, near-circle) in pastel to mid-grey colours",
+      "rgb_hint": [
+        [
+          108,
+          252,
+          204
+        ],
+        [
+          204,
+          228,
+          204
+        ],
+        [
+          132,
+          132,
+          132
+        ],
+        [
+          180,
+          228,
+          204
+        ],
+        [
+          228,
+          228,
+          204
+        ],
+        [
+          156,
+          204,
+          228
+        ],
+        [
+          156,
+          228,
+          108
+        ],
+        [
+          204,
+          156,
+          252
+        ],
+        [
+          228,
+          204,
+          108
+        ],
+        [
+          156,
+          180,
+          252
+        ],
+        [
+          180,
+          108,
+          156
+        ]
+      ],
+      "shape_class": "polygon|triangle|square|disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "2-3"
+    },
+    {
+      "id": "e_mark_ring",
+      "abstract": "thin red outline circle centred on the pentagon, growing from a tiny ring to just enclose the pentagon and then holding",
+      "rgb_hint": [
+        230,
+        40,
+        40
+      ],
+      "shape_class": "ring",
+      "role": "morphing",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "All polygons stay still; a thin red ring appears at the pentagon's centre and expands smoothly over about half the clip until it encloses the pentagon, then holds.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "The red ring is one track with a growing radius; while small it overlaps the pentagon fill and must not be absorbed into that layer."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g206_craft_mat_foam_polygons",
+      "environment": "craft_table",
+      "surface": "D",
+      "camera": "top_down",
+      "element_map": [
+        {
+          "element": "e_pentagon",
+          "kit": "foam_cutout_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.nominal": 0.1
+          },
+          "pose_deg": null,
+          "scale_anchor": true,
+          "notes": "5 mm EVA foam cut-out; polygon member; matte pastel (SPEC section 2.4). Anchor: 0.10 m over the ~195 px pentagon predicts metres_per_px 0.00051 and frame_m ~0.53 (craft_table [0.4, 1.6]). the extractor labels 00000's 199 px pentagon 'disc' (thick fill, high circularity), so the kit member must be built from the recovered polygon, never from a canonical primitive, or the side count is lost (the silhouette gate at 0.75 would catch a disc-for-pentagon)"
+        },
+        {
+          "element": "e_distractor",
+          "kit": "foam_cutout_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "union polygon|triangle|square|disc resolves per layer to the kit member of that class; the extractor labels 00000's 199 px pentagon 'disc' (thick fill, high circularity), so the kit member must be built from the recovered polygon, never from a canonical primitive, or the side count is lost (the silhouette gate at 0.75 would catch a disc-for-pentagon)"
+        },
+        {
+          "element": "e_mark_ring",
+          "object": "led_ring",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "kind light: red ring projected from the plotter head, iris opens = the recovered growing ring mask (70 -> 250 px = 0.036 -> 0.128 m); needs D (mat L* 14)"
+        }
+      ],
+      "structure_map": {},
+      "description": "black self-healing cutting mat on a craft table; foam polygons laid flat; a projector on the plotter gantry draws the ring",
+      "answer_preservation": "every piece is the recovered polygon extruded 5 mm (side count preserved by construction); the ring is the recovered per-frame mask as emissive ink",
+      "distinct_from": "domain 1 is parking_lot / D with sign_blank_kit and a paint-robot ring"
+    },
+    {
+      "index": 1,
+      "key": "g206_sign_yard_blanks",
+      "environment": "parking_lot",
+      "surface": "D",
+      "camera": "top_down",
+      "element_map": [
+        {
+          "element": "e_pentagon",
+          "kit": "sign_blank_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.nominal": 0.9,
+            "size_m.variability": "continuous"
+          },
+          "pose_deg": null,
+          "scale_anchor": true,
+          "notes": "school-crossing pentagon blank laid face-up; matte solid hue in the recovered colour. Anchor: the 36-inch (0.9 m) blank over the ~195 px pentagon predicts metres_per_px 0.0046 and frame_m ~4.7 (parking_lot [4.0, 30.0]; the 0.75 m blank lands at 3.9 and is refused) - 9x domain 0's scale on the same footprint. Blanks are custom-cut so sizes are continuous. the extractor labels 00000's 199 px pentagon 'disc' (thick fill, high circularity), so the kit member must be built from the recovered polygon, never from a canonical primitive, or the side count is lost (the silhouette gate at 0.75 would catch a disc-for-pentagon)"
+        },
+        {
+          "element": "e_distractor",
+          "kit": "sign_blank_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "continuous"
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "union polygon|triangle|square|disc resolves per layer: triangle = yield, square/diamond = warning, disc = round blank, polygon = hexagon/heptagon blank; the distractors' sizes (125-145 px) are not the kit's three stock sizes, so custom-cut (continuous); the extractor labels 00000's 199 px pentagon 'disc' (thick fill, high circularity), so the kit member must be built from the recovered polygon, never from a canonical primitive, or the side count is lost (the silhouette gate at 0.75 would catch a disc-for-pentagon)"
+        },
+        {
+          "element": "e_mark_ring",
+          "object": "paint_ring",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "dynamics.scale": true,
+            "size_m.min": 0.01,
+            "size_m.nominal": 0.025
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "kind mark drawn progressively by a line-marking robot (SPEC section 5 chooses paint over the section 4.3 rule-2 light so the owner compares the two); red (230,40,40) L* ~50 on asphalt L* 14 predicts dL ~36 / dE00 > 40, rim carrier waived; v1 thin-mark path (presentation.v1_mark_risk). The ring grows in radius while it is drawn - drawing, not scaling, so the card declares the growth allowed; the ~3 px stroke is 0.014 m (presented >= 5 px = 0.024 m), a paint-marker line under the descriptor's 0.05 m road-line floor"
+        }
+      ],
+      "structure_map": {},
+      "description": "sign-yard corner of a surface car park; blank sign faces laid flat on the asphalt; a line-marking robot paints the red ring; parked cars are registry dressing in the margins (wave-1 meshes; procedural toy_car scaled until then)",
+      "answer_preservation": "every sign face is the recovered polygon extruded to one blank thickness (side count preserved by construction) and the ring is the recovered per-frame mask as paint, so the marked shape is the abstract pentagon",
+      "distinct_from": "domain 0 is craft_table / D with foam_cutout_kit and an LED ring"
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Nested LED rings in the hob and asphalt worlds must be dense enough that growth reads smooth, not stepped.",
+    "Early small-ring frames overlap the pentagon, so the ring must render above the fill with enough contrast.",
+    "Dark grounds are required for pale pieces, and the thin red ring must keep saturation against black.",
+    "Side counts must stay crisp; bevels or rounded silicone edges can blur a pentagon into a near-circle."
+  ]
+}

@@ -1,0 +1,461 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-52",
+  "split": "In-Domain_50",
+  "generator": "O-52_traffic_light_data-generator",
+  "task": "Count the displayed countdown down to zero one step per second and then switch both opposite traffic lights so the red one turns green and the green one turns red.",
+  "reasoning_type": "rule application + temporal counting",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_light_a",
+      "abstract": "left signal disc on the horizontal road, red or green",
+      "rgb_hint": [
+        [
+          252,
+          12,
+          12
+        ],
+        [
+          12,
+          204,
+          12
+        ]
+      ],
+      "shape_class": "disc",
+      "role": "recolouring",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_light_b",
+      "abstract": "right signal disc on the horizontal road, the opposite colour of A",
+      "rgb_hint": [
+        [
+          12,
+          204,
+          12
+        ],
+        [
+          252,
+          12,
+          12
+        ]
+      ],
+      "shape_class": "disc",
+      "role": "recolouring",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_count_box",
+      "abstract": "small white rectangle under a light holding the countdown",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "rect",
+      "role": "annotation_info",
+      "answer_bearing": true,
+      "count": "1-2"
+    },
+    {
+      "id": "e_count_digit",
+      "abstract": "black countdown digit inside the white box, decrementing each second",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "text",
+      "role": "annotation_answer",
+      "answer_bearing": true,
+      "count": "1-2"
+    },
+    {
+      "id": "e_label",
+      "abstract": "small black 'Traffic A' / 'Traffic B' text above each light",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "text",
+      "role": "text_label",
+      "answer_bearing": false,
+      "count": "2"
+    },
+    {
+      "id": "e_road",
+      "abstract": "dark grey cross-shaped crossroads",
+      "rgb_hint": [
+        60,
+        60,
+        60
+      ],
+      "shape_class": "region",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_lane_dash",
+      "abstract": "white dashed centre lines along both roads",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "line",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "2"
+    },
+    {
+      "id": "e_ground",
+      "abstract": "pale grey corner blocks around the cross",
+      "rgb_hint": [
+        228,
+        228,
+        228
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Nothing moves; at 2 fps the countdown digit steps down by one each second, and when it reaches zero the two lights swap red and green and the countdown box vanishes.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Lights are recolouring tracks and digits are per-frame text glyphs; bind lights by position since both hues occur on both discs."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o52_roadworks_portable_signals",
+      "world": "roadworks single-lane portable traffic lights with a countdown panel",
+      "world_category": "construction_site",
+      "setting": "Two dark asphalt lanes cross inside a roadworks zone fenced with pale concrete barriers, controlled by a pair of battery portable signal heads.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "flat bright overcast daylight over the works",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale compacted limestone road-base aggregate filling the four corners",
+        "material_hint": "crushed limestone gravel",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_light_a",
+          "archetype": "emissive_light",
+          "description": "round lens of a low battery portable roadworks signal head",
+          "material_hint": "yellow-rimmed polycarbonate lens over LEDs",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_light_b",
+          "archetype": "emissive_light",
+          "description": "round lens of the paired portable signal head across the works",
+          "material_hint": "yellow-rimmed polycarbonate lens over LEDs",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_count_box",
+          "archetype": "tile",
+          "description": "white countdown panel on the portable controller housing",
+          "material_hint": "white powder-coated steel panel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_count_digit",
+          "archetype": "decal_print",
+          "description": "black LED-matrix countdown digit on the panel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_road",
+          "archetype": "decal_paint",
+          "description": "dark fresh asphalt lanes laid in a cross",
+          "material_hint": "dark asphalt",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The cross becomes two fresh asphalt lanes through compacted aggregate, with white painted centre dashes and black stencilled signal names.",
+      "dressing": [
+        "pale concrete jersey barriers beyond the corners",
+        "a parked mini excavator well outside the crossing"
+      ],
+      "affordance": "The portable signals share a radio-linked controller that steps the countdown and switches both lamp colours electronically.",
+      "answer_preservation": "Every lamp, panel and digit keeps its recovered footprint, colour and switching frame, so the final colours equal the abstract swap.",
+      "distinct_from": "Only construction world in the family, a temporary roadworks installation rather than a permanent street, airfield, toy, or kart signal."
+    },
+    {
+      "index": 1,
+      "key": "o52_airport_taxiway_crossing",
+      "world": "airport taxiway crossing with in-pavement stop-bar lights",
+      "world_category": "transport_vehicle",
+      "setting": "Two dark asphalt taxiways cross on a pale concrete apron.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "bright clear outdoor daylight with crisp shadows",
+        "hdri_hint": "outdoor_airfield_day",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale weathered concrete apron slabs with joint lines",
+        "material_hint": "concrete",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_light_a",
+          "archetype": "emissive_light",
+          "description": "round inset taxiway signal fixture",
+          "material_hint": "cast steel rim with glass lens",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_light_b",
+          "archetype": "emissive_light",
+          "description": "opposite inset taxiway signal fixture",
+          "material_hint": "cast steel rim with glass lens",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_count_box",
+          "archetype": "tile",
+          "description": "flush white hold-timer sign plate",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_count_digit",
+          "archetype": "decal_print",
+          "description": "black electromechanical flip digit on the sign plate",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_road",
+          "archetype": "decal_paint",
+          "description": "dark asphalt taxiway strips crossing",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "The cross becomes two asphalt taxiways let into the concrete apron, with white painted centre dashes and black painted lane names.",
+      "dressing": [
+        "blue edge-light posts beyond the corners"
+      ],
+      "affordance": "Tower-controlled inset lights and a sign timer switch colour and digits by electrical command.",
+      "answer_preservation": "Every lamp, panel and digit keeps its recovered footprint, colour and switching frame, so the final colours equal the abstract swap.",
+      "distinct_from": "Only airfield world."
+    },
+    {
+      "index": 2,
+      "key": "o52_toy_car_playtable",
+      "world": "wooden toy-car play table with a battery traffic-light kit",
+      "world_category": "toys_games",
+      "setting": "A child's play table with foam road tiles and a battery signal kit.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm evening lamp light in a playroom",
+        "hdri_hint": "indoor_warm_room",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "white-painted birch tabletop",
+        "material_hint": "painted wood",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_light_a",
+          "archetype": "emissive_light",
+          "description": "LED dome signal from the kit glued to the road tile",
+          "material_hint": "translucent plastic dome",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_light_b",
+          "archetype": "emissive_light",
+          "description": "second LED dome signal wired to the same kit",
+          "material_hint": "translucent plastic dome",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_count_box",
+          "archetype": "tile",
+          "description": "small white-framed kit display module",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_count_digit",
+          "archetype": "decal_print",
+          "description": "black seven-segment digit on the LCD",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_road",
+          "archetype": "tile",
+          "description": "black foam road tiles forming the crossroads",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "The cross becomes interlocking foam road tiles on the tabletop, with white painted centre dashes and black painted lane names.",
+      "dressing": [
+        "a basket of wooden toy cars beyond the table corner"
+      ],
+      "affordance": "The kit's microcontroller counts down on its display and swaps the LED colours when it reaches zero.",
+      "answer_preservation": "Every lamp, panel and digit keeps its recovered footprint, colour and switching frame, so the final colours equal the abstract swap.",
+      "distinct_from": "Only indoor toy world, warm lamp light, foam tiles instead of pavement."
+    },
+    {
+      "index": 3,
+      "key": "o52_isolation_corridor_interlock",
+      "world": "hospital isolation-corridor door interlock lights with a countdown",
+      "world_category": "medical_care",
+      "setting": "Two dark vinyl-floored hospital corridors cross outside an isolation suite, with floor-level interlock status lamps at the two airlock doors.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool even clinical ceiling light",
+        "hdri_hint": "indoor_hospital",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "pale off-white speckled hospital sheet vinyl filling the four corners",
+        "material_hint": "sheet vinyl flooring",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_light_a",
+          "archetype": "emissive_light",
+          "description": "flush round door-interlock status lamp at the first airlock threshold",
+          "material_hint": "stainless bezel with frosted lens",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_light_b",
+          "archetype": "emissive_light",
+          "description": "matching interlock status lamp at the opposite airlock threshold",
+          "material_hint": "stainless bezel with frosted lens",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_count_box",
+          "archetype": "tile",
+          "description": "white flush air-purge countdown panel set in the floor",
+          "material_hint": "white glass-fronted display panel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_count_digit",
+          "archetype": "decal_print",
+          "description": "black LCD countdown digit on the purge panel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_road",
+          "archetype": "decal_paint",
+          "description": "dark slate-grey vinyl corridor runners laid in a cross",
+          "material_hint": "welded sheet vinyl",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The cross becomes two dark vinyl corridor runners inlaid in pale flooring, with white inlaid centre lines and black printed door names.",
+      "dressing": [
+        "a stainless hand-gel station on the wall beyond a corner",
+        "a parked empty trolley outside the crossing"
+      ],
+      "affordance": "The airlock controller counts down the air-purge interval and then electronically swaps which door is released, switching both lamps.",
+      "answer_preservation": "Every lamp, panel and digit keeps its recovered footprint, colour and switching frame, so the final colours equal the abstract swap.",
+      "distinct_from": "Only clinical indoor world in the family, an airlock interlock rather than a road, taxiway, toy, or kart signal."
+    },
+    {
+      "index": 4,
+      "key": "o52_karting_track_crossover",
+      "world": "outdoor go-kart figure-eight track crossover",
+      "world_category": "sports_recreation",
+      "setting": "The crossover of a figure-eight kart track.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "soft overcast afternoon daylight",
+        "hdri_hint": "outdoor_overcast",
+        "time": "afternoon"
+      },
+      "ground": {
+        "description": "pale crushed limestone gravel infield",
+        "material_hint": "gravel",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_light_a",
+          "archetype": "emissive_light",
+          "description": "round in-track crossover signal lamp",
+          "material_hint": "rubber-rimmed LED lamp",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_light_b",
+          "archetype": "emissive_light",
+          "description": "opposite in-track crossover signal lamp",
+          "material_hint": "rubber-rimmed LED lamp",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_count_box",
+          "archetype": "tile",
+          "description": "white trackside-flush timer board",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_count_digit",
+          "archetype": "decal_print",
+          "description": "black LED-matrix digit on the timer board",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_road",
+          "archetype": "decal_paint",
+          "description": "dark tarmac kart straights crossing",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "The cross becomes the two tarmac straights of the figure-eight, with white painted centre dashes and black painted lane names.",
+      "dressing": [
+        "stacked tyre barriers beyond the gravel corners"
+      ],
+      "affordance": "Race control drives the crossover lamps and timer board so only one straight has green at a time.",
+      "answer_preservation": "Every lamp, panel and digit keeps its recovered footprint, colour and switching frame, so the final colours equal the abstract swap.",
+      "distinct_from": "Only sports venue."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Both discs carry both hues over time, so binding must use position rather than colour.",
+    "Countdown digits are small; decal_print must stay legible and change exactly at the recovered frames.",
+    "Emissive bloom could tint the white countdown box or the adjacent label."
+  ]
+}

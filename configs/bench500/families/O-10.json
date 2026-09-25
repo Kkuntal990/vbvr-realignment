@@ -1,0 +1,790 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-10",
+ "split": "In-Domain_50",
+ "generator": "O-10_shape_outline_fill_data-generator",
+ "task": "Apply the example pair's style change (thin outline, bold outline or fill) to the query shape in the question-mark slot.",
+ "reasoning_type": "visual analogy (style transfer)",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_example_src",
+   "abstract": "top-left example shape as thin outline, bold outline or fill",
+   "rgb_hint": [
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     60,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|curve|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_example_dst",
+   "abstract": "top-right example result, same shape restyled",
+   "rgb_hint": [
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     60,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|curve|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_query_src",
+   "abstract": "bottom-left query shape in the source style",
+   "rgb_hint": [
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     60,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|curve|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_arrow",
+   "abstract": "black horizontal arrows",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "arrow",
+   "role": "annotation_info",
+   "answer_bearing": false,
+   "count": "2"
+  },
+  {
+   "id": "e_question",
+   "abstract": "tiny grey question mark in the answer slot",
+   "rgb_hint": [
+    120,
+    120,
+    120
+   ],
+   "shape_class": "text",
+   "role": "vanishing",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_answer",
+   "abstract": "bottom-right query shape in the transformed style",
+   "rgb_hint": [
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     60,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|curve|disc",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "1"
+  }
+ ],
+ "dynamics": "Nothing moves; the question mark vanishes and the answer shape fades in at its slot and holds.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Stroke width and fill are the answer; masks must keep them distinct without dilation."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o10_electrochromic_cells",
+   "world": "electrochromic smart-glass cell test rig in a materials lab",
+   "world_category": "lab_science",
+   "setting": "Shaped electrochromic film cells sit on a white ceramic test plate wired to a potentiostat.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool even LED lab light",
+    "hdri_hint": "indoor_lab",
+    "time": "day"
+   },
+   "ground": {
+    "description": "matte white alumina test plate",
+    "material_hint": "ceramic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example_src",
+     "archetype": "tile",
+     "description": "tinted film cell in the example shape",
+     "material_hint": "coloured laminated film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_example_dst",
+     "archetype": "tile",
+     "description": "tinted film cell in the result style",
+     "material_hint": "coloured laminated film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query_src",
+     "archetype": "tile",
+     "description": "tinted film cell in the query shape",
+     "material_hint": "coloured laminated film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black screen-printed arrows",
+     "material_hint": "black ceramic ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_question",
+     "archetype": "decal_print",
+     "description": "grey question mark on an LCD segment that clears",
+     "material_hint": "liquid-crystal segment",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_answer",
+     "archetype": "decal_paint",
+     "description": "flush clear cell that tints in to the answer style",
+     "material_hint": "film darkening to",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "potentiostat box beside the"
+   ],
+   "affordance": "Electrochromic film darkens gradually under voltage and an LCD segment clears when switched.",
+   "answer_preservation": "The tinting cell is cut to the recovered answer mask and stroke, so its style is the abstract answer.",
+   "distinct_from": "Only electrochemistry world."
+  },
+  {
+   "index": 1,
+   "key": "o10_zen_garden_gravel_inlay",
+   "world": "raked-gravel zen garden with raked shape stencils",
+   "world_category": "garden_farm",
+   "setting": "Seen from above, a small temple-garden gravel bed shows its example and query shapes as inlays of coloured crushed stone in thin, bold or filled bands, with dark slate arrow strips between them, and the answer shape surfaces through the pale sand at the question slot.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft overcast garden daylight with gentle neutral shadows",
+    "hdri_hint": "outdoor_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale near-white fine granite sand raked smooth with a faint even texture",
+    "material_hint": "sand_pale",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example_src",
+     "archetype": "decal_paint",
+     "description": "example shape inlaid in coloured crushed stone at its stroke width",
+     "material_hint": "matte coloured crushed stone packed level with the sand",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_example_dst",
+     "archetype": "decal_paint",
+     "description": "restyled example shape inlaid in the same coloured crushed stone",
+     "material_hint": "matte coloured crushed stone packed level with the sand",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query_src",
+     "archetype": "decal_paint",
+     "description": "query shape inlaid in coloured crushed stone in the source style",
+     "material_hint": "matte coloured crushed stone packed level with the sand",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_paint",
+     "description": "flat black slate arrow strip set level in the sand",
+     "material_hint": "matte black slate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_question",
+     "archetype": "groove",
+     "description": "small question mark pressed as a shallow grey furrow in the sand",
+     "material_hint": "shadowed grey sand furrow",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_answer",
+     "archetype": "decal_paint",
+     "description": "answer shape of coloured crushed stone emerging through the thin sand cover in the example's style",
+     "material_hint": "matte coloured crushed stone packed level with the sand",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; the sand bed is the play area.",
+   "dressing": [
+    "a grey boulder and a timber edge board beyond the gravel bed",
+    "a stone lantern outside the frame corner"
+   ],
+   "affordance": "A hidden vibration plate under the answer slot shakes the bed so the fine pale sand covering the pre-laid coloured stone sifts down between the coarse grains, which smooths away the furrowed question mark and lets the coloured shape surface gradually.",
+   "answer_preservation": "Every inlay keeps its recovered mask and stroke width and the emerging stone follows the recovered answer mask, so the surfaced style is the abstract answer.",
+   "distinct_from": "The only outdoor garden domain of the five and the only one where the answer surfaces through granular sand rather than a lit, painted or colour-changing surface."
+  },
+  {
+   "index": 2,
+   "key": "o10_spa_steam_room_frosted_tile",
+   "world": "hotel spa steam-room tile wall with mist-reveal shapes",
+   "world_category": "hospitality_venue",
+   "setting": "A hotel spa steam-room wall of white glazed tiles carries glazed coloured example and query shapes and black glazed arrows, and a sandblasted glass cover tile over the answer slot turns clear as steam condenses on it.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft diffuse warm spa lighting through light haze with no bright glints",
+    "hdri_hint": "indoor_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "matte off-white glazed ceramic tile wall with fine pale grey grout outside the shapes",
+    "material_hint": "ceramic_tile_white",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example_src",
+     "archetype": "decal_print",
+     "description": "example shape glazed into the tile in thin line, bold line or fill",
+     "material_hint": "matte coloured ceramic glaze",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_example_dst",
+     "archetype": "decal_print",
+     "description": "restyled example shape glazed into the tile",
+     "material_hint": "matte coloured ceramic glaze",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query_src",
+     "archetype": "decal_print",
+     "description": "query shape glazed into the tile in the source style",
+     "material_hint": "matte coloured ceramic glaze",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black glazed arrow on the tile",
+     "material_hint": "matte black ceramic glaze",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_question",
+     "archetype": "decal_print",
+     "description": "small grey question mark deep-etched into the frosted glass cover tile",
+     "material_hint": "deeper sandblast etch that reads grey when dry",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_answer",
+     "archetype": "decal_print",
+     "description": "answer shape glazed on the tile behind the frosted cover, showing through as the glass wets",
+     "material_hint": "matte coloured ceramic glaze seen through wet clear glass",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; the frosted cover tile is flush and reads as the same off-white as the wall when dry.",
+   "dressing": [
+    "a slatted teak bench edge and a steam outlet grille below the tile field",
+    "a wall-mounted grey thermometer outside the play area"
+   ],
+   "affordance": "Dry sandblasted glass scatters light and hides what lies behind it, and as the steam generator fills the room a water film condenses into its rough surface and makes it transparent, so the etched question mark vanishes and the glazed answer fades in.",
+   "answer_preservation": "Glazed shapes keep their recovered masks and stroke widths and the revealed glaze follows the recovered answer mask, so the style seen through the cleared tile is the abstract answer.",
+   "distinct_from": "The only hospitality domain of the five and the only one where the reveal comes from condensation wetting frosted glass."
+  },
+  {
+   "index": 3,
+   "key": "o10_bathroom_mirror_hydrochromic",
+   "world": "steamy bathroom mirror revealing drawn shapes",
+   "world_category": "domestic_indoor",
+   "setting": "A home bathroom mirror with a satin-etched pale finish carries coloured vinyl example and query shapes and black vinyl arrows, and the answer slot is printed under a white hydrochromic coat that clears as shower steam condenses on it.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "soft warm bathroom ceiling light through light steam with no specular hotspots",
+    "hdri_hint": "indoor_warm",
+    "time": "morning"
+   },
+   "ground": {
+    "description": "pale near-white satin-etched mirror glass that diffuses reflections into an even light tone",
+    "material_hint": "glass_satin_etched",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example_src",
+     "archetype": "decal_print",
+     "description": "coloured vinyl example shape in thin line, bold line or fill",
+     "material_hint": "matte coloured cut vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_example_dst",
+     "archetype": "decal_print",
+     "description": "restyled coloured vinyl example shape",
+     "material_hint": "matte coloured cut vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query_src",
+     "archetype": "decal_print",
+     "description": "coloured vinyl query shape in the source style",
+     "material_hint": "matte coloured cut vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black vinyl arrow on the mirror",
+     "material_hint": "matte black cut vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_question",
+     "archetype": "decal_print",
+     "description": "small grey question mark printed in grey-tinted hydrochromic ink",
+     "material_hint": "matte grey hydrochromic ink that turns clear when wet",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_answer",
+     "archetype": "decal_print",
+     "description": "answer shape printed in coloured ink under the clearing hydrochromic coat",
+     "material_hint": "matte coloured ink seen through wet clear hydrochromic coating",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; the dry white hydrochromic coat matches the pale mirror tone so the slot reads as empty.",
+   "dressing": [
+    "a white basin rim and a chrome tap below the mirror",
+    "a grey toothbrush cup and a folded towel on a shelf outside the play area"
+   ],
+   "affordance": "Hydrochromic coating is opaque white when dry and turns transparent when wet, so steam from the running shower condensing on the mirror clears it and fades in the printed answer while the grey question mark ink clears away.",
+   "answer_preservation": "Vinyl shapes keep their recovered masks and stroke widths and the revealed print follows the recovered answer mask, so the style that appears is the abstract answer.",
+   "distinct_from": "The only home domain of the five and the only one where a hydrochromic coat clears on a mirror."
+  },
+  {
+   "index": 4,
+   "key": "o10_photochromic_science_fair",
+   "world": "school science-fair photochromic paint poster",
+   "world_category": "office_school",
+   "setting": "A science-fair board shows felt shapes, with the answer painted in photochromic pigment over a hidden UV LED strip.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm afternoon classroom light",
+    "hdri_hint": "classroom_warm",
+    "time": "afternoon"
+   },
+   "ground": {
+    "description": "matte white foam poster board",
+    "material_hint": "paper",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example_src",
+     "archetype": "tile",
+     "description": "felt outline or solid felt piece",
+     "material_hint": "coloured craft felt",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_example_dst",
+     "archetype": "tile",
+     "description": "felt piece in the result style",
+     "material_hint": "coloured craft felt",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query_src",
+     "archetype": "tile",
+     "description": "felt piece in the query shape",
+     "material_hint": "coloured craft felt",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black marker arrows",
+     "material_hint": "permanent marker",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_question",
+     "archetype": "decal_print",
+     "description": "grey fading-ink question mark that clears under UV",
+     "material_hint": "grey fading ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_answer",
+     "archetype": "decal_paint",
+     "description": "photochromic paint shape colouring in as the UV strip switches on",
+     "material_hint": "photochromic pigment",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "tri-fold wings beyond the"
+   ],
+   "affordance": "Photochromic pigment darkens gradually under UV from a timed hidden LED strip.",
+   "answer_preservation": "The pigment covers exactly the recovered answer mask and stroke, so the coloured shape is the answer.",
+   "distinct_from": "Only school-fair poster world."
+  },
+  {
+   "index": 5,
+   "key": "o10_powdercoat_mask_line",
+   "world": "powder-coating line masking a shaped panel with matte pigment",
+   "world_category": "workshop_industrial",
+   "setting": "A white-primed steel panel lies flat on an earthed coating table; laser-cut steel masks over the example and query slots leave the shape apertures open, and an electrostatic gun charges matte pigment powder onto the exposed metal before the panel fuses.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white 5600K diffuse dome straight overhead, no warm fill, no coloured gel, no glare, no bloom",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte white-primed steel panel, L* about 91, chroma under 3, grain far finer than the thinnest stroke",
+    "material_hint": "matte white epoxy primer, zero gloss, zero metallic, no grain, no seam",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example_src",
+     "archetype": "tile",
+     "description": "matte fused powder field cut to the example source shape",
+     "material_hint": "matte pigment powder coat, zero gloss, no clear coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the shape's boundary is a hard physical edge cut by the mask/cell wall, not a painted or faded one, so the rendered outline matches the recovered mask cell for cell with no soft rim to erode the IoU"
+    },
+    {
+     "element": "e_example_dst",
+     "archetype": "tile",
+     "description": "matte fused powder field cut to the example result shape and stroke weight",
+     "material_hint": "matte pigment powder coat, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "thin versus bold is the mask aperture width, so the stroke weight is cut, not drawn"
+    },
+    {
+     "element": "e_query_src",
+     "archetype": "tile",
+     "description": "matte fused powder field cut to the query shape",
+     "material_hint": "matte pigment powder coat, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the shape's boundary is a hard physical edge cut by the mask/cell wall, not a painted or faded one, so the rendered outline matches the recovered mask cell for cell with no soft rim to erode the IoU"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black stoved-on process arrow printed flush on the primer",
+     "material_hint": "matte black stoving ink, flat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "kept near-black on a pale ground: a dark ground would have destroyed this annotation's contrast and traded the silhouette failure for a visibility one"
+    },
+    {
+     "element": "e_question",
+     "archetype": "decal_print",
+     "description": "grey heat-fugitive layout mark in the empty slot",
+     "material_hint": "grey water-based layout ink that volatilises in the fuse oven",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "it clears by evaporating in place, so nothing passes over the play area to remove it"
+    },
+    {
+     "element": "e_answer",
+     "archetype": "decal_paint",
+     "description": "matte powder fusing in through the answer-slot mask aperture",
+     "material_hint": "matte pigment powder coat, zero gloss, no varnish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the shape's boundary is a hard physical edge cut by the mask/cell wall, not a painted or faded one, so the rendered outline matches the recovered mask cell for cell with no soft rim to erode the IoU"
+    }
+   ],
+   "structure_map": "none; the primed panel is the whole play area",
+   "dressing": [],
+   "affordance": "An electrostatic gun off to one side charges matte powder that is attracted only to the earthed metal exposed by the mask apertures, then the panel fuses in place; nothing passes over the play area and no head, arm or shadow enters it.",
+   "answer_preservation": "Every shape is the mask aperture cut to the recovered mask and stroke weight, so the answer slot fuses to exactly the recovered answer shape in the recovered hue.",
+   "distinct_from": "The mark is deposited pigment attracted by charge, not a coating that changes tint under voltage, steam, condensation or UV as all five earlier worlds did."
+  },
+  {
+   "index": 6,
+   "key": "o10_champleve_enamel_restore",
+   "world": "conservation studio re-filling champleve enamel cells in a plaque",
+   "world_category": "museum_heritage",
+   "setting": "An ivory-white enamelled plaque lies flat on a matte conservation bench; each shape is a cell milled into the plaque to a single depth, and ground matte enamel frit is wicked into the empty answer cell before the plaque goes to the kiln.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white 5600K diffuse dome straight overhead, no warm fill, no coloured gel, no glare, no bloom",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte ivory-white porcelain-enamel plaque, L* about 90, chroma under 4, sub-resolution surface grain",
+    "material_hint": "matte fired white enamel on steel, zero gloss, no varnish, no crazing",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example_src",
+     "archetype": "tile",
+     "description": "matte opaque enamel filling the example source cell flush",
+     "material_hint": "matte opaque vitreous enamel, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the shape's boundary is a hard physical edge cut by the mask/cell wall, not a painted or faded one, so the rendered outline matches the recovered mask cell for cell with no soft rim to erode the IoU"
+    },
+    {
+     "element": "e_example_dst",
+     "archetype": "tile",
+     "description": "matte opaque enamel filling the example result cell flush",
+     "material_hint": "matte opaque vitreous enamel, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the milled cell wall sets the stroke width exactly, so thin versus bold is machined, not painted"
+    },
+    {
+     "element": "e_query_src",
+     "archetype": "tile",
+     "description": "matte opaque enamel filling the query cell flush",
+     "material_hint": "matte opaque vitreous enamel, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the shape's boundary is a hard physical edge cut by the mask/cell wall, not a painted or faded one, so the rendered outline matches the recovered mask cell for cell with no soft rim to erode the IoU"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black fired underglaze arrow printed flush on the plaque",
+     "material_hint": "matte black underglaze, flat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "kept near-black on a pale ground: a dark ground would have destroyed this annotation's contrast and traded the silhouette failure for a visibility one"
+    },
+    {
+     "element": "e_question",
+     "archetype": "decal_print",
+     "description": "grey graphite registration mark in the empty cell",
+     "material_hint": "soft graphite layout mark that burns off in the kiln",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "it burns away in place, so nothing reaches into the play area to lift it"
+    },
+    {
+     "element": "e_answer",
+     "archetype": "decal_paint",
+     "description": "matte enamel wicking into the answer cell and vitrifying flush to its walls",
+     "material_hint": "matte opaque vitreous enamel, zero gloss, no clear flux coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the shape's boundary is a hard physical edge cut by the mask/cell wall, not a painted or faded one, so the rendered outline matches the recovered mask cell for cell with no soft rim to erode the IoU"
+    }
+   ],
+   "structure_map": "none; the plaque face is the whole play area",
+   "dressing": [],
+   "affordance": "Ground frit charged into the answer cell before the shot wicks out to the milled cell wall and vitrifies as the kiln comes up to temperature, so the shape appears by the frit spreading to a fixed wall, with no tool above the plaque.",
+   "answer_preservation": "Each cell is milled to the recovered mask and stroke weight and the enamel fills it exactly, so the answer cell reads the recovered answer shape in the recovered hue.",
+   "distinct_from": "The edge is a machined cell wall and the change is a solid vitrifying, not a film tinting, frosting, clearing or darkening as in the electrochromic, steam, mirror and photochromic worlds."
+  },
+  {
+   "index": 7,
+   "key": "o10_sublimation_oven_panel",
+   "world": "personalised-gift shop sublimation oven developing a shaped panel",
+   "world_category": "retail_market",
+   "setting": "A chalk-white polymer-coated aluminium panel rests flat on the oven shelf under a die-cut transfer mask; as the shelf comes up to temperature the dye in the mask apertures sublimes as a gas into the coating and the shapes develop in place.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white 5600K diffuse dome straight overhead, no warm fill, no coloured gel, no glare, no bloom",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte chalk-white polymer-coated aluminium panel, L* about 93, chroma under 2, no visible grain or seam",
+    "material_hint": "matte white sublimation coating, zero gloss, zero metallic, no texture",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example_src",
+     "archetype": "tile",
+     "description": "matte sublimated dye field in the example source shape",
+     "material_hint": "matte dye in the panel coating, zero gloss, no surface film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the shape's boundary is a hard physical edge cut by the mask/cell wall, not a painted or faded one, so the rendered outline matches the recovered mask cell for cell with no soft rim to erode the IoU"
+    },
+    {
+     "element": "e_example_dst",
+     "archetype": "tile",
+     "description": "matte sublimated dye field in the example result shape and stroke weight",
+     "material_hint": "matte dye in the panel coating, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the die-cut aperture width sets thin versus bold, so the stroke is cut in steel not drawn"
+    },
+    {
+     "element": "e_query_src",
+     "archetype": "tile",
+     "description": "matte sublimated dye field in the query shape",
+     "material_hint": "matte dye in the panel coating, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the shape's boundary is a hard physical edge cut by the mask/cell wall, not a painted or faded one, so the rendered outline matches the recovered mask cell for cell with no soft rim to erode the IoU"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black sublimated arrow developed flush in the coating",
+     "material_hint": "matte black dye in coating, flat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "kept near-black on a pale ground: a dark ground would have destroyed this annotation's contrast and traded the silhouette failure for a visibility one"
+    },
+    {
+     "element": "e_question",
+     "archetype": "decal_print",
+     "description": "grey layout mark in the empty slot",
+     "material_hint": "grey solvent layout mark that flashes off at oven temperature",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "it clears by evaporating in place, so nothing crosses the play area"
+    },
+    {
+     "element": "e_answer",
+     "archetype": "decal_paint",
+     "description": "matte dye developing in the answer slot through its die-cut aperture",
+     "material_hint": "matte dye in the panel coating, no varnish, no translucency",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the shape's boundary is a hard physical edge cut by the mask/cell wall, not a painted or faded one, so the rendered outline matches the recovered mask cell for cell with no soft rim to erode the IoU"
+    }
+   ],
+   "structure_map": "none; the coated panel face is the whole play area",
+   "dressing": [],
+   "affordance": "Oven heat sublimes solid dye into gas that enters the coating only where the steel die-cut mask is open, so the shape develops from inside the panel with no head, arm, emitter or shadow above it.",
+   "answer_preservation": "The die-cut aperture is the recovered answer mask and stroke weight, so the developed shape is exactly the recovered answer in the recovered hue.",
+   "distinct_from": "The shape is dye entering the substrate as a gas, not a surface coating switched by voltage, water, steam or UV, and the panel is bare with no rig or prop above it."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Thin versus bold stroke is the answer and can blur under oblique_low or bloom.",
+  "Emissive answers must keep the abstract hue under tone mapping.",
+  "The splash-pad ground must stay dry and pale around the shapes."
+ ]
+}

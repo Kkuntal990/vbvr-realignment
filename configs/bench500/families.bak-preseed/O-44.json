@@ -1,0 +1,100 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-44",
+  "split": "In-Domain_50",
+  "generator": "O-44_rotation_puzzle_data-generator",
+  "task": "Rotate each of four square tiles in a 2x2 block by quarter turns so their L-shaped pipe elbows join into one closed square loop, without moving any tile.",
+  "reasoning_type": "mental rotation and connectivity",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {"id": "e_tile", "abstract": "white square tile in a 2x2 block with small gaps, fixed in place, rotating about its centre", "rgb_hint": [252, 252, 252], "shape_class": "square", "role": "structure", "answer_bearing": false, "count": "4"},
+    {"id": "e_pipe", "abstract": "thick blue L-shaped pipe elbow on each tile whose arms reach two tile edges; it turns with its tile in 90 degree steps", "rgb_hint": [60, 132, 252], "shape_class": "polyline", "role": "mover", "answer_bearing": true, "count": "4"},
+    {"id": "e_background", "abstract": "very pale blue-white background around the tile block", "rgb_hint": [244, 250, 252], "shape_class": "region", "role": "background", "answer_bearing": false, "count": "1"}
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Tiles stay in place while mis-oriented ones turn about their own centres by 90 or 180 degrees, one after another, until the four elbows form a closed square loop; the clip then holds.",
+  "recovery": {"generic_ok": false, "needs": ["per-tile rotation angle track", "pipe pinned to tile centre"], "notes": "The white tile on a near-white ground is almost invisible, so tile squares should be recovered from the pipe centre grid; each pipe track is a rigid rotation in 90 degree steps."},
+  "domains": [
+    {"index": 0, "key": "o44_rotating_rill_slabs",
+     "world": "formal garden rill built from four motorised turntable paving slabs",
+     "world_category": "garden_farm",
+     "setting": "A walled kitchen garden has a water rill made of four pale limestone slabs, each carrying a blue-tiled elbow channel and set on a buried turntable.",
+     "camera": "oblique_low",
+     "lighting": {"mood": "sunny outdoor midday with soft leaf shadow", "hdri_hint": "outdoor_garden_day", "time": "day"},
+     "ground": {"description": "dark grey basalt gravel bed around the slabs", "material_hint": "gravel", "keep_colour": false},
+     "element_map": [
+       {"element": "e_tile", "archetype": "tile", "description": "pale limestone paving slab on a buried turntable", "material_hint": "honed limestone", "colour_rule": "free", "height_rule": "low"},
+       {"element": "e_pipe", "archetype": "groove", "description": "blue glazed-tile elbow channel inset in the slab", "material_hint": "glossy blue ceramic tile", "colour_rule": "keep_hue", "height_rule": "flat"}
+     ],
+     "structure_map": "The tile block becomes four limestone slabs set flush in gravel.",
+     "dressing": ["lavender border outside the gravel", "terracotta pots at the corners"],
+     "affordance": "Each slab sits on a motorised turntable below the gravel, so it can turn in quarter steps in place.",
+     "answer_preservation": "Slabs keep their recovered squares and the channel elbows rotate exactly as the abstract pipes.",
+     "distinct_from": "Outdoor garden water feature, unlike G-167 garden_bed or G-217 seed_pots."},
+    {"index": 1, "key": "o44_rotary_index_manifold",
+     "world": "pneumatic manifold test rig on four rotary index tables",
+     "world_category": "workshop_industrial",
+     "setting": "A fluid-power test bench has four square rotary index tables, each clamping a white fixture plate with a blue anodised pipe elbow.",
+     "camera": "top_down",
+     "lighting": {"mood": "cool LED workshop light", "hdri_hint": "indoor_industrial", "time": "artificial"},
+     "ground": {"description": "dark blued-steel bench plate with tapped holes outside the block", "material_hint": "dark_steel", "keep_colour": false},
+     "element_map": [
+       {"element": "e_tile", "archetype": "tile", "description": "white acetal fixture plate on an index table", "material_hint": "white acetal", "colour_rule": "free", "height_rule": "low"},
+       {"element": "e_pipe", "archetype": "rod_rail", "description": "blue anodised aluminium pipe elbow clamped to the plate", "material_hint": "blue anodised aluminium", "colour_rule": "keep_hue", "height_rule": "low"}
+     ],
+     "structure_map": "The tile block becomes four index-table fixture plates.",
+     "dressing": ["pressure gauge on a stand beyond the bench", "coiled air hose outside the block"],
+     "affordance": "Servo rotary index tables turn in precise 90 degree steps, so each fixture rotates on its own axis.",
+     "answer_preservation": "Plates stay on their recovered squares and each elbow's angle follows the abstract rotation track.",
+     "distinct_from": "Industrial fluid-power rig, unlike G-3's plastics shop or G-158's seal QC bench."},
+    {"index": 2, "key": "o44_drainage_elbow_chambers", "world": "four prefabricated drainage elbow chambers on a site base", "world_category": "construction_site",
+     "setting": "A housing-site drainage base holds four pale precast chamber slabs, each carrying a blue PVC pipe elbow and seated on a hydraulic slewing plate.",
+     "camera": "top_down", "lighting": {"mood": "flat overcast site daylight", "hdri_hint": "outdoor_overcast", "time": "day"},
+     "ground": {"description": "dark wet asphalt blinding base around the chambers", "material_hint": "asphalt", "keep_colour": false},
+     "element_map": [
+       {"element": "e_tile", "archetype": "tile", "description": "pale precast concrete chamber slab on a slewing plate", "material_hint": "smooth pale grey precast concrete", "colour_rule": "free", "height_rule": "low"},
+       {"element": "e_pipe", "archetype": "rod_rail", "description": "blue PVC drainage elbow cast into the chamber top", "material_hint": "glossy blue PVC pipe", "colour_rule": "keep_hue", "height_rule": "low"}
+     ],
+     "structure_map": "The tile block becomes four precast chamber slabs set on the asphalt base.",
+     "dressing": ["stacked orange traffic cones beyond the base", "a coil of blue pipe outside the play area"],
+     "affordance": "Each chamber sits on a hydraulic slewing plate with a quarter-turn indexer, so it turns in place with no crane or worker.",
+     "answer_preservation": "Slabs keep their recovered squares and each elbow rotates by the recovered quarter turns until the loop closes.",
+     "distinct_from": "Only construction-site world, unlike the garden rill, industrial manifold rig and toy railway in this card."},
+    {"index": 3, "key": "o44_model_railway_turntables",
+     "world": "model-railway club layout with four motorised turntable modules",
+     "world_category": "toys_games",
+     "setting": "A club layout has four square turntable modules, each a white-painted deck carrying a blue-painted curved track corner.",
+     "camera": "oblique_low",
+     "lighting": {"mood": "warm clubroom lamps", "hdri_hint": "indoor_room_warm", "time": "evening"},
+     "ground": {"description": "dark brown cork roadbed board", "material_hint": "cork", "keep_colour": false},
+     "element_map": [
+       {"element": "e_tile", "archetype": "tile", "description": "white-painted turntable deck", "material_hint": "painted MDF", "colour_rule": "free", "height_rule": "low"},
+       {"element": "e_pipe", "archetype": "rod_rail", "description": "blue-painted curved track corner piece", "material_hint": "painted metal rail on plastic sleepers", "colour_rule": "keep_hue", "height_rule": "low"}
+     ],
+     "structure_map": "The tile block becomes four turntable decks in the layout board.",
+     "dressing": ["control panel at the board edge", "boxed locomotive on a shelf outside"],
+     "affordance": "Each module has an indexing turntable motor, so track corners turn in quarter steps without a hand.",
+     "answer_preservation": "Decks stay on their recovered squares and track corners rotate exactly like the abstract elbows.",
+     "distinct_from": "Hobby railway toy, unlike O-39 lego_maze or G-16's robotic board game."},
+    {"index": 4, "key": "o44_cellar_pipe_panels", "world": "utility-cellar floor with four rotating tile panels carrying copper pipe elbows", "world_category": "domestic_indoor",
+     "setting": "A house utility cellar has four cream ceramic floor panels on geared turntables, each carrying a copper pipe elbow sleeved in blue lagging.",
+     "camera": "top_down", "lighting": {"mood": "warm single bulb cellar light", "hdri_hint": "indoor_room_warm", "time": "evening"},
+     "ground": {"description": "dark slate-grey quarry tile floor around the panels", "material_hint": "quarry_tile", "keep_colour": false},
+     "element_map": [
+       {"element": "e_tile", "archetype": "tile", "description": "cream glazed ceramic floor panel on a geared turntable", "material_hint": "cream glazed ceramic", "colour_rule": "free", "height_rule": "low"},
+       {"element": "e_pipe", "archetype": "rope_line", "description": "copper pipe elbow sleeved in blue foam lagging", "material_hint": "blue closed-cell foam lagging", "colour_rule": "keep_hue", "height_rule": "low"}
+     ],
+     "structure_map": "The tile block becomes four ceramic service panels set flush in the quarry tile floor.",
+     "dressing": ["a white boiler corner beyond the floor area", "a washing basket outside the panels"],
+     "affordance": "A small geared motor under each service panel turns it in quarter steps, one panel after another.",
+     "answer_preservation": "Panels stay on their recovered squares and the lagged elbows follow the recovered rotation tracks into a closed square.",
+     "distinct_from": "Only home interior world, unlike the construction base, industrial rig, garden rill and toy railway."}
+  ],
+  "plugin": {"needed": true, "reason": "Recovery needs per-tile rotation tracks for elbows because the white tiles are nearly invisible on the pale background."},
+  "risks": [
+    "Tile footprints are hard to recover from a near-white ground and may need inference from the pipe layout.",
+    "Raised elbows under oblique cameras may cast shadows that look like extra pipe segments.",
+    "Cork and asphalt grounds must stay dark enough that pale tiles read clearly."
+  ]
+}

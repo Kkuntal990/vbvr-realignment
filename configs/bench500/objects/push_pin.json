@@ -1,0 +1,127 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "push_pin",
+ "name": "push pin (promoted dot)",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "peg",
+  "recipe": "spherical head r=size/2 on a 3 mm neck, pin hidden in the surface; solid_material roughness 0.5 matte",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "dot|disc",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "dot|disc",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.05
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "head_diameter",
+  "nominal": 0.01,
+  "min": 0.009,
+  "max": 0.011,
+  "variability": "fixed"
+ },
+ "height_ratio": 1.2,
+ "colour": {
+  "colourable": true,
+  "region": "head",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 0.95
+  },
+  "finish": "matte",
+  "roughness": 0.5,
+  "highlight_fraction": 0.02,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": true,
+  "rotate": "invisible",
+  "scale": false,
+  "recolour": false,
+  "appear": "placed",
+  "vanish": "placed",
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "mover",
+  "static",
+  "annotation_answer",
+  "appearing"
+ ],
+ "envs": [
+  "craft_table",
+  "workbench",
+  "lego_table"
+ ],
+ "frame_m": [
+  0.15,
+  1.2
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "12": null,
+   "30": null
+  },
+  "albedo_lab": null,
+  "roughness_min": 0.5,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.01,
+   0.01,
+   0.012
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "SPEC 4.3 tier 1 promotion target for dots. Head-only silhouette from above."
+}

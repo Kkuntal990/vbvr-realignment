@@ -1,0 +1,474 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "G-222",
+ "split": "Out-of-Domain_50",
+ "generator": "G-222_mark_tangent_point_of_circles_data-generator",
+ "task": "Among two or three filled coloured discs, find the pair that touch externally and mark their single tangent point with a tiny black circle.",
+ "reasoning_type": "geometric tangency detection",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_disc",
+   "abstract": "filled pastel or saturated disc of varying radius; exactly two discs touch at one point",
+   "rgb_hint": [
+    [
+     36,
+     204,
+     108
+    ],
+    [
+     252,
+     228,
+     108
+    ],
+    [
+     228,
+     156,
+     228
+    ],
+    [
+     252,
+     156,
+     12
+    ],
+    [
+     156,
+     204,
+     180
+    ],
+    [
+     60,
+     180,
+     204
+    ],
+    [
+     84,
+     204,
+     204
+    ]
+   ],
+   "shape_class": "disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "2-3"
+  },
+  {
+   "id": "e_mark_ring",
+   "abstract": "tiny thin black circle (about 10 px across) centred on the tangent point, fading in",
+   "rgb_hint": [
+    10,
+    10,
+    10
+   ],
+   "shape_class": "ring",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "uniform near-white background",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "The discs never move; from about frame 15 a tiny black circle fades in at the tangent point of the touching pair and holds to frame 60.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "The marker covers only about 200 px, straddling two disc edges, so recovery must not absorb it into the disc outlines as codec noise."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "g222_cottage_stepping_pavers",
+   "world": "cottage garden of round coloured stepping pavers on pale pea gravel",
+   "world_category": "garden_farm",
+   "setting": "Round glazed concrete stepping pavers in deep tints lie flush in a bed of pale pea gravel in a cottage garden.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft morning garden daylight",
+    "hdri_hint": "outdoor_overcast",
+    "time": "morning"
+   },
+   "ground": {
+    "description": "pale neutral grey-white pea gravel raked flat",
+    "material_hint": "gravel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_disc",
+     "archetype": "coin_token",
+     "description": "round glazed concrete stepping paver deepened in value from the disc colour",
+     "material_hint": "glazed pigmented concrete in the disc hue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "ring_hoop",
+     "description": "tiny black iron stud ring set flush at the pavers' touching point",
+     "material_hint": "matte black cast iron",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the gravel bed is the play area.",
+   "dressing": [
+    "lavender border beyond the gravel bed",
+    "terracotta pots outside the frame"
+   ],
+   "affordance": "A misting irrigation line rinses a film of pale gravel dust off the flush iron stud ring, so the black ring fades into view unaided.",
+   "answer_preservation": "Pavers sit on the recovered disc footprints and the stud ring on the recovered tangent point, so the marked contact is the touching pair.",
+   "distinct_from": "Only garden world in the card; unlike the laser bed, clinic tray, kitchen island and lichen boulder it uses stepping pavers in gravel."
+  },
+  {
+   "index": 1,
+   "key": "g222_anodised_disc_laser",
+   "world": "fiber-laser marking bed with colour-anodised aluminium discs",
+   "world_category": "workshop_industrial",
+   "setting": "Colour-anodised aluminium discs of different diameters lie on a dark grey fixture plate inside a fiber-laser marker enclosure.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool white enclosure LED",
+    "hdri_hint": "indoor_industrial",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "dark grey hard-anodised fixture plate",
+    "material_hint": "anodised aluminium",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_disc",
+     "archetype": "coin_token",
+     "description": "colour-anodised aluminium disc",
+     "material_hint": "satin anodised aluminium in the disc colour",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "tiny black laser-annealed ring darkening at the contact point",
+     "material_hint": "matte black annealed oxide mark",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the fixture plate is the play area.",
+   "dressing": [
+    "enclosure door frame beyond the plate",
+    "extraction duct outside the frame"
+   ],
+   "affordance": "Repeated fiber-laser passes darken the anodised surface progressively, so the black ring deepens with no operator in view.",
+   "answer_preservation": "Discs are fixed on their recovered footprints and the mark follows the recovered ring, so it is at the tangent point.",
+   "distinct_from": "Only metal-marking world; not G-138's sign-maker laser or G-29's marquetry engraver."
+  },
+  {
+   "index": 2,
+   "key": "g222_clinic_dressing_tray",
+   "world": "dermatology clinic tray of coloured round hydrocolloid dressings",
+   "world_category": "medical_care",
+   "setting": "Round coloured hydrocolloid dressings lie flat on a dark graphite instrument tray inside a dermatology clinic UV cabinet.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool clinical LED light",
+    "hdri_hint": "indoor_hospital",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "dark neutral graphite powder-coated instrument tray",
+    "material_hint": "painted_metal",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_disc",
+     "archetype": "coin_token",
+     "description": "round hydrocolloid dressing in the disc colour",
+     "material_hint": "satin translucent hydrocolloid tinted to the disc colour",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "tiny black photochromic skin-marker circle darkening at the tangent",
+     "material_hint": "matte black photochromic ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the tray is the play area.",
+   "dressing": [
+    "sealed swab packets beyond the tray rim",
+    "cabinet hinge outside the frame"
+   ],
+   "affordance": "The circle is printed in photochromic marker ink that darkens when the cabinet's sterilising UV lamp switches on, so it fades in with no clinician.",
+   "answer_preservation": "Dressings sit on the recovered disc footprints and the ink circle on the recovered tangent point, so the marked contact is the touching pair.",
+   "distinct_from": "Only medical world in the card; unlike the pavers, laser bed, trivets and lichen it uses clinic dressings on a tray."
+  },
+  {
+   "index": 3,
+   "key": "g222_island_silicone_trivets",
+   "world": "kitchen island of pastel round silicone trivets",
+   "world_category": "domestic_indoor",
+   "setting": "Pastel round silicone trivets lie flat on a dark charcoal soapstone kitchen island in a home kitchen.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm pendant light over the island",
+    "hdri_hint": "indoor_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "dark neutral charcoal honed soapstone worktop",
+    "material_hint": "stone",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_disc",
+     "archetype": "coin_token",
+     "description": "round silicone trivet in the disc colour",
+     "material_hint": "matte pastel silicone in the disc hue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "tiny black heat-reveal pen circle darkening at the tangent point",
+     "material_hint": "matte black thermochromic ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the worktop is the play area.",
+   "dressing": [
+    "fruit bowl at the island's far end beyond the play area",
+    "bar stools outside the frame"
+   ],
+   "affordance": "The circle is drawn in thermochromic ink over an under-counter warming zone that heats on its timer, so the mark darkens into view by itself.",
+   "answer_preservation": "Trivets sit on the recovered disc footprints and the pen circle on the recovered tangent point, so the marked contact is the touching pair.",
+   "distinct_from": "Only home-interior world in the card; unlike the pavers, laser bed, clinic tray and lichen it uses kitchen trivets."
+  },
+  {
+   "index": 4,
+   "key": "g222_lichen_granite_boulder",
+   "world": "round orange, yellow and green lichen colonies on a pale granite boulder",
+   "world_category": "nature_outdoor",
+   "setting": "Round crustose lichen colonies in deep orange, yellow, green and teal tints grow on the flat top of a pale granite boulder on a moor.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "low clear morning sun",
+    "hdri_hint": "outdoor_sunny",
+    "time": "morning"
+   },
+   "ground": {
+    "description": "pale neutral silver-grey weathered granite",
+    "material_hint": "stone",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_disc",
+     "archetype": "decal_paint",
+     "description": "round crustose lichen colony deepened in value from the disc colour",
+     "material_hint": "rough crusty lichen thallus in the disc hue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "ring_hoop",
+     "description": "tiny empty black snail shell resting at the colonies' touching point",
+     "material_hint": "glossy dark brown-black shell",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the boulder top is the play area.",
+   "dressing": [
+    "heather tufts around the boulder base",
+    "distant moorland outside the frame"
+   ],
+   "affordance": "The empty shell lies under a milky frost film that melts in the morning sun, so it settles into view with no animal acting.",
+   "answer_preservation": "Colonies sit on the recovered disc footprints and the shell on the recovered tangent point, so the marked contact is the touching pair.",
+   "distinct_from": "Only wild-nature world in the card; unlike the pavers, laser bed, clinic tray and trivets it uses living lichen on rock."
+  },
+  {
+   "index": 5,
+   "key": "g222_blotter_ink_wick",
+   "world": "paper-conservation bench where ink wicks along a scored ring in a blotting sheet",
+   "world_category": "arts_crafts",
+   "setting": "Matte pigment pours soaked into a near-white cotton blotting board lie flush with the sheet; a hairline channel is scored across the point where two pours touch.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K overhead panel, even, no specular highlight",
+    "hdri_hint": "indoor_studio_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "near-white cotton blotting board, L* about 88, chroma under 4, fibre grain below pixel scale, matte",
+    "material_hint": "matte cotton blotting paper, no size, no sheen",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_disc",
+     "archetype": "decal_paint",
+     "description": "round matte pigment pour soaked into the sheet, value-deepened from the disc hue, crisp edge, zero height",
+     "material_hint": "matte gouache pigment in the disc hue, unvarnished",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "tiny near-black iron-gall ink ring of visible stroke width straddling the two pour edges",
+     "material_hint": "matte black iron-gall ink, zero height",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "tile",
+     "description": "the blotting sheet itself, uniform and unmarked outside the pours",
+     "material_hint": "matte cotton fibre",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the blotting sheet is the play area.",
+   "dressing": [
+    "bone folder and weights on the bench beyond the sheet"
+   ],
+   "affordance": "A reservoir under the sheet feeds ink by capillary action into a micro-channel scored as a circle at the contact point, so the black ring darkens into view with nothing above the paper.",
+   "answer_preservation": "Pours sit on the recovered disc footprints and the channel is scored only at the recovered tangent point, so the ink ring can form nowhere else.",
+   "distinct_from": "Capillary wicking through paper, unlike the garden misting, laser annealing, UV photochromic ink, thermochromic heat and frost-melt worlds; pale fine ground, black mark on deepened pours."
+  },
+  {
+   "index": 6,
+   "key": "g222_weld_mpi_plate",
+   "world": "magnetic-particle inspection plate where black powder gathers at a buried flux point",
+   "world_category": "construction_site",
+   "setting": "Matte polymer gauge discs are bonded flush to a steel plate sprayed white with inspection contrast lacquer; a yoke sits under the plate, out of frame.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K work lamp, diffuse, no glare",
+    "hdri_hint": "indoor_site_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "white contrast-lacquered steel plate, L* about 90, chroma under 3, sprayed film with sub-resolution grain, matte",
+    "material_hint": "matte white MPI contrast lacquer",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_disc",
+     "archetype": "coin_token",
+     "description": "round matte polymer gauge disc bonded flush, value-deepened from the disc hue, crisp rim",
+     "material_hint": "matte pigmented polymer, zero metallic, no clear coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "tight ring of fine black magnetite powder built up over the flux point at the discs' contact",
+     "material_hint": "matte black magnetite powder, zero height",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "tile",
+     "description": "the lacquered plate, uniform outside the discs",
+     "material_hint": "matte white lacquer on steel",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the lacquered plate is the play area.",
+   "dressing": [
+    "yoke cable and aerosol cans on the trestle outside the plate"
+   ],
+   "affordance": "The yoke under the plate energises on its inspection timer and draws black magnetite held in the porous lacquer into a tight ring over the one flux leak, at the discs' contact; nothing enters the frame.",
+   "answer_preservation": "Discs keep the recovered footprints and the flux leak is at the recovered tangent point, so the powder ring can only build there.",
+   "distinct_from": "Magnetic accretion of loose powder, unlike the misting, annealing, photochromic, thermochromic and frost-melt reveals; white lacquer ground instead of the dark anodised, graphite and soapstone beds."
+  },
+  {
+   "index": 7,
+   "key": "g222_agar_contact_colony",
+   "world": "culture plate where a dark colony ring grows where two chromogenic agar discs meet",
+   "world_category": "lab_science",
+   "setting": "Round chromogenic agar discs are cast flush into a near-white nutrient plate inside a still incubator; the plate is uncovered for the inspection window.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K inspection LED, even, no gloss",
+    "hdri_hint": "indoor_lab_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "near-white matte nutrient agar, L* about 86, chroma under 5, uniform gel with no visible grain",
+    "material_hint": "matte set agar, no condensation, no sheen",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_disc",
+     "archetype": "decal_paint",
+     "description": "round chromogenic agar disc cast flush in the plate, value-deepened in its own hue, crisp edge",
+     "material_hint": "matte pigmented agar, opaque, no translucency",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_mark_ring",
+     "archetype": "decal_paint",
+     "description": "tiny ring of near-black pigmented colony growth at the contact of the two discs",
+     "material_hint": "matte dark melanised colony, zero height",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "tile",
+     "description": "the base agar, uniform and uncolonised outside the discs",
+     "material_hint": "matte set agar",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the agar surface is the play area.",
+   "dressing": [
+    "labelled plate stack and loop holder on the bench beyond the plate"
+   ],
+   "affordance": "The two agar formulations cross-feed only where they touch, so a dark-pigmented strain grows into a tight ring at that contact under the incubator's steady warmth; nothing reaches into the plate.",
+   "answer_preservation": "Discs occupy the recovered footprints and cross-feeding exists only at the recovered tangent point, so the dark ring marks the touching pair.",
+   "distinct_from": "Biological growth as the reveal, unlike misting, laser annealing, photochromic and thermochromic inks and a melting frost film; pale fine agar ground, not gravel, granite or a dark tray."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "The black marker is tiny and sits on dark grounds chosen for pastel discs, so its visible part must lie over the disc edges; verify it stays legible at native resolution.",
+  "Tangency must stay exact: bevels, float rims or oblique_low tilt can open a visible gap or overlap between the touching discs.",
+  "Near-tangent non-touching discs in three-disc samples can look tangent if edges soften; keep disc edges crisp."
+ ]
+}

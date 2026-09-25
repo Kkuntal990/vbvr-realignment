@@ -1,0 +1,195 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "foosball_table",
+ "catalogue_id": "N37",
+ "scale": {
+  "m_per_unit_nominal": 0.1,
+  "frame_m": [
+   0.41,
+   1.64
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Carpet012"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Plastic012A",
+   "value_target_l": 17.0,
+   "roughness": 0.55,
+   "tile_m": 2.4,
+   "note": "printed green -- Plastic012A (measured L* 17.6) tinted to L* 17, gain x0.95"
+  },
+  "P": {
+   "pbr": "Plaster001",
+   "value_target_l": 86.0,
+   "roughness": 0.7,
+   "tile_m": 2.2,
+   "note": "printed green or blue-grey field (M) \u2014 replace with a plain field for colour families ; printed gree -- Plaster001 (measured L* 84.8) tinted to L* 86, gain x1.04"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Wood062",
+   "value_target_l": 34,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "slab",
+   "on": "surround",
+   "side": "left",
+   "width": 0.35,
+   "height": 0.02,
+   "offset": 0.3,
+   "rgb": [
+    164,
+    160,
+    154
+   ],
+   "note": "a ledge / shelf board running down the left margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:plain_ball",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a spare ball",
+   "radius": 0.35,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:plate",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a beer mat on the rail",
+   "radius": 0.375,
+   "height": 0.03
+  },
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "length": 1.8,
+   "radius": 0.068
+  }
+ ],
+ "wear": [
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "abandoned_games_room_02",
+   "squash_court"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "plain_ball",
+  "hockey_puck",
+  "chalk_dot",
+  "tape_strip"
+ ],
+ "mechanisms": [
+  {
+   "name": "cue_or_mallet_strike",
+   "motions": [
+    "straight",
+    "reflect",
+    "rest"
+   ]
+  },
+  {
+   "name": "under_bed_magnet",
+   "motions": [
+    "any_planar"
+   ]
+  },
+  {
+   "name": "gravity_roll",
+   "motions": [
+    "roll",
+    "settle"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "the field of a table-football table, rods pushed clear (sport_games). Scaffolded from the natural-2500 environment vocabulary; tone note 'M'."
+}

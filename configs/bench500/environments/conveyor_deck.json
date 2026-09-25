@@ -1,0 +1,222 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "conveyor_deck",
+ "catalogue_id": "N50",
+ "scale": {
+  "m_per_unit_nominal": 0.6,
+  "frame_m": [
+   2.46,
+   9.84
+  ]
+ },
+ "views": [
+  "top_down",
+  "side",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "side": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Rubber004",
+   "value_target_l": 18.0,
+   "roughness": 0.6,
+   "tile_m": 1.6,
+   "note": "black rubber belt (D) -- Rubber004 (measured L* 18.0) tinted to L* 18, gain x1.00"
+  },
+  "P": {
+   "pbr": "Plastic010",
+   "value_target_l": 88.0,
+   "roughness": 0.5,
+   "tile_m": 2.4,
+   "note": "white food-grade PU belt (P) -- Plastic010 (measured L* 68.0) tinted to L* 88, gain x1.90"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "roller banks, a guard rail, a diverter arm"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "stripe_marks",
+   "on": "ground",
+   "side": "bottom",
+   "style": "hazard",
+   "width": 0.13,
+   "offset": 0.3,
+   "rgb": [
+    153,
+    149,
+    144
+   ],
+   "note": "a painted edge marking outside the play area"
+  },
+  {
+   "type": "roller_bank",
+   "on": "ground",
+   "side": "bottom",
+   "radius": 0.12,
+   "count": 7,
+   "rgb": [
+    121,
+    125,
+    128
+   ],
+   "note": "the roller bank feeding the deck"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:cardboard_box",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a tote",
+   "size": 0.583,
+   "height": 0.583,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:wood_block",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a label printer",
+   "size": 0.2,
+   "height": 0.2
+  },
+  {
+   "model": "proc:rod",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "length": 1.2,
+   "radius": 0.045
+  }
+ ],
+ "wear": [
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "empty_warehouse_01",
+   "storeroom"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "agv_tug",
+  "belt_arrow"
+ ],
+ "mechanisms": [
+  {
+   "name": "belt_run",
+   "motions": [
+    "straight",
+    "carry",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  },
+  {
+   "name": "pneumatic_pusher",
+   "motions": [
+    "straight"
+   ]
+  },
+  {
+   "name": "overhead_gantry",
+   "motions": [
+    "lift",
+    "place",
+    "stack"
+   ]
+  },
+  {
+   "name": "roller_bank_drive",
+   "motions": [
+    "straight",
+    "carry"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a stopped belt / roller deck section (industrial). Scaffolded from the natural-2500 environment vocabulary; tone note 'P/D'."
+}

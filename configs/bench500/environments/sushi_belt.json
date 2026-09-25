@@ -1,0 +1,223 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "sushi_belt",
+ "catalogue_id": "N13",
+ "scale": {
+  "m_per_unit_nominal": 0.12,
+  "frame_m": [
+   0.492,
+   1.968
+  ]
+ },
+ "views": [
+  "top_down",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Tiles140"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Rubber001",
+   "value_target_l": 13.0,
+   "roughness": 0.55,
+   "tile_m": 1.6,
+   "note": "a black modular belt -- Rubber001 (measured L* 11.6) tinted to L* 13, gain x1.16"
+  },
+  "P": {
+   "pbr": "Plastic010",
+   "value_target_l": 88.0,
+   "roughness": 0.5,
+   "tile_m": 2.4,
+   "note": "white food-grade PU belt -- Plastic010 (measured L* 68.0) tinted to L* 88, gain x1.90"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "the belt loop, a stack of coloured plates, a chef window"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Wood062",
+   "value_target_l": 34,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "slab",
+   "on": "surround",
+   "side": "left",
+   "width": 0.35,
+   "height": 0.02,
+   "offset": 0.3,
+   "rgb": [
+    164,
+    160,
+    154
+   ],
+   "note": "a ledge / shelf board running down the left margin"
+  },
+  {
+   "type": "roller_bank",
+   "on": "surround",
+   "side": "top",
+   "radius": 0.08,
+   "count": 9,
+   "rgb": [
+    131,
+    134,
+    138
+   ],
+   "note": "the belt's return rollers"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "soy bottle",
+   "radius": 0.338,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:candle",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a chopstick sleeve",
+   "radius": 0.165,
+   "height": 0.9,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:plate",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a priced plate",
+   "radius": 0.375,
+   "height": 0.03
+  }
+ ],
+ "wear": [
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "glasshouse_interior",
+   "leadenhall_market"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "boba_pearl",
+  "chopstick",
+  "drinking_straw"
+ ],
+ "mechanisms": [
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "slide",
+    "rest"
+   ]
+  },
+  {
+   "name": "turntable_board",
+   "motions": [
+    "rotate_about_point"
+   ]
+  },
+  {
+   "name": "under_top_magnet",
+   "motions": [
+    "any_planar"
+   ]
+  },
+  {
+   "name": "belt_run",
+   "motions": [
+    "straight",
+    "carry",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "the stopped section of a kaiten conveyor (food_drink). Scaffolded from the natural-2500 environment vocabulary; tone note 'P/D'."
+}

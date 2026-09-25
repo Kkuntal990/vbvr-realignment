@@ -1,0 +1,106 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "parking_lot",
+ "place": "surface car park",
+ "scale": {
+  "m_per_unit_nominal": 2.5,
+  "frame_m": [
+   3.0,
+   15.0
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Asphalt010",
+   "value_target_l": 14,
+   "roughness": 0.8,
+   "tile_m": 1.1
+  },
+  "P": {
+   "pbr": "Concrete048",
+   "value_target_l": 86,
+   "roughness": 0.6,
+   "tile_m": 2.2
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "grid": "bay_lines",
+  "rect|line": "kerb",
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "surround",
+   "sides": "top+bottom",
+   "width": 0.16,
+   "height": 0.1,
+   "pbr": "Concrete048",
+   "note": "kerb"
+  },
+  {
+   "type": "ticks",
+   "on": "surround",
+   "sides": "left+right",
+   "width": 0.05,
+   "pitch": 0.96,
+   "value_target_l": 80
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:toy_car",
+   "on": "surround",
+   "anchor": "side_margin",
+   "length": 1.8,
+   "width": 0.72,
+   "note": "parked car"
+  },
+  {
+   "model": "proc:peg",
+   "on": "surround",
+   "anchor": "corners",
+   "radius": 0.06,
+   "height": 0.45,
+   "note": "bollard"
+  }
+ ],
+ "wear": [],
+ "lighting": {
+  "hdri_hints": [
+   "construction_yard",
+   "overcast_industrial_courtyard"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": true,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "sign_blank_kit",
+  "paint_ring",
+  "toy_car"
+ ],
+ "mechanisms": [],
+ "drop_rules": [],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ }
+}

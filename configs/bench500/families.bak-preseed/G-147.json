@@ -1,0 +1,359 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-147",
+  "split": "Out-of-Domain_50",
+  "generator": "G-147_identify_unique_figure_in_uniform_set_data-generator",
+  "task": "In a small group of same-colour, similar-size blue figures, find the single figure whose shape differs from all the others and circle it in red.",
+  "reasoning_type": "odd-one-out shape discrimination",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_common_figure",
+      "abstract": "solid blue figure of the majority shape (triangle or disc in these samples)",
+      "rgb_hint": [
+        12,
+        12,
+        252
+      ],
+      "shape_class": "disc|triangle|square|rect",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "2-4"
+    },
+    {
+      "id": "e_odd_figure",
+      "abstract": "the one solid blue figure of a different shape (rectangle, triangle or square)",
+      "rgb_hint": [
+        12,
+        12,
+        252
+      ],
+      "shape_class": "rect|square|triangle|disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_ring",
+      "abstract": "thin red circle centred on the odd figure that grows from a dot to just enclose it",
+      "rgb_hint": [
+        240,
+        20,
+        20
+      ],
+      "shape_class": "ring",
+      "role": "morphing",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Figures stay still; a red ring appears at the odd figure's centre and expands radially until it encircles that figure, then holds.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Common and odd figures share one blue, so binding is by shape; the ring is one morphing track whose radius grows each frame."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g147_sake_bar_counter_cups",
+      "world": "sake bar counter of blue ceramic cups with one odd shape",
+      "world_category": "hospitality_venue",
+      "setting": "A closed sake bar's frosted-glass counter holds a small group of cobalt ceramic tasting cups in one shape and one cup of a different shape, with an addressable red LED ring panel under the glass.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "dim warm bar light with the under-counter panel glowing",
+        "hdri_hint": "theater_01",
+        "time": "night"
+      },
+      "ground": {
+        "description": "pale frosted white glass counter top, matte and evenly lit from below",
+        "material_hint": "glass (frosted, near white)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_common_figure",
+          "archetype": "extruded_slab",
+          "description": "cobalt ceramic tasting cup in the majority shape",
+          "material_hint": "glossy cobalt blue glaze",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Footprint is the recovered polygon with a crisp silhouette from above."
+        },
+        {
+          "element": "e_odd_figure",
+          "archetype": "extruded_slab",
+          "description": "cobalt ceramic tasting cup in the odd shape",
+          "material_hint": "glossy cobalt blue glaze",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Same material and blue as the common figures so only its shape differs."
+        },
+        {
+          "element": "e_ring",
+          "archetype": "emissive_light",
+          "description": "red LED ring glowing through the frosted counter and widening from the odd cup",
+          "material_hint": "emissive red LED light under frosted glass",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Follows the recovered ring radius per frame and is rendered on top of the odd figure while it is small."
+        }
+      ],
+      "structure_map": "none; the counter top is the play area",
+      "dressing": [
+        "white ceramic sake flask beyond the counter edge",
+        "folded grey cloth napkin at the far margin",
+        "bamboo coaster stack in a corner"
+      ],
+      "affordance": "The cups stand still, and the under-counter LED panel lights concentric rings outward in sequence so the red circle widens by itself.",
+      "answer_preservation": "Cups sit on recovered footprints in one blue, and only the recovered ring radius lights each frame, so the ringed cup is the odd figure.",
+      "distinct_from": "The only hospitality world in this card, ceramic cups on a bar counter rather than dental blanks, coasters at home, a warehouse floor or manhole covers."
+    },
+    {
+      "index": 1,
+      "key": "g147_dental_lab_crown_blanks",
+      "world": "dental laboratory tray of blue zirconia crown blanks",
+      "world_category": "medical_care",
+      "setting": "A dental laboratory's white milling-prep tray holds a small group of blue-tinted zirconia crown blanks in one shape and one blank of a different shape, under the scanner's downward red alignment-ring projector.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "cool clean laboratory lighting, soft and even",
+        "hdri_hint": "vintage_measuring_lab",
+        "time": "day"
+      },
+      "ground": {
+        "description": "matte white plastic laboratory tray bed",
+        "material_hint": "plastic (white, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_common_figure",
+          "archetype": "extruded_slab",
+          "description": "blue-tinted zirconia crown blank in the majority shape",
+          "material_hint": "matte blue pre-sintered zirconia",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Footprint is the recovered polygon with a crisp silhouette from above."
+        },
+        {
+          "element": "e_odd_figure",
+          "archetype": "extruded_slab",
+          "description": "blue-tinted zirconia crown blank in the odd shape",
+          "material_hint": "matte blue pre-sintered zirconia",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Same material and blue as the common figures so only its shape differs."
+        },
+        {
+          "element": "e_ring",
+          "archetype": "decal_paint",
+          "description": "red alignment ring cast by the scanner projector and widening around the odd blank",
+          "material_hint": "emissive red projected light, crisp stroke",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Follows the recovered ring radius per frame and is rendered on top of the odd figure while it is small."
+        }
+      ],
+      "structure_map": "none; the tray bed is the play area",
+      "dressing": [
+        "grey milling disc holder beyond the tray edge",
+        "steel tweezers outside the margin",
+        "white labelled sample bag in a corner"
+      ],
+      "affordance": "The blanks rest still in the tray, and the scanner's projector draws a ring graphic that grows from the odd blank's centre until it encircles it.",
+      "answer_preservation": "Blanks sit on recovered footprints in one blue, and the projected ring follows the recovered radius per frame, so the ringed blank is the odd figure.",
+      "distinct_from": "The only dental world in this card, zirconia blanks on a white tray rather than sake cups, home coasters, a warehouse floor or manhole covers."
+    },
+    {
+      "index": 2,
+      "key": "g147_home_bar_coasters_lamp",
+      "world": "home bar cabinet top with blue ceramic coasters under a smart lamp",
+      "world_category": "domestic_indoor",
+      "setting": "A living-room bar cabinet top holds a small group of blue ceramic coasters in one shape and one coaster of a different shape, under a ceiling smart projector lamp that plays light effects on the cabinet.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm evening lamp light with the smart projector lamp as the key on the cabinet",
+        "hdri_hint": "lythwood_lounge",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "pale white-grey honed marble cabinet top with faint soft veining",
+        "material_hint": "stone (marble, honed, pale)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_common_figure",
+          "archetype": "tile",
+          "description": "blue glazed ceramic coaster in the majority shape",
+          "material_hint": "satin cobalt blue glaze",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon with a crisp silhouette from above."
+        },
+        {
+          "element": "e_odd_figure",
+          "archetype": "tile",
+          "description": "blue glazed ceramic coaster in the odd shape",
+          "material_hint": "satin cobalt blue glaze",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Same material and blue as the common figures so only its shape differs."
+        },
+        {
+          "element": "e_ring",
+          "archetype": "decal_paint",
+          "description": "red ring projected by the smart lamp and widening from the odd coaster",
+          "material_hint": "emissive red projected light, crisp stroke",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Follows the recovered ring radius per frame and is rendered on top of the odd figure while it is small."
+        }
+      ],
+      "structure_map": "none; the cabinet top is the play area",
+      "dressing": [
+        "clear crystal decanter beyond the cabinet edge",
+        "grey linen bar towel at the far margin",
+        "steel cocktail shaker in a corner"
+      ],
+      "affordance": "Coasters lie still on the cabinet, and the smart lamp animates a projected ring that opens from the odd coaster's centre and holds once it encircles it.",
+      "answer_preservation": "Coasters sit on recovered footprints in one blue, and the projected ring follows the recovered radius per frame, so the ringed coaster is the odd figure.",
+      "distinct_from": "The only home world in this card, coasters on marble rather than bar-counter cups, dental blanks, a warehouse floor or manhole covers."
+    },
+    {
+      "index": 3,
+      "key": "g147_crane_zone_light",
+      "world": "warehouse floor under an overhead crane red zone light",
+      "world_category": "warehouse_logistics",
+      "setting": "Blue plastic drums and bins stand on a pale epoxy warehouse floor while an overhead crane's zoom zone light projects a red safety ring.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral daylight from skylights",
+        "hdri_hint": "indoor_industrial",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale grey-white epoxy warehouse floor",
+        "material_hint": "light epoxy concrete",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_common_figure",
+          "archetype": "block",
+          "description": "blue plastic drum or bin in the majority footprint shape",
+          "material_hint": "blue HDPE plastic",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_odd_figure",
+          "archetype": "block",
+          "description": "blue plastic container in the odd footprint shape",
+          "material_hint": "blue HDPE plastic",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_ring",
+          "archetype": "decal_paint",
+          "description": "red projected safety-zone ring on the floor",
+          "material_hint": "emissive saturated red projected light",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none; the floor bay is the play area",
+      "dressing": [
+        "yellow crane rail beyond the frame edge",
+        "pallet stack outside the bay"
+      ],
+      "affordance": "A zone light with a motorised zoom lens widens its projected ring smoothly from a dot, so the circle grows with no actor.",
+      "answer_preservation": "Containers occupy their recovered footprints and the projected ring matches the recovered radius each frame.",
+      "distinct_from": "Only warehouse world here and it uses a crane safety light rather than a pick-guide laser."
+    },
+    {
+      "index": 4,
+      "key": "g147_site_compound_manhole_covers",
+      "world": "site compound of blue-painted cast manhole covers on pale crushed stone",
+      "world_category": "construction_site",
+      "setting": "A construction site compound at night has a small group of blue-painted cast-iron access covers in one shape and one cover of a different shape laid flat on pale crushed stone, beside a mast-mounted red layout projector.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "dark site at night with low neutral floodlight and the layout projector bright on the stone",
+        "hdri_hint": "dikhololo_night",
+        "time": "night"
+      },
+      "ground": {
+        "description": "compacted pale grey crushed limestone, level and matte",
+        "material_hint": "gravel (pale grey, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_common_figure",
+          "archetype": "tile",
+          "description": "blue-painted cast-iron access cover in the majority shape",
+          "material_hint": "satin blue paint over cast iron with a fine flat tread",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon with a crisp silhouette from above."
+        },
+        {
+          "element": "e_odd_figure",
+          "archetype": "tile",
+          "description": "blue-painted cast-iron access cover in the odd shape",
+          "material_hint": "satin blue paint over cast iron with a fine flat tread",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Same material and blue as the common figures so only its shape differs."
+        },
+        {
+          "element": "e_ring",
+          "archetype": "decal_paint",
+          "description": "red layout-projector ring widening on the stone around the odd cover",
+          "material_hint": "emissive red projected laser light, crisp stroke",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Follows the recovered ring radius per frame and is rendered on top of the odd figure while it is small."
+        }
+      ],
+      "structure_map": "none; the crushed stone is the play area",
+      "dressing": [
+        "grey steel mesh fence panel beyond the margin",
+        "stacked concrete blocks outside the play area",
+        "white site cabin corner cut by the frame"
+      ],
+      "affordance": "Heavy covers lie still on the stone, and the programmed layout projector sweeps a ring outward from the odd cover's centre until it encircles it.",
+      "answer_preservation": "Covers sit on recovered footprints in one blue, and the projected ring follows the recovered radius per frame, so the ringed cover is the odd figure.",
+      "distinct_from": "The only outdoor construction world in this card, cast covers on crushed stone rather than sake cups, dental blanks, home coasters or a warehouse floor."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Common and odd figures share one blue, so the shape silhouette must stay crisp from above.",
+    "The ring starts as a tiny dot over the odd figure, which physical light under an opaque object cannot show; render it on top.",
+    "Low extruded objects under oblique_low must not reveal side faces that change the apparent shape.",
+    "Daylight and warm scenes can desaturate the thin red ring."
+  ]
+}

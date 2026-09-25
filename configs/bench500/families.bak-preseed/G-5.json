@@ -1,0 +1,342 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-5",
+  "split": "In-Domain_50",
+  "generator": "G-5_multi_object_placement_data-generator",
+  "task": "Move every coloured object in a straight line so its centre lands on the small star marker of the same colour, leaving the stars in place.",
+  "reasoning_type": "colour matching and multi-object placement",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_object",
+      "abstract": "coloured shape (disc, triangle, square or rectangle) that travels to its star",
+      "rgb_hint": [
+        [
+          252,
+          108,
+          252
+        ],
+        [
+          252,
+          108,
+          108
+        ],
+        [
+          252,
+          252,
+          108
+        ],
+        [
+          108,
+          252,
+          108
+        ],
+        [
+          252,
+          156,
+          108
+        ]
+      ],
+      "shape_class": "disc|triangle|square|rect",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "2-3"
+    },
+    {
+      "id": "e_star",
+      "abstract": "small thin four-point star marker in an object colour, covered once its object arrives",
+      "rgb_hint": [
+        [
+          252,
+          108,
+          252
+        ],
+        [
+          252,
+          108,
+          108
+        ],
+        [
+          252,
+          252,
+          108
+        ],
+        [
+          108,
+          252,
+          108
+        ],
+        [
+          252,
+          156,
+          108
+        ]
+      ],
+      "shape_class": "polygon",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "2-3"
+    },
+    {
+      "id": "e_background",
+      "abstract": "near-white ground",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "All objects glide simultaneously along straight lines at steady speed and stop centred on their same-coloured stars, which end up hidden beneath them.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Stars are tiny and thin, so they must be captured from the first frame before objects cover them, and paired to objects by hue."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g5_earthworks_dumper_star_pegs",
+      "world": "earthworks site with autonomous dumper carts and colour-coded star drop pegs on graded gravel",
+      "world_category": "construction_site",
+      "setting": "On a freshly graded gravel pad, small autonomous tracked dumper carts drive straight to the colour-coded star-topped survey pegs marking where each load is to be tipped.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral overcast daylight with soft shadows",
+        "hdri_hint": "outdoor_overcast",
+        "time": "midday"
+      },
+      "ground": {
+        "description": "dark grey graded basalt gravel, rolled flat and uniform inside the play area",
+        "material_hint": "gravel",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_object",
+          "archetype": "extruded_slab",
+          "description": "compact autonomous tracked dumper cart whose painted load skip is cut to the recovered disc, triangle, square or rectangle outline",
+          "material_hint": "satin painted steel skip in the recovered hue over dark rubber tracks hidden beneath it",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "tracks stay inside the footprint so the outline is the skip"
+        },
+        {
+          "element": "e_star",
+          "archetype": "decal_paint",
+          "description": "star-shaped survey marker plate painted on the flush head of a drop peg driven level with the gravel",
+          "material_hint": "saturated spray marking paint in the recovered hue on a flat steel peg head",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "flush, so the cart drives over and hides it"
+        }
+      ],
+      "structure_map": "none: the abstract has no static structure and the gravel pad stays plain inside the play area",
+      "dressing": [
+        "a parked grey roller compactor beyond the top edge",
+        "a stack of grey concrete kerb stones at one corner",
+        "a site fence with grey mesh panels along the far border"
+      ],
+      "affordance": "Each dumper cart is battery driven and follows a GNSS-programmed straight line to its assigned drop peg, stopping exactly over it.",
+      "answer_preservation": "Each cart covers its recovered object footprint in its native hue and follows the recovered straight track, and the painted stars sit on the recovered marker masks, so every cart ends centred over the same-colour star as in the abstract.",
+      "distinct_from": "The card's only outdoor construction world; the others are a lab deck, a flat, a warehouse, a care home and a robot soccer field."
+    },
+    {
+      "index": 1,
+      "key": "g5_robotic_ottomans_flat",
+      "world": "compact apartment with self-parking robotic ottomans",
+      "world_category": "domestic_indoor",
+      "setting": "Coloured upholstered ottomans roll themselves across a dark slate floor to their matching star-shaped enamel floor inlays at bedtime.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm evening lamp light indoors",
+        "hdri_hint": "indoor_warm_living",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "dark grey honed slate floor tiles",
+        "material_hint": "slate",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_object",
+          "archetype": "extruded_slab",
+          "description": "coloured upholstered ottoman in each shape",
+          "material_hint": "coloured wool felt",
+          "colour_rule": "keep_hue",
+          "height_rule": "medium"
+        },
+        {
+          "element": "e_star",
+          "archetype": "decal_paint",
+          "description": "coloured enamel star inlay set in the floor",
+          "material_hint": "coloured enamel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No static structure in the play area.",
+      "dressing": [
+        "sofa edge beyond the frame",
+        "floor lamp in a corner"
+      ],
+      "affordance": "Each ottoman has hidden castor motors and drives straight to its docking inlay.",
+      "answer_preservation": "Ottomans keep the recovered object footprints along their tracks and the inlays stay on the recovered star masks.",
+      "distinct_from": "Unlike G-3's kinetic coffee table or G-158's dining table, the moving objects are furniture on a floor."
+    },
+    {
+      "index": 2,
+      "key": "g5_warehouse_tote_robots_star_docks",
+      "world": "mobile robots carrying coloured totes to star-marked floor docks",
+      "world_category": "warehouse_logistics",
+      "setting": "In a fulfilment warehouse, low mobile robots each carry a coloured tote and drive straight onto the star-marked floor dock of the same colour.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral white high-bay LED light, even and shadowless",
+        "hdri_hint": "indoor_industrial",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "matte charcoal epoxy-coated warehouse floor, uniform with no lane lines inside the play area",
+        "material_hint": "epoxy_floor",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_object",
+          "archetype": "extruded_slab",
+          "description": "coloured moulded tote riding on a low drive robot of the same outline, cut to the recovered disc, triangle, square or rectangle",
+          "material_hint": "satin moulded polypropylene in the recovered hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "the robot chassis stays hidden under the tote footprint"
+        },
+        {
+          "element": "e_star",
+          "archetype": "decal_paint",
+          "description": "four-point star dock mark painted on the floor",
+          "material_hint": "saturated floor-marking paint in the recovered hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "thin arms kept crisp"
+        }
+      ],
+      "structure_map": "none: no static structure; the epoxy floor stays plain inside the play area",
+      "dressing": [
+        "grey steel pallet racking beyond the top edge",
+        "a grey charging station for the robots at one corner",
+        "stacked empty grey totes outside the play area"
+      ],
+      "affordance": "Warehouse drive robots navigate by floor fiducials and drive straight to an assigned dock under their own motors.",
+      "answer_preservation": "Each tote covers its recovered object footprint in its native hue along the recovered straight track, and the painted stars are the recovered marker masks, so each tote finishes centred on its same-colour star.",
+      "distinct_from": "The card's only warehouse world; unlike the lab maglev deck it uses wheeled drive robots on an epoxy floor."
+    },
+    {
+      "index": 3,
+      "key": "g5_care_home_self_parking_walkers",
+      "world": "care-home day room with self-parking coloured walker frames",
+      "world_category": "medical_care",
+      "setting": "After lunch in a care-home day room, empty motorised walker frames with coloured seat trays drive themselves straight back to their same-colour star parking docks on the floor.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral soft daylight from tall windows mixed with white ceiling panels",
+        "hdri_hint": "indoor_daylight_window",
+        "time": "day"
+      },
+      "ground": {
+        "description": "matte dark charcoal sheet vinyl flooring, seamless inside the play area",
+        "material_hint": "vinyl_floor",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_object",
+          "archetype": "extruded_slab",
+          "description": "self-parking walker frame seen from above, its padded seat tray cut to the recovered disc, triangle, square or rectangle outline",
+          "material_hint": "wipe-clean vinyl-padded seat tray in the recovered hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "frame legs and wheels stay inside the tray footprint"
+        },
+        {
+          "element": "e_star",
+          "archetype": "decal_paint",
+          "description": "star-shaped parking dock inlay in the floor vinyl",
+          "material_hint": "saturated welded vinyl inlay in the recovered hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "flush with the floor"
+        }
+      ],
+      "structure_map": "none: no static structure; the vinyl floor stays plain inside the play area",
+      "dressing": [
+        "grey upholstered armchairs along the wall beyond the top edge",
+        "a low grey side table with a water jug at one corner",
+        "a window sill with grey blinds outside the play area"
+      ],
+      "affordance": "Self-parking walkers have motorised wheels and return straight to an assigned floor dock under their own drive when nobody is using them.",
+      "answer_preservation": "Each walker tray covers its recovered object footprint in its native hue and follows the recovered straight track, and the star inlays sit on the recovered marker masks, so each walker parks centred on its same-colour star.",
+      "distinct_from": "The card's only care setting; the others are a construction site, a lab, a flat, a warehouse and a sports field."
+    },
+    {
+      "index": 4,
+      "key": "g5_robot_soccer_setpiece",
+      "world": "small-size robot soccer field during a set-piece reset",
+      "world_category": "sports_recreation",
+      "setting": "Coloured-shelled soccer robots drive straight to star-shaped spots painted on a charcoal carpet field for a set-piece restart.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool artificial arena floodlight",
+        "hdri_hint": "indoor_arena",
+        "time": "night"
+      },
+      "ground": {
+        "description": "charcoal needle-felt carpet field",
+        "material_hint": "carpet",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_object",
+          "archetype": "extruded_slab",
+          "description": "robot with a coloured top plate cut to each shape",
+          "material_hint": "coloured acrylic top plate",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_star",
+          "archetype": "decal_paint",
+          "description": "coloured painted star restart spot",
+          "material_hint": "coloured field paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No static structure in the frame; boundary lines lie outside it.",
+      "dressing": [
+        "overhead vision camera rig edge",
+        "team laptop table beyond the boundary"
+      ],
+      "affordance": "Each robot has omni-wheels and the referee system sends it straight to its restart spot.",
+      "answer_preservation": "Robots follow the recovered object tracks and the painted spots hold the recovered star masks.",
+      "distinct_from": "Unlike G-16's LED floor game or G-131's projection floor, the movers are driven robots on carpet."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Star markers are only a few pixels thick and may vanish under texture or compression, so marker materials must stay saturated and crisp.",
+    "Coral red, orange and magenta are close hues, so warm lighting must not shift them into one another.",
+    "Medium-height ottomans under the oblique camera can hide a neighbouring star before arrival."
+  ]
+}

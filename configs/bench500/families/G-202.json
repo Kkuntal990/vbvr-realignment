@@ -1,0 +1,370 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-202",
+  "split": "Out-of-Domain_50",
+  "generator": "G-202_mark_wave_peaks_data-generator",
+  "task": "Given a blue multi-peaked wave, find every local maximum and mark each with a red ring that has a solid red centre dot.",
+  "reasoning_type": "local extremum detection along a curve",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_wave",
+      "abstract": "thin blue piecewise-linear wave spanning most of the width with 3-11 peaks",
+      "rgb_hint": [
+        60,
+        108,
+        204
+      ],
+      "shape_class": "polyline",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_peak_ring",
+      "abstract": "small red outline circle centred on a wave peak",
+      "rgb_hint": [
+        240,
+        60,
+        60
+      ],
+      "shape_class": "ring",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "3-11"
+    },
+    {
+      "id": "e_peak_dot",
+      "abstract": "small solid red dot at the centre of each red ring",
+      "rgb_hint": [
+        240,
+        60,
+        60
+      ],
+      "shape_class": "dot",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "3-11"
+    },
+    {
+      "id": "e_grid",
+      "abstract": "very faint pale grid lines every 100 px",
+      "rgb_hint": [
+        228,
+        252,
+        252
+      ],
+      "shape_class": "grid",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The wave stays fixed while red ring-and-dot markers appear one at a time from left to right on its peaks and remain to the end; a few generator markers also land on troughs and must be kept as recorded.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Each marker is an appear-only ring plus a concentric dot; the faint grid is near background value and may be dropped as texture."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g202_meltwater_stream_flags",
+      "world": "blue glacial meltwater stream meandering across pale outwash gravel",
+      "world_category": "nature_outdoor",
+      "setting": "A glacial outwash plain of pale gravel where a thin blue meltwater stream follows the wave and red spring-up survey markers with red base discs appear on each peak left to right.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright cold alpine daylight",
+        "hdri_hint": "outdoor_mountain_open",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale grey-white fine outwash gravel",
+        "material_hint": "gravel",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wave",
+          "archetype": "decal_paint",
+          "description": "thin blue meltwater stream channel",
+          "material_hint": "saturated turquoise-blue glacial water",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_peak_ring",
+          "archetype": "ring_hoop",
+          "description": "red plastic base collar ring of a spring-up survey marker",
+          "material_hint": "glossy red plastic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_peak_dot",
+          "archetype": "coin_token",
+          "description": "red flag cap of the survey marker seen from above",
+          "material_hint": "glossy red plastic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The faint grid is dropped because it sits near the gravel value.",
+      "dressing": [
+        "glacier snout beyond the frame edge",
+        "grey boulders in the far corners"
+      ],
+      "affordance": "Buried spring-loaded survey stakes are released one after another by a radio timer, so each red marker pops up by itself.",
+      "answer_preservation": "The stream follows the recovered wave mask and each marker appears on its recovered footprint in the recorded order, including trough markers.",
+      "distinct_from": "Only wild outdoor world here, unlike the textile studio, trailer deck, ryokan table and suture pad."
+    },
+    {
+      "index": 1,
+      "key": "g202_thermochromic_felt_couching",
+      "world": "textile studio heat-reveal panel with couched blue wool",
+      "world_category": "arts_crafts",
+      "setting": "A textile artist's white felt panel has blue wool couched in a wave, and red thermochromic ring-and-dot motifs appear over the crests as a heating grid beneath warms zone by zone.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm tungsten studio lamp",
+        "hdri_hint": "indoor_warm_workshop",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "white wool felt panel with faint pale stitched grid",
+        "material_hint": "fabric",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wave",
+          "archetype": "rope_line",
+          "description": "blue wool yarn couched flat along the wave",
+          "material_hint": "soft blue wool yarn",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_peak_ring",
+          "archetype": "decal_paint",
+          "description": "red thermochromic ink ring revealed by heat",
+          "material_hint": "saturated red ink on felt",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_peak_dot",
+          "archetype": "decal_paint",
+          "description": "red thermochromic ink centre dot",
+          "material_hint": "saturated red ink on felt",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_grid",
+          "archetype": "decal_paint",
+          "description": "faint pale tacking-stitch grid",
+          "material_hint": "pale thread",
+          "colour_rule": "free",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "the grid becomes faint tacking stitches",
+      "dressing": [
+        "yarn cones on a shelf beyond the panel"
+      ],
+      "affordance": "Thermochromic ink turns from colourless to red when its heating zone switches on, so marks appear by themselves in sequence.",
+      "answer_preservation": "The yarn lies on the recovered wave mask and each revealed motif occupies the recovered marker footprint from its birth frame.",
+      "distinct_from": "Only textile world here and no thermochromic domain in the ledger or so-far list."
+    },
+    {
+      "index": 2,
+      "key": "g202_trailer_brake_hose",
+      "world": "blue corrugated brake-air hose laid in a wave on a pale truck trailer deck",
+      "world_category": "transport_vehicle",
+      "setting": "A flatbed truck trailer with a pale grey aluminium deck where a blue corrugated brake-air hose lies in a wave and red LED clip markers light on its peaks left to right.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "even overcast yard daylight",
+        "hdri_hint": "outdoor_overcast_open",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale grey brushed aluminium trailer deck",
+        "material_hint": "aluminium",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wave",
+          "archetype": "rope_line",
+          "description": "blue corrugated brake-air hose",
+          "material_hint": "satin blue nylon tubing",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_peak_ring",
+          "archetype": "emissive_light",
+          "description": "red LED ring of a hose clip marker",
+          "material_hint": "emissive red diffused ring",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_peak_dot",
+          "archetype": "emissive_light",
+          "description": "red centre LED of the clip marker",
+          "material_hint": "emissive red lens",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The faint grid is dropped because it sits near the deck value.",
+      "dressing": [
+        "trailer headboard beyond the frame edge",
+        "ratchet straps coiled in the far corner"
+      ],
+      "affordance": "The trailer's brake diagnostic controller lights each clip marker in sequence along the hose.",
+      "answer_preservation": "The hose follows the recovered wave mask and each marker lights on its recovered footprint in the recorded order, including trough markers.",
+      "distinct_from": "Only road transport world here, unlike the meltwater stream, textile studio, ryokan table and suture pad."
+    },
+    {
+      "index": 3,
+      "key": "g202_ryokan_silk_runner",
+      "world": "ryokan low table with a blue silk wave runner",
+      "world_category": "hospitality_venue",
+      "setting": "A ryokan guest room low table of pale hinoki wood where a blue silk runner lies in a wave and red lacquer ring inlays are revealed on the crests in order by flush sliding shutters.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft warm paper-screen daylight",
+        "hdri_hint": "indoor_warm_room",
+        "time": "afternoon"
+      },
+      "ground": {
+        "description": "pale hinoki wood tabletop with fine grain",
+        "material_hint": "wood",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wave",
+          "archetype": "rope_line",
+          "description": "narrow blue silk runner laid flat",
+          "material_hint": "satin blue silk",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_peak_ring",
+          "archetype": "decal_paint",
+          "description": "red lacquer ring inlay revealed in the tabletop",
+          "material_hint": "glossy red urushi lacquer",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_peak_dot",
+          "archetype": "decal_paint",
+          "description": "red lacquer centre dot of the inlay",
+          "material_hint": "glossy red urushi lacquer",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The faint grid is dropped because the wood grain would compete with it.",
+      "dressing": [
+        "tea set on a tray beyond the frame edge",
+        "zabuton cushions at the far corners"
+      ],
+      "affordance": "A hidden clockwork mechanism under the tabletop slides pale wooden shutters open one after another to reveal each lacquer inlay.",
+      "answer_preservation": "The runner follows the recovered wave mask and each inlay is revealed on its recovered footprint in the recorded order, including trough markers.",
+      "distinct_from": "Only hospitality world here, unlike the meltwater stream, textile studio, trailer deck and suture pad."
+    },
+    {
+      "index": 4,
+      "key": "g202_suture_pad_uv_sweep",
+      "world": "surgical skills lab suture pad under a sweeping UV check lamp",
+      "world_category": "medical_care",
+      "setting": "A white silicone suture-training pad holds a blue running suture in a wave, and red fluorescent ring-and-dot targets over each crest glow as a UV check lamp sweeps from left to right.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool dim skills-lab light with violet UV spill",
+        "hdri_hint": "hospital_room_2",
+        "time": "artificial"
+      },
+      "ground": {
+        "description": "matte white silicone skin pad with faint pale grid",
+        "material_hint": "silicone",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wave",
+          "archetype": "rope_line",
+          "description": "blue monofilament running suture",
+          "material_hint": "glossy blue nylon thread",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_peak_ring",
+          "archetype": "decal_paint",
+          "description": "red fluorescent ring target glowing under UV",
+          "material_hint": "emissive red fluorescent ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_peak_dot",
+          "archetype": "decal_paint",
+          "description": "red fluorescent centre dot glowing under UV",
+          "material_hint": "emissive red fluorescent ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_grid",
+          "archetype": "decal_print",
+          "description": "faint pale measurement grid printed on the pad",
+          "material_hint": "pale ink",
+          "colour_rule": "free",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "the grid becomes the pad's printed measuring grid",
+      "dressing": [
+        "needle driver and forceps beyond the pad"
+      ],
+      "affordance": "Invisible fluorescent ink glows only once the motorised UV lamp reaches it, and stays lit as the lamp bar widens its coverage.",
+      "answer_preservation": "The suture lies on the recovered wave mask and each glow appears on the recovered marker footprint at its recovered frame.",
+      "distinct_from": "Only clinical skills-lab world here; unlike G-158's optometry bench the reveal is UV fluorescence."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Markers are small, so ring and centre dot can merge under bloom or oblique views; keep bloom tight.",
+    "Some recorded markers sit on troughs, and the render must reproduce them rather than correct them.",
+    "UV spill and warm tungsten can shift red or blue hues; gate hue in the marker and wave masks.",
+    "A strongly drawn grid would add false structure."
+  ]
+}

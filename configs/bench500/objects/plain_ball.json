@@ -1,0 +1,146 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "plain_ball",
+ "name": "plain rubber ball",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "ball",
+  "recipe": "uv sphere r=size/2, 48 seg; solid_material roughness 0.5 matte",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "disc",
+   "iou": 0.98,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "disc",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.05
+   ]
+  },
+  "side": {
+   "class": "disc",
+   "iou": 0.98,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "diameter",
+  "nominal": 0.065,
+  "min": 0.03,
+  "max": 0.12,
+  "variability": "continuous"
+ },
+ "height_ratio": 1.0,
+ "colour": {
+  "colourable": true,
+  "region": "shell",
+  "visible_fraction": {
+   "top_down": 0.95,
+   "oblique_low": 0.93,
+   "side": 0.95
+  },
+  "finish": "matte",
+  "roughness": 0.5,
+  "highlight_fraction": 0.02,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": true,
+  "rotate": "invisible",
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_or_pocket",
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "mover",
+  "static"
+ ],
+ "envs": [
+  "billiards_table",
+  "air_hockey_table",
+  "craft_table",
+  "kitchen_counter",
+  "workbench",
+  "theatre_stage",
+  "parking_lot",
+  "lego_table"
+ ],
+ "frame_m": [
+  0.4,
+  6.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "12": {
+    "cover": 1.0,
+    "ratio": 1.02,
+    "colourable": 1.0
+   },
+   "30": {
+    "cover": 1.0,
+    "ratio": 1.15,
+    "colourable": 1.0
+   }
+  },
+  "albedo_lab": null,
+  "roughness_min": 0.5,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.065,
+   0.065,
+   0.065
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "Unmarked matte ball (lacrosse / bocce / juggling class); size continuous so it can carry size-sequence families."
+}

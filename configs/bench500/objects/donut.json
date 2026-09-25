@@ -1,0 +1,125 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "donut",
+ "name": "glazed ring doughnut",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "ring_hoop",
+  "recipe": "torus major=0.03, minor=0.0175 (outer d 0.095, hole 0.025) with a flat underside; glaze = colourable top material, pale dough band at the rim; solid_material roughness 0.4 satin",
+  "features": [
+   "dough_rim"
+  ]
+ },
+ "footprint": {
+  "top_down": {
+   "class": "ring",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "ring",
+   "iou": 0.9,
+   "aspect": [
+    1.0,
+    1.08
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "outer_diameter",
+  "nominal": 0.095,
+  "min": 0.08,
+  "max": 0.1,
+  "variability": "fixed"
+ },
+ "height_ratio": 0.368,
+ "colour": {
+  "colourable": true,
+  "region": "icing",
+  "visible_fraction": {
+   "top_down": 0.9,
+   "oblique_low": 0.85
+  },
+  "finish": "satin",
+  "roughness": 0.4,
+  "highlight_fraction": 0.05,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "rim"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": true,
+  "rotate": "invisible",
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_only",
+  "overlap": "forbid",
+  "stack": true
+ },
+ "roles_ok": [
+  "mover",
+  "static"
+ ],
+ "envs": [
+  "kitchen_counter"
+ ],
+ "frame_m": [
+  0.4,
+  2.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 0.9
+   },
+   "12": null,
+   "30": null
+  },
+  "albedo_lab": null,
+  "roughness_min": 0.4,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.095,
+   0.095,
+   0.035
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "cookie_kit ring member (G-158 hollow points, dark glaze). The pale dough rim is a built-in contrast band; a torus has no closed-form tilt silhouette so 12/30 are unmeasured."
+}

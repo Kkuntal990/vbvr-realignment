@@ -1,0 +1,206 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "bike_rack_plaza",
+ "catalogue_id": "N49",
+ "scale": {
+  "m_per_unit_nominal": 1.0,
+  "frame_m": [
+   4.1,
+   16.4
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Asphalt025C",
+   "value_target_l": 14.0,
+   "roughness": 0.55,
+   "tile_m": 1.1,
+   "note": "a dark resin-bound path (D) -- Asphalt025C (measured L* 17.6) tinted to L* 14, gain x0.71"
+  },
+  "P": {
+   "pbr": "Marble012",
+   "value_target_l": 89.0,
+   "roughness": 0.48,
+   "tile_m": 2.6,
+   "note": "pale granite setts (P) -- Marble012 (measured L* 71.3) tinted to L* 89, gain x1.74"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": "chalk_court"
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "stripe_marks",
+   "on": "ground",
+   "side": "bottom",
+   "style": "hazard",
+   "width": 0.13,
+   "offset": 0.3,
+   "rgb": [
+    153,
+    149,
+    144
+   ],
+   "note": "a painted edge marking outside the play area"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:cardboard_box",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a pannier",
+   "size": 0.35,
+   "height": 0.35,
+   "tall": true,
+   "min_out": 1.0
+  },
+  {
+   "model": "proc:bollard",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a pump post",
+   "radius": 0.165,
+   "height": 0.9,
+   "tall": true,
+   "min_out": 1.0
+  },
+  {
+   "model": "proc:traffic_cone",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "radius": 0.175,
+   "height": 0.5,
+   "tall": true,
+   "min_out": 1.0
+  }
+ ],
+ "wear": [
+  "paint_drips:margin",
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "construction_yard",
+   "overcast_industrial_courtyard"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": true,
+  "time": "day",
+  "warm_ok": false,
+  "sun_elevation_min": 55,
+  "tall_props_down_sun": true,
+  "tall_props_min_out": 1.0
+ },
+ "object_classes": [
+  "chalk_court",
+  "manhole_cover",
+  "paving_slab",
+  "petanque_boule",
+  "spill_puddle",
+  "tactile_stud"
+ ],
+ "mechanisms": [
+  {
+   "name": "self_driving_dolly",
+   "motions": [
+    "straight",
+    "turn_in_place",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  },
+  {
+   "name": "turntable",
+   "motions": [
+    "rotate_about_point"
+   ]
+  },
+  {
+   "name": "line_marking_robot",
+   "motions": [
+    "mark_drawn"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a paved plaza with a cycle stand row (transport). Scaffolded from the natural-2500 environment vocabulary; tone note 'P/D'."
+}

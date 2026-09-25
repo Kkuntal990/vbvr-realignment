@@ -1,0 +1,218 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "library_table",
+ "catalogue_id": "N60",
+ "scale": {
+  "m_per_unit_nominal": 0.15,
+  "frame_m": [
+   0.615,
+   2.46
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Carpet004"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Leather026",
+   "value_target_l": 11.0,
+   "roughness": 0.55,
+   "tile_m": 1.1,
+   "note": "a green linoleum reading top (D\u2013M) -- Leather026 (measured L* 8.8) tinted to L* 11, gain x1.29"
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    220,
+    218,
+    214
+   ],
+   "value_target_l": 87.1,
+   "roughness": 0.55,
+   "variation": 0.04,
+   "note": "a bleached ash table -- flat at the class target; relief from Wood051",
+   "normal_from": "Wood051"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "stacks, a catalogue drawer, a window bay"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": "chessboard",
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "ticks",
+   "on": "board",
+   "sides": "left,right",
+   "width": 0.04,
+   "length": 0.35,
+   "pitch": 0.8,
+   "rgb": [
+    176,
+    176,
+    176
+   ],
+   "note": "a graduated scale along the plane's edge"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a book rest",
+   "length": 1.8,
+   "radius": 0.068
+  },
+  {
+   "model": "proc:wood_block",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a slip box",
+   "size": 0.75,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:bollard",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a green-shade lamp",
+   "radius": 0.165,
+   "height": 0.9,
+   "tall": true,
+   "min_out": 0.6
+  }
+ ],
+ "wear": [
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "leadenhall_market",
+   "school_hall"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "chessboard",
+  "clock_numerals",
+  "domino",
+  "draughts_piece",
+  "library_hardback",
+  "paperback",
+  "pencil",
+  "pigeon_frame",
+  "rubber_stamp",
+  "scrabble_tile",
+  "slide_mount"
+ ],
+ "mechanisms": [
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "slide",
+    "rest"
+   ]
+  },
+  {
+   "name": "under_top_magnet",
+   "motions": [
+    "any_planar"
+   ]
+  },
+  {
+   "name": "trolley_push",
+   "motions": [
+    "straight",
+    "turn_in_place"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a reading-room table under a lamp (institutional). Scaffolded from the natural-2500 environment vocabulary; tone note 'D/P'."
+}

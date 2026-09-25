@@ -1,0 +1,715 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-131",
+  "split": "In-Domain_50",
+  "generator": "G-131_select_next_figure_increasing_size_sequence_data-generator",
+  "task": "Given a top row of three same-shape figures growing in fixed 20 px steps (all blue, or cycling red-green-blue), find the candidate in the bottom row that continues the sequence - same shape class, next size up (81 px), next colour in the cycle - and circle it.",
+  "reasoning_type": "sequence completion / seriation (size progression + shape-class match + colour cycle)",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_square_blue",
+      "abstract": "blue filled axis-aligned square (sequence item or candidate)",
+      "rgb_hint": [
+        12,
+        12,
+        252
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "0-4 per sample (00000: 3 sequence 21/41/61 px + the 81 px answer; 00002: 1 distractor 61 px)"
+    },
+    {
+      "id": "e_square_red",
+      "abstract": "red filled square (candidate distractor)",
+      "rgb_hint": [
+        252,
+        12,
+        12
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "0-1 per sample (00004: 1 distractor 81 px)"
+    },
+    {
+      "id": "e_disc_blue",
+      "abstract": "blue filled disc",
+      "rgb_hint": [
+        12,
+        12,
+        252
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1-4 per sample (00000: 1 distractor; 00001: 1 sequence + 2 distractors; 00002: 3 sequence + the 81 px answer; 00003: 1 distractor)"
+    },
+    {
+      "id": "e_disc_red",
+      "abstract": "red filled disc",
+      "rgb_hint": [
+        252,
+        12,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "0-2 per sample (00001: 1 sequence 21 px + the 81 px answer)"
+    },
+    {
+      "id": "e_disc_green",
+      "abstract": "green filled disc",
+      "rgb_hint": [
+        12,
+        252,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "0-2 per sample (00001: 1 sequence 41 px + 1 distractor 41 px)"
+    },
+    {
+      "id": "e_triangle_blue",
+      "abstract": "blue filled apex-up isosceles triangle",
+      "rgb_hint": [
+        12,
+        12,
+        252
+      ],
+      "shape_class": "triangle",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1-5 per sample (00000: 1 distractor; 00002: 2 distractors; 00003: 3 sequence + the 81 px answer + 1 distractor; 00004: 1 sequence + 1 distractor)"
+    },
+    {
+      "id": "e_triangle_red",
+      "abstract": "red filled apex-up triangle",
+      "rgb_hint": [
+        252,
+        12,
+        12
+      ],
+      "shape_class": "triangle",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "0-2 per sample (00004: 1 sequence 21 px + the 81 px answer)"
+    },
+    {
+      "id": "e_triangle_green",
+      "abstract": "green filled apex-up triangle",
+      "rgb_hint": [
+        12,
+        252,
+        12
+      ],
+      "shape_class": "triangle",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "0-1 per sample (00004: 1 sequence 41 px)"
+    },
+    {
+      "id": "e_answer_ring",
+      "abstract": "red outline circle (~7 px stroke, final outer diameter 121 px) centred on the correct candidate; grows from a point, drawn over the shapes",
+      "rgb_hint": [
+        252,
+        12,
+        12
+      ],
+      "shape_class": "ring",
+      "role": "annotation_answer",
+      "answer_bearing": true,
+      "count": "1 per sample"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Nothing moves and nothing recolours. Background is near-white (252,252,252); a sequence row of 3 figures sits at y~256 (x 256/512/768, bbox 21/41/61 px) and a candidate row of 3 (x 256/512/768) or 4 (x 204/409/614/819) figures at y~768, sizes 20-81 px, all static for the 60 frames (30 fps, 1024x1024). At frame ~5 a red (252,12,12) ring with a constant ~7 px stroke appears at the centre of the correct candidate and its outer radius grows ~2.5 px/frame to ~60 px (121 px diameter) at frame 29, drawn over the candidate (it sweeps across the blue answers in 00000/00002/00003 and crosses their outer corners at full size); it then holds unchanged to frame 59. When the circled candidate is itself red (00001 disc, 00004 triangle) the growing ring is invisible until it clears the shape and then touches it. Answers: 00000 blue square at x256, 00001 red disc at x614, 00002 blue disc at x614, 00003 blue triangle at x512, 00004 red triangle at x768.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "amodal_static_shapes_from_first_frame",
+      "parametric_ring_track_fit",
+      "same_hue_layer_separation",
+      "paint_order_ring_over_shapes",
+      "shape_class_square_disc_triangle"
+    ],
+    "notes": "Generic 'pixels identical in every frame' static layers fail here: the growing ring passes over the blue answer's interior (pixels go blue->red->blue) and permanently covers its corners, so that candidate would come out as a morphing blue track with a moving ring-shaped hole and a clipped polygon. Take static shapes from frame 0 connected components (all figures are static; verify against the last frame outside the ring annulus) and keep them whole. Fit the ring as one parametric circle track: centre = centroid of the circled candidate, outer radius r(f) linear from ~0 at f~5 to ~60 px at f=29 then constant, stroke ~7 px, using red pixels that are not in the frame-0 red shapes; extrapolate r(f) through frames where it is hidden inside a same-red shape (00001 until ~f20, 00004 during growth) so presence starts at f~5 in every sample, and separate the ring from the red answer it touches in the final frames of 00004 (single 5,825 px component = ring 2,596 + triangle 3,241 - overlap). Paint order: ring above shapes. Merge the faint anti-alias/codec tints (228,228,252), (252,252,228), (228,252,252), (12,36,36) into the nearest shape or background. Row assignment (sequence y<512, candidates y>512) is metadata only; binding is by colour + shape class."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g131_reception_desk_stencils",
+      "world": "company reception desk with coloured shape stencils",
+      "world_category": "office_school",
+      "setting": "An empty corporate reception desk after hours holds a reference row of solid coloured acrylic shape stencils stepping up in size and a choice row nearer the camera, beneath a ceiling spotlight projector used for the lobby's wayfinding graphics.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "dimmed warm-neutral lobby downlights with the ceiling projector as the key on the desk",
+        "hdri_hint": "leadenhall_market",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "unbroken light-grey matte solid-surface desktop with a faint speckle",
+        "material_hint": "plastic|solid surface (matte, light grey)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "archetype": "tile",
+          "description": "square solid acrylic shape stencil in blue",
+          "material_hint": "matte opaque blue cast acrylic, 3 mm thick, no specular glare",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon and the 20 px size ladder is the answer, so no bevel, seam or rim wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_square_red",
+          "archetype": "tile",
+          "description": "square solid acrylic shape stencil in red",
+          "material_hint": "matte opaque red cast acrylic, 3 mm thick, no specular glare",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon and the 20 px size ladder is the answer, so no bevel, seam or rim wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_disc_blue",
+          "archetype": "tile",
+          "description": "round solid acrylic shape stencil in blue",
+          "material_hint": "matte opaque blue cast acrylic, 3 mm thick, no specular glare",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon and the 20 px size ladder is the answer, so no bevel, seam or rim wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_disc_red",
+          "archetype": "tile",
+          "description": "round solid acrylic shape stencil in red",
+          "material_hint": "matte opaque red cast acrylic, 3 mm thick, no specular glare",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon and the 20 px size ladder is the answer, so no bevel, seam or rim wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_disc_green",
+          "archetype": "tile",
+          "description": "round solid acrylic shape stencil in green",
+          "material_hint": "matte opaque green cast acrylic, 3 mm thick, no specular glare",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon and the 20 px size ladder is the answer, so no bevel, seam or rim wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_triangle_blue",
+          "archetype": "tile",
+          "description": "triangular solid acrylic shape stencil in blue",
+          "material_hint": "matte opaque blue cast acrylic, 3 mm thick, no specular glare",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Keep the apex-up orientation of the recovered polygon with a flat top, and no edge detail wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_triangle_red",
+          "archetype": "tile",
+          "description": "triangular solid acrylic shape stencil in red",
+          "material_hint": "matte opaque red cast acrylic, 3 mm thick, no specular glare",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Keep the apex-up orientation of the recovered polygon with a flat top, and no edge detail wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_triangle_green",
+          "archetype": "tile",
+          "description": "triangular solid acrylic shape stencil in green",
+          "material_hint": "matte opaque green cast acrylic, 3 mm thick, no specular glare",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Keep the apex-up orientation of the recovered polygon with a flat top, and no edge detail wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_answer_ring",
+          "archetype": "custom:projected_light_ring",
+          "description": "red wayfinding ring cast by the ceiling spotlight projector onto the chosen stencil",
+          "material_hint": "emissive red projected light, constant stroke width, falls on desktop and acrylic alike",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Emissive film conformed onto the top surfaces from directly above (+0.5 mm), rebuilt per frame from the fitted circle track with its own pass_index and drawn over the candidate it circles, with no volumetric beam, bloom of at most 2 px and a constant ~7 px stroke at every radius."
+        }
+      ],
+      "structure_map": "None in the abstract; the play area is a bare stretch of desktop with no seams crossing the rows.",
+      "dressing": [
+        "grey desk phone at the far margin",
+        "clear visitor-badge holder tray in a corner",
+        "white paper sign-in book cut by the frame edge",
+        "brushed steel pen cup outside the play area"
+      ],
+      "affordance": "Acrylic stencils lie flat and stay put on a desk, and a digital ceiling projector draws a ring graphic at constant stroke width that can open from a point and then hold on top of whatever it lands on.",
+      "answer_preservation": "Each stencil sits on its recovered footprint in its own hue, so the size ladder, shape class and colour cycle are unchanged, and the projected ring follows the recovered circle track on the same candidate.",
+      "distinct_from": "The only office world in this card, with acrylic stencils on a solid-surface desk instead of pick-guide lids, glass finds, sailcloth patches or appliqué on a cushion."
+    },
+    {
+      "index": 1,
+      "key": "g131_laser_pick_guide_lids",
+      "world": "laser pick-guide kitting bench in a fulfilment centre",
+      "world_category": "warehouse_logistics",
+      "setting": "Kitting bench on a fulfilment-centre floor where colour-coded moulded container lids are staged: the kit already laid out in ascending size along the back of the bench, loose candidate lids along the front, and a galvo laser pick guide on the bench gantry circles the lid to pick next. Frame spans ~1.2 m of bench (lids ~2.5-9.5 cm).",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "neutral daylight from roof lights mixed with white LED battens",
+        "hdri_hint": "empty_warehouse_01",
+        "time": "day"
+      },
+      "ground": {
+        "description": "galvanised sheet-steel bench top with a soft zinc spangle and light wear",
+        "material_hint": "metal (Metal046A, roughness raised to ~0.45 to kill glare)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "archetype": "block",
+          "description": "square snap-on container lid with a raised rim, blue",
+          "material_hint": "injection-moulded polypropylene tinted blue, satin",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "footprint = recovered polygon; size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_square_red",
+          "archetype": "block",
+          "description": "square snap-on container lid with a raised rim, red",
+          "material_hint": "injection-moulded polypropylene tinted red, satin",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "footprint = recovered polygon; size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_disc_blue",
+          "archetype": "stone_puck",
+          "description": "round screw-on container lid with a knurled edge, blue",
+          "material_hint": "injection-moulded polypropylene tinted blue, satin",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "footprint = recovered polygon; size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_disc_red",
+          "archetype": "stone_puck",
+          "description": "round screw-on container lid with a knurled edge, red",
+          "material_hint": "injection-moulded polypropylene tinted red, satin",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "footprint = recovered polygon; size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_disc_green",
+          "archetype": "stone_puck",
+          "description": "round screw-on container lid with a knurled edge, green",
+          "material_hint": "injection-moulded polypropylene tinted green, satin",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "footprint = recovered polygon; size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_triangle_blue",
+          "archetype": "prism",
+          "description": "flat-topped triangular stackable container lid, blue",
+          "material_hint": "injection-moulded polypropylene tinted blue, satin",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "keep apex-up orientation from the polygon; no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_triangle_red",
+          "archetype": "prism",
+          "description": "flat-topped triangular stackable container lid, red",
+          "material_hint": "injection-moulded polypropylene tinted red, satin",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "keep apex-up orientation from the polygon; no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_triangle_green",
+          "archetype": "prism",
+          "description": "flat-topped triangular stackable container lid, green",
+          "material_hint": "injection-moulded polypropylene tinted green, satin",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "keep apex-up orientation from the polygon; no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_answer_ring",
+          "archetype": "custom:projected_light_ring",
+          "description": "red laser pick-guide circle traced by the gantry galvo onto the chosen lid",
+          "material_hint": "emissive red 638 nm laser line, constant width, crisp edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "emissive film conformed onto the top surfaces from directly above (+0.5 mm), rebuilt per frame from the fitted circle track, own pass_index, drawn over the candidate it circles; no volumetric beam, bloom <= 2 px. A galvo scanner traces a fixed-width line, so the ~7 px stroke is constant while the radius grows."
+        }
+      ],
+      "structure_map": "none in the abstract; the gantry upright and bench edge stay outside the frame margins",
+      "dressing": [
+        "roll of kraft void-fill paper at the bench end",
+        "stack of flat brown corrugated boxes",
+        "tape dispenser and a handheld barcode scanner in its cradle",
+        "empty grey plastic totes on the shelf behind",
+        "thermal label printer at the far corner"
+      ],
+      "affordance": "Lids rest flat on a level steel bench and nothing touches them, so they stay put; laser pick-guide systems scan a constant-width red line and can animate its radius, so the pick ring can expand from the lid centre and stay lit while the pick is pending.",
+      "answer_preservation": "Every lid keeps its recovered footprint and hue, so which lid is the next size up, the same shape and the next colour is unchanged; the laser ring follows the fitted circle track exactly, so the same lid ends up circled at the same moment.",
+      "distinct_from": "Only laser-guided pick on a steel bench with 3D moulded lids and an oblique view; ledger warehouse worlds are floor-level (G-167 warehouse_tape, O-39 warehouse_aisles, G-21 warehouse_door, G-12 container_slots, G-168 packing_crates) and none are a kitting bench."
+    },
+    {
+      "index": 2,
+      "key": "g131_finds_store_glass_counters",
+      "world": "archaeology finds-processing table in a museum store",
+      "world_category": "museum_heritage",
+      "setting": "Museum archaeology store: excavated opaque-glass gaming counters, tesserae and triangular inlay pieces are laid on a conservation foam sheet, the catalogued size series along the back and the unsorted finds in a row nearer the camera; the photography rig's downward projector rings the next find in the series to be photographed. Frame spans ~40 cm (pieces ~8-32 mm).",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool diffuse LED ceiling panels in a windowless store, even and low-contrast",
+        "hdri_hint": "vintage_measuring_lab",
+        "time": "day"
+      },
+      "ground": {
+        "description": "sheet of pale grey closed-cell conservation foam (Plastazote), fine cell texture",
+        "material_hint": "plastic|foam (Plastic010, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "archetype": "tile",
+          "description": "square opaque blue glass tessera",
+          "material_hint": "opaque blue Roman glass paste, matte weathered surface (no specular glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "footprint = recovered polygon; the 20 px size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_square_red",
+          "archetype": "tile",
+          "description": "square opaque red glass tessera",
+          "material_hint": "opaque red Roman glass paste, matte weathered surface (no specular glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "footprint = recovered polygon; the 20 px size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_disc_blue",
+          "archetype": "coin_token",
+          "description": "round opaque blue glass gaming counter",
+          "material_hint": "opaque blue Roman glass paste, matte weathered surface (no specular glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "footprint = recovered polygon; the 20 px size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_disc_red",
+          "archetype": "coin_token",
+          "description": "round opaque red glass gaming counter",
+          "material_hint": "opaque red Roman glass paste, matte weathered surface (no specular glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "footprint = recovered polygon; the 20 px size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_disc_green",
+          "archetype": "coin_token",
+          "description": "round opaque green glass gaming counter",
+          "material_hint": "opaque green Roman glass paste, matte weathered surface (no specular glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "footprint = recovered polygon; the 20 px size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_triangle_blue",
+          "archetype": "tile",
+          "description": "triangular opaque blue glass opus-sectile inlay piece",
+          "material_hint": "opaque blue Roman glass paste, matte weathered surface (no specular glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "keep the apex-up orientation of the polygon, flat top (never a sloped wedge); no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_triangle_red",
+          "archetype": "tile",
+          "description": "triangular opaque red glass opus-sectile inlay piece",
+          "material_hint": "opaque red Roman glass paste, matte weathered surface (no specular glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "keep the apex-up orientation of the polygon, flat top (never a sloped wedge); no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_triangle_green",
+          "archetype": "tile",
+          "description": "triangular opaque green glass opus-sectile inlay piece",
+          "material_hint": "opaque green Roman glass paste, matte weathered surface (no specular glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "keep the apex-up orientation of the polygon, flat top (never a sloped wedge); no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_answer_ring",
+          "archetype": "custom:projected_light_ring",
+          "description": "red ring cast by the documentation rig's downward digital projector around the next find in the series",
+          "material_hint": "emissive red projected light, constant stroke, falls on foam and glass alike",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "emissive film conformed onto the top surfaces from directly above (+0.5 mm), rebuilt per frame from the fitted circle track, own pass_index, drawn over the candidate it circles; no volumetric beam, bloom <= 2 px; a digital/galvo source keeps the ~7 px stroke constant at every radius"
+        }
+      ],
+      "structure_map": "none in the abstract; the foam sheet edge and the rig column stay outside the frame",
+      "dressing": [
+        "grey acid-free finds boxes with blank cream labels beyond the top margin",
+        "stainless conservation tweezers on a grey sponge",
+        "black-and-white photographic scale bar at the outer margin",
+        "clear polythene finds bags with white write-on panels"
+      ],
+      "affordance": "Glass finds lie flat and still on a level foam sheet; a documentation projector is a digital projector that draws a fixed-width ring at any radius, so the ring can open from a point over ~0.8 s and hold on top of the find it marks.",
+      "answer_preservation": "Every find sits on its recovered footprint in its own hue, so the +20 px size ladder, the shape class and the colour cycle are untouched; the projected ring follows the fitted circle track onto the same candidate at the same frames.",
+      "distinct_from": "Only heritage store scene in the family and the only glass finds; not O-45 museum_exhibit or G-22 museum_tiles (tiles/exhibit, no series or projection), not G-43's night projection show on a Roman house, not G-39's philatelic drawer."
+    },
+    {
+      "index": 3,
+      "key": "g131_sail_loft_patches",
+      "world": "sailmaker's loft floor under a ceiling layout projector",
+      "world_category": "water_marine_ice",
+      "setting": "Sailmaker's loft: colour-coded dacron reinforcement patches for a racing-dinghy sail are laid on the sanded loft floor, the pattern series along the back in ascending size and cut stock in a row nearer the camera; the ceiling layout projector the loft uses to project panel outlines onto the floor rings the patch to cut next. Frame spans ~2 m of floor (patches ~4-16 cm).",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "soft overcast daylight from shaded roof lights, low contrast so the projection reads",
+        "hdri_hint": "storeroom",
+        "time": "day"
+      },
+      "ground": {
+        "description": "sanded pale maple loft floor, matte oiled finish, fine grain",
+        "material_hint": "wood (Wood062, roughness >= 0.6)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "archetype": "tile",
+          "description": "square blue dacron sail reinforcement patch",
+          "material_hint": "stiff resinated blue sailcloth, fine woven texture, heat-cut edge with no fray",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "footprint = recovered polygon; the 20 px size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_square_red",
+          "archetype": "tile",
+          "description": "square red dacron sail reinforcement patch",
+          "material_hint": "stiff resinated red sailcloth, fine woven texture, heat-cut edge with no fray",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "footprint = recovered polygon; the 20 px size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_disc_blue",
+          "archetype": "tile",
+          "description": "round blue dacron batten-pocket patch",
+          "material_hint": "stiff resinated blue sailcloth, fine woven texture, heat-cut edge with no fray",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "footprint = recovered polygon; the 20 px size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_disc_red",
+          "archetype": "tile",
+          "description": "round red dacron batten-pocket patch",
+          "material_hint": "stiff resinated red sailcloth, fine woven texture, heat-cut edge with no fray",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "footprint = recovered polygon; the 20 px size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_disc_green",
+          "archetype": "tile",
+          "description": "round green dacron batten-pocket patch",
+          "material_hint": "stiff resinated green sailcloth, fine woven texture, heat-cut edge with no fray",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "footprint = recovered polygon; the 20 px size ladder is the answer, no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_triangle_blue",
+          "archetype": "tile",
+          "description": "triangular blue dacron corner reinforcement patch",
+          "material_hint": "stiff resinated blue sailcloth, fine woven texture, heat-cut edge with no fray",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "keep the apex-up orientation of the polygon, flat top (never a sloped wedge); no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_triangle_red",
+          "archetype": "tile",
+          "description": "triangular red dacron corner reinforcement patch",
+          "material_hint": "stiff resinated red sailcloth, fine woven texture, heat-cut edge with no fray",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "keep the apex-up orientation of the polygon, flat top (never a sloped wedge); no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_triangle_green",
+          "archetype": "tile",
+          "description": "triangular green dacron corner reinforcement patch",
+          "material_hint": "stiff resinated green sailcloth, fine woven texture, heat-cut edge with no fray",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "keep the apex-up orientation of the polygon, flat top (never a sloped wedge); no bevel wider than 1 px on the 21 px pieces"
+        },
+        {
+          "element": "e_answer_ring",
+          "archetype": "custom:projected_light_ring",
+          "description": "red ring from the loft's ceiling layout projector around the patch to cut next",
+          "material_hint": "emissive red projected light, constant stroke, falls on timber floor and sailcloth",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "emissive film conformed onto the top surfaces from directly above (+0.5 mm), rebuilt per frame from the fitted circle track, own pass_index, drawn over the candidate it circles; no volumetric beam, bloom <= 2 px; a digital/galvo source keeps the ~7 px stroke constant at every radius"
+        }
+      ],
+      "structure_map": "none in the abstract; no panel seams or pencil lines inside the play area",
+      "dressing": [
+        "rolls of white sailcloth on a rack beyond the far margin",
+        "grey canvas sail bag at a corner",
+        "stainless hand fid and a white rope coil at the edge",
+        "grey hot-knife cutter unplugged on the floor outside the play area"
+      ],
+      "affordance": "Stiff sailcloth patches lie flat and still on a level loft floor; a layout projector draws its graphics at a fixed stroke width, so the marking ring can open from the patch centre and hold on top of it.",
+      "answer_preservation": "Each patch is cut to its recovered footprint in its dyed hue, so size step, shape class and colour cycle are unchanged, and the ring follows the fitted circle's centre, radius and timing onto the same candidate.",
+      "distinct_from": "Only marine-trade world in the family and the only timber ground; not O-18 pool_surface/aquarium_tank or G-169 mooring_ropes, and not any quilting or textile-table world (G-25)."
+    },
+    {
+      "index": 4,
+      "key": "g131_window_seat_applique",
+      "world": "bay-window seat cushion with shaped coloured appliqué patches",
+      "world_category": "domestic_indoor",
+      "setting": "A long bay-window seat cushion in a living room at dusk carries a row of felt appliqué patches growing in size along the back and a choice row nearer the room, under a ceiling smart projector lamp that plays pattern games on the cushion.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft dusk window light fading, with the ceiling projector lamp dominant on the cushion",
+        "hdri_hint": "lythwood_lounge",
+        "time": "dusk"
+      },
+      "ground": {
+        "description": "taut pale oatmeal linen cushion cover with a fine weave and no piping inside the play area",
+        "material_hint": "fabric (linen, matte, pale oatmeal)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "archetype": "tile",
+          "description": "square felt appliqué patch stitched flat in blue",
+          "material_hint": "dense short-pile blue wool felt, flat, edge stitching in matching thread",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon and the 20 px size ladder is the answer, so no bevel, seam or rim wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_square_red",
+          "archetype": "tile",
+          "description": "square felt appliqué patch stitched flat in red",
+          "material_hint": "dense short-pile red wool felt, flat, edge stitching in matching thread",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon and the 20 px size ladder is the answer, so no bevel, seam or rim wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_disc_blue",
+          "archetype": "tile",
+          "description": "round felt appliqué patch stitched flat in blue",
+          "material_hint": "dense short-pile blue wool felt, flat, edge stitching in matching thread",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon and the 20 px size ladder is the answer, so no bevel, seam or rim wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_disc_red",
+          "archetype": "tile",
+          "description": "round felt appliqué patch stitched flat in red",
+          "material_hint": "dense short-pile red wool felt, flat, edge stitching in matching thread",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon and the 20 px size ladder is the answer, so no bevel, seam or rim wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_disc_green",
+          "archetype": "tile",
+          "description": "round felt appliqué patch stitched flat in green",
+          "material_hint": "dense short-pile green wool felt, flat, edge stitching in matching thread",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon and the 20 px size ladder is the answer, so no bevel, seam or rim wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_triangle_blue",
+          "archetype": "tile",
+          "description": "triangular felt appliqué patch stitched flat in blue",
+          "material_hint": "dense short-pile blue wool felt, flat, edge stitching in matching thread",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Keep the apex-up orientation of the recovered polygon with a flat top, and no edge detail wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_triangle_red",
+          "archetype": "tile",
+          "description": "triangular felt appliqué patch stitched flat in red",
+          "material_hint": "dense short-pile red wool felt, flat, edge stitching in matching thread",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Keep the apex-up orientation of the recovered polygon with a flat top, and no edge detail wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_triangle_green",
+          "archetype": "tile",
+          "description": "triangular felt appliqué patch stitched flat in green",
+          "material_hint": "dense short-pile green wool felt, flat, edge stitching in matching thread",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Keep the apex-up orientation of the recovered polygon with a flat top, and no edge detail wider than 1 px on the 21 px pieces."
+        },
+        {
+          "element": "e_answer_ring",
+          "archetype": "custom:projected_light_ring",
+          "description": "red ring cast by the ceiling smart projector lamp onto the chosen patch",
+          "material_hint": "emissive red projected light, constant stroke width, falls on linen and felt alike",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Emissive film conformed onto the top surfaces from directly above (+0.5 mm), rebuilt per frame from the fitted circle track with its own pass_index and drawn over the candidate it circles, with no volumetric beam, bloom of at most 2 px and a constant ~7 px stroke at every radius."
+        }
+      ],
+      "structure_map": "None in the abstract; the cushion top between and around the rows is plain linen.",
+      "dressing": [
+        "grey knitted throw folded at the cushion end",
+        "white window-frame edge beyond the margin",
+        "charcoal scatter pillow in a far corner"
+      ],
+      "affordance": "Sewn appliqué patches are fixed to the cushion so nothing moves, and a smart projector lamp draws a ring graphic that opens from a point to full size and holds over the patch.",
+      "answer_preservation": "Each patch occupies its recovered footprint in its own hue, so the size steps, shape class and colour cycle are untouched, and the projected ring follows the recovered circle track.",
+      "distinct_from": "The only home-furnishing world in this card, soft felt on linen rather than acrylic on a desk, lids on steel, glass on foam or sailcloth on timber."
+    }
+  ],
+  "plugin": {
+    "needed": true,
+    "reason": "(1) Recovery plugin: amodal frame-0 static shapes plus a parametric ring track (centre, r(f), ~7 px stroke) that is extrapolated while the red ring is hidden inside a same-red candidate and split from the red answer it touches - generic colour/connectivity recovery either punches the ring through the blue answer or merges it with the red one. (2) Render plugin custom:projected_light_ring: no archetype draws an annotation of light ON TOP of other objects with its own pass_index; decal_paint lies on the ground and would be hidden under the circled candidate while the ring grows (00000: ring fully inside the 81 px square for frames 5-20, a presence-gate failure) and at its final corners. Implement as an emissive film shrink-wrapped onto top surfaces from directly above (+0.5 mm), rebuilt per frame from the fitted circle, no volumetric beam."
+  },
+  "risks": [
+    "Presence/placement gates for the ring must use the fitted parametric track, not visible red pixels; otherwise 00001 (ring hidden in the red disc until ~f20) reads as a presence mismatch when the render shows the projected ring from f5.",
+    "The ring shares the exact red of the red sequence items and red candidates; an evaluator that thresholds red may pick up red objects as well as the ring - unchanged from the abstract, but no dressing may be saturated red, green or blue, and grounds stay neutral (grey PU, galvanised steel, grey foam, pale maple, white laminate).",
+    "Physical red light over a blue candidate would read dark magenta; the ring is rendered emission-dominant so the colour gate reads red - the reviewer may see it as slightly brighter than a real projection.",
+    "The smallest figures are 21 px (triangle 211 px area): bevels, felt fuzz, rims or knurling wider than ~1 px will fail the silhouette gate (tile >= 0.75); 3D lids/desserts use height_rule low and oblique_low stays within 12 degrees to limit parallax.",
+    "Triangles are apex-up isosceles; prism/tile must keep the polygon orientation, and the prism archetype must be flat-topped (not a sloped wedge) or its top-down footprint shrinks.",
+    "Size is the answer (20 px steps); any per-object scale jitter from the dressing/material seed must be disabled for bound layers.",
+    "No daylight-outdoor domain: a projected or laser ring washes out in direct sun, so outdoor staging is limited to the night slab.",
+    "Tier T3 (abstract sequence relation): this family is a predicted-null negative control; realism here is decoration, not a target.",
+    "Dressing must stay in the outer ~12% margins; the empty band between the two rows (y ~330-690) is part of the play area and stays bare ground.",
+    "HDRI and PBR names in hints come from configs/bench500/asset_index.json; keep HDRI strength low so no specular glare lands on the play area, and keep projector emission above ambient in the daylight loft."
+  ]
+}

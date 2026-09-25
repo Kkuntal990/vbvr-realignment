@@ -1,0 +1,199 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "laundry_room",
+ "catalogue_id": "N03",
+ "scale": {
+  "m_per_unit_nominal": 0.35,
+  "frame_m": [
+   1.435,
+   5.74
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Tiles138",
+   "value_target_l": 16.0,
+   "roughness": 0.5,
+   "tile_m": 0.6,
+   "note": "terracotta quarry tiles -- Tiles138 (measured L* 22.6) tinted to L* 16, gain x0.57"
+  },
+  "P": {
+   "pbr": "Terrazzo004",
+   "value_target_l": 87.0,
+   "roughness": 0.5,
+   "tile_m": 2.0,
+   "note": "pale vinyl sheet with a welded seam -- Terrazzo004 (measured L* 86.1) tinted to L* 87, gain x1.03"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": "doormat"
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Wood062",
+   "value_target_l": 34,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "slab",
+   "on": "ground",
+   "side": "left",
+   "width": 0.35,
+   "height": 0.02,
+   "offset": 0.3,
+   "rgb": [
+    164,
+    160,
+    154
+   ],
+   "note": "a ledge / shelf board running down the left margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:candle",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "peg basket",
+   "radius": 0.075,
+   "height": 0.549,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:mug",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "detergent bottle",
+   "radius": 0.116,
+   "height": 0.257
+  },
+  {
+   "model": "proc:wood_block",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "folded towel stack",
+   "size": 0.343,
+   "height": 0.343,
+   "tall": true,
+   "min_out": 0.6
+  }
+ ],
+ "wear": [
+  "oil_stain:margin",
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "art_studio",
+   "glasshouse_interior"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "bucket",
+  "doormat",
+  "soap_bar"
+ ],
+ "mechanisms": [
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "slide",
+    "rest"
+   ]
+  },
+  {
+   "name": "under_top_magnet",
+   "motions": [
+    "any_planar"
+   ]
+  },
+  {
+   "name": "tilt_of_the_top",
+   "motions": [
+    "roll",
+    "settle"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a utility room floor between machine and basket (domestic). Scaffolded from the natural-2500 environment vocabulary; tone note 'P/D'."
+}

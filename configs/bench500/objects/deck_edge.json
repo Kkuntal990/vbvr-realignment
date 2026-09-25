@@ -1,0 +1,122 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "deck_edge",
+ "name": "stage deck edge",
+ "kind": "structure",
+ "build": {
+  "kind": "param",
+  "archetype": "rod_rail",
+  "recipe": "swept square section on the layer's exact line, 0.05 x 0.05 m, black-painted timber matte",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "rect|line",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "rect|line",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "line|rect",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "width",
+  "nominal": 0.05,
+  "min": 0.04,
+  "max": 0.08,
+  "variability": "continuous"
+ },
+ "height_ratio": 1.0,
+ "colour": {
+  "colourable": false,
+  "region": "body",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 0.95,
+   "side": 1.0
+  },
+  "finish": "matte",
+  "roughness": 0.7,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "achromatic",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": false,
+  "rotate": false,
+  "scale": false,
+  "recolour": false,
+  "appear": false,
+  "vanish": false,
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "structure",
+  "static",
+  "background"
+ ],
+ "envs": [
+  "theatre_stage"
+ ],
+ "frame_m": [
+  3.0,
+  14.0
+ ],
+ "default_rgb": [
+  34,
+  34,
+  34
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": 0.7,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null,
+  "derived": [
+   "anchor",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "theatre_stage structure binding; the O-22 B platform in the side view."
+}

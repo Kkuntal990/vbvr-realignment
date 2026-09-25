@@ -1,0 +1,459 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-31",
+  "split": "In-Domain_50",
+  "generator": "G-31_directed_graph_navigation_data-generator",
+  "task": "Find the minimum-step path from the green start node to the red goal node using only edges in their arrow direction, then move the blue triangular agent along it node by node.",
+  "reasoning_type": "graph path planning (shortest directed path / BFS over a one-way node-link network)",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_agent_blue",
+      "abstract": "blue filled upward-pointing triangle agent, about 26x24 px (340-380 px2), drawn on top of everything",
+      "rgb_hint": [
+        12,
+        12,
+        252
+      ],
+      "shape_class": "triangle",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1 in every sample"
+    },
+    {
+      "id": "e_node_start_green",
+      "abstract": "green filled node disc (radius about 28 px) with a thin black outline; the start node, where the agent begins",
+      "rgb_hint": [
+        12,
+        132,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in every sample"
+    },
+    {
+      "id": "e_node_goal_red",
+      "abstract": "red filled node disc (radius about 28 px) with a thin black outline; the goal node, where the agent ends",
+      "rgb_hint": [
+        252,
+        12,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in every sample"
+    },
+    {
+      "id": "e_node_neutral",
+      "abstract": "white-filled intermediate node disc (radius about 28 px); fill (255,255,255) is nearly the off-white background (251,253,250), so it reads only through its black outline",
+      "rgb_hint": [
+        255,
+        255,
+        255
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "2-4 per sample (00000: 2, 00001: 4, 00002: 2, 00003: 4, 00004: 3)"
+    },
+    {
+      "id": "e_node_rims",
+      "abstract": "thin (1-2 px) black circle outline around every node, green and red included",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "ring",
+      "role": "structure",
+      "answer_bearing": true,
+      "count": "one per node, 4-6 per sample (4, 6, 4, 6, 5)"
+    },
+    {
+      "id": "e_edges",
+      "abstract": "thin (1-2 px) black straight directed edge lines running from rim to rim; edges cross each other with no junction at the crossing",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "line",
+      "role": "structure",
+      "answer_bearing": true,
+      "count": "about 6-8 per sample"
+    },
+    {
+      "id": "e_arrowheads",
+      "abstract": "filled black arrowhead triangle (about 20 px long, 150-175 px2) at the target end of each edge, tip touching the target node's rim; gives the edge direction",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "arrow",
+      "role": "annotation_info",
+      "answer_bearing": true,
+      "count": "one per edge, about 6-8 per sample; two can overlap where edges share a target node (00003)"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Only the blue triangle moves. It holds on the green node for the first 5-6 frames, then translates in a straight line along each edge of the shortest directed path at constant speed, about 9-10 frames per edge whatever the edge length. It passes through each intermediate node (stopped there for a single frame) and holds on the red node for the last 5-6 frames. It never rotates. Sample 00000 (40 frames) takes 3 steps through 2 white nodes (green, lower-right white, lower-left white, red). Samples 00001-00004 (20 frames each) take a single direct edge from green to red. Nodes, edges and arrowheads are static: nothing appears, vanishes or changes colour. The agent is painted over the green disc at the start, the red disc at the end, and the edges and arrowheads it crosses. Clips are 1024x1024 at 10 fps with an off-white uniform background, and the graph spans most of the frame (content bbox as wide as x 136-894, y 88-951).",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "graph_parse: split the single connected black static layer into (a) node rim circles (centre, r about 28-29 px), (b) straight edge segments from rim to rim at 1-2 px width, where crossings are not junctions, and (c) filled arrowhead triangles, each with its pointing direction and target node; overlapping arrowheads at a shared target must be separated",
+      "fill_ring_holes: neutral node interiors (255,255,255) are within colour tolerance of the background (251,253,250); recover each neutral node as a filled disc bounded by its rim so it can bind to e_node_neutral",
+      "de_occlusion: the agent covers the green disc (opening hold), the red disc (closing hold) and any edge or arrowhead it crosses; complete these as static layers (per-pixel mode over frames) instead of emitting fragment tracks",
+      "rigid_translation_track: the agent is one rigid triangle with zero rotation; record its per-frame centre, which lies on edge centrelines and on node centres at stops, and the node sequence it visits",
+      "thin_line_masks: anti-aliased 1-2 px lines need a low-threshold mask plus centreline segments so rope_line, rod_rail and groove can be swept at the recovered width"
+    ],
+    "notes": "The generic colour+connectivity pass returns one black component (rims+edges+arrowheads), no layer at all for neutral node fills, and green/red layers fragmented by the agent. Round trip may still pass, but binding cannot: separate archetypes for edges, rims and arrowheads, and a solid neutral node object, all need the graph parse. Palette hints are quantised; actual colours are about (0,2,0) black, (0,128,0) green, (255,0,0) red, (0,0,255) blue."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g31_airjet_wafer_table",
+      "world": "air-bearing substrate transport table in a solar-cell fab",
+      "world_category": "electronics_tech",
+      "setting": "cleanroom process bay: a large air-bearing transport table floats thin solar-cell substrates on a micro-porous deck, and narrow one-way jet lanes carry them between vacuum centring chucks",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool, even white LED ceiling panels, near-shadowless; no yellow lithography light",
+        "hdri_hint": "hospital_room_2 (neutral clinical interior)",
+        "time": "day"
+      },
+      "ground": {
+        "description": "seamless matte pale-grey anodised aluminium air-bearing deck, micro-perforated with sub-pixel holes",
+        "material_hint": "anodised aluminium (Metal046A / Metal007, pale grey, roughness 0.45)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_agent_blue",
+          "archetype": "tile",
+          "description": "blue triangular solar-cell offcut floating on the air film",
+          "material_hint": "deep-blue silicon-nitride anti-reflection-coated silicon, unmetallised (no busbars), faint sheen",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Thin wafer. The lane's symmetric jets apply no torque, so it keeps its fixed orientation."
+        },
+        {
+          "element": "e_node_start_green",
+          "archetype": "coin_token",
+          "description": "green-anodised aluminium vacuum centring chuck, flush with the deck",
+          "material_hint": "green anodised aluminium with a fine vacuum-groove pattern",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_node_goal_red",
+          "archetype": "coin_token",
+          "description": "red-anodised aluminium vacuum centring chuck, flush with the deck",
+          "material_hint": "red anodised aluminium with a fine vacuum-groove pattern",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_node_neutral",
+          "archetype": "coin_token",
+          "description": "white alumina-ceramic vacuum centring chuck, flush with the deck",
+          "material_hint": "matte white alumina ceramic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Pale neutral, never tinted. Its contrast with the deck comes from the black collar."
+        },
+        {
+          "element": "e_node_rims",
+          "archetype": "ring_hoop",
+          "description": "black anodised clamping collar around each chuck",
+          "material_hint": "matte black anodised aluminium",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Near-black neutral, kept at the recovered 1-2 px ring width."
+        },
+        {
+          "element": "e_edges",
+          "archetype": "groove",
+          "description": "narrow black jet-slot lane machined into the deck from collar to collar",
+          "material_hint": "slot with blackened interior",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Slot width equals the recovered 1-2 px. Crossing lanes simply intersect in the deck."
+        },
+        {
+          "element": "e_arrowheads",
+          "archetype": "decal_paint",
+          "description": "laser-etched, blackened flow-direction arrow tip at each lane's arrival end",
+          "material_hint": "black laser-marked anodising",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Information mark. Use the exact mask; the tip must stay sharp and legible."
+        }
+      ],
+      "structure_map": "The black node-link structure becomes machined table features: jet-slot lanes (edges), black clamping collars (node rims) and laser-etched arrow tips (edge direction).",
+      "dressing": [
+        "grey wafer cassettes on a stainless load port along the table's far border, outside the play area",
+        "brushed stainless table rail and a grey emergency-stop bar at the frame edge",
+        "a grey ESD tool tray and tweezers at one corner"
+      ],
+      "affordance": "On an air bearing a thin substrate is effectively frictionless. Angled jets in a lane push it along that lane at steady speed without turning it, and the vacuum chuck at the lane's end catches and centres it until the next lane's jets release it. The jets blow only one way, so no lane can carry a substrate backwards.",
+      "answer_preservation": "Chucks, collars, lanes and arrow tips sit on the recovered node discs, rims, edge segments and arrowheads, and the offcut follows the recovered agent track frame by frame. It therefore visits exactly the abstract node sequence (green chuck, any intermediate white chucks, red chuck), ends centred on the red chuck, and keeps blue, green and red hues.",
+      "distinct_from": "The family's only fab/cleanroom world (machined aluminium deck, cool LED, top-down). No ledger domain uses an air-bearing or semiconductor table; the nearest, pcb_shield_can (O-15), is a static PCB enclosure for a bounce task."
+    },
+    {
+      "index": 1,
+      "key": "g31_ops_room_plotting_table",
+      "world": "wartime operations-room plotting table re-enacted in a military museum",
+      "world_category": "museum_heritage",
+      "setting": "A restored operations room in a military history museum. The large plotting table carries a route network of black cords between round sector counters; during the automated re-enactment a hidden magnetic carriage under the table glides the blue raid plaque along the one-way plotted routes.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "dim period room, neutral-white conservation spots over the table from the gallery ceiling, the room edges in shadow; no coloured light",
+        "hdri_hint": "indoor_museum_dim_neutral",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "matte pale grey painted sea area of the plotting map, uniform, with no grid lines, coastlines or lettering inside the play area",
+        "material_hint": "painted_board_matte_pale_grey",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_agent_blue",
+          "archetype": "prism",
+          "description": "blue enamelled steel triangular raid plaque with a felt base, pulled by the magnet carriage beneath the table",
+          "material_hint": "glossy blue vitreous enamel on thin steel, plain face",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "about 3 mm thick so the oblique view keeps its silhouette inside the recovered triangle; a two-pole carriage magnet keeps it from turning; no printed heading"
+        },
+        {
+          "element": "e_node_start_green",
+          "archetype": "coin_token",
+          "description": "green enamel sector counter lying flat on the map",
+          "material_hint": "green vitreous enamel on steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_node_goal_red",
+          "archetype": "coin_token",
+          "description": "red enamel sector counter lying flat",
+          "material_hint": "red vitreous enamel on steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_node_neutral",
+          "archetype": "coin_token",
+          "description": "white enamel waypoint counter lying flat",
+          "material_hint": "white vitreous enamel on steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "reads against the pale grey map through its black rim"
+        },
+        {
+          "element": "e_node_rims",
+          "archetype": "ring_hoop",
+          "description": "black enamel border ring round each counter",
+          "material_hint": "matte black enamel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "kept at the recovered 1-2 px ring width"
+        },
+        {
+          "element": "e_edges",
+          "archetype": "rope_line",
+          "description": "thin black waxed plotting cord stretched flat and taut from counter to counter",
+          "material_hint": "matte black waxed linen cord",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "where cords cross one lies over the other; there is no counter at a crossing"
+        },
+        {
+          "element": "e_arrowheads",
+          "archetype": "tile",
+          "description": "black enamelled steel arrow tab laid flat at each cord's arrival end",
+          "material_hint": "matte black enamel, sharp point, bevel at most 0.5 px",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Information mark: exact triangle footprint; overlapping tabs at a shared counter stay separate"
+        }
+      ],
+      "structure_map": "The route network becomes the plotting-table furniture: black waxed cords for the routes, black enamel rims on the counters and black enamel arrow tabs marking each route's direction.",
+      "dressing": [
+        "the table's dark oak border along the frame edge",
+        "wooden plotting rakes laid in a rack beyond the table edge",
+        "a grey Bakelite telephone and a blank clipboard at a corner outside the play area"
+      ],
+      "affordance": "A magnet carriage under a thin table top drags a steel-backed plaque in straight lines at steady speed and parks it over a counter, and a plaque dragged by two poles cannot turn. Cords and counters lie flat, so the plaque slides over crossings and onto a counter. The re-enactment follows only the arrowed routes, which is the one-way rule.",
+      "answer_preservation": "Counters, rims, cords and arrow tabs sit on the recovered node, rim, edge and arrowhead footprints, and the plaque follows the recovered agent track, so it visits the abstract node sequence and ends on the red counter with blue, green and red hues kept.",
+      "distinct_from": "The family's only museum world: a dim period operations room seen obliquely. Replaces a magnetic board-game domain that paraphrased G-16's self-moving robotic board-game table. Unlike the ledger's museum_exhibit (O-45), museum_tiles (G-22) and science_museum (O-32/O-62), it is a plotted route network with a moving marker."
+    },
+    {
+      "index": 2,
+      "key": "g31_canal_junction_barge",
+      "world": "canal junction network with one-way arrows and a small autonomous barge",
+      "world_category": "water_marine_ice",
+      "setting": "A drone looks straight down on a shallow clear-water canal junction basin whose pale stone bed carries painted black one-way lane lines between round coloured junction markers, and a small blue triangular autonomous barge follows the shortest permitted lane sequence on the surface.",
+      "camera": "top_down",
+      "lighting": {"mood": "bright overcast daylight with soft shadows, no sun glints or sky reflections over the play area", "hdri_hint": "outdoor_overcast", "time": "midday"},
+      "ground": {"description": "pale cream limestone basin bed seen through a few centimetres of still clear water, no ripples, weed or joints inside the play area", "material_hint": "limestone_pale_underwater", "keep_colour": false},
+      "element_map": [
+        {"element": "e_agent_blue", "archetype": "prism", "description": "small blue triangular autonomous barge with hidden azimuth thrusters", "material_hint": "matte blue painted steel hull, plain deck", "colour_rule": "keep_hue", "height_rule": "low", "notes": "thrusters translate it in any direction without yaw"},
+        {"element": "e_node_start_green", "archetype": "coin_token", "description": "green enamelled round junction marker set in the basin bed", "material_hint": "green vitreous enamel on steel under water", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_node_goal_red", "archetype": "coin_token", "description": "red enamelled round junction marker set in the basin bed", "material_hint": "red vitreous enamel on steel under water", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_node_neutral", "archetype": "coin_token", "description": "white enamelled round junction marker set in the basin bed", "material_hint": "white vitreous enamel on steel under water", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "separated from the pale bed by its black rim"},
+        {"element": "e_node_rims", "archetype": "ring_hoop", "description": "black cast-iron edge ring round each junction marker", "material_hint": "matte black cast iron", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_edges", "archetype": "decal_paint", "description": "thin black painted lane line on the basin bed running marker to marker", "material_hint": "matte black underwater marking paint", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "crossing lines simply overlap; the barge passes above them"},
+        {"element": "e_arrowheads", "archetype": "decal_paint", "description": "black painted one-way arrowhead on the bed at each lane's arrival end", "material_hint": "matte black underwater marking paint", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "Information mark: exact triangle footprint"}
+      ],
+      "structure_map": "Painted bed lines are the edges, cast-iron rings edge the junction markers, and painted arrowheads give each lane's one-way direction.",
+      "dressing": ["grey stone canal coping with iron mooring rings along the frame edge", "a moored grey narrowboat outside the play area", "a lock gate beam beyond the far border"],
+      "affordance": "Azimuth thrusters let the barge hold station, move straight at steady speed in any direction without turning and pause over a junction marker, and the painted marks lie below it so it passes over crossings while its controller allows each lane only in its arrow direction.",
+      "answer_preservation": "Markers, rings, lines and arrowheads occupy the recovered node, rim, edge and arrowhead footprints and the barge follows the recovered agent track, so it visits the same junctions in the same order and ends over the red marker with hues kept.",
+      "distinct_from": "The family's only canal world, unlike the air-bearing wafer table, museum plotting table, theatre stage wagon and dairy cow-track network."
+    },
+    {
+      "index": 3,
+      "key": "g31_trackless_stage_wagon",
+      "world": "theatre stage with trackless automated scenery wagons",
+      "world_category": "hospitality_venue",
+      "setting": "a proscenium theatre stage at a night-time technical rehearsal: a trackless automated prop wagon follows flush guide strips in the dance floor between low spike pucks that mark its positions",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "night; neutral white LED work lights from the grid above, dark auditorium beyond; no colour gels, no haze",
+        "hdri_hint": "theater_01",
+        "time": "night"
+      },
+      "ground": {
+        "description": "light grey matte vinyl dance floor (Marley), its seams hidden under the wings outside the play area",
+        "material_hint": "matte vinyl (Rubber004 / Plastic010, light grey)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_agent_blue",
+          "archetype": "prism",
+          "description": "blue triangular trackless prop wagon: a low motorised platform whose omni wheels are hidden under a skirt",
+          "material_hint": "blue satin-painted plywood deck and skirt",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Omni wheels let it translate without turning. Keep it low for the oblique view."
+        },
+        {
+          "element": "e_node_start_green",
+          "archetype": "coin_token",
+          "description": "green-painted low plywood spike puck marking the wagon's opening position",
+          "material_hint": "green satin floor paint on birch ply",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_node_goal_red",
+          "archetype": "coin_token",
+          "description": "red-painted low plywood spike puck marking the wagon's final position",
+          "material_hint": "red satin floor paint on birch ply",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_node_neutral",
+          "archetype": "coin_token",
+          "description": "unpainted pale birch-ply spike puck marking an intermediate position",
+          "material_hint": "pale sanded birch plywood, clear matte sealer",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Pale neutral; no warm stain that could drift toward red."
+        },
+        {
+          "element": "e_node_rims",
+          "archetype": "ring_hoop",
+          "description": "black cloth gaffer tape wrapped around each puck's edge",
+          "material_hint": "matte black gaffer tape",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_edges",
+          "archetype": "rod_rail",
+          "description": "flush black guide strip (guide wire in a thin black aluminium channel) set into the dance floor, puck to puck",
+          "material_hint": "matte black anodised aluminium channel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Crossing strips are joined flush and the wagon rolls over them; a crossing is not a stopping mark."
+        },
+        {
+          "element": "e_arrowheads",
+          "archetype": "decal_paint",
+          "description": "black spike-tape arrowhead cut and taped at each guide strip's arrival end",
+          "material_hint": "matte black cloth spike tape",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Information mark. Use the exact mask; a sharp cut point."
+        }
+      ],
+      "structure_map": "Guide strips become the edges, black gaffer tape edges each spike puck, and taped spike-tape arrowheads show the direction each strip is run.",
+      "dressing": [
+        "a ghost light on its stand in the downstage wing, outside the play area and aimed away from it",
+        "black flight cases and a coiled grey cable run along the wings at the frame border",
+        "the edge of the proscenium with footlight housings along one frame edge"
+      ],
+      "affordance": "The automation desk drives trackless stage wagons on omni wheels along a guide wire in the floor. They glide sideways as easily as forwards, so the wagon moves straight along any strip without turning and parks centred on a spike puck. The cue sheet runs each strip in one direction only, marked by its taped arrowhead.",
+      "answer_preservation": "Pucks, tape rims, strips and taped arrowheads lie on the recovered node, rim, edge and arrowhead footprints, and the wagon follows the recovered agent track. It therefore makes the abstract sequence of moves and finishes on the red puck, with all hues kept.",
+      "distinct_from": "The family's only performance-venue world and its night scene (grey vinyl, work lights, oblique from the grid). Ledger theatre_curtain (G-21) is a curtain reveal, not a floor route network."
+    },
+    {
+      "index": 4,
+      "key": "g31_dairy_feed_pusher_tracks",
+      "world": "dairy-farm one-way cow-track network with a triangular feed-pushing robot",
+      "world_category": "garden_farm",
+      "setting": "An empty dairy yard's pale concrete slab carries black rubber one-way track strips between round coloured station mats, and a low blue triangular feed-pushing robot follows the minimum-step route along the strips in their arrow direction.",
+      "camera": "top_down",
+      "lighting": {"mood": "soft diffuse daylight through a translucent barn roof, even and neutral", "hdri_hint": "indoor_barn_diffuse", "time": "day"},
+      "ground": {"description": "pale light-grey smooth concrete yard slab, clean and dry, no grooves, dung or straw inside the play area", "material_hint": "concrete_pale_smooth", "keep_colour": false},
+      "element_map": [
+        {"element": "e_agent_blue", "archetype": "extruded_slab", "description": "low blue triangular feed-pushing robot on hidden omni-wheels", "material_hint": "matte blue powder-coated steel shell, plain top", "colour_rule": "keep_hue", "height_rule": "low", "notes": "omni-wheels translate it without turning"},
+        {"element": "e_node_start_green", "archetype": "coin_token", "description": "green round rubber station mat flush with the slab", "material_hint": "matte green rubber", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_node_goal_red", "archetype": "coin_token", "description": "red round rubber station mat", "material_hint": "matte red rubber", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_node_neutral", "archetype": "coin_token", "description": "white round rubber station mat", "material_hint": "matte white rubber", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "separated from the pale slab by its black rim"},
+        {"element": "e_node_rims", "archetype": "ring_hoop", "description": "black rubber edge ring round each station mat", "material_hint": "matte black rubber", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_edges", "archetype": "rod_rail", "description": "thin flat black rubber track strip covering a buried magnetic guide line, station to station", "material_hint": "matte black rubber strip, flush", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "crossing strips lie one over the other; the robot drives over them"},
+        {"element": "e_arrowheads", "archetype": "decal_paint", "description": "black painted one-way arrowhead on the slab at each strip's arrival end", "material_hint": "matte black floor-marking paint", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "Information mark: exact triangle footprint"}
+      ],
+      "structure_map": "Rubber track strips are the edges, rubber rings edge the station mats, and painted arrowheads give each track's one-way direction.",
+      "dressing": ["a grey galvanised feed fence along the frame border", "a grey water trough beyond the far edge", "a stack of grey rubber cow mats outside the play area"],
+      "affordance": "Feed-pushing robots navigate by magnetic guide lines buried in the slab, so the omni-wheeled robot translates straight at steady speed along each strip without turning, pauses on a station mat and is programmed to travel each strip only in its arrow direction.",
+      "answer_preservation": "Mats, rings, strips and arrowheads lie on the recovered node, rim, edge and arrowhead footprints and the robot follows the recovered agent track, so it makes the abstract move sequence and ends on the red mat with hues kept.",
+      "distinct_from": "The family's only livestock-farm world, unlike the air-bearing wafer table, museum plotting table, canal junction basin and theatre stage."
+    }
+  ],
+  "plugin": {
+    "needed": true,
+    "reason": "No custom archetypes are used, but generic recovery cannot bind this family. The black structure is one connected component (node rims + edges + arrowheads) that must be split by a graph parse into circles, segments and direction-bearing arrowheads. Neutral nodes have no layer because their fill matches the background, so ring holes must be filled. The agent occludes the green and red discs, so they need de-occlusion into static layers. A G-31/G-32 directed-graph recovery plugin is required."
+  },
+  "risks": [
+    "Tier: docs/family-classification.md classes G-31/G-32 as T3 ('a node-link diagram with no physical analogue - do not theme a graph'). These stagings exist for bench500 coverage; read this family as a predicted-null control, where any naturalisation gain signals a pipeline confound.",
+    "Edges and rims are 1-2 px wide. At native footprint, rope_line, rod_rail and groove can alias or vanish under h264. Gate on centreline presence along each recovered segment, not on pixel IoU, and never dilate beyond about 3 px.",
+    "Arrowheads (150-175 px2) carry all the direction information. Bevels, dust or soft edges that blunt the tip make direction illegible, and overlapping arrowheads at a shared target node (sample 00003) must be split before binding.",
+    "Without fill_ring_holes, neutral nodes bind to nothing and render as bare rims on the ground, which weakens node identity.",
+    "Without de-occlusion, the green and red discs fragment into tracks where the agent covers them (opening and closing holds).",
+    "Line-like ground texture (map grid, pool-floor joints or caustics, fabric weave or seams, vinyl seams, perforation rows) can be read as extra edges. Keep every ground uniform and line-free inside the play area.",
+    "Domain 2 is under 8 cm of water: keep the water still and the sky overcast (no caustics or ripples) and the camera near-orthographic so refraction shifts no floor element by more than 1 px.",
+    "Saturated green, red or blue dressing, coloured light or a blue-sky cast would compete with colour-keyed detection of the nodes and agent. Keep dressing neutral, lights ungelled and white balance neutral.",
+    "The graph fills most of the frame (content bbox up to x 136-894, y 88-951), so dressing clearance is small. Dressing must stay at the borders and be low enough not to lean into the frame under perspective.",
+    "The agent never rotates, so no agent object may carry a heading cue (headlights, visible wheels, a bow or sensor mast); otherwise its sideways translation reads as impossible.",
+    "Oblique_low domains (1 and 3): keep the agent low so its projected silhouette stays inside the recovered triangle while it sits on a node."
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-174",
+  "split": "Out-of-Domain_50",
+  "generator": "G-174_arrange_circles_by_circumference_data-generator",
+  "task": "Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+  "reasoning_type": "size comparison and sorting",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {"id": "e_circle", "abstract": "filled coloured disc with a thin dark outline; sizes differ, colours drawn from green, lime, cyan, blue, magenta, orange, yellow and light grey", "rgb_hint": [[108, 252, 108], [156, 252, 36], [108, 252, 252], [108, 108, 252], [252, 108, 252], [252, 156, 36], [252, 252, 108], [204, 204, 204], [60, 156, 252]], "shape_class": "disc", "role": "mover", "answer_bearing": true, "count": "5-6"},
+    {"id": "e_background", "abstract": "uniform near-white background", "rgb_hint": [252, 252, 252], "shape_class": "region", "role": "background", "answer_bearing": false, "count": "1"}
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "All circles glide simultaneously along smooth paths, sometimes passing over each other, and settle in a centred horizontal row sorted largest to smallest left to right.",
+  "recovery": {"generic_ok": true, "needs": [], "notes": "Movers occlude each other mid-clip, so tracks must be linked through overlaps by colour and radius; the thin dark outline belongs to each disc, not a separate layer."},
+  "domains": [
+    {
+      "index": 0, "key": "g174_banquet_lantern_track",
+      "world": "banquet hall ceiling with paper lanterns on motorised ceiling-track trolleys",
+      "world_category": "hospitality_venue",
+      "setting": "Looking straight up at a dark timber banquet-hall ceiling where round coloured paper lanterns hang at staggered drops from motorised track trolleys that regroup them into a row before dinner.",
+      "camera": "top_down",
+      "lighting": {"mood": "warm evening glow with lanterns softly lit", "hdri_hint": "indoor_warm_hall", "time": "night"},
+      "ground": {"description": "dark stained timber ceiling boards", "material_hint": "wood", "keep_colour": false},
+      "element_map": [
+        {"element": "e_circle", "archetype": "ball", "description": "round coloured paper lantern with a thin dark wire rim", "material_hint": "translucent tinted rice paper", "colour_rule": "keep_hue", "height_rule": "medium"}
+      ],
+      "structure_map": "none: the ceiling boards are the play area and the track slots are hidden in board seams",
+      "dressing": ["brass ceiling rose at a corner", "edge of a chandelier outside the play area"],
+      "affordance": "Ceiling track trolleys drive each lantern along hidden rails, and staggered cord lengths let lanterns pass beneath one another without touching.",
+      "answer_preservation": "Each lantern's silhouette stays on its recovered disc footprint every frame, so the final row order by size is the abstract answer.",
+      "distinct_from": "Only upward ceiling view in the family and no lantern domain in the ledger or so-far list."
+    },
+    {
+      "index": 1, "key": "g174_darkfield_bead_tweezers",
+      "world": "darkfield microscope view of fluorescent microbeads arranged by holographic optical tweezers",
+      "world_category": "lab_science",
+      "setting": "A darkfield microscope field where coloured fluorescent polymer microbeads of different diameters are steered by holographic optical tweezers into a single sorted row.",
+      "camera": "top_down",
+      "lighting": {"mood": "cool fluorescence against a black field", "hdri_hint": "studio_dark", "time": "artificial"},
+      "ground": {"description": "black darkfield background of the sample chamber", "material_hint": "black glass", "keep_colour": false},
+      "element_map": [
+        {"element": "e_circle", "archetype": "ball", "description": "fluorescent polymer microbead with a thin dark halo edge", "material_hint": "emissive tinted translucent polystyrene", "colour_rule": "keep_hue", "height_rule": "low"}
+      ],
+      "structure_map": "none: the chamber floor is the play area",
+      "dressing": ["faint scale bar outside the play area"],
+      "affordance": "Optical tweezers trap and move each bead independently in three dimensions, so beads can pass above one another at different focal depths.",
+      "answer_preservation": "Each bead follows its recovered disc track at its recovered radius, so the sorted row equals the abstract arrangement.",
+      "distinct_from": "Only microscopy world here; unlike G-13's electrowetting chip it moves solid beads with light traps."
+    },
+    {
+      "index": 2, "key": "g174_drone_canopy_beach",
+      "world": "drone formation over a black volcanic sand beach",
+      "world_category": "nature_outdoor",
+      "setting": "Seen from a high camera drone, small drones with round coloured propeller-guard canopies fly at staggered altitudes over black volcanic sand and form a sorted line.",
+      "camera": "top_down",
+      "lighting": {"mood": "bright overcast coastal daylight", "hdri_hint": "outdoor_overcast_coast", "time": "day"},
+      "ground": {"description": "black volcanic sand with faint ripple texture", "material_hint": "sand", "keep_colour": false},
+      "element_map": [
+        {"element": "e_circle", "archetype": "coin_token", "description": "round coloured drone canopy with a thin dark bumper ring", "material_hint": "glossy tinted plastic shell", "colour_rule": "keep_hue", "height_rule": "low"}
+      ],
+      "structure_map": "none: the sand is the play area",
+      "dressing": ["line of pale surf foam beyond the top edge", "driftwood log outside the play area"],
+      "affordance": "Programmed drones fly precise paths at different altitudes, so they can cross over each other and hold a line.",
+      "answer_preservation": "Orthographic top-down framing keeps each canopy on its recovered disc footprint and radius, so the final size order is unchanged.",
+      "distinct_from": "Only outdoor flying world here; not the salt-flat or playa rover worlds of G-13 and G-31."
+    },
+    {
+      "index": 3, "key": "g174_pouch_sorter_hatboxes",
+      "world": "fulfilment centre pouch sorter carrying round coloured hat boxes",
+      "world_category": "warehouse_logistics",
+      "setting": "Above a charcoal epoxy floor, an overhead pouch sorter carries round coloured hat boxes in hanging pouches at staggered heights and sequences them into a size-sorted line for packing.",
+      "camera": "oblique_low",
+      "lighting": {"mood": "cool LED high-bay light", "hdri_hint": "indoor_industrial", "time": "night shift, artificial"},
+      "ground": {"description": "charcoal grey epoxy warehouse floor", "material_hint": "concrete", "keep_colour": false},
+      "element_map": [
+        {"element": "e_circle", "archetype": "stone_puck", "description": "round coloured hat box lid seen from above with a dark rim band", "material_hint": "coated card in the element hue", "colour_rule": "keep_hue", "height_rule": "low"}
+      ],
+      "structure_map": "none: the sorter rails run above and outside the frame",
+      "dressing": ["stacked flat cartons beyond the floor edge", "yellow safety rail outside the play area"],
+      "affordance": "Pouch sorters move each hanging pouch on its own powered carrier and route them past each other on staggered rails.",
+      "answer_preservation": "Each box top stays on its recovered disc track and size, so the final left-to-right order is the abstract answer.",
+      "distinct_from": "Only warehouse world here; unlike G-13's parcel robots the items hang from overhead carriers."
+    },
+    {
+      "index": 4, "key": "g174_felt_mobile_studio",
+      "world": "kinetic mobile maker's studio with felt discs on overhead winch trolleys",
+      "world_category": "arts_crafts",
+      "setting": "Looking down on a black slate studio floor, round coloured wool-felt discs hang from motorised overhead winch trolleys at different heights while an artist's kinetic mobile rehearses its closing line-up.",
+      "camera": "top_down",
+      "lighting": {"mood": "cool north-light studio daylight", "hdri_hint": "indoor_studio_daylight", "time": "day"},
+      "ground": {"description": "matte black slate studio floor", "material_hint": "slate", "keep_colour": false},
+      "element_map": [
+        {"element": "e_circle", "archetype": "coin_token", "description": "round coloured wool-felt disc with a dark stitched edge", "material_hint": "dense wool felt", "colour_rule": "keep_hue", "height_rule": "medium"}
+      ],
+      "structure_map": "none: the floor is the play area and trolley rails are out of frame above",
+      "dressing": ["rolls of felt on a shelf beyond the floor", "spools of fishing line on a side bench"],
+      "affordance": "Motorised winch trolleys move each hanging disc along programmed paths at different heights, so discs pass over one another.",
+      "answer_preservation": "Discs keep their recovered footprints and radii along the recovered tracks, so the sorted row is unchanged.",
+      "distinct_from": "Only artist-studio world here; unlike G-194's lobby kinetic table the pieces hang in air over a slate floor."
+    }
+  ],
+  "plugin": {"needed": false, "reason": ""},
+  "risks": [
+    "Light grey and yellow discs need a dark ground; any pale ground would lose them.",
+    "Hanging objects at staggered heights must be rendered orthographically or their apparent size will change the answer.",
+    "Overlap order during motion must be consistent with staggered heights or it reads as collision.",
+    "Two discs can share a hue in one sample, so tracking must use radius as well as colour."
+  ]
+}

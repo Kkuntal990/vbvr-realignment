@@ -1,0 +1,114 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "cushion_rail",
+ "name": "billiard cushion rail",
+ "kind": "structure",
+ "build": {
+  "kind": "param",
+  "archetype": "wall_strip",
+  "recipe": "extruded wall on the layer's exact rect/line footprint, h 0.037 m, K66 nose profile; rubber (40,38,36) matte; the wooden rail behind it is the environment's frame_kit",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "rect|line",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "rect|line",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "width",
+  "nominal": 0.05,
+  "min": 0.04,
+  "max": 0.06,
+  "variability": "continuous"
+ },
+ "height_ratio": 0.74,
+ "colour": {
+  "colourable": false,
+  "region": "body",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 0.95
+  },
+  "finish": "matte",
+  "roughness": 0.7,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "achromatic",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": false,
+  "rotate": false,
+  "scale": false,
+  "recolour": false,
+  "appear": false,
+  "vanish": false,
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "structure",
+  "static",
+  "background"
+ ],
+ "envs": [
+  "billiards_table"
+ ],
+ "frame_m": [
+  1.0,
+  3.5
+ ],
+ "default_rgb": [
+  40,
+  38,
+  36
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": 0.7,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null,
+  "derived": [
+   "anchor",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "billiards_table structure binding for e_box_wall-class rects (O-15 A)."
+}

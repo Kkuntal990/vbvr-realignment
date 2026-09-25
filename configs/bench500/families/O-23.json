@@ -1,0 +1,741 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-23",
+ "split": "In-Domain_50",
+ "generator": "O-23_domino_chain_branch_path_prediction_data-generator",
+ "task": "Predict how a toppling chain started at START propagates down a trunk and splits into two branches, and which pieces beyond a gap stay standing.",
+ "reasoning_type": "causal chain propagation with branching",
+ "tier": "T2",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_start",
+   "abstract": "green rectangle labelled START at the top of the trunk that turns ~80 deg in place and darkens",
+   "rgb_hint": [
+    60,
+    180,
+    60
+   ],
+   "shape_class": "rect",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_trunk",
+   "abstract": "dark grey rectangles T1-T3 in a vertical line below START that turn and darken in order",
+   "rgb_hint": [
+    96,
+    96,
+    90
+   ],
+   "shape_class": "rect",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1-3"
+  },
+  {
+   "id": "e_branch_a",
+   "abstract": "red tilted rectangles A1-A5 along the left branch that turn and darken unless cut off by a gap",
+   "rgb_hint": [
+    228,
+    60,
+    60
+   ],
+   "shape_class": "rect",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "2-5"
+  },
+  {
+   "id": "e_branch_b",
+   "abstract": "blue tilted rectangles B1-B5 along the right branch that turn and darken unless cut off by a gap",
+   "rgb_hint": [
+    60,
+    108,
+    204
+   ],
+   "shape_class": "rect",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "2-5"
+  },
+  {
+   "id": "e_piece_label",
+   "abstract": "small white or black text label on each piece",
+   "rgb_hint": null,
+   "shape_class": "text",
+   "role": "text_label",
+   "answer_bearing": false,
+   "count": "6-12"
+  },
+  {
+   "id": "e_gap_mark",
+   "abstract": "red cross lines marking a gap in one branch",
+   "rgb_hint": [
+    204,
+    60,
+    60
+   ],
+   "shape_class": "line|polyline",
+   "role": "annotation_info",
+   "answer_bearing": false,
+   "count": "0-1"
+  },
+  {
+   "id": "e_legend",
+   "abstract": "bottom-left red and blue swatches with 'Branch A', 'Branch B' and optional 'Gap in Branch X' text",
+   "rgb_hint": null,
+   "shape_class": "square|text",
+   "role": "text_label",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "uniform pale cream field",
+   "rgb_hint": [
+    244,
+    244,
+    236
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "dynamics": "START turns about its centre and darkens, then each trunk piece in order; at the junction both branches propagate in parallel, and pieces beyond a gap never turn and keep their bright colour.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [
+   "in-place rotation plus darkening on one track"
+  ],
+  "notes": "Each piece is one track whose footprint rotates about a fixed centre and whose colour value drops."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o23_casino_shuffler_plinths",
+   "world": "casino gaming floor chain of turning card-shuffler plinths",
+   "world_category": "hospitality_venue",
+   "setting": "Card-shuffler units stand on motorised turning plinths laid out as a trunk splitting into two branches on a pale casino aisle floor.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm glamorous casino downlights",
+    "hdri_hint": "indoor_casino",
+    "time": "night"
+   },
+   "ground": {
+    "description": "polished pale cream marble aisle floor",
+    "material_hint": "cream marble",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_start",
+     "archetype": "block",
+     "description": "green felt-topped shuffler with a printed START plate whose lid light dims as it turns",
+     "material_hint": "green felt over lit acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_trunk",
+     "archetype": "block",
+     "description": "dark grey shuffler with a numbered plate whose lid light dims as it turns",
+     "material_hint": "dark grey powder-coated steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_branch_a",
+     "archetype": "block",
+     "description": "red felt-topped shuffler whose lid light dims as it turns",
+     "material_hint": "red felt over lit acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_branch_b",
+     "archetype": "block",
+     "description": "blue felt-topped shuffler whose lid light dims as it turns",
+     "material_hint": "blue felt over lit acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_piece_label",
+     "archetype": "decal_print",
+     "description": "small printed label plate on each shuffler lid",
+     "material_hint": "printed plate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_gap_mark",
+     "archetype": "decal_paint",
+     "description": "red inlaid cross in the floor where the link cable is missing",
+     "material_hint": "red resin inlay",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_legend",
+     "archetype": "decal_print",
+     "description": "printed floor placard with red and blue swatches and branch names",
+     "material_hint": "printed brass placard",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Recessed plinth turntables sit flush under each shuffler and the legend is a floor placard.",
+   "dressing": [
+    "gaming tables and slot machines beyond the layout edge"
+   ],
+   "affordance": "Each plinth's end contact fires the next plinth's motor, so the chain turns in order, splits at the junction and halts where the link is missing.",
+   "answer_preservation": "Shufflers turn in place on their recovered centres in the recovered order, so the turned and standing sets match the abstract answer.",
+   "distinct_from": "A casino floor, unlike the target range, shoe window, tube mimic and baggage hall domains."
+  },
+  {
+   "index": 1,
+   "key": "o23_turning_target_range",
+   "world": "outdoor practice range with sensor-linked turning target units",
+   "world_category": "sports_recreation",
+   "setting": "Colour-coded turning target plates on ground pivots fan out on a sand range from a start unit.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "bright midday sun",
+    "hdri_hint": "outdoor_desert_day",
+    "time": "day"
+   },
+   "ground": {
+    "description": "raked pale quartz sand",
+    "material_hint": "pale sand",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_start",
+     "archetype": "block",
+     "description": "green start target plate stencilled START with an LED cap",
+     "material_hint": "powder-coated steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_trunk",
+     "archetype": "block",
+     "description": "dark grey relay target plate with an LED cap",
+     "material_hint": "powder-coated steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_branch_a",
+     "archetype": "block",
+     "description": "red target plate with an LED cap",
+     "material_hint": "powder-coated steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_branch_b",
+     "archetype": "block",
+     "description": "blue target plate with an LED cap",
+     "material_hint": "powder-coated steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "Buried pivot drives sit under each plate; the legend is a painted range sign board.",
+   "dressing": [
+    "sandbag berm beyond the range",
+    "timing console on a post at the corner"
+   ],
+   "affordance": "Each unit's radio trigger reaches only its nearest neighbour, so turning propagates unit to unit and stops at an out-of-range gap; caps dim as a plate turns.",
+   "answer_preservation": "Plates pivot on recovered centres with recovered timing, so which units turn equals the abstract outcome.",
+   "distinct_from": "Sunny sports range with an oblique camera, unlike the other four."
+  },
+  {
+   "index": 2,
+   "key": "o23_shoe_window_plinths",
+   "world": "shoe boutique night window with cascading turntable plinths",
+   "world_category": "retail_market",
+   "setting": "Coloured shoe boxes sit on flush motorised turntables arranged as a branching display in a shop window.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "night window display spots",
+    "hdri_hint": "indoor_shop_night",
+    "time": "night"
+   },
+   "ground": {
+    "description": "polished pale travertine window floor",
+    "material_hint": "travertine",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_start",
+     "archetype": "block",
+     "description": "green shoe box printed START, lit from an internal LED",
+     "material_hint": "translucent card",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_trunk",
+     "archetype": "block",
+     "description": "charcoal shoe box with a printed size label",
+     "material_hint": "translucent card",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_branch_a",
+     "archetype": "block",
+     "description": "red shoe box with an internal LED",
+     "material_hint": "translucent card",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_branch_b",
+     "archetype": "block",
+     "description": "blue shoe box with an internal LED",
+     "material_hint": "translucent card",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "Flush turntable discs sit under each box; the legend is a printed window card.",
+   "dressing": [
+    "mannequin-free shoe stand behind the glass line",
+    "price tag rail at the window edge"
+   ],
+   "affordance": "The display controller chains turntables by proximity sensors, so a box too far from its neighbour is never triggered; box LEDs dim when turned.",
+   "answer_preservation": "Boxes turn in place on recovered footprints in recovered order, so the final standing set is unchanged.",
+   "distinct_from": "Night retail window, unlike the other four."
+  },
+  {
+   "index": 3,
+   "key": "o23_pneumatic_tube_mimic",
+   "world": "hospital pneumatic-tube wall mimic of chained diverter valves",
+   "world_category": "medical_care",
+   "setting": "A hospital pneumatic-tube control mimic panel shows rotary diverter valve indicators along a trunk that splits into two branches.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool even hospital corridor light",
+    "hdri_hint": "indoor_hospital",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale cream enamel mimic panel face",
+    "material_hint": "cream stove enamel steel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_start",
+     "archetype": "block",
+     "description": "green rotary indicator blade with a START plate whose backlight dims as it turns",
+     "material_hint": "green lacquered aluminium over backlight",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_trunk",
+     "archetype": "block",
+     "description": "dark grey rotary valve indicator blade whose backlight dims as it turns",
+     "material_hint": "dark grey lacquered aluminium",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_branch_a",
+     "archetype": "block",
+     "description": "red rotary valve indicator blade whose backlight dims as it turns",
+     "material_hint": "red lacquered aluminium over backlight",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_branch_b",
+     "archetype": "block",
+     "description": "blue rotary valve indicator blade whose backlight dims as it turns",
+     "material_hint": "blue lacquered aluminium over backlight",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_piece_label",
+     "archetype": "decal_print",
+     "description": "small engraved valve code on each blade",
+     "material_hint": "engraved infill",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_gap_mark",
+     "archetype": "decal_paint",
+     "description": "red printed cross over the out-of-service tube section",
+     "material_hint": "red screen-printed enamel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_legend",
+     "archetype": "decal_print",
+     "description": "screen-printed legend with red and blue swatches in the panel corner",
+     "material_hint": "screen-printed enamel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Each blade sits on a flush motorised pivot in the panel and the legend is printed on the panel face.",
+   "dressing": [
+    "tube carrier docking station on the wall beside the panel"
+   ],
+   "affordance": "The tube controller rotates each indicator motor in routing order down the trunk and both branches, and the out-of-service section never receives the signal.",
+   "answer_preservation": "Blades turn in place on their recovered centres in the recovered order, so the turned and untouched sets match the abstract answer.",
+   "distinct_from": "A hospital control mimic panel, unlike the other four domains."
+  },
+  {
+   "index": 4,
+   "key": "o23_baggage_diverter_hall",
+   "world": "airport baggage hall with chained pivoting diverter paddles",
+   "world_category": "transport_vehicle",
+   "setting": "Coloured diverter paddles on floor pivots are laid out along a trunk and two branch lanes in a closed baggage hall.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "warm sodium night-shift light",
+    "hdri_hint": "indoor_industrial_night",
+    "time": "night"
+   },
+   "ground": {
+    "description": "pale grey-white painted concrete floor",
+    "material_hint": "white epoxy concrete",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_start",
+     "archetype": "block",
+     "description": "green master paddle stencilled START with a status lamp strip",
+     "material_hint": "painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_trunk",
+     "archetype": "block",
+     "description": "dark grey trunk paddle with a stencilled number",
+     "material_hint": "painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_branch_a",
+     "archetype": "block",
+     "description": "red lane-A paddle with a lamp strip",
+     "material_hint": "painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_branch_b",
+     "archetype": "block",
+     "description": "blue lane-B paddle with a lamp strip",
+     "material_hint": "painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "Pivot gearboxes sit under the floor at each paddle; the legend is a painted floor sign.",
+   "dressing": [
+    "empty bag carts parked beyond the hall edge",
+    "conveyor belt end at the far side"
+   ],
+   "affordance": "Each paddle's end-stop switch energises the next paddle's pivot motor, so propagation stops where a paddle has no adjacent switch; lamps dim when a paddle has swung.",
+   "answer_preservation": "Paddles pivot on recovered centres in recovered order, so the final swung set equals the abstract answer.",
+   "distinct_from": "Night transport hall, unlike the other four."
+  },
+  {
+   "index": 5,
+   "key": "o23_thermal_snap_disc_deck",
+   "world": "materials-lab heat-conduction test deck of thermochromic snap plates",
+   "world_category": "lab_science",
+   "setting": "Square thermochromic plates lie flush in a matte white test deck laid out as a trunk splitting into two branches; a buried conduction rail links neighbours and one rail section is cut.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white 5000K lab panels, no warm cast, no gel, no coloured bounce",
+    "hdri_hint": "indoor_lab_cool",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte chalk-white PTFE-faced deck, L* about 88, chroma under 3, seamless with grain far below pixel scale",
+    "material_hint": "matte white PTFE sheet",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_start",
+     "archetype": "tile",
+     "description": "green plate stencilled START that snaps about 80 deg on its spindle while its pigment deepens to a dark green",
+     "material_hint": "matte thermochromic pigment on aluminium, zero gloss, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_trunk",
+     "archetype": "tile",
+     "description": "dark grey trunk plate that snaps about 80 deg and deepens to near-black",
+     "material_hint": "matte thermochromic pigment on aluminium, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_branch_a",
+     "archetype": "tile",
+     "description": "red left-branch plate that snaps about 80 deg and deepens to a dark red",
+     "material_hint": "matte thermochromic pigment on aluminium, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_branch_b",
+     "archetype": "tile",
+     "description": "blue right-branch plate that snaps about 80 deg and deepens to a dark blue",
+     "material_hint": "matte thermochromic pigment on aluminium, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_piece_label",
+     "archetype": "decal_print",
+     "description": "small engraved piece code on each plate, filled with flat matte pigment, no backlight",
+     "material_hint": "matte pigment infill",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_gap_mark",
+     "archetype": "decal_paint",
+     "description": "matte red cross printed on the deck over the cut rail section",
+     "material_hint": "matte red screen ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_legend",
+     "archetype": "decal_print",
+     "description": "matte red and blue swatches with branch names printed in the deck corner, outside the plate layout",
+     "material_hint": "matte screen ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the white deck face around and between the plates",
+     "material_hint": "matte white PTFE sheet",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Bimetal spindles and the conduction rail run inside the deck; only the flush plates, the printed cross and the corner legend show.",
+   "dressing": [],
+   "affordance": "Heat conducted along the buried rail reaches each plate in turn, snapping its bimetal spindle about 80 deg and deepening its thermochromic pigment; the cut rail section stops the front so plates beyond it never turn.",
+   "answer_preservation": "Plates rotate about their recovered centres in the recovered order with opaque footprints that are identical bright or deepened, so the turned set and the still-bright set match the abstract answer.",
+   "distinct_from": "Propagation is passive thermal conduction through a rail, not the powered motor-and-signal chains of the casino, target range, shoe window, tube mimic and baggage hall domains."
+  },
+  {
+   "index": 6,
+   "key": "o23_clockwork_pawl_flip_bed",
+   "world": "clock-museum escapement demonstration bed of pawl-tripped pigment tiles",
+   "world_category": "museum_heritage",
+   "setting": "Matte pigment tiles sit flush in a pale demonstration bed as a trunk and two branches, each on a spring-driven escapement whose pawl trips its neighbour; one pawl link is absent.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white gallery wash, no warm accent lamp, no coloured spill",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte bone-white lacquered bed face, L* about 86, chroma under 3, seamless with no visible grain",
+    "material_hint": "matte white lacquered MDF",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_start",
+     "archetype": "tile",
+     "description": "green tile lettered START whose escapement turns it about 80 deg while its pigment vanes roll to the deep shade of the same green",
+     "material_hint": "matte dry pigment on brass, zero gloss, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_trunk",
+     "archetype": "tile",
+     "description": "dark grey trunk tile that turns about 80 deg and rolls to its deep grey vanes",
+     "material_hint": "matte dry pigment on brass, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_branch_a",
+     "archetype": "tile",
+     "description": "red left-branch tile that turns about 80 deg and rolls to its deep red vanes",
+     "material_hint": "matte dry pigment on brass, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_branch_b",
+     "archetype": "tile",
+     "description": "blue right-branch tile that turns about 80 deg and rolls to its deep blue vanes",
+     "material_hint": "matte dry pigment on brass, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_piece_label",
+     "archetype": "decal_print",
+     "description": "small stamped tile number filled with flat matte pigment, no lamp behind it",
+     "material_hint": "matte pigment infill",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_gap_mark",
+     "archetype": "decal_paint",
+     "description": "matte red painted cross on the bed where the pawl link is missing",
+     "material_hint": "matte red paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_legend",
+     "archetype": "decal_print",
+     "description": "matte red and blue swatches with branch names printed on the bed corner, clear of the tile layout",
+     "material_hint": "matte printed ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the bone-white bed face around the tiles",
+     "material_hint": "matte white lacquered MDF",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Springs, detents, pawls and escapements sit under the bed; only flush tiles, the painted cross and the corner legend are in view.",
+   "dressing": [],
+   "affordance": "Each tile's escapement releases as it turns and its pawl trips the next tile's detent, so the release runs down the trunk, splits into both branches, and halts where the pawl link is absent.",
+   "answer_preservation": "Tiles turn in place about their recovered centres in the recovered order and their opaque footprints are unchanged in either pigment state, so the turned and untouched sets are the abstract answer.",
+   "distinct_from": "A purely mechanical spring escapement chain, unlike the electrically signalled motor chains of the existing five and unlike the thermal deck and the magnet board."
+  },
+  {
+   "index": 7,
+   "key": "o23_magnet_coupled_flip_board",
+   "world": "school physics board of magnetically coupled flip-tiles",
+   "world_category": "office_school",
+   "setting": "Matte flip-tiles on flush spindles sit in a pale demonstration board as a trunk and two branches; each tile carries an edge magnet that flips only a neighbour inside coupling range, and one spacing is too wide.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white classroom LED, no warm tube, no coloured bounce",
+    "hdri_hint": "indoor_classroom",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte off-white melamine board face, L* about 85, chroma under 2, seamless and uniform below pixel scale",
+    "material_hint": "matte white melamine",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_start",
+     "archetype": "tile",
+     "description": "green flip-tile lettered START that swings about 80 deg on its spindle as its pigment vanes close to the deep shade of the same green",
+     "material_hint": "matte painted steel, zero gloss, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_trunk",
+     "archetype": "tile",
+     "description": "dark grey trunk flip-tile that swings about 80 deg and closes to deep grey",
+     "material_hint": "matte painted steel, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_branch_a",
+     "archetype": "tile",
+     "description": "red left-branch flip-tile that swings about 80 deg and closes to deep red",
+     "material_hint": "matte painted steel, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_branch_b",
+     "archetype": "tile",
+     "description": "blue right-branch flip-tile that swings about 80 deg and closes to deep blue",
+     "material_hint": "matte painted steel, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_piece_label",
+     "archetype": "decal_print",
+     "description": "small matte printed tile number, no backlight and no gloss laminate",
+     "material_hint": "matte printed label",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_gap_mark",
+     "archetype": "decal_paint",
+     "description": "matte red painted cross on the board across the over-wide spacing",
+     "material_hint": "matte red paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_legend",
+     "archetype": "decal_print",
+     "description": "matte red and blue swatches with branch names printed in the board corner, outside the tile layout",
+     "material_hint": "matte printed ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the off-white board face around the tiles",
+     "material_hint": "matte white melamine",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Spindles, detents and the tile magnets sit inside the board; only flush tiles, the painted cross and the corner legend show.",
+   "dressing": [],
+   "affordance": "A turning tile's edge magnet drags the next tile's magnet past its detent, so the flip runs down the trunk and through both branches, and a spacing beyond coupling range leaves every later tile untouched.",
+   "answer_preservation": "Tiles rotate about their recovered centres in the recovered order with opaque footprints unchanged in either state, so which pieces turned and which stayed bright is the abstract answer.",
+   "distinct_from": "Passive magnetic coupling with the gap realised as physical distance, unlike the powered signal chains of the existing five and unlike the thermal deck and the escapement bed."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "The abstract 'fall' is an in-place rotation with darkening; a physically toppled piece would change footprint and break the answer.",
+  "Darkened red and blue must stay distinguishable from the dark grey trunk.",
+  "Small piece labels may be unreadable on real objects at 512 px.",
+  "Oblique cameras must keep low pieces from occluding neighbours."
+ ]
+}

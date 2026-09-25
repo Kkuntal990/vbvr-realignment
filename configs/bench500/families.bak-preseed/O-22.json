@@ -1,0 +1,573 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-22",
+ "split": "Out-of-Domain_50",
+ "generator": "O-22_construction_stack_data-generator",
+ "task": "The solver must rearrange lettered coloured blocks across three stack positions, moving only top blocks one at a time, to match the target arrangement in the fewest moves.",
+ "reasoning_type": "planning (blocks-world / minimum-move rearrangement)",
+ "tier": "T2",
+ "view": "side",
+ "elements": [
+  {
+   "id": "e_block",
+   "abstract": "lettered coloured square block (R Y G O B) moved in the CURRENT panel",
+   "rgb_hint": [
+    [
+     228,
+     84,
+     60
+    ],
+    [
+     228,
+     204,
+     12
+    ],
+    [
+     36,
+     204,
+     108
+    ],
+    [
+     228,
+     132,
+     36
+    ],
+    [
+     60,
+     156,
+     228
+    ]
+   ],
+   "shape_class": "square",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "3-4"
+  },
+  {
+   "id": "e_target_block",
+   "abstract": "identical lettered blocks stacked in the TARGET panel as the goal arrangement",
+   "rgb_hint": [
+    [
+     228,
+     84,
+     60
+    ],
+    [
+     228,
+     204,
+     12
+    ],
+    [
+     36,
+     204,
+     108
+    ],
+    [
+     228,
+     132,
+     36
+    ],
+    [
+     60,
+     156,
+     228
+    ]
+   ],
+   "shape_class": "square",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "3-4"
+  },
+  {
+   "id": "e_block_letter",
+   "abstract": "small dark letter printed on each block, moving with it",
+   "rgb_hint": [
+    60,
+    60,
+    60
+   ],
+   "shape_class": "text",
+   "role": "text_label",
+   "answer_bearing": false,
+   "count": "6-8"
+  },
+  {
+   "id": "e_platform",
+   "abstract": "thin grey base line under each panel's stack positions",
+   "rgb_hint": [
+    132,
+    132,
+    132
+   ],
+   "shape_class": "line",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "2"
+  },
+  {
+   "id": "e_divider",
+   "abstract": "thin light-grey vertical line between CURRENT and TARGET panels",
+   "rgb_hint": [
+    204,
+    204,
+    204
+   ],
+   "shape_class": "line",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_header_text",
+   "abstract": "small dark headers CURRENT and TARGET",
+   "rgb_hint": [
+    60,
+    60,
+    60
+   ],
+   "shape_class": "text",
+   "role": "text_label",
+   "answer_bearing": false,
+   "count": "2"
+  },
+  {
+   "id": "e_move_counter",
+   "abstract": "small grey 'Moves: N' counter that increments after each move",
+   "rgb_hint": [
+    108,
+    108,
+    132
+   ],
+   "shape_class": "text",
+   "role": "morphing",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_solved_text",
+   "abstract": "green 'Solved in N moves (Optimal: N)' text appearing at the end",
+   "rgb_hint": [
+    36,
+    156,
+    60
+   ],
+   "shape_class": "text",
+   "role": "annotation_answer",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "near-white panel background",
+   "rgb_hint": [
+    245,
+    246,
+    250
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "One top block at a time lifts, moves sideways and drops onto another stack, the counter increments, and a green solved message appears at the end; the target panel never changes.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Same-colour blocks appear in both panels, so tracks bind by panel side."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o22_steel_stockyard_magnet_crane",
+   "world": "steel stockyard with an electromagnet gantry crane restacking painted billets",
+   "world_category": "workshop_industrial",
+   "setting": "An outdoor stockyard gantry magnet restacks colour-coded billet bundles beside a reference bay.",
+   "camera": "side",
+   "lighting": {
+    "mood": "clear bright daylight",
+    "hdri_hint": "outdoor_industrial_day",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale overcast-sky and light concrete wall backdrop",
+    "material_hint": "concrete_light",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "block",
+     "description": "painted square-ended steel billet bundle",
+     "material_hint": "painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_target_block",
+     "archetype": "block",
+     "description": "identical painted billet bundle",
+     "material_hint": "painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_block_letter",
+     "archetype": "decal_paint",
+     "description": "stencilled grade letter on the billet end",
+     "material_hint": "dark stencil",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_move_counter",
+     "archetype": "decal_print",
+     "description": "e-paper lift counter panel",
+     "material_hint": "e-paper display",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_solved_text",
+     "archetype": "decal_print",
+     "description": "green completion message",
+     "material_hint": "emissive green",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Base lines become steel bearer rails, the divider a bay post, and headers printed bay signs.",
+   "dressing": [
+    "crane rail girder above the frame top"
+   ],
+   "affordance": "An electromagnet lifts the top bundle and the gantry carries and lowers it.",
+   "answer_preservation": "Blocks follow the recovered lift-carry-drop tracks and the displays change at the recovered frames.",
+   "distinct_from": "Only steel-yard world."
+  },
+  {
+   "index": 1,
+   "key": "o22_arcade_claw_cabinet",
+   "world": "arcade claw-crane cabinet restacking prize cubes in demo mode",
+   "world_category": "toys_games",
+   "setting": "A demo-mode claw cabinet restacks lettered plush cubes beside a goal shelf.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "warm neon arcade glow",
+    "hdri_hint": "indoor_arcade_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "pale cream padded cabinet back panel",
+    "material_hint": "fabric_padded",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "block",
+     "description": "lettered plush prize cube in its colour",
+     "material_hint": "velvet fabric",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_target_block",
+     "archetype": "block",
+     "description": "matching plush cube on the display shelf",
+     "material_hint": "velvet fabric",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_block_letter",
+     "archetype": "decal_print",
+     "description": "embroidered letter patch on the cube face",
+     "material_hint": "dark embroidered",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_move_counter",
+     "archetype": "decal_print",
+     "description": "segment display of the move count",
+     "material_hint": "LCD display",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_solved_text",
+     "archetype": "decal_print",
+     "description": "green win message",
+     "material_hint": "emissive green",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Base lines become chrome shelf rails, the divider a frosted partition, and headers printed stickers.",
+   "dressing": [
+    "coin slot panel below the frame"
+   ],
+   "affordance": "The motorised claw lifts, carries and releases the top cube.",
+   "answer_preservation": "Blocks follow the recovered lift-carry-drop tracks and the displays change at the recovered frames.",
+   "distinct_from": "Only arcade world."
+  },
+  {
+   "index": 2,
+   "key": "o22_cheese_store_robot",
+   "world": "cheese-ripening store robot restacking lettered cheese boards",
+   "world_category": "warehouse_logistics",
+   "setting": "A gantry robot in a cheese-ripening store restacks wax-coloured square cheeses on lettered boards beside a reference bay.",
+   "camera": "side",
+   "lighting": {
+    "mood": "cool dim cellar LED light",
+    "hdri_hint": "indoor_cellar",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale whitewashed cellar wall",
+    "material_hint": "lime wash",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "block",
+     "description": "square cheese on a lettered board sealed in coloured wax",
+     "material_hint": "coloured wax rind",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_target_block",
+     "archetype": "block",
+     "description": "identical wax-sealed cheese in the reference bay",
+     "material_hint": "coloured wax rind",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_block_letter",
+     "archetype": "decal_paint",
+     "description": "dark stamped letter on the cheese board edge",
+     "material_hint": "dark food ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_platform",
+     "archetype": "rod_rail",
+     "description": "grey steel shelf rail under each bay",
+     "material_hint": "galvanised steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_divider",
+     "archetype": "rod_rail",
+     "description": "light grey steel upright between the bays",
+     "material_hint": "pale grey painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_header_text",
+     "archetype": "decal_print",
+     "description": "dark printed CURRENT and TARGET bay labels",
+     "material_hint": "printed label",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_move_counter",
+     "archetype": "decal_print",
+     "description": "grey lift count on an e-paper shelf tag",
+     "material_hint": "e-paper display",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_solved_text",
+     "archetype": "decal_print",
+     "description": "green completion message on the robot's status display",
+     "material_hint": "emissive green",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Base lines become steel shelf rails, the divider a steel upright and headers printed bay labels.",
+   "dressing": [
+    "rows of wheel cheeses on racks beyond the frame"
+   ],
+   "affordance": "A ceiling gantry robot grips the top board, carries it sideways and lowers it onto another stack.",
+   "answer_preservation": "Blocks follow the recovered lift-carry-drop tracks and the displays change at the recovered frames.",
+   "distinct_from": "A cheese-ripening store, unlike the stockyard, arcade, farm barn and classroom domains."
+  },
+  {
+   "index": 3,
+   "key": "o22_hay_barn_bale_stacks",
+   "world": "hay barn telehandler restacking lettered straw-bale stacks",
+   "world_category": "garden_farm",
+   "setting": "An autonomous telehandler grab restacks film-wrapped square straw bales across three positions beside a reference bay in a hay barn.",
+   "camera": "side",
+   "lighting": {
+    "mood": "warm daylight through open barn doors",
+    "hdri_hint": "indoor_barn",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale limewashed barn wall",
+    "material_hint": "lime wash over timber",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "block",
+     "description": "square straw bale wrapped in coloured silage film",
+     "material_hint": "coloured polyethylene film",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_target_block",
+     "archetype": "block",
+     "description": "identical film-wrapped bale in the reference bay",
+     "material_hint": "coloured polyethylene film",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_block_letter",
+     "archetype": "decal_paint",
+     "description": "dark stencilled letter on the bale wrap",
+     "material_hint": "dark spray stencil",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_platform",
+     "archetype": "rod_rail",
+     "description": "grey concrete plinth kerb under each bay",
+     "material_hint": "grey concrete",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_divider",
+     "archetype": "rod_rail",
+     "description": "light grey galvanised post between the bays",
+     "material_hint": "galvanised steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_header_text",
+     "archetype": "decal_print",
+     "description": "dark painted CURRENT and TARGET bay boards",
+     "material_hint": "painted sign board",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_move_counter",
+     "archetype": "decal_print",
+     "description": "grey lift count on a solar e-paper barn sign",
+     "material_hint": "e-paper display",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_solved_text",
+     "archetype": "decal_print",
+     "description": "green completion message on the telehandler's cab-mounted display",
+     "material_hint": "emissive green",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Base lines become concrete plinth kerbs, the divider a galvanised post and headers painted bay boards.",
+   "dressing": [
+    "loose straw heaps by the barn doors outside the play area"
+   ],
+   "affordance": "The telehandler's bale grab lifts the top bale, swings it sideways and sets it on another stack under gravity.",
+   "answer_preservation": "Bales follow the recovered lift-carry-drop tracks and the displays change at the recovered frames.",
+   "distinct_from": "A farm hay barn, unlike the other four domains."
+  },
+  {
+   "index": 4,
+   "key": "o22_classroom_alphabet_block_arm",
+   "world": "classroom robot arm restacking wooden alphabet blocks",
+   "world_category": "office_school",
+   "setting": "A classroom robot arm restacks painted alphabet blocks beside a goal shelf.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "soft window daylight",
+    "hdri_hint": "indoor_classroom_day",
+    "time": "morning"
+   },
+   "ground": {
+    "description": "pale cream painted classroom wall",
+    "material_hint": "painted_plaster",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_block",
+     "archetype": "block",
+     "description": "painted wooden alphabet block",
+     "material_hint": "gloss painted",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_target_block",
+     "archetype": "block",
+     "description": "matching alphabet block on the goal shelf",
+     "material_hint": "gloss painted",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_block_letter",
+     "archetype": "decal_print",
+     "description": "dark carved and painted letter",
+     "material_hint": "dark paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_move_counter",
+     "archetype": "decal_print",
+     "description": "small tablet showing the move count",
+     "material_hint": "LCD display",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_solved_text",
+     "archetype": "decal_print",
+     "description": "green success message on the tablet",
+     "material_hint": "emissive green",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Base lines become shelf lips, the divider a shelf upright, and headers paper labels.",
+   "dressing": [
+    "alphabet poster above the shelves"
+   ],
+   "affordance": "The arm's gripper picks the top block and places it on another stack.",
+   "answer_preservation": "Blocks follow the recovered lift-carry-drop tracks and the displays change at the recovered frames.",
+   "distinct_from": "Only classroom world in the family."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Yellow and orange blocks are close in hue; warm arcade light and translucent ice must keep them apart.",
+  "Tiny letters and counter text must stay legible at 640x480 after printing on materials."
+ ]
+}

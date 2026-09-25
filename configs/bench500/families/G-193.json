@@ -1,0 +1,400 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-193",
+  "split": "Out-of-Domain_50",
+  "generator": "G-193_draw_next_sized_shape_data-generator",
+  "task": "A row of five same-colour shapes follows a large-medium-small size cycle; draw the next shape, at the correct size, inside the designated box.",
+  "reasoning_type": "size-sequence pattern continuation",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_seq_shape",
+      "abstract": "filled shape in one colour per sample (circles in four samples, triangles in one), sizes large, medium, small, large, medium left to right",
+      "rgb_hint": [
+        [
+          84,
+          228,
+          156
+        ],
+        [
+          108,
+          180,
+          204
+        ],
+        [
+          180,
+          132,
+          156
+        ],
+        [
+          108,
+          228,
+          84
+        ],
+        [
+          228,
+          252,
+          252
+        ]
+      ],
+      "shape_class": "disc|triangle",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "5"
+    },
+    {
+      "id": "e_answer_shape",
+      "abstract": "same shape and colour as the row, growing from a point to the small size centred in the box",
+      "rgb_hint": [
+        [
+          84,
+          228,
+          156
+        ],
+        [
+          108,
+          180,
+          204
+        ],
+        [
+          180,
+          132,
+          156
+        ],
+        [
+          108,
+          228,
+          84
+        ],
+        [
+          228,
+          252,
+          252
+        ]
+      ],
+      "shape_class": "disc|triangle",
+      "role": "morphing",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_target_box",
+      "abstract": "thin black square outline at the right edge, partly cut off by the frame",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "rect",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_label_glyph",
+      "abstract": "tiny outlined rectangle glyph that appears under the answer shape late in the clip (an unrendered font character)",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "rect",
+      "role": "text_label",
+      "answer_bearing": false,
+      "count": "0-1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The row and the box stay still; after a short hold a new shape grows from a dot at the box centre to the small size, then holds, and a tiny glyph appears beneath it.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "The answer shape is one track with a growing mask; the glyph is a font-fallback artifact and should be dropped rather than rendered."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g193_rebreather_bag_bench",
+      "world": "respiratory-therapy bench row of rebreather bags in a size cycle",
+      "world_category": "medical_care",
+      "setting": "A respiratory-therapy test bench where a row of tinted rebreather bags in a large-medium-small cycle lies flat on a dark mat and a new bag inflates inside a pale taped test square.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool clinical bench light",
+        "hdri_hint": "indoor_hospital",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "matte charcoal anti-static rubber bench mat",
+        "material_hint": "rubber",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "archetype": "extruded_slab",
+          "description": "tinted translucent rebreather bag lying flat",
+          "material_hint": "translucent tinted latex-free film",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_answer_shape",
+          "archetype": "extruded_slab",
+          "description": "new rebreather bag inflating from its valve",
+          "material_hint": "translucent tinted latex-free film",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_target_box",
+          "archetype": "decal_paint",
+          "description": "pale grey taped test square on the mat",
+          "material_hint": "matte pale grey vinyl tape",
+          "colour_rule": "free",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The box becomes a taped test square on the bench mat.",
+      "dressing": [
+        "oxygen flowmeter panel beyond the frame edge",
+        "coiled tubing in the far corner"
+      ],
+      "affordance": "The bench's flow-test regulator feeds air through a hose under the mat, so the bag inflates by itself and stops at its set volume.",
+      "answer_preservation": "Bags sit on the recovered footprints and the new bag grows on the recovered morph track, so its final size equals the abstract answer.",
+      "distinct_from": "Only clinical world here, unlike the games room, fountain plaza, resin studio and packing station."
+    },
+    {
+      "index": 1,
+      "key": "g193_games_room_beanbags",
+      "world": "home games-room row of beanbags in a size cycle with an inflating beanbag",
+      "world_category": "domestic_indoor",
+      "setting": "A home games room where a row of tinted inflatable beanbags in a large-medium-small cycle sits on a dark rug and a new beanbag inflates inside a pale stitched square.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm evening lamp light",
+        "hdri_hint": "indoor_living_room",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "dark charcoal low-pile rug",
+        "material_hint": "carpet",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "archetype": "extruded_slab",
+          "description": "tinted inflatable beanbag",
+          "material_hint": "satin tinted vinyl",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_answer_shape",
+          "archetype": "extruded_slab",
+          "description": "new inflatable beanbag filling from its valve",
+          "material_hint": "satin tinted vinyl",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_target_box",
+          "archetype": "decal_paint",
+          "description": "pale cream stitched square on the rug",
+          "material_hint": "pale cream wool stitching",
+          "colour_rule": "free",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The box becomes a stitched square on the rug.",
+      "dressing": [
+        "games console and screen beyond the frame edge",
+        "floor lamp in the far corner"
+      ],
+      "affordance": "An electric pump hidden under the rug is connected to the new beanbag's valve, so it inflates by itself and then holds.",
+      "answer_preservation": "Beanbags sit on the recovered footprints and the new one grows on the recovered morph track, so its final size equals the abstract answer.",
+      "distinct_from": "Only home interior world here, unlike the therapy bench, fountain plaza, resin studio and packing station."
+    },
+    {
+      "index": 2,
+      "key": "g193_bell_fountain_plaza",
+      "world": "civic plaza with lit bell fountains on dark granite",
+      "world_category": "urban_street",
+      "setting": "A plaza water feature at night where a row of tinted-lit bell fountains of different sizes stands on dark granite and a new fountain inside a pale stone kerb frame rises as its pump ramps.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "night with coloured underwater lights",
+        "hdri_hint": "outdoor_night_city",
+        "time": "night"
+      },
+      "ground": {
+        "description": "wet polished dark granite paving",
+        "material_hint": "granite",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "archetype": "glass_block",
+          "description": "bell of water from a fountain nozzle, lit in the element hue",
+          "material_hint": "transmissive water sheet with tinted emission",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_answer_shape",
+          "archetype": "glass_block",
+          "description": "new water bell spreading as its pump speeds up",
+          "material_hint": "transmissive water sheet with tinted emission",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_target_box",
+          "archetype": "rod_rail",
+          "description": "pale limestone kerb frame around the new basin",
+          "material_hint": "honed pale limestone",
+          "colour_rule": "free",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "the box becomes a stone kerb frame set flush in the paving",
+      "dressing": [
+        "lamp post beyond the top edge",
+        "stone bench outside the play area"
+      ],
+      "affordance": "A variable-speed pump raises flow to the nozzle, so the water bell's footprint widens from a point.",
+      "answer_preservation": "Each lit bell matches its recovered footprint and the growing bell follows the recovered mask up to the small size.",
+      "distinct_from": "Only fountain world here; unlike G-194's plaza water mirror the shapes are rising water bells."
+    },
+    {
+      "index": 3,
+      "key": "g193_resin_pour_studio",
+      "world": "resin art studio with a gantry dispenser pouring tinted epoxy",
+      "world_category": "arts_crafts",
+      "setting": "A resin artist's studio where a row of cured tinted epoxy pours sits on a black melamine board and a small gantry dispenser pours the next one inside a white tape frame.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "soft cool north-window daylight",
+        "hdri_hint": "indoor_studio_daylight",
+        "time": "day"
+      },
+      "ground": {
+        "description": "matte black melamine pour board",
+        "material_hint": "laminate",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "archetype": "tile",
+          "description": "cured tinted epoxy resin pour",
+          "material_hint": "glossy pigmented epoxy",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_answer_shape",
+          "archetype": "tile",
+          "description": "fresh epoxy spreading from the dispenser tip",
+          "material_hint": "wet glossy pigmented epoxy",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_target_box",
+          "archetype": "decal_paint",
+          "description": "white masking-tape square frame on the board",
+          "material_hint": "matte white paper tape",
+          "colour_rule": "free",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "the box becomes a taped pour zone",
+      "dressing": [
+        "pigment jars on a shelf beyond the board",
+        "heat gun on a stand outside the play area"
+      ],
+      "affordance": "The dispenser meters resin onto one spot and self-levelling epoxy spreads outward from it.",
+      "answer_preservation": "Resin fills only the recovered growth mask and cured pours keep recovered sizes, so the continued size cycle is unchanged.",
+      "distinct_from": "Only resin-art world here and no epoxy domain in the ledger or so-far list."
+    },
+    {
+      "index": 4,
+      "key": "g193_air_cushion_packing",
+      "world": "packing station inflating coloured air cushions on a black conveyor mat",
+      "world_category": "warehouse_logistics",
+      "setting": "A fulfilment packing station where a row of tinted air cushions lies on a black conveyor mat and a machine inflates the next cushion inside a white painted drop zone.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool LED high-bay light",
+        "hdri_hint": "indoor_industrial",
+        "time": "night shift, artificial"
+      },
+      "ground": {
+        "description": "matte black rubber conveyor mat",
+        "material_hint": "rubber",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "archetype": "extruded_slab",
+          "description": "tinted plastic air cushion",
+          "material_hint": "translucent tinted polyethylene film",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_answer_shape",
+          "archetype": "extruded_slab",
+          "description": "air cushion filling from its valve",
+          "material_hint": "translucent tinted polyethylene film",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_target_box",
+          "archetype": "decal_paint",
+          "description": "white painted drop-zone square on the mat",
+          "material_hint": "white paint",
+          "colour_rule": "free",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "the box becomes the painted drop zone",
+      "dressing": [
+        "film roll of the inflator beyond the top edge",
+        "stack of cartons outside the play area"
+      ],
+      "affordance": "The inflator blows air into a pre-cut pouch, so the cushion swells outward from its valve point.",
+      "answer_preservation": "Cushion footprints equal recovered shapes and the new cushion follows the recovered growth mask to the small size.",
+      "distinct_from": "Only packing world here; unlike G-174's pouch sorter nothing travels."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": "e_label_glyph is a font artifact and is intentionally not mapped."
+  },
+  "risks": [
+    "Sample 4 uses very pale cyan triangles, which need the dark grounds chosen here and low bloom.",
+    "Triangle shapes are unusual for pancakes, water bells and cushions, so footprints must stay exact even if they read less natural.",
+    "The black box outline would vanish on a dark ground, so it is rendered pale; the evaluator may look for a dark frame.",
+    "Height on domes and cushions must not enlarge the apparent size under oblique cameras."
+  ]
+}

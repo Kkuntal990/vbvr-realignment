@@ -1,0 +1,437 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-3",
+  "split": "In-Domain_50",
+  "generator": "G-3_stable_sort_data-generator",
+  "task": "Six flat pieces (two shape types x three sizes) lie scattered; slide them into one horizontal row on the image midline, grouped by shape type, each group ordered smallest to largest from left to right, without changing any piece's shape, size or colour.",
+  "reasoning_type": "sorting: group by shape category, then order by size (stable sort)",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_disc_blue",
+      "abstract": "light-blue filled disc with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        108,
+        180,
+        252
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00000 (diameters ~87/129/191 px); 0 in the other samples"
+    },
+    {
+      "id": "e_disc_red",
+      "abstract": "coral-red filled disc with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        228,
+        108,
+        108
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00002; 0 elsewhere"
+    },
+    {
+      "id": "e_disc_orange",
+      "abstract": "light-orange filled disc with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        252,
+        180,
+        108
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00003 (same orange as that sample's triangles, so type is read from silhouette only); 0 elsewhere"
+    },
+    {
+      "id": "e_square_orange",
+      "abstract": "light-orange filled axis-aligned square with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        252,
+        180,
+        108
+      ],
+      "shape_class": "square|rect",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00000 (sides ~75/120/189 px); 0 elsewhere"
+    },
+    {
+      "id": "e_square_green",
+      "abstract": "mint-green filled axis-aligned square with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        108,
+        228,
+        156
+      ],
+      "shape_class": "square|rect",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00001; 0 elsewhere"
+    },
+    {
+      "id": "e_square_blue",
+      "abstract": "light-blue filled axis-aligned square with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        108,
+        180,
+        252
+      ],
+      "shape_class": "square|rect",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00002 and 3 in 00004; 0 elsewhere"
+    },
+    {
+      "id": "e_triangle_orange",
+      "abstract": "light-orange filled upright (point-up) triangle with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        252,
+        180,
+        108
+      ],
+      "shape_class": "triangle|polygon",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00001, 3 in 00003, 3 in 00004; 0 in 00000 and 00002"
+    },
+    {
+      "id": "e_outline_dark",
+      "abstract": "~2 px dark-grey stroke drawn around every piece, moving rigidly with it",
+      "rgb_hint": [
+        84,
+        84,
+        84
+      ],
+      "shape_class": "ring|polyline|polygon",
+      "role": "mover",
+      "answer_bearing": false,
+      "count": "one closed stroke per piece, 6 per sample; recovery should merge it into its piece footprint, mapped only as a fallback"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform light-grey background",
+      "rgb_hint": [
+        228,
+        228,
+        228
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1 per sample (~90% of first-frame pixels)"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "All 5 samples: 1024x1024, 12 fps, 96 frames, exactly 6 pieces = 2 shape types x 3 sizes (00000 blue discs + orange squares; 00001 orange triangles + green squares; 00002 red discs + blue squares; 00003 orange discs + orange triangles; 00004 blue squares + orange triangles). Frames 0-18 are a static hold of the scattered layout. Over frames 19-77 all six pieces move at the same time, each on a straight line at constant speed (checked on 00000: the frame-48 positions sit at the midpoint of start and end), from its scattered start to its slot in one horizontal row whose piece centres lie on the image midline (y ~512), leftmost edge ~x 60 and rightmost ~x 960, ~20 px gaps; the type group that goes first is fixed by the generator. Pieces never rotate, resize, recolour, appear or vanish, but their paths cross: pieces overlap for most of the move (00000 visible piece count drops from 6 to 2 blobs; 00003 from 6 to 2), and a smaller piece can be fully covered (00000 frame 48: the small blue disc is entirely hidden under the large blue disc; the large square is drawn over the medium square). Frames 78-95 are a static hold of the sorted row.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "rigid-piece tracking through merges: overlapping same-hue pieces fuse into one colour-connected blob (00000 discs and squares, 00001 squares, 00002 and 00004 squares, and all six pieces in 00003 share one orange)",
+      "no vanish/appear events for full covers: a covered piece keeps its track, footprint and identity while hidden (00000 small blue disc around frame 48)",
+      "shape template per piece (disc / axis-aligned square / point-up triangle, with its exact size) fitted in the unoccluded hold frames 0-18 and 78-95; type must come from geometry, not colour",
+      "motion model: straight-line constant-speed interpolation between the two holds over frames 19-77, verified per frame by occlusion-aware compositing against the clip",
+      "per-frame paint order (which piece is drawn over which) recovered from overlap boundaries, exported so the engine stacks flat pieces in that order",
+      "merge the dark 84-grey outline stroke into the enclosed fill so each footprint is the piece's full outer silhouette"
+    ],
+    "notes": "Measured on 00000 and 00003 at 256 px: zero frame difference over frames 0-18 and 78-95, constant ~1.2-1.7k changed pixels per frame over 19-77; foreground area falls ~22% (00000) mid-move because of covers. The generic colour+connectivity extractor would round-trip these blobs at high IoU yet hand the engine welded, popping objects, so the roundtrip verdict alone cannot catch the failure. No static layers, no text, no structure: the whole scene is background plus six rigid movers."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g3_returns_omniball_deck",
+      "world": "returns-processing roller deck sorting shaped foam inserts",
+      "world_category": "warehouse_logistics",
+      "setting": "At a returns-processing station, six thin shaped foam packaging inserts lie on a motorised omni-ball transfer deck that glides them all at once into one row across the deck's midline, grouped by shape and ordered small to large.",
+      "camera": "top_down",
+      "lighting": {"mood": "even neutral LED high-bay light with soft shadows and no glare", "hdri_hint": "indoor_warehouse", "time": "day, artificial"},
+      "ground": {"description": "matte charcoal-grey steel deck plate with driven transfer balls too fine to resolve, clean and uniform inside the play area", "material_hint": "painted_steel_charcoal_matte", "keep_colour": false},
+      "element_map": [
+        {"element": "e_disc_blue", "archetype": "coin_token", "description": "light-blue round foam packaging insert", "material_hint": "closed-cell polyethylene foam in the recovered hue, 4 mm, matte, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_disc_red", "archetype": "coin_token", "description": "coral-red round foam packaging insert", "material_hint": "closed-cell polyethylene foam in the recovered hue, 4 mm, matte, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_disc_orange", "archetype": "coin_token", "description": "light-orange round foam packaging insert", "material_hint": "closed-cell polyethylene foam in the recovered hue, 4 mm, matte, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_square_orange", "archetype": "tile", "description": "light-orange square foam packaging insert", "material_hint": "closed-cell polyethylene foam in the recovered hue, 4 mm, matte, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "axis-aligned with crisp corners and sharp tips"},
+        {"element": "e_square_green", "archetype": "tile", "description": "mint-green square foam packaging insert", "material_hint": "closed-cell polyethylene foam in the recovered hue, 4 mm, matte, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "axis-aligned with crisp corners and sharp tips"},
+        {"element": "e_square_blue", "archetype": "tile", "description": "light-blue square foam packaging insert", "material_hint": "closed-cell polyethylene foam in the recovered hue, 4 mm, matte, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "axis-aligned with crisp corners and sharp tips"},
+        {"element": "e_triangle_orange", "archetype": "tile", "description": "light-orange point-up triangular foam packaging insert", "material_hint": "closed-cell polyethylene foam in the recovered hue, 4 mm, matte, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "axis-aligned with crisp corners and sharp tips"},
+        {"element": "e_outline_dark", "archetype": "decal_paint", "description": "thin pale grey cut foam edge round each insert", "material_hint": "matte pale grey foam edge", "colour_rule": "free", "height_rule": "flat", "notes": "fallback only; recovery merges the stroke into the piece footprint"}
+      ],
+      "structure_map": "No static structure; the abstract background becomes the charcoal transfer deck.",
+      "dressing": ["grey steel side guards along the frame borders", "an open brown cardboard returns box beyond the top edge", "a grey barcode scanner on its stand outside the play area"],
+      "affordance": "Individually driven transfer balls under each insert push it along a programmed straight path at a steady speed and stop it dead, all inserts at once, and a thin foam insert pushed across another slides over it.",
+      "answer_preservation": "Each insert keeps its recovered footprint, hue and paint order every frame, so shape, size and the final grouped ascending row on the midline are exactly the abstract answer.",
+      "distinct_from": "The card's only logistics world and its charcoal deck, unlike the gift-shop magnet window, sewing table, speech-therapy table and museum sorting apparatus."
+    },
+    {
+      "index": 1,
+      "key": "g3_gift_shop_fridge_magnet_window",
+      "world": "gift shop window with a kinetic fridge-magnet display",
+      "world_category": "retail_market",
+      "setting": "A gift shop's street window. Six pastel fridge magnets, two shapes in three sizes, lie on the window's matte black display bed. A motorised magnet carriage under the bed runs the shop's attract loop: every magnet glides at once in a straight line into a tidy row across the middle, grouped by shape, smallest to largest.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "overcast daylight through the shop window plus neutral-white window spots; anti-reflective glass out of frame, no reflections over the play area",
+        "hdri_hint": "indoor_daylight_window",
+        "time": "day"
+      },
+      "ground": {
+        "description": "matte black painted display bed, fine flat finish, no dust, labels or price tags inside the play area",
+        "material_hint": "painted_mdf_black_matte",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_disc_blue",
+          "archetype": "coin_token",
+          "description": "light-blue round fridge magnet",
+          "material_hint": "flexible magnet sheet with a satin printed face in the recovered hue, 2 mm, no pattern",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_disc_red",
+          "archetype": "coin_token",
+          "description": "coral-red round fridge magnet",
+          "material_hint": "flexible magnet sheet, satin solid face, 2 mm",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_disc_orange",
+          "archetype": "coin_token",
+          "description": "light-orange round fridge magnet",
+          "material_hint": "flexible magnet sheet, satin solid face, 2 mm",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_square_orange",
+          "archetype": "tile",
+          "description": "light-orange square fridge magnet",
+          "material_hint": "flexible magnet sheet, satin solid face, 2 mm, square corners",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_square_green",
+          "archetype": "tile",
+          "description": "mint-green square fridge magnet",
+          "material_hint": "flexible magnet sheet, satin solid face, 2 mm",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_square_blue",
+          "archetype": "tile",
+          "description": "light-blue square fridge magnet",
+          "material_hint": "flexible magnet sheet, satin solid face, 2 mm",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_triangle_orange",
+          "archetype": "tile",
+          "description": "light-orange triangular fridge magnet, point up",
+          "material_hint": "flexible magnet sheet, satin solid face, 2 mm, sharp tips",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_outline_dark",
+          "archetype": "decal_paint",
+          "description": "thin dark grey cut edge of each magnet's backing",
+          "material_hint": "matte dark grey magnet-sheet edge",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "fallback only"
+        }
+      ],
+      "structure_map": "no static structure; the abstract background becomes the black display bed",
+      "dressing": [
+        "the grey steel window frame along the top border",
+        "a white blank card stand and a clear glass jar of grey pebbles beyond the play area",
+        "a grey paper shopping bag at one corner"
+      ],
+      "affordance": "Fridge magnets are pulled through a thin display bed by magnets on a motorised carriage, one per piece, so all six glide in straight lines at a steady programmed speed and stop dead where the carriage stops. At 2 mm thick a dragged magnet rides over another where paths cross.",
+      "answer_preservation": "Every magnet sits on its recovered footprint in its hue every frame and stacks in paint order, so shape, size and the final grouped, ascending row across the middle of the bed are the abstract answer.",
+      "distinct_from": "The card's only shop and only black ground. Replaces a road-sign depot whose plates could only be moved by a crew. Unlike G-134's soap boutique table (static highlight) and the ledger's magnetic_board (O-45), the magnets sort themselves by a hidden drive."
+    },
+    {
+      "index": 2,
+      "key": "g3_sewing_table_magnet_appliques",
+      "world": "home sewing table with shaped fabric pieces on a hidden magnetic pin board",
+      "world_category": "domestic_indoor",
+      "setting": "In a home sewing room, six steel-mesh-backed felt appliqué pieces lie on a layout table whose hidden magnetic pin board glides them all at once into one row across the middle, grouped by shape and ordered small to large.",
+      "camera": "top_down",
+      "lighting": {"mood": "neutral 4000 K daylight lamp over the table, soft shadows, no warm cast", "hdri_hint": "indoor_home_day", "time": "evening"},
+      "ground": {"description": "matte dark aubergine wool pressing felt stretched flat over the board, uniform, no pins, chalk or threads inside the play area", "material_hint": "fabric_wool_felt_dark", "keep_colour": false},
+      "element_map": [
+        {"element": "e_disc_blue", "archetype": "coin_token", "description": "light-blue round felt appliqué piece", "material_hint": "pressed wool felt in the recovered hue with a thin steel-mesh backing, 2 mm, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_disc_red", "archetype": "coin_token", "description": "coral-red round felt appliqué piece", "material_hint": "pressed wool felt in the recovered hue with a thin steel-mesh backing, 2 mm, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_disc_orange", "archetype": "coin_token", "description": "light-orange round felt appliqué piece", "material_hint": "pressed wool felt in the recovered hue with a thin steel-mesh backing, 2 mm, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_square_orange", "archetype": "tile", "description": "light-orange square felt appliqué piece", "material_hint": "pressed wool felt in the recovered hue with a thin steel-mesh backing, 2 mm, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "axis-aligned with crisp corners and sharp tips"},
+        {"element": "e_square_green", "archetype": "tile", "description": "mint-green square felt appliqué piece", "material_hint": "pressed wool felt in the recovered hue with a thin steel-mesh backing, 2 mm, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "axis-aligned with crisp corners and sharp tips"},
+        {"element": "e_square_blue", "archetype": "tile", "description": "light-blue square felt appliqué piece", "material_hint": "pressed wool felt in the recovered hue with a thin steel-mesh backing, 2 mm, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "axis-aligned with crisp corners and sharp tips"},
+        {"element": "e_triangle_orange", "archetype": "tile", "description": "light-orange point-up triangular felt appliqué piece", "material_hint": "pressed wool felt in the recovered hue with a thin steel-mesh backing, 2 mm, clean cut edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "axis-aligned with crisp corners and sharp tips"},
+        {"element": "e_outline_dark", "archetype": "decal_paint", "description": "thin pale stitched edge round each piece", "material_hint": "matte pale grey overlock thread", "colour_rule": "free", "height_rule": "flat", "notes": "fallback only; recovery merges the stroke into the piece footprint"}
+      ],
+      "structure_map": "No static structure; the abstract background becomes the dark pressing felt over the magnetic board.",
+      "dressing": ["a grey sewing machine beyond the top edge", "a pincushion and fabric shears at one corner outside the play area", "folded fabric on a shelf beyond the right border"],
+      "affordance": "An XY magnet carriage under the pressing felt pulls each piece's steel-mesh backing along a programmed straight path at a steady speed, all pieces at once, and a 2 mm felt piece slides over another where paths cross.",
+      "answer_preservation": "Each piece occupies its recovered footprint in its hue and paint order every frame, so shape, size and the final grouped ascending row across the table are the abstract answer.",
+      "distinct_from": "The card's only craft-room home world on a dark felt ground, unlike the returns deck, gift-shop window, speech-therapy table and museum apparatus."
+    },
+    {
+      "index": 3,
+      "key": "g3_speech_therapy_counters",
+      "world": "speech-therapy table with shaped counters on a hidden magnetic drive",
+      "world_category": "medical_care",
+      "setting": "In a paediatric speech-therapy room, six shaped plastic counters with steel inserts lie on an interactive therapy table whose hidden magnetic drive glides them all at once into one sorted row across the middle, grouped by shape then size.",
+      "camera": "oblique_low",
+      "lighting": {"mood": "soft neutral clinic ceiling light, even and calm, no glare", "hdri_hint": "indoor_clinic", "time": "day"},
+      "ground": {"description": "matte dark graphite-grey laminate table top, blank, no printed grid or labels inside the play area", "material_hint": "laminate_graphite_matte", "keep_colour": false},
+      "element_map": [
+        {"element": "e_disc_blue", "archetype": "coin_token", "description": "light-blue round therapy counter", "material_hint": "smooth matte polypropylene in the recovered hue with a hidden steel insert, 3 mm", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_disc_red", "archetype": "coin_token", "description": "coral-red round therapy counter", "material_hint": "smooth matte polypropylene in the recovered hue with a hidden steel insert, 3 mm", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_disc_orange", "archetype": "coin_token", "description": "light-orange round therapy counter", "material_hint": "smooth matte polypropylene in the recovered hue with a hidden steel insert, 3 mm", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_square_orange", "archetype": "tile", "description": "light-orange square therapy counter", "material_hint": "smooth matte polypropylene in the recovered hue with a hidden steel insert, 3 mm", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "axis-aligned with crisp corners and sharp tips"},
+        {"element": "e_square_green", "archetype": "tile", "description": "mint-green square therapy counter", "material_hint": "smooth matte polypropylene in the recovered hue with a hidden steel insert, 3 mm", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "axis-aligned with crisp corners and sharp tips"},
+        {"element": "e_square_blue", "archetype": "tile", "description": "light-blue square therapy counter", "material_hint": "smooth matte polypropylene in the recovered hue with a hidden steel insert, 3 mm", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "axis-aligned with crisp corners and sharp tips"},
+        {"element": "e_triangle_orange", "archetype": "tile", "description": "light-orange point-up triangular therapy counter", "material_hint": "smooth matte polypropylene in the recovered hue with a hidden steel insert, 3 mm", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "axis-aligned with crisp corners and sharp tips"},
+        {"element": "e_outline_dark", "archetype": "decal_paint", "description": "thin pale grey moulded rim round each counter", "material_hint": "matte pale grey plastic rim", "colour_rule": "free", "height_rule": "flat", "notes": "fallback only; recovery merges the stroke into the piece footprint"}
+      ],
+      "structure_map": "No static structure; the abstract background becomes the blank graphite therapy table top.",
+      "dressing": ["a grey tablet on a stand beyond the top edge", "a box of tissues and a grey appointment folder outside the play area", "a low grey child chair beyond the bottom border"],
+      "affordance": "A magnet drive under the thin non-magnetic top pulls each counter's steel insert along a programmed straight path at a steady speed, all counters at once, and a 3 mm counter slides over another where paths cross.",
+      "answer_preservation": "Each counter keeps its recovered footprint, hue and paint order every frame, so shape, size and the final grouped ascending midline row are the abstract answer.",
+      "distinct_from": "The card's only clinical world on a graphite laminate top, unlike the returns deck, gift-shop window, sewing table and museum apparatus."
+    },
+    {
+      "index": 4,
+      "key": "g3_bauhaus_clockwork_form_sorter",
+      "world": "design museum's working reconstruction of a clockwork colour-and-form sorting apparatus",
+      "world_category": "museum_heritage",
+      "setting": "A design museum gallery on the teaching of basic form. A working reconstruction of an interwar teaching apparatus stands on a plinth: six painted tinplate shapes, two forms in three sizes, lie on its pale grey linen stage, and at the top of each hour a cam-driven clockwork carries magnets under the stage so every shape glides at once into a single row, grouped by form, smallest to largest.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft diffuse daylight from a frosted gallery skylight, neutral and even, no hot spots or glare on the play area",
+        "hdri_hint": "indoor_gallery_skylight",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale grey unbleached-look linen stretched over the apparatus stage, very fine weave, neutral, no seams or labels inside the play area",
+        "material_hint": "fabric_linen_pale_grey",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_disc_blue",
+          "archetype": "coin_token",
+          "description": "light-blue painted tinplate disc",
+          "material_hint": "satin enamel paint in the recovered hue on 1 mm tinplate, faint brush texture",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_disc_red",
+          "archetype": "coin_token",
+          "description": "coral-red painted tinplate disc",
+          "material_hint": "satin enamel paint on 1 mm tinplate",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_disc_orange",
+          "archetype": "coin_token",
+          "description": "light-orange painted tinplate disc",
+          "material_hint": "satin enamel paint on 1 mm tinplate",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_square_orange",
+          "archetype": "tile",
+          "description": "light-orange painted tinplate square",
+          "material_hint": "satin enamel paint on 1 mm tinplate, crisp corners",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_square_green",
+          "archetype": "tile",
+          "description": "mint-green painted tinplate square",
+          "material_hint": "satin enamel paint on 1 mm tinplate",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_square_blue",
+          "archetype": "tile",
+          "description": "light-blue painted tinplate square",
+          "material_hint": "satin enamel paint on 1 mm tinplate",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_triangle_orange",
+          "archetype": "tile",
+          "description": "light-orange painted tinplate triangle, point up",
+          "material_hint": "satin enamel paint on 1 mm tinplate, sharp tips",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_outline_dark",
+          "archetype": "decal_paint",
+          "description": "thin dark grey painted edge line round each shape",
+          "material_hint": "matte dark grey paint",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "fallback only"
+        }
+      ],
+      "structure_map": "no static structure; the abstract background becomes the linen stage",
+      "dressing": [
+        "the apparatus's grey-painted wooden frame along the frame borders",
+        "a grey steel stanchion and rope beyond the bottom edge",
+        "a small grey wall label with no legible text outside the play area"
+      ],
+      "affordance": "Cams in a clockwork movement drive magnet sliders under the stage along straight guides at constant speed, one per shape, and the cams stop them dead at the end of their throw. Tinplate is magnetic, so each shape follows its slider across the linen, and 1 mm shapes pass over one another where paths cross.",
+      "answer_preservation": "Each shape sits on its recovered footprint in its hue every frame and stacks in paint order, so form, size and the final grouped, ascending row across the stage are exactly the abstract answer.",
+      "distinct_from": "The card's only museum and only clockwork mechanism, top-down in skylight. Replaces a curators' copy-stand domain whose tablets could only be moved by hand. Unlike G-25's Egyptology refit case (inlays rotating into sockets) and the ledger's museum_exhibit (O-45) and wooden_tokens, it is a self-running sorting apparatus."
+    }
+  ],
+  "plugin": {
+    "needed": true,
+    "reason": "Recovery plugin (rigid_pieces), not a custom archetype: generic colour+connectivity tracking fuses overlapping same-hue pieces into blobs (every sample; all six pieces share one orange in 00003) and turns full covers into vanish/appear events (00000 frame ~48), so the state must be rebuilt as six rigid disc/square/triangle templates fitted in the hold frames 0-18 and 78-95 (outline stroke merged in), moved on straight constant-speed paths over frames 19-77, verified per frame by occlusion-aware compositing, with a per-frame paint order the engine uses to stack the flat pieces. All archetypes used are standard."
+  },
+  "risks": [
+    "Without the rigid_pieces plugin the state round trip can still pass (fused blobs rasterise back perfectly) while the render welds pieces together and pops covered pieces out of existence, which is both unphysical and answer-damaging.",
+    "Stacking: overlapping flat pieces need a z-order that follows the recovered paint order every frame; a wrong order puts the wrong piece on top compared with the ground truth in the overlap frames.",
+    "Thickness: pieces must stay thin (1-3 mm at the stated scales, equal within a domain for coin_token and tile) so a stacked piece's side wall and the oblique_low parallax do not push its silhouette off the footprint.",
+    "Hue: the abstract orange (252,180,108) and blue (108,180,252) are light pastels; felt, enamel and foam can push orange toward tan and blue toward grey, and the evening lamp (2) must stay neutral-white. Measure hue on the render.",
+    "Type from silhouette: in 00003 both types are the same orange, so bevels, felt fuzz and foam softness must not round triangle tips or square corners toward a disc.",
+    "Every drive (pin display 0, magnet carriages 1-3, clockwork sliders 4) is hidden under the ground; no pin grid, magnet, slot or guide may show inside the play area.",
+    "Ground values span black (1), dark slate (3), mid grey (0), pale grey (4) and white (2); on the mid-grey Lycra the coral red is close in value, so rely on its hue and check it on the render.",
+    "Dressing must stay neutral in hue (no orange, blue, red or green props) and outside the play area: pieces reach within ~60-80 px of the frame edges (00003 large disc bottom ~y 950).",
+    "The glide starts at frame 19 and stops dead at frame 78 with no deceleration; every domain gives a programmed drive that stops at the slot, so the renderer must not add easing."
+  ]
+}

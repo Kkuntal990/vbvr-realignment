@@ -1,0 +1,115 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "matchstick",
+ "name": "safety match",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "extruded_slab",
+  "recipe": "a splint with a chamfered striking head in two colours; a wax-impregnated shaft; a charred head after use",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "curve",
+   "iou": 0.92,
+   "aspect": [
+    1.0,
+    1.3
+   ]
+  },
+  "oblique_low": {
+   "class": "curve",
+   "iou": 0.85,
+   "aspect": [
+    1.0,
+    1.3
+   ]
+  },
+  "side": {
+   "class": "curve",
+   "iou": 0.92,
+   "aspect": [
+    1.0,
+    1.3
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "long",
+  "nominal": 0.05,
+  "min": 0.04,
+  "max": 0.0625,
+  "variability": "continuous"
+ },
+ "height_ratio": 0.15,
+ "colour": {
+  "colourable": true,
+  "region": "body",
+  "visible_fraction": {
+   "top_down": 0.95,
+   "oblique_low": 0.88,
+   "side": 0.88
+  },
+  "finish": "matte",
+  "roughness": 0.5,
+  "highlight_fraction": 0.05,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_or_pocket",
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "mover",
+  "static"
+ ],
+ "envs": [
+  "cafe_table",
+  "woodwork_bench",
+  "foundry_floor"
+ ],
+ "frame_m": [
+  0.25,
+  3.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": null,
+  "faces": null,
+  "bbox_m": null,
+  "derived": []
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": " Size after: 0.002 \u00d7 0.05."
+}

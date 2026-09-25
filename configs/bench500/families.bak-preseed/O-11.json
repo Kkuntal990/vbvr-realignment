@@ -1,0 +1,498 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-11",
+ "split": "Out-of-Domain_50",
+ "generator": "O-11_shape_color_then_move_data-generator",
+ "task": "From an example row where a shape changes colour and then shifts vertically, the solver must apply the same colour change and the same vertical shift to the query shape in the second row.",
+ "reasoning_type": "visual analogy (two-step transformation transfer)",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_example",
+   "abstract": "top-row example: source shape, recoloured copy, then recoloured copy shifted up or down",
+   "rgb_hint": [
+    [
+     36,
+     132,
+     36
+    ],
+    [
+     204,
+     12,
+     60
+    ],
+    [
+     156,
+     108,
+     204
+    ],
+    [
+     252,
+     132,
+     84
+    ],
+    [
+     12,
+     12,
+     132
+    ]
+   ],
+   "shape_class": "polygon|disc",
+   "role": "annotation_info",
+   "answer_bearing": true,
+   "count": "3"
+  },
+  {
+   "id": "e_query",
+   "abstract": "bottom-left query shape (diamond, ellipse, hexagon, star or cross) in the source colour",
+   "rgb_hint": [
+    [
+     36,
+     132,
+     36
+    ],
+    [
+     156,
+     108,
+     204
+    ],
+    [
+     252,
+     132,
+     84
+    ],
+    [
+     12,
+     12,
+     132
+    ]
+   ],
+   "shape_class": "polygon|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_answer_recolour",
+   "abstract": "bottom-middle copy of the query shape blending into the target colour",
+   "rgb_hint": [
+    [
+     204,
+     12,
+     60
+    ],
+    [
+     36,
+     132,
+     36
+    ]
+   ],
+   "shape_class": "polygon|disc",
+   "role": "recolouring",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_answer_moved",
+   "abstract": "bottom-right target-colour copy that slides up or down by the example offset",
+   "rgb_hint": [
+    [
+     204,
+     12,
+     60
+    ],
+    [
+     36,
+     132,
+     36
+    ]
+   ],
+   "shape_class": "polygon|disc",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_arrow",
+   "abstract": "short black right-pointing arrows between columns",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "arrow",
+   "role": "annotation_info",
+   "answer_bearing": false,
+   "count": "4"
+  },
+  {
+   "id": "e_background",
+   "abstract": "uniform near-white background, wide 2:1 frame",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "The example row and arrows stay fixed; the bottom-middle shape appears and blends from the query colour into the target colour, then the bottom-right shape appears in the target colour and slides vertically to the example offset.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "The middle answer blends colours, so its recolour track must be one layer with a colour event."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o11_hospital_bed_status_panel",
+   "world": "hospital bed-status panel with shape icons on vertical rails",
+   "world_category": "medical_care",
+   "setting": "A wide ward-station bed-status panel with a white frosted face shows its example and query shape icons lit from behind, black printed arrows between columns, and a lit icon carriage on a vertical rail behind the face.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright neutral ward lighting with soft even fill and no glare on the panel face",
+    "hdri_hint": "indoor_lab",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "matte white frosted acrylic panel face that reads uniform white wherever no icon is lit",
+    "material_hint": "acrylic_frosted_white",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example",
+     "archetype": "emissive_light",
+     "description": "example shape icons glowing through the frosted face in their source and target colours",
+     "material_hint": "RGB LED icon mask behind frosted white acrylic, moderate emission",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "emissive_light",
+     "description": "query shape icon glowing in the source colour",
+     "material_hint": "RGB LED icon mask behind frosted white acrylic, moderate emission",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_answer_recolour",
+     "archetype": "emissive_light",
+     "description": "middle icon that switches on in the query colour and cross-fades its LEDs to the target colour",
+     "material_hint": "RGB LED icon mask behind frosted white acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_answer_moved",
+     "archetype": "emissive_light",
+     "description": "target-colour icon on a lit carriage that slides up or down its hidden rail",
+     "material_hint": "RGB LED icon mask on a carriage behind frosted white acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black arrow screen-printed on the panel face",
+     "material_hint": "matte black screen-print ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; the vertical rails sit behind the continuous frosted face and do not show.",
+   "dressing": [
+    "a grey panel bezel with a nurse-call handset holder outside the play area",
+    "a grey wall rail and a hand-gel dispenser beyond the panel edge"
+   ],
+   "affordance": "The panel controller switches icon LEDs on, blends their RGB drive current from one colour to another, and runs a belt-driven carriage along a rail behind the face, so every change happens with no hand involved.",
+   "answer_preservation": "Every icon glows on its recovered mask in its recovered hue, the middle icon's colour follows the recovered blend and the carriage follows the recovered vertical offset.",
+   "distinct_from": "The only medical domain of the five and the only one that is a ward status display."
+  },
+  {
+   "index": 1,
+   "key": "o11_home_study_epaper_slider_frame",
+   "world": "home study abacus-style shape slider frame",
+   "world_category": "domestic_indoor",
+   "setting": "A wide abacus-style frame on a home study desk holds colour e-paper shape tiles on a white backboard, with black printed arrows, and one tile rides a hidden vertical slider.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "soft daylight from a study window with warm desk-lamp fill and no glare on the tiles",
+    "hdri_hint": "indoor_warm",
+    "time": "day"
+   },
+   "ground": {
+    "description": "matte white laminated backboard of the frame, continuous across the play area",
+    "material_hint": "laminate_matte_white",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example",
+     "archetype": "decal_print",
+     "description": "example shapes shown on flush colour e-paper tiles",
+     "material_hint": "matte reflective colour e-paper",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_print",
+     "description": "query shape shown on a flush colour e-paper tile in the source colour",
+     "material_hint": "matte reflective colour e-paper",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_answer_recolour",
+     "archetype": "decal_print",
+     "description": "middle e-paper tile that draws the query shape and refreshes it gradually into the target colour",
+     "material_hint": "matte reflective colour e-paper",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_answer_moved",
+     "archetype": "tile",
+     "description": "thin e-paper shape tile that draws itself in the target colour and slides vertically",
+     "material_hint": "matte reflective colour e-paper on a white edge-less carrier",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black arrow printed on the backboard",
+     "material_hint": "matte black print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; blank e-paper shows the same white as the backboard and the slider runs behind it.",
+   "dressing": [
+    "turned beech frame posts with brass abacus rods at the sides outside the play area",
+    "a pencil pot and a closed notebook on the desk beyond the frame"
+   ],
+   "affordance": "Colour e-paper redraws its pigment particles electrically and a small lead-screw slider behind the backboard magnetically drags the last tile, so the recolour and the shift happen with no hand involved.",
+   "answer_preservation": "Every tile shows its recovered mask in its recovered hue, the middle tile reaches the recovered target colour and the sliding tile stops at the recovered vertical offset.",
+   "distinct_from": "The only home domain of the five and the only one using reflective e-paper rather than light, moulds or sweets."
+  },
+  {
+   "index": 2,
+   "key": "o11_regatta_course_marker_board",
+   "world": "rowing regatta course board with coloured marker shapes on vertical rails",
+   "world_category": "sports_recreation",
+   "setting": "A wide outdoor regatta course board on a riverside boathouse wall shows coloured marker shapes through a white weatherproof fabric face, with black painted arrows, and a lit marker lantern on a vertical rail behind the face.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright overcast riverside daylight with soft neutral shadows",
+    "hdri_hint": "outdoor_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "matte white tensioned PVC-coated polyester fabric face of the board",
+    "material_hint": "fabric_pvc_white",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example",
+     "archetype": "emissive_light",
+     "description": "example marker shapes glowing through the fabric face from shape-cut lanterns",
+     "material_hint": "bright RGB LED lantern behind translucent white fabric",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "emissive_light",
+     "description": "query marker shape glowing in the source colour",
+     "material_hint": "bright RGB LED lantern behind translucent white fabric",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_answer_recolour",
+     "archetype": "emissive_light",
+     "description": "middle marker lantern that lights in the query colour and fades to the target colour",
+     "material_hint": "bright RGB LED lantern behind translucent white fabric",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_answer_moved",
+     "archetype": "emissive_light",
+     "description": "target-colour marker lantern carried up or down on a chain-driven rail carriage",
+     "material_hint": "bright RGB LED lantern behind translucent white fabric",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_paint",
+     "description": "black arrow painted on the fabric face",
+     "material_hint": "matte black outdoor paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; the rails and lanterns sit behind the continuous fabric face.",
+   "dressing": [
+    "a grey aluminium board frame and a lane-number plate strip outside the play area",
+    "weathered grey boathouse cladding and a stack of oars beyond the board edge"
+   ],
+   "affordance": "The race-control unit switches the lanterns on, blends their LED colour and runs a chain-driven carriage up or down a rail behind the fabric, so the markers change and move with no one touching the board.",
+   "answer_preservation": "Every marker glows on its recovered mask in its recovered hue, the middle marker follows the recovered colour blend and the carriage stops at the recovered vertical offset.",
+   "distinct_from": "The only outdoor sports domain of the five and the only one whose markers shine through a fabric face."
+  },
+  {
+   "index": 3,
+   "key": "o11_gummy_depositor_line",
+   "world": "confectionery gummy depositor with shaped moulds",
+   "world_category": "kitchen_food",
+   "setting": "A sweet-factory depositor fills shaped moulds with two syrups and a shuttle shifts the finished gummy.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm tungsten kitchen light",
+    "hdri_hint": "indoor_kitchen_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "white food-grade polymer tray",
+    "material_hint": "white_plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example",
+     "archetype": "extruded_slab",
+     "description": "set translucent gummy in a flavour colour",
+     "material_hint": "glossy translucent gelatin",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_query",
+     "archetype": "extruded_slab",
+     "description": "set gummy in the source flavour colour",
+     "material_hint": "glossy translucent gelatin",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_answer_recolour",
+     "archetype": "liquid_fill",
+     "description": "shaped mould filling",
+     "material_hint": "glossy gummy syrup",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_answer_moved",
+     "archetype": "extruded_slab",
+     "description": "finished gummy on a shuttle tray",
+     "material_hint": "glossy translucent gelatin",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black food-safe ink arrows printed",
+     "material_hint": "black printed ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; the tray is the play area.",
+   "dressing": [
+    "depositor hopper beyond the top edge"
+   ],
+   "affordance": "Two syrups blend in the mould and a pneumatic shuttle slides the gummy.",
+   "answer_preservation": "Every piece keeps its recovered footprint and colour track, and the last piece reproduces the recovered vertical offset.",
+   "distinct_from": "Only confectionery factory world."
+  },
+  {
+   "index": 4,
+   "key": "o11_lightup_shape_toy",
+   "world": "light-up shape-analogy learning toy on a nursery table",
+   "world_category": "toys_games",
+   "setting": "A preschool learning toy raises glowing shape pieces through hatches and slides the last one in a groove.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "soft morning daylight from a nursery window",
+    "hdri_hint": "indoor_nursery_day",
+    "time": "morning"
+   },
+   "ground": {
+    "description": "white glossy plastic toy console face",
+    "material_hint": "gloss_plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_example",
+     "archetype": "extruded_slab",
+     "description": "chunky glowing plastic shape piece",
+     "material_hint": "translucent coloured plastic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_query",
+     "archetype": "extruded_slab",
+     "description": "glowing shape piece in the source colour",
+     "material_hint": "translucent plastic with",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_answer_recolour",
+     "archetype": "extruded_slab",
+     "description": "piece rising through a hatch",
+     "material_hint": "translucent white plastic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_answer_moved",
+     "archetype": "extruded_slab",
+     "description": "glowing piece sliding",
+     "material_hint": "translucent plastic with",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black moulded-in printed arrows",
+     "material_hint": "black pad print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; the console face is the play area.",
+   "dressing": [
+    "soft toy basket beyond the table"
+   ],
+   "affordance": "A motor lifts pieces, RGB LEDs recolour them and a rack drive slides the last piece.",
+   "answer_preservation": "Every piece keeps its recovered footprint and colour track, and the last piece reproduces the recovered vertical offset.",
+   "distinct_from": "Only preschool electronic toy world."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Crimson and green examples must stay distinct under warm light; purple and navy lose value on dark materials.",
+  "Liquid and paint blends must reach the exact target hue by the recovered frame, not overshoot into a different shade."
+ ]
+}

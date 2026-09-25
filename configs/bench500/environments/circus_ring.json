@@ -1,0 +1,220 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "circus_ring",
+ "catalogue_id": "N84",
+ "scale": {
+  "m_per_unit_nominal": 1.2,
+  "frame_m": [
+   4.92,
+   19.68
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Asphalt010",
+   "value_target_l": 20.0,
+   "roughness": 0.8,
+   "tile_m": 1.1,
+   "note": "fine sawdust -- Asphalt010 (measured L* 28.0) tinted to L* 20, gain x0.55"
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    222,
+    221,
+    218
+   ],
+   "value_target_l": 88.1,
+   "roughness": 0.75,
+   "variation": 0.04,
+   "note": "fine sawdust -- flat at the class target; relief from Gravel022",
+   "normal_from": "Gravel022"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "the ring curb, tiered seating, rigging"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "slab",
+   "on": "ground",
+   "side": "left",
+   "width": 0.35,
+   "height": 0.02,
+   "offset": 0.3,
+   "rgb": [
+    164,
+    160,
+    154
+   ],
+   "note": "a ledge / shelf board running down the left margin"
+  },
+  {
+   "type": "cone",
+   "on": "ground",
+   "corner": "top_left",
+   "radius": 0.3,
+   "height": 0.7,
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a ring prop standing outside the curb"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:cardboard_box",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a prop trunk",
+   "size": 0.292,
+   "height": 0.292
+  },
+  {
+   "model": "proc:hoop",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a hoop",
+   "radius": 0.1085,
+   "tube": 0.026039999999999997
+  },
+  {
+   "model": "proc:rod",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "length": 0.6,
+   "radius": 0.03
+  }
+ ],
+ "wear": [
+  "dust_smudge:margin",
+  "ring_stains:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "circus_arena",
+   "theater_01"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "night",
+  "warm_ok": true
+ },
+ "object_classes": [
+  "archery_arrow",
+  "bunting_flag",
+  "deck_quoit",
+  "sequin"
+ ],
+ "mechanisms": [
+  {
+   "name": "stage_truck",
+   "motions": [
+    "straight",
+    "rest"
+   ]
+  },
+  {
+   "name": "revolve",
+   "motions": [
+    "rotate_about_point"
+   ]
+  },
+  {
+   "name": "fly_line",
+   "motions": [
+    "lift",
+    "place",
+    "vanish_at_edge"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a sawdust ring inside the curb (performance). Scaffolded from the natural-2500 environment vocabulary; tone note 'M'."
+}

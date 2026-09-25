@@ -1,0 +1,343 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-189",
+  "split": "Out-of-Domain_50",
+  "generator": "G-189_draw_midpoint_perpendicular_line_data-generator",
+  "task": "Between two horizontal parallel lines scattered with blue points, find the middle point of the set and draw a red line through it perpendicular to the parallels, reaching both.",
+  "reasoning_type": "median point selection and perpendicular construction",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_parallel",
+      "abstract": "thin black horizontal line spanning the full image width, one above and one below the point band",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "line",
+      "role": "structure",
+      "answer_bearing": true,
+      "count": "2"
+    },
+    {
+      "id": "e_point",
+      "abstract": "small filled blue dot scattered between the parallels",
+      "rgb_hint": [
+        12,
+        12,
+        252
+      ],
+      "shape_class": "dot",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "6-15"
+    },
+    {
+      "id": "e_red_line",
+      "abstract": "thin red vertical line that grows up and down from the middle point until it touches both parallels",
+      "rgb_hint": [
+        252,
+        12,
+        12
+      ],
+      "shape_class": "line",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Parallels and points never move; a red line starts at the middle point and extends symmetrically up and down over about two seconds, then holds spanning the gap between the parallels.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "The red line is one track whose mask lengthens each frame; dots are tiny (about 8 px at 1024), so the extractor must keep them as separate dot layers."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g189_paper_microfluidic_wick",
+      "world": "paper microfluidic assay card with red dye wicking along a channel",
+      "world_category": "lab_science",
+      "setting": "A white chromatography-paper assay card with two black printed wax barrier lines, blue ink sample spots, and a red dye that wicks outward along a narrow channel from the centre spot.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool even lab bench LED",
+        "hdri_hint": "indoor_lab",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "white chromatography paper card",
+        "material_hint": "paper",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_parallel",
+          "archetype": "decal_print",
+          "description": "black printed wax barrier line",
+          "material_hint": "matte black wax ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_point",
+          "archetype": "decal_print",
+          "description": "blue ink sample spot",
+          "material_hint": "saturated blue ink soaked into paper",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_red_line",
+          "archetype": "decal_paint",
+          "description": "red dye front wicking along a thin hydrophilic channel",
+          "material_hint": "saturated red dye in wet paper",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "the parallels become wax barrier lines bounding the assay zone",
+      "dressing": [
+        "pipette tip box beyond the card",
+        "grey timer outside the play area"
+      ],
+      "affordance": "Capillary action draws dye from a centre reservoir along the pre-cut channel in both directions and stops at the wax barriers.",
+      "answer_preservation": "The dye mask follows the recovered red-line mask frame by frame, so its position and full extent equal the abstract answer.",
+      "distinct_from": "Only paper-assay world here; unlike G-13's electrowetting chip nothing droplet-shaped moves."
+    },
+    {
+      "index": 1,
+      "key": "g189_coulis_plating_slab",
+      "world": "pastry chef's plating slab with a coulis channel between chocolate rails",
+      "world_category": "kitchen_food",
+      "setting": "A white fondant slab on a pastry pass with two thin dark-chocolate rails, scattered blueberry-glaze dots, and raspberry coulis rising through a pinhole feed and running along a scored straight groove.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm restaurant kitchen light",
+        "hdri_hint": "indoor_kitchen_warm",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "smooth white rolled fondant slab",
+        "material_hint": "fondant",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_parallel",
+          "archetype": "rod_rail",
+          "description": "thin dark chocolate rail",
+          "material_hint": "glossy dark chocolate",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_point",
+          "archetype": "coin_token",
+          "description": "small blue glaze dot",
+          "material_hint": "glossy blue mirror glaze",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_red_line",
+          "archetype": "liquid_fill",
+          "description": "raspberry coulis running in a scored groove",
+          "material_hint": "glossy saturated red fruit sauce",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "the parallels become chocolate rails framing the plating band",
+      "dressing": [
+        "squeeze bottles on the pass beyond the slab",
+        "stainless ticket rail outside the play area"
+      ],
+      "affordance": "A small pump feeds coulis up through a pinhole under the centre dot, and it runs both ways along the scored groove until the chocolate rails dam it.",
+      "answer_preservation": "The coulis fills exactly the recovered red-line mask on its recovered growth schedule, so the drawn perpendicular is unchanged.",
+      "distinct_from": "Only food world here; unlike G-194's sugar-work slab it uses a liquid sauce channel."
+    },
+    {
+      "index": 2,
+      "key": "g189_timber_wall_chalk_line",
+      "world": "timber-frame house wall with two parallel sole plates and blue nail heads",
+      "world_category": "construction_site",
+      "setting": "A timber-frame wall panel laid flat on a pale plywood deck where two black bitumen-coated plates run parallel, blue-coated nail heads dot the sheathing between them, and a red chalk line spreads through the middle nail.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright overcast building-site daylight",
+        "hdri_hint": "outdoor_overcast_open",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale sanded plywood sheathing",
+        "material_hint": "plywood",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_parallel",
+          "archetype": "rod_rail",
+          "description": "black bitumen-coated timber plate",
+          "material_hint": "matte black bitumen paint on timber",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_point",
+          "archetype": "coin_token",
+          "description": "blue-coated nail head driven flush",
+          "material_hint": "glossy blue polymer coating",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_red_line",
+          "archetype": "decal_paint",
+          "description": "red chalk line laid on the sheathing",
+          "material_hint": "matte saturated red chalk powder",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The parallels become the two black timber plates bounding the panel.",
+      "dressing": [
+        "stacked studs beyond the frame edge",
+        "nail gun case in the far corner"
+      ],
+      "affordance": "A pneumatic chalk-line marker fixed at the middle nail blows red chalk along a slotted guide both ways, so the line grows symmetrically with no hand present.",
+      "answer_preservation": "Plates, nail heads and the chalk line follow the recovered masks and growth, so the line passes through the abstract middle point.",
+      "distinct_from": "Only construction world here, unlike the assay card, plating slab, tram depot and ski trail."
+    },
+    {
+      "index": 3,
+      "key": "g189_tram_depot_rails",
+      "world": "tram depot track pair with blue rail-clip markers",
+      "world_category": "transport_vehicle",
+      "setting": "A tram depot bay where two black grooved rails run parallel in pale concrete, blue-painted rail-clip markers sit between them, and a red gauge-laser line opens out through the middle clip.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "even cool depot strip lighting",
+        "hdri_hint": "indoor_industrial",
+        "time": "night, artificial"
+      },
+      "ground": {
+        "description": "pale smooth sealed concrete depot floor",
+        "material_hint": "concrete",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_parallel",
+          "archetype": "rod_rail",
+          "description": "black grooved tram rail set flush in concrete",
+          "material_hint": "dark blackened steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_point",
+          "archetype": "coin_token",
+          "description": "blue-painted rail-clip marker plate",
+          "material_hint": "glossy blue enamel on steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_red_line",
+          "archetype": "decal_paint",
+          "description": "red gauge-laser line projected on the concrete",
+          "material_hint": "emissive saturated red light with a crisp edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The parallels become the two flush tram rails.",
+      "dressing": [
+        "tram bogie beyond the frame edge",
+        "yellow maintenance cabinet in the far corner"
+      ],
+      "affordance": "An overhead track-gauging laser with a motorised fan angle opens its line symmetrically about the middle clip, so it grows by itself.",
+      "answer_preservation": "Rails, clips and the laser line follow the recovered masks and growth, so the line passes through the abstract middle point.",
+      "distinct_from": "Only rail transport world here, unlike the assay card, plating slab, timber wall and ski trail."
+    },
+    {
+      "index": 4,
+      "key": "g189_ski_trail_dye_line",
+      "world": "cross-country ski trail with two parallel tracks and blue marker discs",
+      "world_category": "sports_recreation",
+      "setting": "A groomed cross-country ski trail where two machine-set track grooves lined with black marking dye run parallel, blue plastic marker discs lie between them, and a red dye line seeps up through the snow from the middle disc.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright diffuse winter daylight",
+        "hdri_hint": "outdoor_snow_open",
+        "time": "day"
+      },
+      "ground": {
+        "description": "smooth groomed white-grey corduroy snow",
+        "material_hint": "snow",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_parallel",
+          "archetype": "groove",
+          "description": "black-dyed ski track groove",
+          "material_hint": "matte black marking dye in packed snow",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_point",
+          "archetype": "coin_token",
+          "description": "blue plastic trail marker disc lying flat",
+          "material_hint": "glossy blue polymer",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_red_line",
+          "archetype": "decal_paint",
+          "description": "red dye line soaking up through the snow",
+          "material_hint": "saturated red food dye in wet snow",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The parallels become the two dyed ski tracks.",
+      "dressing": [
+        "snow-laden spruce beyond the frame edge",
+        "trail signpost in the far corner"
+      ],
+      "affordance": "A buried perforated hose centred under the middle disc is pumped with red dye that seeps outward both ways, so the line grows symmetrically by itself.",
+      "answer_preservation": "Tracks, discs and the dye line follow the recovered masks and growth, so the line passes through the abstract middle point.",
+      "distinct_from": "Only winter sports world here, unlike the assay card, plating slab, timber wall and tram depot."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Blue dots are very small, so materials and bloom must not merge neighbours or hide one under the red line.",
+    "Pegs and rails under oblique cameras can cast shadows onto dots; keep heights low.",
+    "Warm lighting can push the red line toward orange and weaken red keying.",
+    "The middle point is defined by the dot set, so dressing must add no blue round objects inside the band."
+  ]
+}

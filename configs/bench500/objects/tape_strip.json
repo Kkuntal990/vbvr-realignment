@@ -1,0 +1,146 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "tape_strip",
+ "name": "gaffer tape strip (promoted line)",
+ "kind": "flat_item",
+ "build": {
+  "kind": "param",
+  "archetype": "tile",
+  "recipe": "exact mask as a 0.2 mm slab with a 1 mm bevel; solid_material roughness 0.6 matte vinyl",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "line|polyline|rect",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "line|polyline|rect",
+   "iou": 0.97,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "line|rect",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "width",
+  "nominal": 0.025,
+  "min": 0.019,
+  "max": 0.05,
+  "variability": "discrete",
+  "values": [
+   0.019,
+   0.025,
+   0.038,
+   0.05
+  ]
+ },
+ "height_ratio": 0.01,
+ "colour": {
+  "colourable": true,
+  "region": "vinyl",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 1.0,
+   "side": 1.0
+  },
+  "finish": "matte",
+  "roughness": 0.6,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 2,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_only",
+  "overlap": "stack",
+  "stack": true
+ },
+ "roles_ok": [
+  "mover",
+  "static",
+  "structure",
+  "annotation_answer"
+ ],
+ "envs": [
+  "billiards_table",
+  "air_hockey_table",
+  "craft_table",
+  "kitchen_counter",
+  "workbench",
+  "theatre_stage",
+  "parking_lot",
+  "lego_table"
+ ],
+ "frame_m": [
+  0.3,
+  30.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "12": null,
+   "30": null
+  },
+  "albedo_lab": null,
+  "roughness_min": 0.6,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.3,
+   0.025,
+   0.0002
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "SPEC 4.3 tier 1 (static line -> tape_strip). Stacks by paint order like every flat_item."
+}

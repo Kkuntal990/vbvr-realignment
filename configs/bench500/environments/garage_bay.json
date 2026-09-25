@@ -1,0 +1,197 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "garage_bay",
+ "catalogue_id": "N46",
+ "scale": {
+  "m_per_unit_nominal": 0.8,
+  "frame_m": [
+   3.28,
+   13.12
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Leather026",
+   "value_target_l": 11.0,
+   "roughness": 0.55,
+   "tile_m": 1.1,
+   "note": "epoxy-coated floor -- Leather026 (measured L* 8.8) tinted to L* 11, gain x1.29"
+  },
+  "P": {
+   "pbr": "Terrazzo004",
+   "value_target_l": 87.0,
+   "roughness": 0.5,
+   "tile_m": 2.0,
+   "note": "epoxy-coated floor -- Terrazzo004 (measured L* 86.1) tinted to L* 87, gain x1.03"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": "parking_bay"
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "stripe_marks",
+   "on": "ground",
+   "side": "bottom",
+   "style": "hazard",
+   "width": 0.13,
+   "offset": 0.3,
+   "rgb": [
+    153,
+    149,
+    144
+   ],
+   "note": "a painted edge marking outside the play area"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:plate",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a drain pan",
+   "radius": 0.15,
+   "height": 0.03
+  },
+  {
+   "model": "proc:toy_car",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a creeper",
+   "size": [
+    0.75,
+    0.3
+   ]
+  },
+  {
+   "model": "proc:rod",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a torque wrench",
+   "length": 0.9,
+   "radius": 0.034
+  }
+ ],
+ "wear": [
+  "paint_drips:margin",
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "parking_garage",
+   "storeroom"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "funnel",
+  "number_plate",
+  "parking_bay",
+  "warning_triangle"
+ ],
+ "mechanisms": [
+  {
+   "name": "self_driving_dolly",
+   "motions": [
+    "straight",
+    "turn_in_place",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  },
+  {
+   "name": "turntable",
+   "motions": [
+    "rotate_about_point"
+   ]
+  },
+  {
+   "name": "line_marking_robot",
+   "motions": [
+    "mark_drawn"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a mechanic's inspection bay floor (transport). Scaffolded from the natural-2500 environment vocabulary; tone note 'P/D'."
+}

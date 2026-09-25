@@ -1,0 +1,448 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-55",
+ "split": "In-Domain_50",
+ "generator": "O-55_rotation_data-generator",
+ "task": "Given an 8-9 cube polycube seen from a tilted viewpoint, show how it looks after the viewpoint orbits 180 degrees horizontally at constant elevation.",
+ "reasoning_type": "3D mental rotation / viewpoint change",
+ "tier": "T3",
+ "view": "side",
+ "elements": [
+  {
+   "id": "e_cube",
+   "abstract": "lavender unit cube face-shaded by orientation, joined face-to-face into one rigid polycube",
+   "rgb_hint": [
+    [
+     180,
+     180,
+     228
+    ],
+    [
+     156,
+     156,
+     204
+    ],
+    [
+     204,
+     204,
+     252
+    ]
+   ],
+   "shape_class": "polygon",
+   "role": "morphing",
+   "answer_bearing": true,
+   "count": "8-9"
+  },
+  {
+   "id": "e_edge",
+   "abstract": "thin dark blue-grey cube edge lines",
+   "rgb_hint": [
+    60,
+    60,
+    84
+   ],
+   "shape_class": "polyline",
+   "role": "morphing",
+   "answer_bearing": true,
+   "count": "many"
+  },
+  {
+   "id": "e_ground",
+   "abstract": "plain white empty background",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "The polycube stays rigid while the view orbits 180 degrees about the vertical axis at fixed elevation over 35 frames, so its projected silhouette and visible faces change smoothly.",
+ "recovery": {
+  "generic_ok": false,
+  "needs": [
+   "voxel_layout",
+   "camera_orbit"
+  ],
+  "notes": "The image is a 3D projection, so 2D footprints cannot be rebuilt; the voxel layout and elevation/azimuth must be recovered and rendered as a 3D object on a turntable."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o55_cake_turntable_petitfours",
+   "world": "patisserie cake-decorating turntable with fondant-covered sponge cubes",
+   "world_category": "kitchen_food",
+   "setting": "A pastry chef's motorised display turntable holding a set of lavender fondant sponge cubes stacked into one shape.",
+   "camera": "side",
+   "lighting": {
+    "mood": "soft morning window daylight in a pastry kitchen",
+    "hdri_hint": "indoor_kitchen_daylight",
+    "time": "morning"
+   },
+   "ground": {
+    "description": "white fondant-covered cake board on the turntable before a white tiled wall",
+    "material_hint": "matte sugar paste",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_cube",
+     "archetype": "block",
+     "description": "lavender fondant-covered sponge cube",
+     "material_hint": "satin sugar paste",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_edge",
+     "archetype": "groove",
+     "description": "thin dark piped seam between neighbouring cubes",
+     "colour_rule": "keep_hue"
+    }
+   ],
+   "structure_map": "No structure; the cake board and white tiles form the empty backdrop.",
+   "dressing": [
+    "a piping bag lying on the bench outside the frame centre"
+   ],
+   "affordance": "A motorised display turntable rotates the cake 180 degrees in front of a fixed camera, which is the same view change as orbiting.",
+   "answer_preservation": "The cube layout, elevation and 180-degree sweep are copied from the recovered state, so the final view matches the abstract final frame.",
+   "distinct_from": "Only edible world; unlike the ledger's sculpture and Lego O-55 routes the object is a pastry."
+  },
+  {
+   "index": 1,
+   "key": "o55_ct_scanner_stage",
+   "world": "industrial CT scanner rotation stage with a 3D-printed resin test part",
+   "world_category": "lab_science",
+   "setting": "Inside a benchtop X-ray CT cabinet a lavender resin polycube part sits on the rotation stage.",
+   "camera": "side",
+   "lighting": {
+    "mood": "cool white LED cabinet light",
+    "hdri_hint": "indoor_lab_cool",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "pale grey powder-coated cabinet interior and stage",
+    "material_hint": "painted metal",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_cube",
+     "archetype": "block",
+     "description": "lavender SLA-resin cube cell of the test part",
+     "material_hint": "semi-matte printed resin",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_edge",
+     "archetype": "groove",
+     "description": "dark print-seam line at each cube boundary",
+     "colour_rule": "keep_hue"
+    }
+   ],
+   "structure_map": "No structure; the cabinet wall is the plain backdrop.",
+   "dressing": [
+    "the X-ray source housing at the cabinet edge"
+   ],
+   "affordance": "CT stages rotate the specimen through precise angles under motor control while the detector stays fixed.",
+   "answer_preservation": "The rotation stage turns exactly the recovered 180 degrees at the recovered elevation, so the end view equals the abstract one.",
+   "distinct_from": "Only scientific instrument world; cool cabinet light."
+  },
+  {
+   "index": 2,
+   "key": "o55_puzzle_photo_turntable",
+   "world": "puzzle maker's product-photo turntable with a magnetic cube puzzle piece",
+   "world_category": "toys_games",
+   "setting": "A lightbox studio turntable showing one lavender magnetic-cube piece from a 3D packing puzzle.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "even cool softbox studio light",
+    "hdri_hint": "studio_softbox",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "white seamless photo sweep inside a lightbox",
+    "material_hint": "white paper sweep",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_cube",
+     "archetype": "block",
+     "description": "lavender painted beech-free plastic magnetic cube",
+     "material_hint": "glossy ABS",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_edge",
+     "archetype": "groove",
+     "description": "dark parting line where the magnetic cubes meet",
+     "colour_rule": "keep_hue"
+    }
+   ],
+   "structure_map": "No structure; the paper sweep is the backdrop.",
+   "dressing": [
+    "the puzzle's box lid outside the lightbox"
+   ],
+   "affordance": "A motorised 360 product turntable spins the piece at a set rate for a fixed camera.",
+   "answer_preservation": "Piece geometry and turn angle come from the recovered voxels and orbit, so the last frame matches the abstract answer.",
+   "distinct_from": "Only toy product-photo world; not the ledger's Lego or wooden blocks."
+  },
+  {
+   "index": 3,
+   "key": "o55_site_cabin_drone_orbit",
+   "world": "stacked modular site cabins seen from an orbiting drone",
+   "world_category": "construction_site",
+   "setting": "A rigid stack of lavender-painted modular site cabins stands on a pale gravel pad against a bright overcast sky.",
+   "camera": "side",
+   "lighting": {
+    "mood": "bright flat overcast daylight",
+    "hdri_hint": "outdoor_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale overcast white sky over a pale featureless gravel pad",
+    "material_hint": "pale gravel and overcast sky",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_cube",
+     "archetype": "block",
+     "description": "lavender-painted steel modular site cabin module",
+     "material_hint": "semi-matte painted steel cladding",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_edge",
+     "archetype": "rod_rail",
+     "description": "dark blue-grey steel corner-post frame along each module edge",
+     "material_hint": "painted structural steel",
+     "colour_rule": "keep_hue"
+    }
+   ],
+   "structure_map": "No structure; the pale sky and gravel pad are the backdrop.",
+   "dressing": [
+    "distant hoarding panels low at the edge of the pad"
+   ],
+   "affordance": "A survey drone flies a programmed 180 degree orbit at constant altitude and radius around the fixed cabin stack.",
+   "answer_preservation": "Module layout, elevation and orbit angle are taken from the recovered state, so the end view matches the abstract answer.",
+   "distinct_from": "Only outdoor construction world in the family, a moving drone viewpoint on large steel modules rather than a turntable."
+  },
+  {
+   "index": 4,
+   "key": "o55_stationery_cube_orbit_camera",
+   "world": "stationery shop stacked cube storage display on an orbiting product camera",
+   "world_category": "retail_market",
+   "setting": "A rigid stack of lavender card storage cubes sits on a white display plinth inside a white infinity-cove product booth in a stationery shop.",
+   "camera": "side",
+   "lighting": {
+    "mood": "soft even white studio softbox light",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "seamless white infinity-cove backdrop and plinth",
+    "material_hint": "white matte painted cove",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_cube",
+     "archetype": "block",
+     "description": "lavender laminated-card storage cube",
+     "material_hint": "matte laminated board",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_edge",
+     "archetype": "rod_rail",
+     "description": "dark blue-grey metal corner trim along each cube edge",
+     "material_hint": "painted steel edge trim",
+     "colour_rule": "keep_hue"
+    }
+   ],
+   "structure_map": "No structure; the infinity cove is the backdrop.",
+   "dressing": [
+    "a shop shelf of notebooks just outside the booth opening"
+   ],
+   "affordance": "A motorised camera arm on a circular rail orbits the fixed display 180 degrees at constant height.",
+   "answer_preservation": "Cube layout, elevation and orbit angle are taken from the recovered state, so the end view matches the abstract answer.",
+   "distinct_from": "Only retail world in the family, an orbiting camera rig rather than a rotating cake, scanner, or puzzle turntable."
+  },
+  {
+   "index": 5,
+   "key": "o55_underslung_wrist_present",
+   "world": "parcel-induction cell where an under-slung robot wrist presents a stacked block to a fixed scanner",
+   "world_category": "warehouse_logistics",
+   "setting": "A six-axis arm reaches up from below the frame and holds a bonded stack of lavender polymer blocks in clear air in front of a fixed scanner camera, against a matte near-black flock panel; the arm's vacuum cup grips only the underside of the bottom block.",
+   "camera": "side",
+   "lighting": {
+    "mood": "even neutral white 5600K softbox pair straight on, no warm window light, no coloured gel, no flicker, no moving light",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte near-black flocked backdrop panel, L* about 16, chroma under 3, seam-free with sub-resolution nap",
+    "material_hint": "black flock on board, zero gloss, zero metallic, no gradient, no tile line",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_cube",
+     "archetype": "block",
+     "description": "matte lavender polymer block in the bonded stack",
+     "material_hint": "matte lavender polymer, zero metallic, no clear coat, no translucency, no gloss highlight",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": "all five earlier worlds put pale lavender cubes on a white or pale-grey ground; a near-black uniform panel puts delta-L* at about 54 and lifts chroma delta-E00 well past 25, and pale grey L* 40-60 is the banned band that read vis 0.50"
+    },
+    {
+     "element": "e_edge",
+     "archetype": "groove",
+     "description": "thin dark bonded seam between neighbouring blocks",
+     "material_hint": "matte dark grey bond line, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "a recessed matte seam, so the face-shading order that carries the 3D reading is not blown out by a specular line"
+    },
+    {
+     "element": "e_ground",
+     "archetype": "wall_strip",
+     "description": "matte near-black flock backdrop panel behind the part",
+     "material_hint": "black flock board",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "the panel is one flat seam-free matte sheet with no gradient, no sweep curve and no tile line, and it never moves with the part, so the static layer cannot drift the way the lightbox sweep and infinity cove did at stab 0.030-0.033"
+    }
+   ],
+   "structure_map": "none; the part hangs in clear air and the flock panel is the whole backdrop",
+   "dressing": [],
+   "affordance": "The arm's wrist servo yaws 180 degrees about the vertical axis at fixed elevation while the arm itself holds still, so the part turns rigidly in mid-air with nothing beneath it and nothing rotating except the part.",
+   "answer_preservation": "The block layout, elevation and the 180-degree yaw are copied from the recovered state and the wrist is rigid, so the final view matches the abstract final frame exactly.",
+   "distinct_from": "Nothing supports the part from below and no plate, board, stage or platter rotates with it; unlike the drone and motion-control worlds the camera is bolted down and only the part moves."
+  },
+  {
+   "index": 6,
+   "key": "o55_overhead_spindle_record",
+   "world": "conservation photo-record rig turning an artefact on a rigid overhead spindle",
+   "world_category": "museum_heritage",
+   "setting": "A bonded stack of lavender blocks hangs from a stiff vertical spindle dropped from a gantry above the frame, clear of any bench, in front of a locked record camera and a matte charcoal-black flock wall.",
+   "camera": "side",
+   "lighting": {
+    "mood": "even neutral white 5600K softbox pair straight on, no warm window light, no coloured gel, no flicker, no moving light",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte charcoal-black flock record wall, L* about 18, chroma under 3, one seam-free sheet with no visible weave",
+    "material_hint": "black flock wall panel, zero gloss, zero metallic, no gradient",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_cube",
+     "archetype": "block",
+     "description": "matte lavender block in the mounted stack",
+     "material_hint": "matte lavender polymer, zero metallic, no clear coat, no translucency, no gloss highlight",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": "all five earlier worlds put pale lavender cubes on a white or pale-grey ground; a near-black uniform panel puts delta-L* at about 54 and lifts chroma delta-E00 well past 25, and pale grey L* 40-60 is the banned band that read vis 0.50"
+    },
+    {
+     "element": "e_edge",
+     "archetype": "groove",
+     "description": "thin dark recessed joint between neighbouring blocks",
+     "material_hint": "matte dark grey joint, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "matte and recessed, so the light-to-dark face ordering by orientation stays readable through the sweep"
+    },
+    {
+     "element": "e_ground",
+     "archetype": "wall_strip",
+     "description": "matte charcoal-black flock record wall",
+     "material_hint": "black flock wall panel",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "the panel is one flat seam-free matte sheet with no gradient, no sweep curve and no tile line, and it never moves with the part, so the static layer cannot drift the way the lightbox sweep and infinity cove did at stab 0.030-0.033"
+    }
+   ],
+   "structure_map": "none; the part hangs free and the flock wall is the whole backdrop",
+   "dressing": [],
+   "affordance": "A geared head on the gantry drives the rigid spindle through exactly 180 degrees at constant elevation; the spindle is stiff, not a line, so the part indexes without sway and stops on a hard detent.",
+   "answer_preservation": "Block layout, elevation and the 180-degree index come straight from the recovered state and the spindle is rigid, so the final view is the abstract final frame.",
+   "distinct_from": "The part is driven from above and hangs with nothing under it, unlike the cake board, CT stage and photo platter that all carried the part on a rotating surface."
+  },
+  {
+   "index": 7,
+   "key": "o55_subfootprint_chuck_index",
+   "world": "metrology bench indexing a part on a direct-drive chuck smaller than the part's own footprint",
+   "world_category": "electronics_tech",
+   "setting": "A bonded lavender block stack sits on a small matte black vacuum chuck whose disc is narrower than the bottom block, on a matte black bench in front of a locked camera and a matte near-black baffle panel.",
+   "camera": "side",
+   "lighting": {
+    "mood": "even neutral white 5600K softbox pair straight on, no warm window light, no coloured gel, no flicker, no moving light",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte near-black baffle panel behind the bench, L* about 17, chroma under 3, uniform sub-resolution grain",
+    "material_hint": "matte black anodised baffle, zero gloss, zero metallic, no perforations, no gradient",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_cube",
+     "archetype": "block",
+     "description": "matte lavender block in the bonded stack",
+     "material_hint": "matte lavender polymer, zero metallic, no clear coat, no translucency, no gloss highlight",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": "all five earlier worlds put pale lavender cubes on a white or pale-grey ground; a near-black uniform panel puts delta-L* at about 54 and lifts chroma delta-E00 well past 25, and pale grey L* 40-60 is the banned band that read vis 0.50"
+    },
+    {
+     "element": "e_edge",
+     "archetype": "groove",
+     "description": "thin dark recessed seam between neighbouring blocks",
+     "material_hint": "matte dark grey seam, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "recessed and matte, so the seam reads as geometry rather than a highlight and the face shading order survives"
+    },
+    {
+     "element": "e_ground",
+     "archetype": "wall_strip",
+     "description": "matte near-black baffle panel behind the part",
+     "material_hint": "matte black anodised baffle",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "the panel is one flat seam-free matte sheet with no gradient, no sweep curve and no tile line, and it never moves with the part, so the static layer cannot drift the way the lightbox sweep and infinity cove did at stab 0.030-0.033"
+    }
+   ],
+   "structure_map": "none; the chuck disc is hidden under the bottom block and the baffle panel is the whole backdrop",
+   "dressing": [],
+   "affordance": "A direct-drive torque motor indexes the chuck 180 degrees at constant elevation; the chuck disc is narrower than the bottom block, so no visible surface turns with the part and no platter texture sweeps through frame.",
+   "answer_preservation": "The stack layout, elevation and the 180-degree index are taken from the recovered state and the direct drive has no backlash, so the final view matches the abstract final frame.",
+   "distinct_from": "There is no plate, board, sweep or stage under the part at all, and the camera is locked, so neither a rotating ground texture nor an orbiting rig can move the static layer."
+  }
+ ],
+ "plugin": {
+  "needed": true,
+  "reason": "Recovering a 3D voxel layout and orbit angle from projected frames and rendering it on a turntable is outside the 2D footprint engine."
+ },
+ "risks": [
+  "If voxel recovery is wrong by one cube the final view silently changes the answer.",
+  "Translucent ice or gloss may blur face shading that carries the 3D reading.",
+  "Turntable rotation also rotates ground texture; keep grounds nearly featureless.",
+  "Face shading must keep light-to-dark ordering by orientation."
+ ]
+}

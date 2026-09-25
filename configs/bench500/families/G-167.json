@@ -1,0 +1,314 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-167",
+  "split": "Out-of-Domain_50",
+  "generator": "G-167_select_longest_polygon_side_data-generator",
+  "task": "Compare the side lengths of an irregular thin-outlined polygon and mark the single longest side with a small red circle at its midpoint.",
+  "reasoning_type": "length comparison",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_polygon",
+      "abstract": "thin dark grey outline of an irregular, often non-convex polygon with all sides of different length",
+      "rgb_hint": [
+        [
+          36,
+          36,
+          36
+        ],
+        [
+          60,
+          84,
+          84
+        ],
+        [
+          36,
+          36,
+          60
+        ],
+        [
+          84,
+          84,
+          84
+        ],
+        [
+          12,
+          12,
+          36
+        ]
+      ],
+      "shape_class": "polyline",
+      "role": "structure",
+      "answer_bearing": true,
+      "count": "1 polygon, 4-6 sides (5/5/4/5/6)"
+    },
+    {
+      "id": "e_mark",
+      "abstract": "small thin red circle centred on the longest side's midpoint, growing from a dot to its final size",
+      "rgb_hint": [
+        240,
+        30,
+        30
+      ],
+      "shape_class": "ring",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The outline never changes; in the second half a small red circle appears as a dot at the longest side's midpoint, widens to its final radius within a few frames and stays.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "The outline is ~1-2 px and anti-aliased into several dark greys that must merge into one polyline layer; metadata is available for the vertices."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g167_shipyard_plasma_plate",
+      "world": "shipyard plasma-cutting table with a hull-plate cut outline",
+      "world_category": "transport_vehicle",
+      "setting": "A white-primed hull steel plate on a shipyard CNC plasma table carries a thin scribed cut outline, and the torch head's red pointer laser rings a point on it.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool sodium-free LED shipyard shed light",
+        "hdri_hint": "indoor_industrial",
+        "time": "night"
+      },
+      "ground": {
+        "description": "white shop-primed steel plate",
+        "material_hint": "matte white primer on steel",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_polygon",
+          "archetype": "groove",
+          "description": "thin dark scribed cut line of the plate outline",
+          "material_hint": "dark bare-steel scribe line",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_mark",
+          "archetype": "decal_paint",
+          "description": "small red laser pointer ring on the plate",
+          "material_hint": "emissive saturated red laser",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "the polygon becomes the scribed cut path on the plate",
+      "dressing": [
+        "gantry rail along the table edge outside the plate",
+        "slag bin at the corner"
+      ],
+      "affordance": "The table's pointer laser is focused through a motor zoom, so its ring appears and widens with no operator.",
+      "answer_preservation": "The scribe line follows the recovered vertices exactly and the ring lights at the recovered midpoint and radius per frame.",
+      "distinct_from": "Only shipyard world and unlike workshop_ply it is a steel hull plate with a laser pointer."
+    },
+    {
+      "index": 1,
+      "key": "g167_eink_geometry_tablet",
+      "world": "e-ink writing tablet showing a geometry exercise on a study desk",
+      "world_category": "office_school",
+      "setting": "A student's colour e-ink tablet lies on a desk showing a hand-drawn polygon, and its marking app places a red circle.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm desk lamp light",
+        "hdri_hint": "indoor_warm",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "pale warm-white e-ink screen",
+        "material_hint": "matte e-paper",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_polygon",
+          "archetype": "decal_print",
+          "description": "thin dark grey stylus stroke outline",
+          "material_hint": "matte dark e-ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_mark",
+          "archetype": "decal_print",
+          "description": "small red e-ink circle refreshed at increasing radius",
+          "material_hint": "matte red e-ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "the polygon becomes the drawn stroke on the screen",
+      "dressing": [
+        "stylus lying beside the tablet",
+        "maths textbook at the desk edge"
+      ],
+      "affordance": "The tablet's grading app redraws its screen by itself, so the circle appears and grows with no touch.",
+      "answer_preservation": "Strokes sit on the recovered vertices and the circle is drawn at the recovered midpoint and radius.",
+      "distinct_from": "Only screen-based world here and not the classroom touch table of G-160."
+    },
+    {
+      "index": 2,
+      "key": "g167_embroidery_hoop_pointer",
+      "world": "computerised embroidery machine hoop with a stitched polygon",
+      "world_category": "arts_crafts",
+      "setting": "White cotton in an embroidery hoop carries a thin dark running-stitch polygon, and the machine's LED needle-position pointer projects a small red ring.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool daylight from a studio window",
+        "hdri_hint": "indoor_daylight",
+        "time": "day"
+      },
+      "ground": {
+        "description": "taut white cotton fabric in the hoop",
+        "material_hint": "white woven cotton",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_polygon",
+          "archetype": "rope_line",
+          "description": "thin dark grey running-stitch thread outline",
+          "material_hint": "dark polyester thread",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_mark",
+          "archetype": "decal_paint",
+          "description": "small red LED pointer ring on the fabric",
+          "material_hint": "emissive saturated red light",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "the polygon becomes the stitched outline",
+      "dressing": [
+        "thread cones beyond the hoop",
+        "machine arm edge at the frame border"
+      ],
+      "affordance": "The machine's needle pointer is switched and focused by its controller, so the ring appears and sharpens unaided.",
+      "answer_preservation": "Stitches follow the recovered vertices and the pointer ring sits on the recovered midpoint and radius.",
+      "distinct_from": "Only textile world here and unlike the quilting projector tables it is a stitched hoop with a pointer."
+    },
+    {
+      "index": 3,
+      "key": "g167_attic_rug_outline",
+      "world": "attic loft floorboards with an irregular polygon rug outline",
+      "world_category": "domestic_indoor",
+      "setting": "Pale whitewashed attic floorboards carry a thin dark cord pinned down in the irregular polygon outline of a made-to-measure rug, and a ceiling laser layout projector widens a small red circle at the longest edge's midpoint.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft even daylight from roof windows with neutral white balance",
+        "hdri_hint": "indoor_daylight",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale whitewashed pine floorboards with very faint board joints",
+        "material_hint": "matte whitewashed wood",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_polygon",
+          "archetype": "rope_line",
+          "description": "thin dark braided template cord pinned flat along the rug outline",
+          "material_hint": "matte dark grey braided cotton cord",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Cord width follows the recovered line and the board joints stay far fainter than the cord."
+        },
+        {
+          "element": "e_mark",
+          "archetype": "decal_paint",
+          "description": "small thin red laser circle projected on the floorboards",
+          "material_hint": "emissive saturated red laser line",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Thin and without bloom so the cord stays visible under it."
+        }
+      ],
+      "structure_map": "the polygon becomes the pinned template cord marking the rug outline",
+      "dressing": [
+        "sloping roof rafters and a roof window beyond the floor area",
+        "a rolled grey rug leaning against the knee wall outside the play area"
+      ],
+      "affordance": "The rug fitter's ceiling-mounted layout laser runs a stored job with a motor-zoom lens, so its circle appears and widens with nobody in the attic.",
+      "answer_preservation": "The cord follows the recovered vertices exactly and the laser circle lights at the recovered midpoint and radius each frame, so the marked side is the abstract longest side.",
+      "distinct_from": "The family's only home interior, with a cord on attic floorboards unlike the shipyard plate, the e-ink tablet, the embroidery hoop or the ceramic substrate."
+    },
+    {
+      "index": 4,
+      "key": "g167_alumina_laser_scribe",
+      "world": "ceramic substrate on a laser micromachining stage",
+      "world_category": "lab_science",
+      "setting": "A white alumina substrate on a laser micromachining stage carries a thin scribed polygon, and the machine's red aiming beam rings one point.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "cool cleanroom LED light",
+        "hdri_hint": "indoor_lab",
+        "time": "day"
+      },
+      "ground": {
+        "description": "white alumina ceramic substrate",
+        "material_hint": "matte white ceramic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_polygon",
+          "archetype": "groove",
+          "description": "thin dark laser-scribed line",
+          "material_hint": "dark ablated ceramic groove",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_mark",
+          "archetype": "decal_paint",
+          "description": "small red aiming-beam ring",
+          "material_hint": "emissive saturated red laser",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "the polygon becomes the scribed line on the substrate",
+      "dressing": [
+        "vacuum chuck clamps outside the substrate",
+        "fume extraction nozzle at the corner"
+      ],
+      "affordance": "The aiming beam is switched and defocused by the stage controller, so its ring appears and widens with no hand.",
+      "answer_preservation": "The scribe follows the recovered vertices and the beam ring matches the recovered midpoint and radius.",
+      "distinct_from": "Only micromachining lab world and different from the shipyard table by scale, material and setting."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "The outline is extremely thin; grooves or threads must stay 1-2 px wide yet continuous.",
+    "Several sides are close in length, so vertices must not shift by even a few pixels.",
+    "The red circle straddles the side line and must not hide it.",
+    "Sun glare on concrete or ceramic can wash out the thin dark line."
+  ]
+}

@@ -1,0 +1,129 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "hoop",
+ "name": "silicone ring (promoted answer ring)",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "ring_hoop",
+  "recipe": "torus major=(size-cs)/2, minor=cs/2 with cs=0.008 m; solid_material roughness 0.4 satin silicone",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "ring",
+   "iou": 0.98,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "ring",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.05
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "outer_diameter",
+  "nominal": 0.15,
+  "min": 0.06,
+  "max": 0.3,
+  "variability": "continuous"
+ },
+ "height_ratio": 0.053,
+ "colour": {
+  "colourable": true,
+  "region": "body",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 0.97
+  },
+  "finish": "satin",
+  "roughness": 0.4,
+  "highlight_fraction": 0.05,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": true,
+  "rotate": "invisible",
+  "scale": false,
+  "recolour": false,
+  "appear": "placed",
+  "vanish": "placed",
+  "overlap": "forbid",
+  "stack": true
+ },
+ "roles_ok": [
+  "mover",
+  "static",
+  "annotation_answer",
+  "appearing"
+ ],
+ "envs": [
+  "craft_table",
+  "kitchen_counter",
+  "workbench",
+  "theatre_stage",
+  "parking_lot"
+ ],
+ "frame_m": [
+  0.3,
+  3.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "12": null,
+   "30": null
+  },
+  "albedo_lab": null,
+  "roughness_min": 0.4,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.15,
+   0.15,
+   0.008
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "SPEC 4.3 tier 1: a mark that appears fully formed is promoted to this body and gated as a solid; appear/vanish 'placed' = set down between frames (G-158 rings)."
+}

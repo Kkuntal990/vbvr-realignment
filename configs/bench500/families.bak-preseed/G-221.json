@@ -1,0 +1,116 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-221",
+  "split": "Out-of-Domain_50",
+  "generator": "G-221_outline_innermost_square_data-generator",
+  "task": "In a set of concentric filled squares of random colours and widths, find the innermost square and trace its edge with a blue square outline.",
+  "reasoning_type": "nesting depth / containment",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {"id": "e_square", "abstract": "filled axis-aligned square nested concentrically inside the previous one, random saturated colour", "rgb_hint": [[252, 84, 252], [108, 108, 252], [252, 108, 156], [108, 180, 108], [108, 84, 132], [132, 252, 84], [132, 156, 60], [108, 228, 60], [204, 252, 60], [252, 36, 132], [84, 252, 84], [36, 180, 108], [36, 252, 204], [180, 180, 156], [60, 228, 12], [204, 12, 228], [60, 12, 132]], "shape_class": "square", "role": "static", "answer_bearing": true, "count": "2-4"},
+    {"id": "e_outline", "abstract": "thin blue square outline on the innermost square's edge, fading in", "rgb_hint": [20, 20, 240], "shape_class": "polyline|square", "role": "appearing", "answer_bearing": true, "count": "1"},
+    {"id": "e_background", "abstract": "outermost colour field filling the canvas behind the squares", "rgb_hint": [[60, 228, 180], [60, 156, 84], [204, 180, 132], [228, 36, 252], [204, 180, 60]], "shape_class": "region", "role": "background", "answer_bearing": false, "count": "1"}
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The squares never change; from about frame 25 a thin blue outline fades in exactly on the innermost square's border and holds to frame 85.",
+  "recovery": {"generic_ok": true, "needs": [], "notes": "Every region is a solid colour, so layers recover by colour class; the outline must be kept as a thin appearing track on top of the innermost square's edge."},
+  "domains": [
+    {
+      "index": 0, "key": "g221_square_tier_cake",
+      "world": "square tiered celebration cake with an LED ribbon on the top tier",
+      "world_category": "kitchen_food",
+      "setting": "A square stacked party cake with brightly tinted fondant tiers sits on a coloured cake drum, with a blue food-safe LED ribbon hugging the top tier's base.",
+      "camera": "top_down",
+      "lighting": {"mood": "warm party-room ceiling light", "hdri_hint": "indoor_warm", "time": "evening"},
+      "ground": {"description": "matte coloured sugar-paste covered cake drum and tablecloth in the outer field colour", "material_hint": "sugar paste", "keep_colour": true},
+      "element_map": [
+        {"element": "e_square", "archetype": "block", "description": "square fondant cake tier", "material_hint": "smooth satin fondant in the square colour", "colour_rule": "keep_hue", "height_rule": "low"},
+        {"element": "e_outline", "archetype": "decal_paint", "description": "blue LED ribbon at the top tier edge fading on", "material_hint": "emissive blue LED strip", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "No extra structure; the outer field is the cake drum.",
+      "dressing": ["cake server on the table beyond the drum", "stack of paper plates outside the frame"],
+      "affordance": "A battery LED ribbon with a soft-start switch fades on by itself once the timer triggers.",
+      "answer_preservation": "Tiers are stacked on the recovered square footprints and the ribbon lies on the recovered innermost edge, so the lit tier is the innermost square.",
+      "distinct_from": "Only cake world; not G-43's house cake or G-29's infographic sheet cake."
+    },
+    {
+      "index": 1, "key": "g221_carpet_bedding_parterre",
+      "world": "municipal carpet-bedding parterre of nested square flower bands",
+      "world_category": "garden_farm",
+      "setting": "A park parterre is planted as concentric square bands of tightly clipped coloured bedding plants, with blue solar LED edging set around the central bed.",
+      "camera": "top_down",
+      "lighting": {"mood": "soft bright daylight", "hdri_hint": "outdoor_overcast", "time": "day"},
+      "ground": {"description": "outer band of low bedding in the outer field colour", "material_hint": "dense low foliage", "keep_colour": true},
+      "element_map": [
+        {"element": "e_square", "archetype": "tile", "description": "square bed of clipped bedding plants", "material_hint": "dense flowering carpet plants tinted to the square colour", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_outline", "archetype": "decal_paint", "description": "blue solar LED edging strip around the centre bed brightening", "material_hint": "emissive blue LED edging", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "No extra structure; the outer field is the outer planting band.",
+      "dressing": ["gravel path beyond the parterre", "park bench outside the frame"],
+      "affordance": "Light-sensing solar edging switches on gradually under cloud, so the blue line appears unaided.",
+      "answer_preservation": "Bands are planted on the recovered square footprints and the edging on the recovered innermost border, so the lit bed is the innermost square.",
+      "distinct_from": "Only planted-garden world; not G-29's glass-aggregate parterre."
+    },
+    {
+      "index": 2, "key": "g221_enamel_homage_panel",
+      "world": "gallery showing an enamel homage-to-the-square panel with inlaid EL wire",
+      "world_category": "museum_heritage",
+      "setting": "A vitreous enamel panel of nested coloured squares hangs flat in a modern art gallery, with a blue electroluminescent wire inlaid around its centre square.",
+      "camera": "oblique_low",
+      "lighting": {"mood": "warm gallery track lighting", "hdri_hint": "indoor_warm", "time": "evening"},
+      "ground": {"description": "outer enamel field in the outer colour", "material_hint": "glossy vitreous enamel", "keep_colour": true},
+      "element_map": [
+        {"element": "e_square", "archetype": "tile", "description": "enamel colour field square", "material_hint": "vitreous enamel in the square colour", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_outline", "archetype": "decal_paint", "description": "blue EL wire around the centre square fading on", "material_hint": "emissive blue electroluminescent wire", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "No extra structure; the outer field is the panel's outer enamel.",
+      "dressing": ["wall label beside the panel", "bench in the gallery foreground outside the frame"],
+      "affordance": "An EL-wire inverter on a dimmer ramps the wire's glow during the gallery's light cycle, with no visitor involved.",
+      "answer_preservation": "Enamel fields follow the recovered squares and the wire the recovered innermost edge, so the outlined field is the innermost square.",
+      "distinct_from": "Only art-gallery world; not G-43's domus show or G-39's philatelic drawer."
+    },
+    {
+      "index": 3, "key": "g221_footing_formwork_boxes",
+      "world": "nested square timber formwork boxes for a column footing",
+      "world_category": "construction_site",
+      "setting": "Square timber formwork boxes of decreasing size, each capped with a coloured film-faced plywood lid, are nested centred on a coloured site membrane for a column footing.",
+      "camera": "top_down",
+      "lighting": {"mood": "flat overcast site daylight", "hdri_hint": "outdoor_overcast", "time": "day"},
+      "ground": {"description": "taut site membrane sheet in the outer field colour", "material_hint": "matte polyethylene membrane", "keep_colour": true},
+      "element_map": [
+        {"element": "e_square", "archetype": "block", "description": "square timber formwork box capped with a coloured film-faced plywood lid", "material_hint": "phenolic film-faced plywood tinted to the square colour", "colour_rule": "keep_hue", "height_rule": "low"},
+        {"element": "e_outline", "archetype": "decal_paint", "description": "blue fluorescent chalk line on the innermost box edge that brightens into view", "material_hint": "fluorescent blue layout chalk", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "No extra structure; the outer field is the site membrane.",
+      "dressing": ["stack of rebar cages beyond the membrane", "concrete skip parked outside the frame"],
+      "affordance": "A pre-snapped fluorescent blue chalk line glows up as the site's UV inspection floodlight ramps on, so the outline fades in with no worker present.",
+      "answer_preservation": "The boxes sit on the recovered square footprints and the chalk line lies on the recovered innermost edge, so the marked box is the innermost square.",
+      "distinct_from": "Only building-site world in the card; unlike the cake, parterre, enamel panel and street mural it uses timber formwork."
+    },
+    {
+      "index": 4, "key": "g221_crossing_mural",
+      "world": "painted nested-square street mural on a car-free road crossing",
+      "world_category": "urban_street",
+      "setting": "A car-free crossing is painted as bold concentric coloured squares, with a blue in-ground LED line set along the centre square's edge.",
+      "camera": "top_down",
+      "lighting": {"mood": "night with sodium and white streetlights", "hdri_hint": "outdoor_night", "time": "night"},
+      "ground": {"description": "road paint in the outer field colour", "material_hint": "painted asphalt", "keep_colour": true},
+      "element_map": [
+        {"element": "e_square", "archetype": "decal_paint", "description": "painted street-mural square", "material_hint": "anti-slip road paint in the square colour", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_outline", "archetype": "decal_paint", "description": "blue flush LED line fading on around the centre square", "material_hint": "emissive blue LED strip under glass", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "No extra structure; the outer field is the painted road.",
+      "dressing": ["kerb and bollards beyond the mural", "street tree pits outside the frame"],
+      "affordance": "The mural's inlaid LED line is on a dusk controller that ramps it up, so the outline appears unaided.",
+      "answer_preservation": "Paint follows the recovered squares and the LED line the recovered innermost edge, so the lit square is the innermost square.",
+      "distinct_from": "Only street-art world; not G-212's cycle circle or G-134's plaza game."
+    }
+  ],
+  "plugin": {"needed": false, "reason": ""},
+  "risks": [
+    "When the innermost square is dark indigo or blue (sample 00004) the blue outline has almost no contrast; allow a bright light-blue core in the emissive line.",
+    "Night and warm lighting shift the saturated random colours, and adjacent squares of close hue (greens in sample 00002) may merge.",
+    "Stacked tiers or plates add side faces under oblique views; keep heights low so outer bands are not hidden."
+  ]
+}

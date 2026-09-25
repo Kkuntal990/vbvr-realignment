@@ -1,0 +1,424 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-45",
+  "split": "In-Domain_50",
+  "generator": "G-45_key_door_matching_data-generator",
+  "task": "Guide the green agent through the maze to the key of the named colour and then on to the hollow door of the same colour, cell by cell without crossing walls.",
+  "reasoning_type": "maze path planning with ordered subgoals (key then matching door)",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_wall",
+      "abstract": "black maze walls one cell thick with an outer border",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "grid|region",
+      "role": "structure",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_corridor",
+      "abstract": "near-white corridor floor",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_agent",
+      "abstract": "small green disc agent",
+      "rgb_hint": [
+        12,
+        252,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_key",
+      "abstract": "small diamond key in red, blue or yellow; the target key disappears when the agent reaches it",
+      "rgb_hint": [
+        [
+          252,
+          12,
+          12
+        ],
+        [
+          12,
+          12,
+          252
+        ],
+        [
+          252,
+          252,
+          12
+        ]
+      ],
+      "shape_class": "polygon",
+      "role": "vanishing",
+      "answer_bearing": true,
+      "count": "3"
+    },
+    {
+      "id": "e_door",
+      "abstract": "thin hollow rectangle outline in red, blue or yellow filling one cell",
+      "rgb_hint": [
+        [
+          252,
+          12,
+          12
+        ],
+        [
+          12,
+          12,
+          252
+        ],
+        [
+          252,
+          252,
+          12
+        ]
+      ],
+      "shape_class": "rect",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "3"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The agent steps along corridors to the named key, which vanishes on contact, then continues to the matching door and stops inside it; walls and other items stay fixed.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Keys and door outlines share three hues, so binding must separate filled diamonds from hollow rectangles by shape."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g45_speedball_bunker_field",
+      "world": "paintball speedball field of inflatable bunkers with coloured key flags",
+      "world_category": "sports_recreation",
+      "setting": "Before a paintball tournament, a green robotic target bot drives the corridors between black inflatable bunkers to the named pop-up key flag, which drops into its ground socket, and then parks inside the matching painted gate box.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral bright overcast daylight over an open field",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "mid-grey rubber-crumb field mat, even and unmarked inside the play area",
+        "material_hint": "rubber_crumb",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wall",
+          "archetype": "wall_strip",
+          "description": "black inflatable speedball bunkers butted together into walls",
+          "material_hint": "matte black PVC-coated nylon",
+          "colour_rule": "keep_hue",
+          "height_rule": "medium",
+          "notes": "top-down camera so bunker sides do not cover corridors"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "round autonomous robotic target bot with a green shell",
+          "material_hint": "satin green plastic shell",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "a robot, not a player"
+        },
+        {
+          "element": "e_key",
+          "archetype": "tile",
+          "description": "flat diamond-shaped key flag plate on a spring pop-up socket",
+          "material_hint": "coloured rigid vinyl in the recovered hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "the socket's latch releases and the plate drops out of sight when the bot's tag reader arrives"
+        },
+        {
+          "element": "e_door",
+          "archetype": "decal_paint",
+          "description": "coloured painted gate box outlining one cell",
+          "material_hint": "field-marking paint in the recovered hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        }
+      ],
+      "structure_map": "The black maze walls become rows of black inflatable bunkers on the field mat.",
+      "dressing": [
+        "grey safety netting along the far border",
+        "a grey referee tent beyond one corner",
+        "stacked grey air tanks outside the play area"
+      ],
+      "affordance": "The target bot drives on its own motors and each key flag sits on a spring pop-up socket whose latch drops it flush when the bot's tag reader reaches it.",
+      "answer_preservation": "Bunkers, flags and gate boxes sit on their recovered masks, the bot follows the recovered agent track and only the recovered key drops, so the route and key-then-gate order are identical.",
+      "distinct_from": "The card's only sports world, with no electronics contest maze left on the card."
+    },
+    {
+      "index": 1,
+      "key": "g45_oldtown_delivery_robot",
+      "world": "old-town lane network with a sidewalk delivery robot at night",
+      "world_category": "urban_street",
+      "setting": "A delivery robot threads narrow paved lanes between dark rooftops, collecting a parcel at a lit pickup marker and stopping in a painted drop-off box of the same colour.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "neutral white street lamps at night",
+        "hdri_hint": "outdoor_night_city",
+        "time": "night"
+      },
+      "ground": {
+        "description": "mid grey granite lane paving",
+        "material_hint": "granite_paving",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wall",
+          "archetype": "wall_strip",
+          "description": "blocks of dark slate-roofed houses between lanes",
+          "material_hint": "dark slate roof",
+          "colour_rule": "keep_hue",
+          "height_rule": "tall"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "green six-wheeled delivery robot",
+          "material_hint": "green painted plastic body",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_key",
+          "archetype": "emissive_light",
+          "description": "coloured diamond pickup light set in the paving",
+          "material_hint": "coloured glass road stud",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_door",
+          "archetype": "decal_paint",
+          "description": "coloured painted drop-off box outline",
+          "material_hint": "reflective road paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The maze walls become continuous house blocks along the lanes.",
+      "dressing": [
+        "chimneys on the roofs",
+        "parked bicycles outside the lane grid"
+      ],
+      "affordance": "The robot navigates autonomously and the pickup light switches off once its parcel is taken aboard.",
+      "answer_preservation": "Buildings cover the recovered wall mask and the robot, lights and boxes keep their recovered footprints and timing.",
+      "distinct_from": "Only night street network here and not G-134's plaza game or G-194's water mirror."
+    },
+    {
+      "index": 2,
+      "key": "g45_foundation_survey_rover",
+      "world": "building foundation walls on site with a survey rover",
+      "world_category": "construction_site",
+      "setting": "A small survey rover crosses the gravel floor between freshly laid dark blockwork foundation walls, visiting a flashing marker lamp and then a spray-painted outline.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "clear outdoor morning sun",
+        "hdri_hint": "outdoor_sunny",
+        "time": "day"
+      },
+      "ground": {
+        "description": "mid grey compacted gravel",
+        "material_hint": "gravel",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wall",
+          "archetype": "wall_strip",
+          "description": "dark charcoal concrete block foundation walls",
+          "material_hint": "charcoal concrete block",
+          "colour_rule": "keep_hue",
+          "height_rule": "medium"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "green tracked survey rover",
+          "material_hint": "green painted steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_key",
+          "archetype": "emissive_light",
+          "description": "coloured diamond marker lamp on the gravel",
+          "material_hint": "coloured plastic lens",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_door",
+          "archetype": "decal_paint",
+          "description": "coloured spray-painted setting-out rectangle",
+          "material_hint": "fluorescent marking paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The maze walls become foundation blockwork courses.",
+      "dressing": [
+        "pallet of blocks beyond the footprint",
+        "mixer drum at the site edge"
+      ],
+      "affordance": "The rover drives itself on its survey plan and its radio turns each marker lamp off when checked.",
+      "answer_preservation": "Walls, lamps and outlines follow their recovered masks and the rover the recovered agent track.",
+      "distinct_from": "Only building-site world here and not G-16's concrete deck or G-3's depot yard."
+    },
+    {
+      "index": 3,
+      "key": "g45_hospital_service_corridors",
+      "world": "hospital basement service corridors with an autonomous supply cart",
+      "world_category": "medical_care",
+      "setting": "An autonomous supply cart runs the dark-walled basement corridor network, taking a lit dispense-point item and docking in a coloured outlined bay.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm dim night-shift ceiling lights",
+        "hdri_hint": "indoor_hospital",
+        "time": "night"
+      },
+      "ground": {
+        "description": "mid grey speckled vinyl corridor floor",
+        "material_hint": "vinyl_floor",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wall",
+          "archetype": "wall_strip",
+          "description": "dark anthracite plant-room partitions",
+          "material_hint": "dark painted blockwork",
+          "colour_rule": "keep_hue",
+          "height_rule": "tall"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "green round supply cart robot",
+          "material_hint": "green powder-coated steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_key",
+          "archetype": "emissive_light",
+          "description": "coloured diamond dispense-point lamp in the floor",
+          "material_hint": "coloured LED panel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_door",
+          "archetype": "decal_paint",
+          "description": "coloured taped docking-bay outline",
+          "material_hint": "coloured floor tape",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The maze walls become plant-room partition blocks.",
+      "dressing": [
+        "linen trolley outside the corridors",
+        "fire extinguisher cabinet at the border"
+      ],
+      "affordance": "The cart navigates by itself and the dispense lamp turns off when its load is taken.",
+      "answer_preservation": "Partitions, lamps and bay outlines sit on their recovered masks and the cart follows the recovered track.",
+      "distinct_from": "Only hospital corridor world here and not G-13's specimen deck or G-43's therapy apartment."
+    },
+    {
+      "index": 4,
+      "key": "g45_paddy_bund_weeder",
+      "world": "rice paddy bund network with a robotic weeding boat",
+      "world_category": "garden_farm",
+      "setting": "A small robotic weeding boat paddles along flooded channels between dark earth bunds, reaching a floating lamp buoy and then a floating coloured frame.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft overcast outdoor daylight",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "calm mid grey shallow water",
+        "material_hint": "shallow_water",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wall",
+          "archetype": "wall_strip",
+          "description": "dark wet earth bunds",
+          "material_hint": "dark mud",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "green round weeding boat robot",
+          "material_hint": "green plastic hull",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_key",
+          "archetype": "emissive_light",
+          "description": "coloured diamond lamp buoy",
+          "material_hint": "coloured LED float",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_door",
+          "archetype": "rod_rail",
+          "description": "coloured floating rectangular boom frame",
+          "material_hint": "coloured PVC pipe",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The maze walls become the earth bunds dividing the paddies.",
+      "dressing": [
+        "rice seedling trays on the outer bank",
+        "bamboo marker poles outside the field"
+      ],
+      "affordance": "The boat is self-propelled and each buoy lamp switches off when the boat registers it.",
+      "answer_preservation": "Bunds, buoys and frames stay on their recovered masks and the boat follows the recovered agent track.",
+      "distinct_from": "Only flooded farm world here and unlike O-39's corn or hay mazes."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Yellow door outlines are thin and pale, so corridor grounds must stay a clearly darker neutral than the yellow.",
+    "Tall walls under oblique cameras can hide the agent or a door outline in a corridor.",
+    "Only the target key vanishes, and recovery must not mistake the agent overlapping a key for a vanish."
+  ]
+}

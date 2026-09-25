@@ -1,0 +1,106 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "toy_car",
+ "name": "die-cast toy car",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "block",
+  "recipe": "chassis box + cabin box + 4 wheel cylinders",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "rect",
+   "iou": 0.85,
+   "aspect": [
+    2.2,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "rect",
+   "iou": 0.8,
+   "aspect": [
+    2.2,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "polygon",
+   "iou": 0.7,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "length",
+  "nominal": 0.09,
+  "min": 0.07,
+  "max": 0.12,
+  "variability": "discrete"
+ },
+ "height_ratio": 0.7,
+ "colour": {
+  "colourable": true,
+  "region": "body",
+  "visible_fraction": {
+   "top_down": 0.7,
+   "oblique_low": 0.65,
+   "side": 0.6
+  },
+  "finish": "matte",
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "front",
+ "symmetry": 0,
+ "dynamics": {
+  "overlap": "forbid"
+ },
+ "roles_ok": [
+  "mover",
+  "static"
+ ],
+ "envs": [
+  "playmat",
+  "parking_lot",
+  "kids_table"
+ ],
+ "frame_m": [
+  0.3,
+  3.0
+ ],
+ "measured": {
+  "gate_version": "real-v2.0",
+  "tool": "fixture",
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "the car fallback (SPEC 1)"
+}

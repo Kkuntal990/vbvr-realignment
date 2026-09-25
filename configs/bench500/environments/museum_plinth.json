@@ -1,0 +1,221 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "museum_plinth",
+ "catalogue_id": "N61",
+ "scale": {
+  "m_per_unit_nominal": 0.15,
+  "frame_m": [
+   0.615,
+   2.46
+  ]
+ },
+ "views": [
+  "top_down",
+  "side",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "side": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Carpet004"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Plastic012A",
+   "value_target_l": 17.0,
+   "roughness": 0.55,
+   "tile_m": 2.4,
+   "note": "a matt-black one -- Plastic012A (measured L* 17.6) tinted to L* 17, gain x0.95"
+  },
+  "P": {
+   "pbr": "Plaster001",
+   "value_target_l": 86.0,
+   "roughness": 0.7,
+   "tile_m": 2.2,
+   "note": "a matt-white plinth deck -- Plaster001 (measured L* 84.8) tinted to L* 86, gain x1.04"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "a gallery wall, a label, a barrier post"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "ticks",
+   "on": "board",
+   "sides": "left,right",
+   "width": 0.04,
+   "length": 0.35,
+   "pitch": 0.8,
+   "rgb": [
+    176,
+    176,
+    176
+   ],
+   "note": "a graduated scale along the plane's edge"
+  },
+  {
+   "type": "plate",
+   "on": "surround",
+   "side": "bottom",
+   "count": 2,
+   "radius": 0.12,
+   "height": 0.01,
+   "rgb": [
+    182,
+    182,
+    182
+   ],
+   "note": "floor marks holding visitors off the plinth"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:wood_block",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a label card",
+   "size": 0.75,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a rail",
+   "length": 1.8,
+   "radius": 0.068
+  },
+  {
+   "model": "proc:cardboard_box",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "size": 0.75,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  }
+ ],
+ "wear": [
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "leadenhall_market",
+   "art_studio"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "compass_needle",
+  "letterpress_sort",
+  "sheriff_badge",
+  "slide_mount",
+  "starfish",
+  "wind_up_toy"
+ ],
+ "mechanisms": [
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "slide",
+    "rest"
+   ]
+  },
+  {
+   "name": "under_top_magnet",
+   "motions": [
+    "any_planar"
+   ]
+  },
+  {
+   "name": "trolley_push",
+   "motions": [
+    "straight",
+    "turn_in_place"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a gallery plinth top, object removed (institutional). Scaffolded from the natural-2500 environment vocabulary; tone note 'P/D'."
+}

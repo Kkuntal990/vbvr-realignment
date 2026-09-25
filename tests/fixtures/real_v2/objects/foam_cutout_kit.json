@@ -1,0 +1,124 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "foam_cutout_kit",
+ "name": "EVA foam cut-out kit",
+ "kind": "kit",
+ "build": {
+  "kind": "param",
+  "archetype": "tile",
+  "recipe": "one material, several shapes",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "any",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "any",
+   "iou": 0.97,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "any",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "diameter",
+  "nominal": 0.06,
+  "min": 0.02,
+  "max": 0.3,
+  "variability": "continuous"
+ },
+ "height_ratio": 0.05,
+ "colour": {
+  "colourable": true,
+  "region": "whole",
+  "visible_fraction": {
+   "top_down": 0.95,
+   "oblique_low": 0.93,
+   "side": 0.95
+  },
+  "finish": "matte",
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 0,
+ "dynamics": {
+  "stack": true,
+  "overlap": "stack"
+ },
+ "roles_ok": [
+  "mover",
+  "static"
+ ],
+ "envs": [
+  "craft_table",
+  "felt_board",
+  "whiteboard"
+ ],
+ "frame_m": [
+  0.3,
+  2.0
+ ],
+ "measured": {
+  "gate_version": "real-v2.0",
+  "tool": "fixture",
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "",
+ "members": {
+  "disc": "foam_cutout_kit:disc",
+  "square": "foam_cutout_kit:square",
+  "triangle": "foam_cutout_kit:triangle",
+  "polygon": "foam_cutout_kit:polygon",
+  "rect": "foam_cutout_kit:rect",
+  "ring": "foam_cutout_kit:ring"
+ },
+ "member_builds": {
+  "disc": "tile",
+  "square": "tile",
+  "triangle": "tile",
+  "polygon": "tile",
+  "rect": "tile",
+  "ring": "tile"
+ },
+ "member_kind": "flat_item"
+}

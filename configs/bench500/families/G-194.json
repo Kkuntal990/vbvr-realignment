@@ -1,0 +1,300 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-194",
+  "split": "In-Domain_50",
+  "generator": "G-194_construct_concentric_ring_data-generator",
+  "task": "Translate two same-coloured circle outlines of different radii, each starting off-centre and crossing the other, along straight lines to the centre of the frame so they end concentric, keeping both radii and the shared colour unchanged.",
+  "reasoning_type": "geometric construction / spatial alignment (common-centre translation)",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_ring_outer",
+      "abstract": "larger thin circle outline, ~8 px stroke, radius 297-407 px (00000 331, 00001 376, 00002 311, 00003 297, 00004 407); colour varies by sample: magenta [252,99,251] in 00000/00003, lemon yellow [252,254,98] in 00001/00004, blue [99,99,252] in 00002; starts ~150 px from the frame centre, clipped by the top edge in 00001 and the bottom edge in 00004 at birth",
+      "rgb_hint": [
+        252,
+        99,
+        251
+      ],
+      "shape_class": "ring",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_ring_inner",
+      "abstract": "smaller thin circle outline, same ~8 px stroke and SAME colour as the larger ring in every sample, radius 142-232 px (00000 194, 00001 227, 00002 232, 00003 205, 00004 142); starts ~150 px from the frame centre in a different direction and intersects the larger ring's outline at birth in all five samples",
+      "rgb_hint": [
+        252,
+        99,
+        251
+      ],
+      "shape_class": "ring",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Near-white [252,252,252] canvas, no static structure, no marks. Frames 0-5 static with the two rings overlapping; frames 5-34 both rings glide simultaneously in straight lines at the same constant speed, each covering ~150 px from its own start centre to the frame centre (512,512), their outlines crossing and then separating; frames 34-39 static, concentric. Radii, stroke width and colour never change; nothing appears, vanishes, rotates or recolours. 40 frames, 10 fps, 1024x1024.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "two_circle_fit: fit two circles per frame on the single-colour stroke mask (RANSAC/Hough), radii held constant per ring",
+      "bind_by_radius: larger fitted circle -> e_ring_outer, smaller -> e_ring_inner, colour-agnostic (colour differs per sample, identical within a sample)",
+      "frame_edge_completion: rebuild the full circle for a ring clipped by the frame edge at birth (00001 top, 00004 bottom)",
+      "per_frame_centre_track: centre (cx, cy) per ring per frame; hold f0-f5, linear glide f5-f34, hold f34-f39"
+    ],
+    "notes": "Generic colour+connectivity recovery fails here: both rings share one colour and intersect at birth in all five samples, so they form ONE connected component that only splits mid-clip, and colour distance cannot tell them apart. Measured on first/final frames: radii (outer/inner) 00000 331/194, 00001 376/227, 00002 311/232, 00003 297/205, 00004 407/142 px; stroke ~8 px; every start centre lies 149-151 px from (512,512); all final centres at (512,512). The rings are rotationally symmetric, so no angle track is needed."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g194_tarn_foam_rings",
+      "world": "two rings of pale sea-foam drifting on a dark still mountain tarn",
+      "world_category": "nature_outdoor",
+      "setting": "A still mountain tarn where two rings of foam tinted by pollen and algae float on mid-grey water and drift straight to become concentric.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft overcast mountain daylight",
+        "hdri_hint": "outdoor_overcast_lake",
+        "time": "day"
+      },
+      "ground": {
+        "description": "calm mid-grey tarn water reflecting an overcast sky with no ripples inside the frame",
+        "material_hint": "water",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_ring_outer",
+          "archetype": "ring_hoop",
+          "description": "large ring of pollen-tinted foam floating on the water",
+          "material_hint": "matte foam bubbles tinted to the layer hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Bottom of the z-stack; both rings share one material instance tinted to each sample's layer colour."
+        },
+        {
+          "element": "e_ring_inner",
+          "archetype": "ring_hoop",
+          "description": "small ring of the same tinted foam",
+          "material_hint": "matte foam bubbles tinted to the layer hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Top of the z-stack; lifts at most one profile diameter while crossing and shares the outer ring's material."
+        }
+      ],
+      "structure_map": "none: the abstract has no static structure; the water surface is the play area",
+      "dressing": [
+        "granite boulders at the frame corners",
+        "sedge tufts beyond the frame edge"
+      ],
+      "affordance": "A gentle converging surface current from a spring upwelling under the frame centre carries both floating rings straight inward.",
+      "answer_preservation": "Each ring follows its recovered ring outline and track, so both end concentric at the abstract frame centre with radii unchanged.",
+      "distinct_from": "Only outdoor water world here, unlike the playground, wire shop, home cinema and maternity ward."
+    },
+    {
+      "index": 1,
+      "key": "g194_playground_hoop_target",
+      "world": "school playground hoop target",
+      "world_category": "sports_recreation",
+      "setting": "an outdoor school playground on an overcast morning; a large PE hoop and a mini hoop slide across the smooth asphalt and nest into a two-ring floor target for a hopping drill; frame about 1.6 m across, no painted lines inside it",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "soft overcast daylight, diffuse shadows, no sun glare",
+        "hdri_hint": "overcast_industrial_courtyard",
+        "time": "day"
+      },
+      "ground": {
+        "description": "fine-grained grey playground asphalt, slightly worn, unmarked inside the frame",
+        "material_hint": "Asphalt014, neutral grey",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_ring_outer",
+          "archetype": "ring_hoop",
+          "description": "large plastic PE hoop wrapped in coloured vinyl tape (about 12 mm tube)",
+          "material_hint": "glossy extruded polypropylene tube, tape wrap in the layer hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Bottom of the z-stack, always resting on the ground. Both rings in a domain use ONE shared material so they read as the same colour (the prompt requires it); tint follows each sample's layer colour (magenta in 00000/00003, lemon yellow in 00001/00004, blue in 00002)."
+        },
+        {
+          "element": "e_ring_inner",
+          "archetype": "ring_hoop",
+          "description": "mini PE hoop of the same tube and tape",
+          "material_hint": "glossy extruded polypropylene tube, same tape wrap in the layer hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Top of the z-stack: while its footprint intersects the outer ring it rides over the outer ring's profile (lift = one profile diameter), then settles flat once the rings no longer cross. Both rings in a domain use ONE shared material so they read as the same colour (the prompt requires it); tint follows each sample's layer colour (magenta in 00000/00003, lemon yellow in 00001/00004, blue in 00002)."
+        }
+      ],
+      "structure_map": "none: the abstract has no static structure; the blank canvas becomes playground asphalt",
+      "dressing": [
+        "a mesh bag of grey foam balls and a stack of neutral rubber spots beyond one frame corner",
+        "the leg of a galvanised playground bench past the opposite corner",
+        "a concrete kerb and a steel drain grate running just outside the frame edge",
+        "a few dry leaves collected against the kerb, never inside the swept ring bands"
+      ],
+      "affordance": "Light plastic hoops lying flat slide easily over smooth asphalt; hoops dropped on each other routinely lie one over the other, so the mini hoop crossing the big hoop's tube is ordinary, and nesting two hoops concentrically is how a PE floor target is laid out.",
+      "answer_preservation": "The hoops are placed on the fitted circles every frame, so both reach the frame centre on the abstract's straight paths with unchanged diameters; one tape colour on both hoops keeps them the same colour, and nothing on the asphalt marks the centre.",
+      "distinct_from": "Only outdoor-daylight and only sports domain here; unlike the ledger's G-167/G-218 chalk_pitch (chalk marks) and O-62 courtyard_toss (a thrown object), the elements are free-lying hoops on unmarked asphalt."
+    },
+    {
+      "index": 2,
+      "key": "g194_wireform_packing_table",
+      "world": "wire-forming shop packing table",
+      "world_category": "workshop_industrial",
+      "setting": "the packing end of a wire-forming and powder-coating line; two freshly coated steel-wire hoop frames (lampshade rings) are swept across an HDPE-topped packing table by electromagnets travelling under the top and nested for bundling; frame about 0.6 m across",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "cool LED high-bay factory light, even and shadow-soft",
+        "hdri_hint": "empty_warehouse_01",
+        "time": "day"
+      },
+      "ground": {
+        "description": "light-grey HDPE sheet table top with faint knife scuffs, no jig pins or markings inside the frame",
+        "material_hint": "Plastic010, neutral light grey, roughness 0.55",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_ring_outer",
+          "archetype": "ring_hoop",
+          "description": "large powder-coated steel-wire hoop frame (about 5 mm wire)",
+          "material_hint": "semi-gloss powder coat over steel wire in the layer hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Bottom of the z-stack, always resting on the ground. Both rings in a domain use ONE shared material so they read as the same colour (the prompt requires it); tint follows each sample's layer colour (magenta in 00000/00003, lemon yellow in 00001/00004, blue in 00002)."
+        },
+        {
+          "element": "e_ring_inner",
+          "archetype": "ring_hoop",
+          "description": "small powder-coated steel-wire hoop frame of the same wire",
+          "material_hint": "semi-gloss powder coat over steel wire, same batch colour",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Top of the z-stack: while its footprint intersects the outer ring it rides over the outer ring's profile (lift = one profile diameter), then settles flat once the rings no longer cross. Both rings in a domain use ONE shared material so they read as the same colour (the prompt requires it); tint follows each sample's layer colour (magenta in 00000/00003, lemon yellow in 00001/00004, blue in 00002)."
+        }
+      ],
+      "structure_map": "none: the abstract has no static structure; the blank canvas becomes the HDPE table top",
+      "dressing": [
+        "a powder-coat hanging rack with bare grey steel hooks beyond the table edge",
+        "a roll of clear stretch wrap and a tray of black cable ties past one corner",
+        "a grey plastic tote bin and a bundle of uncoated bright-steel rings on the floor beyond the table",
+        "the table's aluminium edge extrusion just outside the frame"
+      ],
+      "affordance": "Steel hoops are ferrous, so electromagnets moving under a non-magnetic HDPE top can drag them in controlled straight lines with a clean start and stop; thin wire hoops ride over one another where they cross, and hoops of different sizes are nested concentrically so they bundle and ship compactly.",
+      "answer_preservation": "The wire hoops sit on the fitted circles every frame, so radii, straight-line paths, simultaneous timing and the concentric end at the frame centre match the abstract; both hoops come from one powder-coat batch so they share a colour.",
+      "distinct_from": "Only industrial and only cool-artificial domain here; unlike the ledger's workshop_ply (plywood bench marks) and O-65 steel_bench, the scene is a coated-wire packing line with free ferrous hoops on an HDPE top."
+    },
+    {
+      "index": 3,
+      "key": "g194_home_cinema_cove_rings",
+      "world": "home cinema ceiling with two circular LED cove rings on motorised tracks",
+      "world_category": "domestic_indoor",
+      "setting": "A home cinema seen looking straight up at a mid-grey plaster ceiling where two circular LED cove rings glide on hidden motorised tracks to end concentric.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "dim room with only the rings glowing softly",
+        "hdri_hint": "indoor_dark_room",
+        "time": "night"
+      },
+      "ground": {
+        "description": "flat mid-grey matte plaster ceiling with no fittings inside the frame",
+        "material_hint": "plaster",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_ring_outer",
+          "archetype": "ring_hoop",
+          "description": "large circular LED cove ring luminaire",
+          "material_hint": "opal silicone diffuser emissive in the layer hue with capped strength",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Bottom of the z-stack; both rings share one material instance tinted to each sample's layer colour."
+        },
+        {
+          "element": "e_ring_inner",
+          "archetype": "ring_hoop",
+          "description": "small circular LED cove ring of the same diffuser",
+          "material_hint": "opal silicone diffuser emissive in the layer hue with capped strength",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Top of the z-stack; lifts at most one profile diameter while crossing and shares the outer ring's material."
+        }
+      ],
+      "structure_map": "none: the abstract has no static structure; the ceiling is the play area",
+      "dressing": [
+        "acoustic panels at the frame corners",
+        "projector housing beyond the frame edge"
+      ],
+      "affordance": "Hidden motorised ceiling tracks drive each ring luminaire in a straight line to its programmed position.",
+      "answer_preservation": "Each ring follows its recovered outline and track, so both end concentric at the abstract frame centre with radii and colour unchanged.",
+      "distinct_from": "Only home interior world here, unlike the tarn, playground, wire shop and maternity ward."
+    },
+    {
+      "index": 4,
+      "key": "g194_bassinet_teething_rings",
+      "world": "maternity ward bassinet mattress with two coloured teething rings on a hidden magnetic track",
+      "world_category": "medical_care",
+      "setting": "A maternity ward bassinet whose mid-grey wipe-clean mattress carries two same-coloured teething rings that glide on a hidden magnetic track to end concentric.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft warm ward night light",
+        "hdri_hint": "indoor_hospital",
+        "time": "night, artificial"
+      },
+      "ground": {
+        "description": "mid-grey wipe-clean vinyl bassinet mattress with no print inside the frame",
+        "material_hint": "vinyl",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_ring_outer",
+          "archetype": "ring_hoop",
+          "description": "large silicone teething ring with a steel core",
+          "material_hint": "satin silicone tinted to the layer hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Bottom of the z-stack; both rings share one material instance tinted to each sample's layer colour."
+        },
+        {
+          "element": "e_ring_inner",
+          "archetype": "ring_hoop",
+          "description": "small silicone teething ring of the same silicone",
+          "material_hint": "satin silicone tinted to the layer hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Top of the z-stack; lifts at most one profile diameter while crossing and shares the outer ring's material."
+        }
+      ],
+      "structure_map": "none: the abstract has no static structure; the mattress is the play area",
+      "dressing": [
+        "clear bassinet wall at the frame corners",
+        "folded blanket beyond the frame edge"
+      ],
+      "affordance": "Magnets on a hidden XY carriage under the mattress drag each steel-cored ring straight to its programmed position.",
+      "answer_preservation": "Each ring follows its recovered outline and track, so both end concentric at the abstract frame centre with radii and colour unchanged.",
+      "distinct_from": "Only clinical world here, unlike the tarn, playground, wire shop and home cinema."
+    }
+  ],
+  "plugin": {
+    "needed": true,
+    "reason": "(1) Recovery: both rings share one colour and intersect at birth in all five samples, so colour+connectivity gives one merged track; state extraction needs a per-frame two-circle fit bound by radius, plus full-circle completion where a ring is clipped by the frame edge (00001, 00004). (2) Engine: two solid ring_hoop objects on one ground plane would interpenetrate where their footprints cross, which is physically impossible; the engine needs a z-stack for these two layers (outer ring on the ground, inner ring on top) with a ride-over lift of one profile diameter while the footprints intersect, easing to zero once they separate."
+  },
+  "risks": [
+    "Binding by colour fails: rgb_hint is sample 00000's magenta but 00001/00004 are yellow and 00002 is blue, and within a sample both rings are identical; bind by fitted radius and take the tint from each sample's layer.",
+    "Never add a centre feature (table boss, jig pin, drain, nozzle, painted spot, cake at the centre): the target is the bare frame centre in the abstract, and a physical centre mark would leak it.",
+    "Ride-over lift must stay one profile diameter or less: at oblique_low (<=12 deg) a larger lift shifts the inner ring's projected footprint by lift x tan(tilt).",
+    "The outer ring is clipped by the frame edge at birth in 00001 and 00004; dressing placed 'outside the play area' must also clear the ring bands that run off-frame there, and in corners only.",
+    "Both rings must use one shared material instance per domain; independent material randomisation would break the same-colour condition the prompt asks for.",
+    "Lemon yellow [252,254,98] has low luminance contrast on the light HDPE (domain 2) and grey marble (domain 4) grounds; keep those grounds at mid-light grey, not white.",
+    "Domain 3 emissive hoops: bloom plus the wet-floor reflection can widen the apparent stroke; cap emission and gate on the object-index pass.",
+    "Tier T3 (Group D geometry predicate in docs/family-classification.md): natural staging is expected to be near-neutral for the solver, so this family is a control rather than a predicted gain."
+  ]
+}

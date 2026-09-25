@@ -1,0 +1,328 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-43",
+  "split": "Out-of-Domain_50",
+  "generator": "O-43_object_subtraction_data-generator",
+  "task": "Among scattered coloured flat shapes, identify the object(s) named by the rule (odd one out, rightmost, or a named colour and shape) and remove exactly those, leaving all others unchanged.",
+  "reasoning_type": "attribute and spatial selection (object removal)",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_keep_shape",
+      "abstract": "flat coloured square, circle, up-triangle or down-triangle that stays",
+      "rgb_hint": [
+        [
+          252,
+          12,
+          12
+        ],
+        [
+          252,
+          252,
+          12
+        ],
+        [
+          12,
+          204,
+          12
+        ],
+        [
+          12,
+          12,
+          252
+        ],
+        [
+          252,
+          132,
+          12
+        ],
+        [
+          132,
+          12,
+          132
+        ]
+      ],
+      "shape_class": "square|disc|triangle",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "3-7"
+    },
+    {
+      "id": "e_removed_shape",
+      "abstract": "flat coloured shape that fades out to background",
+      "rgb_hint": [
+        [
+          252,
+          12,
+          12
+        ],
+        [
+          12,
+          204,
+          12
+        ],
+        [
+          252,
+          132,
+          12
+        ]
+      ],
+      "shape_class": "square|disc|triangle",
+      "role": "vanishing",
+      "answer_bearing": true,
+      "count": "1-3"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white canvas",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Nothing moves; over roughly frames 2-6 the target shape or shapes fade to the background and are gone, while every other shape stays identical.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Static layers plus vanish-only tracks; same-colour keep and remove shapes (sample 00002 reds) must bind by position, not colour."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o43_family_room_light_panels",
+      "world": "wall of shaped smart-light panels in a family room",
+      "world_category": "domestic_indoor",
+      "setting": "A family-room wall painted mid-grey carries flat shaped smart-light panels behind grey dead-front fabric, lit in their colours.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft evening lamp light",
+        "hdri_hint": "indoor_home_evening",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "Matte mid-grey painted wall.",
+        "material_hint": "paint_matte_grey",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_keep_shape",
+          "archetype": "emissive_light",
+          "description": "Shaped light panel glowing its colour through the fabric.",
+          "material_hint": "coloured LED panel behind grey fabric",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_removed_shape",
+          "archetype": "emissive_light",
+          "description": "Shaped panel dimming until the grey fabric matches the wall.",
+          "material_hint": "coloured LED panel behind grey fabric",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the wall is the play area.",
+      "dressing": [
+        "sofa back below the wall edge",
+        "framed photo outside the play area"
+      ],
+      "affordance": "The smart-home hub dims the named panels, and the wall-coloured fabric hides an unlit panel completely.",
+      "answer_preservation": "Panels are the recovered shapes at recovered positions and only the recovered vanishing ones dim out on schedule.",
+      "distinct_from": "Only domestic world in the card; unlike the car cluster it is a room wall of panels."
+    },
+    {
+      "index": 1,
+      "key": "o43_dead_front_warning_cluster",
+      "world": "car instrument cluster with dead-front warning symbols",
+      "world_category": "transport_vehicle",
+      "setting": "A car's dead-front instrument panel shows coloured symbol lamps that are invisible when unlit, viewed straight-on during the start-up self-test.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "dark cabin at night with faint street glow",
+        "hdri_hint": "night_car_interior",
+        "time": "night"
+      },
+      "ground": {
+        "description": "mid-grey smoked dead-front plastic facia",
+        "material_hint": "satin_plastic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_keep_shape",
+          "archetype": "emissive_light",
+          "description": "lit coloured warning symbol that stays on",
+          "material_hint": "coloured LED behind dead-front film",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_removed_shape",
+          "archetype": "emissive_light",
+          "description": "warning symbol dimming out as its check passes",
+          "material_hint": "coloured LED behind dead-front film",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the facia is the whole field.",
+      "dressing": [
+        "steering wheel rim beyond the lower edge",
+        "chrome gauge bezel outside the field"
+      ],
+      "affordance": "The vehicle computer dims each lamp as its self-test clears, and a dead-front facia hides an unlit symbol completely.",
+      "answer_preservation": "Symbols are the recovered shapes at recovered positions and only recovered vanishing ones fade on schedule.",
+      "distinct_from": "Night vehicle cabin, unlike G-51 tram platform lights or G-15 ship deck."
+    },
+    {
+      "index": 2,
+      "key": "o43_cold_frame_ice_shapes",
+      "world": "cold-frame lid with shaped frost patches melting in sun",
+      "world_category": "garden_farm",
+      "setting": "A garden cold frame has a pale twin-wall lid on which shaped patches of dyed frost ice sit over individually heated wires in the sheet.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "low clear winter sun",
+        "hdri_hint": "outdoor_garden_winter",
+        "time": "morning"
+      },
+      "ground": {
+        "description": "Pale frosted twin-wall polycarbonate lid.",
+        "material_hint": "polycarbonate_frosted",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_keep_shape",
+          "archetype": "tile",
+          "description": "Flat shaped patch of dyed frost ice.",
+          "material_hint": "coloured rime ice",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_removed_shape",
+          "archetype": "tile",
+          "description": "Dyed frost patch melting and draining through its weep slot.",
+          "material_hint": "coloured rime ice melting clear",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the lid is the play area.",
+      "dressing": [
+        "terracotta pots beside the frame",
+        "garden fork against the fence outside the play area"
+      ],
+      "affordance": "Heating wires under the targeted patches warm them in the sun so they melt and drain through weep slots while the others stay frozen.",
+      "answer_preservation": "Patches keep the recovered footprints and only the recovered vanishing patches melt at the recovered frames.",
+      "distinct_from": "Only garden world in the card; unlike the lit panels and lamps the shapes are physically melting ice."
+    },
+    {
+      "index": 3,
+      "key": "o43_chalk_festival_jets",
+      "world": "pavement chalk-art festival where named chalk shapes are hosed away",
+      "world_category": "urban_street",
+      "setting": "Flat coloured chalk shapes are drawn on mid-grey concrete paving over flush pop-up wash jets that the street-cleaning system fires on cue.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "bright afternoon street sun",
+        "hdri_hint": "urban_street_day",
+        "time": "day"
+      },
+      "ground": {
+        "description": "Mid-grey smooth concrete paving slabs.",
+        "material_hint": "concrete",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_keep_shape",
+          "archetype": "decal_paint",
+          "description": "Solid coloured chalk shape.",
+          "material_hint": "matte pastel chalk",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_removed_shape",
+          "archetype": "decal_paint",
+          "description": "Chalk shape washing away to clean paving.",
+          "material_hint": "matte pastel chalk dissolving in water",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the paving is the play area.",
+      "dressing": [
+        "festival bunting poles beyond the paving",
+        "chalk buckets outside the play area"
+      ],
+      "affordance": "Flush wash jets under the targeted shapes spray and drain, so only those chalk shapes rinse off with no one present.",
+      "answer_preservation": "Shapes sit on the recovered footprints and only the recovered vanishing ones wash off at the recovered frames.",
+      "distinct_from": "Street chalk art replacing the sinking pedestal sculpture; unlike the melting ice the removal is by water jets."
+    },
+    {
+      "index": 4,
+      "key": "o43_bingo_shape_board",
+      "world": "bingo hall board of coloured shape lamps",
+      "world_category": "hospitality_venue",
+      "setting": "A bingo hall display board has coloured shape lamps behind a mid-grey smoked dead-front acrylic face.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "dim warm hall lighting",
+        "hdri_hint": "indoor_hall_warm",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "Mid-grey smoked acrylic board face.",
+        "material_hint": "acrylic_smoked_grey",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_keep_shape",
+          "archetype": "emissive_light",
+          "description": "Lit coloured shape lamp behind the acrylic.",
+          "material_hint": "coloured LED behind smoked acrylic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_removed_shape",
+          "archetype": "emissive_light",
+          "description": "Shape lamp going dark until it vanishes into the board face.",
+          "material_hint": "coloured LED behind smoked acrylic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the board face is the play area.",
+      "dressing": [
+        "number caller screen beyond the board",
+        "table lamps outside the play area"
+      ],
+      "affordance": "The board controller switches off the rule-selected lamps, and the dead-front acrylic hides an unlit lamp completely.",
+      "answer_preservation": "Lamps are the recovered shapes at recovered positions and only the recovered vanishing ones go dark on schedule.",
+      "distinct_from": "Only hospitality world in the card; unlike the car cluster it is a venue board and unlike the wall panels it is a game display."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Mid-grey grounds give the least contrast with red and green; keep saturation high and the ground neutral.",
+    "Sinking or dropping objects must vanish in place without a visible hole or sliding motion.",
+    "Down-triangles must keep their orientation; prisms and blocks need no perspective lean under oblique_low."
+  ]
+}

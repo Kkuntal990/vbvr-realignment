@@ -1,0 +1,246 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "G-240",
+ "split": "Out-of-Domain_50",
+ "generator": "G-240_add_borders_to_unbordered_shapes_data-generator",
+ "task": "Among filled coloured shapes, some with a thin black border and some without, add a thin black border to every shape that lacks one.",
+ "reasoning_type": "attribute discrimination (bordered vs unbordered) + completion",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {"id": "e_shape_unbordered", "abstract": "filled pastel shape (disc, triangle, pentagon) with no outline", "rgb_hint": [[108, 252, 204], [156, 132, 132], [132, 180, 228], [204, 132, 156], [204, 228, 204], [132, 252, 252], [108, 156, 156], [180, 228, 84]], "shape_class": "disc|triangle|polygon", "role": "static", "answer_bearing": true, "count": "0-2"},
+  {"id": "e_shape_bordered", "abstract": "filled pastel shape (diamond, disc, pentagon, triangle) already carrying a thin black outline", "rgb_hint": [[204, 228, 204], [204, 132, 252], [108, 204, 252], [228, 132, 132], [132, 252, 108], [228, 180, 228], [228, 156, 132], [180, 252, 180], [228, 156, 108]], "shape_class": "square|disc|polygon|triangle", "role": "static", "answer_bearing": true, "count": "1-3"},
+  {"id": "e_border_existing", "abstract": "thin black outline (~2 px) hugging a bordered shape from frame 0", "rgb_hint": [12, 12, 12], "shape_class": "polyline|ring", "role": "structure", "answer_bearing": true, "count": "1-3"},
+  {"id": "e_border_new", "abstract": "thin black outline traced progressively around an unbordered shape until closed", "rgb_hint": [12, 12, 12], "shape_class": "polyline|ring", "role": "appearing", "answer_bearing": true, "count": "0-2"},
+  {"id": "e_background", "abstract": "uniform near-white background", "rgb_hint": [252, 252, 252], "shape_class": "region", "role": "background", "answer_bearing": false, "count": "1"}
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "Shapes never move; from about frame 10 a black outline sweeps around each unbordered shape until closed, then holds.",
+ "recovery": {"generic_ok": true, "needs": [], "notes": "New borders are told from existing ones by birth frame; each sweep is an appear track with a growing arc mask."},
+ "domains": [
+  {
+   "index": 0,
+   "key": "g240_lawn_edger_flower_beds",
+   "world": "lawn-edging robot cutting black soil edges around coloured flower beds",
+   "world_category": "garden_farm",
+   "setting": "Pastel flower beds in dense low bedding plants are set into a dormant straw-grey winter lawn, some already edged with a cut strip of black soil.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft overcast daylight",
+    "hdri_hint": "outdoor_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "mid-grey dormant straw-coloured winter turf, desaturated",
+    "material_hint": "grass",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape_unbordered",
+     "archetype": "tile",
+     "description": "pastel flower bed with no cut edge",
+     "material_hint": "dense low flowering plants in the shape colour",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_shape_bordered",
+     "archetype": "tile",
+     "description": "pastel flower bed already edged",
+     "material_hint": "dense low flowering plants in the shape colour",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_border_existing",
+     "archetype": "groove",
+     "description": "thin cut edge exposing black soil around the bed",
+     "material_hint": "dark moist black soil",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_border_new",
+     "archetype": "groove",
+     "description": "black soil cut advancing around the bed behind the edging blade",
+     "material_hint": "dark moist black soil",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none: the lawn is the play area.",
+   "dressing": [
+    "robot edger dock on the path beyond the lawn",
+    "compost bins outside the frame"
+   ],
+   "affordance": "A robotic edger reaches in on a slim telescopic arm and its small cutting disc circles each unedged bed, laying bare the black soil with its body kept outside the play area.",
+   "answer_preservation": "Beds sit on the recovered shape footprints and the cuts follow the recovered border tracks, so exactly the unbordered shapes gain a border.",
+   "distinct_from": "Only garden world in the card; unlike the CNC panel, towpath, hospital floor and toy mat it cuts soil edges in a lawn."
+  },
+  {
+   "index": 1,
+   "key": "g240_cnc_inlay_panel",
+   "world": "joinery CNC router grooving around acrylic inlays",
+   "world_category": "workshop_industrial",
+   "setting": "Pastel acrylic inlays sit flush in a grey-faced black-core MDF panel on a router bed.",
+   "camera": "oblique_low",
+   "lighting": {"mood": "warm tungsten workshop lamps", "hdri_hint": "indoor_workshop", "time": "evening"},
+   "ground": {"description": "mid-grey matte laminate panel face", "material_hint": "laminate", "keep_colour": false},
+   "element_map": [
+    {"element": "e_shape_unbordered", "archetype": "tile", "description": "pastel acrylic inlay not yet grooved", "material_hint": "satin pastel acrylic", "colour_rule": "keep_hue", "height_rule": "flat"},
+    {"element": "e_shape_bordered", "archetype": "tile", "description": "pastel acrylic inlay already grooved", "material_hint": "satin pastel acrylic", "colour_rule": "keep_hue", "height_rule": "flat"},
+    {"element": "e_border_existing", "archetype": "groove", "description": "fine groove exposing the black MDF core", "material_hint": "black-dyed fibreboard", "colour_rule": "keep_hue", "height_rule": "flat"},
+    {"element": "e_border_new", "archetype": "groove", "description": "groove advancing around the inlay behind the router bit", "material_hint": "black-dyed fibreboard", "colour_rule": "keep_hue", "height_rule": "flat"}
+   ],
+   "structure_map": "none: the panel face is the play area.",
+   "dressing": ["dust-extraction hose beyond the panel", "clamps on the bed margin"],
+   "affordance": "A router cutting a programmed contour exposes the dark core progressively along the path.",
+   "answer_preservation": "Shapes keep recovered footprints and each new outline follows the recovered growing outline mask on unbordered shapes only.",
+   "distinct_from": "Only woodworking world here."
+  },
+  {
+   "index": 2,
+   "key": "g240_towpath_mooring_zones",
+   "world": "canal towpath with coloured mooring-zone surface patches",
+   "world_category": "urban_street",
+   "setting": "Pastel resin mooring-zone patches are laid into a mid-grey asphalt canal towpath, some already edged with a black line.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft canal-side daylight",
+    "hdri_hint": "outdoor_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "mid-grey smooth asphalt towpath surface",
+    "material_hint": "asphalt",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape_unbordered",
+     "archetype": "tile",
+     "description": "pastel resin mooring-zone patch without an edge line",
+     "material_hint": "matte pastel resin-bound surfacing",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_shape_bordered",
+     "archetype": "tile",
+     "description": "pastel resin mooring-zone patch already edged",
+     "material_hint": "matte pastel resin-bound surfacing",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_border_existing",
+     "archetype": "decal_paint",
+     "description": "thin black thermoplastic edge line",
+     "material_hint": "matte black line paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_border_new",
+     "archetype": "decal_paint",
+     "description": "black edge line laid by a marking nozzle as it circles the patch",
+     "material_hint": "wet black line paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none: the towpath is the play area.",
+   "dressing": [
+    "iron mooring rings on the canal coping beyond the path",
+    "narrowboat hull outside the frame"
+   ],
+   "affordance": "An autonomous line-marking cart parked on the path edge swings a slim nozzle arm around each unedged patch, spraying the black line with no operator.",
+   "answer_preservation": "Patches sit on the recovered shape footprints and the new lines follow the recovered border tracks, so exactly the unbordered shapes gain a border.",
+   "distinct_from": "Only waterside street world in the card; unlike the lawn, CNC panel, hospital floor and toy mat it marks a canal towpath."
+  },
+  {
+   "index": 3,
+   "key": "g240_hospital_zone_taping",
+   "world": "hospital floor-marking robot taping coloured equipment parking zones",
+   "world_category": "medical_care",
+   "setting": "Pastel vinyl equipment parking zones are inlaid in a mid-grey hospital corridor floor, some already bordered with black floor tape.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool even hospital corridor light",
+    "hdri_hint": "indoor_hospital",
+    "time": "night, artificial"
+   },
+   "ground": {
+    "description": "mid-grey matte sheet vinyl hospital floor",
+    "material_hint": "vinyl",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape_unbordered",
+     "archetype": "tile",
+     "description": "pastel vinyl parking zone with no tape border",
+     "material_hint": "matte pastel sheet vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_shape_bordered",
+     "archetype": "tile",
+     "description": "pastel vinyl parking zone already taped",
+     "material_hint": "matte pastel sheet vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_border_existing",
+     "archetype": "decal_paint",
+     "description": "thin black floor-marking tape around the zone",
+     "material_hint": "matte black vinyl tape",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_border_new",
+     "archetype": "decal_paint",
+     "description": "black floor tape laid down as the applicator head circles the zone",
+     "material_hint": "matte black vinyl tape",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none: the corridor floor is the play area.",
+   "dressing": [
+    "parked wheelchair against the corridor wall beyond the play area",
+    "handrail outside the frame"
+   ],
+   "affordance": "A night-shift floor-marking robot runs a slim tape applicator head around each untaped zone, laying black tape with no staff involved.",
+   "answer_preservation": "Zones sit on the recovered shape footprints and the new tape follows the recovered border tracks, so exactly the unbordered shapes gain a border.",
+   "distinct_from": "Only medical world in the card; unlike the lawn, CNC panel, towpath and toy mat it tapes a hospital floor."
+  },
+  {
+   "index": 4,
+   "key": "g240_drawing_robot_playmat",
+   "world": "kids' drawing-robot toy tracing felt cut-outs at bedtime",
+   "world_category": "toys_games",
+   "setting": "Pastel foam cut-outs lie on a grey felt mat with a small drawing robot.",
+   "camera": "oblique_low",
+   "lighting": {"mood": "warm bedside lamp in a dark room", "hdri_hint": "indoor_home_night", "time": "night"},
+   "ground": {"description": "mid-grey wool felt play mat", "material_hint": "fabric", "keep_colour": false},
+   "element_map": [
+    {"element": "e_shape_unbordered", "archetype": "tile", "description": "pastel craft-foam cut-out", "material_hint": "matte EVA foam", "colour_rule": "keep_hue", "height_rule": "flat"},
+    {"element": "e_shape_bordered", "archetype": "tile", "description": "pastel foam cut-out already traced", "material_hint": "matte EVA foam", "colour_rule": "keep_hue", "height_rule": "flat"},
+    {"element": "e_border_existing", "archetype": "decal_paint", "description": "black marker line along the cut-out edge", "material_hint": "black marker ink", "colour_rule": "keep_hue", "height_rule": "flat"},
+    {"element": "e_border_new", "archetype": "decal_paint", "description": "black marker line laid down as the robot circles the cut-out", "material_hint": "black marker ink", "colour_rule": "keep_hue", "height_rule": "flat"}
+   ],
+   "structure_map": "none: the felt mat is the play area.",
+   "dressing": ["toy box beyond the mat", "stuffed-toy shelf in the background"],
+   "affordance": "A line-following drawing robot drags a marker along a shape's edge, so the outline appears progressively.",
+   "answer_preservation": "Shapes keep recovered footprints and each new outline follows the recovered growing outline mask on unbordered shapes only.",
+   "distinct_from": "Only toy world here."
+  }
+ ],
+ "plugin": {"needed": false, "reason": ""},
+ "risks": ["New and existing borders share one black, so birth frames must match the recovered tracks.", "Robot or nozzle bodies must not occlude shapes.", "Mid-grey grounds must sit between the pastels and the black lines in value.", "Sample 00003 has nothing to add and must stay static."]
+}

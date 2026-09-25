@@ -1,0 +1,264 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "kitchen_counter",
+ "catalogue_id": "E17",
+ "scale": {
+  "m_per_unit_nominal": 0.15,
+  "frame_m": [
+   0.4,
+   2.0
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.6,
+  "rim": 0.4,
+  "surround_pbr": "Tiles138"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Marble006",
+   "value_target_l": 11,
+   "roughness": 0.6,
+   "tile_m": 2.6,
+   "note": "honed black granite: roughness forced 0.6 kills the glossy hazard"
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    224,
+    220,
+    216
+   ],
+   "value_target_l": 88,
+   "roughness": 0.55,
+   "normal_from": null,
+   "variation": 0.04,
+   "note": "quartz, micro speckle"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.7,
+  "note": "plain splashback in the surface's class (no tiles, R5)"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "bottom",
+   "width": 0.34,
+   "height": 0.05,
+   "rgb": [
+    118,
+    104,
+    90
+   ],
+   "note": "counter_plate wood edge"
+  },
+  {
+   "type": "plate",
+   "on": "surround",
+   "corner": "top_left",
+   "radius": 0.55,
+   "height": 0.05,
+   "rgb": [
+    238,
+    236,
+    230
+   ],
+   "note": "white ceramic plate"
+  },
+  {
+   "type": "slab",
+   "on": "surround",
+   "side": "top",
+   "width": 0.9,
+   "height": 0.03,
+   "offset": 0.2,
+   "rgb": [
+    172,
+    158,
+    138
+   ],
+   "note": "chopping board"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.5,
+    0.4
+   ],
+   "height": 0.5,
+   "rgb": [
+    104,
+    94,
+    84
+   ],
+   "note": "knife block"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "bottom_right",
+   "radius": 0.3,
+   "height": 0.3,
+   "rgb": [
+    232,
+    230,
+    224
+   ],
+   "note": "mug"
+  }
+ ],
+ "wear": [
+  "crumbs:surround",
+  "water_ring:surround",
+  "cloth_fold:beyond_board"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "hospital_room_2",
+   "leadenhall_market"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "billiard_ball",
+  "chalk_dot",
+  "cookie_kit",
+  "donut",
+  "hoop",
+  "label_card",
+  "marker_trail",
+  "plain_ball",
+  "printed_card",
+  "rod",
+  "tape_strip",
+  "wood_block",
+  "wooden_block_kit"
+ ],
+ "mechanisms": [
+  {
+   "name": "lazy_susan",
+   "motions": [
+    "rotate_about_point"
+   ]
+  },
+  {
+   "name": "sushi_belt",
+   "motions": [
+    "straight"
+   ]
+  },
+  {
+   "name": "tilted_tray",
+   "motions": [
+    "roll",
+    "rest"
+   ]
+  },
+  {
+   "name": "robot_arm",
+   "motions": [
+    "place",
+    "remove",
+    "stack"
+   ]
+  }
+ ],
+ "variants": {
+  "baking_tray": {
+   "surface": {
+    "P": {
+     "pbr": null,
+     "rgb": [
+      219,
+      215,
+      209
+     ],
+     "value_target_l": 86,
+     "roughness": 0.7,
+     "normal_from": null,
+     "variation": 0.03,
+     "note": "pale silicone baking mat lining the tray"
+    }
+   },
+   "frame_kit": [
+    {
+     "type": "edge_strip",
+     "on": "board",
+     "sides": "all",
+     "width": 0.12,
+     "height": 0.06,
+     "rgb": [
+      72,
+      72,
+      74
+     ],
+     "note": "steel tray lip"
+    }
+   ],
+   "props": [
+    {
+     "model": "proc:mug",
+     "on": "surround",
+     "anchor": "top_right",
+     "radius": 0.3,
+     "height": 0.3,
+     "rgb": [
+      232,
+      230,
+      224
+     ],
+     "note": "mug"
+    },
+    {
+     "model": "proc:cardboard_box",
+     "on": "surround",
+     "anchor": "bottom_left",
+     "size": [
+      0.6,
+      0.4,
+      0.15
+     ],
+     "rgb": [
+      200,
+      190,
+      170
+     ],
+     "note": "oven glove (box)"
+    }
+   ],
+   "note": "play area = the tray interior; the lip is the frame kit; the P mat is the pilot surface for cookie_kit / donut / hoop"
+  }
+ },
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "E17. Side view: floor = worktop, backdrop = splashback in class. The baking-tray variant is the pilot G-3 A / G-158 B staging."
+}

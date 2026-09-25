@@ -1,0 +1,144 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "label_card",
+ "name": "index card / label",
+ "kind": "flat_item",
+ "build": {
+  "kind": "param",
+  "archetype": "tile",
+  "recipe": "rect card size x 0.6 size, 0.5 mm, 1 mm bevel; optional printed label as decal_print (free colour); solid_material roughness 0.7 matte card",
+  "features": [
+   "label_print"
+  ]
+ },
+ "footprint": {
+  "top_down": {
+   "class": "rect|text",
+   "iou": 1.0,
+   "aspect": [
+    1.4,
+    2.0
+   ]
+  },
+  "oblique_low": {
+   "class": "rect|text",
+   "iou": 0.98,
+   "aspect": [
+    1.4,
+    2.0
+   ]
+  },
+  "side": {
+   "class": "rect|text",
+   "iou": 1.0,
+   "aspect": [
+    1.4,
+    2.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "long_side",
+  "nominal": 0.09,
+  "min": 0.05,
+  "max": 0.15,
+  "variability": "discrete",
+  "values": [
+   0.05,
+   0.075,
+   0.09,
+   0.125,
+   0.15
+  ]
+ },
+ "height_ratio": 0.01,
+ "colour": {
+  "colourable": true,
+  "region": "face",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 1.0,
+   "side": 1.0
+  },
+  "finish": "matte",
+  "roughness": 0.7,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 2,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_only",
+  "overlap": "stack",
+  "stack": true
+ },
+ "roles_ok": [
+  "static",
+  "text_label",
+  "annotation_info"
+ ],
+ "envs": [
+  "craft_table",
+  "kitchen_counter",
+  "workbench",
+  "lego_table"
+ ],
+ "frame_m": [
+  0.3,
+  2.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "12": null,
+   "30": null
+  },
+  "albedo_lab": null,
+  "roughness_min": 0.7,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.09,
+   0.054,
+   0.0005
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "Headers / counters in O-22: a coloured card whose face is the colourable region; any print on it is free-coloured and rides the card's pass_index."
+}

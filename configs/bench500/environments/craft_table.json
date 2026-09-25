@@ -1,0 +1,213 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "craft_table",
+ "catalogue_id": "E21",
+ "scale": {
+  "m_per_unit_nominal": 0.12,
+  "frame_m": [
+   0.4,
+   1.6
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.02,
+  "rim": 0.35,
+  "surround_pbr": "Wood062"
+ },
+ "surface": {
+  "D": {
+   "pbr": null,
+   "rgb": [
+    35,
+    36,
+    37
+   ],
+   "value_target_l": 14,
+   "roughness": 0.8,
+   "normal_from": null,
+   "variation": 0.03,
+   "note": "black self-healing cutting mat; its printed grid is omitted (no PILOT grid binding)"
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    232,
+    232,
+    232
+   ],
+   "value_target_l": 92,
+   "roughness": 0.6,
+   "normal_from": null,
+   "variation": 0.02,
+   "note": "white drafting board"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "left",
+   "width": 0.3,
+   "height": 0.01,
+   "rgb": [
+    52,
+    60,
+    56
+   ],
+   "note": "mat edge (craft_mat cue)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_left",
+   "size": [
+    0.7,
+    0.3
+   ],
+   "height": 0.25,
+   "rgb": [
+    90,
+    92,
+    96
+   ],
+   "note": "plotter head parked on its gantry"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 8.0,
+   "radius": 0.05,
+   "rgb": [
+    120,
+    122,
+    126
+   ],
+   "note": "plotter gantry rail across the top margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:hoop",
+   "on": "surround",
+   "anchor": "top_right",
+   "radius": 0.4,
+   "tube": 0.08,
+   "rgb": [
+    200,
+    196,
+    190
+   ],
+   "note": "tape roll"
+  },
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "right_margin",
+   "length": 1.5,
+   "radius": 0.04,
+   "rgb": [
+    110,
+    110,
+    112
+   ],
+   "note": "craft knife"
+  },
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "bottom_right",
+   "radius": 0.18,
+   "height": 0.25,
+   "count": 3,
+   "rgb": [
+    150,
+    110,
+    80
+   ],
+   "drop_rule": "answer_hue_within_deg:[30,20]",
+   "note": "paint pots, chroma <= 25, dropped for colour families"
+  }
+ ],
+ "wear": [
+  "paint_drips:surround",
+  "cut_scar:mat_edge",
+  "paper_offcuts:beyond_board"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "art_studio"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "chalk_dot",
+  "foam_cutout_kit",
+  "hoop",
+  "label_card",
+  "led_dot",
+  "led_line",
+  "led_ring",
+  "led_sign",
+  "light_pool",
+  "marker_trail",
+  "o_ring",
+  "paint_ring",
+  "plain_ball",
+  "printed_card",
+  "push_pin",
+  "rod",
+  "tape_strip",
+  "wood_block",
+  "wooden_block_kit"
+ ],
+ "mechanisms": [
+  {
+   "name": "plotter_gantry",
+   "motions": [
+    "straight",
+    "any_planar",
+    "rest"
+   ]
+  },
+  {
+   "name": "projector_on_gantry",
+   "motions": [
+    "light_grow",
+    "light_fade",
+    "light_recolour"
+   ]
+  },
+  {
+   "name": "light_table",
+   "motions": [
+    "light_grow",
+    "light_fade"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "E21. The colour-family home: pastel pieces on the D mat (P is refused by blocked_contrast for pastel answers, SPEC 2.4)."
+}

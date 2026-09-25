@@ -1,0 +1,131 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "stage_crate",
+ "name": "road case (cube)",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "block",
+  "recipe": "bevelled cube s=size with 8 corner balls r=0.03 and edge extrusions w=0.02 as achromatic trim parts; stencil letters as decal_print on the front face; solid_material roughness 0.55 matte laminate",
+  "features": [
+   "corner_balls",
+   "edge_extrusions",
+   "stencil_letters"
+  ]
+ },
+ "footprint": {
+  "top_down": {
+   "class": "square",
+   "iou": 0.97,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "square",
+   "iou": 0.85,
+   "aspect": [
+    1.0,
+    1.2
+   ]
+  },
+  "side": {
+   "class": "square",
+   "iou": 0.97,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "side",
+  "nominal": 0.6,
+  "min": 0.5,
+  "max": 0.75,
+  "variability": "discrete",
+  "values": [
+   0.5,
+   0.6,
+   0.75
+  ]
+ },
+ "height_ratio": 1.0,
+ "colour": {
+  "colourable": true,
+  "region": "shell",
+  "visible_fraction": {
+   "top_down": 0.9,
+   "oblique_low": 0.85,
+   "side": 0.9
+  },
+  "finish": "matte",
+  "roughness": 0.55,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 4,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_only",
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "mover",
+  "static"
+ ],
+ "envs": [
+  "theatre_stage",
+  "parking_lot"
+ ],
+ "frame_m": [
+  3.0,
+  14.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": 0.55,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.6,
+   0.6,
+   0.6
+  ],
+  "derived": [
+   "anchor",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "Cube flight case for the O-22 theatre staging. Every trim part (balls, extrusions, stencil) carries the element's pass_index; trim is achromatic and excluded from the colourable region."
+}

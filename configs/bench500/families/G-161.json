@@ -1,0 +1,333 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-161",
+  "split": "Out-of-Domain_50",
+  "generator": "G-161_mark_second_largest_shape_data-generator",
+  "task": "Three same-shape figures sit in a row growing in size from left to right; mark the second largest (middle) one with a red outline.",
+  "reasoning_type": "size ordering",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_figure",
+      "abstract": "pastel filled figure (all circles, squares or triangles in one sample) with a thin dark edge line, three graded sizes in a row",
+      "rgb_hint": [
+        [
+          228,
+          156,
+          228
+        ],
+        [
+          156,
+          204,
+          180
+        ],
+        [
+          252,
+          132,
+          12
+        ],
+        [
+          252,
+          228,
+          108
+        ],
+        [
+          252,
+          228,
+          156
+        ],
+        [
+          60,
+          108,
+          228
+        ],
+        [
+          60,
+          180,
+          204
+        ],
+        [
+          252,
+          108,
+          108
+        ]
+      ],
+      "shape_class": "disc|square|triangle",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "3"
+    },
+    {
+      "id": "e_mark",
+      "abstract": "thin red outline offset just outside the middle-size figure, same shape as it",
+      "rgb_hint": [
+        235,
+        40,
+        40
+      ],
+      "shape_class": "ring|polyline",
+      "role": "annotation_answer",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Nothing moves; about halfway through the clip a red outline appears at once around the middle figure and stays.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Thin dark edges belong to their figures; the red mark is one appear-only track, and a salmon figure (252,108,108) must not merge with it."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g161_boathouse_spray_decks",
+      "world": "canoe-club boathouse floor with three graded kayak spray-deck rings",
+      "world_category": "sports_recreation",
+      "setting": "Three graded pastel neoprene spray-deck pads lie in a row on a dark charcoal rubber boathouse floor, and a red LED strip inlaid in the floor lights around the middle one.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft daylight from the open boathouse doors with neutral white balance",
+        "hdri_hint": "indoor_daylight",
+        "time": "day"
+      },
+      "ground": {
+        "description": "dark charcoal grey rubber matting floor",
+        "material_hint": "matte rubber",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_figure",
+          "archetype": "tile",
+          "description": "pastel neoprene spray-deck pad cut to the figure's round, square or triangular outline with a dark piped edge",
+          "material_hint": "matte coloured neoprene with dark rubber edge binding",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "The pad lies flat so its footprint equals the recovered figure size."
+        },
+        {
+          "element": "e_mark",
+          "archetype": "emissive_light",
+          "description": "thin red LED strip inlaid flush in the floor just outside the middle pad",
+          "material_hint": "emissive saturated red LED under a frosted diffuser",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "No bloom, so the lit outline stays as thin as the recovered mark."
+        }
+      ],
+      "structure_map": "none; the matting floor is the play area",
+      "dressing": [
+        "kayaks racked on the wall beyond the floor area",
+        "paddles leaning in a corner outside the play area"
+      ],
+      "affordance": "The club's floor lighting is on a timer relay, so the inlaid red strip switches on at once with nobody in the boathouse.",
+      "answer_preservation": "Pads sit on the recovered figure footprints and sizes and the lit strip follows the recovered outline mask from its birth frame, so the marked pad is the middle-size figure.",
+      "distinct_from": "The family's only boathouse sports world, with neoprene pads unlike the patio planters, the homeware trays, the specimen jars or the tyre-shop rims."
+    },
+    {
+      "index": 1,
+      "key": "g161_pathology_specimen_jars",
+      "world": "pathology bench with three graded round specimen jars",
+      "world_category": "medical_care",
+      "setting": "Three graded pastel-lidded specimen pots stand in a row on a dark grey epoxy pathology bench top, and a red LED outline in the bench's glass inset lights around the middle pot.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool even laboratory ceiling light with neutral white balance",
+        "hdri_hint": "indoor_lab",
+        "time": "day"
+      },
+      "ground": {
+        "description": "dark grey matte epoxy resin bench top",
+        "material_hint": "matte epoxy resin",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_figure",
+          "archetype": "block",
+          "description": "pastel screw-lid specimen pot whose top outline is round, square or triangular to match the figure, with a dark lid rim",
+          "material_hint": "matte coloured polypropylene lid with a dark rim",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Pots are squat so from the top-down camera the lid footprint equals the recovered figure size."
+        },
+        {
+          "element": "e_mark",
+          "archetype": "emissive_light",
+          "description": "thin red label-light outline under a glass inset just outside the middle pot",
+          "material_hint": "emissive saturated red LED light guide",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Kept thin with no bloom."
+        }
+      ],
+      "structure_map": "none; the bench top is the play area",
+      "dressing": [
+        "a grey microscope at the far end of the bench outside the play area",
+        "a white tube rack beside the bench edge"
+      ],
+      "affordance": "The lab information system drives pick-to-light outlines in the bench, so the red outline lights instantly with no one at the bench.",
+      "answer_preservation": "Pot lids sit on the recovered figure footprints and sizes and the lit outline follows the recovered mark mask from its birth frame, so the marked pot is the middle-size figure.",
+      "distinct_from": "The family's only medical world, with specimen pots on a lab bench unlike the boathouse pads, the patio planters, the tyre rims or the shop trays."
+    },
+    {
+      "index": 2,
+      "key": "g161_patio_planters_deck",
+      "world": "patio deck with graded pastel planters and recessed deck lights",
+      "world_category": "garden_farm",
+      "setting": "Three graded pastel painted planters stand in a row on a dark composite garden deck with recessed red LED outline profiles.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft overcast outdoor daylight",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "dark brown-grey composite decking boards",
+        "material_hint": "dark composite wood",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_figure",
+          "archetype": "block",
+          "description": "pastel painted fibreclay planter seen from above with a dark rim",
+          "material_hint": "matte painted fibreclay",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_mark",
+          "archetype": "emissive_light",
+          "description": "red recessed LED profile around one planter",
+          "material_hint": "bright emissive red aluminium profile",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none; the deck section is the play area",
+      "dressing": [
+        "folded parasol beyond the deck edge",
+        "watering can on the lawn outside"
+      ],
+      "affordance": "Deck lighting is on a smart switch, so the red profile lights at once with no one on the deck.",
+      "answer_preservation": "Planters sit on recovered footprints and sizes and the profile lights exactly the recovered outline mask.",
+      "distinct_from": "Only outdoor garden world here and unlike timber_rounds it is a deck with planters."
+    },
+    {
+      "index": 3,
+      "key": "g161_tyre_shop_rims",
+      "world": "tyre-shop floor with three graded wheel rims laid flat",
+      "world_category": "transport_vehicle",
+      "setting": "Three graded pastel powder-coated wheel parts lie flat in a row on a dark charcoal epoxy tyre-shop floor, and the alignment rig's overhead red laser projects an outline around the middle one.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool even workshop LED panels with neutral white balance",
+        "hdri_hint": "indoor_industrial",
+        "time": "day"
+      },
+      "ground": {
+        "description": "dark charcoal epoxy-coated workshop floor",
+        "material_hint": "matte epoxy floor coating",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_figure",
+          "archetype": "tile",
+          "description": "pastel powder-coated wheel part laid flat whose outline follows the figure, a round rim face, a square hub adaptor plate or a triangular lug-nut tray, with a dark edge",
+          "material_hint": "satin coloured powder coat with a dark rubber edge trim",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Laid flat so the footprint equals the recovered figure size."
+        },
+        {
+          "element": "e_mark",
+          "archetype": "decal_paint",
+          "description": "thin red laser outline projected on the floor just outside the middle part",
+          "material_hint": "emissive saturated red laser line",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Kept thin with no bloom."
+        }
+      ],
+      "structure_map": "none; the floor section is the play area",
+      "dressing": [
+        "a stack of black tyres beyond the play area",
+        "a grey tyre-changer machine at the frame border"
+      ],
+      "affordance": "The overhead laser outline projector is switched by the shop software, so the red outline appears at once with no mechanic present.",
+      "answer_preservation": "Parts sit on the recovered figure footprints and sizes and the laser outline follows the recovered mark mask from its birth frame, so the marked part is the middle-size figure.",
+      "distinct_from": "The family's only vehicle workshop world, with wheel parts unlike the boathouse pads, specimen pots, patio planters or ceramic trays."
+    },
+    {
+      "index": 4,
+      "key": "g161_neon_homeware_window",
+      "world": "homeware shop night window with graded ceramic trays and a neon outline",
+      "world_category": "retail_market",
+      "setting": "Three graded pastel ceramic trays sit in a row on a dark oiled oak plinth in a shop window where a bent red neon outline switches on.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "dark street night with window glow",
+        "hdri_hint": "outdoor_night",
+        "time": "night"
+      },
+      "ground": {
+        "description": "dark oiled oak plinth top",
+        "material_hint": "dark oak wood",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_figure",
+          "archetype": "tile",
+          "description": "pastel glazed ceramic tray with a dark rim",
+          "material_hint": "glossy pastel ceramic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_mark",
+          "archetype": "rope_line",
+          "description": "thin red neon tube bent to the tray outline",
+          "material_hint": "emissive red neon glass tube",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none; the plinth is the play area",
+      "dressing": [
+        "price tag stand outside the plinth",
+        "window glass reflection edge"
+      ],
+      "affordance": "A neon sign on a timer lights the instant it is powered, so the outline appears with no actor.",
+      "answer_preservation": "Trays keep recovered footprints and sizes and the neon tube follows the recovered outline mask, lit from its birth frame.",
+      "distinct_from": "Only neon retail window here and unlike G-138's homeware window it marks graded trays with neon."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Salmon figures (252,108,108) sit close to the red mark hue; keep the mark saturated and thin.",
+    "Dark grounds hide the figures' thin dark edge lines, which carry no answer but aid shape reading.",
+    "Raised planters or weights under oblique_low must not look larger than their footprint and disturb the size order.",
+    "Light-based marks may bloom and appear thicker than the recovered outline."
+  ]
+}

@@ -1,0 +1,426 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-47",
+  "split": "In-Domain_50",
+  "generator": "G-47_multi_key_maze_data-generator",
+  "task": "In a black-walled grid maze, the solver must route the green agent to collect both diamond keys in the optimal order and then reach the red hollow door, all along shortest paths.",
+  "reasoning_type": "path planning (ordered multi-goal shortest path)",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_walls",
+      "abstract": "thick black maze walls on a square grid, including the outer border",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "grid",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_agent",
+      "abstract": "small bright green disc moving cell by cell along corridors",
+      "rgb_hint": [
+        12,
+        252,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_key",
+      "abstract": "small diamond key in orange, cyan, magenta or blue that vanishes when the agent reaches it",
+      "rgb_hint": [
+        [
+          252,
+          132,
+          12
+        ],
+        [
+          12,
+          252,
+          252
+        ],
+        [
+          252,
+          12,
+          252
+        ],
+        [
+          12,
+          12,
+          252
+        ]
+      ],
+      "shape_class": "polygon",
+      "role": "vanishing",
+      "answer_bearing": true,
+      "count": "2"
+    },
+    {
+      "id": "e_door",
+      "abstract": "red hollow square outline in one corridor cell, the final goal",
+      "rgb_hint": [
+        252,
+        12,
+        12
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "near-white corridor floor",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The green agent travels corridor cells along the shortest route, each key disappears the moment the agent reaches it, and the agent finishes inside the red door outline; walls and door never change.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Keys are small vanish-only tracks of varying hue; the agent passes over the hollow door at the end, so the door layer must stay static under the agent."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g47_micromouse_contest",
+      "world": "micromouse robot competition maze",
+      "world_category": "electronics_tech",
+      "setting": "An engineering-society micromouse final where a small robot solves a modular wall maze on a contest table with in-floor checkpoint pads.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool even LED arena light",
+        "hdri_hint": "indoor_hall_cool",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "light grey matte laminate maze floor panels",
+        "material_hint": "matte_laminate",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_walls",
+          "archetype": "wall_strip",
+          "description": "black-painted plug-in maze wall segments",
+          "material_hint": "matte black painted",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "round micromouse robot with a green shell",
+          "material_hint": "gloss green 3D-printed",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_key",
+          "archetype": "emissive_light",
+          "description": "diamond LED checkpoint pad flush in the floor that goes dark when the mouse crosses it",
+          "material_hint": "emissive coloured acrylic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_door",
+          "archetype": "decal_paint",
+          "description": "red taped outline of the goal cell",
+          "material_hint": "red vinyl floor",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "Maze walls become standard plug-in contest wall segments on floor panels.",
+      "dressing": [
+        "timing gate posts outside the maze corner"
+      ],
+      "affordance": "The robot drives itself on wheels between walls and the contest controller switches each checkpoint LED off when its sensor detects the robot.",
+      "answer_preservation": "The robot follows the recovered agent track cell by cell and each pad goes dark on the recovered vanish frame, so route and key order are unchanged.",
+      "distinct_from": "Only contest-robot world."
+    },
+    {
+      "index": 1,
+      "key": "g47_wetland_reedbed_survey_boat",
+      "world": "floating wetland reed-bed channel maze with a small survey boat",
+      "world_category": "water_marine_ice",
+      "setting": "In a constructed treatment wetland, dark floating reed-bed mats leave a grid of open channels through which a small autonomous survey boat collects two floating sample buoys and then moors inside a red boom frame.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral bright overcast sky with no glare on the water",
+        "hdri_hint": "outdoor_overcast",
+        "time": "midday"
+      },
+      "ground": {
+        "description": "calm mid-grey silty channel water with a matte surface and no ripples inside the play area",
+        "material_hint": "shallow_water",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_walls",
+          "archetype": "wall_strip",
+          "description": "floating coir mats planted with cut-back dark reed stubble forming the channel walls",
+          "material_hint": "near-black wet coir and dead dark reed stems, no green shoots",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "tops kept dark and matte so they read as the black walls"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "round autonomous survey drone boat with a green hull",
+          "material_hint": "satin green painted fibreglass hull",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "sits low so it never hides a channel"
+        },
+        {
+          "element": "e_key",
+          "archetype": "tile",
+          "description": "flat diamond-shaped floating sample buoy moored in its cell",
+          "material_hint": "coloured closed-cell foam in the recovered hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "stays still on the calm water until the boat scoops it"
+        },
+        {
+          "element": "e_door",
+          "archetype": "rope_line",
+          "description": "red floating boom frame enclosing the mooring cell",
+          "material_hint": "red plastic boom floats on a taut line",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "follows the recovered hollow square"
+        }
+      ],
+      "structure_map": "The black maze walls become floating reed-bed mats and the corridors become open channels of water.",
+      "dressing": [
+        "a grey timber boardwalk along the far border",
+        "a grey water-quality sampling post beyond one corner",
+        "tall pale dry reeds outside the play area"
+      ],
+      "affordance": "The survey boat is propelled by its own electric thrusters and lifts each sample buoy into its hopper with a front scoop when it stops over it, while the calm channels keep the buoys in place.",
+      "answer_preservation": "Mats, buoys and the boom sit on their recovered masks and the boat follows the recovered agent track, so the channel route, key order and final mooring cell are identical to the abstract.",
+      "distinct_from": "The card's only water world; the others are a contest maze, a bridge barrier course, a polytunnel and a living-room box maze."
+    },
+    {
+      "index": 2,
+      "key": "g47_closed_bridge_barrier_robot",
+      "world": "closed city bridge with a crowd-barrier maze and a delivery robot",
+      "world_category": "urban_street",
+      "setting": "On a city bridge closed to traffic for a robot trial, black crowd barriers form a grid maze where a delivery robot picks up two parcels in the optimal order and then parks inside a red painted door outline.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral overcast daylight with soft shadows",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "mid-light grey concrete bridge deck with a fine broom texture and no road markings inside the play area",
+        "material_hint": "concrete",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_walls",
+          "archetype": "wall_strip",
+          "description": "black steel crowd barriers fitted with black mesh scrims",
+          "material_hint": "matte black powder-coated steel and black mesh",
+          "colour_rule": "keep_hue",
+          "height_rule": "medium",
+          "notes": "top-down camera so barrier sides do not hide cells"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "compact round sidewalk delivery robot with a green lid",
+          "material_hint": "satin green plastic lid",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_key",
+          "archetype": "block",
+          "description": "small diamond-shaped coloured parcel waiting in its cell",
+          "material_hint": "coloured shrink-wrapped parcel in the recovered hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "sits still until the robot's lift arm takes it into its hold"
+        },
+        {
+          "element": "e_door",
+          "archetype": "decal_paint",
+          "description": "red painted outline of the robot's handover bay",
+          "material_hint": "red road-marking paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        }
+      ],
+      "structure_map": "The black maze walls become rows of black crowd barriers on the bridge deck.",
+      "dressing": [
+        "grey steel bridge railings along both borders",
+        "a grey traffic-closure sign beyond the top edge",
+        "grey lamp posts outside the play area"
+      ],
+      "affordance": "The delivery robot drives on its own wheels and its lift arm pulls each parcel into its hold when it stops over it.",
+      "answer_preservation": "Barriers, parcels and the painted bay sit on their recovered masks and the robot follows the recovered agent track, so the route, key order and finishing cell are identical.",
+      "distinct_from": "The card's only street world and, unlike the earlier closed-square course, it is a bridge deck of black barriers seen straight down."
+    },
+    {
+      "index": 3,
+      "key": "g47_strawberry_tunnel_harvester",
+      "world": "strawberry polytunnel with raised beds and a harvest-tray robot",
+      "world_category": "garden_farm",
+      "setting": "Inside a polytunnel, black-mulched strawberry beds form a maze of gravel paths that a small robot threads to pick up coloured harvest tokens and reach the red packing bay.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft warm daylight diffused through polythene",
+        "hdri_hint": "greenhouse_diffuse",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale grey crushed-limestone gravel paths",
+        "material_hint": "gravel",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_walls",
+          "archetype": "wall_strip",
+          "description": "raised beds covered in black plastic mulch film",
+          "material_hint": "matte black polyethylene",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "round tray-carrying field robot with a green canopy",
+          "material_hint": "green painted steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_key",
+          "archetype": "tile",
+          "description": "diamond-shaped coloured row-marker token the robot's magnetic arm lifts on board",
+          "material_hint": "coloured enamelled steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_door",
+          "archetype": "decal_paint",
+          "description": "red painted outline of the packing bay on a concrete pad",
+          "material_hint": "red floor paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "Maze walls become black-mulched raised strawberry beds.",
+      "dressing": [
+        "stacked punnet crates past the tunnel end"
+      ],
+      "affordance": "The robot drives itself between beds and its electromagnet arm lifts each steel token when it reaches it.",
+      "answer_preservation": "The robot follows the recovered track and tokens vanish on the recovered frames, so the visiting order and final bay match the abstract answer.",
+      "distinct_from": "Only farm world."
+    },
+    {
+      "index": 4,
+      "key": "g47_cardboard_hamster_maze",
+      "world": "cardboard-box hamster maze on a living-room floor",
+      "world_category": "domestic_indoor",
+      "setting": "On a living-room floor, a home-made maze of black-painted cardboard strips holds a battery-powered green robot hamster toy that eats two treats in the optimal order and then stops inside a red tape exit square.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral soft daylight from a window",
+        "hdri_hint": "indoor_daylight_window",
+        "time": "day"
+      },
+      "ground": {
+        "description": "mid-grey felt play mat laid flat under the maze",
+        "material_hint": "felt",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_walls",
+          "archetype": "wall_strip",
+          "description": "black-painted corrugated cardboard strips taped into maze walls",
+          "material_hint": "matte black poster paint on cardboard",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "round battery-powered green robot hamster toy",
+          "material_hint": "glossy green plastic shell",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "a toy, no real animal"
+        },
+        {
+          "element": "e_key",
+          "archetype": "tile",
+          "description": "flat diamond-shaped coloured pressed-cereal treat",
+          "material_hint": "coloured pressed cereal in the recovered hue",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "the toy's front scoop sweeps it into its belly bin"
+        },
+        {
+          "element": "e_door",
+          "archetype": "decal_paint",
+          "description": "red masking-tape square marking the exit cell",
+          "material_hint": "red paper tape",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        }
+      ],
+      "structure_map": "The black maze walls become black-painted cardboard strips on the felt mat.",
+      "dressing": [
+        "the grey leg of a sofa beyond the top edge",
+        "a flattened grey cardboard box and a roll of tape at one corner",
+        "a grey wool rug edge outside the play area"
+      ],
+      "affordance": "The robot hamster toy runs on a motor with a line-following program and its front scoop sweeps a treat into its bin when it reaches it, so no hand or animal acts.",
+      "answer_preservation": "Walls, treats and the tape exit sit on their recovered masks and the toy follows the recovered agent track, so the route, key order and final cell equal the abstract answer.",
+      "distinct_from": "The card's only home world, replacing the workshop CNC panel with a toy maze on a play mat."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Cyan and green markers are bright near light grounds; keep ground grey or cream with mid value so they separate by saturation.",
+    "Oblique_low views can let tall barriers hide small keys; keep barrier height medium or less and tilt minimal.",
+    "The CNC head must not bring a gantry shadow over corridor cells that reads as a wall.",
+    "Loose key tiles must stay exactly in their cells until the vanish frame, with no bounce."
+  ]
+}

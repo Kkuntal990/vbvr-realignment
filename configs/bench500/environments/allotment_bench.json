@@ -1,0 +1,208 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "allotment_bench",
+ "catalogue_id": "N72",
+ "scale": {
+  "m_per_unit_nominal": 0.12,
+  "frame_m": [
+   0.492,
+   1.968
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Gravel022"
+ },
+ "surface": {
+  "D": {
+   "pbr": null,
+   "rgb": [
+    40,
+    40,
+    39
+   ],
+   "value_target_l": 16.1,
+   "roughness": 0.55,
+   "variation": 0.04,
+   "note": "a scrubbed deal bench top (M) under a black seed tray -- flat at the class target; relief from Wood051",
+   "normal_from": "Wood051"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "a cold frame, a water butt, a cane bundle"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": "seed_tray",
+  "region": "seed_bed"
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "stripe_marks",
+   "on": "surround",
+   "side": "bottom",
+   "style": "hazard",
+   "width": 0.13,
+   "offset": 0.3,
+   "rgb": [
+    153,
+    149,
+    144
+   ],
+   "note": "a painted edge marking outside the play area"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a trowel",
+   "length": 1.8,
+   "radius": 0.068
+  },
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a pot stack",
+   "radius": 0.338,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:hoop",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a twine ball",
+   "radius": 0.375,
+   "tube": 0.09
+  }
+ ],
+ "wear": [
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "farmland_overcast",
+   "citrus_orchard"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "dowel_rod",
+  "garden_cane",
+  "jar_band",
+  "jar_lid",
+  "seed_bed",
+  "seed_packet",
+  "seed_tray",
+  "sunflower_seed",
+  "watering_can",
+  "weather_vane"
+ ],
+ "mechanisms": [
+  {
+   "name": "gravity_slope",
+   "motions": [
+    "roll",
+    "settle"
+   ]
+  },
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "rest"
+   ]
+  },
+  {
+   "name": "wind_drift",
+   "motions": [
+    "drift",
+    "settle"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a potting bench in the open (outdoor_nature). Scaffolded from the natural-2500 environment vocabulary; tone note 'M/D'."
+}

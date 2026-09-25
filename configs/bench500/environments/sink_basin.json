@@ -1,0 +1,193 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "sink_basin",
+ "catalogue_id": "N76",
+ "scale": {
+  "m_per_unit_nominal": 0.1,
+  "frame_m": [
+   0.41,
+   1.64
+  ]
+ },
+ "views": [
+  "top_down",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Tiles140"
+ },
+ "surface": {
+  "P": {
+   "pbr": "Marble012",
+   "value_target_l": 89.0,
+   "roughness": 0.4,
+   "tile_m": 2.6,
+   "note": "white glazed fireclay (P) -- Marble012 (measured L* 71.3) tinted to L* 89, gain x1.74"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "a mixer tap, a tiled splash, a draining board"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "channel",
+   "on": "surround",
+   "sides": "bottom",
+   "width": 0.3,
+   "depth": 0.1,
+   "rgb": [
+    70,
+    70,
+    70
+   ],
+   "note": "an overflow channel along the near margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a brush",
+   "length": 1.8,
+   "radius": 0.068
+  },
+  {
+   "model": "proc:rope",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a plug chain",
+   "length": 1.8,
+   "radius": 0.068
+  },
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a colander",
+   "radius": 0.338,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  }
+ ],
+ "wear": [
+  "water_marks:surround",
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "overcast_industrial_courtyard",
+   "glasshouse_interior"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "dive_ring",
+  "soap_bar"
+ ],
+ "mechanisms": [
+  {
+   "name": "current_drift",
+   "motions": [
+    "drift",
+    "rotate_about_point",
+    "settle"
+   ]
+  },
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "rest"
+   ]
+  },
+  {
+   "name": "buoyancy_rise",
+   "motions": [
+    "lift",
+    "settle"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a deep butler sink part-filled (water). Scaffolded from the natural-2500 environment vocabulary; tone note 'P'."
+}

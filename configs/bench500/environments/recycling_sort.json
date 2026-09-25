@@ -1,0 +1,200 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "recycling_sort",
+ "catalogue_id": "N55",
+ "scale": {
+  "m_per_unit_nominal": 0.5,
+  "frame_m": [
+   2.05,
+   8.2
+  ]
+ },
+ "views": [
+  "top_down",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Rubber001",
+   "value_target_l": 13.0,
+   "roughness": 0.55,
+   "tile_m": 1.6,
+   "note": "a black belt under a stainless picking table -- Rubber001 (measured L* 11.6) tinted to L* 13, gain x1.16"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "chutes, bunkers, a magnet drum"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": "hatched_zone"
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "stripe_marks",
+   "on": "ground",
+   "side": "bottom",
+   "style": "hazard",
+   "width": 0.13,
+   "offset": 0.3,
+   "rgb": [
+    153,
+    149,
+    144
+   ],
+   "note": "a painted edge marking outside the play area"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a grabber",
+   "length": 1.44,
+   "radius": 0.054
+  },
+  {
+   "model": "proc:wood_block",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a bin label",
+   "size": 0.24,
+   "height": 0.24
+  },
+  {
+   "model": "proc:cardboard_box",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "size": 0.7,
+   "height": 0.7,
+   "tall": true,
+   "min_out": 0.6
+  }
+ ],
+ "wear": [
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "empty_warehouse_01",
+   "storeroom"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "belt_arrow",
+  "hatched_zone"
+ ],
+ "mechanisms": [
+  {
+   "name": "belt_run",
+   "motions": [
+    "straight",
+    "carry",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  },
+  {
+   "name": "pneumatic_pusher",
+   "motions": [
+    "straight"
+   ]
+  },
+  {
+   "name": "overhead_gantry",
+   "motions": [
+    "lift",
+    "place",
+    "stack"
+   ]
+  },
+  {
+   "name": "belt_run",
+   "motions": [
+    "straight",
+    "carry"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a picking station over a sorting belt (industrial). Scaffolded from the natural-2500 environment vocabulary; tone note 'D'."
+}

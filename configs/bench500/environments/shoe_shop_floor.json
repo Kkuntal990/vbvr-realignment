@@ -1,0 +1,201 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "shoe_shop_floor",
+ "catalogue_id": "N30",
+ "scale": {
+  "m_per_unit_nominal": 0.4,
+  "frame_m": [
+   1.64,
+   6.56
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": null,
+   "rgb": [
+    40,
+    40,
+    39
+   ],
+   "value_target_l": 16.1,
+   "roughness": 0.55,
+   "variation": 0.04,
+   "note": "dark stained oak boards -- flat at the class target; relief from Wood051",
+   "normal_from": "Wood051"
+  },
+  "P": {
+   "pbr": "Marble012",
+   "value_target_l": 89.0,
+   "roughness": 0.48,
+   "tile_m": 2.6,
+   "note": "pale terrazzo -- Marble012 (measured L* 71.3) tinted to L* 89, gain x1.74"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": "doormat"
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "slab",
+   "on": "ground",
+   "side": "left",
+   "width": 0.35,
+   "height": 0.02,
+   "offset": 0.3,
+   "rgb": [
+    164,
+    160,
+    154
+   ],
+   "note": "a ledge / shelf board running down the left margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:plate",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a foot gauge",
+   "radius": 0.3,
+   "height": 0.03
+  },
+  {
+   "model": "proc:rod",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a shoehorn",
+   "length": 1.8,
+   "radius": 0.068
+  },
+  {
+   "model": "proc:wood_block",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a tissue sheet",
+   "size": 0.3,
+   "height": 0.3
+  }
+ ],
+ "wear": [
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "leadenhall_market",
+   "school_hall"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "doormat",
+  "harlequin_tile"
+ ],
+ "mechanisms": [
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "slide",
+    "rest"
+   ]
+  },
+  {
+   "name": "shelf_pusher",
+   "motions": [
+    "straight"
+   ]
+  },
+  {
+   "name": "belt_run",
+   "motions": [
+    "straight",
+    "carry",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "the fitting area floor (retail). Scaffolded from the natural-2500 environment vocabulary; tone note 'P/D'."
+}

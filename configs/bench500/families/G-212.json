@@ -1,0 +1,68 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-212",
+  "split": "Out-of-Domain_50",
+  "generator": "G-212_find_incorrect_arrow_direction_data-generator",
+  "task": "In a ring of black arrows laid tangent to a thin grey circle, all pointing the same way round, find the one arrow pointing the opposite way and circle it in red.",
+  "reasoning_type": "odd-one-out orientation discrimination",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {"id": "e_arrow", "abstract": "thin black open-head arrow tangent to the guide circle; one per sample points against the rotation sense of the rest", "rgb_hint": [12, 12, 12], "shape_class": "arrow", "role": "static", "answer_bearing": true, "count": "8-12"},
+    {"id": "e_guide_circle", "abstract": "thin light-grey circle the arrows sit on", "rgb_hint": [170, 170, 170], "shape_class": "ring", "role": "structure", "answer_bearing": false, "count": "1"},
+    {"id": "e_mark_ring", "abstract": "red outline circle centred on the odd arrow, fading in from pale pink to full red", "rgb_hint": [230, 40, 40], "shape_class": "ring", "role": "appearing", "answer_bearing": true, "count": "1"},
+    {"id": "e_background", "abstract": "uniform near-white background", "rgb_hint": [252, 252, 252], "shape_class": "region", "role": "background", "answer_bearing": false, "count": "1"}
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Arrows and circle stay still; from about frame 15 a red ring around the odd arrow fades in over roughly 25 frames and then holds to the end.",
+  "recovery": {"generic_ok": true, "needs": [], "notes": "The ring fade passes through pink tints, so the red track should be read as one appearing ring with an opacity ramp, not several colour layers."},
+  "domains": [
+    {"index": 0, "key": "g212_archery_target_lawn", "world": "archery target lawn with black arrows laid tangent around a painted ring", "world_category": "sports_recreation", "setting": "On a pale sun-bleached archery practice lawn, black arrows lie tangent to a grey painted ring for a direction drill, with a flush red LED ring lamp set in the turf.", "camera": "top_down", "lighting": {"mood": "bright hazy afternoon sun", "hdri_hint": "outdoor_sunny", "time": "day"}, "ground": {"description": "pale straw-coloured dry close-mown turf", "material_hint": "dry grass", "keep_colour": false}, "element_map": [{"element": "e_arrow", "archetype": "extruded_slab", "description": "black carbon arrow lying flat with a thin open chevron tip", "material_hint": "matte black carbon fibre", "colour_rule": "keep_hue", "height_rule": "flat"}, {"element": "e_guide_circle", "archetype": "decal_paint", "description": "thin mid-grey line-marking paint ring on the turf", "material_hint": "grey turf marking paint", "colour_rule": "free", "height_rule": "flat"}, {"element": "e_mark_ring", "archetype": "decal_paint", "description": "flush red LED ring lamp brightening in the turf", "material_hint": "emissive red LED under a clear lens", "colour_rule": "keep_hue", "height_rule": "flat"}], "structure_map": "The guide circle is the painted ring on the lawn.", "dressing": ["straw target boss on a stand beyond the frame edge", "quiver rack outside the play area"], "affordance": "The flush LED ring lamp is on a timed dimmer that ramps it up, so the red ring fades in with nobody on the lawn.", "answer_preservation": "Arrows lie on the recovered arrow footprints and the lamp ring on the recovered red ring mask, so the lit ring surrounds the reversed arrow.", "distinct_from": "Only sports world here, unlike the sauna dial, helipad, milking platform and instrument faceplate."},
+    {"index": 1, "key": "g212_sauna_control_dial", "world": "home sauna control dial with arrow segments", "world_category": "domestic_indoor", "setting": "A pale birch-faced home sauna control panel carries a printed dial of black arrow segments around a grey track, with a red LED halo behind the translucent face.", "camera": "top_down", "lighting": {"mood": "warm dim sauna cabin light", "hdri_hint": "indoor_warm", "time": "evening"}, "ground": {"description": "smooth pale birch veneer control face", "material_hint": "pale wood veneer", "keep_colour": false}, "element_map": [{"element": "e_arrow", "archetype": "decal_print", "description": "black screen-printed arrow segment", "material_hint": "matte black print ink", "colour_rule": "keep_hue", "height_rule": "flat"}, {"element": "e_guide_circle", "archetype": "decal_print", "description": "light grey printed dial track", "material_hint": "grey print ink", "colour_rule": "free", "height_rule": "flat"}, {"element": "e_mark_ring", "archetype": "decal_paint", "description": "red LED halo fading on behind the segment", "material_hint": "emissive red LED light pipe", "colour_rule": "keep_hue", "height_rule": "flat"}], "structure_map": "The guide circle is the printed dial track on the panel face.", "dressing": ["cedar wall slats beyond the panel edge", "a wooden sauna bucket outside the play area"], "affordance": "The heater controller PWM-ramps a status LED behind the translucent face, so the red halo fades in without contact.", "answer_preservation": "Printed segments sit on the recovered arrow footprints and the halo on the recovered red ring mask, so the lit halo circles the reversed arrow.", "distinct_from": "Only home wellness world here, unlike the archery lawn, helipad, milking platform and lab instrument."},
+    {
+      "index": 2, "key": "g212_rooftop_helipad",
+      "world": "hospital rooftop helipad with circulation arrows and inset red approach lights",
+      "world_category": "transport_vehicle",
+      "setting": "A light concrete helipad on a hospital roof has black painted taxi-circulation arrows around a grey painted circle.",
+      "camera": "top_down",
+      "lighting": {"mood": "night with floodlit deck", "hdri_hint": "outdoor_night", "time": "night"},
+      "ground": {"description": "floodlit pale grey anti-slip concrete deck", "material_hint": "concrete", "keep_colour": false},
+      "element_map": [
+        {"element": "e_arrow", "archetype": "decal_paint", "description": "black anti-slip painted arrow", "material_hint": "matte black deck paint", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_guide_circle", "archetype": "decal_paint", "description": "thin grey painted circulation circle", "material_hint": "grey deck paint", "colour_rule": "free", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "ring of inset red deck lights brightening on a dimmer", "material_hint": "emissive red recessed lamps", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "The guide circle is the painted circulation line on the deck.",
+      "dressing": ["windsock mast at the deck edge", "safety netting around the perimeter"],
+      "affordance": "Inset deck lights are on a remote dimmer that ramps them up, so the red ring fades in with no crew on deck.",
+      "answer_preservation": "Painted arrows and the lamp ring occupy the recovered footprints, so the lit ring marks the single wrong-way arrow.",
+      "distinct_from": "Only night, aviation world; different from G-15's ship deck and G-51's tram platform."
+    },
+    {"index": 3, "key": "g212_rotary_parlour_markers", "world": "rotary milking-parlour platform with black arrow stall markers", "world_category": "garden_farm", "setting": "A parked, empty rotary milking platform has a pale concrete deck with black rubber arrow stall markers bolted around a grey painted circle and flush red stall-alert lamps.", "camera": "top_down", "lighting": {"mood": "cool fluorescent farm shed light", "hdri_hint": "indoor_industrial", "time": "early morning, artificial"}, "ground": {"description": "pale washed concrete platform deck", "material_hint": "concrete", "keep_colour": false}, "element_map": [{"element": "e_arrow", "archetype": "tile", "description": "black rubber arrow stall marker bolted flat", "material_hint": "matte black moulded rubber", "colour_rule": "keep_hue", "height_rule": "flat"}, {"element": "e_guide_circle", "archetype": "decal_paint", "description": "thin grey painted platform circle", "material_hint": "grey floor paint", "colour_rule": "free", "height_rule": "flat"}, {"element": "e_mark_ring", "archetype": "decal_paint", "description": "flush red stall-alert lamp ring brightening", "material_hint": "emissive red recessed LED ring", "colour_rule": "keep_hue", "height_rule": "flat"}], "structure_map": "The guide circle is the painted line on the platform deck.", "dressing": ["stainless milk lines beyond the platform rim", "a hose reel outside the play area"], "affordance": "The parlour controller ramps a flush stall-alert lamp while the platform is parked, so the red ring fades in with the deck standing still.", "answer_preservation": "Markers lie on the recovered arrow footprints and the lamp ring on the recovered red ring mask, so the lit marker is the reversed arrow.", "distinct_from": "Only farm world here, unlike the archery lawn, sauna dial, helipad and lab instrument."},
+    {
+      "index": 4, "key": "g212_bench_psu_dial",
+      "world": "lab bench power-supply faceplate with a printed jog-dial legend",
+      "world_category": "electronics_tech",
+      "setting": "A white electronics test instrument lies face-up on a bench; its faceplate has a black printed arrow ring around a grey track and a red LED halo behind the translucent plate.",
+      "camera": "top_down",
+      "lighting": {"mood": "cool LED lab lighting", "hdri_hint": "indoor_industrial", "time": "day, artificial"},
+      "ground": {"description": "matte white polycarbonate instrument faceplate", "material_hint": "white plastic", "keep_colour": false},
+      "element_map": [
+        {"element": "e_arrow", "archetype": "decal_print", "description": "black pad-printed legend arrow", "material_hint": "black pad-print ink", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_guide_circle", "archetype": "decal_print", "description": "light grey printed jog track", "material_hint": "grey pad-print ink", "colour_rule": "free", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "red LED halo fading on behind the faceplate", "material_hint": "emissive red LED light pipe", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "The guide circle is the printed jog track on the faceplate.",
+      "dressing": ["coiled test leads beside the instrument", "anti-static mat edge beyond the frame"],
+      "affordance": "Firmware PWM-ramps a status LED behind the translucent plate, so the red halo fades in without contact.",
+      "answer_preservation": "Printed arrows and the LED halo follow the recovered footprints exactly, so the lit halo circles the reversed arrow.",
+      "distinct_from": "Only electronic-instrument world; not G-15's button-grid controller or G-158's media-lab table."
+    }
+  ],
+  "plugin": {"needed": false, "reason": ""},
+  "risks": [
+    "Arrow heads are thin open chevrons; oblique_low and texture noise can blur direction, so keep strokes crisp and grounds untextured inside the ring.",
+    "Emissive bloom must not spill onto neighbouring arrows or wash the red toward orange.",
+    "The grey guide circle must stay lighter than the arrows so it never reads as an extra arrow stroke."
+  ]
+}

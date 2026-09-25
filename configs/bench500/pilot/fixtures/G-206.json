@@ -1,0 +1,240 @@
+{
+ "schema": "bench500-card/v2",
+ "family": "G-206",
+ "split": "Out-of-Domain_50",
+ "generator": "G-206_identify_pentagons_data-generator",
+ "task": "Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+ "reasoning_type": "shape classification by side count",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_pentagon",
+   "abstract": "the single filled five-sided polygon, colour varies by sample",
+   "rgb_hint": [
+    [
+     156,
+     132,
+     132
+    ],
+    [
+     132,
+     252,
+     204
+    ],
+    [
+     156,
+     156,
+     228
+    ],
+    [
+     108,
+     204,
+     108
+    ],
+    [
+     156,
+     228,
+     156
+    ]
+   ],
+   "shape_class": "polygon",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_distractor",
+   "abstract": "filled non-pentagon polygons (triangle, diamond, hexagon, heptagon, near-circle) in pastel to mid-grey colours",
+   "rgb_hint": [
+    [
+     108,
+     252,
+     204
+    ],
+    [
+     204,
+     228,
+     204
+    ],
+    [
+     132,
+     132,
+     132
+    ],
+    [
+     180,
+     228,
+     204
+    ],
+    [
+     228,
+     228,
+     204
+    ],
+    [
+     156,
+     204,
+     228
+    ],
+    [
+     156,
+     228,
+     108
+    ],
+    [
+     204,
+     156,
+     252
+    ],
+    [
+     228,
+     204,
+     108
+    ],
+    [
+     156,
+     180,
+     252
+    ],
+    [
+     180,
+     108,
+     156
+    ]
+   ],
+   "shape_class": "polygon|triangle|square|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "2-3"
+  },
+  {
+   "id": "e_mark_ring",
+   "abstract": "thin red outline circle centred on the pentagon, growing from a tiny ring to just enclose the pentagon and then holding",
+   "rgb_hint": [
+    230,
+    40,
+    40
+   ],
+   "shape_class": "ring",
+   "role": "morphing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "uniform near-white background",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "All polygons stay still; a thin red ring appears at the pentagon's centre and expands smoothly over about half the clip until it encloses the pentagon, then holds.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "The red ring is one track with a growing radius; while small it overlaps the pentagon fill and must not be absorbed into that layer."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "g206_craft_mat_foam_polygons",
+   "environment": "craft_table",
+   "surface": "D",
+   "camera": "top_down",
+   "element_map": [
+    {
+     "element": "e_pentagon",
+     "colour_rule": "keep_hue",
+     "overrides": {
+      "size_m.nominal": 0.1
+     },
+     "pose_deg": null,
+     "scale_anchor": true,
+     "notes": "",
+     "kit": "foam_cutout_kit"
+    },
+    {
+     "element": "e_distractor",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "kit": "foam_cutout_kit"
+    },
+    {
+     "element": "e_mark_ring",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "led_ring"
+    }
+   ],
+   "structure_map": {},
+   "description": "black cutting mat; foam polygons; projected ring",
+   "answer_preservation": "side count by construction",
+   "distinct_from": "domain 1 is parking_lot / D"
+  },
+  {
+   "index": 1,
+   "key": "g206_sign_yard_blanks",
+   "environment": "parking_lot",
+   "surface": "D",
+   "camera": "top_down",
+   "element_map": [
+    {
+     "element": "e_pentagon",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": true,
+     "notes": "",
+     "kit": "sign_blank_kit"
+    },
+    {
+     "element": "e_distractor",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "kit": "sign_blank_kit"
+    },
+    {
+     "element": "e_mark_ring",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "paint_ring"
+    }
+   ],
+   "structure_map": {},
+   "description": "sign yard on asphalt; blank sign faces laid flat",
+   "answer_preservation": "side count by construction",
+   "distinct_from": "domain 0 is craft_table / D with foam"
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Nested LED rings in the hob and asphalt worlds must be dense enough that growth reads smooth, not stepped.",
+  "Early small-ring frames overlap the pentagon, so the ring must render above the fill with enough contrast.",
+  "Dark grounds are required for pale pieces, and the thin red ring must keep saturation against black.",
+  "Side counts must stay crisp; bevels or rounded silicone edges can blur a pentagon into a near-circle."
+ ],
+ "notes": "FIXTURE for tests/test_real_compile.py -- the pilot-cards builder writes the real pilot cards"
+}

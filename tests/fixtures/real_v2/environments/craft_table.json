@@ -1,0 +1,106 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "craft_table",
+ "place": "cutting mat on a craft table",
+ "scale": {
+  "m_per_unit_nominal": 0.12,
+  "frame_m": [
+   0.3,
+   2.0
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.02,
+  "rim": 0.3,
+  "surround_pbr": "Wood051"
+ },
+ "surface": {
+  "D": {
+   "pbr": null,
+   "rgb": [
+    38,
+    38,
+    40
+   ],
+   "value_target_l": 14,
+   "roughness": 0.8
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    236,
+    236,
+    236
+   ],
+   "value_target_l": 92,
+   "roughness": 0.7
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "grid": null,
+  "rect|line": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.1,
+   "height": 0.01,
+   "rgb": [
+    60,
+    60,
+    62
+   ]
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:ring_hoop",
+   "on": "surround",
+   "anchor": "corner",
+   "radius": 0.4,
+   "note": "tape roll"
+  },
+  {
+   "model": "proc:cup",
+   "on": "surround",
+   "anchor": "top_margin",
+   "radius": 0.15,
+   "note": "paint pot",
+   "drop_rule": "answer_hue_within_deg:[0,360]"
+  }
+ ],
+ "wear": [],
+ "lighting": {
+  "hdri_hints": [
+   "art_studio"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "foam_cutout_kit",
+  "led_ring"
+ ],
+ "mechanisms": [],
+ "drop_rules": [],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ }
+}

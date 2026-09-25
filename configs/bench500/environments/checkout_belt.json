@@ -1,0 +1,218 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "checkout_belt",
+ "catalogue_id": "N31",
+ "scale": {
+  "m_per_unit_nominal": 0.12,
+  "frame_m": [
+   0.492,
+   1.968
+  ]
+ },
+ "views": [
+  "top_down",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Terrazzo003"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Rubber004",
+   "value_target_l": 18.0,
+   "roughness": 0.6,
+   "tile_m": 1.6,
+   "note": "black rubber belt with segment joints (D) \u2014 a real -- Rubber004 (measured L* 18.0) tinted to L* 18, gain x1.00"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "a till screen, a bagging shelf, a queue rail"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "slab",
+   "on": "surround",
+   "side": "left",
+   "width": 0.35,
+   "height": 0.02,
+   "offset": 0.3,
+   "rgb": [
+    164,
+    160,
+    154
+   ],
+   "note": "a ledge / shelf board running down the left margin"
+  },
+  {
+   "type": "roller_bank",
+   "on": "surround",
+   "side": "bottom",
+   "radius": 0.08,
+   "count": 7,
+   "rgb": [
+    80,
+    80,
+    80
+   ],
+   "note": "the belt's drive rollers at the bagging end"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a divider bar",
+   "length": 1.8,
+   "radius": 0.068
+  },
+  {
+   "model": "proc:cardboard_box",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a basket corner",
+   "size": 0.75,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:hoop",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "radius": 0.375,
+   "tube": 0.09
+  }
+ ],
+ "wear": [
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "gear_store",
+   "leadenhall_market"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "wood_block",
+  "printed_card",
+  "tape_strip",
+  "chalk_dot"
+ ],
+ "mechanisms": [
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "slide",
+    "rest"
+   ]
+  },
+  {
+   "name": "shelf_pusher",
+   "motions": [
+    "straight"
+   ]
+  },
+  {
+   "name": "belt_run",
+   "motions": [
+    "straight",
+    "carry",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  },
+  {
+   "name": "belt_run",
+   "motions": [
+    "straight",
+    "carry",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a stopped checkout conveyor (retail). Scaffolded from the natural-2500 environment vocabulary; tone note 'D'."
+}

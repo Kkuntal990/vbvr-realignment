@@ -1,0 +1,65 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-218",
+  "split": "Out-of-Domain_50",
+  "generator": "G-218_identify_largest_angle_in_triangle_data-generator",
+  "task": "Given a thin black triangle outline, find the vertex with the largest (obtuse) interior angle and mark it with a small red circle.",
+  "reasoning_type": "geometric angle comparison",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {"id": "e_triangle", "abstract": "thin black closed triangle outline with one obtuse vertex, size and orientation vary", "rgb_hint": [12, 12, 12], "shape_class": "polyline", "role": "structure", "answer_bearing": true, "count": "1"},
+    {"id": "e_mark_ring", "abstract": "small red circle centred on the obtuse vertex, fading in", "rgb_hint": [230, 40, 40], "shape_class": "ring", "role": "appearing", "answer_bearing": true, "count": "1"},
+    {"id": "e_background", "abstract": "uniform near-white background", "rgb_hint": [252, 252, 252], "shape_class": "region", "role": "background", "answer_bearing": false, "count": "1"}
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The triangle never changes; a small red circle fades in at the obtuse vertex over the short 30-frame clip and holds.",
+  "recovery": {"generic_ok": true, "needs": [], "notes": "Bench metadata carries the vertex coordinates, so the outline and ring centre can be taken exactly rather than traced from the thin stroke."},
+  "domains": [
+    {"index": 0, "key": "g218_drafting_wire_triangle", "world": "architect's drafting board with a black bent-wire triangle", "world_category": "office_school", "setting": "A black bent-wire triangle lies on white drafting film on an architect's board, with a clear photochromic sticker at one corner under a daylight drafting lamp.", "camera": "top_down", "lighting": {"mood": "cool daylight drafting lamp", "hdri_hint": "indoor_studio", "time": "day, artificial"}, "ground": {"description": "matte white drafting film on the board", "material_hint": "drafting film", "keep_colour": false}, "element_map": [{"element": "e_triangle", "archetype": "rope_line", "description": "thin black bent steel wire triangle", "material_hint": "matte black enamelled steel wire", "colour_rule": "keep_hue", "height_rule": "flat"}, {"element": "e_mark_ring", "archetype": "decal_print", "description": "small red photochromic ink circle darkening on a clear sticker", "material_hint": "red photochromic ink on clear film", "colour_rule": "keep_hue", "height_rule": "flat"}], "structure_map": "The triangle outline is the bent wire itself.", "dressing": ["parallel rule along the board edge beyond the frame", "pencil tray outside the play area"], "affordance": "The lamp's UV-rich tube switches on and the photochromic ink develops from clear to red over the clip with nothing touching it.", "answer_preservation": "The wire follows the recovered triangle edges and the sticker circle sits on the recovered obtuse-vertex ring, so the marked corner is the largest angle.", "distinct_from": "Only office drafting world here, unlike the first-aid table, sushi board, garden bed and test board."},
+    {"index": 1, "key": "g218_first_aid_sling", "world": "first-aid training table with a black triangular sling bandage laid flat", "world_category": "medical_care", "setting": "A white gauze triangular sling bandage with thin black hem binding lies flat on a white paper-covered first-aid training table over a sensor pad with a red status ring.", "camera": "top_down", "lighting": {"mood": "neutral bright training-room light", "hdri_hint": "indoor_studio", "time": "day, artificial"}, "ground": {"description": "matte white couch-roll paper over the table", "material_hint": "paper", "keep_colour": false}, "element_map": [{"element": "e_triangle", "archetype": "rope_line", "description": "thin black hem binding along the sling bandage edges", "material_hint": "matte black cotton binding tape", "colour_rule": "keep_hue", "height_rule": "flat"}, {"element": "e_mark_ring", "archetype": "decal_paint", "description": "small red status LED ring glowing through the paper at the obtuse corner", "material_hint": "emissive red LED ring diffused through paper", "colour_rule": "keep_hue", "height_rule": "flat"}], "structure_map": "The triangle outline is the black hem binding; the white gauze inside stays close to the paper tone.", "dressing": ["an open first-aid kit beyond the table edge", "rolled bandages outside the play area"], "affordance": "The training pad's controller ramps its red status LED under the paper, so the ring fades in without anyone present.", "answer_preservation": "The binding follows the recovered triangle edges and the LED ring sits on the recovered obtuse-vertex ring, so the marked corner is the largest angle.", "distinct_from": "Only medical training world here, unlike the drafting board, sushi board, garden bed and test board."},
+    {"index": 2, "key": "g218_sushi_nori_triangle", "world": "sushi prep board with a black nori triangle on a white rice sheet", "world_category": "kitchen_food", "setting": "Thin black nori strips form a triangle outline on a pressed white rice sheet, and at one corner a red roe ring lies under a dry rice-paper disc.", "camera": "top_down", "lighting": {"mood": "bright clean sushi-counter light", "hdri_hint": "indoor_warm", "time": "evening"}, "ground": {"description": "pale pressed sushi rice sheet", "material_hint": "cooked white rice", "keep_colour": false}, "element_map": [{"element": "e_triangle", "archetype": "rope_line", "description": "thin black nori strip outline", "material_hint": "matte black-green toasted seaweed", "colour_rule": "keep_hue", "height_rule": "flat"}, {"element": "e_mark_ring", "archetype": "decal_paint", "description": "small red tobiko roe ring revealed as the rice-paper cover turns translucent", "material_hint": "glossy red fish roe under wetting rice paper", "colour_rule": "keep_hue", "height_rule": "flat"}], "structure_map": "The triangle outline is the nori strips.", "dressing": ["a bamboo rolling mat beyond the board edge", "a dish of soy sauce outside the play area"], "affordance": "Moisture from the rice wicks into the thin rice-paper disc so it turns translucent and the red roe ring beneath appears gradually.", "answer_preservation": "Nori strips follow the recovered triangle edges and the roe ring sits on the recovered obtuse-vertex ring, so the revealed corner is the largest angle.", "distinct_from": "Only food world here, unlike the drafting board, first-aid table, garden bed and test board."},
+    {
+      "index": 3, "key": "g218_drip_hose_bed",
+      "world": "night garden bed with a black drip hose loop and smart valve",
+      "world_category": "garden_farm",
+      "setting": "A raised bed of pale crushed limestone has a black drip-irrigation hose laid as a closed triangle, with a smart valve light ring at one bend.",
+      "camera": "oblique_low",
+      "lighting": {"mood": "cool moonlight with a garden floodlight", "hdri_hint": "outdoor_night", "time": "night"},
+      "ground": {"description": "pale white crushed limestone mulch", "material_hint": "gravel", "keep_colour": false},
+      "element_map": [
+        {"element": "e_triangle", "archetype": "rope_line", "description": "thin black polyethylene drip hose", "material_hint": "matte black polyethylene", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "red status ring on a flush valve cap fading on", "material_hint": "emissive red LED ring", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "The triangle outline is the drip hose loop.",
+      "dressing": ["lavender plants outside the bed rim", "timber bed edging at the frame border"],
+      "affordance": "A scheduled irrigation controller opens the valve and ramps its status LED, so the ring lights unaided.",
+      "answer_preservation": "The hose follows the recovered edges and the valve ring sits on the recovered obtuse vertex, so the lit bend is the largest angle.",
+      "distinct_from": "Only night garden world; not the hedge_triangle or chalk_pitch routes."
+    },
+    {
+      "index": 4, "key": "g218_coil_test_board",
+      "world": "wireless-charging test lab board with a black magnet-wire coil loop",
+      "world_category": "electronics_tech",
+      "setting": "A white FR-4 test board holds a triangular loop of black enamelled magnet wire held in routed slots, with a red status LED ring at one corner.",
+      "camera": "top_down",
+      "lighting": {"mood": "cool LED lab lighting", "hdri_hint": "indoor_industrial", "time": "day, artificial"},
+      "ground": {"description": "matte white solder-masked test board", "material_hint": "white PCB", "keep_colour": false},
+      "element_map": [
+        {"element": "e_triangle", "archetype": "rope_line", "description": "thin black enamelled copper magnet wire", "material_hint": "black enamel over copper", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "red SMD LED ring brightening at the tapped corner", "material_hint": "emissive red LED light pipe", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "The triangle outline is the coil loop.",
+      "dressing": ["oscilloscope probe clipped beyond the board", "anti-static mat edge"],
+      "affordance": "Test firmware PWM-ramps a board LED when the corner tap is energised, so the ring fades in by itself.",
+      "answer_preservation": "The wire sits in the recovered outline slots and the LED ring on the recovered obtuse vertex, so the lit corner is the largest angle.",
+      "distinct_from": "Only electronics bench world; not the steel_frame or workshop_ply routes."
+    }
+  ],
+  "plugin": {"needed": false, "reason": ""},
+  "risks": [
+    "Near-right obtuse angles (sample 00001) are hard to tell apart visually, so oblique_low must stay within tilt limits to avoid foreshortening the angles.",
+    "The outline is thin; thick hose or rail profiles could blunt sharp acute tips and move apparent vertices.",
+    "The red ring is small; bloom must not spread along the adjacent edges."
+  ]
+}

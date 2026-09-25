@@ -1,0 +1,179 @@
+# bench500 real-v2 PILOT render -- 5 families x sample 00000 x 2 domains (10 units).
+#
+# Proves the card-v2 compile -> render -> gate path end to end before a 2500-unit campaign is
+# built on it.  Isolated from production: plans/renders/gates live under
+# /outputs/bench500-blender/pilot-realv2, the source is the immutable snapshot
+# /outputs/bench500-blender/src-snapshots/pilot-realv2-20260917, and state is read (never
+# written) from the shared /outputs/bench500-blender/state.
+#
+# 9 of the 10 plans carry a compile refusal (blocked_dynamics / blocked_scale /
+# blocked_footprint); --plan-status widens the renderable set so the pilot exercises the whole
+# path and the gate can say what those refusals cost.  Production stays "ready"-only.
+#
+# Policy: generic nvidia.com/gpu pinned by nodeAffinity to the render-card allow-list, known-bad
+# hosts excluded, NO tolerations, NO priorityClassName, Blender from the single staged tarball.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: b500-pilot-realv2-20260917
+  namespace: svcl-self-improve
+  labels:
+    app: bench500-blender
+    b500-role: render-pilot
+spec:
+  completions: 10
+  parallelism: 10
+  completionMode: Indexed
+  backoffLimitPerIndex: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: bench500-blender
+        b500-role: render-pilot
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              # Known-bad hosts (check_manifests.BAD_HOSTS): uicnrp-fiona2 "failed to initialize
+              # NVML: Driver/library version mismatch"; nautilus-ext-gpu01.fullerton.edu (RTX 3090)
+              # rejects every pod with UnexpectedAdmissionError "GPU is lost" (2026-09-15 proof run,
+              # 3 of 3 attempts, which exhausts backoffLimitPerIndex).
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["uicnrp-fiona2.evl.uic.edu", "nautilus-ext-gpu01.fullerton.edu"]
+              # Fast RT-core render cards only -- the product allow-list check_manifests.py enforces
+              # (RENDER_GPU_PRODUCTS; label values read with `kubectl get nodes -L
+              # nvidia.com/gpu.product` on 2026-09-15).  Excluded on purpose: GTX 10-series, TITAN
+              # Xp/X, RTX 2080 Ti, Quadro Turing, Tesla T4/V100 (the 2026-09-14 smoke drew a GTX
+              # 1080 Ti: 5.6 s/frame for the 1024 px / 32 spp cube, 11 GB), MIG slices, the
+              # A100/H100/H200/GH200 quota lanes, and RTX PRO 6000 Blackwell (not validated with
+              # Blender 4.3.2's kernels; reserved nodes anyway).
+              - key: nvidia.com/gpu.product
+                operator: In
+                values:
+                - NVIDIA-GeForce-RTX-4090
+                - NVIDIA-L40S
+                - NVIDIA-L40
+                - NVIDIA-RTX-5000-Ada-Generation
+                - NVIDIA-GeForce-RTX-3090
+                - NVIDIA-RTX-A6000
+                - NVIDIA-A40
+                - NVIDIA-RTX-A5000
+                - NVIDIA-A10
+                - NVIDIA-L4
+                # 2026-09-15: 16/16 pilot pods Pending 45 min (60 Insufficient gpu, 42 cpu, 12 memory on
+                # allow-listed nodes). Turing RTX 2080 Ti (OptiX-capable) and V100-32GB (CUDA) widen the
+                # pool; both render the default cube well inside the 3090's 2x.
+                - NVIDIA-GeForce-RTX-2080-Ti
+                - Tesla-V100-SXM2-32GB
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          echo "=== b500-pilot-realv2 shard ${JOB_COMPLETION_INDEX}/${B500_NUM_SHARDS} on ${NODE_NAME} ==="
+          # A pod without a working GPU fails here, so the index is retried on another node
+          # instead of path tracing on the CPU for hours (run_shard --require-gpu re-checks).
+          nvidia-smi -L
+          export DEBIAN_FRONTEND=noninteractive
+          echo "B500_TIMING container_start_unix=$(date +%s)"
+          t0=$(date +%s)
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg xz-utils libx11-6 libxi6 libxrender1 libxfixes3 \
+            libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+          echo "B500_TIMING apt_s=$(( $(date +%s) - t0 ))"
+          t0=$(date +%s)
+          pip install -q "opencv-python-headless==4.10.0.84"
+          echo "B500_TIMING pip_s=$(( $(date +%s) - t0 ))"
+          # Blender: ONE official tarball, staged once on the PVC by scripts/bench500/stage_blender.sh
+          # (sha256-verified against download.blender.org), unpacked to local disk per pod.  Never
+          # copy the unpacked PVC directory (5.6k small files, 394 s on CephFS) or download per pod.
+          if [ ! -f "${B500_BLENDER_TAR}" ]; then
+            echo "missing ${B500_BLENDER_TAR}: run scripts/bench500/stage_blender.sh" >&2
+            exit 2
+          fi
+          t0=$(date +%s)
+          mkdir -p /opt/blender
+          tar -xJf "${B500_BLENDER_TAR}" -C /opt/blender --strip-components=1
+          BLENDER=/opt/blender/blender
+          echo "B500_TIMING blender_untar_s=$(( $(date +%s) - t0 ))"
+          # No `| head` under pipefail: an early-closed pipe SIGPIPEs Blender and kills the pod.
+          "${BLENDER}" --version >/tmp/blender-version.txt
+          sed -n 1p /tmp/blender-version.txt
+          if [ -f "${B500_SRC}/STAGED.json" ]; then cat "${B500_SRC}/STAGED.json"; fi
+          rc=0
+          python "${B500_SRC}/scripts/bench500/run_shard.py" \
+            --stage render \
+            --units-json "${B500_UNITS}" \
+            --src "${B500_SRC}" \
+            --root "${B500_ROOT}" \
+            --blender "${BLENDER}" \
+            --assets-root "${B500_ASSETS}" \
+            --device optix \
+            --threads 4 \
+            --plan-status ready \
+            --plan-status blocked_dynamics \
+            --plan-status blocked_scale \
+            --plan-status blocked_footprint \
+            --plan-status blocked_contrast \
+            --engine-arg=--allow-plan-status=blocked_dynamics \
+            --engine-arg=--allow-plan-status=blocked_scale \
+            --engine-arg=--allow-plan-status=blocked_footprint \
+            --engine-arg=--allow-plan-status=blocked_contrast \
+            --no-sheets \
+            --require-gpu || rc=$?
+          echo "=== SHARD ${JOB_COMPLETION_INDEX} EXIT ${rc} ==="
+          exit "${rc}"
+        env:
+        - name: B500_NUM_SHARDS
+          value: "10"
+        - name: B500_UNITS
+          value: /outputs/bench500-blender/pilot-realv2/units/units.json
+        - name: B500_SRC
+          value: /outputs/bench500-blender/src-snapshots/pilot-realv2-20260917
+        - name: B500_ROOT
+          value: /outputs/bench500-blender/pilot-realv2
+        # Node-local scratch run_shard renders into (frames + index EXRs); only video.mp4,
+        # idpass.npz, probe_*.png and render.json (last) are copied to the PVC.
+        - name: B500_SCRATCH
+          value: /tmp/b500-scratch
+        - name: B500_ASSETS
+          value: /outputs/theme-real-v3-workspace/assets/theme-real-v3
+        - name: B500_BLENDER_TAR
+          value: /outputs/bench500-blender/tools/blender-4.3.2-linux-x64.tar.xz
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        resources:
+          # Cycles samples and denoises on the GPU; the CPU does scene build, PNG writes, the
+          # x264 encode and the gate's decode.  requests == limits.
+          limits:
+            cpu: "4"
+            memory: 16Gi
+            nvidia.com/gpu: "1"
+            ephemeral-storage: 40Gi
+          requests:
+            cpu: "4"
+            memory: 16Gi
+            nvidia.com/gpu: "1"
+            ephemeral-storage: 10Gi
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: dev-shm
+          mountPath: /dev/shm
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 8Gi

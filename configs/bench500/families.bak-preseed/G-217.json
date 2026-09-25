@@ -1,0 +1,82 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-217",
+  "split": "Out-of-Domain_50",
+  "generator": "G-217_circle_central_dot_data-generator",
+  "task": "In a vertical column of unevenly spaced black dots, find the dot that sits at the exact centre of the canvas and circle it in red.",
+  "reasoning_type": "spatial localisation relative to the frame centre",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {"id": "e_dot", "abstract": "small filled black dot in a single vertical column with uneven gaps; one lies at the canvas centre", "rgb_hint": [12, 12, 12], "shape_class": "disc", "role": "static", "answer_bearing": true, "count": "6"},
+    {"id": "e_mark_ring", "abstract": "thin red ring hugging the centre dot, fading in from pale to full red", "rgb_hint": [230, 40, 40], "shape_class": "ring", "role": "appearing", "answer_bearing": true, "count": "1"},
+    {"id": "e_background", "abstract": "uniform near-white background", "rgb_hint": [252, 252, 252], "shape_class": "region", "role": "background", "answer_bearing": false, "count": "1"}
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The dots never move; from about frame 15 a thin red ring fades in around the centre dot over roughly 25 frames and holds to the end.",
+  "recovery": {"generic_ok": true, "needs": [], "notes": "The ring is only a few pixels wider than its dot, so recovery must keep it as a ring track distinct from the black disc beneath it."},
+  "domains": [
+    {
+      "index": 0, "key": "g217_lift_call_panel",
+      "world": "office lift car with a column of black floor buttons on a white panel",
+      "world_category": "office_school",
+      "setting": "Inside an office lift, a white solid-surface control panel carries a single column of round black floor buttons with uneven floor gaps.",
+      "camera": "top_down",
+      "lighting": {"mood": "cool downlight in a lift car", "hdri_hint": "indoor_industrial", "time": "day, artificial"},
+      "ground": {"description": "matte white solid-surface lift panel", "material_hint": "white corian", "keep_colour": false},
+      "element_map": [
+        {"element": "e_dot", "archetype": "coin_token", "description": "round black flush floor push button", "material_hint": "matte black acrylic", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "red LED halo around the selected button fading on", "material_hint": "emissive red light pipe ring", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "No structure; the panel face is the play area.",
+      "dressing": ["brushed-steel panel bezel outside the column", "emergency phone grille at the panel foot"],
+      "affordance": "Lift controllers light a button's halo ring when a floor is registered, so the ring fades on with no hand shown.",
+      "answer_preservation": "Buttons sit on the recovered dot footprints and only the recovered centre-dot ring lights, so the lit button is the centre dot.",
+      "distinct_from": "Only building-services world; unlike G-39's school projector table or the bollard_row route."
+    },
+    {"index": 1, "key": "g217_fuselage_rivet_column", "world": "pale aircraft fuselage panel with a column of black rivets", "world_category": "transport_vehicle", "setting": "In a maintenance hangar, a pale grey painted fuselage skin panel carries one vertical column of black-sealed rivet heads with uneven pitch.", "camera": "top_down", "lighting": {"mood": "even cool hangar floodlight", "hdri_hint": "indoor_industrial", "time": "night, artificial"}, "ground": {"description": "smooth pale grey-white painted aluminium skin", "material_hint": "painted aluminium", "keep_colour": false}, "element_map": [{"element": "e_dot", "archetype": "coin_token", "description": "round black sealant-capped rivet head", "material_hint": "matte black sealant over aluminium", "colour_rule": "keep_hue", "height_rule": "flat"}, {"element": "e_mark_ring", "archetype": "decal_paint", "description": "thin red inspection light ring projected around the flagged rivet", "material_hint": "emissive red projected laser line", "colour_rule": "keep_hue", "height_rule": "flat"}], "structure_map": "No structure; the skin panel is the play area.", "dressing": ["panel seam and access hatch outside the rivet column", "yellow work stand edge beyond the frame"], "affordance": "A fixed overhead inspection laser projector ramps up its red ring on the flagged rivet under software control with no technician present.", "answer_preservation": "Rivets sit on the recovered dot footprints and the red ring follows the recovered centre-dot ring mask, so the flagged rivet is the centre dot.", "distinct_from": "Only aviation maintenance world here, unlike the lift panel, birch trunk, autosampler and perfume wall."},
+    {"index": 2, "key": "g217_birch_woodpecker_holes", "world": "pale birch trunk with a vertical line of black woodpecker holes", "world_category": "nature_outdoor", "setting": "A broad chalk-white birch trunk in a forest carries one vertical line of round black old woodpecker holes, with a researcher's flush red LED nest-hole sensor ring fitted around each hole.", "camera": "top_down", "lighting": {"mood": "soft diffuse woodland dusk light", "hdri_hint": "outdoor_forest", "time": "dusk"}, "ground": {"description": "smooth chalk-white birch bark with faint grey lenticels away from the hole line", "material_hint": "birch bark", "keep_colour": false}, "element_map": [{"element": "e_dot", "archetype": "decal_paint", "description": "round dark woodpecker hole in the bark", "material_hint": "deep black shadowed cavity", "colour_rule": "keep_hue", "height_rule": "flat"}, {"element": "e_mark_ring", "archetype": "decal_paint", "description": "thin red LED sensor ring glowing up around the hole", "material_hint": "emissive red LED ring", "colour_rule": "keep_hue", "height_rule": "flat"}], "structure_map": "No structure; the bark face is the play area.", "dressing": ["fern fronds below the frame", "neighbouring trunks outside the play area"], "affordance": "The ring's light sensor switches its LED on gradually as dusk falls, so the red ring glows up with no animal or person acting.", "answer_preservation": "Holes sit on the recovered dot footprints and only the recovered centre ring glows, so the lit hole is the centre dot.", "distinct_from": "Only wild forest world here, unlike the lift panel, fuselage panel, autosampler and perfume wall."},
+    {
+      "index": 3, "key": "g217_autosampler_column",
+      "world": "chromatography autosampler vial column with position LEDs",
+      "world_category": "lab_science",
+      "setting": "A white autosampler rack holds one column of vials whose round black septum caps face the camera, with a position LED ring under each well.",
+      "camera": "top_down",
+      "lighting": {"mood": "cool fluorescent lab light", "hdri_hint": "indoor_industrial", "time": "day, artificial"},
+      "ground": {"description": "matte white moulded sample-rack top", "material_hint": "white plastic", "keep_colour": false},
+      "element_map": [
+        {"element": "e_dot", "archetype": "coin_token", "description": "black screw cap with septum seen from above", "material_hint": "matte black polypropylene", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "red well LED ring fading on to flag the next vial", "material_hint": "emissive red LED under translucent rack", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "No structure; the rack top is the play area.",
+      "dressing": ["pipette box on the bench edge", "printed sequence sheet outside the rack"],
+      "affordance": "The instrument's controller lights the well ring of the queued vial, fading it on without anyone present.",
+      "answer_preservation": "Caps lie on the recovered dot footprints and the lit ring matches the recovered red mask, so the flagged vial is the centre dot.",
+      "distinct_from": "Only analytical-lab world; not G-39's powder doser or G-13's microfluidic chip."
+    },
+    {
+      "index": 4, "key": "g217_perfume_tester_wall",
+      "world": "perfume boutique tester wall with black atomiser caps",
+      "world_category": "retail_market",
+      "setting": "A glossy white lacquered tester wall shows one column of round black atomiser caps, each over a small red halo light for the featured scent.",
+      "camera": "oblique_low",
+      "lighting": {"mood": "warm boutique spotlights", "hdri_hint": "indoor_warm", "time": "evening"},
+      "ground": {"description": "glossy white lacquered display panel", "material_hint": "lacquered wood", "keep_colour": false},
+      "element_map": [
+        {"element": "e_dot", "archetype": "peg", "description": "round black atomiser cap seen end-on", "material_hint": "glossy black lacquered metal", "colour_rule": "keep_hue", "height_rule": "low"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "red halo LED fading on around the featured cap", "material_hint": "emissive red LED ring", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "No structure; the tester panel face is the play area.",
+      "dressing": ["paper blotter strips in a cup beside the wall", "gold shelf edge below the frame"],
+      "affordance": "A display controller ramps the halo LED for the scent of the day, so it fades on by itself.",
+      "answer_preservation": "Caps are fixed on the recovered dot footprints and the halo follows the recovered red ring, so the featured cap is the centre dot.",
+      "distinct_from": "Only retail-display world; not G-134's soap boutique or G-3's gift-shop magnets."
+    }
+  ],
+  "plugin": {"needed": false, "reason": ""},
+  "risks": [
+    "The answer depends on the frame centre, so the camera must be exactly centred with no crop; oblique_low tilt must not shift the apparent centre.",
+    "The red ring is only a few pixels wide; bloom or a thick bezel could merge it with the black dot.",
+    "Dressing must stay outside the frame column so no extra dark disc is counted."
+  ]
+}

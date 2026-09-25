@@ -1,0 +1,202 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "putting_green",
+ "catalogue_id": "N40",
+ "scale": {
+  "m_per_unit_nominal": 0.8,
+  "frame_m": [
+   3.28,
+   13.12
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": null,
+   "rgb": [
+    44,
+    44,
+    44
+   ],
+   "value_target_l": 18.0,
+   "roughness": 0.8,
+   "variation": 0.04,
+   "note": "close-mown bentgrass (M) \u2014 a chroma hazard -- flat at the class target; relief from Carpet004",
+   "normal_from": "Carpet004"
+  },
+  "P": {
+   "pbr": "Plaster001",
+   "value_target_l": 86.0,
+   "roughness": 0.7,
+   "tile_m": 2.2,
+   "note": "close-mown bentgrass (M) \u2014 a chroma hazard; only for non-colour families ; close-mown bentgrass (M)  -- Plaster001 (measured L* 84.8) tinted to L* 86, gain x1.04"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Wood062",
+   "value_target_l": 34,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "slab",
+   "on": "ground",
+   "side": "left",
+   "width": 0.35,
+   "height": 0.02,
+   "offset": 0.3,
+   "rgb": [
+    164,
+    160,
+    154
+   ],
+   "note": "a ledge / shelf board running down the left margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a putter laid down",
+   "length": 0.9,
+   "radius": 0.034
+  },
+  {
+   "model": "proc:plain_ball",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a ball marker",
+   "radius": 0.05
+  },
+  {
+   "model": "proc:cardboard_box",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "size": 0.437,
+   "height": 0.437,
+   "tall": true,
+   "min_out": 0.6
+  }
+ ],
+ "wear": [
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "farmland_overcast",
+   "alps_field"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "bowls_wood",
+  "football_panel",
+  "golf_ball",
+  "robot_mower",
+  "tennis_ball"
+ ],
+ "mechanisms": [
+  {
+   "name": "cue_or_mallet_strike",
+   "motions": [
+    "straight",
+    "reflect",
+    "rest"
+   ]
+  },
+  {
+   "name": "under_bed_magnet",
+   "motions": [
+    "any_planar"
+   ]
+  },
+  {
+   "name": "gravity_roll",
+   "motions": [
+    "roll",
+    "settle"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a practice green with cut holes (sport_games). Scaffolded from the natural-2500 environment vocabulary; tone note 'M'."
+}

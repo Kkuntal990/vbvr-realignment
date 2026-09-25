@@ -1,0 +1,221 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "home_desk",
+ "catalogue_id": "N07",
+ "scale": {
+  "m_per_unit_nominal": 0.12,
+  "frame_m": [
+   0.492,
+   1.968
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Tiles140"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Leather026",
+   "value_target_l": 11.0,
+   "roughness": 0.55,
+   "tile_m": 1.1,
+   "note": "a black linoleum desktop (a real drafting finish) -- Leather026 (measured L* 8.8) tinted to L* 11, gain x1.29"
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    220,
+    218,
+    214
+   ],
+   "value_target_l": 87.1,
+   "roughness": 0.55,
+   "variation": 0.04,
+   "note": "pale birch ply desk -- flat at the class target; relief from Wood051",
+   "normal_from": "Wood051"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "a pinboard, a bookshelf edge, a curtain"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Wood062",
+   "value_target_l": 34,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "slab",
+   "on": "surround",
+   "side": "left",
+   "width": 0.35,
+   "height": 0.02,
+   "offset": 0.3,
+   "rgb": [
+    164,
+    160,
+    154
+   ],
+   "note": "a ledge / shelf board running down the left margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:bollard",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "anglepoise (off)",
+   "radius": 0.165,
+   "height": 0.9,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a mug of pens",
+   "radius": 0.338,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:cable",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a phone charger",
+   "length": 1.8,
+   "radius": 0.068
+  }
+ ],
+ "wear": [
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "art_studio",
+   "glasshouse_interior"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "cassette",
+  "compass_needle",
+  "embroidery_hoop",
+  "keycap",
+  "keypad_phone",
+  "library_hardback",
+  "paperback",
+  "pencil",
+  "plectrum",
+  "post_it",
+  "pushpin",
+  "set_square",
+  "slide_mount",
+  "vinyl_record"
+ ],
+ "mechanisms": [
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "slide",
+    "rest"
+   ]
+  },
+  {
+   "name": "under_top_magnet",
+   "motions": [
+    "any_planar"
+   ]
+  },
+  {
+   "name": "tilt_of_the_top",
+   "motions": [
+    "roll",
+    "settle"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a writing desk under a window (domestic). Scaffolded from the natural-2500 environment vocabulary; tone note 'P/D'."
+}

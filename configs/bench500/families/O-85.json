@@ -1,0 +1,586 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-85",
+ "split": "Out-of-Domain_50",
+ "generator": "O-85_2d_object_rotation_data-generator",
+ "task": "Rotate every shape about its own centroid by the stated angle in the stated direction at uniform speed.",
+ "reasoning_type": "rotation direction and angle",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_shape",
+   "abstract": "saturated solid shape with a black edge (circle, ellipse, square, triangle, pentagon or irregular polygon)",
+   "rgb_hint": [
+    [
+     252,
+     12,
+     252
+    ],
+    [
+     12,
+     252,
+     252
+    ],
+    [
+     252,
+     156,
+     12
+    ],
+    [
+     12,
+     132,
+     12
+    ],
+    [
+     252,
+     252,
+     12
+    ],
+    [
+     12,
+     12,
+     252
+    ],
+    [
+     252,
+     12,
+     12
+    ]
+   ],
+   "shape_class": "disc|polygon|square|triangle",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "2-5 (2/3/4/5/5)"
+  },
+  {
+   "id": "e_arrow",
+   "abstract": "black curved arrow beside each shape showing rotation direction",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "arrow|curve",
+   "role": "annotation_info",
+   "answer_bearing": true,
+   "count": "2-5"
+  },
+  {
+   "id": "e_angle_label",
+   "abstract": "tiny black degree label at each arrow tail",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "text",
+   "role": "text_label",
+   "answer_bearing": true,
+   "count": "2-5"
+  },
+  {
+   "id": "e_title",
+   "abstract": "black title text such as Counterclockwise Rotation 77 degrees at top centre",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "text",
+   "role": "text_label",
+   "answer_bearing": true,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "All shapes turn in place about their centroids at the same uniform rate until each has rotated the stated angle; arrows and text stay fixed.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Rotation of rotationally symmetric circles is invisible, so their tracks are static; bind shapes by hue."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o85_polariser_rotation_mounts",
+   "world": "optics lab bank of motorised polariser rotation mounts",
+   "world_category": "lab_science",
+   "setting": "Coloured filter plates sit in motorised rotation mounts set flush into a pale grey instrument panel printed with direction arrows.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool even lab LED light",
+    "hdri_hint": "indoor_lab",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "pale grey powder-coated instrument panel",
+    "material_hint": "painted aluminium",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "coloured glass filter plate cut to the shape",
+     "material_hint": "tinted glass with black rim",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black printed rotation arrow on the panel",
+     "material_hint": "screen-print ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black printed angle setting",
+     "material_hint": "screen-print ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title",
+     "archetype": "decal_print",
+     "description": "black printed programme label strip",
+     "material_hint": "printed label",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure beyond the panel.",
+   "dressing": [
+    "fibre cable coil beyond the panel edge"
+   ],
+   "affordance": "Each stepper-driven mount turns its filter about the mount centre.",
+   "answer_preservation": "Each plate keeps its recovered footprint and rotates about its centroid by the recovered angle.",
+   "distinct_from": "Optics mounts, unlike the fluorimeter or powder-dosing lab worlds."
+  },
+  {
+   "index": 1,
+   "key": "o85_nightclub_mirror_ceiling",
+   "world": "nightclub ceiling of rotating shaped mirror panels",
+   "world_category": "hospitality_venue",
+   "setting": "Coloured tinted-mirror panels on hidden motorised hubs are set into a pale grey nightclub ceiling painted with black arrows and a show caption, seen from the dance floor.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even white house lights on before opening",
+    "hdri_hint": "indoor_club_house_lights",
+    "time": "night"
+   },
+   "ground": {
+    "description": "pale grey matte painted acoustic ceiling board",
+    "material_hint": "painted acoustic board",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "coloured tinted-mirror panel cut to the shape with a black trim edge",
+     "material_hint": "tinted acrylic mirror with black edge trim",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_paint",
+     "description": "black painted curved arrow on the ceiling",
+     "material_hint": "matte black paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_paint",
+     "description": "black painted degree number on the ceiling",
+     "material_hint": "matte black paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title",
+     "archetype": "decal_print",
+     "description": "black lettering on a ceiling-mounted show-cue sign strip",
+     "material_hint": "printed aluminium",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure beyond the ceiling.",
+   "dressing": [
+    "a lighting truss corner beyond the ceiling panel edge"
+   ],
+   "affordance": "A show-controlled stepper motor above the ceiling turns each panel's hub about its centre at a uniform rate.",
+   "answer_preservation": "Each panel keeps its recovered footprint and rotates about its centroid by the stated angle in the stated direction.",
+   "distinct_from": "Only venue ceiling world, unlike the optics lab, toy console, school pegboard or garden border."
+  },
+  {
+   "index": 2,
+   "key": "o85_makerspace_gear_pegboard",
+   "world": "school maker-space pegboard of shaped gears",
+   "world_category": "office_school",
+   "setting": "Coloured laser-cut acrylic shape plates are mounted on geared hubs through a pale grey school maker-space pegboard stencilled with arrows and a lesson heading.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright even classroom fluorescent light",
+    "hdri_hint": "indoor_classroom",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "pale grey painted hardboard pegboard with small evenly spaced holes",
+    "material_hint": "painted hardboard",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "coloured laser-cut acrylic plate in the shape with a black edge band",
+     "material_hint": "glossy cast acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_paint",
+     "description": "black stencilled curved arrow on the pegboard",
+     "material_hint": "stencil paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_paint",
+     "description": "black stencilled degree number",
+     "material_hint": "stencil paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title",
+     "archetype": "decal_print",
+     "description": "black printed lesson heading card pinned to the pegboard",
+     "material_hint": "printed card",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure beyond the pegboard.",
+   "dressing": [
+    "a tray of spare gears on the bench below the board"
+   ],
+   "affordance": "A classroom demonstrator motor drives a gear train behind the pegboard that turns each hub and its plate about its centre.",
+   "answer_preservation": "Each plate rotates in place about its recovered centroid by the stated angle and direction without shifting.",
+   "distinct_from": "Only school world, unlike the optics lab, nightclub ceiling, toy console or garden border."
+  },
+  {
+   "index": 3,
+   "key": "o85_shape_knob_console",
+   "world": "electronic toy console with motorised shape knobs",
+   "world_category": "toys_games",
+   "setting": "A pale grey plastic toy console has coloured shape knobs that self-rotate on servos beside moulded arrows and a printed challenge line.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "soft daylight from a playroom window",
+    "hdri_hint": "indoor_daylight_room",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale grey matte ABS console face",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "coloured plastic knob cap in the shape",
+     "material_hint": "glossy ABS",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black pad-printed arrow",
+     "material_hint": "pad print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black pad-printed degree number",
+     "material_hint": "pad print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title",
+     "archetype": "decal_print",
+     "description": "black pad-printed challenge text",
+     "material_hint": "pad print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure beyond the console face.",
+   "dressing": [
+    "battery hatch screw at the console corner"
+   ],
+   "affordance": "A servo under each knob turns it about its axis.",
+   "answer_preservation": "Knobs rotate about recovered centroids by the stated angle with fixed footprints.",
+   "distinct_from": "Toy console knobs, unlike the colour memory game or board-game tables."
+  },
+  {
+   "index": 4,
+   "key": "o85_garden_wind_spinners",
+   "world": "garden border of shaped wind-spinners on stakes",
+   "world_category": "garden_farm",
+   "setting": "Coloured shaped spinner vanes on short solar-motor stakes stand over pale limestone paving at the edge of a garden border, with black painted arrows and a slate sign.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft overcast afternoon daylight",
+    "hdri_hint": "outdoor_garden_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale grey smooth limestone paving slabs",
+    "material_hint": "honed limestone",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "coloured powder-coated metal spinner vane in the shape with a black rim",
+     "material_hint": "gloss powder-coated steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_paint",
+     "description": "black painted curved arrow on the paving",
+     "material_hint": "outdoor masonry paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_paint",
+     "description": "black painted degree number on the paving",
+     "material_hint": "outdoor masonry paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title",
+     "archetype": "decal_print",
+     "description": "black lettering on a pale enamel garden sign plate set into the paving",
+     "material_hint": "vitreous enamel plate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure beyond the paving.",
+   "dressing": [
+    "lavender and grasses in the border beyond the paved play area"
+   ],
+   "affordance": "A solar-charged geared motor in each stake turns its vane about its centre at a steady rate, independent of the calm air.",
+   "answer_preservation": "Each vane rotates about its recovered centroid by the stated angle uniformly and never moves off its footprint.",
+   "distinct_from": "Only garden world, unlike the optics lab, nightclub ceiling, school pegboard or toy console."
+  },
+  {
+   "index": 5,
+   "key": "o85_banding_wheel_glaze_discs",
+   "world": "pottery bench of matte underglaze plates on belt-driven banding wheels",
+   "world_category": "arts_crafts",
+   "setting": "Flat clay plates painted in deep underglaze colours with black rims sit flush on banding wheels let into a white plaster slab; black arrows, degree numbers and a title line are painted on the slab.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K studio panel, even, no warm lamp, no specular highlight",
+    "hdri_hint": "indoor_studio_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte white plaster slab, L* about 88, chroma under 3, fine uniform, no seams or grain at mark scale",
+    "material_hint": "matte plaster, unsealed, no sheen",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "flat clay plate cut to the shape, matte underglaze deepened in value from its hue, crisp black rim",
+     "material_hint": "matte underglaze on bisque, zero gloss, zero metallic, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_paint",
+     "description": "black curved arrow painted on the plaster beside each plate",
+     "material_hint": "matte black underglaze",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_paint",
+     "description": "black degree number painted at each arrow tail",
+     "material_hint": "matte black underglaze",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title",
+     "archetype": "decal_print",
+     "description": "black title lettering across the top of the slab",
+     "material_hint": "matte black underglaze",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the plaster slab is the play area.",
+   "dressing": [
+    "glaze jars and brushes on the bench beyond the slab"
+   ],
+   "affordance": "One line shaft under the bench drives every banding wheel through a flat belt, so each plate turns in place on its own wheel at the same steady rate.",
+   "answer_preservation": "Each plate keeps its recovered footprint and turns about its recovered centroid through the stated angle at uniform speed; the painted arrows, numbers and title never move.",
+   "distinct_from": "Belt-and-line-shaft drive, not steppers, club motors, hand gears, toy motors or solar spinners; matte underglaze on white plaster replaces tinted glass, mirror, painted gear, ABS and gloss powder-coat."
+  },
+  {
+   "index": 6,
+   "key": "o85_maglev_spin_stage",
+   "world": "contactless spin stage where a travelling magnetic field turns pigment tiles in place",
+   "world_category": "electronics_tech",
+   "setting": "Matte pigment tiles with black rims lie on a seamless near-white panel over a coil array; black rotation arrows, degree numbers and a title strip are screen-printed on the panel.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K diffuse dome, even, no glare, no coloured light",
+    "hdri_hint": "indoor_lab_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "seamless matte near-white panel, L* about 86, chroma under 3, fine uniform, no hole pattern or print where a tile sits",
+    "material_hint": "matte white polymer sheet, unvarnished",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "flat pigment tile cut to the shape, colour deepened in value from its hue, crisp black rim",
+     "material_hint": "matte pigmented polymer, opaque, zero metallic, no clear coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black screen-printed curved arrow beside each tile",
+     "material_hint": "matte black screen-print ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black screen-printed degree number at each arrow tail",
+     "material_hint": "matte black screen-print ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title",
+     "archetype": "decal_print",
+     "description": "black screen-printed title strip at the top of the panel",
+     "material_hint": "matte black screen-print ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the panel face is the play area.",
+   "dressing": [
+    "coil driver rack and cabling beyond the panel edge"
+   ],
+   "affordance": "A slowly rotating magnetic field from the coil array under the panel turns each magnet-backed tile about its own centre at one steady rate; no part moves above the surface.",
+   "answer_preservation": "Tiles stay on their recovered footprints, rotating about their recovered centroids by the stated angle at uniform speed, and the printed annotations are fixed to the panel.",
+   "distinct_from": "A contactless travelling field with no moving mechanism, unlike stepper mounts, ceiling motors, hand-cranked gears, knob motors and wind spinners; opaque matte pigment, never glass, mirror or gloss coat."
+  },
+  {
+   "index": 7,
+   "key": "o85_clockwork_dial_plates",
+   "world": "horology bench where weight-driven movements turn painted dial plates at a governed rate",
+   "world_category": "museum_heritage",
+   "setting": "Matte painted dial plates with black edges sit flush in a white enamel bench top, each on the arbor of a weight-driven movement below; black arrows, degree figures and a title line are enamelled on the top.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K bench lamp, diffuse, no warm tungsten, no highlight",
+    "hdri_hint": "indoor_workshop_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "white vitreous enamel bench top, L* about 90, chroma under 3, fine uniform, matte-finished, no pattern",
+    "material_hint": "matte white vitreous enamel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "flat dial plate cut to the shape, matte paint deepened in value from its hue, black edge line",
+     "material_hint": "matte enamel paint, opaque, zero metallic, no varnish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_paint",
+     "description": "black enamelled curved arrow beside each plate",
+     "material_hint": "matte black enamel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_paint",
+     "description": "black enamelled degree figure at each arrow tail",
+     "material_hint": "matte black enamel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title",
+     "archetype": "decal_print",
+     "description": "black enamelled title lettering across the top of the bench",
+     "material_hint": "matte black enamel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the enamel bench top is the play area.",
+   "dressing": [
+    "movement cases and weights hanging below the bench, outside the top"
+   ],
+   "affordance": "A falling weight drives each movement and a fan governor holds it to one steady rate, so every dial plate turns about its arbor in place without any drive visible on the top.",
+   "answer_preservation": "Each plate is centred on its recovered centroid and rotates through the stated angle at uniform speed, never leaving its footprint; the enamelled annotations are part of the bench.",
+   "distinct_from": "Weight-and-governor clockwork, unlike stepper mounts, ceiling motors, gears, toy motors and wind spinners; a bright white enamel top replaces every pale grey ground, and all finishes are matte."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Yellow and cyan shapes have low value contrast on pale grounds and rely on their black edges.",
+  "Circles show no visible rotation, so a texture must not add rotation cues.",
+  "Tiny degree labels must stay legible at native resolution."
+ ]
+}

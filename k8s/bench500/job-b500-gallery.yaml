@@ -1,0 +1,49 @@
+# bench500 gallery transcode (2026-09-15): downscale one picked render per family to a
+# web-sized clip so the whole set can be published as a watchable artifact.  Reads
+# /outputs/bench500-blender/gallery_picks.json (written by the local pick builder), fills in
+# any family the local gate mirror was missing by scanning the PVC, and writes
+# /outputs/bench500-blender/gallery/{clips,ref,gallery.json}.
+#
+# CPU only.  No tolerations, no priorityClassName (cluster policy).  Modest requests: the
+# account's low-utilisation admission throttle rejects fat pods.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: b500-gallery
+  namespace: svcl-self-improve
+  labels:
+    app: bench500-blender
+    b500-role: gallery
+spec:
+  completions: 1
+  parallelism: 1
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: bench500-blender
+        b500-role: gallery
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: gallery
+          image: python:3.11-slim
+          command: ["/bin/bash", "-lc"]
+          args:
+            - |
+              set -e
+              set -o pipefail
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update -qq
+              apt-get install -y -qq ffmpeg >/dev/null
+              python3 /outputs/bench500-blender/gallery_build.py
+          resources:
+            requests: { cpu: "8", memory: "6Gi" }
+            limits: { cpu: "8", memory: "6Gi" }
+          volumeMounts:
+            - { name: outputs, mountPath: /outputs }
+      volumes:
+        - name: outputs
+          persistentVolumeClaim:
+            claimName: think-gen-outputs-pvc

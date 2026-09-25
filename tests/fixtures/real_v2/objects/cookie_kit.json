@@ -1,0 +1,121 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "cookie_kit",
+ "name": "iced biscuit kit",
+ "kind": "kit",
+ "build": {
+  "kind": "param",
+  "archetype": "tile",
+  "recipe": "one material, several shapes",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "any",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "any",
+   "iou": 0.97,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "any",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "diameter",
+  "nominal": 0.06,
+  "min": 0.03,
+  "max": 0.2,
+  "variability": "continuous"
+ },
+ "height_ratio": 0.08,
+ "colour": {
+  "colourable": true,
+  "region": "icing",
+  "visible_fraction": {
+   "top_down": 0.95,
+   "oblique_low": 0.93,
+   "side": 0.5
+  },
+  "finish": "satin",
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 0,
+ "dynamics": {
+  "stack": true,
+  "overlap": "stack"
+ },
+ "roles_ok": [
+  "mover",
+  "static"
+ ],
+ "envs": [
+  "kitchen_counter",
+  "cafe_table"
+ ],
+ "frame_m": [
+  0.3,
+  1.5
+ ],
+ "measured": {
+  "gate_version": "real-v2.0",
+  "tool": "fixture",
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "",
+ "members": {
+  "disc": "cookie_kit:disc",
+  "square": "cookie_kit:square",
+  "triangle": "cookie_kit:triangle",
+  "polygon": "cookie_kit:polygon",
+  "ring": "cookie_kit:ring"
+ },
+ "member_builds": {
+  "disc": "coin_token",
+  "square": "tile",
+  "triangle": "tile",
+  "polygon": "tile",
+  "ring": "ring_hoop"
+ },
+ "member_kind": "flat_item"
+}

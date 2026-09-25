@@ -1,0 +1,886 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-14",
+ "split": "In-Domain_50",
+ "generator": "O-14_shape_scale_then_outline_data-generator",
+ "task": "Apply the top row's two steps, a scale change then a style change between fill and outline, to the bottom-left shape.",
+ "reasoning_type": "visual analogy (scale and style)",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_ex_start",
+   "abstract": "top-left example shape, filled or outlined",
+   "rgb_hint": [
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     60,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|ring|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_ex_scaled",
+   "abstract": "top-middle example larger or smaller, same style",
+   "rgb_hint": [
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     60,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|ring|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_ex_styled",
+   "abstract": "top-right scaled example in the new style",
+   "rgb_hint": [
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     60,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|ring|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_query",
+   "abstract": "bottom-left query shape",
+   "rgb_hint": [
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     60,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|ring|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_ans_scaled",
+   "abstract": "bottom-middle query at the new scale",
+   "rgb_hint": [
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     60,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|ring|disc",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_ans_styled",
+   "abstract": "bottom-right scaled query changing to the new style",
+   "rgb_hint": [
+    [
+     156,
+     36,
+     36
+    ],
+    [
+     132,
+     12,
+     132
+    ],
+    [
+     60,
+     12,
+     132
+    ],
+    [
+     252,
+     132,
+     12
+    ]
+   ],
+   "shape_class": "polygon|ring|disc",
+   "role": "morphing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_arrow",
+   "abstract": "small black arrows",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "arrow",
+   "role": "annotation_info",
+   "answer_bearing": false,
+   "count": "4"
+  }
+ ],
+ "dynamics": "Nothing moves; the middle answer fades in at the new scale, then the right answer appears in the old style and switches to the new fill or outline, and both hold.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Size, stroke weight and fill are answer-bearing; keep thin outlines undilated."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o14_crossdock_door_decals",
+   "world": "cross-dock trailer door with shape load-plan decals",
+   "world_category": "warehouse_logistics",
+   "setting": "A white roller door at a cross-dock carries load-plan vinyl decals beside two answer slots lit by the dock's overhead projector.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool high-bay dock light before dawn",
+    "hdri_hint": "indoor_warehouse",
+    "time": "early morning"
+   },
+   "ground": {
+    "description": "white painted steel roller-door panel",
+    "material_hint": "painted_metal",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "decal_print",
+     "description": "coloured load-plan vinyl decal",
+     "material_hint": "printed vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_scaled",
+     "archetype": "decal_print",
+     "description": "load-plan decal at the new scale",
+     "material_hint": "printed vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "decal_print",
+     "description": "load-plan decal in the new style",
+     "material_hint": "printed vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_print",
+     "description": "load-plan query decal",
+     "material_hint": "printed vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_scaled",
+     "archetype": "decal_paint",
+     "description": "load-plan shape fading in from the dock projector at the new scale",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_paint",
+     "description": "projected load-plan shape switching between outline and fill",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_paint",
+     "description": "black stencilled paint arrows on the door",
+     "material_hint": "black paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "dock leveller and bumpers below the door panel"
+   ],
+   "affordance": "The dock management system's ceiling projector fades in shapes and switches their outline or fill.",
+   "answer_preservation": "The projected answers follow the recovered per-frame masks and hues on their recovered footprints.",
+   "distinct_from": "The only logistics world, unlike the trial garden, physio platform, pizza station and roof deck."
+  },
+  {
+   "index": 1,
+   "key": "o14_trial_garden_led_panel",
+   "world": "sunlit seed-trial garden with a daylight LED plot-code panel",
+   "world_category": "garden_farm",
+   "setting": "A flat enamel plot-code panel at a seed-trial garden shows painted codes beside a high-brightness LED code window.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "bright open sun",
+    "hdri_hint": "outdoor_field_sunny",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white enamel bench tray",
+    "material_hint": "painted_metal",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "decal_print",
+     "description": "enamel trial code",
+     "material_hint": "enamel paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_scaled",
+     "archetype": "decal_print",
+     "description": "enamel code at new scale",
+     "material_hint": "enamel paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "decal_print",
+     "description": "enamel code in new style",
+     "material_hint": "enamel paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_print",
+     "description": "enamel query code",
+     "material_hint": "enamel paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_scaled",
+     "archetype": "decal_paint",
+     "description": "LED code at new scale",
+     "material_hint": "high-bright LED",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_paint",
+     "description": "LED code switching style",
+     "material_hint": "high-bright LED",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black enamel arrows",
+     "material_hint": "black enamel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "bean rows beyond the panel"
+   ],
+   "affordance": "Sunlight-readable LEDs under the glass window switch programmed shapes and styles instantly.",
+   "answer_preservation": "Lit LEDs follow the recovered per-frame masks.",
+   "distinct_from": "Only seed-trial garden world; not G-167 garden bed or G-31 glasshouse."
+  },
+  {
+   "index": 2,
+   "key": "o14_physio_balance_platform",
+   "world": "physiotherapy balance platform with under-glass LED targets",
+   "world_category": "medical_care",
+   "setting": "A rehab clinic's glass balance platform lights LED targets beside printed decals.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright clinical daylight",
+    "hdri_hint": "hospital_room",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white frosted glass platform",
+    "material_hint": "frosted_glass",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "decal_print",
+     "description": "printed reference symbol",
+     "material_hint": "vinyl print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_scaled",
+     "archetype": "decal_print",
+     "description": "printed symbol at new scale",
+     "material_hint": "vinyl print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "decal_print",
+     "description": "printed symbol in new style",
+     "material_hint": "vinyl print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_print",
+     "description": "printed query symbol",
+     "material_hint": "vinyl print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_scaled",
+     "archetype": "decal_paint",
+     "description": "LED target at new scale",
+     "material_hint": "diffused LED",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_paint",
+     "description": "LED target switching style",
+     "material_hint": "diffused LED",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black printed arrows",
+     "material_hint": "black vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "parallel handrail beyond the platform"
+   ],
+   "affordance": "Under-glass LEDs light any programmed shape and switch fill to outline instantly.",
+   "answer_preservation": "Lit pixels follow the recovered per-frame masks.",
+   "distinct_from": "Only rehab-platform world; not G-43 therapy apartment."
+  },
+  {
+   "index": 3,
+   "key": "o14_pizza_sauce_station",
+   "world": "pizza station with tomato-sauce shapes on pale dough",
+   "world_category": "kitchen_food",
+   "setting": "An automated pizza line holds a pale dough sheet with pur\u00e9e sauce shapes spread by an overhead sauce robot.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm bright kitchen light",
+    "hdri_hint": "indoor_kitchen_bright",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale raw pizza dough sheet",
+    "material_hint": "dough",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "decal_paint",
+     "description": "coloured pur\u00e9e sauce shape",
+     "material_hint": "tomato or vegetable pur\u00e9e",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_scaled",
+     "archetype": "decal_paint",
+     "description": "sauce shape at the new scale",
+     "material_hint": "tomato or vegetable pur\u00e9e",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "decal_paint",
+     "description": "sauce shape in the new style",
+     "material_hint": "tomato or vegetable pur\u00e9e",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_paint",
+     "description": "sauce query shape",
+     "material_hint": "tomato or vegetable pur\u00e9e",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_scaled",
+     "archetype": "decal_paint",
+     "description": "sauce shape piped by the robot nozzle at the new scale",
+     "material_hint": "tomato or vegetable pur\u00e9e",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_paint",
+     "description": "sauce shape the robot fills in or scrapes back to an outline",
+     "material_hint": "tomato or vegetable pur\u00e9e",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_paint",
+     "description": "black olive-tapenade piped arrows",
+     "material_hint": "black olive tapenade",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "flour bins and cheese hoppers beyond the dough sheet"
+   ],
+   "affordance": "An overhead sauce robot pipes the shape and a small scraper arm spreads or lifts its centre.",
+   "answer_preservation": "Sauce marks follow the recovered per-frame masks and hues on their recovered footprints.",
+   "distinct_from": "The only food world, unlike the trial garden, physio platform, dock door and roof deck."
+  },
+  {
+   "index": 4,
+   "key": "o14_roof_membrane_layout",
+   "world": "roof deck membrane where a robot marks shapes",
+   "world_category": "construction_site",
+   "setting": "A white single-ply roof deck carries chalk-spray layout shapes plotted by a small layout robot outside the play area.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "hazy midday sun",
+    "hdri_hint": "outdoor_rooftop_sunny",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white TPO roofing membrane",
+    "material_hint": "rubber",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "decal_paint",
+     "description": "coloured chalk-spray layout shape",
+     "material_hint": "marking chalk spray",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_scaled",
+     "archetype": "decal_paint",
+     "description": "chalk-spray shape at the new scale",
+     "material_hint": "marking chalk spray",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "decal_paint",
+     "description": "chalk-spray shape in the new style",
+     "material_hint": "marking chalk spray",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_paint",
+     "description": "chalk-spray query shape",
+     "material_hint": "marking chalk spray",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_scaled",
+     "archetype": "decal_paint",
+     "description": "shape sprayed by the layout robot at the new scale",
+     "material_hint": "marking chalk spray",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_paint",
+     "description": "shape whose infill the robot sprays in or its brush roller sweeps away",
+     "material_hint": "marking chalk spray",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_paint",
+     "description": "black marking-paint arrows on the membrane",
+     "material_hint": "black marking paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "rooftop HVAC unit and parapet beyond the marked area"
+   ],
+   "affordance": "A layout robot sprays chalk marks and its trailing brush roller can sweep chalk infill off the membrane.",
+   "answer_preservation": "Chalk marks follow the recovered per-frame masks and hues on their recovered footprints.",
+   "distinct_from": "The only rooftop construction world, unlike the trial garden, physio platform, dock door and pizza station."
+  },
+  {
+   "index": 5,
+   "key": "o14_ink_well_fluidics_board",
+   "world": "fluidics teaching board where shape wells fill with matte pigment ink from below",
+   "world_category": "lab_science",
+   "setting": "A flat cold-white ceramic board carries six shape-shaped wells sunk flush with its face in two rows of three, each fed by a metering line under the board, with black arrows printed between them.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000K bench light, flat and diffuse, no warm lamp, no backlighting through the board",
+    "hdri_hint": "indoor_lab_cool",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "matte cold-white ceramic board, L* about 90, chroma under 2, no grain, no printed grid",
+    "material_hint": "matte_white_ceramic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "liquid_fill",
+     "description": "example shape well holding matte pigment ink, filled solid or only in its rim channel",
+     "material_hint": "opaque matte pigment ink, dries dead matte, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_scaled",
+     "archetype": "liquid_fill",
+     "description": "example well at the new scale, same style",
+     "material_hint": "opaque matte pigment ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "liquid_fill",
+     "description": "scaled example well in the new style, rim channel only or fully flooded",
+     "material_hint": "opaque matte pigment ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "liquid_fill",
+     "description": "query shape well in the starting scale and style",
+     "material_hint": "opaque matte pigment ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_scaled",
+     "archetype": "liquid_fill",
+     "description": "middle answer well whose ink rises through a porous plug so the whole shape darkens to full density at once",
+     "material_hint": "opaque matte pigment ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "liquid_fill",
+     "description": "right answer well where an interior valve floods the centre, or drains it to leave the rim channel as an outline",
+     "material_hint": "opaque matte pigment ink, rim channel one stroke wide and never dilated",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black arrows printed on the board face",
+     "material_hint": "matte black ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "a matte grey metering pump box on the bench behind the board, outside the play area"
+   ],
+   "affordance": "Metering pumps under the board raise ink into each well through a porous plug and an interior valve floods or drains the centre, so marks appear and change style with nothing above the board.",
+   "answer_preservation": "Well walls are cut to the recovered masks, ink density ramps in place so the per-frame mask matches, and the rim-only state holds the recovered outline stroke.",
+   "distinct_from": "Ink held in cut wells and raised from below, not the dock projector, garden LED panel, under-glass LED targets, piped sauce or sprayed chalk."
+  },
+  {
+   "index": 6,
+   "key": "o14_anodic_dye_nameplate_plate",
+   "world": "nameplate shop plate where anodic dye is drawn into a matte anodised face",
+   "world_category": "workshop_industrial",
+   "setting": "A bead-blasted white-anodised aluminium plate lies flat on the bench; six shape zones are wired to segment electrodes under the plate and black arrows are etch-filled between them.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white shop light, even and diffuse, no sodium lamp, no warm bounce off the bench",
+    "hdri_hint": "indoor_lab",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "bead-blasted white-anodised aluminium, L* about 84, chroma under 3, matte and non-directional, no brush lines",
+    "material_hint": "matte_anodised_aluminium_white",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "decal_paint",
+     "description": "example shape dyed into the porous anodised layer, solid or rim only",
+     "material_hint": "anodic dye sealed in the pore, dead matte, opaque, no clear coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_scaled",
+     "archetype": "decal_paint",
+     "description": "example shape at the new scale, same style",
+     "material_hint": "anodic dye in the anodised layer",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "decal_paint",
+     "description": "scaled example in the new style",
+     "material_hint": "anodic dye in the anodised layer",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_paint",
+     "description": "query shape in the starting scale and style",
+     "material_hint": "anodic dye in the anodised layer",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_scaled",
+     "archetype": "decal_paint",
+     "description": "middle answer whose segment electrode draws dye in uniformly, so the shape darkens to full saturation without growing",
+     "material_hint": "anodic dye in the anodised layer",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_paint",
+     "description": "right answer where the interior electrode switches off and clears, leaving the rim electrode's one-stroke outline",
+     "material_hint": "anodic dye in the anodised layer, stroke never dilated",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black etch-filled arrows in the plate face",
+     "material_hint": "matte black etch fill",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "a matte grey rectifier box at the far bench edge beyond the plate, outside the play area"
+   ],
+   "affordance": "Segment electrodes bonded under the plate drive dye into or out of the porous anodised layer, so each shape appears and switches between solid and outline with nothing touching the face.",
+   "answer_preservation": "Electrode segments are cut to the recovered masks, dye density ramps in place rather than spreading, and the rim segment reproduces the recovered outline weight.",
+   "distinct_from": "Electrochemical dye uptake inside the metal, not projected light, LED pixels, piped pur\u00e9e or chalk spray."
+  },
+  {
+   "index": 7,
+   "key": "o14_wax_migration_plate",
+   "world": "ceramics studio plate where warmed pigment wax rises through a porous matte face",
+   "world_category": "arts_crafts",
+   "setting": "A pale unglazed porcelain plate sits flat on a studio bench; six shape zones are heated from beneath by patterned elements that let coloured wax rise into the porous face, with black arrows printed between them.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white daylight-balanced studio softbox, even, no warm kiln glow, no coloured bounce",
+    "hdri_hint": "indoor_studio",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "unglazed matte porcelain, L* about 87, chroma under 3, fine even body with no speckle and no glaze sheen",
+    "material_hint": "matte_unglazed_porcelain",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_ex_start",
+     "archetype": "decal_paint",
+     "description": "example shape saturated with pigment wax held in the porcelain pores",
+     "material_hint": "opaque matte pigment wax, no sheen, no translucency",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_scaled",
+     "archetype": "decal_paint",
+     "description": "example shape at the new scale, same style",
+     "material_hint": "opaque matte pigment wax",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ex_styled",
+     "archetype": "decal_paint",
+     "description": "scaled example in the new style",
+     "material_hint": "opaque matte pigment wax",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_query",
+     "archetype": "decal_paint",
+     "description": "query shape in the starting scale and style",
+     "material_hint": "opaque matte pigment wax",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_scaled",
+     "archetype": "decal_paint",
+     "description": "middle answer where the heater zone warms and wax rises evenly across the shape, so it fades up in place at the new scale",
+     "material_hint": "opaque matte pigment wax",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_ans_styled",
+     "archetype": "decal_paint",
+     "description": "right answer where the centre heater cools and its wax withdraws, leaving the rim heater's one-stroke outline",
+     "material_hint": "opaque matte pigment wax, stroke never dilated",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_arrow",
+     "archetype": "decal_print",
+     "description": "black arrows printed on the porcelain",
+     "material_hint": "matte black ceramic ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none",
+   "dressing": [
+    "a matte grey heater controller on the bench behind the plate, outside the play area"
+   ],
+   "affordance": "Shape-cut heater elements bonded under the plate warm or cool each zone so pigment wax rises into or withdraws from the porous face, with no tool above the plate.",
+   "answer_preservation": "Heater zones are cut to the recovered masks, wax density ramps in place so the per-frame mask matches, and the rim zone holds the recovered outline weight.",
+   "distinct_from": "Thermal wax migration inside a porous plate, not projected light, LEDs, sauce piping or chalk spraying."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Strong sun can wash out the LED answer, so keep a shading hood outside the play area.",
+  "Sodium light shifts hue, so keep the LED and paint hues calibrated.",
+  "Thin outlines must survive pegs and LED pixel pitch."
+ ]
+}

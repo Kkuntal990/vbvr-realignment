@@ -1,0 +1,373 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-158",
+  "split": "In-Domain_50",
+  "generator": "G-158_identify_all_hollow_points_data-generator",
+  "task": "Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+  "reasoning_type": "visual attribute discrimination (filled vs hollow) + exhaustive marking",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_solid_point",
+      "abstract": "filled black disc, all points in a sample share one diameter (55-67 px across the 5 samples), fill ratio 1.0",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1-8 (samples 00000-00004: 3/1/8/4/3)"
+    },
+    {
+      "id": "e_hollow_point",
+      "abstract": "hollow point: thin black outline circle (~2 px stroke, fill ratio 0.11-0.13) whose interior is the background colour; same diameter as the solid points",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "ring",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "2-8 (samples 00000-00004: 4/8/4/2/3)"
+    },
+    {
+      "id": "e_mark_ring",
+      "abstract": "pure red (255,0,0) annotation ring, ~2-3 px stroke, diameter = point diameter + 9-10 px, concentric with one hollow point with a ~2 px background gap to its outline",
+      "rgb_hint": [
+        255,
+        0,
+        0
+      ],
+      "shape_class": "ring",
+      "role": "annotation_answer",
+      "answer_bearing": true,
+      "count": "one per hollow point, 2-8 (4/8/4/2/3)"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background (252,252,252); also visible through every hollow interior",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Nothing moves and no point changes. All solid and hollow points are static for the whole clip. From frame 15 onward one red ring appears fully formed (in a single frame) around one hollow point every 15 frames (1.5 s at 10 fps) and stays until the last frame, so clip length = 16 + 15 x hollow count (76/136/76/46/61 frames). No ring ever appears around a solid point; the final frame shows every hollow point ringed. Order observed in 00000: bottom-most hollow point first, moving upward.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Generic recovery is sufficient: static layers = black discs + black outline circles, tracks = appear-only red rings with no motion. The one trap is that solid and hollow points are the SAME colour, so binding relies on shape_class alone: the extractor must label outline circles 'ring' (fill ratio ~0.12, keep the hole so the ground shows through) and filled ones 'disc' (fill ratio 1.0). Measured from first/last frames: counts solid 3/1/8/4/3, hollow 4/8/4/2/3, red rings = hollow count in all 5 samples; all points in a sample share one diameter. Tiny codec tints ((252,252,228), (228,252,228), (228,228,228), <0.1% of pixels) are noise, not layers. Each red track should be concentric with exactly one hollow layer; a gate can assert that 1:1 pairing and that no red track is concentric with a disc layer."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g158_oring_laser_qc",
+      "world": "rubber seal factory QC bench with laser-projector guidance",
+      "world_category": "workshop_industrial",
+      "setting": "Quality-control bench at a rubber seal plant: freshly punched black nitrile O-rings and unpunched solid black gasket blanks lie on an epoxy-coated steel inspection plate. A ceiling-mounted galvo laser projector (assembly-guidance tooling) outlines each verified O-ring with a red laser circle.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool, even LED high-bay factory light, soft shadows",
+        "hdri_hint": "indoor_industrial",
+        "time": "day shift, artificial"
+      },
+      "ground": {
+        "description": "light grey epoxy-coated steel inspection plate with faint scuffs and a brushed edge, no holes or markings inside the play area",
+        "material_hint": "painted_metal",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_solid_point",
+          "archetype": "coin_token",
+          "description": "unpunched solid black rubber gasket blank",
+          "material_hint": "matte black nitrile rubber with a slightly moulded sheen",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "must read unmistakably filled; no centre hole"
+        },
+        {
+          "element": "e_hollow_point",
+          "archetype": "ring_hoop",
+          "description": "black nitrile O-ring with a thin round cord (cord ~3 mm on a ~110 mm ring), steel plate visible through its centre",
+          "material_hint": "matte black nitrile rubber",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "cord width follows the ~2 px outline; never thicken it or fill the interior"
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "decal_paint",
+          "description": "red laser outline projected onto the steel plate just outside the O-ring",
+          "material_hint": "self-illuminated saturated red laser line (emissive decal), crisp edges, no bloom",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "appears at the track's birth frame and stays on; must stay saturated red (R >> G,B) and keep the ~2 px gap to the O-ring"
+        }
+      ],
+      "structure_map": "none: the family has no static structure beyond the points; the steel plate is the whole play area",
+      "dressing": [
+        "digital caliper and a steel rule along the bench edge",
+        "grey plastic parts bins of spare seals at the far corner (closed lids)",
+        "coiled blue pneumatic air hose",
+        "clipboard with an inspection sheet",
+        "edge of a punch-press die base beyond the plate"
+      ],
+      "affordance": "O-rings and blanks are flat rubber parts that rest stably on a level steel plate and never move; a galvo laser projector switches its programmed outline on instantly, so a red ring of light can appear around a part in one frame with nothing entering the scene.",
+      "answer_preservation": "Each O-ring occupies exactly the recovered outline footprint of a hollow point with the plate showing through its centre, each blank occupies a solid-disc footprint, and each laser circle is the recovered red-ring mask lit at its birth frame and left on, so the set, count and order of outlined parts equals the abstract set of hollow points.",
+      "distinct_from": "Only seal-factory world of the five; no factory seal/laser domain in the ledger (G-147 bottle_caps/egg_tray and G-161 dinner_plates are consumer objects without projected marks)."
+    },
+    {
+      "index": 1,
+      "key": "g158_wheel_building_floor",
+      "world": "bicycle factory wheel-building staging floor",
+      "world_category": "transport_vehicle",
+      "setting": "Staging floor of a bicycle factory's wheel shop: finished black carbon disc wheels and bare black rims waiting to be laced lie flat in the staging area; the ceiling assembly-guidance laser projector outlines each bare rim, one by one, as the work order releases it to the wheel builders.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "bright daylight through high factory skylights, soft broad shadows",
+        "hdri_hint": "empty_warehouse_01",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale beige anti-slip epoxy factory floor, matte, faint roller texture, no painted lines inside the play area",
+        "material_hint": "concrete (Concrete034, beige epoxy coat, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_solid_point",
+          "archetype": "stone_puck",
+          "description": "black carbon track disc wheel lying flat, axle capped flush",
+          "material_hint": "satin black carbon-fibre laminate",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "solid black top face, no logo, no hub protruding"
+        },
+        {
+          "element": "e_hollow_point",
+          "archetype": "ring_hoop",
+          "description": "bare black aluminium rim lying flat, no spokes, hub or tyre, floor visible through it",
+          "material_hint": "anodised matte black aluminium",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "rim section follows the ~2 px outline; interior stays open floor"
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "decal_paint",
+          "description": "red circle traced on the floor by the ceiling assembly-guidance laser projector just outside the rim",
+          "material_hint": "emissive saturated red laser line, crisp",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "appears fully formed at the track's birth frame and stays on; saturated red (R >> G,B); keeps the ~2 px gap to the outline, bloom <= 1 px"
+        }
+      ],
+      "structure_map": "none: no static structure beyond the points; the epoxy floor is the play area",
+      "dressing": [
+        "grey steel wheel-truing stands along the far wall",
+        "cardboard boxes of spokes on a grey pallet beyond the margin",
+        "grey tyre rack at a corner outside the play area",
+        "yellow-black hazard tape along the walkway edge far outside"
+      ],
+      "affordance": "Rims and disc wheels lying flat on a level floor do not move; assembly-guidance laser projectors switch a programmed outline on instantly, so a red circle can appear around one rim in a single frame with nothing entering.",
+      "answer_preservation": "Each rim covers exactly a recovered hollow-outline footprint with floor showing inside, each disc wheel a solid-disc footprint, and each laser circle is the recovered red-ring mask lit from its birth frame, so exactly the hollow points are outlined in the same number and order.",
+      "distinct_from": "Only transport-trade world in the family; not G-15's ship deck, O-18 car_windscreen or G-12 car_park, and no hoops or sports floor (unlike G-194's playground hoop target)."
+    },
+    {
+      "index": 2,
+      "key": "g158_trial_lens_cleaning_tray",
+      "world": "optometry clinic trial-lens cleaning bench",
+      "world_category": "medical_care",
+      "setting": "Back room of an optometry clinic: a trial-lens set is being cleaned; solid black occluder discs and empty black lens rims (lenses out in the cleaner) lie on a lint-free cloth; the bench's overhead inventory projector rings each empty rim, one every 1.5 s, as its lens is logged ready to refit.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright cool clinical LED panel, even, low shadows",
+        "hdri_hint": "hospital_room_2",
+        "time": "day"
+      },
+      "ground": {
+        "description": "white lint-free microfibre cleaning cloth pulled flat on the bench, fine texture",
+        "material_hint": "fabric (Fabric054, white, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_solid_point",
+          "archetype": "coin_token",
+          "description": "black trial-set occluder disc",
+          "material_hint": "matte black anodised aluminium",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "solid disc, handle tab turned under, nothing printed on top"
+        },
+        {
+          "element": "e_hollow_point",
+          "archetype": "ring_hoop",
+          "description": "empty black trial-lens rim with its lens removed for cleaning, cloth visible through it",
+          "material_hint": "matte black anodised thin metal rim",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "rim follows the ~2 px outline; no lens, tab or engraving inside the footprint"
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "decal_paint",
+          "description": "red circle cast on the cloth by the cleaning bench's overhead inventory projector around the empty rim",
+          "material_hint": "emissive saturated red projected light, sharp focus",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "appears fully formed at the track's birth frame and stays on; saturated red (R >> G,B); keeps the ~2 px gap to the outline, bloom <= 1 px"
+        }
+      ],
+      "structure_map": "none: no static structure beyond the points; the cloth is the play area",
+      "dressing": [
+        "open grey trial-lens case with empty velvet slots beyond the top margin",
+        "clear ultrasonic cleaner tank edge at a corner",
+        "grey lens-cleaning spray bottle outside the cloth",
+        "white clinic bench edge with a grey cable duct"
+      ],
+      "affordance": "Occluders and rims lie still on a flat cloth; the inventory projector changes its image instantly, so a red circle of light can appear around one rim in a single frame with no hand or object entering.",
+      "answer_preservation": "Each empty rim lies on a recovered hollow-outline footprint with cloth visible inside, each occluder on a solid-disc footprint, and each projected circle is the recovered red-ring mask lit from its birth frame, so the marked rims are exactly the abstract hollow points in the same number and order.",
+      "distinct_from": "Only clinical world in the family; not G-39's pharmacy verifier, G-16's sample deck or G-43's therapy apartment."
+    },
+    {
+      "index": 3,
+      "key": "g158_tangible_token_table",
+      "world": "tangible-interface table in a media lab",
+      "world_category": "electronics_tech",
+      "setting": "A camera-tracked tangible user-interface table (reacTable-style) in a media lab: laser-cut black acrylic ring tokens and solid black acrylic pucks sit on the frosted tabletop, and the table rear-projects a red halo around each ring token it recognises as open.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "dim cool lab lighting with blinds drawn; the tabletop glows softly and evenly from below",
+        "hdri_hint": "indoor_office_dim",
+        "time": "evening, artificial"
+      },
+      "ground": {
+        "description": "frosted milky-white acrylic tabletop, evenly back-lit, with a brushed aluminium rim outside the play area",
+        "material_hint": "frosted_acrylic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_solid_point",
+          "archetype": "stone_puck",
+          "description": "solid black acrylic control puck with a softly filleted edge",
+          "material_hint": "satin black cast acrylic",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "no fiducial pattern or hole visible from above"
+        },
+        {
+          "element": "e_hollow_point",
+          "archetype": "ring_hoop",
+          "description": "thin laser-cut black acrylic ring token, frosted tabletop visible through it",
+          "material_hint": "gloss black acrylic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "back-light must not wash out the thin outline; keep ground brightness moderate"
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "decal_paint",
+          "description": "red halo rear-projected through the frosted tabletop just outside the ring token",
+          "material_hint": "emissive saturated red light seen through frosted acrylic, slightly soft edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "halo softness must not close the ~2 px gap to the token; appears at birth and stays"
+        }
+      ],
+      "structure_map": "none: no static structure beyond the points; the tabletop is the play area",
+      "dressing": [
+        "brushed aluminium table rim with a cable grommet",
+        "laptop and a small mixing controller on a side desk",
+        "pair of white studio monitor speakers on stands",
+        "yellow sticky-note pad on the rim",
+        "window blinds half-closed in the background"
+      ],
+      "affordance": "Acrylic tokens rest flat and still on a level tabletop; a rear-projection table draws graphics under its frosted surface the instant the tracker updates, so a red halo can appear around a token in one frame with no hand and nothing entering.",
+      "answer_preservation": "Ring tokens occupy the recovered hollow-outline footprints with open centres, pucks occupy the solid-disc footprints, and each halo is the recovered red-ring mask lit at its birth frame and held, so the haloed tokens are exactly the abstract hollow points in the same count and order.",
+      "distinct_from": "Only electronics, back-lit translucent-ground domain; unlike O-45 wooden_tokens or magnetic_board it is an interactive projection table with acrylic tokens and light halos, and unlike G-22 smart_home_windows it is a horizontal tabletop."
+    },
+    {
+      "index": 4,
+      "key": "g158_dining_projector_lamp",
+      "world": "family dining table under a smart projector ceiling lamp",
+      "world_category": "domestic_indoor",
+      "setting": "Home dining table being set for a dinner party: black slate coasters mark finished places and empty black napkin rings mark places still waiting for a napkin; the smart ceiling lamp's built-in projector rings each empty napkin ring in turn as the table-setting checklist runs.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "evening at home, neutral 4000 K ceiling light dimmed so the projection reads",
+        "hdri_hint": "lythwood_lounge",
+        "time": "night"
+      },
+      "ground": {
+        "description": "honed white marble dining-table top with soft grey veining, matte",
+        "material_hint": "marble (Marble012, roughness >= 0.5)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_solid_point",
+          "archetype": "coin_token",
+          "description": "round black slate coaster",
+          "material_hint": "honed matte black slate, faint cleft texture",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "solid disc, no cork edge visible from above"
+        },
+        {
+          "element": "e_hollow_point",
+          "archetype": "ring_hoop",
+          "description": "thin matte black metal napkin ring standing on its end, marble visible through it",
+          "material_hint": "powder-coated black steel, thin wall",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "wall follows the ~2 px outline; kept flat so no inner wall shows"
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "decal_paint",
+          "description": "red circle cast onto the marble by the ceiling projector lamp around the napkin ring",
+          "material_hint": "emissive saturated red projected light, sharp focus",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "appears fully formed at the track's birth frame and stays on; saturated red (R >> G,B); keeps the ~2 px gap to the outline, bloom <= 1 px"
+        }
+      ],
+      "structure_map": "none: no static structure beyond the points; the table top is the play area",
+      "dressing": [
+        "stack of white dinner plates at the table end",
+        "clear water glasses beyond the top margin",
+        "folded cream linen napkins in a basket",
+        "grey stoneware carafe outside the play area"
+      ],
+      "affordance": "Coasters and napkin rings sit still on a level table; a projector lamp changes its image instantly, so a red circle of light can appear around one ring in a single frame without any hand or object entering.",
+      "answer_preservation": "Napkin rings lie on the recovered hollow-outline footprints with marble visible inside, coasters on the solid-disc footprints, and each projected circle is the recovered red-ring mask lit from its birth frame, so the marked rings are exactly the abstract hollow points in the same number and order.",
+      "distinct_from": "Only home-interior world in the family; not G-22 smart_home_windows, G-161 dinner_plates or G-15's robot-vacuum den."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Solid and hollow points share one colour, so element binding depends entirely on shape_class: if the extractor labels outline circles as curve/polyline, or fills their hole, hollow points bind to e_solid_point and the answer is destroyed. Gate: every e_hollow_point binding must be a ring layer with ground visible inside.",
+    "The hollow outline is only ~2 px (about 5.5% of the radius) at native 512 px: ring_hoop must not thicken the cord or add a tab/screw inside the footprint, and thin rings may alias under oblique_low; supersample and check outline continuity in the id pass.",
+    "Every red mark is light (laser, LED, gobo, rear projection, projector) rendered via decal_paint with an emissive material; if decal_paint cannot emit, the mark degrades to red paint that appears from nowhere, which is answer-preserving but breaks the physical reason for sudden appearance.",
+    "The evaluator is very likely red-keyed: AgX tone mapping, daylight (wheel floor) or a warm cast can desaturate or shift the mark toward orange; gate on R >> G,B inside the mark mask and on the ~2 px gap not being closed by bloom.",
+    "Dressing must contain no black round objects and no red items anywhere near the play area, or the solver/evaluator may count false points or false marks.",
+    "Back-lit tabletop (tangible table) must stay moderate so thin black outlines keep contrast; disc wheels and pucks stay low so the oblique cameras never let a side face cover a neighbouring point or its ring.",
+    "Real-world size ratios are forced by the footprint (coasters and napkin rings, disc wheels and rims rendered at one diameter); acceptable, but a realism reviewer may flag it."
+  ]
+}

@@ -1,0 +1,407 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "G-174",
+ "split": "Out-of-Domain_50",
+ "generator": "G-174_arrange_circles_by_circumference_data-generator",
+ "task": "Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+ "reasoning_type": "size comparison and sorting",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_circle",
+   "abstract": "filled coloured disc with a thin dark outline; sizes differ, colours drawn from green, lime, cyan, blue, magenta, orange, yellow and light grey",
+   "rgb_hint": [
+    [
+     108,
+     252,
+     108
+    ],
+    [
+     156,
+     252,
+     36
+    ],
+    [
+     108,
+     252,
+     252
+    ],
+    [
+     108,
+     108,
+     252
+    ],
+    [
+     252,
+     108,
+     252
+    ],
+    [
+     252,
+     156,
+     36
+    ],
+    [
+     252,
+     252,
+     108
+    ],
+    [
+     204,
+     204,
+     204
+    ],
+    [
+     60,
+     156,
+     252
+    ]
+   ],
+   "shape_class": "disc",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "5-6"
+  },
+  {
+   "id": "e_background",
+   "abstract": "uniform near-white background",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "All circles glide simultaneously along smooth paths, sometimes passing over each other, and settle in a centred horizontal row sorted largest to smallest left to right.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Movers occlude each other mid-clip, so tracks must be linked through overlaps by colour and radius; the thin dark outline belongs to each disc, not a separate layer."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "g174_banquet_lantern_track",
+   "world": "banquet hall ceiling with paper lanterns on motorised ceiling-track trolleys",
+   "world_category": "hospitality_venue",
+   "setting": "Looking straight up at a dark timber banquet-hall ceiling where round coloured paper lanterns hang at staggered drops from motorised track trolleys that regroup them into a row before dinner.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm evening glow with lanterns softly lit",
+    "hdri_hint": "indoor_warm_hall",
+    "time": "night"
+   },
+   "ground": {
+    "description": "dark stained timber ceiling boards",
+    "material_hint": "wood",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle",
+     "archetype": "ball",
+     "description": "round coloured paper lantern with a thin dark wire rim",
+     "material_hint": "translucent tinted rice paper",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    }
+   ],
+   "structure_map": "none: the ceiling boards are the play area and the track slots are hidden in board seams",
+   "dressing": [
+    "brass ceiling rose at a corner",
+    "edge of a chandelier outside the play area"
+   ],
+   "affordance": "Ceiling track trolleys drive each lantern along hidden rails, and staggered cord lengths let lanterns pass beneath one another without touching.",
+   "answer_preservation": "Each lantern's silhouette stays on its recovered disc footprint every frame, so the final row order by size is the abstract answer.",
+   "distinct_from": "Only upward ceiling view in the family and no lantern domain in the ledger or so-far list."
+  },
+  {
+   "index": 1,
+   "key": "g174_darkfield_bead_tweezers",
+   "world": "darkfield microscope view of fluorescent microbeads arranged by holographic optical tweezers",
+   "world_category": "lab_science",
+   "setting": "A darkfield microscope field where coloured fluorescent polymer microbeads of different diameters are steered by holographic optical tweezers into a single sorted row.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool fluorescence against a black field",
+    "hdri_hint": "studio_dark",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "black darkfield background of the sample chamber",
+    "material_hint": "black glass",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle",
+     "archetype": "ball",
+     "description": "fluorescent polymer microbead with a thin dark halo edge",
+     "material_hint": "emissive tinted translucent polystyrene",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "none: the chamber floor is the play area",
+   "dressing": [
+    "faint scale bar outside the play area"
+   ],
+   "affordance": "Optical tweezers trap and move each bead independently in three dimensions, so beads can pass above one another at different focal depths.",
+   "answer_preservation": "Each bead follows its recovered disc track at its recovered radius, so the sorted row equals the abstract arrangement.",
+   "distinct_from": "Only microscopy world here; unlike G-13's electrowetting chip it moves solid beads with light traps."
+  },
+  {
+   "index": 2,
+   "key": "g174_drone_canopy_beach",
+   "world": "drone formation over a black volcanic sand beach",
+   "world_category": "nature_outdoor",
+   "setting": "Seen from a high camera drone, small drones with round coloured propeller-guard canopies fly at staggered altitudes over black volcanic sand and form a sorted line.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright overcast coastal daylight",
+    "hdri_hint": "outdoor_overcast_coast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "black volcanic sand with faint ripple texture",
+    "material_hint": "sand",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle",
+     "archetype": "coin_token",
+     "description": "round coloured drone canopy with a thin dark bumper ring",
+     "material_hint": "glossy tinted plastic shell",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "none: the sand is the play area",
+   "dressing": [
+    "line of pale surf foam beyond the top edge",
+    "driftwood log outside the play area"
+   ],
+   "affordance": "Programmed drones fly precise paths at different altitudes, so they can cross over each other and hold a line.",
+   "answer_preservation": "Orthographic top-down framing keeps each canopy on its recovered disc footprint and radius, so the final size order is unchanged.",
+   "distinct_from": "Only outdoor flying world here; not the salt-flat or playa rover worlds of G-13 and G-31."
+  },
+  {
+   "index": 3,
+   "key": "g174_pouch_sorter_hatboxes",
+   "world": "fulfilment centre pouch sorter carrying round coloured hat boxes",
+   "world_category": "warehouse_logistics",
+   "setting": "Above a charcoal epoxy floor, an overhead pouch sorter carries round coloured hat boxes in hanging pouches at staggered heights and sequences them into a size-sorted line for packing.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "cool LED high-bay light",
+    "hdri_hint": "indoor_industrial",
+    "time": "night shift, artificial"
+   },
+   "ground": {
+    "description": "charcoal grey epoxy warehouse floor",
+    "material_hint": "concrete",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle",
+     "archetype": "stone_puck",
+     "description": "round coloured hat box lid seen from above with a dark rim band",
+     "material_hint": "coated card in the element hue",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "none: the sorter rails run above and outside the frame",
+   "dressing": [
+    "stacked flat cartons beyond the floor edge",
+    "yellow safety rail outside the play area"
+   ],
+   "affordance": "Pouch sorters move each hanging pouch on its own powered carrier and route them past each other on staggered rails.",
+   "answer_preservation": "Each box top stays on its recovered disc track and size, so the final left-to-right order is the abstract answer.",
+   "distinct_from": "Only warehouse world here; unlike G-13's parcel robots the items hang from overhead carriers."
+  },
+  {
+   "index": 4,
+   "key": "g174_felt_mobile_studio",
+   "world": "kinetic mobile maker's studio with felt discs on overhead winch trolleys",
+   "world_category": "arts_crafts",
+   "setting": "Looking down on a black slate studio floor, round coloured wool-felt discs hang from motorised overhead winch trolleys at different heights while an artist's kinetic mobile rehearses its closing line-up.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool north-light studio daylight",
+    "hdri_hint": "indoor_studio_daylight",
+    "time": "day"
+   },
+   "ground": {
+    "description": "matte black slate studio floor",
+    "material_hint": "slate",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle",
+     "archetype": "coin_token",
+     "description": "round coloured wool-felt disc with a dark stitched edge",
+     "material_hint": "dense wool felt",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    }
+   ],
+   "structure_map": "none: the floor is the play area and trolley rails are out of frame above",
+   "dressing": [
+    "rolls of felt on a shelf beyond the floor",
+    "spools of fishing line on a side bench"
+   ],
+   "affordance": "Motorised winch trolleys move each hanging disc along programmed paths at different heights, so discs pass over one another.",
+   "answer_preservation": "Discs keep their recovered footprints and radii along the recovered tracks, so the sorted row is unchanged.",
+   "distinct_from": "Only artist-studio world here; unlike G-194's lobby kinetic table the pieces hang in air over a slate floor."
+  },
+  {
+   "index": 5,
+   "key": "g174_choco_bench_magnet_fondant",
+   "world": "chocolatier's tempering bench where magnet shuttles under the mat drag matte fondant discs into a size row",
+   "world_category": "kitchen_food",
+   "setting": "Straight down on a near-black rubber bench mat where matte coloured fondant discs of different diameters, each on a thin steel foil, glide across the mat and settle in one centred row, largest to smallest.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral 5000K colour-check panel, white, no warm tint and no glare",
+    "hdri_hint": "indoor_studio_neutral",
+    "time": "artificial neutral"
+   },
+   "ground": {
+    "description": "seamless near-black neutral rubber bench mat, matte, grain far finer than a disc edge, nothing printed on it",
+    "material_hint": "rubber",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle",
+     "archetype": "coin_token",
+     "description": "2 mm matte fondant disc rolled to its own diameter with a thin dark trim edge, steel foil beneath",
+     "material_hint": "opaque matte fondant, no glaze, no varnish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the bench mat itself, held near-black so the light grey and pale yellow discs separate from it in lightness",
+     "material_hint": "rubber",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none: the mat face is the play area and the magnet rails run below it",
+   "dressing": [
+    "marble slab and scrapers beyond the mat edge"
+   ],
+   "affordance": "Magnet shuttles on XY rails under the bench pull each steel-backed fondant disc along its own path at its own speed; the discs are sheet-thin, so one crossing another slides over it with no height stagger.",
+   "answer_preservation": "Every disc keeps its recovered footprint and radius in the single mat plane, so the final left-to-right order by size is the abstract answer.",
+   "distinct_from": "Only magnetic, in-plane world here: the existing five all suspend discs at staggered heights (lantern trolleys, optical traps, drones, pouches, winches), which is what the placement gate punished."
+  },
+  {
+   "index": 6,
+   "key": "g174_print_air_transfer_table",
+   "world": "print-finishing air-transfer table floating die-cut card discs into a size-ordered row",
+   "world_category": "workshop_industrial",
+   "setting": "Looking down on a near-black micro-perforated transfer deck where matte die-cut card discs of different diameters float on a thin air film and are steered into one centred row, largest to smallest, for a size-order proof.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even D50 5000K proofing light, neutral white, flat and glare-free",
+    "hdri_hint": "indoor_workshop_neutral",
+    "time": "artificial neutral"
+   },
+   "ground": {
+    "description": "matte near-black neutral plastic transfer deck, seamless in the play area, perforations far below disc-edge scale",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle",
+     "archetype": "coin_token",
+     "description": "die-cut uncoated card disc printed in its own hue with a thin dark cut edge",
+     "material_hint": "uncoated matte card, no varnish, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the transfer deck face, held near-black and low chroma so every disc hue stays far from it",
+     "material_hint": "plastic",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none: the deck face is the play area and the air plenum sits beneath it",
+   "dressing": [
+    "guillotine and stacked trimmed sheets beyond the deck edge"
+   ],
+   "affordance": "Vectored micro-jets in the plenum give each disc an air film and a lateral push along a programmed path; a floated disc rides the air escaping round another and crosses it without touching.",
+   "answer_preservation": "Each card disc holds its recovered footprint and radius in the deck plane, so the sorted row equals the abstract arrangement.",
+   "distinct_from": "Pneumatic in-plane transport, unlike the suspended carriers of the existing five and unlike domain 5's magnetic traction."
+  },
+  {
+   "index": 7,
+   "key": "g174_esd_platen_electrostatic",
+   "world": "electronics bench where a travelling electric field walks matte index discs across a steel platen",
+   "world_category": "electronics_tech",
+   "setting": "Top-down on a dark brushed-steel platen where matte coloured polymer index discs of several diameters slide across the surface and settle in one centred row from largest to smallest.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral 5000K bench light, white, no coloured indicators in frame",
+    "hdri_hint": "indoor_studio_neutral",
+    "time": "artificial neutral"
+   },
+   "ground": {
+    "description": "dark neutral brushed-steel platen, matte, grain far finer than a disc edge, no seams or markings",
+    "material_hint": "metal",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle",
+     "archetype": "coin_token",
+     "description": "1 mm matte polymer index disc with a thin dark rim, pigmented through, sized per element",
+     "material_hint": "opaque matte polymer, zero metallic, no clear coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the platen surface, held dark and near-neutral so pale discs clear the lightness bar",
+     "material_hint": "metal",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none: the platen face is the play area and the electrode film lies under its matte topcoat",
+   "dressing": [
+    "tray of empty carriers beyond the platen edge"
+   ],
+   "affordance": "A travelling-wave electrode film under the platen's matte topcoat grips each disc electrostatically and walks it along its path; sheet-thin discs pass over one another in contact.",
+   "answer_preservation": "Each disc stays on its recovered footprint and radius in the platen plane, so the final size order is unchanged.",
+   "distinct_from": "Electrostatic transport is a third mechanism, not domain 5's magnetic pull, domain 6's air film, or the overhead carriers of the existing five."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Light grey and yellow discs need a dark ground; any pale ground would lose them.",
+  "Hanging objects at staggered heights must be rendered orthographically or their apparent size will change the answer.",
+  "Overlap order during motion must be consistent with staggered heights or it reads as collision.",
+  "Two discs can share a hue in one sample, so tracking must use radius as well as colour."
+ ]
+}

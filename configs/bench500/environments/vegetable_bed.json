@@ -1,0 +1,199 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "vegetable_bed",
+ "catalogue_id": "N67",
+ "scale": {
+  "m_per_unit_nominal": 0.5,
+  "frame_m": [
+   2.05,
+   8.2
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Asphalt010",
+   "value_target_l": 20.0,
+   "roughness": 0.8,
+   "tile_m": 1.1,
+   "note": "dark loam (D) -- Asphalt010 (measured L* 28.0) tinted to L* 20, gain x0.55"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": "seed_tray",
+  "region": "seed_bed"
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "stripe_marks",
+   "on": "ground",
+   "side": "bottom",
+   "style": "hazard",
+   "width": 0.13,
+   "offset": 0.3,
+   "rgb": [
+    153,
+    149,
+    144
+   ],
+   "note": "a painted edge marking outside the play area"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:candle",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a dibber",
+   "radius": 0.053,
+   "height": 0.384,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:wood_block",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a seed packet",
+   "size": 0.24,
+   "height": 0.24
+  },
+  {
+   "model": "proc:rope",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a string line",
+   "length": 1.8,
+   "radius": 0.068
+  }
+ ],
+ "wear": [
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "farmland_overcast",
+   "citrus_orchard"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "garden_cane",
+  "seed_bed",
+  "seed_packet",
+  "seed_tray",
+  "sunflower_seed",
+  "watering_can"
+ ],
+ "mechanisms": [
+  {
+   "name": "gravity_slope",
+   "motions": [
+    "roll",
+    "settle"
+   ]
+  },
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "rest"
+   ]
+  },
+  {
+   "name": "wind_drift",
+   "motions": [
+    "drift",
+    "settle"
+   ]
+  },
+  {
+   "name": "seed_drill",
+   "motions": [
+    "straight",
+    "mark_drawn"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a raised bed with a sown grid (outdoor_nature). Scaffolded from the natural-2500 environment vocabulary; tone note 'D/M'."
+}

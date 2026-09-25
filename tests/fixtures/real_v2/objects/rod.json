@@ -1,0 +1,107 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "rod",
+ "name": "painted rod",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "rod_rail",
+  "recipe": "swept square along the line; matte",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "line|polyline|rect",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "line|polyline|rect",
+   "iou": 0.9,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "line|polyline|rect",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "side",
+  "nominal": 0.02,
+  "min": 0.01,
+  "max": 0.15,
+  "variability": "continuous"
+ },
+ "height_ratio": 1.0,
+ "colour": {
+  "colourable": true,
+  "region": "whole",
+  "visible_fraction": {
+   "top_down": 0.95,
+   "oblique_low": 0.93,
+   "side": 0.95
+  },
+  "finish": "matte",
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": false,
+  "overlap": "forbid"
+ },
+ "roles_ok": [
+  "static",
+  "structure"
+ ],
+ "envs": [
+  "workbench",
+  "theatre_stage",
+  "playground"
+ ],
+ "frame_m": [
+  0.2,
+  8.0
+ ],
+ "measured": {
+  "gate_version": "real-v2.0",
+  "tool": "fixture",
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": ""
+}

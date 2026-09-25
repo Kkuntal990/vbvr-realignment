@@ -1,0 +1,347 @@
+{
+ "schema": "bench500-card/v2",
+ "family": "O-22",
+ "split": "Out-of-Domain_50",
+ "generator": "O-22_construction_stack_data-generator",
+ "task": "The solver must rearrange lettered coloured blocks across three stack positions, moving only top blocks one at a time, to match the target arrangement in the fewest moves.",
+ "reasoning_type": "planning (blocks-world / minimum-move rearrangement)",
+ "tier": "T2",
+ "view": "side",
+ "elements": [
+  {
+   "id": "e_block",
+   "abstract": "lettered coloured square block (R Y G O B) moved in the CURRENT panel",
+   "rgb_hint": [
+    [
+     228,
+     84,
+     60
+    ],
+    [
+     228,
+     204,
+     12
+    ],
+    [
+     36,
+     204,
+     108
+    ],
+    [
+     228,
+     132,
+     36
+    ],
+    [
+     60,
+     156,
+     228
+    ]
+   ],
+   "shape_class": "square",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "3-4"
+  },
+  {
+   "id": "e_target_block",
+   "abstract": "identical lettered blocks stacked in the TARGET panel as the goal arrangement",
+   "rgb_hint": [
+    [
+     228,
+     84,
+     60
+    ],
+    [
+     228,
+     204,
+     12
+    ],
+    [
+     36,
+     204,
+     108
+    ],
+    [
+     228,
+     132,
+     36
+    ],
+    [
+     60,
+     156,
+     228
+    ]
+   ],
+   "shape_class": "square",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "3-4"
+  },
+  {
+   "id": "e_block_letter",
+   "abstract": "small dark letter printed on each block, moving with it",
+   "rgb_hint": [
+    60,
+    60,
+    60
+   ],
+   "shape_class": "text",
+   "role": "text_label",
+   "answer_bearing": false,
+   "count": "6-8"
+  },
+  {
+   "id": "e_platform",
+   "abstract": "thin grey base line under each panel's stack positions",
+   "rgb_hint": [
+    132,
+    132,
+    132
+   ],
+   "shape_class": "line",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "2"
+  },
+  {
+   "id": "e_divider",
+   "abstract": "thin light-grey vertical line between CURRENT and TARGET panels",
+   "rgb_hint": [
+    204,
+    204,
+    204
+   ],
+   "shape_class": "line",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_header_text",
+   "abstract": "small dark headers CURRENT and TARGET",
+   "rgb_hint": [
+    60,
+    60,
+    60
+   ],
+   "shape_class": "text",
+   "role": "text_label",
+   "answer_bearing": false,
+   "count": "2"
+  },
+  {
+   "id": "e_move_counter",
+   "abstract": "small grey 'Moves: N' counter that increments after each move",
+   "rgb_hint": [
+    108,
+    108,
+    132
+   ],
+   "shape_class": "text",
+   "role": "morphing",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_solved_text",
+   "abstract": "green 'Solved in N moves (Optimal: N)' text appearing at the end",
+   "rgb_hint": [
+    36,
+    156,
+    60
+   ],
+   "shape_class": "text",
+   "role": "annotation_answer",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "near-white panel background",
+   "rgb_hint": [
+    245,
+    246,
+    250
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "One top block at a time lifts, moves sideways and drops onto another stack, the counter increments, and a green solved message appears at the end; the target panel never changes.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Same-colour blocks appear in both panels, so tracks bind by panel side."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o22_workbench_wood_blocks",
+   "environment": "workbench",
+   "surface": "P",
+   "camera": "side",
+   "element_map": [
+    {
+     "element": "e_block",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": true,
+     "notes": "",
+     "object": "wood_block"
+    },
+    {
+     "element": "e_target_block",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "wood_block"
+    },
+    {
+     "element": "e_block_letter",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "decal_print"
+    },
+    {
+     "element": "e_divider",
+     "colour_rule": "free",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "rod"
+    },
+    {
+     "element": "e_header_text",
+     "colour_rule": "free",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "label_card"
+    },
+    {
+     "element": "e_move_counter",
+     "colour_rule": "free",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "label_card"
+    },
+    {
+     "element": "e_solved_text",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "printed_card"
+    }
+   ],
+   "structure_map": {
+    "e_platform": "bench_lip"
+   },
+   "description": "birch workbench, side view; gantry moves blocks",
+   "answer_preservation": "blocks keyframed on the recovered tracks",
+   "distinct_from": "domain 1 is theatre_stage / D"
+  },
+  {
+   "index": 1,
+   "key": "o22_stage_road_cases",
+   "environment": "theatre_stage",
+   "surface": "D",
+   "camera": "side",
+   "element_map": [
+    {
+     "element": "e_block",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": true,
+     "notes": "",
+     "object": "stage_crate"
+    },
+    {
+     "element": "e_target_block",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "stage_crate"
+    },
+    {
+     "element": "e_block_letter",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "decal_print"
+    },
+    {
+     "element": "e_divider",
+     "colour_rule": "free",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "rod"
+    },
+    {
+     "element": "e_header_text",
+     "colour_rule": "free",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "label_card"
+    },
+    {
+     "element": "e_move_counter",
+     "colour_rule": "free",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "label_card"
+    },
+    {
+     "element": "e_solved_text",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "led_sign"
+    }
+   ],
+   "structure_map": {
+    "e_platform": "deck_edge"
+   },
+   "description": "black stage deck, side view; fly bars",
+   "answer_preservation": "as domain 0",
+   "distinct_from": "domain 0 is workbench / P"
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Yellow and orange blocks are close in hue; warm arcade light and translucent ice must keep them apart.",
+  "Tiny letters and counter text must stay legible at 640x480 after printing on materials."
+ ],
+ "notes": "FIXTURE for tests/test_real_compile.py -- the pilot-cards builder writes the real pilot cards"
+}

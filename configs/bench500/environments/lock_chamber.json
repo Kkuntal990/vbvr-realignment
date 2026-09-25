@@ -1,0 +1,195 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "lock_chamber",
+ "catalogue_id": "N78",
+ "scale": {
+  "m_per_unit_nominal": 1.5,
+  "frame_m": [
+   6.15,
+   24.6
+  ]
+ },
+ "views": [
+  "top_down",
+  "side",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "side": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Marble006",
+   "value_target_l": 13.0,
+   "roughness": 0.4,
+   "tile_m": 2.6,
+   "note": "dark water in a stone chamber (D) -- Marble006 (measured L* 11.2) tinted to L* 13, gain x1.21"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "coping stones, a balance beam, a ladder recess"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "channel",
+   "on": "ground",
+   "sides": "bottom",
+   "width": 0.3,
+   "depth": 0.1,
+   "rgb": [
+    70,
+    70,
+    70
+   ],
+   "note": "an overflow channel along the near margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:bollard",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a windlass",
+   "radius": 0.132,
+   "height": 0.9,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:hoop",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a rope coil",
+   "radius": 0.0865,
+   "tube": 0.020759999999999997
+  },
+  {
+   "model": "proc:plate",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a lock gauge",
+   "radius": 0.08,
+   "height": 0.03
+  }
+ ],
+ "wear": [
+  "water_marks:margin",
+  "crack_decals:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "overcast_industrial_courtyard",
+   "docklands_01"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "bottle_crate",
+  "narrowboat_model"
+ ],
+ "mechanisms": [
+  {
+   "name": "current_drift",
+   "motions": [
+    "drift",
+    "rotate_about_point",
+    "settle"
+   ]
+  },
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "rest"
+   ]
+  },
+  {
+   "name": "buoyancy_rise",
+   "motions": [
+    "lift",
+    "settle"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a canal lock with the gates shut (water). Scaffolded from the natural-2500 environment vocabulary; tone note 'D'."
+}

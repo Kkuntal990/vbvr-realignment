@@ -1,0 +1,596 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-134",
+  "split": "In-Domain_50",
+  "generator": "G-134_select_next_figure_large_small_alternating_sequence_data-generator",
+  "task": "From a top row of three same-class shapes alternating big-small-big, circle the candidate in the bottom row that continues the pattern: the SMALL piece of the SAME shape class, rejecting a bigger same-class piece and a different-class piece (colour is irrelevant).",
+  "reasoning_type": "pattern induction (size alternation plus shape-class matching)",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_square_blue",
+      "abstract": "blue filled square piece (sequence or candidate); sizes 30 px small / 61 px big",
+      "rgb_hint": [
+        0,
+        0,
+        250
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "5 in 00000 (sequence 61/30/61 + candidates 30 answer, 61); 4 in 00002 (sequence 61/30/61 + 30 px answer); 0 in 00001/00003/00004"
+    },
+    {
+      "id": "e_disc_blue",
+      "abstract": "blue filled circle piece; sizes 30 / 61 / 81 px diameter",
+      "rgb_hint": [
+        0,
+        0,
+        250
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in 00000 (81 px candidate); 1 in 00001 (61 px, end of sequence); 2 in 00003 (61 and 81 px candidates); 5 in 00004 (sequence 61/30/61 + candidates 81, 30 answer); 0 in 00002"
+    },
+    {
+      "id": "e_triangle_blue",
+      "abstract": "blue filled apex-up triangle piece; sizes 30 / 61 / 81 px wide",
+      "rgb_hint": [
+        0,
+        0,
+        250
+      ],
+      "shape_class": "triangle",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "2 in 00002 (61 and 81 px candidates); 4 in 00003 (sequence 61/30/61 + 30 px answer); 1 in 00004 (61 px candidate); 0 in 00000/00001"
+    },
+    {
+      "id": "e_disc_red",
+      "abstract": "red filled circle piece (00001 only: 61 px sequence start, 30 px answer candidate, 81 px candidate)",
+      "rgb_hint": [
+        251,
+        0,
+        0
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "3 in 00001; 0 elsewhere"
+    },
+    {
+      "id": "e_triangle_red",
+      "abstract": "red filled apex-up triangle piece (00001 only: 61 px distractor candidate)",
+      "rgb_hint": [
+        251,
+        0,
+        0
+      ],
+      "shape_class": "triangle",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in 00001; 0 elsewhere"
+    },
+    {
+      "id": "e_disc_green",
+      "abstract": "green filled circle piece (00001 only: the 30 px small middle of the sequence)",
+      "rgb_hint": [
+        4,
+        252,
+        4
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in 00001; 0 elsewhere"
+    },
+    {
+      "id": "e_select_ring",
+      "abstract": "red selection ring (stroke ~8 px) centred on the answer candidate; appears at ~frame 4-5 as a point, radius grows linearly to 121 px outer diameter by ~frame 30, then holds",
+      "rgb_hint": [
+        251,
+        0,
+        0
+      ],
+      "shape_class": "ring",
+      "role": "annotation_answer",
+      "answer_bearing": true,
+      "count": "1 per sample (left candidate in 00000, middle in 00001/00002/00003, right in 00004)"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "1024x1024, 30 fps, 60 frames, near-white ground (252,252,252). Six pieces are static in every frame: the sequence row at y~256 (x 256/512/768; 61, 30, 61 px) and the candidate row at y~768 (one 30 px answer of the sequence's class, one 61 px and one 81 px distractor). From about frame 4-5 a red ring (stroke ~8 px) appears as a point at the answer's centre and its radius grows linearly (~2 px/frame) to an outer diameter of 121 px by about frame 30, drawn over the answer piece while smaller than it; it then holds unchanged to the last frame. Nothing moves, recolours or vanishes.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "annulus_fit: fit the red ring per frame as fixed centre + growing radius + constant ~8 px stroke instead of a free polygon",
+      "amodal_static: the answer piece is overdrawn by the small ring during ~frames 5-16, so pin it to its frame-0 footprint as a static layer rather than a morphing track",
+      "same_colour_split: in 00001 the red ring overlaps the red 30 px answer disc (identical RGB), so connectivity merges them; split using the annulus fit and the frame-0 disc mask",
+      "size/row labels (informational): rows y~256 sequence vs y~768 candidates, size classes 30/61/81 px, for review and gates"
+    ],
+    "notes": "Shapes are pure RGB (blue 0,0,250; red 251,0,0; green 4,252,4) with thin antialiased edges; triangles are apex up. Binding is by colour + shape class, which is exactly how the elements are split (6 piece elements + 1 ring). Measured on 00000: no red before frame 4, ring radius 0.7-7.9 at f6, 52-61 from f30 on; blue pixel count dips f6-f15 and recovers."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g134_libs_coupon_stage",
+      "world": "corrosion-testing lab: coupons on a benchtop LIBS sampling stage",
+      "world_category": "lab_science",
+      "setting": "Materials lab running a coating study: anodised test coupons sit on the open sampling stage of a benchtop LIBS analyser, the reference coupons in a big-small-big row at the back and three candidate coupons in front; before firing, the analyser's galvo traces its red aiming laser as a circle opening around the coupon it will sample next. Frame spans ~30 cm (coupons ~9-24 mm).",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool diffuse LED lab ceiling panels, even, low shadows",
+        "hdri_hint": "vintage_measuring_lab",
+        "time": "day"
+      },
+      "ground": {
+        "description": "light grey bead-blasted aluminium sampling-stage plate, fine matte grain",
+        "material_hint": "metal (Metal032, roughness >= 0.6)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "archetype": "tile",
+          "description": "square blue-anodised aluminium test coupon",
+          "material_hint": "3 mm aluminium with a dyed blue anodic finish, bead-blasted matte (no glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "square footprint, bevel <= 1 px so the 30 px and 61 px size classes stay distinct"
+        },
+        {
+          "element": "e_disc_blue",
+          "archetype": "coin_token",
+          "description": "round blue-anodised aluminium test coupon",
+          "material_hint": "3 mm aluminium with a dyed blue anodic finish, bead-blasted matte (no glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "round footprint, fillet <= 1 px; same object type for every hue"
+        },
+        {
+          "element": "e_triangle_blue",
+          "archetype": "tile",
+          "description": "triangular blue-anodised aluminium test coupon",
+          "material_hint": "3 mm aluminium with a dyed blue anodic finish, bead-blasted matte (no glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "flat top, vertical sides, apex up as recovered, so the top-down footprint is the recovered triangle"
+        },
+        {
+          "element": "e_disc_red",
+          "archetype": "coin_token",
+          "description": "round red-anodised aluminium test coupon",
+          "material_hint": "3 mm aluminium with a dyed red anodic finish, bead-blasted matte (no glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "round footprint, fillet <= 1 px; same object type for every hue"
+        },
+        {
+          "element": "e_triangle_red",
+          "archetype": "tile",
+          "description": "triangular red-anodised aluminium test coupon",
+          "material_hint": "3 mm aluminium with a dyed red anodic finish, bead-blasted matte (no glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "flat top, vertical sides, apex up as recovered, so the top-down footprint is the recovered triangle"
+        },
+        {
+          "element": "e_disc_green",
+          "archetype": "coin_token",
+          "description": "round green-anodised aluminium test coupon",
+          "material_hint": "3 mm aluminium with a dyed green anodic finish, bead-blasted matte (no glare)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "round footprint, fillet <= 1 px; same object type for every hue"
+        },
+        {
+          "element": "e_select_ring",
+          "archetype": "custom:projected_light_ring",
+          "description": "red aiming circle traced by the galvo of a benchtop laser-induced breakdown spectroscopy (LIBS) sampler around the coupon to analyse next",
+          "material_hint": "emissive red 650 nm aiming-laser line, constant width, crisp edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "projected light, not paint: emissive film conformed onto the top surfaces from directly above (+0.5 mm), rebuilt per frame from the fitted annulus track, so while the radius is below the answer piece's half-width (frames ~5-16) it lies ON the piece top and is never hidden under it; constant ~8 px stroke at every radius, bloom <= 2 px"
+        }
+      ],
+      "structure_map": "no static structure; the analyser housing, interlock door and stage edge stay outside the play area",
+      "dressing": [
+        "grey analyser housing edge with its closed interlock door frame at the top border",
+        "stainless tweezers and a clear sample bag of spare coupons at a corner",
+        "grey desiccator jar on the bench beyond the stage",
+        "black cable duct along the bench back edge"
+      ],
+      "affordance": "Coupons lie still on a level stage and nothing touches them; a galvo-steered aiming laser draws a fixed-width line, so the software can open the aiming circle from a point to any radius around the coupon it is about to sample.",
+      "answer_preservation": "Every coupon keeps its recovered footprint, hue, shape class and 30/61/81 px size class, so the big-small-big row and the candidates are unchanged; the aiming circle follows the recovered annulus track and ends around the same small same-shape coupon.",
+      "distinct_from": "Only analytical-lab world in the family, metal stage; not G-21 lab_scanner, O-18 optical_bench, G-39's powder-dosing station or G-138's sign-shop marking laser (that one burns marks; this beam only aims)."
+    },
+    {
+      "index": 1,
+      "key": "g134_leather_nesting_projector",
+      "world": "leather-goods workshop with a projection nesting table",
+      "world_category": "arts_crafts",
+      "setting": "Small leather-goods workshop: dyed leather pieces for a patchwork bag are laid on the felt-covered cutting table, the big-small-big panel sequence already placed along the back and three cut pieces offered in front; the ceiling nesting projector the workshop uses to project cutting outlines onto hides rings the next piece. Frame spans ~1 m (pieces ~3-8 cm).",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "soft north-window daylight with the blinds half down so the projection reads",
+        "hdri_hint": "art_studio",
+        "time": "day"
+      },
+      "ground": {
+        "description": "mid-grey wool felt table cover pulled flat, fine fibre texture",
+        "material_hint": "fabric (Fabric034)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "archetype": "tile",
+          "description": "square blue vegetable-tanned leather piece",
+          "material_hint": "2 mm aniline-dyed blue leather, smooth grain side up, clean burnished cut edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "square footprint, bevel <= 1 px so the 30 px and 61 px size classes stay distinct"
+        },
+        {
+          "element": "e_disc_blue",
+          "archetype": "tile",
+          "description": "round blue leather piece",
+          "material_hint": "2 mm aniline-dyed blue leather, smooth grain side up, clean burnished cut edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "round footprint, fillet <= 1 px; same object type for every hue"
+        },
+        {
+          "element": "e_triangle_blue",
+          "archetype": "tile",
+          "description": "triangular blue leather gusset piece",
+          "material_hint": "2 mm aniline-dyed blue leather, smooth grain side up, clean burnished cut edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "flat top, vertical sides, apex up as recovered, so the top-down footprint is the recovered triangle"
+        },
+        {
+          "element": "e_disc_red",
+          "archetype": "tile",
+          "description": "round red leather piece",
+          "material_hint": "2 mm aniline-dyed red leather, smooth grain side up, clean burnished cut edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "round footprint, fillet <= 1 px; same object type for every hue"
+        },
+        {
+          "element": "e_triangle_red",
+          "archetype": "tile",
+          "description": "triangular red leather gusset piece",
+          "material_hint": "2 mm aniline-dyed red leather, smooth grain side up, clean burnished cut edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "flat top, vertical sides, apex up as recovered, so the top-down footprint is the recovered triangle"
+        },
+        {
+          "element": "e_disc_green",
+          "archetype": "tile",
+          "description": "round green leather piece",
+          "material_hint": "2 mm aniline-dyed green leather, smooth grain side up, clean burnished cut edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "round footprint, fillet <= 1 px; same object type for every hue"
+        },
+        {
+          "element": "e_select_ring",
+          "archetype": "custom:projected_light_ring",
+          "description": "red ring cast by the cutting table's ceiling nesting projector around the next piece to stitch",
+          "material_hint": "emissive red projected light, sharp focus, falls on felt and leather alike",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "projected light, not paint: emissive film conformed onto the top surfaces from directly above (+0.5 mm), rebuilt per frame from the fitted annulus track, so while the radius is below the answer piece's half-width (frames ~5-16) it lies ON the piece top and is never hidden under it; constant ~8 px stroke at every radius, bloom <= 2 px"
+        }
+      ],
+      "structure_map": "no static structure; the table edge and the projector bracket stay outside the play area",
+      "dressing": [
+        "undyed natural leather hide rolled at the far edge",
+        "steel round knife and a wooden edge slicker beyond the side margin",
+        "spool of cream waxed thread and a steel stitching awl",
+        "grey cork-backed steel ruler along the border"
+      ],
+      "affordance": "Leather pieces lie flat and still on felt; a nesting projector is a digital projector that redraws its image every frame at a fixed stroke width, so a ring can start at a point and widen around one piece while nothing moves.",
+      "answer_preservation": "Each piece is cut to its recovered footprint and dyed its recovered hue at its 30/61/81 px size, so the alternation and shape class are unchanged; the projected ring follows the recovered annulus track to the same small same-shape piece.",
+      "distinct_from": "Only leathercraft world; not the quilting/appliqué tables of G-25, not O-17 tie_dye_fabric or O-65 grey_felt (plain ground), and not G-29's marquetry laser engraver."
+    },
+    {
+      "index": 2,
+      "key": "g134_orthotics_pad_bench",
+      "world": "hospital orthotics workshop fitting bench",
+      "world_category": "medical_care",
+      "setting": "Hospital orthotics workshop: colour-coded EVA foam pads for an insole prescription are laid on the white fitting bench, the prescribed big-small-big sequence along the back and three stock pads in front; the ceiling work-instruction projector rings the pad to glue next. Frame spans ~60 cm (pads ~2-5 cm).",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright neutral clinical LED panels with daylight from a side window, soft shadows",
+        "hdri_hint": "hospital_room_2",
+        "time": "day"
+      },
+      "ground": {
+        "description": "white high-pressure-laminate bench top, faint matte texture",
+        "material_hint": "plastic (Plastic010, white, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "archetype": "block",
+          "description": "square blue EVA foam orthotic heel pad",
+          "material_hint": "closed-cell blue EVA foam, fine matte skin, clean ground edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "square footprint, bevel <= 1 px so the 30 px and 61 px size classes stay distinct"
+        },
+        {
+          "element": "e_disc_blue",
+          "archetype": "stone_puck",
+          "description": "round blue EVA foam metatarsal pad",
+          "material_hint": "closed-cell blue EVA foam, fine matte skin, clean ground edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "round footprint, fillet <= 1 px; same object type for every hue"
+        },
+        {
+          "element": "e_triangle_blue",
+          "archetype": "prism",
+          "description": "triangular blue EVA foam wedge pad",
+          "material_hint": "closed-cell blue EVA foam, fine matte skin, clean ground edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "flat top, vertical sides, apex up as recovered, so the top-down footprint is the recovered triangle"
+        },
+        {
+          "element": "e_disc_red",
+          "archetype": "stone_puck",
+          "description": "round red EVA foam metatarsal pad",
+          "material_hint": "closed-cell red EVA foam, fine matte skin, clean ground edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "round footprint, fillet <= 1 px; same object type for every hue"
+        },
+        {
+          "element": "e_triangle_red",
+          "archetype": "prism",
+          "description": "triangular red EVA foam wedge pad",
+          "material_hint": "closed-cell red EVA foam, fine matte skin, clean ground edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "flat top, vertical sides, apex up as recovered, so the top-down footprint is the recovered triangle"
+        },
+        {
+          "element": "e_disc_green",
+          "archetype": "stone_puck",
+          "description": "round green EVA foam metatarsal pad",
+          "material_hint": "closed-cell green EVA foam, fine matte skin, clean ground edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "round footprint, fillet <= 1 px; same object type for every hue"
+        },
+        {
+          "element": "e_select_ring",
+          "archetype": "custom:projected_light_ring",
+          "description": "red ring from the orthotics bench's ceiling work-instruction projector around the pad to fit next",
+          "material_hint": "emissive red projected light, constant stroke, crisp edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "projected light, not paint: emissive film conformed onto the top surfaces from directly above (+0.5 mm), rebuilt per frame from the fitted annulus track, so while the radius is below the answer piece's half-width (frames ~5-16) it lies ON the piece top and is never hidden under it; constant ~8 px stroke at every radius, bloom <= 2 px"
+        }
+      ],
+      "structure_map": "no static structure; bench edge and the grinder hood stay outside the play area",
+      "dressing": [
+        "grey belt grinder hood beyond the top border",
+        "blank white foot-outline cards (no text) at a corner",
+        "stainless shears and a grey contact-adhesive tin with its lid on",
+        "stack of plain grey EVA sheet offcuts outside the play area"
+      ],
+      "affordance": "Foam pads rest still on a level bench; a work-instruction projector draws a fixed-width ring of any radius, so the highlight can open from the pad centre and hold without touching anything.",
+      "answer_preservation": "Each pad keeps its recovered footprint, hue, shape class and size class, so the prescription row and the candidates are unchanged; the ring follows the recovered annulus track and ends around the same small same-shape pad.",
+      "distinct_from": "Only clinical workshop world; not G-43's occupational-therapy apartment, G-16's sample-transport deck or G-39's pharmacy verifier."
+    },
+    {
+      "index": 3,
+      "key": "g134_psych_lab_attribute_blocks",
+      "world": "cognitive-psychology testing room with attribute blocks",
+      "world_category": "office_school",
+      "setting": "University cognitive-psychology testing room between sessions: a pattern-completion task is set out with plastic attribute blocks on the testing table, the big-small-big pattern along the back and three blocks offered in front; the ceiling projector used for feedback rings the block that continues the pattern, as it does after a participant's trial. Frame spans ~60 cm (blocks ~2-6 cm).",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "dim neutral ceiling LEDs with blinds closed so the feedback projection reads",
+        "hdri_hint": "vintage_measuring_lab",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "matte light-grey laminate testing table, faint speckle",
+        "material_hint": "plastic (Plastic010, light grey, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "archetype": "block",
+          "description": "square blue plastic attribute block",
+          "material_hint": "moulded blue polystyrene, satin, 8 mm thick, no embossed legend",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "square footprint, bevel <= 1 px so the 30 px and 61 px size classes stay distinct"
+        },
+        {
+          "element": "e_disc_blue",
+          "archetype": "stone_puck",
+          "description": "round blue plastic attribute block",
+          "material_hint": "moulded blue polystyrene, satin, 8 mm thick, no embossed legend",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "round footprint, fillet <= 1 px; same object type for every hue"
+        },
+        {
+          "element": "e_triangle_blue",
+          "archetype": "prism",
+          "description": "triangular blue plastic attribute block",
+          "material_hint": "moulded blue polystyrene, satin, 8 mm thick, no embossed legend",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "flat top, vertical sides, apex up as recovered, so the top-down footprint is the recovered triangle"
+        },
+        {
+          "element": "e_disc_red",
+          "archetype": "stone_puck",
+          "description": "round red plastic attribute block",
+          "material_hint": "moulded red polystyrene, satin, 8 mm thick, no embossed legend",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "round footprint, fillet <= 1 px; same object type for every hue"
+        },
+        {
+          "element": "e_triangle_red",
+          "archetype": "prism",
+          "description": "triangular red plastic attribute block",
+          "material_hint": "moulded red polystyrene, satin, 8 mm thick, no embossed legend",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "flat top, vertical sides, apex up as recovered, so the top-down footprint is the recovered triangle"
+        },
+        {
+          "element": "e_disc_green",
+          "archetype": "stone_puck",
+          "description": "round green plastic attribute block",
+          "material_hint": "moulded green polystyrene, satin, 8 mm thick, no embossed legend",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "round footprint, fillet <= 1 px; same object type for every hue"
+        },
+        {
+          "element": "e_select_ring",
+          "archetype": "custom:projected_light_ring",
+          "description": "red feedback ring cast by the testing room's ceiling projector around the block that continues the pattern",
+          "material_hint": "emissive red projected light, constant stroke, crisp edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "projected light, not paint: emissive film conformed onto the top surfaces from directly above (+0.5 mm), rebuilt per frame from the fitted annulus track, so while the radius is below the answer piece's half-width (frames ~5-16) it lies ON the piece top and is never hidden under it; constant ~8 px stroke at every radius, bloom <= 2 px"
+        }
+      ],
+      "structure_map": "no static structure; the table edge and the response keypad stay outside the play area",
+      "dressing": [
+        "grey response keypad with blank keys beyond the top border",
+        "closed grey storage box of spare blocks at a corner",
+        "black camera tripod foot at the frame edge",
+        "blank white record sheets face down outside the play area"
+      ],
+      "affordance": "Attribute blocks lie still on a level table; the feedback projector is a digital projector drawing a fixed-width ring at any radius, so the ring can open from a point around one block without moving it.",
+      "answer_preservation": "Each block sits on its recovered footprint with its hue, shape class and 30/61/81 px size, so the pattern and the candidates are unchanged; the ring follows the recovered annulus track to the same small same-shape block.",
+      "distinct_from": "Only research-lab testing room in the family; not G-39's maths lesson on an interactive table, G-29's design-sprint callout, G-43's dollhouse play projector or O-24 classroom_blocks."
+    },
+    {
+      "index": 4,
+      "key": "g134_soap_boutique_projector",
+      "world": "handmade soap boutique display table",
+      "world_category": "retail_market",
+      "setting": "a feature display where soap pieces are arranged big-small-big in a row with three pieces offered below; the boutique's ceiling accent projector (a small digital projector used for projection-mapped window and table displays) rings the featured bar",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "neutral 3500 K shop downlights at low level so the projection reads; no warm tungsten cast on the blues",
+        "hdri_hint": "gear_store",
+        "time": "day"
+      },
+      "ground": {
+        "description": "undyed oatmeal linen cloth smoothed over the display table",
+        "material_hint": "fabric (Fabric016, matte linen)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "archetype": "block",
+          "description": "blue handmade square soap bar",
+          "material_hint": "opaque milled soap, clay-tinted saturated blue, soft matte surface",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "square footprint, small bevel only (keep the 30 vs 61 px size classes distinct)."
+        },
+        {
+          "element": "e_disc_blue",
+          "archetype": "stone_puck",
+          "description": "blue round soap cake with a rounded edge",
+          "material_hint": "opaque milled soap, saturated blue",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "round footprint, small fillet only."
+        },
+        {
+          "element": "e_triangle_blue",
+          "archetype": "prism",
+          "description": "blue triangular soap wedge",
+          "material_hint": "opaque milled soap, saturated blue",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "flat top, straight vertical sides, apex up as recovered, so the top-down footprint stays the recovered triangle."
+        },
+        {
+          "element": "e_disc_red",
+          "archetype": "stone_puck",
+          "description": "red round soap cake with a rounded edge",
+          "material_hint": "opaque milled soap, saturated red",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "same object type as the blue circle piece; only the hue differs."
+        },
+        {
+          "element": "e_triangle_red",
+          "archetype": "prism",
+          "description": "red triangular soap wedge",
+          "material_hint": "opaque milled soap, saturated red",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "flat top, straight vertical sides, apex up as recovered, so the top-down footprint stays the recovered triangle."
+        },
+        {
+          "element": "e_disc_green",
+          "archetype": "stone_puck",
+          "description": "green round soap cake with a rounded edge",
+          "material_hint": "opaque milled soap, saturated green",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "same object type as the other circle pieces; only the hue differs."
+        },
+        {
+          "element": "e_select_ring",
+          "archetype": "custom:projected_light_ring",
+          "description": "red ring drawn by the ceiling accent projector around the featured bar",
+          "material_hint": "emissive red projected light, constant stroke, crisp edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "projected light, not paint: emissive film conformed onto the top surfaces from directly above (+0.5 mm), rebuilt per frame from the fitted annulus track, so while the radius is below the answer piece's half-width (frames ~5-16) it lies ON the piece top and is never hidden under it; constant ~8 px stroke at every radius, bloom <= 2 px"
+        }
+      ],
+      "structure_map": "no static structure; the table edge and the cloth hem stay outside the play area",
+      "dressing": [
+        "stack of kraft-paper wrapped soap bars beyond the top border",
+        "spool of jute twine and a bamboo soap dish at a corner",
+        "kraft paper gift bags leaning at the far edge",
+        "blank cream price cards on a small wooden easel outside the play area"
+      ],
+      "affordance": "Soap bars rest still on a cloth-covered table, and a digital accent projector redraws its image every frame at a fixed stroke width, so the highlight ring can open from a point to any size without touching a bar (a zoomed gobo would scale its stroke with the radius, which the abstract ring does not do).",
+      "answer_preservation": "Each bar keeps its recovered footprint, hue, shape class and size class, so the alternation and the candidates are unchanged; the projected ring follows the recovered annulus track and ends around the same small same-shape bar.",
+      "distinct_from": "Only retail world in the family, linen ground; not G-12 market_stalls/vending_machine/chocolate_box, O-24 chocolate_bars, or G-43's furniture-showroom gobo floor."
+    }
+  ],
+  "plugin": {
+    "needed": true,
+    "reason": "Recovery: the growing red ring overdraws the answer piece for ~10 frames (and merges with the same-RGB red answer disc in 00001), so the extractor needs an annulus fit for the ring and an amodal static footprint for the occluded piece. Render: custom:projected_light_ring (shared with G-131) - a ground decal would be hidden under the answer piece while the ring is smaller than it."
+  },
+  "risks": [
+    "Frames ~5-16: the ring radius is smaller than the answer piece; it must render as projected light conformed onto the piece top (custom:projected_light_ring), never as a ground decal hidden under the piece.",
+    "Red projected light on a blue piece reads dark rather than red during those frames; gates should judge ring hue on the ground part of the ring only.",
+    "The 30 px small pieces must stay clearly smaller than 61 px pieces after bevels, fillets, cloth fraying and contact shadows; keep heights low and shadows soft.",
+    "oblique_low tilt stays small (<= 8 deg); the two oblique domains (leather, soap) use flat/low pieces so no side face or shadow covers a neighbour or the ring.",
+    "AgX and warm lighting desaturate blue/red/green; keep_hue must hold saturation so colour-keyed evaluator detectors still find blue/red pieces and the red ring.",
+    "Dressing must contain no saturated red, blue or green objects of piece size near the play area, or they read as extra candidates.",
+    "Projection contrast in the daylight leather workshop and the lab may be weak; raise projector/laser emission rather than adding glare over the play area.",
+    "T3 family (abstract size-alternation relation): naturalisation is predicted not to help, so this card doubles as a negative control; any gain signals a pipeline confound."
+  ]
+}

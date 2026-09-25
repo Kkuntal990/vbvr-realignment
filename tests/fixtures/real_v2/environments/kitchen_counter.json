@@ -1,0 +1,102 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "kitchen_counter",
+ "place": "worktop",
+ "scale": {
+  "m_per_unit_nominal": 0.15,
+  "frame_m": [
+   0.3,
+   1.5
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.6,
+  "rim": 0.4,
+  "surround_pbr": "Tiles138"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Marble006",
+   "value_target_l": 11,
+   "roughness": 0.6,
+   "tile_m": 2.6
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    236,
+    232,
+    226
+   ],
+   "value_target_l": 88,
+   "roughness": 0.5,
+   "variation": 0.04
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface"
+ },
+ "structure_bindings": {
+  "rect|line": "bench_lip",
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "bottom",
+   "width": 0.3,
+   "height": 0.05,
+   "rgb": [
+    200,
+    196,
+    190
+   ],
+   "note": "tray lip"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:cup",
+   "on": "surround",
+   "anchor": "corner",
+   "radius": 0.25,
+   "note": "mug"
+  }
+ ],
+ "wear": [],
+ "lighting": {
+  "hdri_hints": [
+   "hospital_room_2",
+   "leadenhall_market"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "cookie_kit",
+  "donut",
+  "hoop"
+ ],
+ "mechanisms": [],
+ "drop_rules": [],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ }
+}

@@ -1,0 +1,199 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "air_hockey_table",
+ "catalogue_id": "E11",
+ "scale": {
+  "m_per_unit_nominal": 0.25,
+  "frame_m": [
+   0.8,
+   2.5
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.9,
+  "rim": 0.3,
+  "surround_pbr": "Tiles138"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Plastic012A",
+   "value_target_l": 15,
+   "roughness": 0.5,
+   "tile_m": 2.4
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    232,
+    232,
+    232
+   ],
+   "value_target_l": 92,
+   "roughness": 0.45,
+   "normal_from": null,
+   "variation": 0.02,
+   "note": "white laminated top; air holes are sub-pixel and omitted"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": "table_rail",
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.18,
+   "height": 0.12,
+   "rgb": [
+    30,
+    30,
+    32
+   ],
+   "note": "cabinet rail"
+  },
+  {
+   "type": "channel",
+   "on": "board",
+   "sides": "top,bottom",
+   "width": 0.9,
+   "depth": 0.12,
+   "rgb": [
+    24,
+    24,
+    26
+   ],
+   "note": "goal slots cut in the short-end rails"
+  },
+  {
+   "type": "rod",
+   "on": "board",
+   "side": "top",
+   "length": 6.0,
+   "radius": 0.02,
+   "rgb": [
+    236,
+    236,
+    232
+   ],
+   "emissive": true,
+   "emission_k": 5000,
+   "note": "neutral-white LED strip along the rail top"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "top_margin",
+   "radius": 0.3,
+   "height": 0.15,
+   "rgb": [
+    200,
+    60,
+    60
+   ],
+   "drop_rule": "answer_hue_within_deg:[0,20]",
+   "note": "mallet (cup + peg)"
+  },
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "bottom_margin",
+   "radius": 0.3,
+   "height": 0.15,
+   "rgb": [
+    60,
+    80,
+    200
+   ],
+   "drop_rule": "answer_hue_within_deg:[230,20]",
+   "note": "second mallet"
+  },
+  {
+   "model": "proc:cardboard_box",
+   "on": "surround",
+   "anchor": "right_margin",
+   "size": [
+    0.9,
+    0.5,
+    0.35
+   ],
+   "rgb": [
+    40,
+    40,
+    44
+   ],
+   "note": "scoreboard box"
+  }
+ ],
+ "wear": [
+  "puck_scuff_arcs:play_edge",
+  "coin_panel:beyond_board"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "abandoned_games_room_02",
+   "gear_store"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "evening",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "billiard_ball",
+  "chalk_arrow",
+  "chalk_dot",
+  "hockey_puck",
+  "led_dot",
+  "led_line",
+  "led_ring",
+  "light_pool",
+  "marker_trail",
+  "plain_ball",
+  "table_rail",
+  "tape_strip"
+ ],
+ "mechanisms": [
+  {
+   "name": "air_film_glide",
+   "motions": [
+    "straight",
+    "reflect",
+    "rest"
+   ]
+  },
+  {
+   "name": "puck_launcher",
+   "motions": [
+    "straight"
+   ]
+  },
+  {
+   "name": "goal_return",
+   "motions": [
+    "vanish_at_edge",
+    "appear_at_edge"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "E11. Cabinet is 0.9 units tall; the P top is the pilot O-15 B surface."
+}

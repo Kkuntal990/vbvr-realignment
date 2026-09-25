@@ -1,0 +1,209 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "forest_floor",
+ "catalogue_id": "N69",
+ "scale": {
+  "m_per_unit_nominal": 0.6,
+  "frame_m": [
+   2.46,
+   9.84
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Asphalt010",
+   "value_target_l": 20.0,
+   "roughness": 0.8,
+   "tile_m": 1.1,
+   "note": "leaf litter (a texture hazard) with a sawn stump face (M\u2013P) as the play plane -- Asphalt010 (measured L* 28.0) tinted to L* 20, gain x0.55"
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    220,
+    218,
+    214
+   ],
+   "value_target_l": 87.1,
+   "roughness": 0.55,
+   "variation": 0.04,
+   "note": "leaf litter (a texture hazard) with a sawn stump face (M\u2013P) as the play plane -- flat at the class target; relief from Wood051",
+   "normal_from": "Wood051"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "trunks, ferns, a fallen limb"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "stripe_marks",
+   "on": "ground",
+   "side": "bottom",
+   "style": "hazard",
+   "width": 0.13,
+   "offset": 0.3,
+   "rgb": [
+    153,
+    149,
+    144
+   ],
+   "note": "a painted edge marking outside the play area"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a hand axe",
+   "length": 1.2,
+   "radius": 0.045
+  },
+  {
+   "model": "proc:cardboard_box",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a basket",
+   "size": 0.583,
+   "height": 0.583,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:mug",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a flask",
+   "radius": 0.068,
+   "height": 0.15
+  }
+ ],
+ "wear": [
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "eilenriede_labyrinth",
+   "citrus_orchard"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "plain_ball",
+  "wood_block",
+  "chalk_dot",
+  "rod"
+ ],
+ "mechanisms": [
+  {
+   "name": "gravity_slope",
+   "motions": [
+    "roll",
+    "settle"
+   ]
+  },
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "rest"
+   ]
+  },
+  {
+   "name": "wind_drift",
+   "motions": [
+    "drift",
+    "settle"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a clearing of leaf litter and a stump (outdoor_nature). Scaffolded from the natural-2500 environment vocabulary; tone note 'M'."
+}

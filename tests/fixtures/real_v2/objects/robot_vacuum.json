@@ -1,0 +1,106 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "robot_vacuum",
+ "name": "robot vacuum",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "stone_puck",
+  "recipe": "cylinder + bumper; matte lid",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "disc",
+   "iou": 0.97,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "disc",
+   "iou": 0.93,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "rect",
+   "iou": 0.9,
+   "aspect": [
+    3.5,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "diameter",
+  "nominal": 0.33,
+  "min": 0.32,
+  "max": 0.35,
+  "variability": "fixed"
+ },
+ "height_ratio": 0.28,
+ "colour": {
+  "colourable": true,
+  "region": "lid",
+  "visible_fraction": {
+   "top_down": 0.9,
+   "oblique_low": 0.85,
+   "side": 0.5
+  },
+  "finish": "matte",
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "turn_in_place",
+ "symmetry": 0,
+ "dynamics": {
+  "overlap": "forbid",
+  "turn_in_place": true
+ },
+ "roles_ok": [
+  "mover",
+  "static"
+ ],
+ "envs": [
+  "living_room_floor",
+  "warehouse_floor"
+ ],
+ "frame_m": [
+  1.5,
+  6.0
+ ],
+ "measured": {
+  "gate_version": "real-v2.0",
+  "tool": "fixture",
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": ""
+}

@@ -1,0 +1,212 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "chem_bench",
+ "catalogue_id": "N88",
+ "scale": {
+  "m_per_unit_nominal": 0.12,
+  "frame_m": [
+   0.492,
+   1.968
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "RubberTiles"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Leather026",
+   "value_target_l": 11.0,
+   "roughness": 0.55,
+   "tile_m": 1.1,
+   "note": "white epoxy resin benchtop (P) -- Leather026 (measured L* 8.8) tinted to L* 11, gain x1.29"
+  },
+  "P": {
+   "pbr": "Terrazzo004",
+   "value_target_l": 87.0,
+   "roughness": 0.5,
+   "tile_m": 2.0,
+   "note": "white epoxy resin benchtop (P) -- Terrazzo004 (measured L* 86.1) tinted to L* 87, gain x1.03"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "a fume hood sash, a reagent shelf, a services spine"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "ticks",
+   "on": "board",
+   "sides": "left,right",
+   "width": 0.04,
+   "length": 0.35,
+   "pitch": 0.8,
+   "rgb": [
+    176,
+    176,
+    176
+   ],
+   "note": "a graduated scale along the plane's edge"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:bollard",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a clamp stand",
+   "radius": 0.165,
+   "height": 0.9,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a wash bottle",
+   "radius": 0.338,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:plate",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a tile pad",
+   "radius": 0.375,
+   "height": 0.03
+  }
+ ],
+ "wear": [
+  "paint_drips:surround",
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "vintage_measuring_lab",
+   "hospital_room_2"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "beaker",
+  "funnel",
+  "gauge_needle",
+  "lcd_readout",
+  "manometer",
+  "measuring_cylinder",
+  "petri_dish",
+  "siphon_coffee",
+  "star_anise",
+  "sugar_cube",
+  "syringe",
+  "test_tube"
+ ],
+ "mechanisms": [
+  {
+   "name": "micrometer_stage",
+   "motions": [
+    "straight",
+    "rest"
+   ]
+  },
+  {
+   "name": "pipette_robot",
+   "motions": [
+    "lift",
+    "place"
+   ]
+  },
+  {
+   "name": "magnetic_stirrer_bed",
+   "motions": [
+    "any_planar"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a resin bench with a stand and clamps (lab_technical). Scaffolded from the natural-2500 environment vocabulary; tone note 'P/D'."
+}

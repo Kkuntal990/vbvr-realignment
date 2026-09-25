@@ -1,0 +1,155 @@
+# bench500 RE-SEED render lane (2026-09-15).  The first five domains of 109 samples all
+# failed their gates; docs/bench500-reseed-constraints.md turned the measured failures into
+# hard constraints and 44 families gained corrective domains 5..7.  This job renders only
+# those 327 units (109 samples x 3 domains) from units-reseed/reseedreseed.json, against the
+# reseed-20260916a source snapshot so a later production change cannot alter it mid-run.
+#
+# Honest expectation, from the packet diagnostics: colour and visibility are domain-controlled
+# and should improve; placement and presence read near-identical values across five unrelated
+# worlds in most of these samples, which is a plan/instrument defect a new domain cannot fix.
+# CPU render lane (2026-09-15): the generic GPU pool was saturated (74 allow-listed nodes
+# Insufficient nvidia.com/gpu) while CPU nodes schedule at once. Memory is 10Gi, not 24Gi: renders
+# peak at 1-3 GB and a 24Gi request tripped the account's low-utilisation admission throttle. Same pod script as
+# job-b500-render.yaml with Cycles on 15 CPU threads; Jobs are exempt from the 16-core bare-pod cap.
+# bench500 Blender route -- production render (interface doc section 8).
+#
+# GPU Indexed Job: shard k runs every render unit assigned to it in
+# /outputs/bench500-blender/units/units.json (make_units.py --push), rendering with
+# blender_engine.py, gating with gate_render.py and building the sample sheet once all five
+# domains of a sample are gated.  A retried index resumes: units whose render.json says
+# "complete" and whose gate file exists are skipped.
+#
+# completions MUST equal the render shard count in units.json (B500_NUM_SHARDS is checked by
+# run_shard.py, exit 2 on mismatch).  Change both with
+#   .venv/bin/python scripts/bench500/launch_job.py k8s/bench500/job-b500-render.yaml \
+#       --completions 60 --parallelism 40 --apply
+# which keeps B500_NUM_SHARDS in sync and runs the manifest policy check first.
+#
+# Policy: generic nvidia.com/gpu pinned by nodeAffinity to the fast render-card allow-list
+# (RTX 4090/3090, L40S/L40/L4, RTX A6000/A5000/5000 Ada, A40, A10 -- never the A100/H100 quota
+# lanes), known-bad host excluded, NO tolerations, NO priorityClassName.  Blender comes from ONE
+# tarball on the PVC (scripts/bench500/stage_blender.sh), untarred to local disk per pod.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: b500-reseed
+  namespace: svcl-self-improve
+  labels:
+    app: bench500-blender
+    b500-role: render
+spec:
+  completions: 40
+  parallelism: 40
+  completionMode: Indexed
+  backoffLimitPerIndex: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: bench500-blender
+        b500-role: render
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              # Known-bad hosts (check_manifests.BAD_HOSTS): uicnrp-fiona2 "failed to initialize
+              # NVML: Driver/library version mismatch"; nautilus-ext-gpu01.fullerton.edu (RTX 3090)
+              # rejects every pod with UnexpectedAdmissionError "GPU is lost" (2026-09-15 proof run,
+              # 3 of 3 attempts, which exhausts backoffLimitPerIndex).
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["uicnrp-fiona2.evl.uic.edu", "nautilus-ext-gpu01.fullerton.edu"]
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          echo "=== b500-render shard ${JOB_COMPLETION_INDEX}/${B500_NUM_SHARDS} on ${NODE_NAME} ==="
+          export DEBIAN_FRONTEND=noninteractive
+          echo "B500_TIMING container_start_unix=$(date +%s)"
+          t0=$(date +%s)
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg xz-utils libx11-6 libxi6 libxrender1 libxfixes3 \
+            libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/apt.log
+          echo "B500_TIMING apt_s=$(( $(date +%s) - t0 ))"
+          t0=$(date +%s)
+          pip install -q "opencv-python-headless==4.10.0.84"
+          echo "B500_TIMING pip_s=$(( $(date +%s) - t0 ))"
+          # Blender: ONE official tarball, staged once on the PVC by scripts/bench500/stage_blender.sh
+          # (sha256-verified against download.blender.org), unpacked to local disk per pod.  Never
+          # copy the unpacked PVC directory (5.6k small files, 394 s on CephFS) or download per pod.
+          if [ ! -f "${B500_BLENDER_TAR}" ]; then
+            echo "missing ${B500_BLENDER_TAR}: run scripts/bench500/stage_blender.sh" >&2
+            exit 2
+          fi
+          t0=$(date +%s)
+          mkdir -p /opt/blender
+          tar -xJf "${B500_BLENDER_TAR}" -C /opt/blender --strip-components=1
+          BLENDER=/opt/blender/blender
+          echo "B500_TIMING blender_untar_s=$(( $(date +%s) - t0 ))"
+          # No `| head` under pipefail: an early-closed pipe SIGPIPEs Blender and kills the pod.
+          "${BLENDER}" --version >/tmp/blender-version.txt
+          sed -n 1p /tmp/blender-version.txt
+          if [ -f "${B500_SRC}/STAGED.json" ]; then cat "${B500_SRC}/STAGED.json"; fi
+          rc=0
+          python "${B500_SRC}/scripts/bench500/run_shard.py" \
+            --stage render \
+            --units-json "${B500_UNITS}" \
+            --src "${B500_SRC}" \
+            --root "${B500_ROOT}" \
+            --blender "${BLENDER}" \
+            --assets-root "${B500_ASSETS}" \
+            --device cpu \
+            --threads 15 || rc=$?
+          echo "=== SHARD ${JOB_COMPLETION_INDEX} EXIT ${rc} ==="
+          exit "${rc}"
+        env:
+        - name: B500_NUM_SHARDS
+          value: "40"
+        - name: B500_UNITS
+          value: /outputs/bench500-blender/units-reseed/reseedreseed.json
+        - name: B500_SRC
+          value: /outputs/bench500-blender/src-snapshots/reseed-20260916a
+        - name: B500_ROOT
+          value: /outputs/bench500-blender
+        # Node-local scratch run_shard renders into (frames + index EXRs); only video.mp4,
+        # idpass.npz, probe_*.png and render.json (last) are copied to the PVC.
+        - name: B500_SCRATCH
+          value: /tmp/b500-scratch
+        - name: B500_ASSETS
+          value: /outputs/theme-real-v3-workspace/assets/theme-real-v3
+        - name: B500_BLENDER_TAR
+          value: /outputs/bench500-blender/tools/blender-4.3.2-linux-x64.tar.xz
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        resources:
+          # Cycles samples and denoises on the GPU; the CPU does scene build, PNG writes, the
+          # x264 encode and the gate's decode.  requests == limits.
+          limits:
+            cpu: "16"
+            memory: 10Gi
+            ephemeral-storage: 40Gi
+          requests:
+            cpu: "16"
+            memory: 10Gi
+            ephemeral-storage: 10Gi
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: dev-shm
+          mountPath: /dev/shm
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 8Gi

@@ -1,0 +1,103 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-45",
+  "split": "In-Domain_50",
+  "generator": "O-45_sequence_completion_data-generator",
+  "task": "Read a left-to-right row of items (a colour cycle of circles, a shape cycle, or an arithmetic run of numbers) and replace the final question mark with the item that continues the pattern.",
+  "reasoning_type": "pattern and arithmetic sequence completion",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {"id": "e_seq_item", "abstract": "given sequence item: coloured circle (red, orange, green, blue), light-blue square, triangle or diamond with a thin dark outline, or black printed number", "rgb_hint": [[252, 12, 12], [252, 156, 12], [12, 132, 12], [12, 12, 252], [180, 204, 228], [12, 12, 12]], "shape_class": "disc|square|triangle|polygon|text", "role": "static", "answer_bearing": true, "count": "5-7"},
+    {"id": "e_question", "abstract": "black question mark in the last position that fades out", "rgb_hint": [12, 12, 12], "shape_class": "text", "role": "vanishing", "answer_bearing": true, "count": "1"},
+    {"id": "e_answer_item", "abstract": "the missing item (coloured circle, light-blue shape or black number) fading in at the question mark position", "rgb_hint": [[252, 156, 12], [180, 204, 228], [12, 12, 12]], "shape_class": "disc|triangle|polygon|text", "role": "appearing", "answer_bearing": true, "count": "1"},
+    {"id": "e_background", "abstract": "near-white background", "rgb_hint": [252, 252, 252], "shape_class": "region", "role": "background", "answer_bearing": false, "count": "1"}
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Nothing moves; the question mark cross-fades over about a second into the missing item at the same spot while the given items stay unchanged.",
+  "recovery": {"generic_ok": true, "needs": [], "notes": "Question mark and answer item overlap in one position, so recover them as one vanish track and one appear track sharing a footprint."},
+  "domains": [
+    {"index": 0, "key": "o45_eink_shelf_tags",
+     "world": "supermarket shelf edge with a row of colour e-paper shelf labels",
+     "world_category": "retail_market",
+     "setting": "A dairy aisle shelf rail carries a row of e-paper labels, each printing one symbol, and the last label refreshes from the store server.",
+     "camera": "oblique_low",
+     "lighting": {"mood": "cool bright supermarket ceiling light", "hdri_hint": "indoor_supermarket", "time": "artificial"},
+     "ground": {"description": "matte black plastic shelf-edge rail", "material_hint": "plastic", "keep_colour": false},
+     "element_map": [
+       {"element": "e_seq_item", "archetype": "decal_print", "description": "symbol shown on a white e-paper label", "material_hint": "matte e-paper pigment", "colour_rule": "keep_hue", "height_rule": "flat"},
+       {"element": "e_question", "archetype": "decal_print", "description": "question mark on the last e-paper label", "material_hint": "matte e-paper pigment", "colour_rule": "keep_hue", "height_rule": "flat"},
+       {"element": "e_answer_item", "archetype": "decal_print", "description": "answer symbol drawn by the label refresh", "material_hint": "matte e-paper pigment", "colour_rule": "keep_hue", "height_rule": "flat"}
+     ],
+     "structure_map": "No structure; each item sits on its own white label along the rail.",
+     "dressing": ["yoghurt pots on the shelf above the rail", "aisle sign beyond the frame"],
+     "affordance": "Electronic shelf labels redraw their image on command, so the last label changes by itself.",
+     "answer_preservation": "Each label prints its recovered item in place and only the last one swaps question mark for answer.",
+     "distinct_from": "Retail e-paper world, unlike O-45's puzzle_card or magnetic_board and G-134's soap boutique."},
+    {"index": 1, "key": "o45_gantry_message_sign", "world": "motorway gantry variable-message sign row", "world_category": "transport_vehicle",
+     "setting": "A motorway gantry carries a row of white-faced full-colour display cells showing the sequence, with the last cell showing a question mark.",
+     "camera": "top_down", "lighting": {"mood": "grey dusk sky with sign backlight", "hdri_hint": "outdoor_overcast", "time": "dusk"},
+     "ground": {"description": "dark slate-grey powder-coated sign housing", "material_hint": "powder_coated_steel", "keep_colour": false},
+     "element_map": [
+       {"element": "e_seq_item", "archetype": "decal_print", "description": "symbol shown on a white backlit display cell", "material_hint": "matte white display face with printed pixels", "colour_rule": "keep_hue", "height_rule": "flat"},
+       {"element": "e_question", "archetype": "decal_print", "description": "black question mark on the last display cell", "material_hint": "matte white display face with printed pixels", "colour_rule": "keep_hue", "height_rule": "flat"},
+       {"element": "e_answer_item", "archetype": "decal_print", "description": "answer symbol dissolving in on the last display cell", "material_hint": "matte white display face with printed pixels", "colour_rule": "keep_hue", "height_rule": "flat"}
+     ],
+     "structure_map": "No structure; the sign housing frames the row of cells.",
+     "dressing": ["gantry steel lattice above the sign", "a blurred carriageway below the sign edge"],
+     "affordance": "The sign controller cross-fades the last cell's pixels from the question mark to the new symbol.",
+     "answer_preservation": "Only the last cell changes and the given cells stay fixed, so the shown item equals the abstract answer.",
+     "distinct_from": "Only road-transport world, unlike the retail shelf tags, street trivision sign and classroom chart."},
+    {"index": 2, "key": "o45_trivision_prism_sign",
+     "world": "rotating-prism trivision sign strip on a bus shelter",
+     "world_category": "urban_street",
+     "setting": "A bus shelter panel holds a row of triangular prism louvres printed with symbols, and the last louvre turns on its motor to a new face.",
+     "camera": "top_down",
+     "lighting": {"mood": "bright outdoor afternoon daylight", "hdri_hint": "urban_street_day", "time": "day"},
+     "ground": {"description": "dark graphite powder-coated sign frame", "material_hint": "painted_metal", "keep_colour": false},
+     "element_map": [
+       {"element": "e_seq_item", "archetype": "decal_print", "description": "symbol printed on a white louvre face", "material_hint": "printed vinyl on aluminium", "colour_rule": "keep_hue", "height_rule": "flat"},
+       {"element": "e_question", "archetype": "decal_print", "description": "question mark on the last louvre face", "material_hint": "printed vinyl on aluminium", "colour_rule": "keep_hue", "height_rule": "flat"},
+       {"element": "e_answer_item", "archetype": "decal_print", "description": "answer symbol on the louvre's next face", "material_hint": "printed vinyl on aluminium", "colour_rule": "keep_hue", "height_rule": "flat"}
+     ],
+     "structure_map": "No structure; each louvre sits in the sign frame in row order.",
+     "dressing": ["timetable panel beside the sign", "pavement kerb at the frame bottom"],
+     "affordance": "Trivision louvres are rotated by a timing motor, so the last face changes with no person present.",
+     "answer_preservation": "Louvres keep the recovered item positions and only the last face turns from question mark to answer.",
+     "distinct_from": "Outdoor street signage, unlike G-134's plaza game or G-194's plaza water mirror."},
+    {"index": 3, "key": "o45_cricket_shape_scoreboard", "world": "cricket-ground manual scoreboard with shape-card slots", "world_category": "sports_recreation",
+     "setting": "A cricket-ground scoreboard has a row of frosted-glass-fronted slots holding white printed cards, the last slot showing a question mark.",
+     "camera": "top_down", "lighting": {"mood": "soft afternoon sun on the pavilion", "hdri_hint": "outdoor_day", "time": "day"},
+     "ground": {"description": "dark brown creosoted timber scoreboard face", "material_hint": "painted_wood", "keep_colour": false},
+     "element_map": [
+       {"element": "e_seq_item", "archetype": "decal_print", "description": "symbol printed on a white card pressed behind the frosted glass", "material_hint": "white card behind frosted glass", "colour_rule": "keep_hue", "height_rule": "flat"},
+       {"element": "e_question", "archetype": "decal_print", "description": "question mark on the card that draws back from the glass", "material_hint": "white card behind frosted glass", "colour_rule": "keep_hue", "height_rule": "flat"},
+       {"element": "e_answer_item", "archetype": "decal_print", "description": "answer card that presses forward onto the glass", "material_hint": "white card behind frosted glass", "colour_rule": "keep_hue", "height_rule": "flat"}
+     ],
+     "structure_map": "No structure; the timber board face frames the slots.",
+     "dressing": ["the pavilion roof edge above the board", "rolled covers on the grass below"],
+     "affordance": "A hidden motor in the last slot pulls the question card back while pushing the answer card onto the frosted glass, so one blurs out as the other sharpens.",
+     "answer_preservation": "Only the last slot changes and the given cards stay put, so the revealed item equals the abstract answer.",
+     "distinct_from": "Only sports ground world, unlike the transport sign, street trivision sign, retail tags and classroom chart."},
+    {"index": 4, "key": "o45_maths_pocket_chart", "world": "primary maths pocket chart on an easel", "world_category": "office_school",
+     "setting": "A classroom easel holds a pocket chart with white cards in clear pockets, the last card overprinted with a thermochromic question mark.",
+     "camera": "top_down", "lighting": {"mood": "bright classroom daylight", "hdri_hint": "indoor_classroom_warm", "time": "day"},
+     "ground": {"description": "dark charcoal grey felt backing of the pocket chart", "material_hint": "felt", "keep_colour": false},
+     "element_map": [
+       {"element": "e_seq_item", "archetype": "decal_print", "description": "symbol printed on a white card in a clear pocket", "material_hint": "matte white card under clear vinyl", "colour_rule": "keep_hue", "height_rule": "flat"},
+       {"element": "e_question", "archetype": "decal_print", "description": "question mark in black thermochromic ink that clears when warmed", "material_hint": "thermochromic ink on white card", "colour_rule": "keep_hue", "height_rule": "flat"},
+       {"element": "e_answer_item", "archetype": "decal_print", "description": "answer symbol printed beneath the thermochromic layer", "material_hint": "matte white card under clear vinyl", "colour_rule": "keep_hue", "height_rule": "flat"}
+     ],
+     "structure_map": "No structure; the felt backing is the play area.",
+     "dressing": ["easel legs below the chart", "a box of counters on a desk outside the chart"],
+     "affordance": "A heating pad behind the last pocket warms the card so the thermochromic question mark fades and the printed answer shows through.",
+     "answer_preservation": "Only the last card changes and the other cards stay in their pockets, so the revealed item equals the abstract answer.",
+     "distinct_from": "Only school world, unlike the gantry sign, cricket board, street trivision sign and shelf tags."}
+  ],
+  "plugin": {"needed": false, "reason": ""},
+  "risks": [
+    "Items printed on white faces need those faces to cover the item footprint, or dark grounds swallow black digits.",
+    "Oblique cameras must keep the row order and last position unambiguous.",
+    "Flipping or spinning mechanisms must stay short so the swap reads as a cross-fade in place."
+  ]
+}

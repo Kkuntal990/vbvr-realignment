@@ -1,0 +1,339 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-59",
+  "split": "Out-of-Domain_50",
+  "generator": "O-59_symbol_insert_data-generator",
+  "task": "Insert the named symbol at the given position in a horizontal row of coloured symbols, shifting later symbols right to make room.",
+  "reasoning_type": "sequence editing (positional insertion)",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_symbol",
+      "abstract": "small coloured filled or outline symbols (triangles, diamonds, hearts, stars, arrows, squares, circles) in one row",
+      "rgb_hint": [
+        [
+          60,
+          180,
+          180
+        ],
+        [
+          228,
+          60,
+          60
+        ],
+        [
+          156,
+          60,
+          228
+        ],
+        [
+          60,
+          180,
+          60
+        ],
+        [
+          60,
+          60,
+          228
+        ],
+        [
+          108,
+          156,
+          60
+        ]
+      ],
+      "shape_class": "triangle|polygon|arrow|square|disc|ring",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "4-7"
+    },
+    {
+      "id": "e_new",
+      "abstract": "the inserted symbol, fading in above its slot then sliding down into the row",
+      "rgb_hint": [
+        [
+          60,
+          60,
+          228
+        ],
+        [
+          228,
+          156,
+          60
+        ],
+        [
+          228,
+          60,
+          156
+        ],
+        [
+          228,
+          108,
+          60
+        ],
+        [
+          60,
+          180,
+          60
+        ]
+      ],
+      "shape_class": "ring|polygon|disc|arrow",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "near-white wide strip background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The new symbol fades in just above the row at its slot, slides down into the row while the symbols from that slot onward slide one slot right, then everything holds.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "The new symbol can share colour with a row symbol, so its track is identified by its off-row birth position."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o59_market_crate_roller_shelf",
+      "world": "farmers' market stall row of coloured symbol fruit crates",
+      "world_category": "retail_market",
+      "setting": "A row of small coloured crates stamped with symbol shapes sits on a powered roller shelf under the pale canvas edge of a farmers' market stall.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft outdoor morning daylight",
+        "hdri_hint": "outdoor_overcast",
+        "time": "morning"
+      },
+      "ground": {
+        "description": "pale whitewashed stall shelf board",
+        "material_hint": "whitewashed timber",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_symbol",
+          "archetype": "tile",
+          "description": "coloured crate lid painted in its symbol shape",
+          "material_hint": "painted wood",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_new",
+          "archetype": "tile",
+          "description": "coloured crate lid pushed out from under the canvas canopy edge above its slot and rolled down into the row",
+          "material_hint": "painted wood",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the stall shelf is the play area.",
+      "dressing": [
+        "hanging price chalkboards beyond the shelf ends",
+        "a stack of empty wicker baskets off the stall"
+      ],
+      "affordance": "A pusher feeds a crate out from under the canopy edge so it emerges into view, and powered rollers slide it down while later crates roll one slot right.",
+      "answer_preservation": "Crates occupy the recovered footprints every frame, so the shelf ends on the abstract row.",
+      "distinct_from": "Only market world in the family, painted crates on a roller shelf rather than lab plugs, a bedroom light, or buoys."
+    },
+    {
+      "index": 1,
+      "key": "o59_driverless_bus_depot",
+      "world": "bus depot row of coloured symbol buses",
+      "world_category": "transport_vehicle",
+      "setting": "A row of driverless electric shuttle buses with coloured symbol roof panels is parked in the bays of a pale concrete depot yard.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "flat bright overcast daylight",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale grey-white concrete depot apron",
+        "material_hint": "concrete",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_symbol",
+          "archetype": "tile",
+          "description": "coloured roof panel of a shuttle bus painted in its symbol shape",
+          "material_hint": "painted fibreglass roof",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_new",
+          "archetype": "tile",
+          "description": "coloured roof panel of a shuttle bus emerging from under a translucent white wash-bay canopy above its slot and reversing down into the row",
+          "material_hint": "painted fibreglass roof",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the depot apron is the play area.",
+      "dressing": [
+        "charging posts along the apron edge beyond the bays",
+        "a depot fence outside the row"
+      ],
+      "affordance": "The depot's automated dispatch drives the new shuttle out from under the translucent canopy into its bay while later shuttles creep one bay right.",
+      "answer_preservation": "Roof panels sit on the recovered footprints every frame, so the bay row ends on the abstract row.",
+      "distinct_from": "Only road transport world in the family, self-driving buses rather than crates, lab plugs, a bedroom light, or buoys."
+    },
+    {
+      "index": 2,
+      "key": "o59_postal_sorting_conveyor",
+      "world": "postal sorting office conveyor of coloured symbol parcels",
+      "world_category": "warehouse_logistics",
+      "setting": "Coloured parcels printed with symbol labels ride a pale belt conveyor in a postal sorting office beside a curtained merge spur.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool even high-bay LED light",
+        "hdri_hint": "indoor_industrial",
+        "time": "night shift, artificial"
+      },
+      "ground": {
+        "description": "pale grey-white rubber conveyor belt",
+        "material_hint": "light grey rubber belting",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_symbol",
+          "archetype": "tile",
+          "description": "coloured parcel lid printed with its symbol shape",
+          "material_hint": "printed corrugated card",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_new",
+          "archetype": "tile",
+          "description": "coloured parcel lid pushed out through the white strip curtain of the merge spur above its slot and diverted down into the row",
+          "material_hint": "printed corrugated card",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the conveyor belt is the play area.",
+      "dressing": [
+        "yellow roll cages beyond the belt edges",
+        "a scanner arch at the far end of the line"
+      ],
+      "affordance": "A merge-spur belt pushes the parcel out through a white strip curtain so it emerges into view, and a diverter lets it drop onto its slot while the belt steps later parcels right.",
+      "answer_preservation": "Parcels sit on the recovered footprints every frame, so the belt ends on the abstract row.",
+      "distinct_from": "Only warehouse world in the family, parcels on a sorting belt rather than crates, buses, a bedroom light, or buoys."
+    },
+    {
+      "index": 3,
+      "key": "o59_bedroom_name_light",
+      "world": "children's bedroom wall light strip with a white acrylic face",
+      "world_category": "domestic_indoor",
+      "setting": "A child's bedroom wall carries an LED picture strip that shows coloured symbols behind white acrylic as a bedtime game.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "dim night-light room",
+        "hdri_hint": "indoor_bedroom_night",
+        "time": "night"
+      },
+      "ground": {
+        "description": "white opal acrylic face of the light strip",
+        "material_hint": "opal acrylic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_symbol",
+          "archetype": "emissive_light",
+          "description": "coloured LED symbol glowing through the acrylic",
+          "material_hint": "emissive coloured light, soft edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_new",
+          "archetype": "emissive_light",
+          "description": "new LED symbol brightening above its slot and scrolling down",
+          "material_hint": "emissive coloured light, soft edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the acrylic face is the play area.",
+      "dressing": [
+        "plush-free wooden shelf below the strip",
+        "star-pattern wallpaper beyond the frame"
+      ],
+      "affordance": "The strip controller fades and moves LED symbols without anything touching it.",
+      "answer_preservation": "Each lit symbol is the recovered mask at that frame, so the strip ends on the abstract row.",
+      "distinct_from": "Only home interior world in the family; unlike G-15's den it is a wall light strip."
+    },
+    {
+      "index": 4,
+      "key": "o59_glacial_buoy_line",
+      "world": "harbour buoy line in milky glacial meltwater with winched floats",
+      "world_category": "water_marine_ice",
+      "setting": "Shaped coloured marker buoys ride a guide cable across a fjord harbour of milky glacial meltwater.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft overcast northern daylight",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "opaque milky grey-white glacial meltwater",
+        "material_hint": "milky water",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_symbol",
+          "archetype": "tile",
+          "description": "coloured flat marker buoy shaped like the symbol",
+          "material_hint": "painted closed-cell foam",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_new",
+          "archetype": "tile",
+          "description": "buoy winched up from its mooring above its slot and towed down to the line",
+          "material_hint": "painted closed-cell foam",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the water surface is the play area.",
+      "dressing": [
+        "timber pier edge outside the line",
+        "mooring bollard at a corner"
+      ],
+      "affordance": "A winch lifts a buoy through silty water so it surfaces gradually, and the guide cable tows buoys along the line.",
+      "answer_preservation": "Buoys float on the recovered footprints every frame, so the line ends on the abstract row.",
+      "distinct_from": "Only marine world in the family; not mooring_ropes, pool_surface or drained_lido."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Symbols are small on an 800x200 strip; supersample so outline symbols stay closed.",
+    "The glacial water must stay neutral grey-white so it never reads as a cyan symbol hue.",
+    "Emissive symbols must not bloom into neighbours.",
+    "Dressing must stay outside the strip."
+  ]
+}

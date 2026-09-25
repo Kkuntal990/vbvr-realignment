@@ -1,0 +1,196 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "foundry_floor",
+ "catalogue_id": "N57",
+ "scale": {
+  "m_per_unit_nominal": 1.0,
+  "frame_m": [
+   4.1,
+   16.4
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Asphalt010",
+   "value_target_l": 20.0,
+   "roughness": 0.8,
+   "tile_m": 1.1,
+   "note": "dark green moulding sand (D) -- Asphalt010 (measured L* 28.0) tinted to L* 20, gain x0.55"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "a cupola, a ladle, a pattern rack"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "stripe_marks",
+   "on": "ground",
+   "side": "bottom",
+   "style": "hazard",
+   "width": 0.13,
+   "offset": 0.3,
+   "rgb": [
+    153,
+    149,
+    144
+   ],
+   "note": "a painted edge marking outside the play area"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:mug",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a flask",
+   "radius": 0.06,
+   "height": 0.1
+  },
+  {
+   "model": "proc:rod",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a rammer",
+   "length": 0.72,
+   "radius": 0.03
+  },
+  {
+   "model": "proc:candle",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a riser pin",
+   "radius": 0.05,
+   "height": 0.192
+  }
+ ],
+ "wear": [
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "empty_warehouse_01",
+   "storeroom"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "gauge_glass",
+  "matchstick",
+  "pipe_flange",
+  "rivet_head",
+  "welding_rod"
+ ],
+ "mechanisms": [
+  {
+   "name": "belt_run",
+   "motions": [
+    "straight",
+    "carry",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  },
+  {
+   "name": "pneumatic_pusher",
+   "motions": [
+    "straight"
+   ]
+  },
+  {
+   "name": "overhead_gantry",
+   "motions": [
+    "lift",
+    "place",
+    "stack"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a moulding floor with sand and flasks (industrial). Scaffolded from the natural-2500 environment vocabulary; tone note 'D'."
+}

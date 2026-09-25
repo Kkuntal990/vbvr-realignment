@@ -1,0 +1,478 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "G-140",
+ "split": "Out-of-Domain_50",
+ "generator": "G-140_locate_topmost_unobscured_figure_data-generator",
+ "task": "Among 4-5 partially overlapping flat coloured figures, find the one lying on top of the stack (no other figure covers it) and trace a thin red outline around it.",
+ "reasoning_type": "occlusion / depth ordering",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_figure",
+   "abstract": "flat slightly translucent filled figure (disc, square, rectangle, triangle or hexagon) in a saturated colour, overlapping its neighbours",
+   "rgb_hint": [
+    [
+     12,
+     252,
+     12
+    ],
+    [
+     12,
+     36,
+     108
+    ],
+    [
+     252,
+     252,
+     36
+    ],
+    [
+     108,
+     12,
+     132
+    ],
+    [
+     36,
+     252,
+     252
+    ],
+    [
+     12,
+     36,
+     252
+    ],
+    [
+     132,
+     36,
+     132
+    ]
+   ],
+   "shape_class": "disc|square|rect|triangle|polygon",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "4-5 (4/5/5/4/4)"
+  },
+  {
+   "id": "e_outline",
+   "abstract": "thin red outline traced progressively along the edge of the topmost figure",
+   "rgb_hint": [
+    230,
+    20,
+    20
+   ],
+   "shape_class": "polyline",
+   "role": "annotation_answer",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "uniform near-white background",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "Figures never move; a thin red line grows along the perimeter of the topmost figure over the middle of the clip until it closes and stays.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Translucent overlaps create blended colour patches that must be merged into the overlying figure's layer, not read as extra figures."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "g140_fondant_piping_robot",
+   "world": "bakery sheet cake decorated by a gantry icing-piping robot",
+   "world_category": "kitchen_food",
+   "setting": "A white-iced sheet cake on a bakery bench carries overlapping coloured fondant cut-outs while a gantry piping robot above pipes a red icing border.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm bakery pendant light",
+    "hdri_hint": "indoor_warm",
+    "time": "morning"
+   },
+   "ground": {
+    "description": "smooth white buttercream icing surface",
+    "material_hint": "matte cream icing",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_figure",
+     "archetype": "tile",
+     "description": "rolled fondant cut-out laid over its neighbours",
+     "material_hint": "satin coloured sugar paste",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_paint",
+     "description": "thin red royal-icing bead piped along the top cut-out's edge",
+     "material_hint": "glossy red royal icing",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none; the iced cake top is the whole play area",
+   "dressing": [
+    "piping bags on the bench edge",
+    "cooling rack beyond the cake board"
+   ],
+   "affordance": "A computer-driven piping gantry extrudes icing along a programmed path, so the red bead grows steadily with no hand involved.",
+   "answer_preservation": "Each cut-out sits on its recovered figure footprint in the same stacking order and the icing follows only the recovered outline mask.",
+   "distinct_from": "Only cake world here; unlike G-138's cookie engraver or G-194's sugar-work slab it is layered fondant piped by a gantry."
+  },
+  {
+   "index": 1,
+   "key": "g140_chaser_led_acrylic_sign",
+   "world": "layered edge-lit acrylic sign with a chaser LED rim",
+   "world_category": "electronics_tech",
+   "setting": "A prototype shop sign made of overlapping tinted acrylic panels lies on a white backer board, and the top panel's rim LED strip lights pixel by pixel.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "cool dim electronics lab light",
+    "hdri_hint": "indoor_office_dim",
+    "time": "night"
+   },
+   "ground": {
+    "description": "matte white foamboard backer panel",
+    "material_hint": "white foam board",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_figure",
+     "archetype": "glass_block",
+     "description": "tinted cast-acrylic panel cut to shape",
+     "material_hint": "translucent coloured acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "emissive_light",
+     "description": "addressable red LED strip on the top panel's rim lighting segment by segment",
+     "material_hint": "emissive red LED diffuser",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none; the backer board is the play area",
+   "dressing": [
+    "LED controller board with a ribbon cable off the board",
+    "soldering station at the bench corner"
+   ],
+   "affordance": "An addressable LED controller turns on rim pixels one after another, so the red outline grows by itself.",
+   "answer_preservation": "Panels keep their recovered footprints and overlap order and only the recovered outline pixels light, in the traced order.",
+   "distinct_from": "The only emissive, electronics world in the card and not any ledger lightbox or gel world."
+  },
+  {
+   "index": 2,
+   "key": "g140_cast_room_casting_tape",
+   "world": "orthopaedic cast room with overlapping coloured casting-tape sheets",
+   "world_category": "medical_care",
+   "setting": "An orthopaedic cast room's splint-cutting table holds overlapping flat sheets of coloured fibreglass casting tape on white couch paper, beneath a CNC splint plotter whose red marker pen outlines the sheet to cut first.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool bright clinical ceiling lighting, soft and even",
+    "hdri_hint": "hospital_room_2",
+    "time": "day"
+   },
+   "ground": {
+    "description": "flat white disposable couch paper on the cutting table",
+    "material_hint": "paper (white, matte)",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_figure",
+     "archetype": "tile",
+     "description": "flat sheet of coloured fibreglass casting tape",
+     "material_hint": "matte coloured knitted fibreglass with a fine weave",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Footprint and stacking order follow the recovered figures, with pale yellow and cyan sheets kept saturated against the white paper."
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_paint",
+     "description": "thin red marker line drawn by the plotter pen around the topmost sheet",
+     "material_hint": "red fibre-tip ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Grows along the recovered outline mask on the recovered schedule, with the pen head kept above the footprint so no sheet is hidden."
+    }
+   ],
+   "structure_map": "None; the couch paper is the play area.",
+   "dressing": [
+    "grey bucket of casting water beyond the table edge",
+    "steel cast shears outside the margin",
+    "white stockinette roll in a corner"
+   ],
+   "affordance": "The sheets lie still, and the CNC plotter drives its pen along a programmed perimeter so the red line lengthens steadily until it closes.",
+   "answer_preservation": "Sheets occupy recovered footprints and stacking order, and the ink covers only the recovered outline mask, so the outlined sheet is the topmost figure.",
+   "distinct_from": "The only clinical world in this card, casting tape on couch paper rather than a fondant cake, an acrylic sign, vellum in a classroom or an aircraft livery."
+  },
+  {
+   "index": 3,
+   "key": "g140_vellum_pen_plotter",
+   "world": "design-technology classroom pen plotter over tinted vellum cut-outs",
+   "world_category": "office_school",
+   "setting": "In a school design-technology room, overlapping tinted vellum cut-outs are taped on a white plotter bed and an XY pen plotter inks a red contour.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool fluorescent classroom light",
+    "hdri_hint": "indoor_classroom",
+    "time": "afternoon"
+   },
+   "ground": {
+    "description": "white cartridge paper on the plotter bed",
+    "material_hint": "matte white paper",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_figure",
+     "archetype": "tile",
+     "description": "tinted translucent vellum cut-out",
+     "material_hint": "translucent coloured drafting vellum",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_paint",
+     "description": "thin red felt-pen line drawn around the top cut-out",
+     "material_hint": "red fibre-tip ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none; the paper bed is the play area",
+   "dressing": [
+    "plotter carriage rail along the top margin",
+    "pencil pot on the next desk"
+   ],
+   "affordance": "A pen plotter moves its pen along a vector path under stepper control, so the red line grows without anyone touching it.",
+   "answer_preservation": "Vellum pieces sit on their recovered footprints in the same overlap order and the pen draws only the recovered outline.",
+   "distinct_from": "Only paper classroom world here; unlike G-29's design-sprint table it is a mechanical plotter with translucent vellum."
+  },
+  {
+   "index": 4,
+   "key": "g140_livery_print_hangar",
+   "world": "aircraft livery hangar with an inkjet keyline robot",
+   "world_category": "transport_vehicle",
+   "setting": "A white fuselage access panel on hangar trestles carries overlapping coloured livery vinyl patches while a direct-to-shape inkjet robot prints a red keyline.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "cool high-bay hangar floodlight",
+    "hdri_hint": "indoor_industrial",
+    "time": "night"
+   },
+   "ground": {
+    "description": "glossy white painted aluminium fuselage panel",
+    "material_hint": "white aircraft paint",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_figure",
+     "archetype": "tile",
+     "description": "coloured cast livery vinyl patch",
+     "material_hint": "semi-gloss coloured vinyl film",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_paint",
+     "description": "thin red inkjet keyline printed around the top patch",
+     "material_hint": "red UV-cured ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none; the panel face is the play area",
+   "dressing": [
+    "robot print-head rail beyond the panel edge",
+    "wheeled tool chest on the hangar floor"
+   ],
+   "affordance": "The livery robot's print head travels a programmed path and jets ink as it goes, so the keyline appears progressively.",
+   "answer_preservation": "Patches keep their recovered footprints and overlap order and ink lands only on the recovered outline mask.",
+   "distinct_from": "Only aviation world here and no ledger family uses an aircraft or livery setting."
+  },
+  {
+   "index": 5,
+   "key": "g140_gasket_thermochromic_keyline",
+   "world": "seal-inspection bench where a keyline develops in place around the topmost gasket",
+   "world_category": "lab_science",
+   "setting": "Four or five fully opaque coloured silicone gasket sheets lie overlapping on a matte charcoal inspection mat. A keyline printed in leuco dye along the topmost sheet's rim turns red as a heater trace beneath it is energised from one end; nothing moves above the mat.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K LED panel, even and shadowless",
+    "hdri_hint": "indoor_lab_cool",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte charcoal inspection mat, L* about 18, near-neutral (chroma under 5), uniform with grain below pixel scale",
+    "material_hint": "matte charcoal nitrile rubber, zero gloss",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_figure",
+     "archetype": "tile",
+     "description": "opaque matte silicone gasket sheet laid over its neighbours",
+     "material_hint": "fully opaque matte coloured silicone, zero metallic, no clear coat, no translucency",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Opaque, so an overlap shows only the upper sheet's hue and no blended patch can bind as its own track. Navy and purple sheets are mixed to the light end of their dE00<=18 tolerance (about +10 L*) so they still clear dL*>=8 on the dark mat."
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_paint",
+     "description": "thin red keyline developing along the topmost sheet's rim",
+     "material_hint": "matte red leuco-dye print, non-emissive, no gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Develops from one end to closure on the recovered schedule and covers only the recovered outline mask."
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the charcoal inspection mat itself",
+     "material_hint": "matte charcoal nitrile rubber",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none; the mat surface is the whole play area",
+   "dressing": [],
+   "affordance": "A resistive heater trace printed under the top sheet's rim is energised from one end, so the leuco keyline switches to red segment by segment with no head, arm, emitter or shadow above the play area.",
+   "answer_preservation": "Sheets keep their recovered footprints and stacking order, opaque overlaps read as one sheet over another, and only the recovered outline mask turns red.",
+   "distinct_from": "Nothing travels over the play area at all: the mark is a dye changing state in place, not icing extruded, ink jetted or a pen drawn, and unlike the LED sign it is matte rather than emissive."
+  },
+  {
+   "index": 6,
+   "key": "g140_seal_cord_channel_feed",
+   "world": "glazing shop feeding a red seal cord into the channel around the topmost panel",
+   "world_category": "workshop_industrial",
+   "setting": "Overlapping opaque coloured composite panels sit on a honed black basalt bench. A drive wheel at the bench edge pushes a thin red rubber seal cord into the shallow channel routed around the topmost panel, so the red line lengthens from one entry point until it closes.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K high-bay LED, even, soft shadows",
+    "hdri_hint": "indoor_factory_cool",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "honed black basalt bench top, L* about 20, near-neutral (chroma under 4), uniform matte with no visible grain",
+    "material_hint": "honed basalt composite, matte",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_figure",
+     "archetype": "tile",
+     "description": "opaque matte coloured composite panel overlapping its neighbours",
+     "material_hint": "fully opaque matte pigmented composite, no varnish, no translucency",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Opaque overlaps remove the blended patches that drove the colour gate to dE00 178; navy and purple panels sit at the light end of their dE00<=18 tolerance to clear the dark bench."
+    },
+    {
+     "element": "e_outline",
+     "archetype": "rope_line",
+     "description": "thin red seal cord advancing along the perimeter channel of the top panel",
+     "material_hint": "matte red EPDM rubber, no gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Seated flush with the panel face so its top face and footprint coincide; it fills exactly the recovered outline mask."
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the basalt bench top",
+     "material_hint": "honed basalt composite",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none; the bench top is the play area",
+   "dressing": [],
+   "affordance": "An edge-mounted drive wheel pushes the cord along the routed channel, so the mark grows as a solid object conveyed from outside the frame, with no machinery over the panels.",
+   "answer_preservation": "Panels keep their recovered footprints and overlap order and the cord occupies only the recovered outline mask of the uncovered panel.",
+   "distinct_from": "The mark is a physical cord fed in from the rim, not a deposit left by a travelling head and not a switched light; it also never passes over a panel, so nothing can occlude a figure."
+  },
+  {
+   "index": 7,
+   "key": "g140_toner_charge_platen",
+   "world": "proofing platen where red toner clings to a progressively charged keyline",
+   "world_category": "arts_crafts",
+   "setting": "Opaque coloured card cut-outs overlap on a graphite-black proofing platen. An electrode grid under the platen raises charge along the topmost cut-out's rim segment by segment, and fine red toner is drawn out of a flush slot at the platen edge and sticks only where the charge has reached.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K studio softbox, even, no specular hotspots",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte graphite-black proofing platen, L* about 22, near-neutral (chroma under 4), dead flat with sub-resolution tooth",
+    "material_hint": "matte graphite-black platen coating",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_figure",
+     "archetype": "tile",
+     "description": "opaque matte coloured card cut-out lying over its neighbours",
+     "material_hint": "uncoated matte pigment card, fully opaque, no gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Opaque and unvarnished so no overlap blend and no highlight; navy and purple cards are printed at the light end of their dE00<=18 tolerance for dL*>=8 against the black platen."
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_print",
+     "description": "thin red toner line building along the charged rim of the top cut-out",
+     "material_hint": "matte red dry toner powder, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Toner adheres only to charged cells, so the line grows exactly along the recovered outline mask and the platen elsewhere stays clean."
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the graphite-black platen face",
+     "material_hint": "matte graphite-black coating",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none; the platen face is the play area",
+   "dressing": [],
+   "affordance": "An electrode grid under the platen charges the rim in sequence and electrostatic attraction pulls dry red toner from a flush edge slot onto those cells, so the line grows with no moving part above the cut-outs.",
+   "answer_preservation": "Cut-outs keep their recovered footprints and stacking order and toner lands only on the recovered outline mask, so the outlined piece is the uncovered one.",
+   "distinct_from": "Electrostatic adhesion of a dry powder to a latent charge image: no pen, no nozzle, no print head and no emitter, and unlike the LED rim the finished mark is matte powder."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Yellow and cyan figures are pale on a white ground, so rely on saturation contrast and avoid overexposure.",
+  "Translucent overlaps must read as one piece over another, not as extra pieces.",
+  "The red outline is thin and must stay saturated red under warm or floodlit scenes.",
+  "Machine heads (nozzle, pen, print head) must stay outside the frame or above the footprint without hiding figures."
+ ]
+}

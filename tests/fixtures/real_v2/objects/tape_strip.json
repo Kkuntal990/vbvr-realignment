@@ -1,0 +1,108 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "tape_strip",
+ "name": "gaffer tape strip",
+ "kind": "flat_item",
+ "build": {
+  "kind": "param",
+  "archetype": "tile",
+  "recipe": "0.3 mm slab from the line; matte vinyl",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "line|rect|polyline",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "line|rect|polyline",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "line|rect",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "width",
+  "nominal": 0.05,
+  "min": 0.025,
+  "max": 0.05,
+  "variability": "discrete"
+ },
+ "height_ratio": 0.01,
+ "colour": {
+  "colourable": true,
+  "region": "whole",
+  "visible_fraction": {
+   "top_down": 0.95,
+   "oblique_low": 0.93,
+   "side": 0.95
+  },
+  "finish": "matte",
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 0,
+ "dynamics": {
+  "appear": "any",
+  "stack": true
+ },
+ "roles_ok": [
+  "annotation_answer",
+  "static",
+  "appearing"
+ ],
+ "envs": [
+  "workbench",
+  "gym_court",
+  "studio_floor"
+ ],
+ "frame_m": [
+  0.2,
+  8.0
+ ],
+ "measured": {
+  "gate_version": "real-v2.0",
+  "tool": "fixture",
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": ""
+}

@@ -1,0 +1,135 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "rod",
+ "name": "painted rod / dowel",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "rod_rail",
+  "recipe": "swept circle d=size along the layer's line, end caps; solid_material roughness 0.6 matte paint",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "line|polyline",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "line|polyline",
+   "iou": 0.9,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "line|rect",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "diameter",
+  "nominal": 0.012,
+  "min": 0.006,
+  "max": 0.04,
+  "variability": "discrete",
+  "values": [
+   0.006,
+   0.008,
+   0.012,
+   0.016,
+   0.025,
+   0.04
+  ]
+ },
+ "height_ratio": 1.0,
+ "colour": {
+  "colourable": true,
+  "region": "paint",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 0.95,
+   "side": 1.0
+  },
+  "finish": "matte",
+  "roughness": 0.6,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 2,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_only",
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "mover",
+  "static",
+  "structure"
+ ],
+ "envs": [
+  "billiards_table",
+  "craft_table",
+  "kitchen_counter",
+  "workbench",
+  "theatre_stage",
+  "parking_lot"
+ ],
+ "frame_m": [
+  0.3,
+  3.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": 0.6,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.3,
+   0.012,
+   0.012
+  ],
+  "derived": [
+   "anchor",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "Answer-line promotion target (SPEC 4.3 tier 1) and the O-22 divider. Length follows the layer; bbox_m uses a 0.3 m nominal length."
+}

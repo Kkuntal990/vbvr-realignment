@@ -1,0 +1,114 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "baseplate_grid",
+ "name": "LEGO baseplate stud grid",
+ "kind": "structure",
+ "build": {
+  "kind": "param",
+  "archetype": "groove",
+  "recipe": "plate joints on the layer's exact grid mask as 1 mm grooves; studs (d 4.8 x 1.7 mm at 8 mm pitch) added only under solid-answer families, never under thin marks",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "grid|line",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "grid|line",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "pitch",
+  "nominal": 0.008,
+  "min": 0.008,
+  "max": 0.008,
+  "variability": "fixed"
+ },
+ "height_ratio": 0.0,
+ "colour": {
+  "colourable": false,
+  "region": "body",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 0.95
+  },
+  "finish": "matte",
+  "roughness": 0.7,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "achromatic",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": false,
+  "rotate": false,
+  "scale": false,
+  "recolour": false,
+  "appear": false,
+  "vanish": false,
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "structure",
+  "static",
+  "background"
+ ],
+ "envs": [
+  "lego_table"
+ ],
+ "frame_m": [
+  0.2,
+  0.8
+ ],
+ "default_rgb": [
+  40,
+  40,
+  42
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": 0.7,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null,
+  "derived": [
+   "anchor",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "lego_table structure binding for grid layers."
+}

@@ -1,0 +1,436 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-65",
+ "split": "Out-of-Domain_50",
+ "generator": "O-65_animal_size_sorting_data-generator",
+ "task": "Order the scattered animal faces by size (ascending or descending as prompted) and line them up left to right on the bottom baseline.",
+ "reasoning_type": "size comparison and sorting",
+ "tier": "T2",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_face",
+   "abstract": "cartoon animal face of distinct size and species (dog, cat, fox, panda, rabbit, bear, pig, frog)",
+   "rgb_hint": [
+    [
+     180,
+     108,
+     84
+    ],
+    [
+     228,
+     156,
+     84
+    ],
+    [
+     252,
+     156,
+     36
+    ],
+    [
+     240,
+     240,
+     232
+    ],
+    [
+     252,
+     204,
+     204
+    ],
+    [
+     132,
+     132,
+     108
+    ],
+    [
+     252,
+     180,
+     180
+    ],
+    [
+     108,
+     204,
+     108
+    ],
+    [
+     228,
+     180,
+     84
+    ]
+   ],
+   "shape_class": "polygon",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "3-5 (5/3/5/3/4)"
+  },
+  {
+   "id": "e_baseline",
+   "abstract": "thin light grey horizontal baseline near the bottom edge",
+   "rgb_hint": [
+    204,
+    204,
+    204
+   ],
+   "shape_class": "line",
+   "role": "structure",
+   "answer_bearing": true,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "All faces glide simultaneously from their scattered spots to a left-to-right row resting on the baseline, ordered by size, then hold.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Per-face mover tracks bound by hue; sizes never change so each track's footprint is fixed."
+ },
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Face sizes carry the answer, so tile footprints must never be rescaled.",
+  "The panda's white face and black ears need a dark but non-black ground.",
+  "Faces with similar hues (cat, fox, yellow cat) must stay separable during overlap."
+ ],
+ "domains": [
+  {
+   "index": 0,
+   "key": "o65_softplay_beanbags",
+   "world": "soft-play centre floor with animal-face bean bags",
+   "world_category": "toys_games",
+   "setting": "Flat animal-face bean bags glide together across a dark soft-play mat into a size-ordered row on the mat edge baseline.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright even play-centre light",
+    "hdri_hint": "indoor_playroom_bright",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "deep charcoal-blue EVA foam floor mat",
+    "material_hint": "EVA foam",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_face",
+     "archetype": "tile",
+     "description": "flat printed animal-face bean bag",
+     "material_hint": "printed canvas",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_baseline",
+     "archetype": "decal_paint",
+     "description": "light grey vinyl edge binding along the mat",
+     "material_hint": "vinyl strip",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The baseline is the mat's edge binding.",
+   "dressing": [
+    "ball pit netting beyond the mat edge"
+   ],
+   "affordance": "A magnet sled under the foam drags each bean bag by a steel disc sewn into it.",
+   "answer_preservation": "Bags keep their recovered footprints and paths, so the final order matches the abstract answer.",
+   "distinct_from": "Soft-play floor, unlike the gourd show, ambulance shelf, window sill or puppet bench."
+  },
+  {
+   "index": 1,
+   "key": "o65_gourd_show_table",
+   "world": "agricultural show judging table of painted gourds",
+   "world_category": "garden_farm",
+   "setting": "Gourds painted as animal faces sit on a slate-blue cloth over a show table whose hidden magnet carriage lines them up along a white judging tape.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright summer daylight under a marquee edge",
+    "hdri_hint": "outdoor_sunny_field",
+    "time": "day"
+   },
+   "ground": {
+    "description": "slate-blue cotton show cloth",
+    "material_hint": "cotton",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_face",
+     "archetype": "tile",
+     "description": "flat-painted gourd slice in the animal design",
+     "material_hint": "painted gourd skin",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_baseline",
+     "archetype": "decal_paint",
+     "description": "pale grey judging tape along the table front",
+     "material_hint": "cloth tape",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The baseline is the judging tape.",
+   "dressing": [
+    "rosette ribbons pinned outside the cloth"
+   ],
+   "affordance": "A magnet carriage under the tabletop moves each steel-weighted gourd slice.",
+   "answer_preservation": "Each gourd follows its face track and the final row matches the abstract size order.",
+   "distinct_from": "Outdoor farm show, unlike the snow_field or concrete_floor grounds."
+  },
+  {
+   "index": 2,
+   "key": "o65_ambulance_mask_shelf",
+   "world": "ambulance interior shelf of animal-face paediatric oxygen masks",
+   "world_category": "medical_care",
+   "setting": "Flat animal-face paediatric oxygen masks glide on a stowage tray across a dark rubber-lined ambulance shelf into a size-ordered row along the shelf lip.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool white ambulance cabin light",
+    "hdri_hint": "vehicle_interior",
+    "time": "night"
+   },
+   "ground": {
+    "description": "dark grey-blue rubber anti-slip shelf mat",
+    "material_hint": "rubber",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_face",
+     "archetype": "tile",
+     "description": "flat silicone paediatric mask printed as the animal face",
+     "material_hint": "soft silicone",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_baseline",
+     "archetype": "rod_rail",
+     "description": "pale grey aluminium shelf lip",
+     "material_hint": "brushed aluminium",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The baseline is the shelf lip.",
+   "dressing": [
+    "oxygen cylinder straps and cabinet doors outside the shelf"
+   ],
+   "affordance": "A motorised magnetic stowage tray under the mat drags each mask by its steel clip.",
+   "answer_preservation": "Masks keep their recovered footprints and paths, so the size order equals the abstract answer.",
+   "distinct_from": "Medical ambulance shelf, unlike the soft-play floor, gourd show, window sill or puppet bench."
+  },
+  {
+   "index": 3,
+   "key": "o65_landing_sill_planters",
+   "world": "stair-landing window sill of animal-face planters",
+   "world_category": "domestic_indoor",
+   "setting": "Shallow glazed animal-face planters glide across a dark slate window sill into a size-ordered row along the pale sill edge.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft window daylight",
+    "hdri_hint": "indoor_home_daylight",
+    "time": "day"
+   },
+   "ground": {
+    "description": "dark slate-grey honed slate sill",
+    "material_hint": "slate",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_face",
+     "archetype": "tile",
+     "description": "shallow glazed planter shaped as the animal face",
+     "material_hint": "glazed ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_baseline",
+     "archetype": "rod_rail",
+     "description": "pale grey limestone sill nosing",
+     "material_hint": "limestone",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The baseline is the sill nosing.",
+   "dressing": [
+    "curtain edge and stair banister outside the sill"
+   ],
+   "affordance": "A magnet carriage in the sill cavity drags each planter by a steel disc in its base.",
+   "answer_preservation": "Planters keep their recovered footprints and paths, so the size order equals the abstract answer.",
+   "distinct_from": "Domestic window sill, unlike the soft-play floor, gourd show, ambulance shelf or puppet bench."
+  },
+  {
+   "index": 4,
+   "key": "o65_puppet_head_bench",
+   "world": "puppet theatre workshop bench at night",
+   "world_category": "arts_crafts",
+   "setting": "Papier-mache animal puppet heads dry on a navy felt bench and are slid by a magnet carriage beneath it into a row against a chalked line.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "single warm desk lamp in a dark workshop",
+    "hdri_hint": "indoor_night_workshop",
+    "time": "night"
+   },
+   "ground": {
+    "description": "navy wool felt bench cover",
+    "material_hint": "felt",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_face",
+     "archetype": "tile",
+     "description": "flat-backed painted papier-mache animal head",
+     "material_hint": "matte painted paper",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_baseline",
+     "archetype": "decal_paint",
+     "description": "pale grey tailor's chalk line",
+     "material_hint": "chalk",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The baseline is the chalk line.",
+   "dressing": [
+    "paint pots at the bench corner"
+   ],
+   "affordance": "A magnet carriage under the felt pulls each steel-washer-backed head along its path.",
+   "answer_preservation": "Heads keep their recovered sizes and tracks and end in the abstract size order.",
+   "distinct_from": "Puppet workshop at night, unlike grey_felt or paper_sheet surfaces."
+  },
+  {
+   "index": 5,
+   "key": "o65_air_bearing_puck_deck",
+   "world": "arcade air-bearing table where printed animal-face pucks float into a size-ordered row",
+   "world_category": "sports_recreation",
+   "setting": "Flat printed animal-face pucks of distinct sizes rest scattered on a dark matte micro-perforated deck; a thin air film lets each glide to the pale grey stripe near the deck's bottom edge.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white overhead panels, no warm lamp, no coloured spill, no bounce from tinted surfaces",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte charcoal phenolic deck, L* about 20, chroma under 3, micro-perforations and grain far below pixel scale",
+    "material_hint": "matte charcoal phenolic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_face",
+     "archetype": "coin_token",
+     "description": "flat printed animal-face puck, matte and opaque, footprint fixed by its recovered size and never rescaled",
+     "material_hint": "matte print on phenolic puck, zero gloss, no laminate sheen",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_baseline",
+     "archetype": "decal_paint",
+     "description": "thin pale grey stripe printed flush along the deck near the bottom edge",
+     "material_hint": "matte pale grey ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The air plenum and the edge nozzles sit inside the deck and at its rim; nothing but the pucks and the printed stripe is inside the play area.",
+   "dressing": [],
+   "affordance": "Air blown through the deck floats every puck on a film and flush rim nozzles vector each one to its ordered stop against the stripe.",
+   "answer_preservation": "Puck footprints come from the recovered sizes and are never rescaled, so the left-to-right size order along the baseline is exactly the abstract answer.",
+   "distinct_from": "Air-film flotation with rim nozzles, unlike the under-surface magnet sleds and carriages that drive all five existing domains."
+  },
+  {
+   "index": 6,
+   "key": "o65_shuffle_glide_basalt_deck",
+   "world": "table-shuffleboard training slab where printed face discs are launched to an ordered row",
+   "world_category": "transport_vehicle",
+   "setting": "Flat printed animal-face discs of distinct sizes sit scattered on a honed near-black basalt slab and coast to rest in a size-ordered row against a pale grey line inlaid near the bottom edge.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white hall lighting, no warm lamp, no coloured gel",
+    "hdri_hint": "indoor_sports_hall",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "honed near-black basalt slab, L* about 22, chroma under 2, grain uniform and far below pixel scale with no veining",
+    "material_hint": "honed basalt",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_face",
+     "archetype": "stone_puck",
+     "description": "flat printed animal-face disc, matte and opaque, its footprint fixed by the recovered size",
+     "material_hint": "matte print on stone disc, zero gloss, no wax sheen on the face",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_baseline",
+     "archetype": "decal_paint",
+     "description": "thin pale grey resin line inlaid flush in the slab near the bottom edge",
+     "material_hint": "matte pale grey resin inlay",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The kickers are recessed in the slab rim outside the play area; only the discs and the inlaid line appear inside it.",
+   "dressing": [],
+   "affordance": "Calibrated flush kickers at the slab rim launch each disc at once and the low-friction stone lets it coast to its ordered stop at the line.",
+   "answer_preservation": "Disc sizes and final ordered positions are taken straight from the recovered state, so the ascending or descending row along the baseline is preserved.",
+   "distinct_from": "Ballistic inertial glide from rim launchers, unlike the continuously driven magnet carriages of the existing five and unlike the air deck and the sled deck."
+  },
+  {
+   "index": 7,
+   "key": "o65_micro_sled_swarm_deck",
+   "world": "robotics-lab micro-sled swarm deck where each face cap rides its own driven sled",
+   "world_category": "electronics_tech",
+   "setting": "Flat printed animal-face caps of distinct sizes sit on individually driven micro-sleds scattered across a dark matte graphite deck, and all travel at once into a size-ordered row on a pale grey strip.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white cleanroom panels, no warm cast, no coloured bounce",
+    "hdri_hint": "indoor_cleanroom",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "bead-blasted graphite deck plate, L* about 24, chroma under 2, texture uniform and below pixel scale, no machining lines",
+    "material_hint": "matte bead-blasted aluminium",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_face",
+     "archetype": "tile",
+     "description": "flat printed animal-face cap, matte and opaque, riding a sled narrower than its own footprint so the sled never shows",
+     "material_hint": "matte print on composite cap, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_baseline",
+     "archetype": "decal_paint",
+     "description": "thin pale grey strip printed flush on the deck near the bottom edge",
+     "material_hint": "matte pale grey ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Each sled sits wholly under the cap it carries and its charger rail is outside the deck, so only caps and the printed strip are inside the play area.",
+   "dressing": [],
+   "affordance": "Every micro-sled drives on its own wheels beneath its cap, so all caps set off together and each stops at its ordered place on the strip.",
+   "answer_preservation": "Cap footprints are the recovered sizes and are never rescaled, and each stops at its recovered ordered slot, so the size ordering is the abstract answer.",
+   "distinct_from": "On-board propulsion under each face, unlike the external magnet carriages of all five existing domains and unlike the air deck and the shuffle slab."
+  }
+ ]
+}

@@ -1,0 +1,605 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "G-9",
+ "split": "In-Domain_50",
+ "generator": "G-9_identify_objects_in_region_data-generator",
+ "task": "Outline in green every object of the named shape that lies inside the named region (the square or the circular outline), ignoring matching shapes in the other region.",
+ "reasoning_type": "spatial region membership plus shape classification",
+ "tier": "T2",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_region_square",
+   "abstract": "thin grey square outline region",
+   "rgb_hint": [
+    150,
+    150,
+    150
+   ],
+   "shape_class": "rect",
+   "role": "structure",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_region_circle",
+   "abstract": "thin grey circular outline region",
+   "rgb_hint": [
+    150,
+    150,
+    150
+   ],
+   "shape_class": "ring",
+   "role": "structure",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_shape",
+   "abstract": "filled coloured shape with a thin dark edge (trapezoid, square, circle or triangle)",
+   "rgb_hint": [
+    [
+     252,
+     108,
+     108
+    ],
+    [
+     252,
+     252,
+     108
+    ],
+    [
+     108,
+     156,
+     252
+    ]
+   ],
+   "shape_class": "polygon|square|disc|triangle",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "2-3"
+  },
+  {
+   "id": "e_outline",
+   "abstract": "thin green outline tracing a target shape",
+   "rgb_hint": [
+    40,
+    200,
+    40
+   ],
+   "shape_class": "polygon|ring",
+   "role": "annotation_answer",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "near-white ground",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "Nothing moves; a few frames in, a thin green outline appears around each matching shape inside the named region and stays to the end.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "The green outline hugs the shape edge, so it must be recovered as an appear track separate from the shape fill."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "g9_bridge_deck_precast_zones",
+   "world": "bridge deck under construction with a square and a circular exclusion zone and shaped precast units",
+   "world_category": "construction_site",
+   "setting": "Seen from above, a bridge deck under construction has a pale grey painted square exclusion zone and a pale grey painted circular one, with colour-coded shaped precast units set down in and around them, and green LED edge tags light up around the matching units in the named zone.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "overcast daylight over an open site with soft neutral shadows",
+    "hdri_hint": "outdoor_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "matte near-black bituminous waterproofing membrane covering the deck",
+    "material_hint": "asphalt_dark",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_region_square",
+     "archetype": "decal_paint",
+     "description": "thin pale grey painted square exclusion-zone line",
+     "material_hint": "matte pale grey road-marking paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_region_circle",
+     "archetype": "decal_paint",
+     "description": "thin pale grey painted circular exclusion-zone line",
+     "material_hint": "matte pale grey road-marking paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_shape",
+     "archetype": "extruded_slab",
+     "description": "colour-coded precast concrete unit cast as a trapezoid, square, disc or triangle with a dark arris edge",
+     "material_hint": "matte pigment-painted concrete top with a dark sealed edge",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "emissive_light",
+     "description": "green LED edge-tag strip fixed around a precast unit's top edge",
+     "material_hint": "green LED strip in a clear silicone sleeve",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The two region outlines become painted exclusion-zone lines on the deck membrane.",
+   "dressing": [
+    "grey steel edge-protection barriers along the deck edges outside the play area",
+    "a stack of grey formwork panels and a coiled hose beyond the frame corner"
+   ],
+   "affordance": "Each unit carries a factory-fitted LED edge tag that the site tracking controller switches on remotely, so the green outline appears with no one on the deck.",
+   "answer_preservation": "Zone lines and units hold their recovered masks and each lit tag traces exactly the recovered green outline from its birth frame.",
+   "distinct_from": "The only construction domain of the five and the only one whose objects are precast units on a bridge deck."
+  },
+  {
+   "index": 1,
+   "key": "g9_hotel_pool_led_floats",
+   "world": "hotel pool at night with LED-rimmed floats in rope pens",
+   "world_category": "water_marine_ice",
+   "setting": "Coloured pool floats rest in a square rope pen and a round hoop pen on dark pool water, and the rims of the chosen floats light up green.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "neutral night poolside lighting",
+    "hdri_hint": "outdoor_night_pool",
+    "time": "night"
+   },
+   "ground": {
+    "description": "dark slate-tiled pool seen through calm water",
+    "material_hint": "dark_pool_water",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_region_square",
+     "archetype": "rope_line",
+     "description": "thin grey floating rope pen",
+     "material_hint": "grey braided rope",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_region_circle",
+     "archetype": "ring_hoop",
+     "description": "thin grey floating hoop pen",
+     "material_hint": "grey foam tube",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_shape",
+     "archetype": "extruded_slab",
+     "description": "coloured foam float cut in each shape",
+     "material_hint": "coloured closed-cell foam",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "emissive_light",
+     "description": "green LED strip around the float rim",
+     "material_hint": "green LED strip",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The regions become anchored floating pens.",
+   "dressing": [
+    "sun loungers beyond the pool edge",
+    "towel stack on a side table"
+   ],
+   "affordance": "Each float has a built-in LED strip that the pool controller switches on remotely.",
+   "answer_preservation": "Anchored floats and pens hold the recovered masks and each LED rim lights exactly the recovered outline at its birth frame.",
+   "distinct_from": "Only water world here and not G-18's dive pool floor or G-194's water mirror."
+  },
+  {
+   "index": 2,
+   "key": "g9_library_reading_rug_cushions",
+   "world": "school library carpet with a square rug and a round reading rug holding shaped cushions",
+   "world_category": "office_school",
+   "setting": "Seen from above, a school library floor has a square rug and a round reading rug marked only by pale grey bound edges, with coloured shaped floor cushions on and around them, and green glowing piping lights around the matching cushions in the named rug.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "soft even daylight from high library windows with warm fill",
+    "hdri_hint": "indoor_warm",
+    "time": "day"
+   },
+   "ground": {
+    "description": "dark charcoal low-pile carpet, with both rugs woven in the same charcoal so only their edge bindings show",
+    "material_hint": "fabric_carpet_dark",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_region_square",
+     "archetype": "rope_line",
+     "description": "thin pale grey bound edge of the square rug",
+     "material_hint": "matte pale grey woven binding tape",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_region_circle",
+     "archetype": "rope_line",
+     "description": "thin pale grey bound edge of the round reading rug",
+     "material_hint": "matte pale grey woven binding tape",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_shape",
+     "archetype": "extruded_slab",
+     "description": "coloured felt floor cushion cut as a trapezoid, square, disc or triangle with dark piping",
+     "material_hint": "matte coloured wool felt with dark cord piping",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "emissive_light",
+     "description": "green glowing fibre-optic piping around a cushion edge",
+     "material_hint": "green side-glow fibre-optic cord",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The two region outlines become the bound edges of the square rug and the round reading rug.",
+   "dressing": [
+    "low grey bookcases along the frame edges outside the play area",
+    "a grey book trolley and a reading lamp beyond the rug area"
+   ],
+   "affordance": "Each cushion's fibre-optic piping is fed by a small battery LED unit that the library's reading-game controller switches on remotely, so the glow appears with no one touching it.",
+   "answer_preservation": "Rug edges and cushions keep their recovered masks and each glowing piping traces exactly the recovered green outline from its birth frame.",
+   "distinct_from": "The only school domain of the five and the only one whose objects are soft cushions on carpet."
+  },
+  {
+   "index": 3,
+   "key": "g9_stable_yard_hay_net_pens",
+   "world": "stable yard with a square turnout paddock and a round pen holding shaped hay nets",
+   "world_category": "garden_farm",
+   "setting": "Seen from above, an empty stable yard has a low pale grey galvanised square paddock rail and round pen rail on black rubber matting, with coloured shaped slow-feeder hay nets laid inside and outside them, and green lamp strips light around the matching nets in the named enclosure.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft overcast farmyard daylight with neutral shadows",
+    "hdri_hint": "outdoor_overcast",
+    "time": "morning"
+   },
+   "ground": {
+    "description": "matte black rubber stable matting laid continuously across the yard",
+    "material_hint": "rubber_matte_dark",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_region_square",
+     "archetype": "rod_rail",
+     "description": "low pale grey galvanised square paddock ground rail",
+     "material_hint": "matte pale grey galvanised steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_region_circle",
+     "archetype": "rod_rail",
+     "description": "low pale grey galvanised round pen ground rail",
+     "material_hint": "matte pale grey galvanised steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_shape",
+     "archetype": "extruded_slab",
+     "description": "tightly woven coloured slow-feeder hay net framed as a trapezoid, square, disc or triangle with a dark hem",
+     "material_hint": "matte coloured dense nylon netting with a dark webbing hem",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "emissive_light",
+     "description": "green LED rope-light strip around a hay net frame",
+     "material_hint": "green LED rope light in a clear PVC sleeve",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The two region outlines become low galvanised ground rails of the square paddock and the round pen.",
+   "dressing": [
+    "grey stable doors and a water trough beyond the top edge of the yard",
+    "a grey wheelbarrow and a hose reel outside the play area"
+   ],
+   "affordance": "Each hay-net frame carries an LED rope light wired to the yard's feeding-schedule controller, which switches the matching ones on with no person or horse present.",
+   "answer_preservation": "Rails and hay nets keep their recovered masks and each lit strip traces exactly the recovered green outline from its birth frame.",
+   "distinct_from": "The only farm domain of the five and the only one whose objects are hay nets in livestock enclosures."
+  },
+  {
+   "index": 4,
+   "key": "g9_sterile_supply_tray_basin",
+   "world": "hospital sterile-supply packing table with a square tray and a circular basin of shaped instruments",
+   "world_category": "medical_care",
+   "setting": "Seen from above, a hospital sterile-supply packing table has a flush pale grey square tray rim and circular basin rim set into a dark mat, with coloured shaped instrument holders in and around them, and green check-light rings light around the matching holders in the named one.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright neutral clinical ceiling light with soft shadows",
+    "hdri_hint": "indoor_lab",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "matte black anti-static rubber packing mat covering the table",
+    "material_hint": "rubber_matte_dark",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_region_square",
+     "archetype": "rod_rail",
+     "description": "thin flush pale grey square tray rim inset in the mat",
+     "material_hint": "brushed pale stainless steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_region_circle",
+     "archetype": "ring_hoop",
+     "description": "thin flush pale grey circular basin rim inset in the mat",
+     "material_hint": "brushed pale stainless steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_shape",
+     "archetype": "extruded_slab",
+     "description": "colour-coded silicone instrument holder moulded as a trapezoid, square, disc or triangle with a dark edge",
+     "material_hint": "matte coloured medical silicone with a dark rim",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "emissive_light",
+     "description": "green check-light LED ring around a holder's edge",
+     "material_hint": "green LED light guide in clear silicone",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The two region outlines become flush stainless rims of the square tray and circular basin.",
+   "dressing": [
+    "a grey barcode scanner and a label printer beyond the table edge",
+    "stacked grey-wrapped instrument sets outside the play area"
+   ],
+   "affordance": "Each holder has a built-in LED light guide that the tracking system switches on after its scanner check, so the green ring appears with no hand involved.",
+   "answer_preservation": "Rims and holders keep their recovered masks and each lit ring traces exactly the recovered green outline from its birth frame.",
+   "distinct_from": "The only medical domain of the five and the only one whose objects are instrument holders on a packing table."
+  },
+  {
+   "index": 5,
+   "key": "g9_pcb_inspection_bed",
+   "world": "PCB coupon inspection bed with silkscreened keep-out zones and electrophoretic rim bands",
+   "world_category": "electronics_tech",
+   "setting": "A matte near-black ESD inspection bed lies flat under a colour-inspection dome. A pale grey square keep-out outline and a pale grey circular one are silkscreened on it, matte coloured solder-mask coupons cut as trapezoid, square, disc or triangle sit in and around them, and the rim band of each matching coupon inside the named zone turns matte green in place.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white 5000K inspection dome straight overhead, no warm fill, no gel, no glare, no bloom",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte near-black ESD laminate bed, L* about 13, chroma under 3, grain far finer than the outline stroke",
+    "material_hint": "matte black anti-static laminate, zero gloss, zero metallic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_region_square",
+     "archetype": "decal_paint",
+     "description": "thin pale grey silkscreened square keep-out outline",
+     "material_hint": "matte pale grey screen ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_region_circle",
+     "archetype": "decal_paint",
+     "description": "thin pale grey silkscreened circular keep-out outline",
+     "material_hint": "matte pale grey screen ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "matte coloured solder-mask coupon cut to the recovered shape with a thin dark routed edge",
+     "material_hint": "flat opaque coloured solder mask, no varnish, no clear coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_paint",
+     "description": "matte green electrophoretic rim band flush in the coupon's top edge",
+     "material_hint": "reflective green e-paper pigment, non-emissive, matte",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Reflects the neutral dome, so the rendered hue is the pigment's recovered green; no emitter, no bloom, no clear sleeve."
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the inspection bed itself",
+     "material_hint": "matte black anti-static laminate",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The two region outlines become the silkscreened square and circular keep-out lines on the bed.",
+   "dressing": [],
+   "affordance": "A driver matrix under the bed addresses one coupon's rim band at a time and flips its electrophoretic pigment from black to green in place; nothing moves on the bed and nothing passes over it.",
+   "answer_preservation": "Keep-out lines and coupons hold their recovered masks and each rim band turns green on exactly the recovered outline at its recovered birth frame.",
+   "distinct_from": "The mark is reflective pigment switched inside the coupon edge, not an LED strip, fibre-optic cord, rope light or light guide as in all five existing domains."
+  },
+  {
+   "index": 6,
+   "key": "g9_granite_surface_plate",
+   "world": "metrology surface plate with lapped-in reference outlines and rising anodised marker beads",
+   "world_category": "workshop_industrial",
+   "setting": "A matte black granite surface plate under a metrology-room light panel carries a lapped pale grey square reference outline and a pale grey circular one, with matte coloured urethane gauge blanks cut as trapezoid, square, disc or triangle laid on it, and a thin matte green bead rises flush from the milled groove tracing each matching blank inside the named region.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white 5600K ceiling panel, no warm fill, no coloured bounce, no specular hotspot",
+    "hdri_hint": "indoor_workshop_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte black lapped granite plate, L* about 16, chroma under 4, grain far finer than the marker bead",
+    "material_hint": "honed black granite, zero gloss, zero metallic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_region_square",
+     "archetype": "decal_paint",
+     "description": "thin pale grey lapped-in square reference outline",
+     "material_hint": "matte pale grey ceramic inlay",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_region_circle",
+     "archetype": "decal_paint",
+     "description": "thin pale grey lapped-in circular reference outline",
+     "material_hint": "matte pale grey ceramic inlay",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "matte coloured urethane gauge blank cut to the recovered shape with a thin dark chamfer",
+     "material_hint": "matte pigmented urethane, no varnish, no translucency",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "rope_line",
+     "description": "thin matte green anodised bead that rises flush in the groove tracing a blank's edge",
+     "material_hint": "matte green anodised aluminium, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Lit only by the neutral panel, so its hue is the recovered green; it sits flush, adding no height and no shadow."
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the granite plate itself",
+     "material_hint": "honed black granite",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The two region outlines become the lapped-in square and circular reference outlines on the plate.",
+   "dressing": [],
+   "affordance": "A pneumatic riser under the plate pushes the bead of one groove up by its own thickness so it comes flush with the granite; the blanks and outlines never move.",
+   "answer_preservation": "Reference outlines and blanks hold their recovered masks and each risen bead occupies exactly the recovered green outline from its birth frame.",
+   "distinct_from": "The mark is a solid anodised part lifted by a pneumatic riser, not a light source switched on as in all five existing domains, and the plate is stone rather than membrane, water, carpet, matting or a steel tray."
+  },
+  {
+   "index": 7,
+   "key": "g9_resin_casting_bench",
+   "world": "resin casting bench with inlaid guide outlines and pigment-paste channels around the sample tiles",
+   "world_category": "arts_crafts",
+   "setting": "A matte charcoal-black cast-resin worktop under a daylight-balanced studio panel carries a pale grey inlaid square guide and a pale grey circular one, with matte coloured resin sample tiles cast as trapezoid, square, disc or triangle set into it, and the channel routed around each matching tile inside the named region fills with matte green pigment paste.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white 5600K studio panel, no warm lamp, no coloured bounce, no sheen",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte charcoal-black cast resin worktop, L* about 18, chroma under 3, surface sanded to a uniform sub-resolution matte",
+    "material_hint": "matte charcoal cast resin, zero gloss, zero metallic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_region_square",
+     "archetype": "decal_paint",
+     "description": "thin pale grey inlaid square guide line",
+     "material_hint": "matte pale grey resin inlay",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_region_circle",
+     "archetype": "decal_paint",
+     "description": "thin pale grey inlaid circular guide line",
+     "material_hint": "matte pale grey resin inlay",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_shape",
+     "archetype": "tile",
+     "description": "matte coloured resin sample tile cast to the recovered shape with a thin dark edge",
+     "material_hint": "fully pigmented matte resin, opaque, unvarnished",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_outline",
+     "archetype": "decal_paint",
+     "description": "matte green pigment paste filling the channel around a tile's edge, level with the top",
+     "material_hint": "opaque matte green pigment paste, non-emissive, no sheen",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "An opaque paste read by reflected neutral light, so the recovered green is the rendered green; it sets level, so no meniscus highlight."
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the cast-resin worktop itself",
+     "material_hint": "matte charcoal cast resin",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The two region outlines become the inlaid square and circular guide lines in the worktop.",
+   "dressing": [],
+   "affordance": "A small reservoir under the bench pushes pigment paste up into the closed channel around one tile, which fills to the rim in a step; nothing enters the worktop from above.",
+   "answer_preservation": "Guide lines and tiles hold their recovered masks and each filled channel traces exactly the recovered green outline from its birth frame.",
+   "distinct_from": "The mark is an opaque paste pumped into a channel, a fluidic mechanism, not an emitter switched on as in the five existing domains and not the pneumatic bead of domain 6."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Thin grey region outlines must stay lighter than the dark grounds or region membership becomes unreadable.",
+  "The green outline hugs the shape edge, so emissive bloom must not spill onto neighbouring shapes.",
+  "Translucent gelatin in the factory domain can tint the laser line and must stay mostly opaque."
+ ]
+}

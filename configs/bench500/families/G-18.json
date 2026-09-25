@@ -1,0 +1,436 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-18",
+  "split": "In-Domain_50",
+  "generator": "G-18_grid_shortest_path_data-generator",
+  "task": "Move the circular agent cell by cell (4-neighbour) from its coloured start square to the coloured end square along a shortest path on a 10x10 grid.",
+  "reasoning_type": "grid path planning (shortest Manhattan path)",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_grid",
+      "abstract": "black 10x10 grid lines on near-white ground",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "grid",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_start",
+      "abstract": "filled start cell, colour varies (green/purple/red/yellow)",
+      "rgb_hint": [
+        [
+          12,
+          252,
+          12
+        ],
+        [
+          132,
+          12,
+          132
+        ],
+        [
+          252,
+          12,
+          12
+        ],
+        [
+          252,
+          252,
+          12
+        ]
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_end",
+      "abstract": "filled end cell, colour varies (pink/red/blue)",
+      "rgb_hint": [
+        [
+          252,
+          12,
+          156
+        ],
+        [
+          252,
+          12,
+          12
+        ],
+        [
+          12,
+          12,
+          252
+        ]
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_agent",
+      "abstract": "disc agent about 0.65 cell wide, colour varies (purple/pink/orange)",
+      "rgb_hint": [
+        [
+          132,
+          12,
+          132
+        ],
+        [
+          252,
+          12,
+          156
+        ],
+        [
+          252,
+          156,
+          12
+        ]
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "near-white ground",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Only the agent moves, gliding one cell at a time in axis-aligned steps from the start cell to the end cell along a shortest path (13-45 frames), then rests there.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "One hue can be a start, end or agent in different samples, so bind by shape and role."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g18_dig_gpr_cart",
+      "world": "archaeological excavation trench with a string survey grid and a robotic radar cart",
+      "world_category": "museum_heritage",
+      "setting": "A levelled chalk trench floor is divided by taut black survey strings into metre squares, with a small tracked ground-penetrating-radar cart scanning between two coloured survey mats.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright overcast outdoor daylight with soft shadows",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "scraped pale grey-white chalk bedrock",
+        "material_hint": "chalk_rock",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "rope_line",
+          "description": "black nylon survey strings pinned taut at ground level",
+          "material_hint": "black braided nylon",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_start",
+          "archetype": "tile",
+          "description": "coloured rubber survey mat marking the start square",
+          "material_hint": "matte coloured rubber",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_end",
+          "archetype": "tile",
+          "description": "coloured rubber survey mat marking the target square",
+          "material_hint": "matte coloured rubber",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "round low tracked radar cart with a coloured shell",
+          "material_hint": "glossy coloured ABS shell",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        }
+      ],
+      "structure_map": "The grid becomes the trench survey string lattice.",
+      "dressing": [
+        "spoil heap beyond the trench edge",
+        "trowels and a finds tray on the baulk"
+      ],
+      "affordance": "The radar cart is self-propelled on tracks and follows its programmed square-by-square scan route.",
+      "answer_preservation": "The cart occupies the recovered agent disc every frame and the mats sit on the recovered start and end cells, so the path is unchanged.",
+      "distinct_from": "Only heritage dig; no excavation world in the ledger."
+    },
+    {
+      "index": 1,
+      "key": "g18_kitchen_garden_mower",
+      "world": "chequer-paved walled kitchen garden with a small robotic mower",
+      "world_category": "garden_farm",
+      "setting": "A walled kitchen garden terrace of pale limestone pavers with black mortar joints forming the grid, coloured glazed pavers at start and end, and a small round robotic mower gliding between them.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft morning garden daylight",
+        "hdri_hint": "outdoor_garden",
+        "time": "morning"
+      },
+      "ground": {
+        "description": "pale honed limestone pavers",
+        "material_hint": "stone",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "groove",
+          "description": "black mortar joints between the square pavers",
+          "material_hint": "dark charcoal mortar",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_start",
+          "archetype": "tile",
+          "description": "coloured glazed paver marking the start square",
+          "material_hint": "glossy coloured glazed terracotta",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_end",
+          "archetype": "tile",
+          "description": "coloured glazed paver marking the end square",
+          "material_hint": "glossy coloured glazed terracotta",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "round low robotic mower with a coloured shell",
+          "material_hint": "glossy coloured ABS shell",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        }
+      ],
+      "structure_map": "The grid becomes the mortar joints of the paved terrace.",
+      "dressing": [
+        "brick garden wall with espaliered pears beyond the frame edge",
+        "raised vegetable beds in the far corners"
+      ],
+      "affordance": "The robotic mower drives itself on its programmed route, stepping cell to cell along paver joints.",
+      "answer_preservation": "The pavers, joints and mower sit on the recovered footprints and the mower follows the recovered track, so it takes the abstract shortest path.",
+      "distinct_from": "Only garden world here, unlike the excavation trench, dive pool, airport concourse and radiotherapy couch."
+    },
+    {
+      "index": 2,
+      "key": "g18_dive_pool_drone",
+      "world": "diver-training pool floor with a tile survey grid and a small underwater drone",
+      "world_category": "water_marine_ice",
+      "setting": "Under clear shallow water, a white-tiled pool floor carries a black tile-line grid, and a tethered underwater drone crawls from one coloured weighted mat to another.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool artificial natatorium light with faint caustics",
+        "hdri_hint": "indoor_pool",
+        "time": "day"
+      },
+      "ground": {
+        "description": "white mosaic pool floor seen through calm water",
+        "material_hint": "pool_tile",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "decal_paint",
+          "description": "black inlaid tile lines forming the survey grid",
+          "material_hint": "black glass mosaic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_start",
+          "archetype": "tile",
+          "description": "coloured weighted vinyl dive mat on the start cell",
+          "material_hint": "coloured vinyl",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_end",
+          "archetype": "tile",
+          "description": "coloured weighted vinyl dive mat on the goal cell",
+          "material_hint": "coloured vinyl",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "round crawler drone with a coloured hull",
+          "material_hint": "glossy coloured polymer",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        }
+      ],
+      "structure_map": "The grid becomes black inlaid lines in the pool floor tiling.",
+      "dressing": [
+        "pool ladder at the edge",
+        "lane rope coiled on the deck"
+      ],
+      "affordance": "The drone has its own tracked drive and follows a programmed grid route on the flat pool floor.",
+      "answer_preservation": "The drone stays on the recovered agent footprint each frame and the mats stay on the recovered start and end cells.",
+      "distinct_from": "Only underwater world; not O-15 lido or G-31 pond."
+    },
+    {
+      "index": 3,
+      "key": "g18_concourse_luggage_robot",
+      "world": "airport concourse floor with an autonomous luggage robot",
+      "world_category": "transport_vehicle",
+      "setting": "A pale terrazzo concourse with black brass-strip joints is crossed by a round luggage robot moving from a coloured pickup pad to a coloured drop pad.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "cool terminal ceiling light with dark windows",
+        "hdri_hint": "indoor_airport_night",
+        "time": "night"
+      },
+      "ground": {
+        "description": "polished off-white terrazzo floor",
+        "material_hint": "terrazzo",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "groove",
+          "description": "dark metal expansion strips between terrazzo panels",
+          "material_hint": "blackened steel strip",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_start",
+          "archetype": "tile",
+          "description": "coloured inlaid pickup pad",
+          "material_hint": "coloured resin inlay",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_end",
+          "archetype": "tile",
+          "description": "coloured inlaid drop pad",
+          "material_hint": "coloured resin inlay",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "round low luggage robot with a coloured top",
+          "material_hint": "coloured painted metal",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        }
+      ],
+      "structure_map": "The grid becomes terrazzo panel joints.",
+      "dressing": [
+        "row of gate seats beyond the floor area",
+        "departure board glow at the edge"
+      ],
+      "affordance": "The luggage robot drives itself and follows the floor-joint route plan one panel at a time.",
+      "answer_preservation": "The robot keeps the recovered agent footprint every frame and the pads cover the recovered start and end cells.",
+      "distinct_from": "Only transport hub; not G-51 tram or G-12 car park."
+    },
+    {
+      "index": 4,
+      "key": "g18_radiotherapy_couch_puck",
+      "world": "radiotherapy treatment couch with an indexed grid and a positioning puck",
+      "world_category": "medical_care",
+      "setting": "A radiotherapy treatment couch whose pale grey coated top carries a black printed indexing grid, coloured positioning pads at start and end, and a round positioning puck moved by a hidden magnetic carriage.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool dim treatment-room light",
+        "hdri_hint": "indoor_hospital",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "pale grey coated carbon-fibre couch top",
+        "material_hint": "plastic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "decal_print",
+          "description": "black printed indexing grid lines",
+          "material_hint": "matte black printed ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_start",
+          "archetype": "tile",
+          "description": "coloured silicone positioning pad on the start square",
+          "material_hint": "matte coloured silicone",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_end",
+          "archetype": "tile",
+          "description": "coloured silicone positioning pad on the end square",
+          "material_hint": "matte coloured silicone",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_agent",
+          "archetype": "stone_puck",
+          "description": "round positioning puck with a coloured cap",
+          "material_hint": "glossy coloured polymer",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        }
+      ],
+      "structure_map": "The grid becomes the couch's printed indexing lattice.",
+      "dressing": [
+        "linac gantry head beyond the frame edge",
+        "vacuum immobilisation cushion in the far corner"
+      ],
+      "affordance": "A motorised magnetic carriage under the couch top drags the steel-based puck cell by cell with no hand present.",
+      "answer_preservation": "The grid, pads and puck sit on their recovered footprints and the puck follows the recovered track, so it reaches the end square along the abstract path.",
+      "distinct_from": "Only clinical world here, unlike the excavation trench, garden terrace, dive pool and airport concourse."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Yellow start plates on near-white grounds have low value contrast, so grounds must stay slightly darker than yellow saturation allows.",
+    "Oblique cameras must not let the low agent occlude neighbouring grid lines enough to misplace its cell.",
+    "Caustics in the pool domain can break thin grid lines and must stay faint."
+  ]
+}

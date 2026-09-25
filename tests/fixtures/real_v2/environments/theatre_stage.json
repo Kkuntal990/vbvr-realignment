@@ -1,0 +1,96 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "theatre_stage",
+ "place": "black stage deck",
+ "scale": {
+  "m_per_unit_nominal": 1.2,
+  "frame_m": [
+   2.0,
+   12.0
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": null,
+   "rgb": [
+    24,
+    24,
+    26
+   ],
+   "value_target_l": 8,
+   "roughness": 0.9
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface"
+ },
+ "structure_bindings": {
+  "rect|line": "deck_edge",
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "stripe_marks",
+   "on": "surround",
+   "sides": "all",
+   "style": "dashes",
+   "rgb": [
+    120,
+    120,
+    110
+   ],
+   "note": "spike tape"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "top_margin",
+   "length": 8.0,
+   "radius": 0.05,
+   "note": "fly bar"
+  }
+ ],
+ "wear": [],
+ "lighting": {
+  "hdri_hints": [
+   "circus_arena",
+   "theater_01"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "night",
+  "warm_ok": true
+ },
+ "object_classes": [
+  "stage_crate",
+  "led_sign",
+  "light_pool",
+  "led_line"
+ ],
+ "mechanisms": [],
+ "drop_rules": [],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ }
+}

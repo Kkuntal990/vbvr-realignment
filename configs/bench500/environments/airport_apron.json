@@ -1,0 +1,189 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "airport_apron",
+ "catalogue_id": "N45",
+ "scale": {
+  "m_per_unit_nominal": 3.0,
+  "frame_m": [
+   12.3,
+   49.2
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "P": {
+   "pbr": "Concrete034",
+   "value_target_l": 88.0,
+   "roughness": 0.6,
+   "tile_m": 2.2,
+   "note": "concrete apron slabs (P) with painted stand markings -- Concrete034 (measured L* 74.8) tinted to L* 88, gain x1.50"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "stripe_marks",
+   "on": "ground",
+   "side": "bottom",
+   "style": "hazard",
+   "width": 0.13,
+   "offset": 0.3,
+   "rgb": [
+    153,
+    149,
+    144
+   ],
+   "note": "a painted edge marking outside the play area"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:cardboard_box",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a chock",
+   "size": 0.117,
+   "height": 0.117
+  },
+  {
+   "model": "proc:traffic_cone",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a cone",
+   "radius": 0.06,
+   "height": 0.167
+  },
+  {
+   "model": "proc:toy_car",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a baggage dolly",
+   "size": [
+    0.6,
+    0.24
+   ]
+  }
+ ],
+ "wear": [
+  "paint_drips:margin",
+  "tyre_scuff_arcs:margin",
+  "crack_decals:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "docklands_01",
+   "construction_yard"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "road_arrow",
+  "windsock"
+ ],
+ "mechanisms": [
+  {
+   "name": "self_driving_dolly",
+   "motions": [
+    "straight",
+    "turn_in_place",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  },
+  {
+   "name": "turntable",
+   "motions": [
+    "rotate_about_point"
+   ]
+  },
+  {
+   "name": "line_marking_robot",
+   "motions": [
+    "mark_drawn"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a stand with its lead-in line (transport). Scaffolded from the natural-2500 environment vocabulary; tone note 'P'."
+}

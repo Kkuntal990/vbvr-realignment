@@ -1,0 +1,351 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-38",
+  "split": "In-Domain_50",
+  "generator": "O-38_majority_color_data-generator",
+  "task": "Among scattered, sometimes overlapping squares, circles and ellipses of several colours, find the colour with the most objects, keep those objects and fade every other-coloured object away.",
+  "reasoning_type": "counting by colour and majority selection",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_shape_kept",
+      "abstract": "object of the majority colour (square, circle or ellipse, varied sizes, thin black outline) that stays visible",
+      "rgb_hint": [
+        [
+          12,
+          252,
+          12
+        ],
+        [
+          132,
+          12,
+          132
+        ],
+        [
+          12,
+          12,
+          252
+        ],
+        [
+          252,
+          12,
+          252
+        ]
+      ],
+      "shape_class": "square|disc|polygon",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "5-14"
+    },
+    {
+      "id": "e_shape_faded",
+      "abstract": "object of a minority colour (green, purple, brown, blue, pink, yellow, cyan, magenta or red) that fades to nothing",
+      "rgb_hint": [
+        [
+          12,
+          252,
+          12
+        ],
+        [
+          132,
+          12,
+          132
+        ],
+        [
+          156,
+          36,
+          36
+        ],
+        [
+          12,
+          12,
+          252
+        ],
+        [
+          252,
+          180,
+          204
+        ],
+        [
+          252,
+          252,
+          12
+        ],
+        [
+          12,
+          252,
+          252
+        ],
+        [
+          252,
+          12,
+          252
+        ],
+        [
+          252,
+          12,
+          12
+        ]
+      ],
+      "shape_class": "square|disc|polygon",
+      "role": "vanishing",
+      "answer_bearing": true,
+      "count": "2-7"
+    },
+    {
+      "id": "e_background",
+      "abstract": "near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Nothing moves; over about three seconds every minority-colour object fades uniformly in place until only the majority-colour objects remain.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [
+      "occlusion-aware layers for overlapping shapes"
+    ],
+    "notes": "Kept and faded objects can share a colour across samples, so bind by role (static layer vs vanish track) rather than by colour."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o38_tulip_bulb_field",
+      "world": "bulb field of mixed-colour tulip rows",
+      "world_category": "garden_farm",
+      "setting": "A time-lapse over a bulb farm plot shows shaped clumps of tulips in several colours planted into pale straw mulch, each clump edged by dark soil.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft overcast spring daylight",
+        "hdri_hint": "outdoor_field_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "Pale straw mulch between the clumps.",
+        "material_hint": "straw_mulch_light",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_shape_kept",
+          "archetype": "tile",
+          "description": "Dense tulip clump in the majority colour edged by a dark soil ring.",
+          "material_hint": "tulip petals over dark soil",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_shape_faded",
+          "archetype": "tile",
+          "description": "Tulip clump whose petals drop and plants shrivel into the straw until it matches the mulch.",
+          "material_hint": "tulip petals withering to straw",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        }
+      ],
+      "structure_map": "No structure; the mulched plot is the play area.",
+      "dressing": [
+        "irrigation valve boxes beyond the plot",
+        "farm track at the frame edge"
+      ],
+      "affordance": "The minority-colour clumps are on a shut-off drip zone, so over the time-lapse they wilt and collapse into the mulch.",
+      "answer_preservation": "Clumps sit on the recovered shape footprints and only the minority-colour clumps wither away, matching the abstract fade.",
+      "distinct_from": "Only farm world in the card; unlike the lab, street, venue and school domains it is living plants."
+    },
+    {
+      "index": 1,
+      "key": "o38_buffet_egg_cups",
+      "world": "hotel breakfast buffet of coloured egg cups",
+      "world_category": "hospitality_venue",
+      "setting": "A hotel breakfast buffet counter of dark charcoal stone is set with backlit coloured glass egg cups and small dishes in several shapes, each lit by its own warmer LED.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm morning restaurant lighting",
+        "hdri_hint": "indoor_restaurant_warm",
+        "time": "morning"
+      },
+      "ground": {
+        "description": "Dark charcoal honed stone counter.",
+        "material_hint": "stone_charcoal",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_shape_kept",
+          "archetype": "tile",
+          "description": "Backlit coloured glass egg cup or dish glowing its colour with a dark rim.",
+          "material_hint": "emissive tinted glass",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_shape_faded",
+          "archetype": "tile",
+          "description": "Smoked glass egg cup whose warmer LED dims until it reads as the dark counter.",
+          "material_hint": "emissive smoked glass fading dark",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        }
+      ],
+      "structure_map": "No structure; the counter top is the play area.",
+      "dressing": [
+        "chafing dishes beyond the counter edge",
+        "juice jugs outside the play area"
+      ],
+      "affordance": "Each cup sits on its own dimmable warmer LED, so the buffet controller fades the minority colours out.",
+      "answer_preservation": "Cups are fixed on the recovered footprints and the dimmed set is exactly the abstract minority set.",
+      "distinct_from": "Only hospitality world in the card; unlike the tulip field or school mats the cups are lit glassware."
+    },
+    {
+      "index": 2,
+      "key": "o38_thermochromic_heater_plate",
+      "world": "thermochromic ink test on a zoned heater plate in a pigment lab",
+      "world_category": "lab_science",
+      "setting": "Printed thermochromic ink swatches lie on a ceramic plate with an individually controlled heater zone under each swatch.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool white lab bench lighting",
+        "hdri_hint": "indoor_lab_cool",
+        "time": "artificial"
+      },
+      "ground": {
+        "description": "mid-grey matte ceramic heater plate",
+        "material_hint": "ceramic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_shape_kept",
+          "archetype": "decal_print",
+          "description": "unheated thermochromic ink swatch with a dark printed outline",
+          "material_hint": "matte printed ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_shape_faded",
+          "archetype": "decal_print",
+          "description": "heated thermochromic swatch turning clear so the grey plate shows",
+          "material_hint": "thermochromic ink going transparent",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the heater plate is the play area.",
+      "dressing": [
+        "thermocouple reader beside the plate",
+        "ink jars on the bench edge"
+      ],
+      "affordance": "Thermochromic ink turns transparent above its switch temperature, and the zoned heater warms only chosen swatches.",
+      "answer_preservation": "Swatches keep the recovered footprints and only the minority swatches are heated clear.",
+      "distinct_from": "Chemistry lab heat test, unlike G-39's powder dosing or G-25's print colour booth."
+    },
+    {
+      "index": 3,
+      "key": "o38_hydrochromic_pavement",
+      "world": "rain-reveal hydrochromic paint shapes on a pedestrian street",
+      "world_category": "urban_street",
+      "setting": "Coloured shapes painted in hydrochromic coating on granite paving are misted by flush nozzles, which turn the wetted coating transparent.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "bright outdoor morning sun",
+        "hdri_hint": "urban_street_day",
+        "time": "day"
+      },
+      "ground": {
+        "description": "light grey flamed granite paving",
+        "material_hint": "granite",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_shape_kept",
+          "archetype": "decal_paint",
+          "description": "dry painted shape with a dark border line",
+          "material_hint": "matte street paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_shape_faded",
+          "archetype": "decal_paint",
+          "description": "hydrochromic painted shape going clear as the mist wets it",
+          "material_hint": "hydrochromic coating wet-darkening to transparent",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the paved area is the play area.",
+      "dressing": [
+        "shop awning edge outside the paving",
+        "bench beyond the frame border"
+      ],
+      "affordance": "Hydrochromic coatings turn transparent when wet, and flush mist nozzles under each shape wet only the chosen ones.",
+      "answer_preservation": "Shapes are painted on the recovered footprints and only the minority-colour ones are wetted away.",
+      "distinct_from": "Outdoor daylight street paint, unlike G-25's night road markings."
+    },
+    {
+      "index": 4,
+      "key": "o38_assembly_hall_sit_spots",
+      "world": "school assembly-hall floor of coloured sit-spot mats",
+      "world_category": "office_school",
+      "setting": "A school assembly-hall floor of white vinyl has sit-spot shapes printed in photochromic ink with dark outlines, each activated by its own ceiling UV zone.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright cool hall lighting through high windows",
+        "hdri_hint": "indoor_hall_cool",
+        "time": "day"
+      },
+      "ground": {
+        "description": "Plain white vinyl sports floor.",
+        "material_hint": "vinyl_white",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_shape_kept",
+          "archetype": "decal_paint",
+          "description": "Photochromic sit-spot shape in the majority colour with a dark outline.",
+          "material_hint": "matte printed photochromic ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_shape_faded",
+          "archetype": "decal_paint",
+          "description": "Sit-spot shape whose ink and outline clear to white as its UV zone switches off.",
+          "material_hint": "photochromic ink fading to transparent",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the hall floor is the play area.",
+      "dressing": [
+        "stacked chairs along the wall outside the play area",
+        "stage step edge beyond the frame"
+      ],
+      "affordance": "Photochromic ink holds colour only under UV, so switching off the UV zones over the minority mats fades them to the white floor.",
+      "answer_preservation": "Mats are printed on the recovered footprints and only the minority-colour ones clear, matching the abstract fade.",
+      "distinct_from": "Only school world in the card; unlike the lab thermochromic swatches it uses light-activated floor print."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Dark blue and purple objects lose contrast on black grounds unless emission stays strong.",
+    "Overlapping shapes need correct occlusion order or a faded object leaves a hole in a kept one.",
+    "Pale pink and yellow swatches on light granite need their dark border lines to stay legible.",
+    "A faded dark silhouette may still read as present; fade must end at ground value."
+  ]
+}

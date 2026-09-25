@@ -1,0 +1,395 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-39",
+  "split": "Out-of-Domain_50",
+  "generator": "O-39_maze_data-generator",
+  "task": "Find the route through a 15x15 wall maze from the green start marker to the red flag, moving only between adjacent open cells, and mark each visited cell in order.",
+  "reasoning_type": "path planning (maze solving)",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_wall",
+      "abstract": "near-black maze wall cells forming the grid structure and border",
+      "rgb_hint": [
+        36,
+        36,
+        36
+      ],
+      "shape_class": "grid",
+      "role": "structure",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_path",
+      "abstract": "white open corridor cells",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_start",
+      "abstract": "small green disc in the start cell",
+      "rgb_hint": [
+        36,
+        204,
+        36
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_goal",
+      "abstract": "small dark red flag in the goal cell",
+      "rgb_hint": [
+        180,
+        36,
+        36
+      ],
+      "shape_class": "polygon",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_route_dot",
+      "abstract": "yellow-orange dot, one per visited cell centre",
+      "rgb_hint": [
+        252,
+        196,
+        12
+      ],
+      "shape_class": "dot",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "25-60"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Walls, start and flag never change; yellow dots appear one per frame along the solution route from the start cell toward the flag and stay until the end.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Static wall mask plus appear-only dot tracks whose birth order is the route; order must be kept exactly."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o39_inlaid_marble_labyrinth",
+      "world": "museum atrium with an inlaid marble floor labyrinth and in-floor lights",
+      "world_category": "museum_heritage",
+      "setting": "A museum atrium floor carries a black-marble maze inlaid in pale limestone, with flush amber marker lights at every corridor cell.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm gallery downlights",
+        "hdri_hint": "indoor_museum_warm",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "pale honed limestone corridor paving",
+        "material_hint": "limestone",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wall",
+          "archetype": "decal_paint",
+          "description": "polished black marble inlay strips",
+          "material_hint": "black marble",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_start",
+          "archetype": "coin_token",
+          "description": "green enamel entrance medallion set in the floor",
+          "material_hint": "green vitreous enamel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_goal",
+          "archetype": "decal_paint",
+          "description": "red enamel pennant inlay marking the centre",
+          "material_hint": "red vitreous enamel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_route_dot",
+          "archetype": "emissive_light",
+          "description": "flush amber floor marker light switching on",
+          "material_hint": "amber LED behind frosted glass with a dark bezel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "Maze walls become black marble inlay in the floor.",
+      "dressing": [
+        "bronze stanchions outside the labyrinth border",
+        "wall plaque beyond the edge"
+      ],
+      "affordance": "The floor lighting controller switches the marker lights on one at a time, so dots appear with no one present.",
+      "answer_preservation": "Inlay, medallion, pennant and lights sit on the recovered cells and lights switch on at the recovered birth frames in order.",
+      "distinct_from": "An inlaid museum floor, not a hedge, corn, hay, snow or library maze from the ledger."
+    },
+    {
+      "index": 1,
+      "key": "o39_oyster_trestle_maze",
+      "world": "oyster-farm trestle maze on a pale tidal flat",
+      "world_category": "water_marine_ice",
+      "setting": "A low-tide oyster farm lays black mesh-bag trestle rows in a 15x15 maze on pale wet sand, with yellow floats tethered on latches just under the sand film in every corridor cell.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright hazy coastal morning",
+        "hdri_hint": "outdoor_coast_bright",
+        "time": "morning"
+      },
+      "ground": {
+        "description": "Pale wet tidal sand.",
+        "material_hint": "sand_wet_light",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wall",
+          "archetype": "wall_strip",
+          "description": "Black mesh oyster bags on low steel trestles.",
+          "material_hint": "black HDPE mesh over steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_start",
+          "archetype": "coin_token",
+          "description": "Green plastic start buoy lying flat.",
+          "material_hint": "glossy green plastic",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_goal",
+          "archetype": "prism",
+          "description": "Small red pennant on a short stake.",
+          "material_hint": "red nylon",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_route_dot",
+          "archetype": "coin_token",
+          "description": "Yellow marker float with a dark rim popping up from its latch.",
+          "material_hint": "yellow foam with dark rim",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "Maze walls become low black oyster-bag trestle rows.",
+      "dressing": [
+        "farm punt moored beyond the maze edge",
+        "stacked empty trestles outside the play area"
+      ],
+      "affordance": "An electric release line under the sand frees one buoyant float per step, and each float rises to the surface film by itself.",
+      "answer_preservation": "Trestles, buoy, pennant and floats sit on the recovered cells and each float surfaces at its recovered birth frame in order.",
+      "distinct_from": "Only marine world in the card; unlike the marble, office and arena mazes it is outdoors on a tidal flat."
+    },
+    {
+      "index": 2,
+      "key": "o39_cubicle_partition_maze",
+      "world": "open-plan office cubicle-partition maze seen from a mezzanine",
+      "world_category": "office_school",
+      "setting": "An empty open-plan office has charcoal cubicle partitions arranged as a 15x15 maze on pale carpet tiles, with flush yellow floor lights in every corridor cell.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool evening office downlights",
+        "hdri_hint": "indoor_office_evening",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "Pale grey carpet tiles.",
+        "material_hint": "carpet_light",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wall",
+          "archetype": "wall_strip",
+          "description": "Charcoal fabric cubicle partitions.",
+          "material_hint": "dark felt panel on aluminium frame",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_start",
+          "archetype": "coin_token",
+          "description": "Green round rug marking the start cell.",
+          "material_hint": "green wool rug",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_goal",
+          "archetype": "prism",
+          "description": "Small red flag on a desk-top stand.",
+          "material_hint": "red fabric on a dark base",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_route_dot",
+          "archetype": "emissive_light",
+          "description": "Flush yellow floor light with a dark bezel switching on.",
+          "material_hint": "yellow LED behind frosted lens",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "Maze walls become charcoal cubicle partitions.",
+      "dressing": [
+        "mezzanine railing edge in the foreground margin",
+        "printer station outside the maze"
+      ],
+      "affordance": "The building lighting system switches each floor light on in turn, so route markers appear with no one present.",
+      "answer_preservation": "Partitions, rug, flag and lights keep the recovered cells and lights switch on at the recovered birth frames in order.",
+      "distinct_from": "Only office world in the card; unlike the flat marble inlay it uses raised partitions indoors."
+    },
+    {
+      "index": 3,
+      "key": "o39_granite_plaza_road_studs",
+      "world": "night plaza maze of black granite kerbs with solar road studs",
+      "world_category": "urban_street",
+      "setting": "A civic plaza maze of low black granite kerbs set in pale concrete paving has amber solar road studs in every corridor cell.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "night with cool street lamps",
+        "hdri_hint": "night_urban",
+        "time": "night"
+      },
+      "ground": {
+        "description": "pale grey concrete paving",
+        "material_hint": "concrete",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wall",
+          "archetype": "wall_strip",
+          "description": "low black granite kerbs",
+          "material_hint": "flamed black granite",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_start",
+          "archetype": "emissive_light",
+          "description": "green-lit entrance stud",
+          "material_hint": "green LED stud",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_goal",
+          "archetype": "prism",
+          "description": "small red steel pennant sculpture",
+          "material_hint": "red painted steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_route_dot",
+          "archetype": "emissive_light",
+          "description": "amber road stud switching on",
+          "material_hint": "amber LED stud in a dark housing",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "Maze walls become low granite kerbs.",
+      "dressing": [
+        "bench and street lamp outside the maze",
+        "bollards along the far edge"
+      ],
+      "affordance": "A wired controller sequences the road studs, so each amber light turns on by itself at night.",
+      "answer_preservation": "Kerbs, studs and pennant stay on recovered cells and studs light in the recovered order.",
+      "distinct_from": "Urban night plaza with light studs, unlike G-134 plaza pattern game and ledger street-free mazes."
+    },
+    {
+      "index": 4,
+      "key": "o39_laser_tag_arena_maze",
+      "world": "laser-tag arena of black barrier walls",
+      "world_category": "sports_recreation",
+      "setting": "A laser-tag arena between sessions has black padded barriers in a 15x15 maze on pale grey sealed concrete, with yellow floor lights in each corridor cell.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool house lights up between games",
+        "hdri_hint": "indoor_arena_cool",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "Pale grey sealed concrete floor.",
+        "material_hint": "concrete_light",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_wall",
+          "archetype": "wall_strip",
+          "description": "Black padded foam arena barriers.",
+          "material_hint": "matte black vinyl padding",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_start",
+          "archetype": "emissive_light",
+          "description": "Green-lit start base pad.",
+          "material_hint": "green LED under frosted cover",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_goal",
+          "archetype": "prism",
+          "description": "Small red capture flag on a short base.",
+          "material_hint": "red nylon on a black base",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_route_dot",
+          "archetype": "emissive_light",
+          "description": "Yellow floor light with a dark bezel switching on.",
+          "material_hint": "yellow LED behind frosted lens",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "Maze walls become black padded arena barriers.",
+      "dressing": [
+        "vest charging rack outside the arena",
+        "scoreboard beyond the frame edge"
+      ],
+      "affordance": "The arena game controller lights one floor light per frame along a programmed route, a hidden electrical cause.",
+      "answer_preservation": "Barriers, pad, flag and lights stay on the recovered cells and each light turns on at its recovered birth frame.",
+      "distinct_from": "Only sports world in the card; unlike the office partitions it is a laser-tag arena with padded barriers."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Yellow dots on pale corridors lose value contrast; give every dot a dark rim or emissive glow.",
+    "Raised walls under oblique_low can hide dots in narrow corridors; keep walls low.",
+    "The red flag is tiny; it must stay larger than a few pixels and clearly red."
+  ]
+}

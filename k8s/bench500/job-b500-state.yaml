@@ -1,0 +1,124 @@
+# bench500 Blender route -- state recovery + plan compilation (interface doc section 8).
+#
+# CPU Indexed Job: shard k runs, for every bench sample assigned to it in the "state" block of
+# /outputs/bench500-blender/units/units.json, extract_state.py (skipped when state.json
+# exists) and then compile_plans.py (skipped when all five plans exist; recorded as
+# state_only_no_card, not failed, while the family card is not staged yet).  Re-run the Job
+# after new cards are staged and only the missing plans are compiled.
+#
+# completions MUST equal the state shard count in units.json (checked, exit 2 on mismatch):
+#   .venv/bin/python scripts/bench500/launch_job.py k8s/bench500/job-b500-state.yaml \
+#       --completions 20 --parallelism 20 --apply
+#
+# B500_STATE_ONLY=1 (launch_job.py --env B500_STATE_ONLY=1) runs extract_state.py only and
+# records every unit as state_only_no_card, so no plan is compiled while cards are in flux.
+#
+# Policy: no GPU, NO tolerations, NO priorityClassName; prefers nodes without GPUs.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: b500-state
+  namespace: svcl-self-improve
+  labels:
+    app: bench500-blender
+    b500-role: state
+spec:
+  completions: 20
+  parallelism: 20
+  completionMode: Indexed
+  backoffLimitPerIndex: 2
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: bench500-blender
+        b500-role: state
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["uicnrp-fiona2.evl.uic.edu"]
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 50
+            preference:
+              matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: DoesNotExist
+      containers:
+      - name: state
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          echo "=== b500-state shard ${JOB_COMPLETION_INDEX}/${B500_NUM_SHARDS} on ${NODE_NAME} ==="
+          pip install -q "opencv-python-headless==4.10.0.84"
+          python -c "import cv2, numpy; print('cv2', cv2.__version__, 'numpy', numpy.__version__)"
+          if [ -f "${B500_SRC}/STAGED.json" ]; then cat "${B500_SRC}/STAGED.json"; fi
+          rc=0
+          if [ "${B500_STATE_ONLY:-0}" = "1" ]; then
+            # extract only: hand run_shard this shard's units with the card stripped, so no plan
+            # is compiled from a card that is still being written (outcome state_only_no_card)
+            shard_file="/tmp/state-$(printf %03d "${JOB_COMPLETION_INDEX}").json"
+            python -c 'import json, os, sys
+          doc = json.load(open(os.environ["B500_UNITS"]))["state"]
+          k, n = int(os.environ["JOB_COMPLETION_INDEX"]), int(os.environ["B500_NUM_SHARDS"])
+          if doc["num_shards"] != n or not 0 <= k < n:
+              sys.exit("units.json has %d state shards, job expects %d (index %d)" % (doc["num_shards"], n, k))
+          units = [dict(u, card="") for u in doc["units"] if u["shard"] == k]
+          json.dump({"name": "state-%03d" % k, "units": units}, open(sys.argv[1], "w"))
+          print("state-only shard", k, "units", len(units))' "${shard_file}" || exit 2
+            python "${B500_SRC}/scripts/bench500/run_shard.py" \
+              --stage state \
+              --units-file "${shard_file}" \
+              --src "${B500_SRC}" \
+              --root "${B500_ROOT}" ${B500_EXTRA_ARGS:-} || rc=$?
+          else
+            python "${B500_SRC}/scripts/bench500/run_shard.py" \
+              --stage state \
+              --units-json "${B500_UNITS}" \
+              --src "${B500_SRC}" \
+              --root "${B500_ROOT}" ${B500_EXTRA_ARGS:-} || rc=$?
+          fi
+          echo "=== SHARD ${JOB_COMPLETION_INDEX} EXIT ${rc} ==="
+          exit "${rc}"
+        env:
+        - name: B500_NUM_SHARDS
+          value: "20"
+        - name: B500_UNITS
+          value: /outputs/bench500-blender/units/units.json
+        - name: B500_SRC
+          value: /outputs/think-gen-src-blender500
+        - name: B500_ROOT
+          value: /outputs/bench500-blender
+        - name: B500_STATE_ONLY
+          value: "0"
+        # Extra run_shard flags, e.g. --overwrite to re-extract states and recompile plans after an
+        # extractor or compiler fix (2026-09-15: fade-fold fix changed recovered states).
+        - name: B500_EXTRA_ARGS
+          value: ""
+        - name: OMP_NUM_THREADS
+          value: "4"
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        resources:
+          limits:
+            cpu: "4"
+            memory: 8Gi
+          requests:
+            cpu: "4"
+            memory: 8Gi
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc

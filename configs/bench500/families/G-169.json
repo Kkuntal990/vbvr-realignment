@@ -1,0 +1,290 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-169",
+  "split": "Out-of-Domain_50",
+  "generator": "G-169_locate_intersection_of_segments_data-generator",
+  "task": "Given two crossing black line segments, locate their intersection point and circle it with a red ring.",
+  "reasoning_type": "geometric intersection localisation",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_segment",
+      "abstract": "thin black straight line segment, two per sample at different angles, crossing once",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "line",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "2"
+    },
+    {
+      "id": "e_mark_ring",
+      "abstract": "small red outline circle centred on the crossing point, fades in from faint to full over the clip",
+      "rgb_hint": [
+        240,
+        70,
+        70
+      ],
+      "shape_class": "ring",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The two segments stay fixed; around mid-clip a red ring at their crossing fades in over about a second and stays to the end.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Two static black line layers plus one appear track whose opacity ramps up; treat the faint early ring frames as the same track."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g169_charred_logs_burn_scar",
+      "world": "two charred black fallen logs crossing on a pale ash-covered burn scar in a pine forest",
+      "world_category": "nature_outdoor",
+      "setting": "A pine-forest burn scar blanketed in pale grey-white ash where two thin charred fallen logs cross and a red ring projected by an unattended tripod ranger laser fades in at the crossing.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft overcast forest daylight",
+        "hdri_hint": "outdoor_overcast_forest",
+        "time": "day"
+      },
+      "ground": {
+        "description": "flat pale grey-white wood ash layer over the burn scar",
+        "material_hint": "ash",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_segment",
+          "archetype": "rod_rail",
+          "description": "slender straight charred black fallen log lying flat",
+          "material_hint": "matte cracked black charcoal bark",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "decal_paint",
+          "description": "red laser ring projected onto the ash at the log crossing",
+          "material_hint": "emissive saturated red light with a crisp edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none: the ash layer is the play area",
+      "dressing": [
+        "burnt standing pine trunks beyond the frame edge",
+        "green regrowth ferns in the far corners"
+      ],
+      "affordance": "A timer-driven survey laser on a tripod outside the frame ramps its ring projector up, so the ring brightens with nothing entering the scene.",
+      "answer_preservation": "The logs lie on the recovered segment masks and the projected ring is the recovered ring mask on its recovered opacity ramp, so the lit spot is the abstract intersection.",
+      "distinct_from": "Only outdoor wildland world here, unlike the neon studio, sports floor, foundation bed and radiology table."
+    },
+    {
+      "index": 1,
+      "key": "g169_neon_sign_studio",
+      "world": "neon sign maker's layout table with a warming red neon ring",
+      "world_category": "arts_crafts",
+      "setting": "A neon sign studio where two black glass-bending guide strokes are painted on a white fibre layout board and a small red neon ring mounted flush in the board warms up at their crossing.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm tungsten workshop glow",
+        "hdri_hint": "indoor_warm_workshop",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "flat white fibre-cement bending layout board",
+        "material_hint": "painted board",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_segment",
+          "archetype": "decal_paint",
+          "description": "black painted bending guide stroke",
+          "material_hint": "matte black paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "ring_hoop",
+          "description": "thin red neon tube ring set flush in the board",
+          "material_hint": "emissive red neon glass tube, bloom kept tight",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none: the layout board is the play area",
+      "dressing": [
+        "ribbon burner and glass tubes on a rack beyond the board",
+        "transformer box on a side shelf"
+      ],
+      "affordance": "Neon tubes glow dim and then brighten as the gas ionises when switched on, which matches the ring fading in by itself.",
+      "answer_preservation": "Strokes follow the recovered segment masks and the neon ring occupies the recovered ring footprint with its brightness on the recovered ramp.",
+      "distinct_from": "Only neon/crafts world here and no neon domain in the ledger or so-far list."
+    },
+    {
+      "index": 2,
+      "key": "g169_sprung_floor_bands",
+      "world": "gymnastics sprung floor with two crossed black resistance bands",
+      "world_category": "sports_recreation",
+      "setting": "A gymnastics hall sprung floor covered in pale grey carpet where two flat black resistance bands lie crossed and a red in-floor sensor ring lights at their crossing.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "even cool sports hall LED light",
+        "hdri_hint": "indoor_gym",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "pale grey needle-punch competition floor carpet",
+        "material_hint": "carpet",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_segment",
+          "archetype": "rope_line",
+          "description": "flat straight black latex resistance band",
+          "material_hint": "matte black latex rubber",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "emissive_light",
+          "description": "red LED sensor ring glowing through the carpet at the band crossing",
+          "material_hint": "emissive saturated red diffused ring",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none: the floor carpet is the play area",
+      "dressing": [
+        "blue vaulting table beyond the frame edge",
+        "rolled crash mats in the far corner"
+      ],
+      "affordance": "The floor's contact-sensor controller fades its embedded LED ring up on a dimmer, so the ring appears without any cause entering the frame.",
+      "answer_preservation": "The bands follow the recovered segment masks and the sensor ring lights on the recovered ring footprint and ramp, so it marks the abstract crossing.",
+      "distinct_from": "Only sports hall world here, with no neon, forest, rebar or clinical elements."
+    },
+    {
+      "index": 3,
+      "key": "g169_rebar_foundation_bed",
+      "world": "two crossing black rebar bars on a pale sand-blinded foundation bed",
+      "world_category": "construction_site",
+      "setting": "A house foundation excavation blinded with pale sand where two black epoxy-coated rebar bars lie crossed and a red ring from a tripod laser level fades in at the tie point.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright hazy construction-site daylight",
+        "hdri_hint": "outdoor_sunny_open",
+        "time": "day"
+      },
+      "ground": {
+        "description": "smooth raked pale sand blinding layer",
+        "material_hint": "sand",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_segment",
+          "archetype": "rod_rail",
+          "description": "straight black epoxy-coated rebar bar lying flat",
+          "material_hint": "matte black epoxy over ribbed steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "decal_paint",
+          "description": "red laser-level target ring projected on the sand at the tie point",
+          "material_hint": "emissive saturated red light with a crisp edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none: the sand bed is the play area",
+      "dressing": [
+        "timber formwork boards beyond the frame edge",
+        "stacked concrete blocks in the far corner"
+      ],
+      "affordance": "A self-levelling laser on a tripod outside the frame runs a timed warm-up that ramps its ring projection up with no hand present.",
+      "answer_preservation": "The bars lie on the recovered segment masks and the projected ring is the recovered ring mask on its recovered ramp.",
+      "distinct_from": "Only construction world here, unlike the forest, sports floor, neon studio and radiology table."
+    },
+    {
+      "index": 4,
+      "key": "g169_ir_guidewires_drape",
+      "world": "interventional-radiology table with two crossed black guidewires on a white sterile drape",
+      "world_category": "medical_care",
+      "setting": "An interventional-radiology table where two thin black guidewires lie crossed on a white sterile drape and a red positioning-laser crosshair ring fades in at their crossing.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool clinical surgical light",
+        "hdri_hint": "indoor_hospital",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "flat white non-woven sterile drape",
+        "material_hint": "fabric",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_segment",
+          "archetype": "rope_line",
+          "description": "thin straight black PTFE-coated guidewire lying flat",
+          "material_hint": "matte black PTFE coating",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "decal_paint",
+          "description": "red positioning-laser ring projected on the drape at the guidewire crossing",
+          "material_hint": "emissive saturated red light with a crisp edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none: the drape is the play area",
+      "dressing": [
+        "C-arm detector housing beyond the frame edge",
+        "steel instrument tray in the far corner"
+      ],
+      "affordance": "The ceiling-mounted positioning laser is ramped on by the imaging system's software, so the ring brightens with nobody present.",
+      "answer_preservation": "The guidewires follow the recovered segment masks and the laser ring is the recovered ring mask on its recovered ramp.",
+      "distinct_from": "Only clinical world here, unlike the forest, sports floor, foundation bed and neon studio."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "The ring is small and fades in, so bloom must not blur it into a disc or hide the segments beneath.",
+    "Red keying may fail if warm tungsten or dusk light shifts the ring toward orange.",
+    "Oblique cameras can foreshorten the thin segments; keep tilt low so the crossing stays readable.",
+    "Dressing must include no dark straight objects or red lights near the play area."
+  ]
+}

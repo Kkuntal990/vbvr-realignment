@@ -1,0 +1,432 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-2",
+ "split": "Out-of-Domain_50",
+ "generator": "O-2_pigment_color_mixing_subtractive_data-generator",
+ "task": "Given two pigment colours on the left and right, work out their subtractive mix and show it filling the black-outlined square mixing zone between them.",
+ "reasoning_type": "colour reasoning (subtractive mixing)",
+ "tier": "T2",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_pigment_left",
+   "abstract": "left pigment disc, one saturated or muted colour per sample",
+   "rgb_hint": [
+    [
+     84,
+     60,
+     228
+    ],
+    [
+     252,
+     84,
+     252
+    ],
+    [
+     132,
+     60,
+     156
+    ],
+    [
+     108,
+     180,
+     108
+    ],
+    [
+     12,
+     180,
+     204
+    ]
+   ],
+   "shape_class": "disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_pigment_right",
+   "abstract": "right pigment disc of the second colour, same size as the left",
+   "rgb_hint": [
+    [
+     180,
+     132,
+     108
+    ],
+    [
+     156,
+     228,
+     132
+    ],
+    [
+     84,
+     108,
+     84
+    ],
+    [
+     252,
+     108,
+     156
+    ],
+    [
+     108,
+     204,
+     180
+    ]
+   ],
+   "shape_class": "disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_mix_outline",
+   "abstract": "thin black square outline between the discs, overlapping both disc edges",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "square",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_mix_fill",
+   "abstract": "square interior, white at start, deepening smoothly to the mixed colour",
+   "rgb_hint": null,
+   "shape_class": "square",
+   "role": "recolouring",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "uniform near-white canvas",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "Nothing moves; over about 30 of 40 frames the square interior shifts uniformly from white to the subtractive mix of the two disc colours and then holds.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Static discs and outline plus one in-place recolour track; the final fill colour must be read from the last frame and rendered exactly."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o2_laundry_tub_cloth_dye",
+   "world": "home laundry tub dyeing a white square cloth between two dye bottles",
+   "world_category": "domestic_indoor",
+   "setting": "A white square cloth lies in a black-rimmed square tray on the floor of a laundry tub between two open round dye bottles.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft neutral utility-room ceiling light",
+    "hdri_hint": "indoor_domestic",
+    "time": "day"
+   },
+   "ground": {
+    "description": "mid-grey brushed stainless steel tub floor",
+    "material_hint": "brushed stainless steel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_pigment_left",
+     "archetype": "liquid_fill",
+     "description": "dye liquid seen from above in an open round bottle mouth",
+     "material_hint": "opaque dye in a thin clear rim",
+     "colour_rule": "keep_exact",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_pigment_right",
+     "archetype": "liquid_fill",
+     "description": "second dye liquid in an identical round bottle mouth",
+     "material_hint": "opaque dye in a thin clear rim",
+     "colour_rule": "keep_exact",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_mix_outline",
+     "archetype": "rod_rail",
+     "description": "black plastic rim of the square soaking tray",
+     "material_hint": "black polypropylene",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_mix_fill",
+     "archetype": "tile",
+     "description": "white cotton cloth wicking the mixed dye evenly until it holds the mixed colour",
+     "material_hint": "cotton cloth over wet dye",
+     "colour_rule": "keep_exact",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The black square outline becomes the rim of the soaking tray.",
+   "dressing": [
+    "box of dye sachets on the tub edge outside the play area"
+   ],
+   "affordance": "A small dosing pump meters both dyes into the tray through a hidden base port so the cloth wicks the mix and deepens uniformly.",
+   "answer_preservation": "Bottles and tray sit on the recovered footprints and the cloth is rendered at the recovered fill colour each frame.",
+   "distinct_from": "A home laundry tub, unlike the tinting counter, print shop, resin site and clinic domains."
+  },
+  {
+   "index": 1,
+   "key": "o2_paint_tint_counter",
+   "world": "hardware store paint-tinting counter",
+   "world_category": "retail_market",
+   "setting": "On the tinting machine shelf two opened round paint tins flank a square white sample cup under the colorant manifold.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "warm tungsten shop lighting",
+    "hdri_hint": "indoor_shop_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "mid-grey powder-coated steel machine shelf",
+    "material_hint": "painted_metal",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_pigment_left",
+     "archetype": "liquid_fill",
+     "description": "wet paint surface in an open round tin",
+     "material_hint": "glossy paint in a tin rim",
+     "colour_rule": "keep_exact",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_pigment_right",
+     "archetype": "liquid_fill",
+     "description": "second open tin of paint",
+     "material_hint": "glossy paint in a tin rim",
+     "colour_rule": "keep_exact",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_mix_outline",
+     "archetype": "rod_rail",
+     "description": "black plastic rim of the square sample cup",
+     "material_hint": "black ABS plastic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_mix_fill",
+     "archetype": "liquid_fill",
+     "description": "tinted paint rising and deepening inside the white cup",
+     "material_hint": "glossy paint over white plastic",
+     "colour_rule": "keep_exact",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The outline is the rim of the machine's square sample cup.",
+   "dressing": [
+    "colour-chip fan deck on the counter edge",
+    "stirring sticks in a pot outside the shelf"
+   ],
+   "affordance": "The tinting machine meters both colorants into the cup through its base and its shaker plate blends them, so the paint deepens without anyone touching it.",
+   "answer_preservation": "Tins and cup keep their recovered positions and sizes, and the cup paint takes the recovered fill colour frame by frame.",
+   "distinct_from": "A paint shop tinting machine; no paint-shop world in the ledger."
+  },
+  {
+   "index": 2,
+   "key": "o2_woundcare_gel_dish",
+   "world": "wound-care clinic white square dish between two tinted antiseptic gels",
+   "world_category": "medical_care",
+   "setting": "A white square dressing dish with a black rim sits on a dressing trolley between two round pots of tinted antiseptic gel.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool bright clinical examination light",
+    "hdri_hint": "indoor_clinic",
+    "time": "day"
+   },
+   "ground": {
+    "description": "mid-grey matte stainless steel dressing trolley top",
+    "material_hint": "matte stainless steel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_pigment_left",
+     "archetype": "liquid_fill",
+     "description": "tinted antiseptic gel seen from above in a round open pot",
+     "material_hint": "opaque gel in a thin steel rim",
+     "colour_rule": "keep_exact",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_pigment_right",
+     "archetype": "liquid_fill",
+     "description": "second tinted gel in an identical round pot",
+     "material_hint": "opaque gel in a thin steel rim",
+     "colour_rule": "keep_exact",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_mix_outline",
+     "archetype": "rod_rail",
+     "description": "black silicone rim of the square dressing dish",
+     "material_hint": "black silicone",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_mix_fill",
+     "archetype": "liquid_fill",
+     "description": "blended gel layer rising from the dish base and deepening to the mixed colour",
+     "material_hint": "opaque gel over white porcelain",
+     "colour_rule": "keep_exact",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The black square outline becomes the silicone rim of the dressing dish.",
+   "dressing": [
+    "sealed gauze packs on the trolley corner outside the play area"
+   ],
+   "affordance": "A syringe-pump dispenser feeds both gels through a hidden base port while a vibrating plate keeps the dish uniform so the colour deepens by itself.",
+   "answer_preservation": "Pots and dish keep the recovered footprints and the dish gel is rendered at the recovered fill colour each frame.",
+   "distinct_from": "A wound-care clinic trolley, unlike the other four domains."
+  },
+  {
+   "index": 3,
+   "key": "o2_uv_flatbed_ink_trial",
+   "world": "print shop UV flatbed printer ink-mixing trial",
+   "world_category": "workshop_industrial",
+   "setting": "On a flatbed printer's vacuum bed two round printed ink swatches flank a square white card with a black keyline that the printhead overprints pass by pass.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "cool LED shop lighting with faint UV-lamp glow",
+    "hdri_hint": "indoor_industrial",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "mid-grey perforated aluminium vacuum bed",
+    "material_hint": "anodised_aluminium",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_pigment_left",
+     "archetype": "decal_print",
+     "description": "round solid ink swatch printed on a disc of card",
+     "material_hint": "matte cured UV ink",
+     "colour_rule": "keep_exact",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_pigment_right",
+     "archetype": "decal_print",
+     "description": "second round ink swatch",
+     "material_hint": "matte cured UV ink",
+     "colour_rule": "keep_exact",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_mix_outline",
+     "archetype": "decal_print",
+     "description": "black printed keyline around the test card",
+     "material_hint": "black UV ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_mix_fill",
+     "archetype": "decal_print",
+     "description": "overprinted patch darkening with each ink pass",
+     "material_hint": "matte UV ink on white card",
+     "colour_rule": "keep_exact",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The outline is the printed keyline of the test card.",
+   "dressing": [
+    "ink cartridge bay beyond the bed edge",
+    "roll of white media at a corner"
+   ],
+   "affordance": "Repeated printhead passes lay both inks over the white card, so the patch darkens gradually by machine action.",
+   "answer_preservation": "Swatches and card are printed on the recovered footprints and the patch is rendered at the recovered fill colour per frame.",
+   "distinct_from": "Printing workshop with printed swatches, unlike G-138 laser marking or O-17 ink_rollers."
+  },
+  {
+   "index": 4,
+   "key": "o2_resin_floor_colour_trial",
+   "world": "site colour trial for a pigmented resin floor",
+   "world_category": "construction_site",
+   "setting": "On a site bench two round cured resin test pucks flank a square white mixing cup fed by the two-part metering pump.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright overcast daylight",
+    "hdri_hint": "outdoor_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "mid-grey plywood site bench board sealed with grey primer",
+    "material_hint": "painted_plywood",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_pigment_left",
+     "archetype": "stone_puck",
+     "description": "round cured pigmented resin test puck",
+     "material_hint": "glossy pigmented epoxy",
+     "colour_rule": "keep_exact",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_pigment_right",
+     "archetype": "stone_puck",
+     "description": "second resin test puck",
+     "material_hint": "glossy pigmented epoxy",
+     "colour_rule": "keep_exact",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_mix_outline",
+     "archetype": "rod_rail",
+     "description": "black rim of the square mixing cup",
+     "material_hint": "black polypropylene",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_mix_fill",
+     "archetype": "liquid_fill",
+     "description": "pigmented resin welling up and deepening in the white cup",
+     "material_hint": "glossy liquid epoxy over white plastic",
+     "colour_rule": "keep_exact",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The outline is the rim of the square mixing cup.",
+   "dressing": [
+    "metering pump hoses beyond the bench edge",
+    "bag of quartz aggregate at a corner"
+   ],
+   "affordance": "The metering pump injects both pigmented resins through the cup base and its inline mixer blends them, so the colour deepens with no hand involved.",
+   "answer_preservation": "Pucks and cup keep the recovered footprints and the cup resin carries the recovered fill colour each frame.",
+   "distinct_from": "Outdoor construction resin trial, unlike the lab, shop, bar and printer worlds and all ledger worlds."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "The mix colour is the answer, so tone mapping, glare or tinted light must not shift it; disable AgX and gate on the fill RGB.",
+  "Container rims must stay thin so disc and square footprints and their slight overlap are preserved."
+ ]
+}

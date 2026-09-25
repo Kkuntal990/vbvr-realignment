@@ -1,0 +1,468 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-138",
+  "split": "In-Domain_50",
+  "generator": "G-138_spot_unique_non_repeated_color_data-generator",
+  "task": "Among 3-5 static flat pastel shapes (triangles, hexagons, rectangles/squares, possibly circles), find the single shape whose fill colour occurs exactly once while every other colour occurs at least twice regardless of shape class or size, and outline that shape with a black contour.",
+  "reasoning_type": "attribute grouping / odd-one-out by colour frequency (shape- and size-invariant counting)",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_triangle_piece",
+      "abstract": "flat pastel-filled apex-up triangle (no outline); fill is one of the sample's colour classes; roughly 110-290 px wide",
+      "rgb_hint": null,
+      "shape_class": "triangle",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "00000: 2 magenta (228,108,228) distractors (large + small); 00001: 1 violet (228,156,228) = the UNIQUE answer; 00002: 1 violet (228,156,252) distractor; 00003: 1 magenta (228,108,228) distractor; 00004: 3 = 2 mint (132,228,180) distractors + 1 lavender (180,132,228) UNIQUE answer"
+    },
+    {
+      "id": "e_hexagon_piece",
+      "abstract": "flat pastel-filled regular hexagon, vertex up with vertical left/right sides; roughly 150-300 px across",
+      "rgb_hint": null,
+      "shape_class": "polygon",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "00000: 2 = salmon (252,180,156) large UNIQUE answer + magenta (228,108,228) small distractor; 00001: 3 green (132,252,132) distractors; 00002: 2 = violet (228,156,252) small distractor + yellow-green (204,228,108) large UNIQUE answer; 00003: 1 periwinkle blue (132,132,228) UNIQUE answer; 00004: 0"
+    },
+    {
+      "id": "e_rect_piece",
+      "abstract": "flat pastel-filled axis-aligned rectangle or square",
+      "rgb_hint": null,
+      "shape_class": "rect|square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "00003: 3 = mint (132,252,180) wide rectangle + mint tall rectangle (distractors) + magenta (228,108,228) square distractor; 00004: 1 mint (132,228,180) tall rectangle distractor; 0 in 00000/00001/00002"
+    },
+    {
+      "id": "e_disc_piece",
+      "abstract": "flat pastel-filled circle (the generator prompt allows circles; none occur in these five samples)",
+      "rgb_hint": null,
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "0 in all five samples; kept so any disc layer binds to a real object instead of a fallback decal"
+    },
+    {
+      "id": "e_unique_outline",
+      "abstract": "black contour, stroke ~3-4 px centred on the unique piece's edge (about 2-3 px over the fill, 1-2 px on the ground), closed around the whole piece; fades in from f16 and is black by f36",
+      "rgb_hint": [
+        [
+          10,
+          10,
+          8
+        ],
+        [
+          45,
+          40,
+          35
+        ]
+      ],
+      "shape_class": "ring|polyline|polygon|region",
+      "role": "annotation_answer",
+      "answer_bearing": true,
+      "count": "1 per sample: 00000 salmon hexagon (bbox 725-978 x 406-695, 3281 px), 00001 violet triangle (213-403 x 23-186, 2385 px), 00002 yellow-green hexagon (260-562 x 536-882, 3844 px), 00003 blue hexagon (52-251 x 70-296, 2480 px), 00004 lavender triangle (350-546 x 715-883, 2461 px)"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "1024x1024, 30 fps, 39 frames, near-white ground (~252,253,250). Every piece is static for the whole clip and no fill ever changes. Frames 0-15 equal the first frame. From f16 a black contour (~3-4 px stroke centred on the unique piece's edge, ~2-3 px over the fill and 1-2 px on the ground) fades in linearly: mean value inside the final contour mask 214 at f15, 191 at f18, 134 at f24, 81 at f30, 25 at f36, then holds black to f38. No motion, no other marks. Measured on all five clips; the family evaluator reads the final frame only. Shape inventory: 00000 = 2 magenta triangles + 1 magenta hexagon + 1 salmon hexagon (answer); 00001 = 3 green hexagons + 1 violet triangle (answer); 00002 = violet hexagon + violet triangle + yellow-green hexagon (answer); 00003 = 2 mint rectangles + magenta triangle + magenta square + blue hexagon (answer); 00004 = mint tall rectangle + 2 mint triangles + 1 lavender triangle (answer).",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "amodal_static_shapes_from_first_frame: take every piece's footprint from frame 0 connected components and keep it whole, because the contour covers the unique piece's outer 2-3 px from f16 and a strict per-pixel static test erodes that piece and emits a rim track",
+      "geometric_ring_track: one appearing+recolouring track per sample whose mask is the final-frame dark contour (sum RGB < 250) and whose per-frame colour is the mean inside that mask, present from f16; do not split the fading contour by colour class",
+      "paint_order_ring_over_shapes: the contour is painted over the unique piece's fill",
+      "codec_tint_merge: fold the <0.3% anti-alias/codec tints (e.g. (228,108,252), (252,252,228), (108,252,180), (59,0,0)) into the nearest piece, contour or background"
+    ],
+    "notes": "While fading (f16-30) the contour pixels are blends of black with the piece colour (inside) and the ground (outside), e.g. pinkish grey on the salmon hexagon; colour/connectivity recovery would emit several pastel-grey fragment tracks that bind to nothing and fall back to coloured decal_paint. Build the contour from the final frame instead (measured 3281 / 2385 / 3844 / 2480 / 2461 px for 00000-00004) and verify it is a closed band hugging exactly one frame-0 piece. Binding is by shape class for pieces (no rgb_hint: colours recur across roles between samples, e.g. violet is the answer in 00001 and a distractor in 00002) and by black colour for the contour. A cheap gate: in the render's id pass, exactly one colour group has one member and the dark band surrounds that member only."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g138_cookie_laser_engraver",
+      "world": "personalised-cookie bakery laser engraver",
+      "world_category": "kitchen_food",
+      "setting": "Inside the open lid of a CO2 laser engraver in a small cookie bakery's decorating room: one batch of flat royal-iced sugar cookies lies on a sheet of white baking parchment over the honeycomb bed. Icing is mixed in batches, so every colour should repeat; the engraver scorches a contour around the one cookie whose icing colour occurs only once so it can be pulled for the seconds tray.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral 4500 K LED panel over the bench, soft and even, no warm cast on the pastel icing",
+        "hdri_hint": "storeroom",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "flat white baking parchment sheet covering the engraver's honeycomb bed",
+        "material_hint": "paper",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_triangle_piece",
+          "archetype": "tile",
+          "description": "triangular sugar cookie flooded with smooth pastel royal icing",
+          "material_hint": "satin dried royal icing over pale shortbread, even flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "low",
+          "notes": "Flat iced top with straight vertical cookie edges so the top-down footprint is the recovered polygon; no piped borders, sprinkles or writing. Colour is taken from the bound layer; pieces of the same abstract colour must get the identical material and tint (no per-piece variation), because 'appears at least twice' is the invariant."
+        },
+        {
+          "element": "e_hexagon_piece",
+          "archetype": "tile",
+          "description": "hexagonal sugar cookie flooded with smooth pastel royal icing",
+          "material_hint": "satin dried royal icing over pale shortbread, even flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "low",
+          "notes": "Flat iced top with straight vertical cookie edges so the top-down footprint is the recovered polygon; no piped borders, sprinkles or writing. Colour is taken from the bound layer; pieces of the same abstract colour must get the identical material and tint (no per-piece variation), because 'appears at least twice' is the invariant."
+        },
+        {
+          "element": "e_rect_piece",
+          "archetype": "tile",
+          "description": "square or oblong plaque cookie flooded with smooth pastel royal icing",
+          "material_hint": "satin dried royal icing over pale shortbread, even flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "low",
+          "notes": "Flat iced top with straight vertical cookie edges so the top-down footprint is the recovered polygon; no piped borders, sprinkles or writing. Colour is taken from the bound layer; pieces of the same abstract colour must get the identical material and tint (no per-piece variation), because 'appears at least twice' is the invariant."
+        },
+        {
+          "element": "e_disc_piece",
+          "archetype": "tile",
+          "description": "round sugar cookie flooded with smooth pastel royal icing",
+          "material_hint": "satin dried royal icing over pale shortbread, even flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "low",
+          "notes": "Flat iced top with straight vertical cookie edges so the top-down footprint is the recovered polygon; no piped borders, sprinkles or writing. Colour is taken from the bound layer; pieces of the same abstract colour must get the identical material and tint (no per-piece variation), because 'appears at least twice' is the invariant."
+        },
+        {
+          "element": "e_unique_outline",
+          "archetype": "decal_paint",
+          "description": "laser-scorched contour: caramelised icing along the cookie's rim and singed parchment just outside it",
+          "material_hint": "matte scorched sugar and paper char, near-black, no gloss",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Follows the recovered ring mask exactly; deepens from invisible at f15 to near-black by f36 as galvo passes repeat; must lie over the cookie's top rim as well as the parchment. No visible beam, smoke or glow."
+        }
+      ],
+      "structure_map": "No static structure in the abstract. The engraver's honeycomb bed shows only beyond the parchment edge, outside the play area.",
+      "dressing": [
+        "black anodised engraver frame and open lid hinge along the image border",
+        "galvo head housing and air-assist nozzle parked beyond the top edge, never above a cookie",
+        "stainless-steel bench top with an empty wire cooling rack past the machine",
+        "plain steel cookie cutters and a wooden rolling pin; no coloured icing or sprinkles anywhere in the dressing"
+      ],
+      "affordance": "A CO2 laser marks food and paper without touching them: every pass along the same contour caramelises the sugar icing on the cookie's rim and singes the parchment beside it a little darker, so a thin outline grows from invisible to near-black while nothing moves.",
+      "answer_preservation": "Each cookie sits on its recovered footprint with its icing set to that layer's measured colour and same-colour cookies share one icing, so every colour count equals the abstract's and exactly one cookie has a unique icing; the scorch is the recovered contour mask on that cookie's edge and darkens on the abstract's schedule, so the marked cookie is the abstract answer.",
+      "distinct_from": "The only food domain and the only parchment ground in this card; material scorch rather than light. No cookie, icing or engraver domain in the ledger (nearest kitchen entries are O-15 baking_tray and O-24 kitchen_chocolate, both physics scenes) and unlike G-25's sugarpaste plaque bench it is a marking machine, not a layout."
+    },
+    {
+      "index": 1,
+      "key": "g138_wedding_escort_tags",
+      "world": "wedding reception escort-card table under a projection rig",
+      "world_category": "hospitality_venue",
+      "setting": "Reception room before the guests arrive: pastel acrylic escort tags are laid on the linen-covered escort table, one colour per dinner table, and every table has at least two guests; the venue's ceiling projection rig floods the table white and, as a seating check, fades out a thin contour around the one tag whose colour occurs only once.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "dark room at night; the ceiling projector is the key light on the play area, faint cool uplights on far walls",
+        "hdri_hint": "theater_01",
+        "time": "night"
+      },
+      "ground": {
+        "description": "plain white linen tablecloth, pressed flat, lit white by the projector",
+        "material_hint": "fabric (Fabric054, white, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_triangle_piece",
+          "archetype": "tile",
+          "description": "triangular pastel acrylic escort-card tag, blank face up",
+          "material_hint": "3 mm opaque satin pastel acrylic, uniform colour, no engraving on the face",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Cut exactly to the recovered polygon; guest names are on the underside, nothing printed on top. Colour is taken from the bound layer; pieces of the same abstract colour get the identical material and tint (no per-piece variation), because 'appears at least twice' is the invariant."
+        },
+        {
+          "element": "e_hexagon_piece",
+          "archetype": "tile",
+          "description": "hexagonal pastel acrylic escort-card tag, blank face up",
+          "material_hint": "3 mm opaque satin pastel acrylic, uniform colour, no engraving on the face",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Cut exactly to the recovered polygon; guest names are on the underside, nothing printed on top. Colour is taken from the bound layer; pieces of the same abstract colour get the identical material and tint (no per-piece variation), because 'appears at least twice' is the invariant."
+        },
+        {
+          "element": "e_rect_piece",
+          "archetype": "tile",
+          "description": "square or oblong pastel acrylic escort-card tag, blank face up",
+          "material_hint": "3 mm opaque satin pastel acrylic, uniform colour, no engraving on the face",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Cut exactly to the recovered polygon; guest names are on the underside, nothing printed on top. Colour is taken from the bound layer; pieces of the same abstract colour get the identical material and tint (no per-piece variation), because 'appears at least twice' is the invariant."
+        },
+        {
+          "element": "e_disc_piece",
+          "archetype": "tile",
+          "description": "round pastel acrylic escort-card tag, blank face up",
+          "material_hint": "3 mm opaque satin pastel acrylic, uniform colour, no engraving on the face",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Cut exactly to the recovered polygon; guest names are on the underside, nothing printed on top. Colour is taken from the bound layer; pieces of the same abstract colour get the identical material and tint (no per-piece variation), because 'appears at least twice' is the invariant."
+        },
+        {
+          "element": "e_unique_outline",
+          "archetype": "decal_paint",
+          "description": "unlit contour switched off in the projection rig's white light, falling on the tag's rim and the cloth beside it",
+          "material_hint": "absence of projector light: matte, non-emissive, reads near-black in the dark room",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Cross-fades in from f16 to near-black by f36; drapes over the tag's top rim as well as the cloth; no beam or haze."
+        }
+      ],
+      "structure_map": "No static structure in the abstract; chairs, candles and the seating board are dressing outside the play area.",
+      "dressing": [
+        "clear glass tealight holders (unlit) beyond the far margin",
+        "white linen napkins folded at the table edge",
+        "grey linen-covered easel edge cut by the frame",
+        "silver cake-stand base far outside the play area"
+      ],
+      "affordance": "Projection-mapping rigs animate light on real event tables; switching a contour of pixels off under a cross-fade darkens a thin line on the tag's rim and the cloth gradually while nothing is touched.",
+      "answer_preservation": "Tags lie on the recovered footprints in acrylic of the measured layer colours (one acrylic per colour), so exactly one colour is unique as in the abstract; the unlit contour is the recovered ring mask on the abstract's fade schedule, so the outlined tag is the abstract answer.",
+      "distinct_from": "Only event-table world and only acrylic tags; not food (unlike G-43's projection-mapped cake), not G-194's hotel-lobby kinetic table or G-3's cocktail counter."
+    },
+    {
+      "index": 2,
+      "key": "g138_upholstery_foam_offcuts",
+      "world": "upholstery foam-cutting shop floor with pastel foam offcuts",
+      "world_category": "workshop_industrial",
+      "setting": "An upholstery workshop's foam-cutting table after the shift holds flat pastel foam offcuts sorted by density colour, with the CNC cutter's laser marking galvo parked high above the table to flag the one density that has no match.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "neutral white workshop LED panels, soft and even",
+        "hdri_hint": "empty_warehouse_01",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "pale grey sealed hardboard cutting-table surface, matte with faint knife scores outside the play area",
+        "material_hint": "wood (hardboard, sealed, pale grey)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_triangle_piece",
+          "archetype": "tile",
+          "description": "triangular pastel upholstery foam offcut",
+          "material_hint": "open-cell polyurethane foam in its density colour, matte, fine pore texture",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Flat top with straight vertical edges so the top-down footprint is the recovered polygon, and pieces of the same abstract colour share one identical material and tint because appearing at least twice is the invariant."
+        },
+        {
+          "element": "e_hexagon_piece",
+          "archetype": "tile",
+          "description": "hexagonal pastel upholstery foam offcut",
+          "material_hint": "open-cell polyurethane foam in its density colour, matte, fine pore texture",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Flat top with straight vertical edges so the top-down footprint is the recovered polygon, and pieces of the same abstract colour share one identical material and tint because appearing at least twice is the invariant."
+        },
+        {
+          "element": "e_rect_piece",
+          "archetype": "tile",
+          "description": "square or oblong pastel upholstery foam offcut",
+          "material_hint": "open-cell polyurethane foam in its density colour, matte, fine pore texture",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Flat top with straight vertical edges so the top-down footprint is the recovered polygon, and pieces of the same abstract colour share one identical material and tint because appearing at least twice is the invariant."
+        },
+        {
+          "element": "e_disc_piece",
+          "archetype": "tile",
+          "description": "round pastel upholstery foam offcut",
+          "material_hint": "open-cell polyurethane foam in its density colour, matte, fine pore texture",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Flat top with straight vertical edges so the top-down footprint is the recovered polygon, and pieces of the same abstract colour share one identical material and tint because appearing at least twice is the invariant."
+        },
+        {
+          "element": "e_unique_outline",
+          "archetype": "decal_paint",
+          "description": "black marking contour scorched by the laser galvo along the offcut's rim and onto the hardboard just outside it",
+          "material_hint": "matte black char, no gloss, no melt bead",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Follows the recovered ring mask and deepens pass by pass from f16 to near-black by f36, draped over the offcut rim and the table with no visible beam or smoke."
+        }
+      ],
+      "structure_map": "No static structure; the cutting table is the play area.",
+      "dressing": [
+        "grey foam block stack beyond the table edge",
+        "steel ruler along the far margin",
+        "black cable of the cutter gantry outside the frame"
+      ],
+      "affordance": "Foam offcuts lie still on the table, and a galvo laser marks by repeated passes so the contour darkens gradually without the head entering the play area.",
+      "answer_preservation": "Offcuts sit on recovered footprints in the measured colours with one material per colour, and the scorched contour is the recovered mask on the abstract fade schedule, so the outlined offcut is the abstract answer.",
+      "distinct_from": "The only workshop world in this card, foam on hardboard rather than cookies, escort tags, ceramic tiles on screed or sticky shapes on a flip chart."
+    },
+    {
+      "index": 3,
+      "key": "g138_tile_dry_lay_screed",
+      "world": "tile-setter's dry-lay of pastel ceramic tiles on a fresh screed",
+      "world_category": "construction_site",
+      "setting": "An interior fit-out room at night holds a dry-lay of flat pastel ceramic tiles on a cured screed, lit white by a ceiling layout projector that fades a dark contour around the one tile whose glaze colour has no pair.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "dark unlit room with the ceiling layout projector as the key light on the floor",
+        "hdri_hint": "parking_garage",
+        "time": "night"
+      },
+      "ground": {
+        "description": "smooth pale grey cured sand-cement screed, matte and even",
+        "material_hint": "concrete (screed, pale grey, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_triangle_piece",
+          "archetype": "tile",
+          "description": "triangular pastel glazed ceramic tile",
+          "material_hint": "satin pastel ceramic glaze, even flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Flat top with straight vertical edges so the top-down footprint is the recovered polygon, and pieces of the same abstract colour share one identical material and tint because appearing at least twice is the invariant."
+        },
+        {
+          "element": "e_hexagon_piece",
+          "archetype": "tile",
+          "description": "hexagonal pastel glazed ceramic tile",
+          "material_hint": "satin pastel ceramic glaze, even flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Flat top with straight vertical edges so the top-down footprint is the recovered polygon, and pieces of the same abstract colour share one identical material and tint because appearing at least twice is the invariant."
+        },
+        {
+          "element": "e_rect_piece",
+          "archetype": "tile",
+          "description": "square or oblong pastel glazed ceramic tile",
+          "material_hint": "satin pastel ceramic glaze, even flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Flat top with straight vertical edges so the top-down footprint is the recovered polygon, and pieces of the same abstract colour share one identical material and tint because appearing at least twice is the invariant."
+        },
+        {
+          "element": "e_disc_piece",
+          "archetype": "tile",
+          "description": "round pastel glazed ceramic tile",
+          "material_hint": "satin pastel ceramic glaze, even flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Flat top with straight vertical edges so the top-down footprint is the recovered polygon, and pieces of the same abstract colour share one identical material and tint because appearing at least twice is the invariant."
+        },
+        {
+          "element": "e_unique_outline",
+          "archetype": "decal_paint",
+          "description": "dark contour where the layout projector switches its light off around the unique tile's rim and the screed beside it",
+          "material_hint": "absence of projector light, matte, non-emissive, reads near-black",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Cross-fades in from f16 to near-black by f36 on the recovered ring mask, draped over the tile rim as well as the screed."
+        }
+      ],
+      "structure_map": "No static structure; the screed is the play area.",
+      "dressing": [
+        "grey bag of tile adhesive beyond the margin",
+        "steel notched trowel on the screed outside the play area",
+        "white plastic tile spacers bag in a corner"
+      ],
+      "affordance": "Dry-laid tiles stay still on the screed, and a layout projector animating its light can dim a thin contour gradually with nothing touching the floor.",
+      "answer_preservation": "Tiles sit on recovered footprints in the measured glaze colours with one material per colour, and the dark contour is the recovered mask on the abstract fade schedule.",
+      "distinct_from": "The only construction world in this card, glazed tiles on screed rather than cookies, escort tags, foam offcuts or sticky shapes."
+    },
+    {
+      "index": 4,
+      "key": "g138_training_room_flipchart",
+      "world": "corporate training-room flip chart with pastel sticky shapes",
+      "world_category": "office_school",
+      "setting": "An empty corporate training room has a flip-chart pad laid flat on a workshop table, carrying pastel vinyl sticky shapes on thermochromic flip-chart paper over a programmable heater mat that darkens the outline of the one unmatched colour.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral daylight-balanced office ceiling panels, soft and even",
+        "hdri_hint": "school_hall",
+        "time": "afternoon"
+      },
+      "ground": {
+        "description": "plain white thermochromic flip-chart paper, matte and flat",
+        "material_hint": "paper (white, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_triangle_piece",
+          "archetype": "tile",
+          "description": "triangular pastel thin vinyl sticky shape",
+          "material_hint": "matte pastel vinyl film on a thin heat-sensitive backing, even flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Flat top with straight vertical edges so the top-down footprint is the recovered polygon, and pieces of the same abstract colour share one identical material and tint because appearing at least twice is the invariant."
+        },
+        {
+          "element": "e_hexagon_piece",
+          "archetype": "tile",
+          "description": "hexagonal pastel thin vinyl sticky shape",
+          "material_hint": "matte pastel vinyl film on a thin heat-sensitive backing, even flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Flat top with straight vertical edges so the top-down footprint is the recovered polygon, and pieces of the same abstract colour share one identical material and tint because appearing at least twice is the invariant."
+        },
+        {
+          "element": "e_rect_piece",
+          "archetype": "tile",
+          "description": "square or oblong pastel thin vinyl sticky shape",
+          "material_hint": "matte pastel vinyl film on a thin heat-sensitive backing, even flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Flat top with straight vertical edges so the top-down footprint is the recovered polygon, and pieces of the same abstract colour share one identical material and tint because appearing at least twice is the invariant."
+        },
+        {
+          "element": "e_disc_piece",
+          "archetype": "tile",
+          "description": "round pastel thin vinyl sticky shape",
+          "material_hint": "matte pastel vinyl film on a thin heat-sensitive backing, even flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Flat top with straight vertical edges so the top-down footprint is the recovered polygon, and pieces of the same abstract colour share one identical material and tint because appearing at least twice is the invariant."
+        },
+        {
+          "element": "e_unique_outline",
+          "archetype": "decal_paint",
+          "description": "black contour darkening in the thermochromic paper and the sticky shape's rim where the heater mat warms the outline",
+          "material_hint": "matte black thermochromic darkening, no gloss",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "Darkens gradually from f16 to near-black by f36 on the recovered ring mask, draped over the shape rim and the paper."
+        }
+      ],
+      "structure_map": "No static structure; the flip-chart paper is the play area.",
+      "dressing": [
+        "black marker pens in a grey tray beyond the pad edge",
+        "grey laptop corner cut by the frame",
+        "clear water glass outside the play area"
+      ],
+      "affordance": "Sticky shapes stay put on the pad, and a heater mat warming a programmed contour makes thermochromic paper darken steadily with no pen or hand involved.",
+      "answer_preservation": "Shapes sit on recovered footprints in the measured colours with one material per colour, and the darkened contour is the recovered mask on the abstract fade schedule.",
+      "distinct_from": "The only office world in this card, vinyl stickers on paper rather than cookies, escort tags, foam offcuts or ceramic tiles."
+    }
+  ],
+  "plugin": {
+    "needed": true,
+    "reason": "(1) Recovery: frame-0 amodal piece footprints plus a contour track defined geometrically from the final-frame dark mask with per-frame mean darkness; generic colour/connectivity recovery erodes the unique piece's rim and fragments the fading contour into pastel-grey blend tracks that fall back to coloured decals. (2) Render: the ~4 px contour is centred on the piece's edge with 2-3 px lying ON the piece, so decal_paint must drape over the top face of whatever is beneath its mask (+0.5 mm) rather than sit on the ground plane, where a low piece hides all but a 1-2 px fringe; archetypes.py declares on_surface=True for decal_paint but no consumer was found under scripts/. All archetypes are standard; no custom archetype is used."
+  },
+  "risks": [
+    "Contour hidden under the pieces if decal_paint is laid on the ground instead of draped over the piece rim (see plugin); keep every piece flat or low.",
+    "Contact shadows, ambient occlusion or bevel darkening around EVERY piece can read as a black border and make the evaluator mark a distractor: use soft or projector-key light, flat pieces, and gate on dark-band pixels around non-answer pieces.",
+    "Same-colour pieces must render identical colour: any per-instance texture, tint jitter, uneven light or coloured bounce can make a duplicated colour look unique; keep_exact with one shared material per colour.",
+    "Close pastel pairs (magenta 228,108,228 vs violet 228,156,228/252 differ mainly in green by 48) collapse under AgX or saturated lighting; keep_exact (AgX off) and neutral white key light.",
+    "Dressing must stay neutral (steel, grey, white, black, clear): any pastel object in frame adds a colour class the evaluator may count.",
+    "Projection domains (1, 3) only reach a near-black contour if ambient light in the play area is low; the projector's white must not tint the pastel fills.",
+    "Laser domains (0, 2, 4) must not show a beam, sparks, smoke or glow over the play area, and the marking head must stay out of the play area.",
+    "Oblique domains (1, 2): side faces of pieces add colour pixels outside the recovered footprint; tilt <= 12 deg and low/flat heights."
+  ]
+}

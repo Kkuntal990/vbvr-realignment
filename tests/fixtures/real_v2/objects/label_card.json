@@ -1,0 +1,109 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "label_card",
+ "name": "label card",
+ "kind": "flat_item",
+ "build": {
+  "kind": "param",
+  "archetype": "tile",
+  "recipe": "paper card 0.3 mm; print as decal_print",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "rect|square|text",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "rect|square|text",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "rect|square|text",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "width",
+  "nominal": 0.08,
+  "min": 0.05,
+  "max": 0.15,
+  "variability": "discrete"
+ },
+ "height_ratio": 0.005,
+ "colour": {
+  "colourable": true,
+  "region": "whole",
+  "visible_fraction": {
+   "top_down": 0.95,
+   "oblique_low": 0.93,
+   "side": 0.95
+  },
+  "finish": "matte",
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "plate"
+ },
+ "heading": "axial",
+ "symmetry": 0,
+ "dynamics": {
+  "stack": true,
+  "recolour": true
+ },
+ "roles_ok": [
+  "text_label",
+  "annotation_info",
+  "morphing",
+  "static"
+ ],
+ "envs": [
+  "workbench",
+  "kitchen_counter",
+  "theatre_stage"
+ ],
+ "frame_m": [
+  0.2,
+  8.0
+ ],
+ "measured": {
+  "gate_version": "real-v2.0",
+  "tool": "fixture",
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": ""
+}

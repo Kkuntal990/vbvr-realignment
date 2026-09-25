@@ -1,0 +1,553 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-41",
+  "split": "In-Domain_50",
+  "generator": "G-41_grid_highest_cost_data-generator",
+  "task": "On a 4x4 grid whose cells are printed with costs 10-50, move the yellow agent one orthogonal step at a time from the green top-left start cell to the red bottom-right goal cell along the simple path whose visited-cell costs sum to the maximum; since start and goal share a chessboard parity the best path covers 15 of the 16 cells, and in all five samples it skips the cheapest cell of the opposite parity.",
+  "reasoning_type": "path planning / combinatorial optimisation (maximum-weight simple path on a 4x4 grid) + arithmetic over printed cell values",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_agent",
+      "abstract": "yellow (252,252,12) disc, 125 px diameter at 1024 native (48% of a 256 px cell), 1-2 px black rim, centred 20 px BELOW its cell centre; fully covers that cell's digit (digit bbox lies inside r<=59 of the disc centre)",
+      "rgb_hint": [
+        252,
+        252,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1 (all 5 samples)"
+    },
+    {
+      "id": "e_agent_mark",
+      "abstract": "white (252,252,252) left-pointing isosceles triangle printed on the agent face: apex at +2 px, base at +44 px right of the disc centre, height 37 px (y -18..+19), ~800 px area; rigidly attached to the agent, orientation never changes (always points left); same RGB as the background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "triangle",
+      "role": "mover",
+      "answer_bearing": false,
+      "count": "1 (moves with e_agent)"
+    },
+    {
+      "id": "e_cost_digit",
+      "abstract": "black (12,12,12) two-digit sans-serif numeral, 54 px tall x 72-78 px wide, centred on its cell (4 px below centre); values from {10,20,30,40,50}; one per cell including the green start and red goal cells",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "text",
+      "role": "text_label",
+      "answer_bearing": true,
+      "count": "16 per sample (15 visible in any frame: the one under the agent is hidden); start values 20/30/30/40/50 hidden in frame 0, goal values 10/10/30/20/50"
+    },
+    {
+      "id": "e_start_tile",
+      "abstract": "muted green (84,180,84) full-cell square at the top-left (x,y 2-254), carries its own black cost digit",
+      "rgb_hint": [
+        84,
+        180,
+        84
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 (always top-left)"
+    },
+    {
+      "id": "e_goal_tile",
+      "abstract": "red (252,60,60) full-cell square at the bottom-right (x,y 770-1022), carries its own black cost digit",
+      "rgb_hint": [
+        252,
+        60,
+        60
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 (always bottom-right)"
+    },
+    {
+      "id": "e_grid_line",
+      "abstract": "light grey (196-204) lattice, ~3 px lines: 3 interior lines each way plus the outer border, dividing the 1024 px square into 16 equal 256 px cells",
+      "rgb_hint": [
+        204,
+        204,
+        204
+      ],
+      "shape_class": "grid",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1 lattice (4x4 in all 5 samples)"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white (252,252,252) cell faces of the 14 uncoloured cells",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "180 frames at 30 fps, 1024x1024, identical timing in all five samples. The agent sits on the green start cell for frames 0-24, then at frames 25, 35, 45, ..., 155 (every 10 frames = 1/3 s) it jumps exactly one cell (256 px) up, down, left or right in a SINGLE frame, with no in-between positions, and holds there until the next jump; 14 jumps, ending on the red goal cell for frames 155-179. The white arrow never rotates. Whichever cell the agent occupies has its digit hidden; the digit reappears unchanged the frame the agent leaves. Nothing else changes: no trail, no recolouring of visited cells, the tiles, digits and grid are static. Paths (row,col): 00000 (0,0)(1,0)(2,0)(3,0)(3,1)(2,1)(1,1)(1,2)(0,2)(0,3)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (0,1)=10; 00001 ...(1,1)(0,1)(0,2)(1,2)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (0,3)=20; 00002 and 00003 ...(0,1)(0,2)(0,3)(1,3)(1,2)(2,2)(2,3)(3,3) skipping (3,2)=10; 00004 ...(0,1)(0,2)(0,3)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (1,2)=10. All five open with the same serpentine down column 0 and up column 1.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "temporal_union_static_layers: the digit under the agent is occluded (start digit hidden frames 0-24, goal digit hidden from frame 155, each path digit for 10 frames), so the 16 digit masks must come from a per-pixel union/median over the clip (first frame + final frame together already give all 16), never from frame 0 alone",
+      "discrete_hop_track: the agent track is 15 dwell positions joined by one-frame 256 px jumps; no interpolation, smoothing or motion-blur synthesis between positions",
+      "compound_mover: yellow disc + black rim + white arrow move as one rigid sprite; the arrow shares the background RGB and must bind to the agent face, not be read as a hole to the ground or as a static background patch",
+      "z_order: the agent face renders above the text_label decals, so the occupied cell's digit stays fully hidden, as in the abstract"
+    ],
+    "notes": "Measured over all 180 frames of all 5 samples: agent diameter 125 px, centre (cell_x+128, cell_y+148), black rim at r 63-64 with no black inside the disc, arrow bbox x +2..+44 / y -18..+19 from the disc centre; hops at frames 25+10k (k=0..13), max per-frame displacement exactly 256 px, first vs last frame differ only in the start and goal cells. Digit bbox in an interior cell: x 88-166, y 105-159; grid lines ~3 px at value 196-204. Palette extras (228,60,60) and (60,180,84) under 0.4% are anti-aliased tile edges, not layers. The agent must be placed on its recovered footprint (20 px below cell centre), not snapped to the cell centre. Evaluation gate: agent centroid must equal one of the 16 anchors (cell_x+128, cell_y+148) in every frame, and the dwell sequence must equal the recovered 15-cell path."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g41_neurorehab_mip_tiles",
+      "world": "cognitive-rehabilitation planning table in a neuro-rehab outpatient clinic",
+      "world_category": "medical_care",
+      "setting": "Neuro-rehabilitation outpatient gym: a height-adjustable therapy table carries a 4x4 inset array of reflective memory-in-pixel LCD tiles running an executive-function exercise, plan the route that collects the largest total. Each tile shows its value, the start tile is green and the finish tile red, and the software moves a round yellow route marker tile by tile along the planned route.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "bright, soft north daylight through high windows plus neutral 4000K ceiling panels, very soft shadows, no hotspots on the tiles",
+        "hdri_hint": "indoor_daylight",
+        "time": "late morning"
+      },
+      "ground": {
+        "description": "paper-white reflective memory-in-pixel LCD tile faces under a matte anti-fingerprint film, neutral white (no warm cast), set flush in a pale grey table top",
+        "material_hint": "matte_reflective_lcd",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_agent",
+          "archetype": "decal_print",
+          "description": "round yellow route marker drawn on the tile with a thin black outline",
+          "material_hint": "reflective LCD pixels, saturated yellow, matte, no emission bloom",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "drawn over the tile's number (number fully erased while occupied); jumps tile to tile in one frame"
+        },
+        {
+          "element": "e_agent_mark",
+          "archetype": "decal_print",
+          "description": "white left-pointing arrowhead drawn inside the marker",
+          "material_hint": "white LCD pixels",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "fixed orientation, rigid with the marker"
+        },
+        {
+          "element": "e_cost_digit",
+          "archetype": "decal_print",
+          "description": "black numeral shown on each tile (the exercise value)",
+          "material_hint": "black LCD pixels with crisp edges",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "must read as crisp numerals at native size under the 12-degree tilt"
+        },
+        {
+          "element": "e_start_tile",
+          "archetype": "decal_print",
+          "description": "start tile drawing a full green field",
+          "material_hint": "reflective LCD green, matte",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "number stays black on green"
+        },
+        {
+          "element": "e_goal_tile",
+          "archetype": "decal_print",
+          "description": "finish tile drawing a full red field",
+          "material_hint": "reflective LCD red, matte",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "number stays black on red"
+        },
+        {
+          "element": "e_grid_line",
+          "archetype": "decal_paint",
+          "description": "pale grey silicone gasket joints flush between the glass tiles",
+          "material_hint": "light neutral grey satin silicone",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "stay light grey, never darker than mid-grey, so joints never read as walls or digits"
+        }
+      ],
+      "structure_map": "the light grid becomes the flush grey silicone joints between the 16 display tiles; there is no dark structure",
+      "dressing": [
+        "padded blue forearm rest clipped to the table edge",
+        "clipboard with an assessment sheet face down on a side trolley",
+        "tub of pale blue therapy putty",
+        "wall-mounted grab rail and parallel bars far in the background",
+        "wheeled grey stool pushed under the table corner"
+      ],
+      "affordance": "Memory-in-pixel reflective LCD tiles rewrite a pixel within a few milliseconds and need no backlight, so the exercise software erases the yellow marker from one tile and draws it on the neighbouring tile between two video frames, restoring the vacated tile's number at once; nothing physical moves and no hand touches the table.",
+      "answer_preservation": "Every tile draws exactly the recovered masks at every frame (the numbers, the green start and red finish fields, and the yellow marker with its rim and arrow on the recovered footprint), so the tiles the marker visits, their order and the jump frames 25-155 equal the abstract path and its total.",
+      "distinct_from": "Only clinical, daylight, reflective-display domain of the five; the ledger's medical worlds (G-13 core-lab transport deck, G-39/G-138 pharmacy benches, G-43 daily-living practice apartment) have no tabletop display tiles."
+    },
+    {
+      "index": 1,
+      "key": "g41_screen_cube_playroom",
+      "world": "sixteen edge-to-edge screen game cubes on a family playroom table",
+      "world_category": "toys_games",
+      "setting": "A family playroom: sixteen palm-sized game cubes, each topped by an edge-to-edge colour screen, are pushed together into a 4x4 block on a low birch play table. Each cube shows its points value, the corner cubes glow green (start) and red (home), and the chomper game hands a round yellow character from cube to neighbouring cube.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm low late-afternoon window light raking across the room, but the play area lit evenly with neutral fill so the screens stay neutral white",
+        "hdri_hint": "indoor_warm",
+        "time": "late afternoon"
+      },
+      "ground": {
+        "description": "matte anti-glare glass screen tops of the cubes showing neutral white, the block sitting on a pale birch plywood play table (table visible only outside the play area)",
+        "material_hint": "matte_screen_glass",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_agent",
+          "archetype": "decal_print",
+          "description": "round yellow chomper character drawn on the cube screen with a thin black outline",
+          "material_hint": "emissive screen pixels, saturated yellow, no bloom",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "covers the cube's number completely while present; handed to the next cube in one refresh"
+        },
+        {
+          "element": "e_agent_mark",
+          "archetype": "decal_print",
+          "description": "white arrowhead eye-mark drawn inside the character",
+          "material_hint": "emissive white screen pixels",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "never rotates"
+        },
+        {
+          "element": "e_cost_digit",
+          "archetype": "decal_print",
+          "description": "black points numeral drawn on each cube screen",
+          "material_hint": "black screen pixels on white",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "crisp, no moire or pixel grid visible at native size"
+        },
+        {
+          "element": "e_start_tile",
+          "archetype": "decal_print",
+          "description": "start cube screen filled green",
+          "material_hint": "emissive green screen field",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_goal_tile",
+          "archetype": "decal_print",
+          "description": "home cube screen filled red",
+          "material_hint": "emissive red screen field",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_grid_line",
+          "archetype": "groove",
+          "description": "hairline chamfered seams where the pale grey cube edges butt together",
+          "material_hint": "light grey soft-touch plastic chamfer",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "seam width follows the ~3 px line; the outer border is the block's outer chamfer"
+        }
+      ],
+      "structure_map": "the light grid becomes the butted edges of the sixteen cubes; no dark structure",
+      "dressing": [
+        "natural beech wooden train track pieces at the table corner",
+        "woven basket of soft fabric blocks in muted blue and grey",
+        "the cubes' charging dock, empty, at the table edge",
+        "closed picture book with a blue cover",
+        "grey floor cushion on a cream rug beyond the table"
+      ],
+      "affordance": "Each cube is a small battery computer with an edge-to-edge colour screen that senses the cubes beside it; passing a sprite to a neighbour is one screen refresh, so the yellow character leaves one cube and appears on the adjacent cube within a single video frame while the vacated cube redraws its number, with no hand in view.",
+      "answer_preservation": "The cubes draw the recovered masks exactly (numbers, green start and red home fields, the yellow character with rim and arrow on its recovered footprint in every frame), and one cube face equals one cell, so the cubes visited, their order and timing are the abstract optimal path.",
+      "distinct_from": "Only home-playroom and screen-cube domain; unlike G-13 coding-robot playmat or G-16 robotic board-game table nothing physical travels, and unlike G-51 colour-sequence memory game it carries numbered cells and a moving character."
+    },
+    {
+      "index": 2,
+      "key": "g41_airport_gate_flipdisc_table",
+      "world": "air-miles route puzzle table built into departure-gate seating",
+      "world_category": "transport_vehicle",
+      "setting": "An airport departure gate at night: a family puzzle table built into the gate seating has a white solid-surface top with a 4x4 field of large electromagnetic flip-discs. Each disc's white face is screen-printed with an air-miles value; the check-in square is green and the boarding-gate square red; the reverse of every disc is a yellow 'aircraft' marker face, and the table flips the marker along the route that collects the most miles.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "night terminal: neutral 3500K recessed downlights evenly over the table, dark window wall beyond with distant apron floodlights, no reflections on the play area",
+        "hdri_hint": "indoor_night",
+        "time": "night"
+      },
+      "ground": {
+        "description": "matte white solid-surface acrylic (Corian-type) table top with flush flip-disc modules whose white faces match the top",
+        "material_hint": "solid_surface_acrylic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_agent",
+          "archetype": "coin_token",
+          "description": "flip-disc turned to its yellow marker face, a thin black printed rim at the edge",
+          "material_hint": "satin yellow enamel on thin aluminium disc",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "only the flipped disc is modelled; it sits flush (no height) on the recovered footprint 20 px below cell centre"
+        },
+        {
+          "element": "e_agent_mark",
+          "archetype": "decal_print",
+          "description": "white printed arrowhead on the marker face",
+          "material_hint": "white screen-printed enamel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "printed on the disc, so it can never rotate"
+        },
+        {
+          "element": "e_cost_digit",
+          "archetype": "decal_print",
+          "description": "black screen-printed miles value on each disc's white face (on the green or red face in the corner modules)",
+          "material_hint": "matte black screen-print ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "hidden while that disc shows its yellow face"
+        },
+        {
+          "element": "e_start_tile",
+          "archetype": "tile",
+          "description": "green enamelled check-in module plate, its disc face enamelled to match",
+          "material_hint": "satin green enamelled steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_goal_tile",
+          "archetype": "tile",
+          "description": "red enamelled boarding-gate module plate, its disc face enamelled to match",
+          "material_hint": "satin red enamelled steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_grid_line",
+          "archetype": "rod_rail",
+          "description": "brushed stainless steel inlay strips flush with the top, framing each module",
+          "material_hint": "brushed stainless steel, light grey, low specular",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "no specular streaks from the downlights; keep them light grey"
+        }
+      ],
+      "structure_map": "the light grid becomes flush stainless inlay strips between the flip-disc modules",
+      "dressing": [
+        "row of charcoal fabric gate seats along two sides of the table",
+        "carry-on suitcase with a grey shell standing beside a seat",
+        "paper coffee cup with a brown sleeve on the seat armrest",
+        "USB charging pillar at the end of the seat row",
+        "dark floor-to-ceiling window with a parked aircraft tail and apron lights far outside"
+      ],
+      "affordance": "Flip-discs are bistable two-faced discs that turn over in about 15 ms when their coil is pulsed, so the table's controller turns the yellow marker face down in one module and up in the adjacent module between two video frames, re-exposing the vacated disc's printed miles value; no passenger's hand is involved.",
+      "answer_preservation": "The yellow face occupies the recovered agent footprint in every frame, each printed value is the recovered digit mask, and the green and red modules are the recovered start and goal squares, so the sequence of flipped modules and its miles total are exactly the abstract maximum-cost path.",
+      "distinct_from": "Only transport, night-time, solid-surface domain; the ledger's transport worlds (G-51 tram platform lights, G-15 dry-dock hull survey) have no flip-disc tables, and none of the ledger's car_park/container_yard layouts carry printed values."
+    },
+    {
+      "index": 3,
+      "key": "g41_sand_court_agility_pads",
+      "world": "pale sand volleyball court with a 4x4 numbered stepping-pad agility grid",
+      "world_category": "sports_recreation",
+      "setting": "On a beach volleyball court, a square training grid of sixteen edge-to-edge white agility pads is printed with point values, and each pad's flip-disc panel flips a yellow marker face along the highest-scoring route.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral bright overcast sky, shadowless",
+        "hdri_hint": "outdoor_overcast",
+        "time": "midday"
+      },
+      "ground": {
+        "description": "matte white rubber pad faces filling the play area edge to edge, with the sand visible only outside the grid",
+        "material_hint": "rubber_pad_white",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_agent",
+          "archetype": "coin_token",
+          "description": "round flip-disc on the pad showing its yellow marker face with a thin black printed rim",
+          "material_hint": "satin yellow powder coat on aluminium",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "flush with the pad and sitting 20 px below the cell centre as recovered"
+        },
+        {
+          "element": "e_agent_mark",
+          "archetype": "decal_print",
+          "description": "white printed arrowhead on the yellow marker face",
+          "material_hint": "white UV-stable print",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "rigid with the marker, always pointing left"
+        },
+        {
+          "element": "e_cost_digit",
+          "archetype": "decal_print",
+          "description": "black printed point value on each pad's white disc face",
+          "material_hint": "matte black outdoor print",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "hidden only while that pad shows the yellow face"
+        },
+        {
+          "element": "e_start_tile",
+          "archetype": "tile",
+          "description": "green rubber start pad",
+          "material_hint": "satin green rubber",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_goal_tile",
+          "archetype": "tile",
+          "description": "red rubber finish pad",
+          "material_hint": "satin red rubber",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_grid_line",
+          "archetype": "wall_strip",
+          "description": "light grey rubber joining strips between the pads, top flush",
+          "material_hint": "light grey rubber",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "flush so no shadow falls into the cells"
+        }
+      ],
+      "structure_map": "The light grey grid becomes the flush rubber joining strips between the sixteen pads.",
+      "dressing": [
+        "pale sand around the grid outside the play area",
+        "a grey volleyball net post beyond the top edge",
+        "a grey kit bag on the sand at one corner"
+      ],
+      "affordance": "Each pad holds a flip-disc panel that turns over in a few milliseconds when pulsed by the grid controller, so the yellow face jumps to the neighbouring pad between two frames and the vacated pad shows its number again.",
+      "answer_preservation": "The yellow face covers the recovered agent footprint every frame, the printed values are the recovered digit masks and the green and red pads are the recovered start and goal cells, so the flip sequence reproduces the abstract path cell for cell.",
+      "distinct_from": "The card's only sports world, on rubber pads on sand rather than a clinic table, toy cubes, gate seating or a warehouse."
+    },
+    {
+      "index": 4,
+      "key": "g41_sorting_hub_mail_cages",
+      "world": "4x4 grid of numbered mail cages in a sorting hub with a yellow cage-pusher robot",
+      "world_category": "warehouse_logistics",
+      "setting": "In a parcel sorting hub, sixteen mail cages stand in a 4x4 block with white lids printed with load weights, and each lid's flip-disc beacon flips to the yellow face of the cage-pusher robot's reserved cell as the robot's route advances one cage at a time.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral white high-bay LED light, even and shadowless",
+        "hdri_hint": "indoor_industrial",
+        "time": "night, artificial"
+      },
+      "ground": {
+        "description": "matte white powder-coated cage lids filling the play area edge to edge",
+        "material_hint": "powder_coat_white",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_agent",
+          "archetype": "coin_token",
+          "description": "round flip-disc beacon on the cage lid showing the robot's yellow position face with a thin black rim",
+          "material_hint": "satin yellow powder coat on aluminium",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "flush with the lid and 20 px below the cell centre as recovered"
+        },
+        {
+          "element": "e_agent_mark",
+          "archetype": "decal_print",
+          "description": "white printed arrowhead on the yellow beacon face",
+          "material_hint": "white print",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "always pointing left"
+        },
+        {
+          "element": "e_cost_digit",
+          "archetype": "decal_print",
+          "description": "black stencilled load number on each cage lid's white disc face",
+          "material_hint": "matte black stencil ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "hidden only while that lid shows the yellow face"
+        },
+        {
+          "element": "e_start_tile",
+          "archetype": "tile",
+          "description": "green-painted lid of the inbound cage",
+          "material_hint": "satin green powder coat",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_goal_tile",
+          "archetype": "tile",
+          "description": "red-painted lid of the outbound cage",
+          "material_hint": "satin red powder coat",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_grid_line",
+          "archetype": "wall_strip",
+          "description": "light grey galvanised cage frame rails between the lids, tops flush",
+          "material_hint": "light grey galvanised steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "flush so no shadow falls into the cells"
+        }
+      ],
+      "structure_map": "The light grey grid becomes the galvanised cage frames holding the sixteen lids.",
+      "dressing": [
+        "the grey cage-pusher robot parked on its charging pad beyond the top edge",
+        "a grey conveyor belt along the far border",
+        "stacked grey parcel sacks outside the play area"
+      ],
+      "affordance": "Each cage lid carries a flip-disc beacon that the hub controller pulses to show the cage-pusher robot's current cell, so the yellow face moves one cage between two frames without anything being carried.",
+      "answer_preservation": "The yellow beacon face covers the recovered agent footprint every frame, the stencilled numbers are the recovered digit masks and the green and red lids are the recovered start and goal cells, so the beacon sequence reproduces the abstract path in order.",
+      "distinct_from": "The card's only warehouse world, replacing the artist's workbench with cage lids in a sorting hub."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "The agent teleports: 14 one-frame 256 px jumps. Any track smoothing, interpolation or synthesised motion blur in extraction or rendering makes the marker slide across neighbouring cells and digits, invents a path and breaks the flip-disc/screen affordance. Gate: in every frame the agent centroid equals one of the 16 anchors (cell_x+128, cell_y+148).",
+    "The digit under the agent is occluded (start digit in frames 0-24, goal digit from 155). Static layers from frame 0 alone lose the start value, and printing digits above the agent face would show a number on the marker. Recover digits from the first+final union and render the agent above the text decals.",
+    "The white arrow has the background RGB, so a colour-keyed extractor may read it as a hole in the agent (ground shows through) or as a static background patch left behind at the start cell. Bind it to e_agent as a rigid face print.",
+    "The agent sits 20 px below cell centre, while the digit is centred 4 px below; snapping the mover to cell centres would let the top of the digit peek out and shift every evaluated position.",
+    "The evaluator very likely keys on yellow/green/red: warm light (playroom afternoon, night terminal downlights, plywood bounce) can push the white ground toward low-saturation yellow and merge it with the agent key. Hold grounds neutral white and gate on saturation inside and outside the agent mask; keep the muted green (84,180,84) from drifting toward the yellow.",
+    "Unflipped flip-discs are not modelled: their white faces are assumed flush and colour-matched, so no disc seams appear in other cells. A realism reviewer may flag the missing seams; adding them would put extra circles in the play area, which is worse.",
+    "The two display domains (MIP LCD tiles, screen cubes) are the closest to a re-skin because the board is drawn by pixels. Their physical cue is the tile/cube seams and table context, so keep those crisp, keep screens matte (no glare, no moire), and never add UI chrome inside the play area.",
+    "Digits are 54 px tall at 1024 native (27 px at 512): legible top-down, but the two oblique_low domains must stay within the 12-degree tilt and the reflective LCD film must not pick up sky reflections.",
+    "Dressing must contain no yellow discs, green or red squares, or numerals near the play area (no boarding-pass numbers, no price tags, no coloured toy blocks by the board)."
+  ]
+}

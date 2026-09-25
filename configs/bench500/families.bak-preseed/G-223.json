@@ -1,0 +1,120 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-223",
+  "split": "Out-of-Domain_50",
+  "generator": "G-223_highlight_horizontal_lines_data-generator",
+  "task": "Among short straight coloured line segments, find every horizontal one and circle it with a dark ring, leaving vertical segments unmarked.",
+  "reasoning_type": "orientation discrimination + exhaustive marking",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {"id": "e_line_horizontal", "abstract": "thin straight horizontal segment, random hue (often pastel), ~60-70 px long", "rgb_hint": [[36, 204, 108], [228, 84, 60], [252, 108, 108], [60, 156, 228], [156, 204, 180]], "shape_class": "line", "role": "static", "answer_bearing": true, "count": "1-2"},
+    {"id": "e_line_vertical", "abstract": "thin straight vertical segment, random hue incl. pastel and grey, ~50-70 px long", "rgb_hint": [[60, 180, 204], [228, 84, 60], [180, 180, 180], [252, 228, 156], [228, 156, 228]], "shape_class": "line", "role": "static", "answer_bearing": true, "count": "1-4"},
+    {"id": "e_mark_ring", "abstract": "thin dark outline circle centred on each horizontal segment, fading in from pale grey to near-black over ~2 s", "rgb_hint": [30, 30, 30], "shape_class": "ring", "role": "annotation_answer", "answer_bearing": true, "count": "1-2"},
+    {"id": "e_background", "abstract": "uniform near-white background", "rgb_hint": [252, 252, 252], "shape_class": "region", "role": "background", "answer_bearing": false, "count": "1"}
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Segments never move; from about frame 10 a ring around every horizontal segment fades in simultaneously from faint grey to near-black and holds to the last frame.",
+  "recovery": {"generic_ok": true, "needs": [], "notes": "Pastel segments are under 0.1% of pixels and near the background value, so the extractor needs a low saturation/value threshold; rings are appear tracks with a gradual opacity ramp."},
+  "domains": [
+    {
+      "index": 0, "key": "g223_badminton_shuttle_tubes",
+      "world": "badminton court floor with coloured shuttle tubes scattered",
+      "world_category": "sports_recreation",
+      "setting": "Slim coloured shuttlecock tubes lie flat, east-west or north-south, on a pale sealed maple sports-hall floor between games.",
+      "camera": "top_down",
+      "lighting": {"mood": "even sports-hall LED light", "hdri_hint": "indoor_industrial", "time": "day, artificial"},
+      "ground": {"description": "pale near-neutral sealed maple sports floor", "material_hint": "wood", "keep_colour": false},
+      "element_map": [
+        {"element": "e_line_horizontal", "archetype": "rod_rail", "description": "slim coloured shuttle tube lying east-west", "material_hint": "saturated deep-tinted plastic tube", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_line_vertical", "archetype": "rod_rail", "description": "slim coloured shuttle tube lying north-south", "material_hint": "saturated deep-tinted plastic tube", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "dark photochromic floor-ink ring darkening around each horizontal tube", "material_hint": "matte photochromic floor ink turning near-black", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the hall floor is the play area.",
+      "dressing": ["net post and its weighted base beyond the play area", "folded scoreboard stand outside the frame"],
+      "affordance": "The rings are printed in photochromic floor ink that darkens together when the hall's overhead UV floor-curing lamps switch on.",
+      "answer_preservation": "Tubes sit on the recovered segment footprints and the rings on the recovered ring footprints, so exactly the horizontal tubes are circled.",
+      "distinct_from": "Only sports world in the card; unlike the thermal paper, tote lids, exam table and rice paper it uses shuttle tubes on a court."
+    },
+    {
+      "index": 1,
+      "key": "g223_thermal_paper_bed",
+      "world": "thermal-paper plotter bed in an electronics prototyping lab",
+      "world_category": "electronics_tech",
+      "setting": "A wide sheet of white thermal paper on a heated printed-circuit plotter bed with coloured jumper wires lying straight on it.",
+      "camera": "oblique_low",
+      "lighting": {"mood": "cool fluorescent lab light", "hdri_hint": "indoor_lab", "time": "day, artificial"},
+      "ground": {"description": "white thermal paper sheet, matte, taped flat", "material_hint": "paper", "keep_colour": false},
+      "element_map": [
+        {"element": "e_line_horizontal", "archetype": "rope_line", "description": "straight solid-core jumper wire lying east-west", "material_hint": "saturated PVC insulation", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_line_vertical", "archetype": "rope_line", "description": "straight solid-core jumper wire lying north-south", "material_hint": "saturated PVC insulation", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_print", "description": "black ring darkening into the thermal paper above a heated circular trace", "material_hint": "thermal paper leuco black", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the paper sheet is the play area.",
+      "dressing": ["oscilloscope beyond the bench edge", "grey reel of solder", "breadboard off the paper"],
+      "affordance": "Thermal paper blackens progressively where a hidden trace heats it, so the ring fades in with no pen.",
+      "answer_preservation": "Wires sit on recovered segment footprints and each heated ring is the recovered ring mask, so the circled wires are exactly the horizontal segments.",
+      "distinct_from": "Only electronics world here; not G-158's tangible table or G-15's music controller."
+    },
+    {
+      "index": 2, "key": "g223_tote_lid_barcode_strips",
+      "world": "white tote lids with coloured barcode label strips under a scanner",
+      "world_category": "warehouse_logistics",
+      "setting": "Flat white tote lids carrying slim coloured barcode label strips pass beneath a warehouse scan tunnel.",
+      "camera": "top_down",
+      "lighting": {"mood": "bright cool scan-tunnel light", "hdri_hint": "indoor_industrial", "time": "day, artificial"},
+      "ground": {"description": "pale neutral grey-white matte tote-lid plastic", "material_hint": "plastic", "keep_colour": false},
+      "element_map": [
+        {"element": "e_line_horizontal", "archetype": "tile", "description": "slim coloured barcode label strip lying east-west", "material_hint": "saturated deep-tinted label stock", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_line_vertical", "archetype": "tile", "description": "slim coloured barcode label strip lying north-south", "material_hint": "saturated deep-tinted label stock", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_print", "description": "dark thermochromic scanner ring darkening around each horizontal strip", "material_hint": "matte thermochromic ink turning near-black", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the lid surface is the play area.",
+      "dressing": ["roller conveyor edge beyond the lid", "scan tunnel housing outside the frame"],
+      "affordance": "The rings are printed in thermochromic ink that darkens together as the scan tunnel's infrared heaters warm the lid.",
+      "answer_preservation": "Strips sit on the recovered segment footprints and the rings on the recovered ring footprints, so exactly the horizontal strips are circled.",
+      "distinct_from": "Only warehouse world in the card; unlike the court, thermal paper, exam table and rice paper it uses tote lids and labels."
+    },
+    {
+      "index": 3, "key": "g223_vet_suture_packets",
+      "world": "veterinary clinic exam table with coloured suture packets",
+      "world_category": "medical_care",
+      "setting": "Slim coloured suture packets lie flat on a pale brushed stainless veterinary exam table with a heated top.",
+      "camera": "top_down",
+      "lighting": {"mood": "cool clinical LED light", "hdri_hint": "indoor_hospital", "time": "day, artificial"},
+      "ground": {"description": "pale brushed stainless exam table top", "material_hint": "brushed_metal", "keep_colour": false},
+      "element_map": [
+        {"element": "e_line_horizontal", "archetype": "tile", "description": "slim coloured suture packet lying east-west", "material_hint": "saturated deep-tinted foil packet", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_line_vertical", "archetype": "tile", "description": "slim coloured suture packet lying north-south, grey ones in dark charcoal", "material_hint": "saturated deep-tinted foil packet", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_print", "description": "dark heat-reveal marker ring darkening around each horizontal packet", "material_hint": "matte thermochromic ink on clear film turning near-black", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the table top is the play area.",
+      "dressing": ["drip stand beyond the table edge", "instrument cabinet outside the frame"],
+      "affordance": "The rings are printed in thermochromic ink on the table's clear protective film and darken together as the heated table top warms up.",
+      "answer_preservation": "Packets sit on the recovered segment footprints and the rings on the recovered ring footprints, so exactly the horizontal packets are circled.",
+      "distinct_from": "Only medical world in the card; unlike the court, thermal paper, tote lids and rice paper it uses suture packets on an exam table."
+    },
+    {
+      "index": 4,
+      "key": "g223_rice_paper_hotplate",
+      "world": "night-market dessert stall with a ring-patterned hot plate",
+      "world_category": "kitchen_food",
+      "setting": "A pale rice-paper sheet on a ring-patterned griddle with coloured candy sticks laid straight on it.",
+      "camera": "top_down",
+      "lighting": {"mood": "warm string bulbs against a dark night", "hdri_hint": "outdoor_night", "time": "night"},
+      "ground": {"description": "pale cream rice-paper sheet, translucent texture", "material_hint": "paper", "keep_colour": false},
+      "element_map": [
+        {"element": "e_line_horizontal", "archetype": "rod_rail", "description": "thin coloured hard-candy stick lying east-west", "material_hint": "saturated glossy sugar", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_line_vertical", "archetype": "rod_rail", "description": "thin coloured hard-candy stick lying north-south", "material_hint": "saturated glossy sugar", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "dark toasted ring browning into the rice paper over a raised hot ring", "material_hint": "charred dark-brown toast mark", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the rice-paper sheet is the play area.",
+      "dressing": ["jars of candy sticks on the stall counter", "paper menu board beyond the griddle"],
+      "affordance": "A raised heated ring under the sheet toasts the paper progressively darker, fading a ring in by itself.",
+      "answer_preservation": "Candy sticks keep the recovered segment footprints and each toast ring follows the recovered ring mask and timing.",
+      "distinct_from": "Only food world here; not G-138's cookie engraver or G-194's sugar-work slab."
+    }
+  ],
+  "plugin": {"needed": false, "reason": ""},
+  "risks": ["Pastel source hues must be deepened in value to read on pale grounds while keeping hue.", "Segments are only a few pixels wide; rods and wires must not thicken beyond the footprint.", "Rings must reach near-black at the end so a dark-ring evaluator detects them.", "Oblique cameras can foreshorten orientation; keep tilt small."]
+}

@@ -1,0 +1,496 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-16",
+  "split": "In-Domain_50",
+  "generator": "G-16_grid_go_through_block_data-generator",
+  "task": "On a 10x10 four-connected grid, move the orange agent from the green start cell to the red end cell along the shortest route that visits all three blue cells before arriving at the red cell (the solver must choose the visiting order and the cell-by-cell path).",
+  "reasoning_type": "path planning (shortest multi-waypoint route on a 4-connected lattice, Manhattan-distance ordering of 3 waypoints)",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_background",
+      "abstract": "near-white field filling every grid cell",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_grid",
+      "abstract": "grey 10x10 lattice of thin lines (11 horizontal + 11 vertical, pitch ~102.2 px, ~3 px thick, border lines at x/y = 0 and 1021), edge to edge across the 1024x1024 frame",
+      "rgb_hint": [
+        180,
+        180,
+        180
+      ],
+      "shape_class": "grid",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1 lattice in all 5 samples",
+      "notes": "Information-bearing even though not answer-bearing: it defines the cells and the 4-neighbour move set, so it must stay legible in every domain. The lines are cell boundaries, NOT walls: the agent crosses them freely, so the structure must be flat or recessed, never a raised barrier."
+    },
+    {
+      "id": "e_start_green",
+      "abstract": "green filled square occupying one cell (inset ~2 px inside the grid lines; ~95x95 px)",
+      "rgb_hint": [
+        12,
+        204,
+        12
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 per sample; cells (col,row) 00000 (1,2), 00001 (4,3), 00002 (4,3), 00003 (4,9), 00004 (2,6)",
+      "notes": "Stays green for the whole clip; the agent covers its centre for the first few frames and leaves it uncovered afterwards."
+    },
+    {
+      "id": "e_block_blue",
+      "abstract": "blue filled squares, each occupying one cell (the 'blocks' the agent must pass through; they are waypoints, not obstacles)",
+      "rgb_hint": [
+        12,
+        12,
+        252
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "3 in every sample; 00000 (7,3)(2,7)(4,7); 00001 (2,3)(3,3)(9,5); 00002 (9,5)(3,6)(8,6); 00003 (2,7)(9,7)(2,8); 00004 (9,3)(8,4)(1,9)",
+      "notes": "Visited blocks do NOT change colour or vanish. Same-colour neighbours occur (00001 horizontal pair (2,3)-(3,3); 00003 vertical pair (2,7)-(2,8)) and blue abuts red in 00000 (4,7)-(5,7) and 00003 (2,8)-(1,8), and green in 00001 (3,3)-(4,3); each must remain a separate one-cell object with the grid seam visible between them."
+    },
+    {
+      "id": "e_end_red",
+      "abstract": "red filled square occupying one cell",
+      "rgb_hint": [
+        252,
+        60,
+        60
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 per sample; 00000 (5,7), 00001 (5,1), 00002 (0,4), 00003 (1,8), 00004 (8,6)",
+      "notes": "Stays red; the agent comes to rest centred on it for the final frames."
+    },
+    {
+      "id": "e_agent_orange",
+      "abstract": "orange filled disc, diameter ~50 px (about half a cell), always centred in a cell",
+      "rgb_hint": [
+        252,
+        156,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1 per sample",
+      "notes": "Drawn on top of the pads; never touches the grid lines (radius 25 px inside a ~96 px cell interior)."
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Only the orange agent changes. It starts centred in the green start cell, holds there for a few frames, then hops exactly one cell per frame to a 4-neighbour cell (no diagonal moves, no in-between positions: every frame it is centred in a cell), following a shortest route that passes over all three blue cells in the solver-chosen order, and finally stops centred on the red end cell and holds until the last frame. Shortest route lengths are 19/19/19/16/22 steps over 25/25/25/24/24 frames (5 fps, 1024x1024), so the remaining frames are start and end holds. Pads never change colour when visited, the green pad stays after the agent leaves, the agent leaves no trail, and the grid is static. No appear/vanish/recolour events.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "grid_lattice",
+      "occlusion_fill_static_under_mover",
+      "discrete_cell_track"
+    ],
+    "notes": "(1) grid_lattice: fit the 10x10 lattice (pitch ~102.2 px, ~3 px lines, origin 0,0) so the structure is built as clean lines and every pad and agent position is indexed to a (col,row) cell; the gate should compare cell-index sequences, not raw pixels. (2) occlusion_fill_static_under_mover: the agent disc covers the centre of the green pad (first frames), each visited blue pad (one frame each), the red pad (final frames) and many background cells; a strict 'identical in every frame' static test would punch disc-shaped holes into those pads and emit spurious disc-shaped appear/vanish tracks in green, blue and red. Static layers must be the per-pixel temporal mode with the orange track masked out, so each pad is one full square layer under the mover. (3) discrete_cell_track: the orange track is a rigid disc whose per-frame centre snaps to a cell centre; record hold frames and the visit order of blue cells. Also: keep same-colour neighbouring pads as separate connected components (the 3 px grey line separates them) and fold the 1-2 px antialias fringes ((228,60,60), (228,228,252)) into their neighbours."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g16_sample_track_deck",
+      "world": "clinical laboratory sample-transport deck",
+      "world_category": "medical_care",
+      "setting": "hospital core-lab automation line: a 10x10 deck of modular planar-magnetic drive tiles that glides single-tube sample carriers between a loading station, three barcode/RFID read stations and an archive station",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool, even white LED lab ceiling panels, soft shadows",
+        "hdri_hint": "hospital_room_2",
+        "time": "day"
+      },
+      "ground": {
+        "description": "matte white glass-fibre polymer tops of the drive tiles, faint wipe marks",
+        "material_hint": "plastic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "groove",
+          "description": "recessed seams between the modular drive tiles, one tile per cell",
+          "material_hint": "dark grey silicone seam sealant sitting slightly below the tile tops",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "must read darker than the white tile tops so the 10x10 lattice stays legible"
+        },
+        {
+          "element": "e_start_green",
+          "archetype": "tile",
+          "description": "green loading-station inlay where carriers are inducted onto the deck",
+          "material_hint": "satin green anodised aluminium plate set flush into the tile top",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_block_blue",
+          "archetype": "tile",
+          "description": "blue barcode/RFID read-station inlays; a carrier must stop over each to be scanned",
+          "material_hint": "glossy blue polymer sensor window flush with the tile top",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "one inlay per blue cell (3); adjacent pairs stay two separate inlays with the seam between"
+        },
+        {
+          "element": "e_end_red",
+          "archetype": "tile",
+          "description": "red archive/output-station inlay where the carrier parks when done",
+          "material_hint": "satin red anodised aluminium plate set flush",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_agent_orange",
+          "archetype": "stone_puck",
+          "description": "orange single-tube carrier puck with an orange screw-capped sample tube seated in it",
+          "material_hint": "orange anodised aluminium puck body, glossy orange polypropylene cap on top",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "cap concentric with the puck so the top-down silhouette is one orange disc of the recovered size; no white collar that would enlarge the footprint"
+        }
+      ],
+      "structure_map": "the grey lattice becomes the recessed seams between the 100 planar-motor drive tiles",
+      "dressing": [
+        "white analyser module housings with smoked-glass doors beyond the deck edge",
+        "grey tube racks and a pipette stand on the adjoining stainless bench",
+        "a handheld barcode scanner in its cradle at the deck corner",
+        "grey sharps container and a box of nitrile gloves on the far bench"
+      ],
+      "affordance": "Planar magnetic drive tiles move a carrier from one tile centre to an adjacent tile centre in a single commanded step along x or y and park it exactly on the tile centre; the station inlays are flush sensor windows and the seams are recessed, so the carrier crosses seams and slides over any inlay, and nothing but the controller decides where it stops.",
+      "answer_preservation": "Every station inlay is placed on the recovered footprint of its pad cell and the carrier on the recovered agent disc in every frame, with inlay hues kept, so the sequence of tiles the carrier occupies, including which blue read stations it passes before parking on the red archive tile, is exactly the abstract cell sequence.",
+      "distinct_from": "The only medical/lab-automation world for G-16 and in the ledger (no lab_scanner/petri_dish reuse); a precision deck with a carried tube, unlike the family's classroom mat, game table, building slab and LED game floor, and unlike G-12's data_centre_floor or container_slots."
+    },
+    {
+      "index": 1,
+      "key": "g16_coding_robot_mat",
+      "world": "primary-school coding-robot floor mat",
+      "world_category": "office_school",
+      "setting": "a classroom floor during a computing lesson: a clear-pocket 10x10 programming mat for a step-by-step educational floor robot, with plain coloured task cards slipped into four of its pockets",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft indoor daylight from tall classroom windows plus diffuse ceiling panels",
+        "hdri_hint": "school_hall",
+        "time": "day"
+      },
+      "ground": {
+        "description": "white card backing sheets seen through a clear PVC pocket mat, slight vinyl sheen",
+        "material_hint": "vinyl",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "wall_strip",
+          "description": "heat-welded pocket seams of the clear mat",
+          "material_hint": "slightly frosted grey PVC weld bead about 2 mm high",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "a bead the robot drives over, never a wall"
+        },
+        {
+          "element": "e_start_green",
+          "archetype": "tile",
+          "description": "plain green start card in its pocket",
+          "material_hint": "matte green card stock under clear PVC",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "no printed words: the card carries only its colour, so no invented information enters the frame"
+        },
+        {
+          "element": "e_block_blue",
+          "archetype": "tile",
+          "description": "plain blue checkpoint cards the robot must drive over",
+          "material_hint": "matte blue card stock under clear PVC",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "one card per blue cell (3); neighbouring cards sit in separate pockets with a weld seam between"
+        },
+        {
+          "element": "e_end_red",
+          "archetype": "tile",
+          "description": "plain red finish card",
+          "material_hint": "matte red card stock under clear PVC",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "no printed words"
+        },
+        {
+          "element": "e_agent_orange",
+          "archetype": "stone_puck",
+          "description": "orange dome-shelled educational floor robot that advances one mat square per command and turns on the spot",
+          "material_hint": "glossy orange ABS dome shell covering the full footprint",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "keep any wheels and bumper under the shell so the top view stays an orange disc"
+        }
+      ],
+      "structure_map": "the grey lattice becomes the welded pocket seams of the clear programming mat",
+      "dressing": [
+        "grey carpet tiles around the mat edge",
+        "a tray of spare coloured cards and a closed pencil case on the floor beyond the mat",
+        "a low bookcase and grey beanbags at the far edge of the frame",
+        "the robot's charging dock and cable beside a mat corner"
+      ],
+      "affordance": "Step-by-step coding robots advance exactly one mat square per command and rotate 90 degrees in place, so they move cell to cell along rows and columns only; the cards lie flat inside the pockets and the weld beads are millimetres high, so the robot drives over seams and cards alike.",
+      "answer_preservation": "Each card lies in the pocket at its recovered pad footprint and the robot is placed on the recovered agent disc every frame with hues kept, so the squares it stops on, the order in which it rolls over the three blue cards and the red card it finishes on reproduce the abstract route exactly.",
+      "distinct_from": "The only classroom world in the family and ledger; flat pocket mat indoors by window daylight, unlike the lab deck, leather game table, concrete slab and LED floor; not O-45's puzzle_card/magnetic_board/wooden_tokens (no tokens placed by hand, a self-driving robot) and not O-39's lego_maze (no walls)."
+    },
+    {
+      "index": 2,
+      "key": "g16_robotic_game_table",
+      "world": "self-moving robotic board-game table",
+      "world_category": "toys_games",
+      "setting": "a living-room games night: an automated board whose hidden XY magnet carriage drags the playing piece beneath a debossed 10x10 leather playing surface, running a solo route puzzle by itself",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm tungsten floor lamp and a low pendant over the table, white-balanced so the leather reads neutral",
+        "hdri_hint": "lythwood_lounge",
+        "time": "night"
+      },
+      "ground": {
+        "description": "pale dove-grey leather playing surface stretched over the board",
+        "material_hint": "leather",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "groove",
+          "description": "debossed grid lines pressed into the leather",
+          "material_hint": "shallow darker-grey debossed channel",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "shallow enough that the felt-based piece slides across"
+        },
+        {
+          "element": "e_start_green",
+          "archetype": "tile",
+          "description": "green enamel home-square inlay set flush into the leather",
+          "material_hint": "glossy green vitreous enamel on a thin steel plate",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_block_blue",
+          "archetype": "tile",
+          "description": "blue enamel checkpoint-square inlays",
+          "material_hint": "glossy blue vitreous enamel inlay, flush",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "one inlay per blue cell (3), separate inlays even when adjacent"
+        },
+        {
+          "element": "e_end_red",
+          "archetype": "tile",
+          "description": "red enamel goal-square inlay",
+          "material_hint": "glossy red vitreous enamel inlay, flush",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "keep red clearly separated from the orange piece under warm light"
+        },
+        {
+          "element": "e_agent_orange",
+          "archetype": "stone_puck",
+          "description": "orange acrylic playing piece, draughts-style, with a felt base and a steel slug inside",
+          "material_hint": "translucent-edged saturated orange cast acrylic with a bevelled top",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "low profile so at the oblique tilt it never overlaps a neighbouring inlay"
+        }
+      ],
+      "structure_map": "the grey lattice becomes the debossed channels of the leather playing surface",
+      "dressing": [
+        "black lacquered board frame and a charcoal linen tablecloth beyond the playing surface",
+        "a game box lid, a dice cup and a face-down card deck on the tablecloth",
+        "a ceramic tea mug and a folded rulebook at the table corner",
+        "the floor lamp base and a sofa arm, softly out of focus beyond the table"
+      ],
+      "affordance": "The magnet carriage under the board runs on x and y rails and stops at square centres, dragging the steel-weighted piece one square per step in straight axis-aligned moves; the enamel inlays are flush and the deboss is shallow, so the felt-based piece glides across lines and over inlays without being lifted.",
+      "answer_preservation": "Inlays sit on the recovered pad footprints and the piece on the recovered agent disc in every frame, hues kept, so the squares the piece occupies, its pass over each blue inlay and its stop on the red goal inlay are the abstract route cell for cell; the low piece and small tilt keep every inlay visible.",
+      "distinct_from": "The only toy/board-game world in the family; warm night interior with an oblique view and a leather ground, unlike the lab deck, classroom mat, building slab and LED floor; not O-15's carrom_board (no flicked puck, no rebounds) nor O-45's magnetic_board (no hand-placed tiles on a whiteboard)."
+    },
+    {
+      "index": 3,
+      "key": "g16_slab_embed_plates",
+      "world": "new concrete floor deck on a building site",
+      "world_category": "construction_site",
+      "setting": "an open upper-floor slab before the walls go up: saw-cut into a 10x10 panel grid with steel embed plates cast flush, checked by a compact autonomous layout rover that must verify each blue plate before parking on the handover plate",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright overcast daylight, soft shadows, drone survey shot",
+        "hdri_hint": "overcast_industrial_courtyard",
+        "time": "day"
+      },
+      "ground": {
+        "description": "light grey broom-finished concrete with faint curing marks",
+        "material_hint": "concrete",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "groove",
+          "description": "saw-cut control joints between the slab panels",
+          "material_hint": "3 mm saw kerf with a dark shadowed interior and a faint line of concrete dust",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "kerf shadow must stay darker than the concrete so the lattice is legible from the drone view"
+        },
+        {
+          "element": "e_start_green",
+          "archetype": "tile",
+          "description": "green epoxy-coated survey control plate cast flush into the slab (the rover's setting-out origin)",
+          "material_hint": "steel plate with satin green epoxy coating, slightly worn edges",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_block_blue",
+          "archetype": "tile",
+          "description": "blue epoxy-coated steel embed plates the rover must check",
+          "material_hint": "steel plate with satin blue epoxy coating, flush with the concrete",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "one plate per blue cell (3); adjacent plates keep the saw-cut between them"
+        },
+        {
+          "element": "e_end_red",
+          "archetype": "tile",
+          "description": "red-coated steel handover plate cast flush at the finish point",
+          "material_hint": "steel plate with satin red epoxy coating",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_agent_orange",
+          "archetype": "stone_puck",
+          "description": "compact orange autonomous layout rover with a low round shell",
+          "material_hint": "hi-vis orange powder-coated shell with an orange top-mounted prism housing",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "no dark sensor panel on top larger than a small dot, so the top view stays an orange disc"
+        }
+      ],
+      "structure_map": "the grey lattice becomes the saw-cut control joints dividing the slab into 100 panels",
+      "dressing": [
+        "bundled rebar and stacked plywood formwork panels beyond the slab edge",
+        "galvanised steel edge-protection barriers along the slab perimeter",
+        "a tripod total station at a slab corner",
+        "pallets of grey blockwork and a coiled grey hose off the deck"
+      ],
+      "affordance": "The rover drives on a flat, level slab and steers in straight runs along the panel grid, stopping at panel centres; the saw kerfs are only millimetres wide and the embed plates are cast flush, so it rolls across any joint and onto any plate without obstruction.",
+      "answer_preservation": "Plates are cast at the recovered pad footprints and the rover is placed on the recovered agent disc every frame with hues kept, so the panels it stops in, the order of the three blue plates it checks and the red plate it parks on are the abstract route cell for cell.",
+      "distinct_from": "The only outdoor daylight world in the family; a structural concrete deck with cast-in plates and a rover, unlike G-12's construction_yard (parcels in a yard), G-168's paving_slabs, O-65's concrete_floor (ground only) and G-167/G-218's chalk_pitch or warehouse_tape (no painted diagram: the grid is cut into the slab)."
+    },
+    {
+      "index": 4,
+      "key": "g16_fish_farm_net_pens",
+      "world": "fish-farm net-pen grid with a small inspection ROV",
+      "world_category": "water_marine_ice",
+      "setting": "A 10x10 grid of square fish-farm net pens is covered with taut pale bird-net panels, three pens flagged blue for inspection, one green launch pen and one red recovery pen, and a small orange inspection crawler-ROV moves pen to pen across the covers.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright overcast coastal daylight with neutral white balance and no hard glare",
+        "hdri_hint": "outdoor_overcast_sea",
+        "time": "day"
+      },
+      "ground": {
+        "description": "taut pale grey-white bird-net cover panels stretched flat over each pen",
+        "material_hint": "matte knotless nylon mesh",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "wall_strip",
+          "description": "dark grey flat HDPE floating walkway strips between the pens",
+          "material_hint": "matte dark grey HDPE decking flush with the net covers",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "Walkways are flush with the covers so the ROV crosses them, and adjacent flagged pens keep a walkway strip between them."
+        },
+        {
+          "element": "e_start_green",
+          "archetype": "tile",
+          "description": "green-dyed net cover panel over the launch pen",
+          "material_hint": "matte green dyed tight nylon mesh",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_block_blue",
+          "archetype": "tile",
+          "description": "blue-dyed net cover panel over a pen flagged for inspection",
+          "material_hint": "matte blue dyed tight nylon mesh",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Three panels that stay blue after the ROV passes."
+        },
+        {
+          "element": "e_end_red",
+          "archetype": "tile",
+          "description": "red-dyed net cover panel over the recovery pen",
+          "material_hint": "matte red dyed tight nylon mesh",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "A saturated red kept clearly separate from the orange ROV."
+        },
+        {
+          "element": "e_agent_orange",
+          "archetype": "stone_puck",
+          "description": "small round orange inspection crawler-ROV seen from above",
+          "material_hint": "satin orange buoyant foam hull",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "The top is one uniform orange disc with no dark thrusters or camera domes inside the footprint."
+        }
+      ],
+      "structure_map": "the lattice becomes the flat floating walkway strips that separate the net pens",
+      "dressing": [
+        "a grey feed barge moored beyond the pen grid",
+        "open grey sea water and a mooring buoy outside the pens",
+        "a coil of grey mooring rope on the outer walkway edge"
+      ],
+      "affordance": "The tethered crawler-ROV is winched along the tensioned covers by the barge's hidden cable system, stops centred on each pen to log net condition, and its inspection camera records one frame per stop, so it shows discrete pen-to-pen hops with holds and no in-between positions.",
+      "answer_preservation": "The coloured cover panels sit on the recovered pad footprints and the ROV on the recovered agent disc each frame with hues kept, so the pen sequence, its passes over the three blue pens and its final stop on the red pen are the abstract route cell for cell.",
+      "distinct_from": "The family's only marine aquaculture world, with net covers and walkways instead of a lab deck, a classroom mat, a game table or a building slab."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": "All elements map to existing archetypes (groove, wall_strip, tile, stone_puck, emissive_light). Recovery extras (lattice fit, occlusion-filled static pads, cell-snapped track) are listed under recovery.needs, not engine plugins."
+  },
+  "risks": [
+    "Occlusion under the mover: without temporal-mode static layers the green, blue and red pads get disc-shaped holes and spurious appear/vanish tracks (green reveal at departure, red cover at arrival, one-frame blue flickers), which would bind as extra objects or leave holes in inlays.",
+    "Adjacent same-colour pads (00001 blue (2,3)-(3,3); 00003 blue (2,7)-(2,8)) and blue abutting red/green must stay separate objects with the seam visible; a merged two-cell slab would change the count and footprint.",
+    "The lattice fills the whole 1024x1024 frame edge to edge, so set dressing can only appear in the margin revealed by oblique_low tilt or a slight camera pull-back; the engine must never place dressing inside the lattice, and the camera must not crop the border cells.",
+    "Motion rate is one cell per 0.2 s: natural for the LED floor, the magnet table and the planar-motor deck, but on the building slab and classroom mat it reads as a fast stepping or time-lapse move; render without motion blur so each frame shows the robot centred in one cell.",
+    "Warm night light on the game table can push the grey leather toward orange and blur red vs orange; white-balance so the ground stays neutral and the red inlay and orange piece stay separable.",
+    "LED floor: emission bloom on lit tiles must not wash over neighbouring cells or swallow the orange runner when it sits on a lit tile; cap tile emission below the runner and keep bloom off.",
+    "Grid legibility on concrete: kerf shadows under overcast light are low contrast against mid-grey concrete; if the lattice gate fails, deepen the kerf or add a dust line.",
+    "Evaluator likely locates the agent by orange hue and cells by the lattice; keep the orange saturated (no dark sensor panels or white collars on the movers) and keep the lattice pitch and origin exact."
+  ]
+}

@@ -1,0 +1,741 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "G-8",
+ "split": "In-Domain_50",
+ "generator": "G-8_track_object_movement_data-generator",
+ "task": "Slide the green-bordered object horizontally until it sits directly below the object marked with a red star, keeping the border on it and every other object still.",
+ "reasoning_type": "reference-based horizontal alignment with tracked selection",
+ "tier": "T2",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_mover",
+   "abstract": "pastel shape with a thin black outline (square, rectangle or circle) that shifts horizontally",
+   "rgb_hint": [
+    [
+     204,
+     156,
+     252
+    ],
+    [
+     252,
+     156,
+     204
+    ],
+    [
+     252,
+     108,
+     108
+    ],
+    [
+     252,
+     180,
+     108
+    ]
+   ],
+   "shape_class": "square|rect|disc",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_border",
+   "abstract": "green hollow square frame around the mover with a small gap, moving with it",
+   "rgb_hint": [
+    12,
+    204,
+    12
+   ],
+   "shape_class": "rect",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_target",
+   "abstract": "pastel outlined shape carrying the reference star",
+   "rgb_hint": [
+    [
+     156,
+     252,
+     156
+    ],
+    [
+     252,
+     108,
+     108
+    ],
+    [
+     252,
+     252,
+     108
+    ],
+    [
+     204,
+     156,
+     252
+    ],
+    [
+     108,
+     156,
+     252
+    ]
+   ],
+   "shape_class": "square|rect|disc",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_star",
+   "abstract": "small red five-point star centred on the target",
+   "rgb_hint": [
+    252,
+    12,
+    12
+   ],
+   "shape_class": "polygon",
+   "role": "annotation_info",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_distractor",
+   "abstract": "other pastel outlined shapes that never move",
+   "rgb_hint": [
+    [
+     252,
+     156,
+     204
+    ],
+    [
+     252,
+     108,
+     108
+    ],
+    [
+     108,
+     156,
+     252
+    ],
+    [
+     204,
+     156,
+     252
+    ],
+    [
+     156,
+     252,
+     156
+    ],
+    [
+     204,
+     204,
+     204
+    ],
+    [
+     252,
+     180,
+     108
+    ],
+    [
+     252,
+     252,
+     108
+    ]
+   ],
+   "shape_class": "square|rect|disc",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "1-3"
+  },
+  {
+   "id": "e_background",
+   "abstract": "near-white ground",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "Only the bordered object and its green frame translate horizontally together by a short distance until their centre lines up under the starred target, then stop.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "The shift is small, so mover and border tracks must be recovered from the full clip."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "g8_gallery_hanging_track",
+   "world": "art gallery wall with a motorised picture-hanging track",
+   "world_category": "arts_crafts",
+   "setting": "Pastel canvases hang on a dark gallery wall and the green-framed one slides along a hidden rail to sit below the canvas with a red star sticker.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool daylight from gallery skylights",
+    "hdri_hint": "indoor_gallery_daylight",
+    "time": "day"
+   },
+   "ground": {
+    "description": "charcoal painted gallery wall",
+    "material_hint": "matte_paint_plaster",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mover",
+     "archetype": "tile",
+     "description": "pastel monochrome canvas with a thin black edge",
+     "material_hint": "painted canvas",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_border",
+     "archetype": "rod_rail",
+     "description": "green lacquered picture frame with a white mount gap",
+     "material_hint": "green lacquered wood",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "pastel canvas chosen as the reference work",
+     "material_hint": "painted canvas",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_star",
+     "archetype": "decal_print",
+     "description": "red star-shaped sold sticker",
+     "material_hint": "glossy red vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_distractor",
+     "archetype": "tile",
+     "description": "other fixed pastel canvases",
+     "material_hint": "painted canvas",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; the hanging rail is hidden behind the frames.",
+   "dressing": [
+    "bench in front of the wall below frame"
+   ],
+   "affordance": "A motorised picture-hanging trolley in a concealed wall track slides the framed canvas sideways.",
+   "answer_preservation": "The framed canvas follows the recovered mover and border tracks while all else stays on its masks.",
+   "distinct_from": "Only gallery world; not G-29 marquetry or G-131 quilting."
+  },
+  {
+   "index": 1,
+   "key": "g8_music_room_record_crate_rail",
+   "world": "home music-room vinyl shelf with a sliding record crate on a rail",
+   "world_category": "domestic_indoor",
+   "setting": "Seen from above, the long top of a home music-room record cabinet holds pastel record sleeves and crates, and one pastel crate on a green-trimmed carriage glides sideways until it sits below the sleeve with a red star sticker.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm evening lamp light from one side with soft even fill",
+    "hdri_hint": "indoor_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "near-black ebonised oak cabinet top with a fine satin grain",
+    "material_hint": "wood_dark_satin",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mover",
+     "archetype": "block",
+     "description": "pastel painted record crate with a thin black edge band",
+     "material_hint": "matte pastel painted plywood with black edge tape",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_border",
+     "archetype": "rod_rail",
+     "description": "green painted steel trim frame of the sliding crate carriage",
+     "material_hint": "glossy green enamelled steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "pastel record sleeve or picture disc lying flat with a thin black edge",
+     "material_hint": "matte pastel printed card with black edge line",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_star",
+     "archetype": "decal_print",
+     "description": "red five-point star sticker on the target sleeve",
+     "material_hint": "glossy red vinyl sticker",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_distractor",
+     "archetype": "tile",
+     "description": "other pastel record sleeves and picture discs lying still with thin black edges",
+     "material_hint": "matte pastel printed card with black edge line",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; the dark cabinet top is the play area.",
+   "dressing": [
+    "a turntable lid and a pair of headphones beyond the cabinet top's far edge",
+    "a wooden floor and a rug corner visible past the near edge of the cabinet"
+   ],
+   "affordance": "A magnetic carriage on a motorised linear rail under the thin cabinet top drags the crate and its green trim frame sideways together.",
+   "answer_preservation": "The crate and frame follow the recovered horizontal tracks exactly while every sleeve keeps its recovered footprint, so the crate stops under the starred sleeve.",
+   "distinct_from": "The only home interior domain of the five and the only one whose objects are record sleeves and crates."
+  },
+  {
+   "index": 2,
+   "key": "g8_sailing_club_dinghy_trolley",
+   "world": "sailing-club dinghy park with a trolley on a slipway rail",
+   "world_category": "sports_recreation",
+   "setting": "Seen from above, pastel dinghies under covers rest in a sailing-club dinghy park, and one dinghy on a green-framed trolley is hauled sideways along a flush slipway rail until it sits below the boat with a red star on its cover.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "bright overcast coastal daylight with soft neutral shadows",
+    "hdri_hint": "outdoor_overcast",
+    "time": "midday"
+   },
+   "ground": {
+    "description": "dark wet-look charcoal asphalt hardstanding with flush dark steel rails the same tone",
+    "material_hint": "asphalt_dark",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mover",
+     "archetype": "block",
+     "description": "pastel dinghy hull cover with a thin black gunwale rubbing strip",
+     "material_hint": "matte pastel canvas cover over a hull with black rubber strip",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_border",
+     "archetype": "rod_rail",
+     "description": "green painted steel launching-trolley frame around the dinghy",
+     "material_hint": "glossy green powder-coated steel tube",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "block",
+     "description": "pastel covered dinghy or round tender with a thin black rubbing strip",
+     "material_hint": "matte pastel canvas cover with black rubber strip",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_star",
+     "archetype": "decal_print",
+     "description": "red five-point star painted on the target dinghy's cover",
+     "material_hint": "matte red marine paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_distractor",
+     "archetype": "block",
+     "description": "other parked pastel covered dinghies and round tenders with black rubbing strips",
+     "material_hint": "matte pastel canvas cover with black rubber strip",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "No static structure; the flush rail is sunk into and toned like the dark hardstanding.",
+   "dressing": [
+    "a row of grey masts and a clubhouse wall beyond the top edge of the park",
+    "a concrete slipway edge and grey water beyond the bottom edge"
+   ],
+   "affordance": "An electric winch cable hauls the wheeled trolley along the flush transverse rail, so the dinghy and its green frame move sideways together with no one pushing.",
+   "answer_preservation": "The dinghy and trolley frame follow the recovered horizontal tracks while every parked boat keeps its footprint, so the trolley stops under the starred boat.",
+   "distinct_from": "The only sports and waterside domain of the five and the only one whose objects are boats."
+  },
+  {
+   "index": 3,
+   "key": "g8_gantry_picking_tote_shuttle",
+   "world": "gantry picking cell with a shuttle tote under chutes",
+   "world_category": "warehouse_logistics",
+   "setting": "Seen from above inside a warehouse picking cell, pastel chute outlets and totes sit on a dark steel deck, and one pastel tote on a green-bordered shuttle glides sideways until it sits below the chute with a red star label.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even cool LED high-bay warehouse light with soft shadows",
+    "hdri_hint": "indoor_industrial",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "matte dark graphite powder-coated steel deck plate without tread pattern",
+    "material_hint": "metal_painted_dark",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mover",
+     "archetype": "block",
+     "description": "pastel plastic picking tote with a thin black rim",
+     "material_hint": "matte pastel polypropylene with black rim",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_border",
+     "archetype": "rod_rail",
+     "description": "green painted bumper frame of the shuttle carriage",
+     "material_hint": "glossy green powder-coated steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "extruded_slab",
+     "description": "pastel painted chute outlet mouth with a thin black lip seen from above",
+     "material_hint": "matte pastel painted sheet steel with black rubber lip",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_star",
+     "archetype": "decal_print",
+     "description": "red five-point star label on the target chute mouth",
+     "material_hint": "matte red printed vinyl label",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_distractor",
+     "archetype": "extruded_slab",
+     "description": "other pastel chute mouths and parked totes with thin black lips",
+     "material_hint": "matte pastel painted steel and polypropylene with black rims",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "No static structure; the dark steel deck is the play area.",
+   "dressing": [
+    "grey gantry legs and a light curtain post beyond the deck edges",
+    "a grey conveyor end and a barcode scanner housing outside the play area"
+   ],
+   "affordance": "The shuttle carriage runs on a belt-driven linear axis under the deck and carries the tote and its green bumper frame sideways together.",
+   "answer_preservation": "The tote and bumper follow the recovered horizontal tracks while every chute and parked tote keeps its footprint, so the shuttle stops under the starred chute.",
+   "distinct_from": "The only warehouse domain of the five and the only one whose objects are totes and chute outlets."
+  },
+  {
+   "index": 4,
+   "key": "g8_railway_transfer_table",
+   "world": "railway works transfer table moving a loaded flatcar at night",
+   "world_category": "transport_vehicle",
+   "setting": "Pastel loads stand on dark ballast and the load on a green-edged flatcar is traversed sideways under the red-star load.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "neutral white LED yard floodlights at night",
+    "hdri_hint": "outdoor_night_industrial",
+    "time": "night"
+   },
+   "ground": {
+    "description": "dark basalt ballast and oiled sleepers",
+    "material_hint": "ballast",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mover",
+     "archetype": "extruded_slab",
+     "description": "pastel-painted crate or cable drum with black edge paint",
+     "material_hint": "pastel painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_border",
+     "archetype": "rod_rail",
+     "description": "green-painted flatcar deck edge around the load",
+     "material_hint": "green painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_target",
+     "archetype": "extruded_slab",
+     "description": "pastel-painted reference load",
+     "material_hint": "pastel painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_star",
+     "archetype": "decal_paint",
+     "description": "red star dispatch plate painted on the load top",
+     "material_hint": "red enamel paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_distractor",
+     "archetype": "extruded_slab",
+     "description": "other fixed pastel loads",
+     "material_hint": "pastel painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "No static structure is drawn; rails run under the loads and outside the masks.",
+   "dressing": [
+    "signal lamp post outside the yard"
+   ],
+   "affordance": "The electric transfer table runs on its own cross rails and carries the flatcar sideways.",
+   "answer_preservation": "Flatcar edge and load follow the recovered tracks and the other loads and star plate stay fixed.",
+   "distinct_from": "Only rail traverser; not G-51 tram or G-45 delivery robot."
+  },
+  {
+   "index": 5,
+   "key": "g8_electrostatic_coupon_deck",
+   "world": "chip-handling deck moving a colour-coded test coupon by a travelling electrostatic field",
+   "world_category": "electronics_tech",
+   "setting": "Seen from straight above, a light-trap black ceramic handling deck carries flat pastel test coupons, each printed with a broad carbon-black keyline; one coupon inside a green-inked carrier outline glides sideways until it sits below the coupon bearing the red star tag.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white cleanroom light, 5000K, no warm cast and no specular glare",
+    "hdri_hint": "indoor_cleanroom_neutral",
+    "time": "day"
+   },
+   "ground": {
+    "description": "light-trap black ceramic deck, L* about 7, chroma under 3, dead matte with a grain far finer than one render pixel and no seams or holes inside the play area",
+    "material_hint": "ceramic_black_matte",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mover",
+     "archetype": "tile",
+     "description": "flat pastel coupon with a broad dead-matte carbon-black keyline printed around its edge",
+     "material_hint": "matte pastel screen ink on ceramic, zero sheen",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_border",
+     "archetype": "ring_hoop",
+     "description": "hollow green-inked carrier outline printed around the coupon with a black gap, travelling with it",
+     "material_hint": "matte green screen ink, no gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "flat pastel reference coupon with the same broad matte black keyline",
+     "material_hint": "matte pastel screen ink on ceramic, zero sheen",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_star",
+     "archetype": "decal_print",
+     "description": "red five-point star tag printed on the reference coupon",
+     "material_hint": "matte red ink, no varnish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_distractor",
+     "archetype": "tile",
+     "description": "other flat pastel coupons that never move, same matte black keyline",
+     "material_hint": "matte pastel screen ink on ceramic, zero sheen",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the black deck plate itself, no separate object",
+     "material_hint": "ceramic_black_matte",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; the unbroken black deck is the play area.",
+   "dressing": [],
+   "affordance": "Electrode rows buried in the deck raise a travelling electrostatic field that walks the flat coupon and its printed carrier outline sideways together; nothing above the deck touches them.",
+   "answer_preservation": "Coupon and carrier outline follow the recovered horizontal tracks while every other coupon keeps its footprint, so the coupon halts under the starred one.",
+   "distinct_from": "The only field-driven domain: no rail, carriage, trolley, winch, belt or transfer table anywhere, and the mover is dead flat rather than a crate or hull."
+  },
+  {
+   "index": 6,
+   "key": "g8_piezo_feeder_bench",
+   "world": "watch-assembly bench whose piezo feeder deck walks a dial blank sideways",
+   "world_category": "workshop_industrial",
+   "setting": "From directly above, a matte black piezo feeder deck holds pastel dial blanks outlined in dense black ink; one blank ringed by a green inspection outline steps sideways until it lies below the blank carrying the red star mark.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white bench light, 5000K, diffuse and glare-free with no warm lamp",
+    "hdri_hint": "indoor_lab_cool",
+    "time": "day"
+   },
+   "ground": {
+    "description": "black anodised feeder deck, L* about 9, chroma under 3, bead-blasted to a dead-matte sub-pixel texture with no tread, seams or reflections",
+    "material_hint": "metal_anodised_black_matte",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mover",
+     "archetype": "tile",
+     "description": "flat pastel dial blank edged with a wide dense-black inked rim",
+     "material_hint": "matte pastel lacquer, black ink rim, no clear coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_border",
+     "archetype": "ring_hoop",
+     "description": "hollow green inspection outline inked on the deck around the blank, stepping with it",
+     "material_hint": "matte green ink, no gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "flat pastel reference blank with the same wide black inked rim",
+     "material_hint": "matte pastel lacquer, black ink rim, no clear coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_star",
+     "archetype": "decal_print",
+     "description": "red five-point star mark inked on the reference blank",
+     "material_hint": "matte red ink, no varnish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_distractor",
+     "archetype": "tile",
+     "description": "other pastel blanks resting still, same wide black inked rim",
+     "material_hint": "matte pastel lacquer, black ink rim, no clear coat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the black feeder deck itself, no separate object",
+     "material_hint": "metal_anodised_black_matte",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; the flat black deck is the play area.",
+   "dressing": [],
+   "affordance": "Piezo stacks under the deck drive an ultrasonic travelling wave in its surface that walks the blank and its inked outline sideways at a set rate and stops them dead; the wave is far below visible amplitude.",
+   "answer_preservation": "The blank and its green outline follow the recovered horizontal tracks and every other blank holds its footprint, so the blank stops under the starred one.",
+   "distinct_from": "Motion comes from the deck surface itself vibrating, not from any carriage, rail, winch, belt, table or electrostatic field; the only watch-trade world."
+  },
+  {
+   "index": 7,
+   "key": "g8_cilia_flock_mat",
+   "world": "photo-archive copy bench with a flocked cilia mat that walks a mounted print sideways",
+   "world_category": "museum_heritage",
+   "setting": "Looking straight down a copy stand, a black flocked cilia mat holds pastel card mounts drawn with heavy black keylines; the mount inside a green archival outline creeps sideways until it rests below the mount carrying the red star accession mark.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "two neutral white copy lamps at 5000K, cross-balanced, flat and shadowless with no warm tone",
+    "hdri_hint": "indoor_studio_daylight",
+    "time": "day"
+   },
+   "ground": {
+    "description": "black archival flock mat, L* about 6, chroma under 2, fibre pile far below one render pixel, light-trapping with zero sheen and no joins in the play area",
+    "material_hint": "flock_black_light_trap",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mover",
+     "archetype": "tile",
+     "description": "flat pastel card mount ruled with a heavy dead-black keyline at its edge",
+     "material_hint": "matte pastel museum board with dense black ruling ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_border",
+     "archetype": "ring_hoop",
+     "description": "hollow green archival outline ruled around the mount with a black gap, moving with it",
+     "material_hint": "matte green pigment ink, no gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "flat pastel reference mount with the same heavy black keyline",
+     "material_hint": "matte pastel museum board with dense black ruling ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_star",
+     "archetype": "decal_print",
+     "description": "red five-point star accession mark printed on the reference mount",
+     "material_hint": "matte red pigment ink, no varnish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_distractor",
+     "archetype": "tile",
+     "description": "other pastel mounts lying still with the same heavy black keyline",
+     "material_hint": "matte pastel museum board with dense black ruling ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the flocked mat itself, no separate object",
+     "material_hint": "flock_black_light_trap",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No static structure; the unbroken flock mat is the play area.",
+   "dressing": [],
+   "affordance": "The mat is a dense array of driven micro-cilia; tilting the fibres in one band under the chosen mount walks it and its ruled outline sideways, and the fibres return upright when it stops.",
+   "answer_preservation": "Mount and outline follow the recovered horizontal tracks while the other mounts keep their footprints, so the mount halts under the starred one.",
+   "distinct_from": "The substrate's own fibres carry the object, unlike the rail, carriage, winch, belt and table worlds and unlike the electrostatic and piezo decks."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "The horizontal shift is small, so any footprint drift in the rendered mover could misstate the alignment.",
+  "Thin black outlines must stay visible against the dark grounds, so outline materials may need a slight sheen.",
+  "The green border and a pastel green target share a hue family and must not merge under warm light."
+ ]
+}

@@ -1,0 +1,211 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "curling_sheet",
+ "catalogue_id": "N39",
+ "scale": {
+  "m_per_unit_nominal": 1.6,
+  "frame_m": [
+   6.56,
+   26.24
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "P": {
+   "pbr": null,
+   "rgb": [
+    230,
+    233,
+    234
+   ],
+   "value_target_l": 92.2,
+   "roughness": 0.4,
+   "variation": 0.04,
+   "note": "pebbled ice over painted rings \u2014 the only naturally P floor -- flat at the class target; relief from Snow011",
+   "normal_from": "Snow011"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Wood062",
+   "value_target_l": 34,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "slab",
+   "on": "ground",
+   "side": "left",
+   "width": 0.35,
+   "height": 0.02,
+   "offset": 0.3,
+   "rgb": [
+    164,
+    160,
+    154
+   ],
+   "note": "a ledge / shelf board running down the left margin"
+  },
+  {
+   "type": "arc_marks",
+   "on": "ground",
+   "radius": 2.4,
+   "rgb": [
+    172,
+    172,
+    172
+   ],
+   "note": "the painted house rings"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a broom",
+   "length": 0.449,
+   "radius": 0.03
+  },
+  {
+   "model": "proc:plain_ball",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a stone in the rack",
+   "radius": 0.05
+  },
+  {
+   "model": "proc:rope",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a marked line",
+   "length": 0.9,
+   "radius": 0.034
+  }
+ ],
+ "wear": [
+  "ring_stains:margin",
+  "paint_drips:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "squash_court",
+   "empty_warehouse_01"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "plain_ball",
+  "hockey_puck",
+  "chalk_dot",
+  "tape_strip"
+ ],
+ "mechanisms": [
+  {
+   "name": "cue_or_mallet_strike",
+   "motions": [
+    "straight",
+    "reflect",
+    "rest"
+   ]
+  },
+  {
+   "name": "under_bed_magnet",
+   "motions": [
+    "any_planar"
+   ]
+  },
+  {
+   "name": "gravity_roll",
+   "motions": [
+    "roll",
+    "settle"
+   ]
+  },
+  {
+   "name": "sliding_delivery",
+   "motions": [
+    "straight",
+    "settle"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "pebbled ice at the house end (sport_games). Scaffolded from the natural-2500 environment vocabulary; tone note 'P'."
+}

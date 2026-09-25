@@ -1,0 +1,480 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-19",
+ "split": "In-Domain_50",
+ "generator": "O-19_mirror_reflection_data-generator",
+ "task": "Given the incident ray and its angle to the normal, draw the reflected ray leaving the mirror at the equal angle to the image edge.",
+ "reasoning_type": "physics (law of reflection)",
+ "tier": "T3",
+ "view": "side",
+ "elements": [
+  {
+   "id": "e_mirror_line",
+   "abstract": "black horizontal mirror line at mid height",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "line",
+   "role": "structure",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_hatch",
+   "abstract": "grey hatch strokes just below the mirror line",
+   "rgb_hint": [
+    108,
+    108,
+    108
+   ],
+   "shape_class": "polyline",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "1 band"
+  },
+  {
+   "id": "e_normal",
+   "abstract": "thin grey vertical normal tick at the incidence point",
+   "rgb_hint": [
+    84,
+    84,
+    84
+   ],
+   "shape_class": "line",
+   "role": "annotation_info",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_incident_ray",
+   "abstract": "blue arrow from the upper-left to the incidence point",
+   "rgb_hint": [
+    12,
+    12,
+    252
+   ],
+   "shape_class": "arrow|line",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_angle_label",
+   "abstract": "black angle arc and 'theta = 20-76 deg' text, gone after ~3 frames",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "text|curve",
+   "role": "vanishing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_reflected_ray",
+   "abstract": "red arrow growing up-right from the incidence point to the top or right edge",
+   "rgb_hint": [
+    252,
+    12,
+    12
+   ],
+   "shape_class": "arrow|line",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "uniform near-white field",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "dynamics": "The angle label vanishes after ~3 frames, then the red reflected ray grows along the mirror-image direction until it reaches the image edge.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "One growing red track with fixed direction plus a vanish-only label track."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o19_ent_head_mirror",
+   "world": "ENT examination room head mirror reflecting a lamp beam",
+   "world_category": "medical_care",
+   "setting": "A flat head mirror is clamped level and edge-on on a teaching bracket in front of a white ENT cabinet wall.",
+   "camera": "side",
+   "lighting": {
+    "mood": "cool clinical ceiling light",
+    "hdri_hint": "indoor_clinic",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white enamel ENT cabinet wall",
+    "material_hint": "white enamel steel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mirror_line",
+     "archetype": "rod_rail",
+     "description": "black rim of the head mirror seen edge-on",
+     "material_hint": "black lacquered metal",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_hatch",
+     "archetype": "decal_paint",
+     "description": "grey ribbed backing band printed under the mirror rim",
+     "material_hint": "grey printed vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_print",
+     "description": "grey printed normal tick on the teaching bracket plate",
+     "material_hint": "printed ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "decal_paint",
+     "description": "blue-filtered examination lamp beam line grazing the wall",
+     "material_hint": "emissive blue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black angle reading on the bracket's e-paper tag that clears itself",
+     "material_hint": "e-paper",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_reflected_ray",
+     "archetype": "decal_paint",
+     "description": "red reflected-beam line drawn outward by the teaching line laser",
+     "material_hint": "emissive red",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The head mirror on its bracket is the only fixed structure.",
+   "dressing": [
+    "otoscope charging dock at the wall base outside the frame"
+   ],
+   "affordance": "The lamp lights the blue beam, the e-paper tag clears on a timer and the teaching line laser scans the reflected path.",
+   "answer_preservation": "Every mark follows its recovered footprint and timing, so the red line is the abstract reflection.",
+   "distinct_from": "A clinical ENT room, unlike the classroom, cleanroom, yacht and farm domains."
+  },
+  {
+   "index": 1,
+   "key": "o19_yacht_hatch_plate",
+   "world": "yacht deck polished steel hatch plate reflecting a sunbeam",
+   "world_category": "transport_vehicle",
+   "setting": "A polished steel hatch plate lies level and edge-on against the white gelcoat side of a yacht cabin.",
+   "camera": "side",
+   "lighting": {
+    "mood": "bright marine sunshine with soft sky fill",
+    "hdri_hint": "outdoor_sea_sunny",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white gelcoat cabin side",
+    "material_hint": "white gelcoat",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mirror_line",
+     "archetype": "rod_rail",
+     "description": "black rubber seal along the hatch plate edge",
+     "material_hint": "black rubber",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_hatch",
+     "archetype": "decal_paint",
+     "description": "grey non-slip tread band painted under the seal",
+     "material_hint": "grey deck paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_paint",
+     "description": "grey painted plumb tick on the cabin side",
+     "material_hint": "grey marine paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "decal_paint",
+     "description": "blue sunbeam line cast through a blue glass deck-prism slit",
+     "material_hint": "emissive blue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black sun-angle reading on the cockpit e-ink display that switches off",
+     "material_hint": "e-ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_reflected_ray",
+     "archetype": "decal_paint",
+     "description": "red glare line swept outward by the awning glare-tracker's line laser",
+     "material_hint": "emissive red",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The hatch plate with its seal is the fixed mirror.",
+   "dressing": [
+    "coiled mooring line on the deck beyond the frame"
+   ],
+   "affordance": "The prism slit casts the blue sunbeam, the display sleeps and the glare tracker sweeps its line laser along the reflection.",
+   "answer_preservation": "Marks keep recovered geometry and timing, so the red line is the abstract answer.",
+   "distinct_from": "A sunlit yacht deck, unlike the other four domains."
+  },
+  {
+   "index": 2,
+   "key": "o19_lidar_calibration_mirror",
+   "world": "LiDAR sensor calibration cleanroom with a first-surface mirror",
+   "world_category": "electronics_tech",
+   "setting": "A first-surface calibration mirror sits level on a rail before a white cleanroom panel.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "cool bright cleanroom LEDs",
+    "hdri_hint": "indoor_cleanroom",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white powder-coated wall panel",
+    "material_hint": "white powder-coated steel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mirror_line",
+     "archetype": "rod_rail",
+     "description": "black anodised mirror mount rail",
+     "material_hint": "black anodised aluminium",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_print",
+     "description": "grey etched datum tick",
+     "material_hint": "etched line",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "beam",
+     "description": "blue alignment laser through faint test haze",
+     "material_hint": "emissive blue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black angle text on an e-paper panel cleared by the script",
+     "material_hint": "e-paper",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_reflected_ray",
+     "archetype": "decal_paint",
+     "description": "red expected return drawn by the rig's line projector",
+     "material_hint": "emissive red",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The mirror rail is fixed across the panel.",
+   "dressing": [
+    "sensor head on a tripod off to the side"
+   ],
+   "affordance": "The calibration script fires the laser, clears the panel and projects the expected return.",
+   "answer_preservation": "Marks follow recovered masks and timing, so the red line is the answer.",
+   "distinct_from": "Electronics cleanroom with an oblique camera, unlike the other four."
+  },
+  {
+   "index": 3,
+   "key": "o19_rowing_tank_mirror",
+   "world": "rowing tank room mirror panel reflecting a coach laser",
+   "world_category": "sports_recreation",
+   "setting": "A mirror panel runs level and edge-on along the pale tiled wall of an indoor rowing tank room.",
+   "camera": "side",
+   "lighting": {
+    "mood": "even cool sports-hall light",
+    "hdri_hint": "indoor_sports_hall",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale white ceramic-tiled tank room wall",
+    "material_hint": "white glazed tile",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mirror_line",
+     "archetype": "rod_rail",
+     "description": "black aluminium frame of the mirror panel seen edge-on",
+     "material_hint": "black anodised aluminium",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_hatch",
+     "archetype": "decal_paint",
+     "description": "grey grout band below the mirror frame",
+     "material_hint": "grey grout",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_paint",
+     "description": "grey painted normal tick on the tiles",
+     "material_hint": "grey tile paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "beam",
+     "description": "blue coach alignment laser through faint tank spray mist",
+     "material_hint": "emissive blue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black angle reading on the stroke-analysis LCD panel that blanks",
+     "material_hint": "LCD",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_reflected_ray",
+     "archetype": "decal_paint",
+     "description": "red reflected line drawn outward on the tiles by the stroke-analysis projector",
+     "material_hint": "emissive red",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The framed mirror panel is the fixed mirror.",
+   "dressing": [
+    "oars racked on the far wall outside the frame"
+   ],
+   "affordance": "The mounted coach laser fires, the analysis panel blanks and its projector draws the reflected line outward.",
+   "answer_preservation": "Marks follow recovered masks and timing, so the red line equals the abstract reflection.",
+   "distinct_from": "An indoor rowing tank room, unlike the other four domains."
+  },
+  {
+   "index": 4,
+   "key": "o19_farm_solar_dryer",
+   "world": "farmyard solar fruit dryer with a heliostat mirror plank",
+   "world_category": "garden_farm",
+   "setting": "A heliostat mirror plank is fixed level on the whitewashed wall of a fruit-drying shed.",
+   "camera": "side",
+   "lighting": {
+    "mood": "bright sunny daylight",
+    "hdri_hint": "outdoor_sunny_farm",
+    "time": "day"
+   },
+   "ground": {
+    "description": "whitewashed lime-render shed wall",
+    "material_hint": "lime render",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_mirror_line",
+     "archetype": "rod_rail",
+     "description": "black steel angle holding the plank edge-on",
+     "material_hint": "black painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_paint",
+     "description": "grey pencil plumb tick",
+     "material_hint": "graphite",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "decal_paint",
+     "description": "blue alignment-laser line on the wall",
+     "material_hint": "emissive blue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black sun-angle reading on the tracker screen, then off",
+     "material_hint": "transflective LCD",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_reflected_ray",
+     "archetype": "decal_paint",
+     "description": "red aim line fanned open by the tracker's line laser",
+     "material_hint": "emissive red",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The mirror plank on its steel angle is the mirror.",
+   "dressing": [
+    "apricot drying racks beyond the frame"
+   ],
+   "affordance": "The tracker lights its alignment laser, sleeps its screen and fans the aim line open.",
+   "answer_preservation": "Marks follow recovered masks and timing, so the aim line is the answer.",
+   "distinct_from": "Sunny outdoor farm, unlike the other four."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Real reflections of emissive lines in chrome or mirror would add a second ray, so they must be disabled.",
+  "Sun and floodlights may wash out the grey normal tick and blue line.",
+  "The small theta text must stay legible.",
+  "Haze may widen beams beyond their footprint."
+ ]
+}

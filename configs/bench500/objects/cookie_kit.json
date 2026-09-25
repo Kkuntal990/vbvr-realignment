@@ -1,0 +1,123 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "cookie_kit",
+ "name": "iced cookie kit",
+ "kind": "kit",
+ "build": {
+  "kind": "param",
+  "archetype": null,
+  "recipe": "resolved per bound layer's shape_class to the member object's build",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "disc|square|triangle|polygon|ring|rect",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "disc|square|triangle|polygon|ring|rect",
+   "iou": 0.97,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "across",
+  "nominal": 0.07,
+  "min": 0.04,
+  "max": 0.1,
+  "variability": "discrete",
+  "values": [
+   0.04,
+   0.055,
+   0.07,
+   0.085,
+   0.1
+  ]
+ },
+ "height_ratio": 0.0,
+ "colour": {
+  "colourable": true,
+  "region": "icing",
+  "visible_fraction": {
+   "top_down": 0.95,
+   "oblique_low": 0.9
+  },
+  "finish": "satin",
+  "roughness": 0.4,
+  "highlight_fraction": 0.05,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 1,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_only",
+  "overlap": "stack",
+  "stack": true
+ },
+ "roles_ok": [
+  "mover",
+  "static",
+  "appearing",
+  "vanishing"
+ ],
+ "envs": [
+  "kitchen_counter"
+ ],
+ "frame_m": [
+  0.4,
+  2.0
+ ],
+ "members": {
+  "disc": "cookie_disc",
+  "square": "cookie_square",
+  "triangle": "cookie_triangle",
+  "polygon": "cookie_polygon",
+  "ring": "cookie_ring",
+  "rect": "cookie_rect"
+ },
+ "member_kind": "flat_item",
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": null,
+  "faces": null,
+  "bbox_m": null,
+  "derived": []
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "Round cookie / square cracker / triangle chip / star / doughnut; icing keep_hue, dough free. G-3 A + G-158 B (kitchen_counter, baking-tray variant)."
+}

@@ -1,0 +1,125 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "toy_car",
+ "name": "toy car (procedural car fallback)",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "block",
+  "recipe": "chassis box (L x 0.42L x 0.18L) + cabin box (0.45L x 0.38L x 0.16L, set back) + 4 wheel cylinders (r 0.10L, achromatic); reuses make_car; solid_material roughness 0.5 matte wrap, no clear coat (D7)",
+  "features": [
+   "cabin",
+   "wheels_x4"
+  ]
+ },
+ "footprint": {
+  "top_down": {
+   "class": "rect",
+   "iou": 0.85,
+   "aspect": [
+    2.0,
+    2.6
+   ]
+  },
+  "oblique_low": {
+   "class": "rect",
+   "iou": 0.8,
+   "aspect": [
+    2.0,
+    2.7
+   ]
+  },
+  "side": {
+   "class": "polygon",
+   "iou": 0.85,
+   "aspect": [
+    2.2,
+    3.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "length",
+  "nominal": 0.1,
+  "min": 0.07,
+  "max": 4.8,
+  "variability": "continuous"
+ },
+ "height_ratio": 0.75,
+ "colour": {
+  "colourable": true,
+  "region": "body",
+  "visible_fraction": {
+   "top_down": 0.7,
+   "oblique_low": 0.65,
+   "side": 0.6
+  },
+  "finish": "matte",
+  "roughness": 0.5,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "front",
+ "symmetry": 1,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_only",
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "mover",
+  "static"
+ ],
+ "envs": [
+  "workbench",
+  "parking_lot"
+ ],
+ "frame_m": [
+  0.3,
+  30.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": 0.5,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.1,
+   0.042,
+   0.032
+  ],
+  "derived": [
+   "anchor",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "1:64-1:43 die-cast size at nominal; size is continuous up to full-size because SPEC 5 scales it as parking-lot dressing until wave-1 car models land. heading 'front': straight-line movers only (blocked_heading on > 30 deg turns)."
+}

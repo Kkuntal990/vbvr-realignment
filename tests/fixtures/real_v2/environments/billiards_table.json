@@ -1,0 +1,170 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "billiards_table",
+ "place": "pool table bed",
+ "scale": {
+  "m_per_unit_nominal": 0.3,
+  "frame_m": [
+   1.0,
+   3.5
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.35,
+  "rim": 0.7,
+  "surround_pbr": "Carpet012"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Fabric049",
+   "value_target_l": 18,
+   "roughness": 0.9,
+   "tile_m": 1.2
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    232,
+    226,
+    214
+   ],
+   "value_target_l": 90,
+   "normal_from": "Fabric049",
+   "roughness": 0.9
+  },
+  "C": {
+   "pbr": null,
+   "rgb": [
+    26,
+    104,
+    62
+   ],
+   "value_target_l": 40,
+   "chroma_max": 45,
+   "normal_from": "Fabric049",
+   "roughness": 0.9
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line|polyline": "cushion_rail",
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.22,
+   "height": 0.1,
+   "rgb": [
+    40,
+    38,
+    36
+   ]
+  },
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.45,
+   "height": 0.12,
+   "pbr": "Wood051",
+   "value_target_l": 22
+  },
+  {
+   "type": "pocket",
+   "on": "board",
+   "at": "corners+long_mid",
+   "radius": 0.3,
+   "rgb": [
+    30,
+    26,
+    24
+   ]
+  },
+  {
+   "type": "plate",
+   "on": "board",
+   "along": "long_rails",
+   "count": 3,
+   "radius": 0.04,
+   "rgb": [
+    236,
+    232,
+    220
+   ]
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "board",
+   "anchor": "bottom_rail",
+   "length": 6.5,
+   "radius": 0.05,
+   "note": "cue"
+  },
+  {
+   "model": "proc:cube",
+   "on": "surround",
+   "anchor": "head_rail",
+   "size": 0.18,
+   "rgb": [
+    60,
+    90,
+    160
+   ],
+   "note": "chalk",
+   "drop_rule": "answer_hue_within_deg:[220,20]"
+  }
+ ],
+ "wear": [
+  "chalk_smudge:head_rail",
+  "rail_edge_wear"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "billiard_hall",
+   "abandoned_games_room_02"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "night",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "billiard_ball",
+  "plain_ball",
+  "hockey_puck",
+  "chalk_trail",
+  "chalk_dot",
+  "chalk_arrow"
+ ],
+ "mechanisms": [
+  {
+   "name": "cue_strike",
+   "motions": [
+    "straight",
+    "reflect",
+    "rest"
+   ]
+  }
+ ],
+ "drop_rules": [],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ }
+}

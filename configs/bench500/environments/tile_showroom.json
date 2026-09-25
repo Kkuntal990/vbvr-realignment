@@ -1,0 +1,200 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "tile_showroom",
+ "catalogue_id": "N98",
+ "scale": {
+  "m_per_unit_nominal": 0.14,
+  "frame_m": [
+   0.4,
+   1.4
+  ]
+ },
+ "views": [
+  "side",
+  "oblique_low",
+  "top_down"
+ ],
+ "coverage": {
+  "side": 0.82,
+  "oblique_low": 0.78,
+  "top_down": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Terrazzo003"
+ },
+ "surface": {
+  "D": {
+   "pbr": null,
+   "rgb": [
+    40,
+    40,
+    39
+   ],
+   "value_target_l": 16.1,
+   "roughness": 0.55,
+   "variation": 0.04,
+   "note": "oiled oak display rail with a shallow machined groove -- flat at the class target; relief from Wood051",
+   "normal_from": "Wood051"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "matt charcoal showroom wall with a faint batten line"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "slab",
+   "on": "surround",
+   "side": "left",
+   "width": 0.35,
+   "height": 0.02,
+   "offset": 0.3,
+   "rgb": [
+    164,
+    160,
+    154
+   ],
+   "note": "a ledge / shelf board running down the left margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:hoop",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "stack of loose samples with a rubber band",
+   "radius": 0.375,
+   "tube": 0.09
+  },
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "brass hook bar with hanging samples",
+   "length": 1.8,
+   "radius": 0.068
+  },
+  {
+   "model": "proc:plate",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "dish of tile spacers",
+   "radius": 0.375,
+   "height": 0.03
+  }
+ ],
+ "wear": [
+  "oil_stain:surround",
+  "tyre_scuff_arcs:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "gear_store",
+   "leadenhall_market"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "ceramic_sample_tile"
+ ],
+ "mechanisms": [
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "slide",
+    "rest"
+   ]
+  },
+  {
+   "name": "shelf_pusher",
+   "motions": [
+    "straight"
+   ]
+  },
+  {
+   "name": "belt_run",
+   "motions": [
+    "straight",
+    "carry",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a tile showroom sample rail under track spots (retail). Scaffolded from the natural-2500 environment vocabulary; tone note 'D'."
+}

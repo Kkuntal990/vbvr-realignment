@@ -1,0 +1,213 @@
+{
+ "schema": "bench500-card/v2",
+ "family": "O-15",
+ "split": "In-Domain_50",
+ "generator": "O-15_ball_bounces_given_time_data-generator",
+ "task": "Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+ "reasoning_type": "physics (elastic reflection, trajectory prediction)",
+ "tier": "T1",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_ball",
+   "abstract": "small black ball",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "disc",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_trail",
+   "abstract": "thin orange path drawn behind the ball",
+   "rgb_hint": [
+    [
+     252,
+     132,
+     12
+    ],
+    [
+     252,
+     238,
+     100
+    ]
+   ],
+   "shape_class": "polyline",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "1",
+   "notes": "sample 00000 draws the trail in yellow (252,238,100)"
+  },
+  {
+   "id": "e_velocity_arrow",
+   "abstract": "short orange arrow from the ball showing launch direction, first frame only",
+   "rgb_hint": [
+    252,
+    132,
+    12
+   ],
+   "shape_class": "arrow",
+   "role": "vanishing",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_box_wall",
+   "abstract": "thin grey rectangular boundary",
+   "rgb_hint": [
+    [
+     132,
+     132,
+     132
+    ],
+    [
+     2,
+     3,
+     2
+    ]
+   ],
+   "shape_class": "rect|polyline|line",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_stop_marker",
+   "abstract": "small red-yellow dot on the ball at the final bounce",
+   "rgb_hint": [
+    220,
+    40,
+    20
+   ],
+   "shape_class": "dot",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "0-1"
+  }
+ ],
+ "roles_vocab": null,
+ "dynamics": "The ball moves at constant speed in straight lines, reflects off the walls with equal angles, leaves a growing orange trail and stops at the 2nd, 3rd or 5th bounce.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "The trail and ball track are the answer; the arrow shares the trail hue, so bind it by shape and first-frame-only life."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o15_billiards_green_cloth",
+   "environment": "billiards_table",
+   "surface": "C",
+   "camera": "top_down",
+   "element_map": [
+    {
+     "element": "e_ball",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": true,
+     "notes": "8-ball; L* 25 floor applies",
+     "object": "billiard_ball"
+    },
+    {
+     "element": "e_trail",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "chalk_trail"
+    },
+    {
+     "element": "e_velocity_arrow",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "chalk_arrow"
+    },
+    {
+     "element": "e_stop_marker",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "chalk_dot"
+    }
+   ],
+   "structure_map": {
+    "e_box_wall": "cushion_rail"
+   },
+   "description": "pool table, tournament-green cloth",
+   "answer_preservation": "ball keyframed on the recovered track",
+   "distinct_from": "domain 1 is air_hockey_table / P"
+  },
+  {
+   "index": 1,
+   "key": "o15_air_hockey_white",
+   "environment": "air_hockey_table",
+   "surface": "P",
+   "camera": "top_down",
+   "element_map": [
+    {
+     "element": "e_ball",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": true,
+     "notes": "",
+     "object": "hockey_puck"
+    },
+    {
+     "element": "e_trail",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "marker_trail"
+    },
+    {
+     "element": "e_velocity_arrow",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "chalk_arrow"
+    },
+    {
+     "element": "e_stop_marker",
+     "colour_rule": "keep_hue",
+     "overrides": {},
+     "pose_deg": null,
+     "scale_anchor": false,
+     "notes": "",
+     "object": "led_dot"
+    }
+   ],
+   "structure_map": {
+    "e_box_wall": "table_rail"
+   },
+   "description": "air hockey table, white top",
+   "answer_preservation": "puck keyframed on the recovered track",
+   "distinct_from": "domain 0 is billiards_table / C"
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "The velocity arrow and trail share orange, so the arrow must vanish before the trail starts.",
+  "Dye and paint trails must stay thin and not spread.",
+  "Oblique cameras must not let rims hide the ball at wall contacts."
+ ],
+ "notes": "FIXTURE for tests/test_real_compile.py -- the pilot-cards builder writes the real pilot cards"
+}

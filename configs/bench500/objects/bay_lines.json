@@ -1,0 +1,114 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "bay_lines",
+ "name": "painted bay lines",
+ "kind": "structure",
+ "build": {
+  "kind": "param",
+  "archetype": "decal_paint",
+  "recipe": "the layer's exact grid mask as 0.10 m matte road paint, opposite class to the surface (pale on D asphalt, dark on the P deck)",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "grid|line",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "grid|line",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "stroke_width",
+  "nominal": 0.1,
+  "min": 0.08,
+  "max": 0.15,
+  "variability": "continuous"
+ },
+ "height_ratio": 0.0,
+ "colour": {
+  "colourable": false,
+  "region": "body",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 0.95
+  },
+  "finish": "matte",
+  "roughness": 0.7,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "achromatic",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": false,
+  "rotate": false,
+  "scale": false,
+  "recolour": false,
+  "appear": false,
+  "vanish": false,
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "structure",
+  "static",
+  "background"
+ ],
+ "envs": [
+  "parking_lot"
+ ],
+ "frame_m": [
+  4.0,
+  30.0
+ ],
+ "default_rgb": [
+  228,
+  226,
+  220
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": 0.7,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null,
+  "derived": [
+   "anchor",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "parking_lot structure binding for grid layers (cell -> bay)."
+}

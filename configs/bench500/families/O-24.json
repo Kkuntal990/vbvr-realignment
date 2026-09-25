@@ -1,0 +1,838 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-24",
+ "split": "In-Domain_50",
+ "generator": "O-24_domino_chain_gap_analysis_data-generator",
+ "task": "From the spacing of a row of numbered standing dominoes, predict which domino falls last before a gap too wide to bridge stops the chain.",
+ "reasoning_type": "physics (toppling reach vs spacing)",
+ "tier": "T1",
+ "view": "side",
+ "elements": [
+  {
+   "id": "e_domino",
+   "abstract": "blue upright rectangle with a white number that tips right, lies on its neighbour and turns red when it falls",
+   "rgb_hint": [
+    [
+     36,
+     132,
+     180
+    ],
+    [
+     230,
+     80,
+     60
+    ]
+   ],
+   "shape_class": "rect",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "6-10"
+  },
+  {
+   "id": "e_ground",
+   "abstract": "brown horizontal ground line with darker dashes under the row",
+   "rgb_hint": [
+    132,
+    84,
+    36
+   ],
+   "shape_class": "line",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_title_text",
+   "abstract": "black caption at top centre changing from 'Where does the chain stop?' to 'Chain stopped at Domino #N'",
+   "rgb_hint": [
+    36,
+    36,
+    36
+   ],
+   "shape_class": "text",
+   "role": "text_label",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_question_badge",
+   "abstract": "yellow disc with a '?' that vanishes once the push starts",
+   "rgb_hint": [
+    252,
+    180,
+    12
+   ],
+   "shape_class": "disc",
+   "role": "vanishing",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_push_arrow",
+   "abstract": "small black arrow at the left of the first domino, gone after the push",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "arrow",
+   "role": "vanishing",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_measure_mark",
+   "abstract": "orange distance line and small text briefly shown across the gap",
+   "rgb_hint": [
+    240,
+    170,
+    40
+   ],
+   "shape_class": "line|text",
+   "role": "annotation_info",
+   "answer_bearing": false,
+   "count": "0-1"
+  },
+  {
+   "id": "e_too_far",
+   "abstract": "red bracket under the gap with 'TOO FAR!' text",
+   "rgb_hint": [
+    204,
+    60,
+    60
+   ],
+   "shape_class": "polyline|text",
+   "role": "annotation_answer",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_stop_ellipse",
+   "abstract": "green ellipse outline around the last fallen domino",
+   "rgb_hint": [
+    40,
+    200,
+    110
+   ],
+   "shape_class": "ring",
+   "role": "annotation_answer",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "uniform pale grey-white field",
+   "rgb_hint": [
+    242,
+    244,
+    240
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "dynamics": "The arrow and badge vanish, domino 1 tips right and each falling domino knocks the next and turns red until the gap; then a distance line, the TOO FAR bracket and the green ellipse appear and the caption names the stop domino.",
+ "recovery": {
+  "generic_ok": false,
+  "needs": [
+   "recovery plugin domino_chain (scripts/bench500/recovery_plugins.py): one rigid rect per domino colour phase"
+  ],
+  "notes": "Each domino rotates clockwise about its bottom-left outer corner and turns red on the frame it starts to tip; the generic recovery split outline, fill, number and chroma-bleed colours into ~150 fragments. The plugin fits the tip angle per frame, erases the dominoes before the generic pass and emits a blue (standing) and a red (tipping) track per domino linked by a recolour event."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o24_ice_bar_blocks",
+   "world": "ice bar ledge of LED-lit carved ice slabs",
+   "world_category": "water_marine_ice",
+   "setting": "Thin carved ice slabs stand in a row on a timber sill in front of a floodlit packed-snow wall.",
+   "camera": "side",
+   "lighting": {
+    "mood": "night with cool floodlight on the snow wall",
+    "hdri_hint": "snow_night",
+    "time": "night"
+   },
+   "ground": {
+    "description": "floodlit pale packed-snow wall behind the sill",
+    "material_hint": "packed snow",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_domino",
+     "archetype": "block",
+     "description": "ice slab glowing blue from a tilt-switched LED puck that turns red when it tips",
+     "material_hint": "clear ice with emissive tint",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_title_text",
+     "archetype": "decal_print",
+     "description": "black caption on a frosted LED sign board above",
+     "material_hint": "e-ink sign",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_too_far",
+     "archetype": "decal_paint",
+     "description": "red bracket and text projected on the snow wall",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_stop_ellipse",
+     "archetype": "decal_paint",
+     "description": "green projected ellipse on the snow wall",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The brown ground line is the dark timber sill the slabs stand on.",
+   "dressing": [
+    "ice glasses on a far shelf outside the row"
+   ],
+   "affordance": "Slabs fall under gravity when struck and a tilt switch in each LED puck flips it red; a show projector draws the verdict marks.",
+   "answer_preservation": "Slabs keep recovered positions, sizes and fall timing, so the last fallen slab is the abstract answer.",
+   "distinct_from": "Ice venue, not the ledger's slate tiles, books, bricks or dominoes."
+  },
+  {
+   "index": 1,
+   "key": "o24_allotment_bin_panels",
+   "world": "allotment row of upright compost-bin panels",
+   "world_category": "garden_farm",
+   "setting": "Blue recycled-plastic compost-bin panels stand upright in a row on a dark timber edging board in front of a whitewashed allotment shed.",
+   "camera": "side",
+   "lighting": {
+    "mood": "soft overcast daylight",
+    "hdri_hint": "outdoor_garden_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale whitewashed shed wall behind the row",
+    "material_hint": "lime wash over boards",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_domino",
+     "archetype": "block",
+     "description": "blue panel with a white painted number whose solar tilt lamp washes it red once it tips",
+     "material_hint": "blue recycled plastic with emissive tint",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_ground",
+     "archetype": "rod_rail",
+     "description": "dark brown timber edging board under the row",
+     "material_hint": "stained timber",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title_text",
+     "archetype": "decal_print",
+     "description": "black caption on a solar e-ink plot sign above the row",
+     "material_hint": "e-ink sign",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_question_badge",
+     "archetype": "decal_print",
+     "description": "yellow round question disc on the e-ink sign that clears",
+     "material_hint": "colour e-ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_push_arrow",
+     "archetype": "decal_print",
+     "description": "black arrow on the e-ink sign that clears after the push",
+     "material_hint": "e-ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_measure_mark",
+     "archetype": "emissive_light",
+     "description": "orange LED strip in a marker rail lit across the gap",
+     "material_hint": "emissive orange",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_too_far",
+     "archetype": "emissive_light",
+     "description": "red LED bracket and TOO FAR text on a low plot marker board",
+     "material_hint": "emissive red",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_stop_ellipse",
+     "archetype": "ring_hoop",
+     "description": "green LED rope-light ellipse on a trellis frame behind the last panel that switches on",
+     "material_hint": "emissive green",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The brown ground line is the timber edging board the panels stand on.",
+   "dressing": [
+    "watering cans by the shed door outside the row"
+   ],
+   "affordance": "A spring-loaded gate arm nudges the first panel and each panel falls under gravity onto the next while tilt lamps and the solar sign controller switch the marks.",
+   "answer_preservation": "Panels keep recovered positions, sizes and fall timing, so the last fallen panel is the abstract answer.",
+   "distinct_from": "An allotment garden, unlike the ice bar, phone lab, bowling centre and warehouse domains."
+  },
+  {
+   "index": 2,
+   "key": "o24_phone_drop_shelf",
+   "world": "smartphone QA lab tip-over test shelf",
+   "world_category": "electronics_tech",
+   "setting": "Test phones stand on edge in a row on a walnut-brown test rail in front of a white lab partition.",
+   "camera": "side",
+   "lighting": {
+    "mood": "cool bright lab LEDs",
+    "hdri_hint": "indoor_lab",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white lab partition panel",
+    "material_hint": "white laminate",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_domino",
+     "archetype": "block",
+     "description": "phone showing a blue numbered screen that turns red when its accelerometer senses the fall",
+     "material_hint": "glass screen with emissive display",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_title_text",
+     "archetype": "decal_print",
+     "description": "black caption on a wall test-status monitor",
+     "material_hint": "LCD monitor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_too_far",
+     "archetype": "decal_paint",
+     "description": "red bracket and text drawn on the partition by the test rig projector",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_stop_ellipse",
+     "archetype": "decal_paint",
+     "description": "green projected ellipse on the partition",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The brown ground line is the phenolic test rail.",
+   "dressing": [
+    "USB hub on a side bench"
+   ],
+   "affordance": "Phones on edge topple under gravity when hit and their test app flips the screen red on fall detection.",
+   "answer_preservation": "Phones keep recovered spacing and fall order, so the last fallen phone is the abstract answer.",
+   "distinct_from": "Cool-lit electronics lab, not the ledger's circuit cards."
+  },
+  {
+   "index": 3,
+   "key": "o24_bowling_lane_boards",
+   "world": "bowling centre row of standing lane-number boards",
+   "world_category": "hospitality_venue",
+   "setting": "Blue lane-number boards stand in a row on a dark wooden plinth in front of a pale cream bowling concourse wall.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "warm concourse lighting with coloured accents",
+    "hdri_hint": "indoor_bowling",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "pale cream painted concourse wall",
+    "material_hint": "painted plaster",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_domino",
+     "archetype": "block",
+     "description": "blue board with a white printed lane number whose tilt-switched backlight turns red when it falls",
+     "material_hint": "blue acrylic with emissive backlight",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_ground",
+     "archetype": "rod_rail",
+     "description": "dark brown wooden plinth rail under the row",
+     "material_hint": "stained oak",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title_text",
+     "archetype": "decal_print",
+     "description": "black caption on an e-paper concourse sign above the row",
+     "material_hint": "e-paper sign",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_question_badge",
+     "archetype": "decal_paint",
+     "description": "yellow question disc projected by the lane-graphics projector that switches off",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_push_arrow",
+     "archetype": "decal_paint",
+     "description": "black arrow printed on a flip panel that folds away after the push",
+     "material_hint": "printed flip panel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_measure_mark",
+     "archetype": "decal_paint",
+     "description": "orange distance line projected across the gap",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_too_far",
+     "archetype": "decal_paint",
+     "description": "red bracket and TOO FAR text projected under the gap",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_stop_ellipse",
+     "archetype": "decal_paint",
+     "description": "green ellipse projected around the last fallen board",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The brown ground line is the wooden plinth rail the boards stand on.",
+   "dressing": [
+    "ball return racks beyond the row edge"
+   ],
+   "affordance": "A motorised sweep bar nudges the first board and each board falls under gravity onto the next while tilt switches and the lane-graphics projector change the marks.",
+   "answer_preservation": "Boards keep recovered spacing, sizes and fall order, so the last fallen board is the abstract answer.",
+   "distinct_from": "A bowling centre concourse, unlike the other four domains."
+  },
+  {
+   "index": 4,
+   "key": "o24_bedding_warehouse_mattresses",
+   "world": "bedding warehouse aisle of upright mattresses",
+   "world_category": "warehouse_logistics",
+   "setting": "Blue-ticked mattresses stand upright in a row on brown pallet deck boards in front of a white warehouse wall panel.",
+   "camera": "side",
+   "lighting": {
+    "mood": "bright cool warehouse high-bay light",
+    "hdri_hint": "indoor_warehouse",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white insulated warehouse wall panel",
+    "material_hint": "white coated steel sandwich panel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_domino",
+     "archetype": "block",
+     "description": "blue-ticked mattress with a white printed number lit red by its tilt-sensing hazard lamp once it falls",
+     "material_hint": "blue ticking fabric with emissive tint",
+     "colour_rule": "keep_hue",
+     "height_rule": "tall"
+    },
+    {
+     "element": "e_ground",
+     "archetype": "rod_rail",
+     "description": "brown timber pallet deck boards under the row",
+     "material_hint": "brown pine",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title_text",
+     "archetype": "decal_print",
+     "description": "black caption on an e-paper aisle sign above the row",
+     "material_hint": "e-paper sign",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_question_badge",
+     "archetype": "decal_paint",
+     "description": "yellow question disc projected on the wall by the aisle safety projector that switches off",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_push_arrow",
+     "archetype": "decal_paint",
+     "description": "black arrow projected beside the pusher paddle that switches off after the push",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_measure_mark",
+     "archetype": "decal_paint",
+     "description": "orange distance line projected across the gap",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_too_far",
+     "archetype": "decal_paint",
+     "description": "red bracket and TOO FAR text projected under the gap",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_stop_ellipse",
+     "archetype": "decal_paint",
+     "description": "green ellipse projected around the last fallen mattress",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The brown ground line is the pallet deck the mattresses stand on.",
+   "dressing": [
+    "shrink-wrapped pallets on racking outside the play area"
+   ],
+   "affordance": "A conveyor pusher paddle nudges the first mattress and each falls under gravity onto the next while tilt lamps and the aisle safety projector change the marks.",
+   "answer_preservation": "Mattresses keep recovered positions, sizes and fall timing, so the last fallen mattress is the abstract answer.",
+   "distinct_from": "A bedding warehouse aisle, unlike the other four domains."
+  },
+  {
+   "index": 5,
+   "key": "o24_proof_booth_print_boards",
+   "world": "colour-viewing booth row of thin laminated proof boards on a slotted rail",
+   "world_category": "arts_crafts",
+   "setting": "Thin matte proof boards stand on edge in a slotted rail inside a colour-viewing booth; the verdict marks are pre-printed on the booth wall behind the gap and hidden under flush sliding shutters.",
+   "camera": "side",
+   "lighting": {
+    "mood": "even neutral D50 booth light, fully diffuse, no glare and no coloured bounce",
+    "hdri_hint": "indoor_viewing_booth_d50",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "near-white matte booth wall behind the row (L*~95, chroma<3), sub-resolution finish, no seams or grid in the play area",
+    "material_hint": "matte paint on smooth board",
+    "keep_colour": true
+   },
+   "element_map": [
+    {
+     "element": "e_domino",
+     "archetype": "tile",
+     "description": "thin upright proof board no thicker than an eighth of its width, blue face with a white number, its deep matte red back showing once it tips onto its neighbour",
+     "material_hint": "matte unvarnished laminate, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_ground",
+     "archetype": "rod_rail",
+     "description": "dark brown matte slotted rail the boards stand in",
+     "material_hint": "stained hardwood, matte",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title_text",
+     "archetype": "decal_print",
+     "description": "black caption on a matte card band above the row, swapped by the same shutter drive",
+     "material_hint": "matte pigment print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_question_badge",
+     "archetype": "decal_print",
+     "description": "yellow question disc on the caption band, covered at the push",
+     "material_hint": "matte pigment print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_push_arrow",
+     "archetype": "decal_print",
+     "description": "black arrow printed left of board 1, covered at the push",
+     "material_hint": "matte pigment print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_measure_mark",
+     "archetype": "decal_print",
+     "description": "orange matte distance line and figure uncovered across the gap",
+     "material_hint": "matte pigment print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_too_far",
+     "archetype": "decal_print",
+     "description": "deep matte red TOO FAR bracket uncovered under the gap",
+     "material_hint": "matte pigment print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_stop_ellipse",
+     "archetype": "decal_print",
+     "description": "green matte ellipse outline uncovered around the last fallen board",
+     "material_hint": "matte pigment print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "wall_strip",
+     "description": "plain near-white booth wall filling the field behind the row",
+     "material_hint": "matte paint, sub-resolution finish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The brown ground line is the slotted proofing rail the boards stand in.",
+   "dressing": [],
+   "affordance": "A spring-loaded registration slide at the left end of the rail is released by the booth timer and tips board 1; each board falls under gravity onto the next, and cam-driven matte shutters retract flush into the wall to uncover the printed marks.",
+   "answer_preservation": "Boards keep the recovered positions, widths and fall timing and the uncovered marks sit on the recovered mark footprints, so the last fallen board is the abstract answer.",
+   "distinct_from": "A spring-released slide plus a mechanical shutter reveal, unlike the ice bar, allotment, phone lab, bowling and warehouse domains and their tilt lamps and projectors."
+  },
+  {
+   "index": 6,
+   "key": "o24_impact_lab_coupons",
+   "world": "impact-test lab row of thin coupons on a surface-plate rail",
+   "world_category": "lab_science",
+   "setting": "Thin test coupons stand on edge in a slotted rail on a surface plate; a pendulum bob hangs on an electromagnet at the left end and magnetic marker strips wait in flush slots in the back panel.",
+   "camera": "side",
+   "lighting": {
+    "mood": "even neutral white 5000K lab light, diffuse, no glare and no coloured bounce",
+    "hdri_hint": "indoor_lab_neutral",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "near-white matte painted back panel behind the rail (L*~92, chroma<3), sub-resolution grain, no seams in the play area",
+    "material_hint": "matte painted steel panel",
+    "keep_colour": true
+   },
+   "element_map": [
+    {
+     "element": "e_domino",
+     "archetype": "tile",
+     "description": "thin upright test coupon no thicker than an eighth of its width, blue face with a white stencilled number, deep matte red on the back it shows once tipped",
+     "material_hint": "matte powder coat, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_ground",
+     "archetype": "rod_rail",
+     "description": "dark brown matte phenolic rail the coupons stand in",
+     "material_hint": "matte phenolic laminate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title_text",
+     "archetype": "decal_print",
+     "description": "black caption on a matte magnetic card above the row, exchanged by the strip drive",
+     "material_hint": "matte magnetic vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_question_badge",
+     "archetype": "decal_print",
+     "description": "yellow question disc on the caption card, withdrawn at the push",
+     "material_hint": "matte magnetic vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_push_arrow",
+     "archetype": "decal_print",
+     "description": "black arrow strip left of coupon 1, withdrawn at the push",
+     "material_hint": "matte magnetic vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_measure_mark",
+     "archetype": "decal_paint",
+     "description": "orange matte distance strip drawn flat across the gap",
+     "material_hint": "matte magnetic vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_too_far",
+     "archetype": "decal_paint",
+     "description": "deep matte red TOO FAR bracket strip drawn flat under the gap",
+     "material_hint": "matte magnetic vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_stop_ellipse",
+     "archetype": "ring_hoop",
+     "description": "green matte ellipse outline strip drawn flat around the last fallen coupon",
+     "material_hint": "matte magnetic vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "wall_strip",
+     "description": "plain near-white back panel filling the field behind the row",
+     "material_hint": "matte painted steel, sub-resolution grain",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The brown ground line is the phenolic coupon rail on the surface plate.",
+   "dressing": [],
+   "affordance": "An electromagnet releases the pendulum bob, which swings once into coupon 1; each coupon falls under gravity onto the next, and subsurface coils pull the matte marker strips flat out of their slots.",
+   "answer_preservation": "Coupons keep the recovered positions, widths and fall timing and each marker strip lands on its recovered mark footprint, so the last fallen coupon is the abstract answer.",
+   "distinct_from": "A released pendulum impact plus magnetically drawn marker strips, unlike the ice bar, allotment, phone lab, bowling and warehouse domains and their pushers, tilt lamps and projectors."
+  },
+  {
+   "index": 7,
+   "key": "o24_sterile_tray_lid_rail",
+   "world": "sterile-supply loading rail of thin tray lids on edge",
+   "world_category": "medical_care",
+   "setting": "Thin coated tray lids stand on edge in a slotted loading rail in a sterile-supply room; a leadscrew stop block sits at the left end and thermochromic indicator paint covers the marker zones on the wall cladding behind the gap.",
+   "camera": "side",
+   "lighting": {
+    "mood": "even neutral white 5000K clinical light, diffuse, no glare and no coloured bounce",
+    "hdri_hint": "indoor_clinical_neutral",
+    "time": "artificial"
+   },
+   "ground": {
+    "description": "near-white matte hygienic wall cladding behind the rail (L*~94, chroma<3), seamless and sub-resolution",
+    "material_hint": "matte hygienic PVC cladding",
+    "keep_colour": true
+   },
+   "element_map": [
+    {
+     "element": "e_domino",
+     "archetype": "tile",
+     "description": "thin upright tray lid no thicker than an eighth of its width, blue face with a white number, deep matte red underside showing once it tips onto the next lid",
+     "material_hint": "matte powder coat, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium"
+    },
+    {
+     "element": "e_ground",
+     "archetype": "rod_rail",
+     "description": "dark brown matte composite rail the lids stand in",
+     "material_hint": "matte composite rail",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_title_text",
+     "archetype": "decal_print",
+     "description": "black caption developing on the indicator band above the row",
+     "material_hint": "matte thermochromic coating",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_question_badge",
+     "archetype": "decal_print",
+     "description": "yellow question disc on the indicator band that clears at the push",
+     "material_hint": "matte thermochromic coating",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_push_arrow",
+     "archetype": "decal_print",
+     "description": "black arrow patch left of lid 1 that clears at the push",
+     "material_hint": "matte thermochromic coating",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_measure_mark",
+     "archetype": "decal_paint",
+     "description": "orange matte distance line developing across the gap",
+     "material_hint": "matte thermochromic coating",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_too_far",
+     "archetype": "decal_paint",
+     "description": "deep matte red TOO FAR bracket developing under the gap",
+     "material_hint": "matte thermochromic coating",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_stop_ellipse",
+     "archetype": "decal_paint",
+     "description": "green matte ellipse outline developing around the last fallen lid",
+     "material_hint": "matte thermochromic coating",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "wall_strip",
+     "description": "plain near-white wall cladding filling the field behind the row",
+     "material_hint": "matte hygienic PVC, sub-resolution finish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The brown ground line is the composite loading rail the lids stand in.",
+   "dressing": [],
+   "affordance": "A leadscrew stop block advances once and tips lid 1; each lid falls under gravity onto the next, and resistive traces behind the cladding warm the marker zones so the indicator paint develops into the marks.",
+   "answer_preservation": "Lids keep the recovered positions, widths and fall timing and each developed patch covers its recovered mark footprint, so the last fallen lid is the abstract answer.",
+   "distinct_from": "A leadscrew push plus thermochromic mark development, unlike the ice bar, allotment, phone lab, bowling and warehouse domains and their spring arms, tilt lamps and projectors."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Physics simulation must not replace the recovered fall trajectories or the chain could bridge the gap.",
+  "Red fallen pieces must stay distinct from the red TOO FAR marks.",
+  "Small white numbers and captions must stay legible at 800x400.",
+  "Emissive faces may bloom and widen the thin piece footprints."
+ ]
+}

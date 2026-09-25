@@ -1,0 +1,101 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "lego_table",
+ "place": "baseplate on a child's table",
+ "scale": {
+  "m_per_unit_nominal": 0.04,
+  "frame_m": [
+   0.1,
+   0.6
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.03,
+  "rim": 0.3,
+  "surround_pbr": "Plaster001"
+ },
+ "surface": {
+  "D": {
+   "pbr": null,
+   "rgb": [
+    30,
+    30,
+    32
+   ],
+   "value_target_l": 12,
+   "roughness": 0.4
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    236,
+    236,
+    236
+   ],
+   "value_target_l": 92,
+   "roughness": 0.4
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface"
+ },
+ "structure_bindings": {
+  "grid": "baseplate_grid",
+  "rect|line": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.1,
+   "height": 0.02,
+   "rgb": [
+    200,
+    200,
+    196
+   ]
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:cube",
+   "on": "surround",
+   "anchor": "corner",
+   "size": 0.6,
+   "note": "brick bin"
+  }
+ ],
+ "wear": [],
+ "lighting": {
+  "hdri_hints": [
+   "school_hall"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "wooden_block_kit"
+ ],
+ "mechanisms": [],
+ "drop_rules": [],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ }
+}

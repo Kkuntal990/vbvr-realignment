@@ -1,0 +1,200 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "water_trough",
+ "catalogue_id": "N77",
+ "scale": {
+  "m_per_unit_nominal": 0.3,
+  "frame_m": [
+   1.23,
+   4.92
+  ]
+ },
+ "views": [
+  "top_down",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Tiles140"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Metal027",
+   "value_target_l": 18.0,
+   "roughness": 0.4,
+   "tile_m": 1.4,
+   "note": "galvanised steel (M) holding still water -- Metal027 (measured L* 18.9) tinted to L* 18, gain x0.93"
+  },
+  "P": {
+   "pbr": "Concrete034",
+   "value_target_l": 86.0,
+   "roughness": 0.4,
+   "tile_m": 2.2,
+   "note": "galvanised steel (M) holding still water -- Concrete034 (measured L* 74.8) tinted to L* 86, gain x1.42"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "a gate, a fence, a hedge"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "channel",
+   "on": "surround",
+   "sides": "bottom",
+   "width": 0.3,
+   "depth": 0.1,
+   "rgb": [
+    70,
+    70,
+    70
+   ],
+   "note": "an overflow channel along the near margin"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:tyre",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a float valve",
+   "radius": 0.375,
+   "tube": 0.09
+  },
+  {
+   "model": "proc:rope",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a moss line",
+   "length": 1.8,
+   "radius": 0.068
+  },
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a bucket",
+   "radius": 0.135,
+   "height": 0.3
+  }
+ ],
+ "wear": [
+  "water_marks:surround",
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "farmland_overcast",
+   "citrus_orchard"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "plain_ball",
+  "hoop",
+  "chalk_dot",
+  "rod"
+ ],
+ "mechanisms": [
+  {
+   "name": "current_drift",
+   "motions": [
+    "drift",
+    "rotate_about_point",
+    "settle"
+   ]
+  },
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "rest"
+   ]
+  },
+  {
+   "name": "buoyancy_rise",
+   "motions": [
+    "lift",
+    "settle"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a galvanised stock trough in a field (water). Scaffolded from the natural-2500 environment vocabulary; tone note 'M'."
+}

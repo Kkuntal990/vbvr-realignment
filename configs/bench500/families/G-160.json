@@ -1,0 +1,294 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-160",
+  "split": "Out-of-Domain_50",
+  "generator": "G-160_circle_largest_numerical_value_data-generator",
+  "task": "Read the scattered two-digit numbers and circle the one with the largest value in red.",
+  "reasoning_type": "numeral reading + magnitude comparison",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_number",
+      "abstract": "bold black two-digit number printed at a scattered position",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "text",
+      "role": "text_label",
+      "answer_bearing": true,
+      "count": "4-6 (4/6/4/4/5)"
+    },
+    {
+      "id": "e_ring",
+      "abstract": "thin red circle centred on the largest number that grows from a dot to enclose it",
+      "rgb_hint": [
+        240,
+        30,
+        30
+      ],
+      "shape_class": "ring",
+      "role": "morphing",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Numbers stay fixed; midway a red ring appears on the largest number and expands radially until it encloses it, then holds.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Digit pairs close together (34/97, 29/23) must stay separate text layers; the ring is one morphing track."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g160_velodrome_start_grid",
+      "world": "velodrome infield with a painted numbered start grid",
+      "world_category": "sports_recreation",
+      "setting": "The pale grey painted infield of an indoor velodrome carries black two-digit start-grid numbers painted at scattered positions, and the timing system's roof-mounted laser projector draws a widening red ring around the largest one.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "even cool arena floodlight with neutral white balance and no glare hotspots",
+        "hdri_hint": "indoor_arena",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "pale grey matte sports-floor paint on the infield",
+        "material_hint": "matte painted sports floor",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_number",
+          "archetype": "decal_paint",
+          "description": "black stencil-painted two-digit start-grid number",
+          "material_hint": "matte black line-marking paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Glyph shapes and sizes follow the recovered digits exactly."
+        },
+        {
+          "element": "e_ring",
+          "archetype": "decal_paint",
+          "description": "thin red laser circle projected on the infield floor",
+          "material_hint": "emissive saturated red laser line",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Kept thin with no bloom so it matches the recovered ring width."
+        }
+      ],
+      "structure_map": "none; the infield floor is the play area",
+      "dressing": [
+        "the steep pale timber banking of the track beyond the infield edge",
+        "a row of parked track bikes on a rack outside the play area"
+      ],
+      "affordance": "A galvo laser projector on the roof truss is driven by the timing software, so its circle grows from a point to full radius with nobody on the floor.",
+      "answer_preservation": "Numbers are painted at their recovered positions and sizes and the laser ring follows the recovered centre and radius each frame, so the circled number is the abstract answer.",
+      "distinct_from": "The family's only sports venue, with a painted velodrome infield instead of a classroom screen, ice, a bakery counter or a car park."
+    },
+    {
+      "index": 1,
+      "key": "g160_car_park_roof_bays",
+      "world": "multi-storey car park roof with painted two-digit bay numbers",
+      "world_category": "transport_vehicle",
+      "setting": "An empty multi-storey car park roof deck of pale grey sealed concrete shows black painted two-digit bay numbers at scattered positions, and concentric rings of flush red LED deck studs light outward around the largest number.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft overcast daylight with neutral white balance and no hard shadows",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale grey sealed concrete roof deck with a light anti-skid coat",
+        "material_hint": "matte sealed concrete",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_number",
+          "archetype": "decal_paint",
+          "description": "black road-paint two-digit bay number",
+          "material_hint": "matte black thermoplastic road paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Glyph shapes and sizes follow the recovered digits exactly."
+        },
+        {
+          "element": "e_ring",
+          "archetype": "emissive_light",
+          "description": "thin ring of closely spaced flush red LED deck studs",
+          "material_hint": "emissive saturated red LED under clear resin",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Studs are dense enough to read as one continuous thin ring at the recovered radius."
+        }
+      ],
+      "structure_map": "none; the roof deck is the play area",
+      "dressing": [
+        "a grey concrete parapet and a lift tower beyond the deck edge",
+        "a lamp column standing outside the play area"
+      ],
+      "affordance": "The parking guidance controller lights successive concentric rings of embedded red LED studs outward, so the ring grows by itself with no vehicle or person present.",
+      "answer_preservation": "Numbers are painted at recovered positions and sizes and the lit stud ring matches the recovered centre and radius each frame, so the circled number is the abstract answer.",
+      "distinct_from": "The family's only transport world, an outdoor concrete car park roof unlike the velodrome, the classroom table, the ice arena or the bakery counter."
+    },
+    {
+      "index": 2,
+      "key": "g160_classroom_touch_table",
+      "world": "primary classroom number-hunt on a flat interactive touch table",
+      "world_category": "office_school",
+      "setting": "A horizontal classroom touch table displays black numbers on a white canvas for a biggest-number game and animates a red ring.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool fluorescent classroom light",
+        "hdri_hint": "indoor_classroom",
+        "time": "morning"
+      },
+      "ground": {
+        "description": "white glowing LCD canvas under glass",
+        "material_hint": "glass-covered display",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_number",
+          "archetype": "decal_print",
+          "description": "black on-screen number in a rounded school font",
+          "material_hint": "display pixels",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_ring",
+          "archetype": "decal_print",
+          "description": "red animated circle on the screen",
+          "material_hint": "display pixels",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none; the screen is the play area",
+      "dressing": [
+        "pencil tray on the table bezel",
+        "reading corner cushions in the background"
+      ],
+      "affordance": "The table's software animates a circle growing from the answer, so the ring changes with no touch.",
+      "answer_preservation": "Numbers are drawn at recovered positions and sizes and the animated ring matches the recovered radius per frame.",
+      "distinct_from": "Only classroom screen world here and unlike G-39's maths projector table it is an LCD surface."
+    },
+    {
+      "index": 3,
+      "key": "g160_projection_mapped_ice",
+      "world": "ice arena with numbers painted under the ice and a projection-mapping ring",
+      "world_category": "water_marine_ice",
+      "setting": "Black jersey numbers are painted beneath the white ice of an arena for a pre-game show, and ceiling projectors map a red ring onto the ice.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "dark arena with cool projection glow",
+        "hdri_hint": "indoor_arena",
+        "time": "night"
+      },
+      "ground": {
+        "description": "white painted rink ice with light skate scratches",
+        "material_hint": "ice over white paint",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_number",
+          "archetype": "decal_paint",
+          "description": "black number painted under the ice",
+          "material_hint": "black paint under clear ice",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_ring",
+          "archetype": "decal_paint",
+          "description": "red projected circle on the ice surface",
+          "material_hint": "emissive saturated red projected light",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none; the ice sheet is the play area",
+      "dressing": [
+        "dasher boards beyond the frame edge",
+        "goal net at the far end outside the play area"
+      ],
+      "affordance": "Arena projection-mapping systems animate graphics on the ice, so the ring grows without anyone on the rink.",
+      "answer_preservation": "Numbers are fixed under the ice at recovered positions and the projected ring follows the recovered radius.",
+      "distinct_from": "Only ice world here and differs from the O-15 ice_rink bouncing route by being a projection show over painted numbers."
+    },
+    {
+      "index": 4,
+      "key": "g160_backlit_bakery_counter",
+      "world": "bakery order counter of backlit white solid-surface with inlaid numbers",
+      "world_category": "kitchen_food",
+      "setting": "A backlit translucent white solid-surface bakery counter has black inlaid order numbers, and LED rings under it glow red to call the latest order.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm morning café light",
+        "hdri_hint": "indoor_warm",
+        "time": "morning"
+      },
+      "ground": {
+        "description": "translucent white solid-surface counter top",
+        "material_hint": "white acrylic solid surface",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_number",
+          "archetype": "decal_print",
+          "description": "black resin inlaid order number",
+          "material_hint": "matte black resin inlay",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_ring",
+          "archetype": "emissive_light",
+          "description": "red LED ring glowing through the counter top",
+          "material_hint": "emissive red light through translucent surface",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none; the counter top is the play area",
+      "dressing": [
+        "croissant basket at the counter end",
+        "card reader beyond the play area"
+      ],
+      "affordance": "Concentric LED rings under the counter light outward in sequence, so the red circle grows unaided.",
+      "answer_preservation": "Inlays are at recovered positions and sizes and only the recovered ring radius is lit per frame.",
+      "distinct_from": "Only bakery counter world here and unlike G-138's cookie engraver it uses a backlit counter."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Digit glyph shapes must stay legible at native size; font changes can alter which number reads largest.",
+    "Adjacent numbers (34 97, 29 23) must not merge.",
+    "Glare on glass surfaces in sun or projectors can wash out digits.",
+    "The thin red ring must stay saturated red over white grounds under warm light."
+  ]
+}

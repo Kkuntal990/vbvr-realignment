@@ -1,0 +1,323 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-168",
+  "split": "Out-of-Domain_50",
+  "generator": "G-168_identify_nearest_to_square_rectangle_data-generator",
+  "task": "Among 4-6 coloured axis-aligned rectangles, find the one whose width-to-height ratio is closest to 1:1 and circle it in red.",
+  "reasoning_type": "aspect-ratio comparison",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_rect",
+      "abstract": "solid coloured axis-aligned rectangle with a thin dark edge, varied aspect ratios and sizes",
+      "rgb_hint": [
+        [
+          252,
+          156,
+          12
+        ],
+        [
+          108,
+          156,
+          228
+        ],
+        [
+          36,
+          204,
+          36
+        ],
+        [
+          156,
+          108,
+          204
+        ],
+        [
+          252,
+          108,
+          180
+        ],
+        [
+          60,
+          132,
+          180
+        ]
+      ],
+      "shape_class": "rect|square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "4-6 (4/4/6/5/4)"
+    },
+    {
+      "id": "e_ring",
+      "abstract": "thin red circle centred on the most square rectangle, growing from a dot until it encloses it",
+      "rgb_hint": [
+        236,
+        80,
+        80
+      ],
+      "shape_class": "ring",
+      "role": "morphing",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Rectangles stay fixed; a red ring appears at the most square rectangle's centre and expands until it circles it, then holds.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Blue (108,156,228) and steel blue (60,132,180) are separate figures; the ring is one morphing track whose radius grows."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g168_blood_bank_plasma_shelf",
+      "world": "blood-bank shelf of coloured rectangular plasma bags",
+      "world_category": "medical_care",
+      "setting": "Coloured rectangular plasma bags in tinted over-wrap pouches lie flat on a white blood-bank fridge shelf, and a red ring light in the shelf's glass base expands around the squarest bag.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool even refrigerator LED light with neutral white balance",
+        "hdri_hint": "indoor_lab",
+        "time": "day"
+      },
+      "ground": {
+        "description": "white powder-coated solid fridge shelf with a frosted glass base panel",
+        "material_hint": "matte white powder coat",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_rect",
+          "archetype": "tile",
+          "description": "plasma bag in a coloured tinted rectangular over-wrap pouch with a dark welded seam edge",
+          "material_hint": "matte tinted PVC pouch with a dark heat-seal border",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Bags lie flat and square-cornered so footprints match the recovered rectangles exactly."
+        },
+        {
+          "element": "e_ring",
+          "archetype": "emissive_light",
+          "description": "thin red ring light under the frosted shelf base",
+          "material_hint": "emissive saturated red LED light guide",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Rendered over the bag it starts on and kept thin without bloom."
+        }
+      ],
+      "structure_map": "none; the shelf is the play area",
+      "dressing": [
+        "the fridge's grey door gasket at the frame edge",
+        "a white temperature logger clipped outside the play area"
+      ],
+      "affordance": "The inventory system's pick-to-light panel lights successive concentric LED rings outward, so the red ring grows with no one opening the fridge.",
+      "answer_preservation": "Bags keep the recovered rectangle footprints and the lit ring follows the recovered centre and radius each frame, so the circled bag is the most square rectangle.",
+      "distinct_from": "The family's only medical world, with plasma bags on a fridge shelf unlike the paint chips, park game table, container yard or rumpus-room rugs."
+    },
+    {
+      "index": 1,
+      "key": "g168_paint_chip_table",
+      "world": "paint shop colour-chip display table under a zoom spotlight",
+      "world_category": "retail_market",
+      "setting": "Coloured rectangular paint-chip blocks lie on a white lacquered display table and a ceiling zoom spotlight with a red filter picks one out.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm retail track lighting",
+        "hdri_hint": "indoor_warm",
+        "time": "afternoon"
+      },
+      "ground": {
+        "description": "white lacquered display table top",
+        "material_hint": "gloss white lacquer",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_rect",
+          "archetype": "block",
+          "description": "painted rectangular colour-chip block",
+          "material_hint": "matte painted MDF",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_ring",
+          "archetype": "decal_paint",
+          "description": "red spotlight ring edge on the table",
+          "material_hint": "emissive saturated red light",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none; the table top is the play area",
+      "dressing": [
+        "paint tins on a shelf behind",
+        "fan deck at the table corner"
+      ],
+      "affordance": "A motorised zoom spotlight with a ring gobo widens its beam from a pinpoint, so the circle grows unaided.",
+      "answer_preservation": "Chips keep recovered footprints and the projected ring follows the recovered radius each frame.",
+      "distinct_from": "Only paint retail world here and not any ledger colour or swatch world."
+    },
+    {
+      "index": 2,
+      "key": "g168_container_stacking_yard",
+      "world": "container-terminal stacking yard seen from a straddle-carrier cab",
+      "world_category": "transport_vehicle",
+      "setting": "Coloured shipping-container roofs sit on a pale grey concrete stacking yard seen straight down from a high straddle-carrier cab, and concentric rings of flush red lamp studs light outward around the squarest one.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright overcast port daylight with neutral white balance",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale grey concrete yard paving",
+        "material_hint": "matte concrete",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_rect",
+          "archetype": "block",
+          "description": "coloured container roof panel with a dark corrugated edge rail",
+          "material_hint": "satin coloured marine paint on corrugated steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "medium",
+          "notes": "A long focal length from high above keeps side faces hidden so roof footprints match the recovered rectangles."
+        },
+        {
+          "element": "e_ring",
+          "archetype": "emissive_light",
+          "description": "thin ring of dense flush red lamp studs in the yard paving",
+          "material_hint": "emissive saturated red LED under clear resin",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Studs read as one continuous thin ring at the recovered radius."
+        }
+      ],
+      "structure_map": "none; the yard block is the play area",
+      "dressing": [
+        "a grey quay crane beyond the yard edge",
+        "white lane markings outside the play area"
+      ],
+      "affordance": "The terminal operating system lights successive concentric rings of embedded red studs outward to flag a slot, so the ring grows with no vehicle or worker present.",
+      "answer_preservation": "Container roofs keep the recovered rectangle footprints and the lit ring follows the recovered centre and radius each frame, so the circled container is the most square rectangle.",
+      "distinct_from": "The family's only port transport world, with container roofs unlike the paint chips, park game table, plasma bags or basement rugs."
+    },
+    {
+      "index": 3,
+      "key": "g168_eink_park_game_table",
+      "world": "sunlit park game table with a colour e-paper surface and coloured tiles",
+      "world_category": "toys_games",
+      "setting": "A park game table with a colour e-paper top holds coloured rectangular acrylic game tiles and redraws a red circle around the winning tile.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "bright sunny outdoor daylight",
+        "hdri_hint": "outdoor_sunny",
+        "time": "day"
+      },
+      "ground": {
+        "description": "matte off-white e-paper table top",
+        "material_hint": "matte e-paper under glass",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_rect",
+          "archetype": "tile",
+          "description": "coloured rectangular acrylic game tile",
+          "material_hint": "opaque coloured acrylic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_ring",
+          "archetype": "decal_print",
+          "description": "red e-ink circle redrawn at a larger radius each refresh",
+          "material_hint": "matte red e-ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "none; the table top is the play area",
+      "dressing": [
+        "concrete stools beside the table",
+        "tree shadow on the path beyond"
+      ],
+      "affordance": "The e-paper table repaints itself from its game logic, so the circle grows without anyone at the table.",
+      "answer_preservation": "Tiles sit on recovered footprints and each refresh shows the recovered ring radius.",
+      "distinct_from": "Only outdoor toy game world here and different from G-160's street kiosk by setting and pieces."
+    },
+    {
+      "index": 4,
+      "key": "g168_basement_rumpus_rugs",
+      "world": "basement rumpus-room floor with coloured rectangular rugs",
+      "world_category": "domestic_indoor",
+      "setting": "Coloured rectangular rugs lie on a pale grey polished concrete basement floor, and a ceiling smart projector lamp draws a widening red ring around the squarest rug.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft even warm-white downlights with neutral white balance",
+        "hdri_hint": "indoor_warm",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "pale grey polished concrete floor",
+        "material_hint": "satin polished concrete",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_rect",
+          "archetype": "tile",
+          "description": "flat coloured rectangular rug with a dark bound edge",
+          "material_hint": "low-pile coloured wool with dark cotton binding",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Rugs lie flat and square-cornered so footprints match the recovered rectangles."
+        },
+        {
+          "element": "e_ring",
+          "archetype": "decal_paint",
+          "description": "thin red light circle projected on the floor",
+          "material_hint": "emissive saturated red projected light",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Rendered over the rug it starts on and kept thin without bloom."
+        }
+      ],
+      "structure_map": "none; the floor area is the play area",
+      "dressing": [
+        "a grey sofa beyond the floor area",
+        "a table-football table at the frame border outside the play area"
+      ],
+      "affordance": "The smart projector lamp runs a scheduled scene with a motor-zoom lens, so its red circle grows from a point with nobody in the room.",
+      "answer_preservation": "Rugs keep the recovered rectangle footprints and the projected ring follows the recovered centre and radius each frame, so the circled rug is the most square rectangle.",
+      "distinct_from": "The family's only home interior, with rugs on a basement floor unlike the paint chips, the park game table, the plasma bags or the container yard."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Aspect ratios differ only slightly between candidates, so block footprints must be exact with no bevel bulge.",
+    "Raised modules or volumes under oblique_low may expose side faces that distort apparent proportions.",
+    "Pink and orange pieces are near the red ring hue on pale grounds; keep the ring saturated red.",
+    "The ring starting as a dot over the chosen piece must be rendered on top of the piece."
+  ]
+}

@@ -1,0 +1,292 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-55",
+  "split": "In-Domain_50",
+  "generator": "O-55_rotation_data-generator",
+  "task": "Given an 8-9 cube polycube seen from a tilted viewpoint, show how it looks after the viewpoint orbits 180 degrees horizontally at constant elevation.",
+  "reasoning_type": "3D mental rotation / viewpoint change",
+  "tier": "T3",
+  "view": "side",
+  "elements": [
+    {
+      "id": "e_cube",
+      "abstract": "lavender unit cube face-shaded by orientation, joined face-to-face into one rigid polycube",
+      "rgb_hint": [
+        [
+          180,
+          180,
+          228
+        ],
+        [
+          156,
+          156,
+          204
+        ],
+        [
+          204,
+          204,
+          252
+        ]
+      ],
+      "shape_class": "polygon",
+      "role": "morphing",
+      "answer_bearing": true,
+      "count": "8-9"
+    },
+    {
+      "id": "e_edge",
+      "abstract": "thin dark blue-grey cube edge lines",
+      "rgb_hint": [
+        60,
+        60,
+        84
+      ],
+      "shape_class": "polyline",
+      "role": "morphing",
+      "answer_bearing": true,
+      "count": "many"
+    },
+    {
+      "id": "e_ground",
+      "abstract": "plain white empty background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The polycube stays rigid while the view orbits 180 degrees about the vertical axis at fixed elevation over 35 frames, so its projected silhouette and visible faces change smoothly.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "voxel_layout",
+      "camera_orbit"
+    ],
+    "notes": "The image is a 3D projection, so 2D footprints cannot be rebuilt; the voxel layout and elevation/azimuth must be recovered and rendered as a 3D object on a turntable."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o55_cake_turntable_petitfours",
+      "world": "patisserie cake-decorating turntable with fondant-covered sponge cubes",
+      "world_category": "kitchen_food",
+      "setting": "A pastry chef's motorised display turntable holding a set of lavender fondant sponge cubes stacked into one shape.",
+      "camera": "side",
+      "lighting": {
+        "mood": "soft morning window daylight in a pastry kitchen",
+        "hdri_hint": "indoor_kitchen_daylight",
+        "time": "morning"
+      },
+      "ground": {
+        "description": "white fondant-covered cake board on the turntable before a white tiled wall",
+        "material_hint": "matte sugar paste",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_cube",
+          "archetype": "block",
+          "description": "lavender fondant-covered sponge cube",
+          "material_hint": "satin sugar paste",
+          "colour_rule": "keep_hue",
+          "height_rule": "medium"
+        },
+        {
+          "element": "e_edge",
+          "archetype": "groove",
+          "description": "thin dark piped seam between neighbouring cubes",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "No structure; the cake board and white tiles form the empty backdrop.",
+      "dressing": [
+        "a piping bag lying on the bench outside the frame centre"
+      ],
+      "affordance": "A motorised display turntable rotates the cake 180 degrees in front of a fixed camera, which is the same view change as orbiting.",
+      "answer_preservation": "The cube layout, elevation and 180-degree sweep are copied from the recovered state, so the final view matches the abstract final frame.",
+      "distinct_from": "Only edible world; unlike the ledger's sculpture and Lego O-55 routes the object is a pastry."
+    },
+    {
+      "index": 1,
+      "key": "o55_ct_scanner_stage",
+      "world": "industrial CT scanner rotation stage with a 3D-printed resin test part",
+      "world_category": "lab_science",
+      "setting": "Inside a benchtop X-ray CT cabinet a lavender resin polycube part sits on the rotation stage.",
+      "camera": "side",
+      "lighting": {
+        "mood": "cool white LED cabinet light",
+        "hdri_hint": "indoor_lab_cool",
+        "time": "artificial"
+      },
+      "ground": {
+        "description": "pale grey powder-coated cabinet interior and stage",
+        "material_hint": "painted metal",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_cube",
+          "archetype": "block",
+          "description": "lavender SLA-resin cube cell of the test part",
+          "material_hint": "semi-matte printed resin",
+          "colour_rule": "keep_hue",
+          "height_rule": "medium"
+        },
+        {
+          "element": "e_edge",
+          "archetype": "groove",
+          "description": "dark print-seam line at each cube boundary",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "No structure; the cabinet wall is the plain backdrop.",
+      "dressing": [
+        "the X-ray source housing at the cabinet edge"
+      ],
+      "affordance": "CT stages rotate the specimen through precise angles under motor control while the detector stays fixed.",
+      "answer_preservation": "The rotation stage turns exactly the recovered 180 degrees at the recovered elevation, so the end view equals the abstract one.",
+      "distinct_from": "Only scientific instrument world; cool cabinet light."
+    },
+    {
+      "index": 2,
+      "key": "o55_puzzle_photo_turntable",
+      "world": "puzzle maker's product-photo turntable with a magnetic cube puzzle piece",
+      "world_category": "toys_games",
+      "setting": "A lightbox studio turntable showing one lavender magnetic-cube piece from a 3D packing puzzle.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "even cool softbox studio light",
+        "hdri_hint": "studio_softbox",
+        "time": "artificial"
+      },
+      "ground": {
+        "description": "white seamless photo sweep inside a lightbox",
+        "material_hint": "white paper sweep",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_cube",
+          "archetype": "block",
+          "description": "lavender painted beech-free plastic magnetic cube",
+          "material_hint": "glossy ABS",
+          "colour_rule": "keep_hue",
+          "height_rule": "medium"
+        },
+        {
+          "element": "e_edge",
+          "archetype": "groove",
+          "description": "dark parting line where the magnetic cubes meet",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "No structure; the paper sweep is the backdrop.",
+      "dressing": [
+        "the puzzle's box lid outside the lightbox"
+      ],
+      "affordance": "A motorised 360 product turntable spins the piece at a set rate for a fixed camera.",
+      "answer_preservation": "Piece geometry and turn angle come from the recovered voxels and orbit, so the last frame matches the abstract answer.",
+      "distinct_from": "Only toy product-photo world; not the ledger's Lego or wooden blocks."
+    },
+    {
+      "index": 3,
+      "key": "o55_site_cabin_drone_orbit",
+      "world": "stacked modular site cabins seen from an orbiting drone",
+      "world_category": "construction_site",
+      "setting": "A rigid stack of lavender-painted modular site cabins stands on a pale gravel pad against a bright overcast sky.",
+      "camera": "side",
+      "lighting": {
+        "mood": "bright flat overcast daylight",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale overcast white sky over a pale featureless gravel pad",
+        "material_hint": "pale gravel and overcast sky",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_cube",
+          "archetype": "block",
+          "description": "lavender-painted steel modular site cabin module",
+          "material_hint": "semi-matte painted steel cladding",
+          "colour_rule": "keep_hue",
+          "height_rule": "medium"
+        },
+        {
+          "element": "e_edge",
+          "archetype": "rod_rail",
+          "description": "dark blue-grey steel corner-post frame along each module edge",
+          "material_hint": "painted structural steel",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "No structure; the pale sky and gravel pad are the backdrop.",
+      "dressing": [
+        "distant hoarding panels low at the edge of the pad"
+      ],
+      "affordance": "A survey drone flies a programmed 180 degree orbit at constant altitude and radius around the fixed cabin stack.",
+      "answer_preservation": "Module layout, elevation and orbit angle are taken from the recovered state, so the end view matches the abstract answer.",
+      "distinct_from": "Only outdoor construction world in the family, a moving drone viewpoint on large steel modules rather than a turntable."
+    },
+    {
+      "index": 4,
+      "key": "o55_stationery_cube_orbit_camera",
+      "world": "stationery shop stacked cube storage display on an orbiting product camera",
+      "world_category": "retail_market",
+      "setting": "A rigid stack of lavender card storage cubes sits on a white display plinth inside a white infinity-cove product booth in a stationery shop.",
+      "camera": "side",
+      "lighting": {
+        "mood": "soft even white studio softbox light",
+        "hdri_hint": "indoor_studio",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "seamless white infinity-cove backdrop and plinth",
+        "material_hint": "white matte painted cove",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_cube",
+          "archetype": "block",
+          "description": "lavender laminated-card storage cube",
+          "material_hint": "matte laminated board",
+          "colour_rule": "keep_hue",
+          "height_rule": "medium"
+        },
+        {
+          "element": "e_edge",
+          "archetype": "rod_rail",
+          "description": "dark blue-grey metal corner trim along each cube edge",
+          "material_hint": "painted steel edge trim",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "No structure; the infinity cove is the backdrop.",
+      "dressing": [
+        "a shop shelf of notebooks just outside the booth opening"
+      ],
+      "affordance": "A motorised camera arm on a circular rail orbits the fixed display 180 degrees at constant height.",
+      "answer_preservation": "Cube layout, elevation and orbit angle are taken from the recovered state, so the end view matches the abstract answer.",
+      "distinct_from": "Only retail world in the family, an orbiting camera rig rather than a rotating cake, scanner, or puzzle turntable."
+    }
+  ],
+  "plugin": {
+    "needed": true,
+    "reason": "Recovering a 3D voxel layout and orbit angle from projected frames and rendering it on a turntable is outside the 2D footprint engine."
+  },
+  "risks": [
+    "If voxel recovery is wrong by one cube the final view silently changes the answer.",
+    "Translucent ice or gloss may blur face shading that carries the 3D reading.",
+    "Turntable rotation also rotates ground texture; keep grounds nearly featureless.",
+    "Face shading must keep light-to-dark ordering by orientation."
+  ]
+}

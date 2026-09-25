@@ -1,0 +1,478 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-39",
+  "split": "In-Domain_50",
+  "generator": "G-39_attention_shift_different_data-generator",
+  "task": "Two static objects sit left and right with a green square attention box around one of them; the solver must see which object is boxed and hand the box to the other object, re-fitted to that object's size, while both objects stay unchanged.",
+  "reasoning_type": "instruction following: left/right spatial reference + annotation transfer (re-fit a highlight box to the other object)",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_object",
+      "abstract": "one flat filled shape on each side of the frame, vertically centred (y about 376-650), never moves or changes. Per sample (L | R, * = boxed first): 00000 brown disc diameter ~158 px* | mauve rotated square; 00001 violet rotated square | cyan hexagon*; 00002 tiny mint-cyan sliver triangle ~93x40 px | grey-beige irregular hexagon*; 00003 sky-blue rotated square* | pale yellow-green rotated square; 00004 peach hexagon* | green disc. Polygons carry a 1 px darker anti-aliased edge line.",
+      "rgb_hint": [
+        [
+          132,
+          108,
+          108
+        ],
+        [
+          180,
+          132,
+          156
+        ],
+        [
+          108,
+          108,
+          228
+        ],
+        [
+          108,
+          228,
+          228
+        ],
+        [
+          108,
+          252,
+          228
+        ],
+        [
+          204,
+          204,
+          180
+        ],
+        [
+          84,
+          180,
+          228
+        ],
+        [
+          204,
+          228,
+          156
+        ],
+        [
+          252,
+          228,
+          180
+        ],
+        [
+          84,
+          180,
+          84
+        ]
+      ],
+      "shape_class": "disc|square|triangle|polygon",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "2 per sample (one left, one right); shapes 00000 disc+square, 00001 square+hexagon, 00002 triangle+hexagon, 00003 square+square, 00004 hexagon+disc"
+    },
+    {
+      "id": "e_object_rim",
+      "abstract": "~3 px dark grey outline ring hugging the edge of each disc object (brown disc in 00000, green disc in 00004); static",
+      "rgb_hint": [
+        60,
+        60,
+        60
+      ],
+      "shape_class": "ring",
+      "role": "static",
+      "answer_bearing": false,
+      "count": "0-1 per sample (00000: 1, 00004: 1, others 0)"
+    },
+    {
+      "id": "e_box_source",
+      "abstract": "green axis-aligned square outline, ~6 px stroke, colour ~(68-81, 138-148, 68-79), ~20 px clear gap around the initially attended object; sides 200 / 246 / 252 / 202 / 218 px; on the left in 00000, 00003, 00004 and on the right in 00001, 00002. Full strength frames 0-5, blends linearly into the background over frames 6-19, gone from frame 19. Never translates or scales.",
+      "rgb_hint": [
+        72,
+        142,
+        72
+      ],
+      "shape_class": "square|rect|polyline",
+      "role": "vanishing",
+      "answer_bearing": true,
+      "count": "1 per sample"
+    },
+    {
+      "id": "e_box_target",
+      "abstract": "the answer: a second green square outline of the same stroke and colour, fitted to the OTHER object with the same ~20 px gap (sides 271 / 230 / 150 / 216 / 274 px, so it is not a copy of the source box); absent frames 0-5, blends in from the background over frames 6-19 at a fixed position and size, full strength frames 19-24.",
+      "rgb_hint": [
+        72,
+        142,
+        72
+      ],
+      "shape_class": "square|rect|polyline",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "1 per sample"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background (252,252,252) covering ~93-96% of the frame; no structure, grid or text anywhere",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Nothing moves. 25 frames at 10 fps, 1024x1024. Frames 0-5: only the source box, at full strength, around one object. Frames 6-19: a linear cross-fade measured on all five clips: the source box blends toward the background while the target box, already at its final position and size around the other object, blends in; both sit at about half strength near frame 12. Frames 19-24: only the target box, full strength. Neither box slides, grows or shrinks, and both objects are pixel-identical in every frame (mean abs change < 2.2 levels). Direction is left to right in 00000/00003/00004 and right to left in 00001/00002.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "fade_alpha",
+      "stroke_merge",
+      "shape_first_binding"
+    ],
+    "notes": "Static layers (the two objects, the disc rims) and two box tracks are all generic, but three things break naive colour tracking. fade_alpha: each box track keeps one constant polygon; only its strength changes. Store per-frame alpha = dot(bg - rgb_f, bg - rgb_full) / |bg - rgb_full|^2 (bg = 252,252,252; rgb_full = the box's frame-0 colour for the source or frame-24 colour for the target), and set birth/death at alpha > 0.02, not at a colour-distance threshold. Otherwise frames 6-8 and 16-18 (rgb within ~10-40 levels of the background) are dropped and the fade is shortened. Do not emit recolour/morph events for the boxes. stroke_merge: fuse the 1 px darker anti-aliased edge fragments of polygon objects into their fill layer. Keep the ~3 px (60,60,60) disc rim as its own ring layer (e_object_rim). shape_first_binding: in 00004 the target box (~72,142,72) and the green disc (84,180,84) are ~43 RGB apart, and mid-fade box colours (e.g. 110,163,114) fall within 40 of the disc. So bind the hollow square-outline TRACKS to the box elements and the filled STATIC layers to e_object, by shape and static-vs-track, never by colour alone. The 00002 target object is only ~93x40 px (~1.4k px); do not drop it under a minimum-area filter. Measured source/target box bboxes (x0,y0,x1,y1): 00000 (240,414,439,611)->(588,376,859,647); 00001 (596,390,841,633)->(204,398,433,627); 00002 (602,385,853,638)->(128,438,277,587); 00003 (86,412,287,613)->(658,406,873,619); 00004 (150,404,367,621)->(594,376,867,649)."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g39_dressing_table_smart_mirror",
+      "world": "dressing table with two perfume bottles under a smart mirror focus box",
+      "world_category": "domestic_indoor",
+      "setting": "In a bedroom, two flat perfume flacons lie on a dressing table whose top is a smart mirror display glass, and its beauty app cross-fades a green focus box from one bottle to the other.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral white vanity light, diffuse, with anti-glare glass and no hot spot on the play area",
+        "hdri_hint": "indoor_soft_neutral",
+        "time": "evening, artificial"
+      },
+      "ground": {
+        "description": "matte jet-black anti-glare display glass of the switched-off smart mirror top, uniform with no reflections inside the play area",
+        "material_hint": "black_glass_matte",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_object",
+          "archetype": "extruded_slab",
+          "description": "flat perfume flacon lying on its back, its solid coloured glass body cut to the recovered disc, square, hexagon or slim triangle outline",
+          "material_hint": "frosted solid-tinted glass in the recovered hue with no label or cap in view",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "about 1 cm tall; the 00002 sliver stays as thin and small as recovered"
+        },
+        {
+          "element": "e_object_rim",
+          "archetype": "extruded_slab",
+          "description": "dark grey metal collar band hugging the edge of a round flacon",
+          "material_hint": "matte dark grey anodised metal",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "follows the recovered ~3 px ring"
+        },
+        {
+          "element": "e_box_source",
+          "archetype": "decal_print",
+          "description": "green focus box lit in the smart mirror display under the first bottle",
+          "material_hint": "emissive saturated green display pixels, crisp 6 px stroke, no bloom",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "strength follows the recovered alpha: full frames 0-5, dimming linearly to off by frame 19, never paler or bloomed"
+        },
+        {
+          "element": "e_box_target",
+          "archetype": "decal_print",
+          "description": "green focus box lit in the display under the second bottle, refitted to its size",
+          "material_hint": "emissive saturated green display pixels, crisp 6 px stroke, no bloom",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "off before frame 6, rising linearly to full by frame 19, then held"
+        }
+      ],
+      "structure_map": "none: the abstract has no static structure and the dark display glass stays plain inside the play area",
+      "dressing": [
+        "a grey hairbrush and a folded white towel beyond the top edge",
+        "a small grey jewellery dish at one corner",
+        "the dressing table's pale wooden edge along the bottom border"
+      ],
+      "affordance": "The bottles lie still on a level table, and the smart mirror's display can dim one drawn frame while brightening another, so the focus box passes between bottles by light alone.",
+      "answer_preservation": "Each bottle covers its recovered object footprint in its native hue and never moves, and the two lit frames are the recovered box masks at the recovered per-frame alpha, so the clip ends with the green box fitted around the other bottle.",
+      "distinct_from": "The card's only home setting and only smart-mirror display, unlike the stamp drawer's OLED lid or the dosing deck's lit guides."
+    },
+    {
+      "index": 1,
+      "key": "g39_stamp_drawer_black_stocksheet",
+      "world": "philatelic study drawer with a transparent OLED lid over black stock sheets",
+      "world_category": "museum_heritage",
+      "setting": "A postal museum's study room. A shallow pull-out drawer holds two imperforate stamps on a black stock sheet under a transparent OLED lid a few millimetres above them. In guided-tour mode the lid frames the stamp being described, then cross-fades the frame to the stamp it is compared with.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "low-lux conservation lighting, neutral 4000 K downlight from above the drawer, anti-reflective lid, no glare or hot spot on the play area",
+        "hdri_hint": "indoor_museum_dim_neutral",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "matte jet-black archival stock sheet with a fine smooth card surface, no strips, pockets, hinges or marks inside the play area",
+        "material_hint": "black_card_matte",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_object",
+          "archetype": "tile",
+          "description": "imperforate postage stamp cut close to the recovered outline: round, square (set on the diagonal), hexagonal, or a slim triangular issue",
+          "material_hint": "thin gummed paper printed in a solid tone of the recovered hue with a faint same-hue engraved line texture, no legible lettering",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "clean cut edges, no perforation teeth, so the footprint edge stays exact"
+        },
+        {
+          "element": "e_object_rim",
+          "archetype": "decal_print",
+          "description": "dark grey engraved frame line printed round the edge of a round stamp",
+          "material_hint": "matte dark grey intaglio ink on the stamp paper",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "follows the recovered ~3 px ring; reads against the stamp's own colour, not the black sheet"
+        },
+        {
+          "element": "e_box_source",
+          "archetype": "decal_print",
+          "description": "green frame lit in the transparent OLED lid over the first stamp",
+          "material_hint": "emissive saturated green OLED pixels on a high-transparency panel, crisp 6 px stroke",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "screen plane just above the stamps, top_down camera so no parallax; strength follows the recovered alpha, off by frame 19"
+        },
+        {
+          "element": "e_box_target",
+          "archetype": "decal_print",
+          "description": "green frame lit in the OLED lid over the comparison stamp, sized to it",
+          "material_hint": "emissive saturated green OLED pixels on a high-transparency panel, crisp 6 px stroke",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "fully transparent before frame 6, full from frame 19"
+        }
+      ],
+      "structure_map": "none: no static structure in the abstract; the black stock sheet stays plain inside the play area",
+      "dressing": [
+        "the drawer's dark oak frame and a steel finger pull along one border",
+        "stamp tongs and a steel-rimmed hand magnifier on the study table beyond the drawer",
+        "folded white cotton conservation gloves at a corner",
+        "a closed grey archive box with a blank label far outside the play area"
+      ],
+      "affordance": "Stamps are paper lying flat on card inside a closed drawer and cannot move. A transparent OLED lid is see-through where its pixels are off and emits where they are on, and it can fade one outline down while another comes up, so a frame appears or vanishes over a stamp with nothing touching it.",
+      "answer_preservation": "Each stamp is cut to its recovered object footprint in its native hue and stays put. The two OLED outlines are the recovered box masks lit at the recovered per-frame alpha, so the lid ends by framing the other stamp at the abstract target position and size.",
+      "distinct_from": "The card's only museum and only transparent-overlay mechanism, on its only paper ground. Unlike the ledger's museum_exhibit (O-45), museum_tiles (G-22) and science_museum (O-32/O-62), and unlike G-43's Roman domus projection show, it is two stamps in a study drawer; the black stock sheet replaces a pale board that hid the grey-beige and pale yellow-green objects."
+    },
+    {
+      "index": 2,
+      "key": "g39_fencing_piste_masks",
+      "world": "fencing piste with two fencing masks and a green scoring-light box",
+      "world_category": "sports_recreation",
+      "setting": "Between bouts at a fencing club, two fencing masks lie on the piste and the scoring system's overhead projector cross-fades a green box from one mask to the other.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral white sports-hall LED light, even and shadowless",
+        "hdri_hint": "indoor_sports_hall",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "matte charcoal rubberised piste mat, uniform with no lines inside the play area",
+        "material_hint": "rubber_mat",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_object",
+          "archetype": "extruded_slab",
+          "description": "fencing mask lying face down, its padded coloured bib pressed flat to the recovered disc, square, hexagon or slim triangle outline",
+          "material_hint": "padded coloured cotton bib in the recovered hue with the mesh hidden beneath",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "kept under about 1 cm so no side face crosses the gap; the 00002 sliver stays thin"
+        },
+        {
+          "element": "e_object_rim",
+          "archetype": "extruded_slab",
+          "description": "dark grey piping stitched round the edge of a round bib",
+          "material_hint": "matte dark grey cotton piping",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "follows the recovered ~3 px ring"
+        },
+        {
+          "element": "e_box_source",
+          "archetype": "decal_print",
+          "description": "green box projected on the piste around the first mask",
+          "material_hint": "emissive saturated green projected light, crisp 6 px stroke, no beam, haze or bloom",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "strength follows the recovered alpha: full frames 0-5, dimming linearly to off by frame 19, never paler or bloomed"
+        },
+        {
+          "element": "e_box_target",
+          "archetype": "decal_print",
+          "description": "green box projected around the second mask, refitted to its size",
+          "material_hint": "emissive saturated green projected light, crisp 6 px stroke, no beam, haze or bloom",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "off before frame 6, rising linearly to full by frame 19, then held"
+        }
+      ],
+      "structure_map": "none: no static structure; the piste mat stays plain inside the play area",
+      "dressing": [
+        "the grey scoring-light box with its green lamp off on a stand beyond the top edge",
+        "a grey body-wire reel at one corner",
+        "a grey equipment bag outside the play area"
+      ],
+      "affordance": "The masks lie still on the piste, and the scoring system drives a ceiling projector that can dim one drawn box while raising another, so the highlight changes with nothing touching the masks.",
+      "answer_preservation": "Each mask bib covers its recovered object footprint in its native hue and stays put, and the projected boxes are the recovered box masks at the recovered alpha, so the green box ends fitted to the other mask.",
+      "distinct_from": "The card's only sports world, replacing the kitchen pass with a fencing piste lit by projection."
+    },
+    {
+      "index": 3,
+      "key": "g39_powder_dosing_deck_guide",
+      "world": "automated powder-dosing station in a chemistry lab",
+      "world_category": "lab_science",
+      "setting": "A chemistry lab's automated powder-dosing station. Two weigh boats already heaped with coloured reagent powders sit on the station's frosted white deck plate. Loading-guide LEDs under the plate light a green frame round the boat the parked dosing head will top up next, then cross-fade it to the other boat.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright neutral daylight from north-facing lab windows mixed with ceiling LED panels, soft and shadow-light; deck glow kept moderate",
+        "hdri_hint": "indoor_daylight_window",
+        "time": "day"
+      },
+      "ground": {
+        "description": "matte frosted white polymer deck plate, evenly diffusing, unlit it reads as plain milky white; no pins, holes, labels or engraved lines inside the play area",
+        "material_hint": "frosted_polymer",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_object",
+          "archetype": "extruded_slab",
+          "description": "antistatic weigh boat cut to the recovered outline (round dish, square boat, hexagonal boat, or a slim triangular pour boat) heaped level with a reagent powder",
+          "material_hint": "fine matte crystalline powder of the recovered hue filling a boat tinted the same hue to its rim",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "powder and boat share one hue across the full footprint, with no white rim that would shrink the coloured area"
+        },
+        {
+          "element": "e_object_rim",
+          "archetype": "extruded_slab",
+          "description": "black conductive-plastic lip of the round antistatic weighing dish",
+          "material_hint": "matte black carbon-filled polystyrene",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "same height as the dish, follows the ~3 px ring"
+        },
+        {
+          "element": "e_box_source",
+          "archetype": "decal_paint",
+          "description": "green loading-guide frame glowing up through the deck plate round the first boat",
+          "material_hint": "emissive saturated green light diffused just beneath a frosted surface, edge kept crisp by a masked light channel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "strength follows recovered alpha, full frames 0-5, dark by frame 19; no halo spreading into the ~20 px gap"
+        },
+        {
+          "element": "e_box_target",
+          "archetype": "decal_paint",
+          "description": "green loading-guide frame round the second boat, sized to it",
+          "material_hint": "emissive saturated green light diffused just beneath a frosted surface, crisp edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "dark before frame 6, full from frame 19"
+        }
+      ],
+      "structure_map": "none: no static structure in the abstract; the deck plate stays uniform inside the play area",
+      "dressing": [
+        "the dosing robot's parked stainless head carriage on its linear rail along the top border",
+        "capped amber reagent bottles and a stainless micro-spatula set beyond the deck",
+        "the deck plate's locating pins and anodised corner clamps outside the play area",
+        "a closed lab notebook and a white nitrile-glove box on the bench"
+      ],
+      "affordance": "Weigh boats rest still on a level deck while the dosing head waits. LED loading guides under a frosted plate cannot be seen when off and glow through when lit, and the station can dim one guide while raising another, so the green frame moves to the other boat with nothing touching the boats.",
+      "answer_preservation": "Each boat and its powder fill exactly the recovered object footprint in the native hue and never move. The two glowing frames are the recovered box masks at the recovered per-frame alpha, so the lit frame ends round the other boat at the abstract target size.",
+      "distinct_from": "Only lab domain in the card and the only frosted-white deck ground. Siblings' lab domains are an electrowetting droplet chip (G-13) and a coil-array millirobot testbed (G-25). Unlike O-17's filter_lightbox/petri_dish, the objects are opaque powders, not transmissive filters or cultures."
+    },
+    {
+      "index": 4,
+      "key": "g39_cycle_hire_dock_guidance",
+      "world": "cycle-hire dock with two bikes and a green guidance box",
+      "world_category": "transport_vehicle",
+      "setting": "At a street cycle-hire dock seen from a canopy camera, two folded hire bikes stowed in low coloured hard shells sit in their bays and the in-ground guidance lights cross-fade a green box from one bike to the other.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "neutral bright overcast daylight under a translucent canopy, no hard shadows",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "matte dark charcoal resin-bound dock surface over flush LED guidance strips that are invisible when off",
+        "material_hint": "resin_bound_dark",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_object",
+          "archetype": "extruded_slab",
+          "description": "folded hire bike stowed in a low moulded hard shell cut to the recovered disc, square, hexagon or slim triangle outline",
+          "material_hint": "satin moulded plastic shell in the recovered hue with no logo",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "shell hides the bike so the outline is exact; the 00002 sliver stays thin"
+        },
+        {
+          "element": "e_object_rim",
+          "archetype": "extruded_slab",
+          "description": "dark grey rubber bumper band round the edge of a round shell",
+          "material_hint": "matte dark grey rubber",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "follows the recovered ~3 px ring"
+        },
+        {
+          "element": "e_box_source",
+          "archetype": "decal_print",
+          "description": "green guidance box lit in the dock surface around the first bike",
+          "material_hint": "emissive saturated green LED light under a clear resin skin, crisp 6 px stroke, no bloom",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "strength follows the recovered alpha: full frames 0-5, dimming linearly to off by frame 19, never paler or bloomed"
+        },
+        {
+          "element": "e_box_target",
+          "archetype": "decal_print",
+          "description": "green guidance box lit around the second bike, resized to it",
+          "material_hint": "emissive saturated green LED light under a clear resin skin, crisp 6 px stroke, no bloom",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "off before frame 6, rising linearly to full by frame 19, then held"
+        }
+      ],
+      "structure_map": "none: no static structure; the dock surface stays plain inside the play area",
+      "dressing": [
+        "grey docking posts in a row beyond the top edge",
+        "a grey payment kiosk with a blank screen at one corner",
+        "a grey kerb edge outside the play area"
+      ],
+      "affordance": "The stowed bikes stand still in their bays, and the dock controller dims one in-ground light box while raising another to guide a rider to the other bike.",
+      "answer_preservation": "Each shell covers its recovered object footprint in its native hue and never moves, and the two light boxes are the recovered box masks at the recovered per-frame alpha, so the green box ends fitted around the other bike.",
+      "distinct_from": "The card's only transport world and only outdoor domain, unlike the indoor drawer, table, piste and lab deck."
+    }
+  ],
+  "plugin": {
+    "needed": true,
+    "reason": "The fade, not the archetypes: all archetypes are standard (tile, extruded_slab, decal_print, decal_paint). The two box tracks cross-fade by blending toward the white background over frames 6-19. The engine must drive the decal's alpha / emission strength from a per-frame alpha derived from that blend (see recovery.fade_alpha) while holding the full-strength green hue. Keying the decal's base colour to the raw track rgb would render half-faded frames as a pale near-white outline on the black, anthracite and charcoal grounds, visibly wrong and physically impossible for a dimming light. Recovery also needs the fade-aware birth/death, the anti-alias edge merge and the shape-first binding that keeps 00004's green box off the green disc."
+  },
+  "risks": [
+    "Fade rendering is the crux: if decal strength is not driven by recovered alpha, mid-fade frames show pale ghost outlines instead of a dimming light, and a colour-threshold birth/death shortens the 14-frame cross-fade.",
+    "00004 places a green box round a green disc (~43 RGB apart): the lit mark must stay more saturated than the matte green object, and dressing must hold no other green, or a green-keyed evaluator can merge the box with the disc.",
+    "00002's target object is a ~93x40 px sliver inside a 150 px box: min-area filters, bevels or oblique tilt must not erase, thicken or hide it.",
+    "Low-saturation objects (grey-beige 204,204,180; pale yellow-green; peach) need value contrast: the light grounds are near-white (domains 0 and 3, as bright as the abstract canvas) and the others are dark (1, 2, 4); no mid or pale grey ground. Keep lighting neutral so beige and peach do not drift.",
+    "Oblique domains (2 and 4) keep every object low (about 1 cm or less). At 12 degrees a tall side face would cross the ~20 px gap and occlude part of a frame.",
+    "Emissive frames must not bloom into the gap or tint the objects. No visible beam or haze from the projector (4) and no glare on the counter glass (0), the OLED lid (1), the glass-ceramic pass (2) or the frosted deck (3).",
+    "The OLED lid (domain 1) sits a few millimetres above the stamps. A camera that drifts off vertical would offset the frame from the stamp, so pin it top_down.",
+    "Unlit light sources must leave no trace: the LED film (0), the glass-ceramic openings (2) and the frosted deck guides (3) must be invisible when off, or the target frame leaks into frames 0-5."
+  ]
+}

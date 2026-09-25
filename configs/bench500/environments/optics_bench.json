@@ -1,0 +1,216 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "optics_bench",
+ "catalogue_id": "N87",
+ "scale": {
+  "m_per_unit_nominal": 0.12,
+  "frame_m": [
+   0.492,
+   1.968
+  ]
+ },
+ "views": [
+  "side",
+  "top_down"
+ ],
+ "coverage": {
+  "side": 0.82,
+  "top_down": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "RubberTiles"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Metal027",
+   "value_target_l": 18.0,
+   "roughness": 0.5,
+   "tile_m": 1.4,
+   "note": "a black anodised optical breadboard with its tapped-hole grid (D) \u2014 a real -- Metal027 (measured L* 18.9) tinted to L* 18, gain x0.93"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "a black curtain, an enclosure, a rack"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": "optical_breadboard",
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "ticks",
+   "on": "board",
+   "sides": "left,right",
+   "width": 0.04,
+   "length": 0.35,
+   "pitch": 0.8,
+   "rgb": [
+    176,
+    176,
+    176
+   ],
+   "note": "a graduated scale along the plane's edge"
+  },
+  {
+   "type": "ticks",
+   "on": "board",
+   "sides": "top,bottom",
+   "width": 0.03,
+   "length": 0.2,
+   "pitch": 0.4,
+   "rgb": [
+    104,
+    104,
+    104
+   ],
+   "note": "the breadboard's tapped-hole pitch marks"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:bollard",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a post holder",
+   "radius": 0.165,
+   "height": 0.9,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:wood_block",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a beam block",
+   "size": 0.75,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "radius": 0.338,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  }
+ ],
+ "wear": [
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "dikhololo_night",
+   "vintage_measuring_lab"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "night",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "bearing_ball_large",
+  "manometer",
+  "optical_breadboard"
+ ],
+ "mechanisms": [
+  {
+   "name": "micrometer_stage",
+   "motions": [
+    "straight",
+    "rest"
+   ]
+  },
+  {
+   "name": "pipette_robot",
+   "motions": [
+    "lift",
+    "place"
+   ]
+  },
+  {
+   "name": "magnetic_stirrer_bed",
+   "motions": [
+    "any_planar"
+   ]
+  },
+  {
+   "name": "translation_stage",
+   "motions": [
+    "straight",
+    "rest"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a breadboard in a darkened lab (lab_technical). Scaffolded from the natural-2500 environment vocabulary; tone note 'D'."
+}

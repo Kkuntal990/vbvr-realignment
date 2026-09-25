@@ -1,0 +1,69 @@
+# bench500 selection pass (2026-09-16).  Rebuilds every selection record from the gate files,
+# re-applies the reviewer verdicts that are still valid, then rebuilds the manifest.
+#
+# A Job, not a kubectl exec: the pass runs for many minutes and an exec -- `nohup ... &`
+# included -- dies with the connection.  That cost two partial runs before this manifest.
+#
+# `set -e` is on for policy, but every select_best call captures its own exit code with
+# `|| rc=$?`: the script exits NONZERO when any sample is blocked (O-37/00000 fails its state
+# round trip), which is a report, not a failure, and under a bare `set -e` it aborted the
+# compile Job mid-way and triggered a pointless retry.
+#
+# --extra-domain-units is required: the re-seed rendered domains 5..7 for 109 SAMPLES only, so
+# expecting eight per family marks the other 111 samples of those families incomplete.
+#
+# CPU only.  No tolerations, no priorityClassName (cluster policy).  requests == limits.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: b500-select
+  namespace: svcl-self-improve
+  labels:
+    app: bench500-blender
+    b500-role: select
+spec:
+  completions: 1
+  parallelism: 1
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: bench500-blender
+        b500-role: select
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: select
+          image: python:3.11-slim
+          command: ["/bin/bash", "-lc"]
+          args:
+            - |
+              set -euo pipefail
+              cd /outputs/bench500-blender/src-snapshots/reseed-20260916c
+              R=/outputs/bench500-blender
+              U=$R/units-reseed/reseedreseed.json
+              run() {
+                local label="$1"; shift
+                local rc=0
+                echo "=== $label ==="
+                "$@" || rc=$?
+                echo "$label exit: $rc"
+              }
+              run deterministic python3 scripts/bench500/select_best.py \
+                --root "$R" --bench /outputs/vbvr-bench --extra-domain-units "$U" --no-manifest
+              run apply-review python3 scripts/bench500/select_best.py \
+                --root "$R" --bench /outputs/vbvr-bench --extra-domain-units "$U" \
+                --apply-review --no-manifest
+              run manifest python3 scripts/bench500/select_best.py \
+                --root "$R" --bench /outputs/vbvr-bench --extra-domain-units "$U" --manifest
+              echo "SELECTION PASS FINISHED"
+          resources:
+            requests: { cpu: "4", memory: "6Gi" }
+            limits: { cpu: "4", memory: "6Gi" }
+          volumeMounts:
+            - { name: outputs, mountPath: /outputs }
+      volumes:
+        - name: outputs
+          persistentVolumeClaim:
+            claimName: think-gen-outputs-pvc

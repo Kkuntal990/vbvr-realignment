@@ -1,0 +1,192 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "core_tray",
+ "catalogue_id": "N92",
+ "scale": {
+  "m_per_unit_nominal": 0.05,
+  "frame_m": [
+   0.205,
+   0.82
+  ]
+ },
+ "views": [
+  "top_down"
+ ],
+ "coverage": {
+  "top_down": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "RubberTiles"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Metal027",
+   "value_target_l": 18.0,
+   "roughness": 0.5,
+   "tile_m": 1.4,
+   "note": "a dark steel bench -- Metal027 (measured L* 18.9) tinted to L* 18, gain x0.93"
+  },
+  "P": {
+   "pbr": "Plastic010",
+   "value_target_l": 88.0,
+   "roughness": 0.5,
+   "tile_m": 2.4,
+   "note": "a white plastic core tray -- Plastic010 (measured L* 68.0) tinted to L* 88, gain x1.90"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": "tray_bed"
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "ticks",
+   "on": "board",
+   "sides": "left,right",
+   "width": 0.04,
+   "length": 0.35,
+   "pitch": 0.8,
+   "rgb": [
+    176,
+    176,
+    176
+   ],
+   "note": "a graduated scale along the plane's edge"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a hand lens",
+   "length": 1.8,
+   "radius": 0.068
+  },
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "radius": 0.338,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:cardboard_box",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "category default (no catalogue prop mapped)",
+   "size": 0.75,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  }
+ ],
+ "wear": [
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "vintage_measuring_lab",
+   "hospital_room_2"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "tray_bed"
+ ],
+ "mechanisms": [
+  {
+   "name": "micrometer_stage",
+   "motions": [
+    "straight",
+    "rest"
+   ]
+  },
+  {
+   "name": "pipette_robot",
+   "motions": [
+    "lift",
+    "place"
+   ]
+  },
+  {
+   "name": "magnetic_stirrer_bed",
+   "motions": [
+    "any_planar"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a geology core tray on a logging bench (lab_technical). Scaffolded from the natural-2500 environment vocabulary; tone note 'P/D'."
+}

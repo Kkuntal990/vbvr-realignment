@@ -1,0 +1,571 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-5",
+ "split": "Out-of-Domain_50",
+ "generator": "O-5_symbol_deletion_data-generator",
+ "task": "Remove the one symbol enclosed by a red square frame from a horizontal row of coloured shapes, keeping every other shape in its original place.",
+ "reasoning_type": "marked-target deletion (visual cue following)",
+ "tier": "T2",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_symbol",
+   "abstract": "coloured filled shapes with a thin dark outline (circles, hexagons, stars, triangles, squares, diamonds) in one row",
+   "rgb_hint": [
+    [
+     252,
+     108,
+     156
+    ],
+    [
+     180,
+     60,
+     180
+    ],
+    [
+     228,
+     204,
+     36
+    ],
+    [
+     252,
+     132,
+     60
+    ],
+    [
+     60,
+     180,
+     60
+    ],
+    [
+     228,
+     60,
+     36
+    ],
+    [
+     60,
+     100,
+     228
+    ]
+   ],
+   "shape_class": "disc|polygon|triangle|square",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "3-6"
+  },
+  {
+   "id": "e_target",
+   "abstract": "the filled shape inside the red frame, which fades out",
+   "rgb_hint": [
+    [
+     60,
+     180,
+     60
+    ],
+    [
+     228,
+     204,
+     36
+    ],
+    [
+     252,
+     108,
+     156
+    ],
+    [
+     180,
+     60,
+     180
+    ],
+    [
+     228,
+     60,
+     36
+    ]
+   ],
+   "shape_class": "polygon|square|disc|triangle",
+   "role": "vanishing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_frame",
+   "abstract": "thin pure red square outline around the target, removed with it",
+   "rgb_hint": [
+    252,
+    12,
+    12
+   ],
+   "shape_class": "square",
+   "role": "annotation_info",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "near-white square background",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "The framed shape fades toward white over a few frames and then disappears together with its red frame, leaving a gap; all other shapes stay put.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "The target's fade passes through pale tints of its own hue, which must stay one track; red frame and red-orange shapes are close in hue, so the frame binds by its square-outline shape."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o5_montessori_shape_tray",
+   "world": "kindergarten shape-lesson tray under a frosted pane with a red indicator outline",
+   "world_category": "office_school",
+   "setting": "Painted wooden shapes sit in a row under a frosted pane on a kindergarten lesson table, one marked by a red indicator outline.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm classroom lamps",
+    "hdri_hint": "indoor_classroom_warm",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "white frosted acrylic pane over the tray",
+    "material_hint": "frosted acrylic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "tile",
+     "description": "painted wooden shape with a dark edge band pressed against the pane",
+     "material_hint": "glossy painted birch",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "wooden shape lowered away from the pane into the tray",
+     "material_hint": "glossy painted birch",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_frame",
+     "archetype": "emissive_light",
+     "description": "red LED outline under the pane around the marked shape",
+     "material_hint": "emissive saturated red light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the pane is the play area.",
+   "dressing": [
+    "wooden tray rim",
+    "picture cards stacked beside the table"
+   ],
+   "affordance": "A lift pocket lowers the marked shape so it blurs out behind the frosted pane, and the LED outline switches off.",
+   "answer_preservation": "Only the framed footprint changes and the others stay pressed on their footprints, so the gap equals the abstract answer.",
+   "distinct_from": "Only kindergarten world; not G-16's coding mat or G-39's maths projector table."
+  },
+  {
+   "index": 1,
+   "key": "o5_seed_bed_markers",
+   "world": "seed bed row of coloured shaped plant markers",
+   "world_category": "garden_farm",
+   "setting": "A white perlite-topped seed bed holds a row of coloured shaped plant markers, one enclosed by a red edging frame.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft greenhouse daylight",
+    "hdri_hint": "indoor_greenhouse",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white perlite top-dressing on the seed bed",
+    "material_hint": "perlite",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "tile",
+     "description": "coloured shaped plastic plant marker with a dark moulded rim",
+     "material_hint": "matte coloured plastic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "marker withdrawn down into the perlite on its stake",
+     "material_hint": "matte coloured plastic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_frame",
+     "archetype": "rod_rail",
+     "description": "red plastic square edging frame fixed to the same stake",
+     "material_hint": "glossy red plastic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the seed bed surface is the play area.",
+   "dressing": [
+    "terracotta pots beyond the bed",
+    "a watering can outside the play area"
+   ],
+   "affordance": "A buried solenoid pulls the flagged marker's stake down, so the marker and its frame sink under loose perlite and fade out.",
+   "answer_preservation": "Only the framed footprint empties and the other markers stay in place, so the row matches the abstract result.",
+   "distinct_from": "Only garden world, unlike the kindergarten tray, candy pass, karaoke lights and trophy shelf."
+  },
+  {
+   "index": 2,
+   "key": "o5_allergen_candy_pass",
+   "world": "restaurant pass with shaped candies on a milk-glass counter and a red allergen light",
+   "world_category": "kitchen_food",
+   "setting": "Shaped coloured petit candies wait on a milk-glass pass counter where a red under-counter light flags one allergen piece.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm evening kitchen light",
+    "hdri_hint": "indoor_kitchen_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "white milk-glass pass counter",
+    "material_hint": "milk glass",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "tile",
+     "description": "glossy coloured candy with a dark chocolate edge",
+     "material_hint": "glossy hard candy",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "flagged candy lowered through a flush hatch",
+     "material_hint": "glossy hard candy",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_frame",
+     "archetype": "emissive_light",
+     "description": "red light square glowing up through the counter",
+     "material_hint": "emissive saturated red light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the counter is the play area.",
+   "dressing": [
+    "order ticket rail above the pass",
+    "stack of white plates at the far end"
+   ],
+   "affordance": "A flush lift lowers the flagged candy away beneath translucent milk glass so it fades, and the flag light goes out.",
+   "answer_preservation": "Only the framed candy leaves its footprint, so the remaining row keeps the abstract order and spacing.",
+   "distinct_from": "Only restaurant pass with a flag light; not G-39's order-guide pass which lights plates rather than removing candy."
+  },
+  {
+   "index": 3,
+   "key": "o5_karaoke_booth_lights",
+   "world": "karaoke lounge booth light row with a red frame",
+   "world_category": "hospitality_venue",
+   "setting": "A karaoke lounge wall has a white opal panel with a row of coloured shaped booth-status lamps, one inside a red neon frame.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "dim lounge with coloured lamp glow",
+    "hdri_hint": "indoor_bar_dark",
+    "time": "night"
+   },
+   "ground": {
+    "description": "white opal acrylic wall panel",
+    "material_hint": "opal_acrylic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "emissive_light",
+     "description": "coloured shaped booth-status lamp with a printed dark rim",
+     "material_hint": "coloured emissive acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "emissive_light",
+     "description": "booth lamp dimming out as its session ends",
+     "material_hint": "coloured emissive acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_frame",
+     "archetype": "emissive_light",
+     "description": "red neon square outline around the ending booth lamp",
+     "material_hint": "emissive saturated red neon",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the opal panel is the play area.",
+   "dressing": [
+    "a microphone stand beyond the panel",
+    "a velvet booth seat outside the play area"
+   ],
+   "affordance": "The booking system dims the finished booth's lamp and switches off its neon frame.",
+   "answer_preservation": "Only the framed lamp and frame go dark while the others stay lit in place, matching the abstract result.",
+   "distinct_from": "Only hospitality venue world, unlike the kindergarten tray, candy pass, seed bed and trophy shelf."
+  },
+  {
+   "index": 4,
+   "key": "o5_honours_trophy_shelf",
+   "world": "sports-club honours shelf row of coloured trophy shapes",
+   "world_category": "sports_recreation",
+   "setting": "A sports-club honours cabinet has a white frosted glass shelf with a row of coloured shaped trophy plaques, one inside a red LED outline.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm cabinet downlights",
+    "hdri_hint": "indoor_room_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "white frosted glass display shelf",
+    "material_hint": "frosted_glass",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "tile",
+     "description": "coloured enamelled trophy plaque with a dark metal edge",
+     "material_hint": "glossy coloured enamel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "trophy plaque lowered away from the glass on a drop plinth",
+     "material_hint": "glossy coloured enamel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_frame",
+     "archetype": "emissive_light",
+     "description": "red LED square outline under the glass around the plaque",
+     "material_hint": "emissive saturated red light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the glass shelf is the play area.",
+   "dressing": [
+    "a club pennant on the cabinet back beyond the shelf",
+    "a team photo frame outside the play area"
+   ],
+   "affordance": "A motorised drop plinth lowers the marked plaque so it blurs out behind the frosted glass, and its LED outline switches off.",
+   "answer_preservation": "Only the framed footprint empties and the other plaques stay on theirs, so the row matches the abstract result.",
+   "distinct_from": "Only sports club world, unlike the kindergarten tray, candy pass, seed bed and karaoke lights."
+  },
+  {
+   "index": 5,
+   "key": "o5_pigment_vacuum_plate",
+   "world": "pigment QC bench where the framed shape is drawn down through the plate",
+   "world_category": "lab_science",
+   "setting": "A row of shallow shape cells in a bright white ceramic plate is filled level with dry coloured pigment. Suction under the one cell ringed by a red pigment keyline thins its fill, so the shape pales toward the plate white and then is gone, keyline with it; every other cell is unconnected and untouched.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K LED panel, even and shadowless",
+    "hdri_hint": "indoor_lab_cool",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "bright matte white ceramic plate, L* about 93, near-neutral (chroma under 3), sub-resolution tooth",
+    "material_hint": "matte white ceramic, zero gloss",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "tile",
+     "description": "shape cell filled level with matte dry pigment, rimmed by a thin dark graphite edge",
+     "material_hint": "matte dry pigment, no gloss, no translucency",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "the framed pigment fill that thins to nothing under suction",
+     "material_hint": "matte dry pigment thinning to bare plate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Thins in place through pale tints of its own hue: no lid, no blur, no sunken object left in view, so the emptied cell reads as plate."
+    },
+    {
+     "element": "e_frame",
+     "archetype": "decal_paint",
+     "description": "thin matte pure-red pigment square around the target cell, extracted with it",
+     "material_hint": "matte red pigment, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the white ceramic plate face",
+     "material_hint": "matte white ceramic",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none; the plate face is the play area",
+   "dressing": [],
+   "affordance": "A vacuum cell under the framed shape pulls its pigment down through micro-perforations, so the fill thins evenly and the red keyline goes with it while the unconnected cells hold their pigment.",
+   "answer_preservation": "Cells sit on the recovered symbol footprints and keep their hues; only the framed one empties, its colour track passing through pale tints of its own hue before the plate shows through.",
+   "distinct_from": "Removal is mass transfer downward through the plate, not a piece lowered behind a frosted pane or under perlite: those left a blurred shape in view, which is what the presence gate kept scoring."
+  },
+  {
+   "index": 6,
+   "key": "o5_magnetic_slate_row",
+   "world": "classroom magnetic slate where the marked shape's particles retract below the surface",
+   "world_category": "toys_games",
+   "setting": "A row of filled shapes stands in the white viewing layer of a sealed magnetic slate. Under the framed shape a flat coil reverses and draws its coloured particles back into the slate, so the shape pales to the white layer and disappears together with its red border.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K classroom panel, even, no warm spill",
+    "hdri_hint": "indoor_classroom",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte white viewing layer of the slate, L* about 92, near-neutral (chroma under 3), uniform and featureless",
+    "material_hint": "matte white micro-cell viewing layer",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "tile",
+     "description": "shape held at the surface by coloured magnetic particles, edged by a thin dark particle outline",
+     "material_hint": "matte coloured magnetic particle layer, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "the framed shape whose particles retract, paling through tints of its own hue",
+     "material_hint": "matte coloured magnetic particle layer clearing to white",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "The colour leaves the viewing layer entirely, so nothing remains where it stood - not a blur, not a shadow, not an outline."
+    },
+    {
+     "element": "e_frame",
+     "archetype": "decal_paint",
+     "description": "thin red particle border around the target, retracted with it",
+     "material_hint": "matte red magnetic particles, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the slate's white viewing layer",
+     "material_hint": "matte white micro-cell layer",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none; the sealed slate face is the play area",
+   "dressing": [],
+   "affordance": "A flat electromagnet under that one cell reverses and pulls its particles down out of the viewing layer; the neighbouring cells have no coil, so their particles stay locked at the surface.",
+   "answer_preservation": "Every shape keeps its recovered footprint and hue; only the framed one clears, fading through pale tints of its own hue and leaving plain white where it stood.",
+   "distinct_from": "The colour leaves through the panel by magnetic retraction - nothing sinks behind a diffuser and no lamp dims - and the surface is matte and non-emissive throughout, unlike the LED and neon frames."
+  },
+  {
+   "index": 7,
+   "key": "o5_thermal_label_bleach",
+   "world": "label-proofing bench where a leuco-dye shape is bleached to its white base",
+   "world_category": "workshop_industrial",
+   "setting": "Matte shape labels printed in leuco dye lie inlaid flush in a row across a white proofing platen. A flush heater cell under the framed label drives its dye above the clearing point, so colour, dark outline and red keyline fade to the label's white base in a few frames; the other labels sit on unheated platen.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white 5000 K bench LED, even, no warm or coloured sources",
+    "hdri_hint": "indoor_workshop",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte white proofing platen, L* about 93, near-neutral (chroma under 3), dead flat with no visible tooth",
+    "material_hint": "matte white phenolic platen",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "decal_print",
+     "description": "matte leuco-dye shape print with a thin dark printed outline, inlaid flush",
+     "material_hint": "matte thermal print on white label stock, no gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "decal_print",
+     "description": "the framed print whose dye clears, passing through pale tints of its own hue",
+     "material_hint": "matte leuco dye clearing to the white label base",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "Its dark outline is printed in the same dye and clears with it, and the label stock is the same matte white as the platen and inlaid flush, so a cleared label is indistinguishable from the platen."
+    },
+    {
+     "element": "e_frame",
+     "archetype": "decal_paint",
+     "description": "thin pure-red square keyline printed in the same clearing dye",
+     "material_hint": "matte red leuco dye, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the white proofing platen",
+     "material_hint": "matte white phenolic",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none; the platen face is the play area",
+   "dressing": [],
+   "affordance": "A flush heater cell under the framed label raises it past the dye's clearing temperature, so the print bleaches in place over a few frames while every other label sits on unheated platen and is unaffected.",
+   "answer_preservation": "Labels keep their recovered footprints and hues; only the framed one clears, fading through pale tints of its own hue to platen white and leaving a clean gap in the row.",
+   "distinct_from": "The colour is destroyed in place by heat with no motion at all - nothing is lowered behind a pane, dropped on a plinth or switched off - so no residual object can be left in the frame."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "The red frame is close in hue to red-orange shapes; bind it by square-outline shape and keep it saturated.",
+  "The thin dark outlines around shapes must survive as edge bands or printed masks.",
+  "The dim karaoke panel must stay bright enough that the ground reads pale against dark-outlined lamps.",
+  "Dressing must avoid red and stay outside the row."
+ ]
+}

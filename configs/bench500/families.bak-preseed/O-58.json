@@ -1,0 +1,349 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-58",
+  "split": "Out-of-Domain_50",
+  "generator": "O-58_symbol_delete_data-generator",
+  "task": "Delete the named symbol at the given position from a horizontal row of coloured symbols and close the gap by shifting the later symbols left.",
+  "reasoning_type": "sequence editing (positional deletion)",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_symbol",
+      "abstract": "small coloured filled or outline symbols (triangles, diamonds, hearts, stars, arrows, squares, circles) in one row",
+      "rgb_hint": [
+        [
+          60,
+          60,
+          228
+        ],
+        [
+          60,
+          180,
+          60
+        ],
+        [
+          228,
+          60,
+          60
+        ],
+        [
+          228,
+          156,
+          60
+        ],
+        [
+          156,
+          60,
+          228
+        ],
+        [
+          60,
+          180,
+          180
+        ],
+        [
+          228,
+          60,
+          156
+        ],
+        [
+          108,
+          156,
+          60
+        ]
+      ],
+      "shape_class": "triangle|polygon|arrow|square|disc|ring",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "4-8"
+    },
+    {
+      "id": "e_target",
+      "abstract": "the symbol at the named position, which fades out and is removed",
+      "rgb_hint": [
+        [
+          60,
+          180,
+          60
+        ],
+        [
+          228,
+          156,
+          60
+        ],
+        [
+          228,
+          60,
+          156
+        ],
+        [
+          156,
+          60,
+          228
+        ],
+        [
+          228,
+          60,
+          60
+        ]
+      ],
+      "shape_class": "polygon|triangle|arrow",
+      "role": "vanishing",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "near-white wide strip background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The target and every symbol to its right fade out, the target is removed, then the right-hand symbols fade back in one slot further left, leaving the left symbols untouched.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Symbols to the right of the target vanish and reappear shifted left, so tracks must link across the invisible gap by colour and shape."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o58_diner_flip_menu_plates",
+      "world": "American diner wall menu row of coloured symbol plates",
+      "world_category": "hospitality_venue",
+      "setting": "A row of motorised triangular flip plates on a white diner menu board shows coloured enamel symbols above the counter.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm diner neon and ceiling light",
+        "hdri_hint": "indoor_diner",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "white enamel menu board face",
+        "material_hint": "white enamel steel",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_symbol",
+          "archetype": "decal_print",
+          "description": "coloured enamel symbol on the face of a flip plate",
+          "material_hint": "glossy enamel print",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_target",
+          "archetype": "decal_print",
+          "description": "coloured enamel symbol turning away as its plate rotates to the blank white face",
+          "material_hint": "glossy enamel print",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the menu board face is the play area.",
+      "dressing": [
+        "chrome counter stools far below the board",
+        "a pie cabinet beside the board frame"
+      ],
+      "affordance": "A menu controller rotates the flip plates so symbols turn edge-on and away to blank faces, then turns the later slots to show the shifted symbols.",
+      "answer_preservation": "Each plate shows a symbol only on the recovered footprints and frames, so the board ends on the abstract edited row.",
+      "distinct_from": "Only hospitality world in the family, rotating menu plates rather than candies, floats, a lit sign, or glyph tiles."
+    },
+    {
+      "index": 1,
+      "key": "o58_spice_rack_lift_lids",
+      "world": "kitchen spice rack row of coloured symbol jar lids",
+      "world_category": "domestic_indoor",
+      "setting": "Coloured symbol-printed spice jar lids sit flush in a motorised pull-down spice rack under a frosted white shelf top.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm kitchen under-cabinet light",
+        "hdri_hint": "indoor_kitchen_warm",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "white frosted glass shelf top with jar lids pressed flush beneath it",
+        "material_hint": "frosted glass",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_symbol",
+          "archetype": "tile",
+          "description": "coloured jar lid printed with its symbol shape pressed against the frosted top",
+          "material_hint": "glossy printed tin lid",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_target",
+          "archetype": "tile",
+          "description": "coloured jar lid lowering away from the frosted top so it blurs out",
+          "material_hint": "glossy printed tin lid",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the frosted shelf top is the play area.",
+      "dressing": [
+        "a wooden chopping board on the worktop beyond the rack",
+        "a kettle at the far corner"
+      ],
+      "affordance": "The rack's motorised carriage lowers jars away from the frosted top so their lids blur out, then re-lifts the later jars one slot left.",
+      "answer_preservation": "Lids are sharp only where they touch the recovered footprints, so the visible row matches the abstract row every frame.",
+      "distinct_from": "Only home kitchen world in the family, spice jar lids rather than candies, floats, a sign, or glyph tiles."
+    },
+    {
+      "index": 2,
+      "key": "o58_tennis_racket_vending_rack",
+      "world": "tennis club racket rack row with coloured symbol grips",
+      "world_category": "sports_recreation",
+      "setting": "Coloured symbol-shaped grip end caps of hire rackets sit in a row behind the white frosted window of a clubhouse racket vending rack.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright clubhouse daylight",
+        "hdri_hint": "indoor_sports_hall",
+        "time": "day"
+      },
+      "ground": {
+        "description": "white frosted acrylic vending window",
+        "material_hint": "frosted acrylic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_symbol",
+          "archetype": "tile",
+          "description": "coloured grip end cap shaped like its symbol pressed against the window",
+          "material_hint": "moulded rubber cap",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_target",
+          "archetype": "tile",
+          "description": "coloured grip end cap pulled back from the window as its racket drops to the dispensing chute",
+          "material_hint": "moulded rubber cap",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the vending window is the play area.",
+      "dressing": [
+        "a tube of tennis balls on the ledge beyond the window",
+        "a court net visible far outside the rack"
+      ],
+      "affordance": "The vending mechanism retracts rackets from the window so their caps blur out, drops the target down the chute by gravity, and re-presents the later rackets one slot left.",
+      "answer_preservation": "Caps are sharp only at the recovered footprints, so the window ends on the abstract edited row.",
+      "distinct_from": "Only sports venue in the family, racket grips in a vending rack rather than candies, floats, a sign, or glyph tiles."
+    },
+    {
+      "index": 3,
+      "key": "o58_platform_info_sign",
+      "world": "railway platform information sign with a white diffuser face",
+      "world_category": "transport_vehicle",
+      "setting": "A platform information sign shows a row of coloured service symbols as LEDs behind a white diffuser face.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "cool platform canopy lights",
+        "hdri_hint": "urban_night",
+        "time": "night"
+      },
+      "ground": {
+        "description": "unlit white opal diffuser face of the sign",
+        "material_hint": "opal acrylic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_symbol",
+          "archetype": "emissive_light",
+          "description": "coloured LED symbol glowing through the diffuser",
+          "material_hint": "emissive coloured light, soft edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_target",
+          "archetype": "emissive_light",
+          "description": "LED symbol dimming out",
+          "material_hint": "emissive coloured light, soft edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the diffuser face is the play area.",
+      "dressing": [
+        "steel sign housing and hanger rods",
+        "platform edge line far below"
+      ],
+      "affordance": "The sign controller dims and redraws LED symbols, so fades and a one-slot shift happen without contact.",
+      "answer_preservation": "Each lit symbol is the recovered mask at that frame, so the sign shows exactly the abstract edited row.",
+      "distinct_from": "Only signage world in the family; unlike G-51's in-ground tram lights it is a hanging symbol sign."
+    },
+    {
+      "index": 4,
+      "key": "o58_glyph_tile_exhibit",
+      "world": "writing-systems hands-on exhibit with cast glyph tiles on a lift rail",
+      "world_category": "museum_heritage",
+      "setting": "A museum interactive about writing shows cast resin glyph tiles in a rail under a frosted acrylic cover on a limestone plinth.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm gallery track lights",
+        "hdri_hint": "indoor_museum_warm",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "pale frosted acrylic cover over the plinth",
+        "material_hint": "frosted acrylic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_symbol",
+          "archetype": "tile",
+          "description": "coloured cast resin glyph tile lifted against the cover",
+          "material_hint": "satin coloured resin",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_target",
+          "archetype": "tile",
+          "description": "glyph tile lowered away into the plinth",
+          "material_hint": "satin coloured resin",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the cover is the play area.",
+      "dressing": [
+        "engraved brass exhibit label below the cover",
+        "rope barrier post outside the plinth"
+      ],
+      "affordance": "Lift pins lower tiles away from the frosted cover so they fade, and a rail carriage shifts them before lifting them back.",
+      "answer_preservation": "Tiles press against the cover only on the recovered footprints, so the visible row is the abstract row.",
+      "distinct_from": "Only museum world in the family; unlike G-39's philatelic drawer it edits a symbol row."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Symbols are small (about 15 px) on an 800x200 strip, so outline symbols may alias; supersample.",
+    "Right-hand symbols vanish and reappear shifted, so identity linking across the gap needs colour plus shape.",
+    "Emissive LED symbols must not bloom into neighbours.",
+    "Dressing must stay outside the strip and avoid saturated symbol colours."
+  ]
+}

@@ -1,0 +1,2445 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "G-43",
+ "split": "In-Domain_50",
+ "generator": "G-43_understand_scene_structure_data-generator",
+ "task": "Read a top-down floorplan of 4-9 furnished rectangular rooms, identify the room named in the prompt from its furniture (kitchen: counter + sink + four-burner stove + fridge; bathroom: toilet + bathtub + vanity) and draw a green rectangular box tightly around that room.",
+ "reasoning_type": "scene understanding: room-type recognition from furniture composition + spatial marking",
+ "tier": "T2",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_highlight_box",
+   "abstract": "saturated green hollow rectangle, 16 px stroke, drawn OUTSIDE the target room's rectangle (room rect = outer wall outer faces and partition centre lines; box inner edge on that rect, outer edge 16 px beyond). It covers the ground margin on outer sides, the neighbour half of shared partitions plus ~7 px of the neighbouring floor, and any furniture piece that straddles those lines (e.g. the bathroom mirror in 00002). Fades in, then holds",
+   "rgb_hint": [
+    64,
+    138,
+    64
+   ],
+   "shape_class": "rect",
+   "role": "annotation_answer",
+   "answer_bearing": true,
+   "count": "1 (target: kitchen in 00000/00001/00004, bathroom in 00002/00003)"
+  },
+  {
+   "id": "e_walls",
+   "abstract": "near-black charcoal wall lattice, one connected component: outer wall ~10 px, interior partitions ~18 px, plus short door-leaf stubs (~4 px x ~50 px) attached perpendicular to walls. Divides the house (x,y 60-964) into rectangular rooms in 2-3 rows",
+   "rgb_hint": [
+    56,
+    61,
+    55
+   ],
+   "shape_class": "grid",
+   "role": "structure",
+   "answer_bearing": true,
+   "count": "1 lattice; rooms 4/9/6/6/6; door stubs ~1 per room"
+  },
+  {
+   "id": "e_ground",
+   "abstract": "uniform near-white page margin (~60 px) around the house",
+   "rgb_hint": [
+    249,
+    254,
+    248
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_floor_kitchen",
+   "abstract": "very pale cream floor fill of the kitchen room",
+   "rgb_hint": [
+    255,
+    250,
+    238
+   ],
+   "shape_class": "region",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "1/1/1/1/1"
+  },
+  {
+   "id": "e_floor_bathroom",
+   "abstract": "very pale cyan floor fill of the bathroom",
+   "rgb_hint": [
+    235,
+    247,
+    253
+   ],
+   "shape_class": "region",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "0/1/1/1/0"
+  },
+  {
+   "id": "e_floor_bedroom",
+   "abstract": "very pale lavender floor fill of each bedroom",
+   "rgb_hint": [
+    244,
+    247,
+    254
+   ],
+   "shape_class": "region",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "1/3/1/1/1"
+  },
+  {
+   "id": "e_floor_storage",
+   "abstract": "very pale grey (faint green cast) floor fill of each storage room",
+   "rgb_hint": [
+    239,
+    244,
+    238
+   ],
+   "shape_class": "region",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "2/3/2/2/2"
+  },
+  {
+   "id": "e_floor_living",
+   "abstract": "very pale warm off-white floor fill of each living room",
+   "rgb_hint": [
+    249,
+    243,
+    238
+   ],
+   "shape_class": "region",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "0/1/1/1/2"
+  },
+  {
+   "id": "e_kitchen_counter",
+   "abstract": "tan counter run with grey outline (straight, L-shaped, or with a peninsula block) holding the sink and stove",
+   "rgb_hint": [
+    175,
+    156,
+    133
+   ],
+   "shape_class": "polygon",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1 per kitchen"
+  },
+  {
+   "id": "e_kitchen_sink",
+   "abstract": "lavender-white rectangle on the counter with a small grey tap disc and spout line",
+   "rgb_hint": [
+    241,
+    239,
+    251
+   ],
+   "shape_class": "rect",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1 per kitchen"
+  },
+  {
+   "id": "e_stove",
+   "abstract": "dark square hob (same charcoal as the walls) with four grey burner discs (117,118,110) with dark centres, plus a separate small dark square appliance front (oven/dishwasher) on or beside the counter",
+   "rgb_hint": [
+    60,
+    63,
+    56
+   ],
+   "shape_class": "square",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1 hob (4 burners) + 1 dark appliance per kitchen"
+  },
+  {
+   "id": "e_fridge",
+   "abstract": "white tall rectangle with grey outline, central door seam and a small grey handle",
+   "rgb_hint": [
+    245,
+    250,
+    244
+   ],
+   "shape_class": "rect",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1 per kitchen"
+  },
+  {
+   "id": "e_toilet",
+   "abstract": "white cistern rectangle plus white oval bowl with grey outline",
+   "rgb_hint": [
+    245,
+    248,
+    252
+   ],
+   "shape_class": "polygon",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1 per bathroom"
+  },
+  {
+   "id": "e_bathtub",
+   "abstract": "pale blue-white rectangle with an inner rim line and a dark drain dot",
+   "rgb_hint": [
+    228,
+    240,
+    248
+   ],
+   "shape_class": "rect",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1 per bathroom"
+  },
+  {
+   "id": "e_vanity_mirror",
+   "abstract": "grey vanity rectangle with a round white basin outline, and a pale blue-grey mirror rectangle straddling the adjacent wall",
+   "rgb_hint": [
+    195,
+    198,
+    207
+   ],
+   "shape_class": "rect",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1 per bathroom"
+  },
+  {
+   "id": "e_bath_mat",
+   "abstract": "small pale cyan rectangle in front of the vanity",
+   "rgb_hint": [
+    218,
+    239,
+    248
+   ],
+   "shape_class": "rect",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1 per bathroom"
+  },
+  {
+   "id": "e_bed",
+   "abstract": "brown double bed rectangle with a darker headboard strip (130,108,82) and two pale lavender-grey pillows (214,217,226)",
+   "rgb_hint": [
+    156,
+    139,
+    115
+   ],
+   "shape_class": "rect",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "1 per bedroom (1/3/1/1/1)"
+  },
+  {
+   "id": "e_nightstand_lamp",
+   "abstract": "small brown square beside the bed with a yellow-green lamp dot (~185,195,80)",
+   "rgb_hint": [
+    156,
+    139,
+    115
+   ],
+   "shape_class": "square",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "1 per bedroom"
+  },
+  {
+   "id": "e_wardrobe",
+   "abstract": "brown tall rectangle with a centre seam against a wall",
+   "rgb_hint": [
+    156,
+    139,
+    115
+   ],
+   "shape_class": "rect",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "1 per bedroom"
+  },
+  {
+   "id": "e_storage_shelving",
+   "abstract": "grey tall rectangle split into 4 bays by 3 lines, with 2-3 small boxes in the top bay (tan 175,157,136 / sage 162,177,163 / slate blue 139,160,179)",
+   "rgb_hint": [
+    164,
+    169,
+    163
+   ],
+   "shape_class": "rect",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "2 per storage room (4/6/4/4/4)"
+  },
+  {
+   "id": "e_sofa_armchair",
+   "abstract": "tan three-seat sofa with arms and seat seams, an armchair and a narrow tan bookcase with shelf lines",
+   "rgb_hint": [
+    195,
+    179,
+    146
+   ],
+   "shape_class": "polygon",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "1 set per living room (0/1/1/1/2)"
+  },
+  {
+   "id": "e_tv_unit",
+   "abstract": "near-black screen rectangle on a tan stand against a wall",
+   "rgb_hint": [
+    36,
+    41,
+    35
+   ],
+   "shape_class": "rect",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "1 per living room"
+  },
+  {
+   "id": "e_rug",
+   "abstract": "large beige rectangle in the middle of the living room",
+   "rgb_hint": [
+    215,
+    198,
+    174
+   ],
+   "shape_class": "rect",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "1 per living room"
+  },
+  {
+   "id": "e_coffee_table",
+   "abstract": "tan square with grey outline at the rug centre, holding a brown ellipse dish (144,131,100)",
+   "rgb_hint": [
+    195,
+    178,
+    151
+   ],
+   "shape_class": "square",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "1 per living room"
+  },
+  {
+   "id": "e_pouffe",
+   "abstract": "small beige discs in two rows of three above and below the coffee table",
+   "rgb_hint": [
+    197,
+    180,
+    156
+   ],
+   "shape_class": "disc",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "6 per living room"
+  },
+  {
+   "id": "e_window_icon",
+   "abstract": "pale blue square split into 2x2 panes by a grey frame, lying inside rooms near walls (sometimes partly under furniture); appears in every room type, so it carries no room-type information",
+   "rgb_hint": [
+    202,
+    219,
+    252
+   ],
+   "shape_class": "square",
+   "role": "static",
+   "answer_bearing": false,
+   "count": "~2/8/5/5/5 (every room type)"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "Nothing moves and no furniture or wall changes. 28 frames at 10 fps, 1024x1024. Frames 0-3 equal the input floorplan. From about frame 4 a green rectangular outline around the target room fades in uniformly (opacity rises roughly linearly, ~0.055 per frame, measured as an alpha blend over frame 0) until about frame 21, then holds fully opaque at ~(64,138,64) to frame 27. Measured on all 5 clips: target kitchen in 00000/00001/00004, bathroom in 00002/00003; box bboxes 564-981 x 426-981, 44-319 x 346-707, 44-641 x 662-981, 44-467 x 650-981, 294-727 x 44-443. No green pixels exist before the fade.",
+ "recovery": {
+  "generic_ok": false,
+  "needs": [
+   "room_lattice",
+   "icon_grouping",
+   "static_from_first_frame",
+   "fade_alpha_track",
+   "subpart_stacking",
+   "top_surface_projection"
+  ],
+  "notes": "Generic colour+connectivity recovery is not enough. (1) room_lattice: rooms are the cells of the wall mask; room rect = outer wall outer faces / partition centre lines; the gate should assert the box = target rect dilated outward by a 16 px stroke. Door stubs share the wall colour and are connected to it, so they belong to the wall layer. (2) icon_grouping: furniture icons are multi-part (fill + grey outline ~(121,117,112) + seams + sub-parts) and colours collide within the 40-RGB binding radius: the fridge, toilet, sink, basin and pillows (237-251) sit within 40 of the floors (235-255) and the ground; the stove and dark appliance equal the wall colour; bed, wardrobe and nightstand are one brown; counter tan (175,156,133) equals the storage-box tan (175,157,136); sofa, coffee table, pouffes and rug are one beige family. Parse icons by their outline strokes into typed instances and classify rooms by content (burner hob -> kitchen, oval bowl + tub -> bathroom, headboard bed -> bedroom, grey bay racks -> storage, rug + sofa -> living); floors bind by room type, not colour. Outline strokes and seam lines become physical edges/seams of their object, never separate objects or painted lines. (3) static_from_first_frame: the box band overwrites half a partition, a floor strip and straddling furniture in the neighbour room, so 'identical in every frame' notches the walls exactly around the answer room; take static layers from frame 0. (4) fade_alpha_track: during frames 4-21 the blended colour over ground/wall/floor is >40 from green and would fragment into many drifting tracks; recover ONE hollow-rect track (mask = final green mask) with per-frame opacity a(f) from F[f] = (1-a)F[0] + a*green. (5) subpart_stacking: sink and hob sit on the counter, pillows on the bed, boxes on the shelves, table and pouffes on the rug; stack by paint order so nothing is buried inside its parent. (6) top_surface_projection: the green mark is projected light in every domain and must land on the top-most surface (wall tops, straddling furniture), not only on the ground under them."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "g43_dollhouse_play_projector",
+   "world": "open-top wooden dollhouse under a ceiling-mounted interactive play projector",
+   "world_category": "toys_games",
+   "setting": "A roofless single-storey 1:12 wooden dollhouse (about 70 cm square) stands on a playroom floor, every room furnished with miniature painted-wood furniture. A ceiling-mounted interactive play projector runs a 'find the room' learning game and fades a green outline in around the room its voice prompt names.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm evening playroom light from a tungsten floor lamp outside the frame, ambient kept low so the projected green stays saturated",
+    "hdri_hint": "indoor_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "white lacquered MDF dollhouse base board running ~5 cm beyond the outer walls, faint brush marks, no printed lines",
+    "material_hint": "painted_wood",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_highlight_box",
+     "archetype": "decal_paint",
+     "description": "green outline of light cast by the ceiling play projector",
+     "material_hint": "emissive saturated green projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "fade in with the recovered per-frame opacity (0 at ~frame 3, full by ~frame 21, then hold); land on the top-most surface under each mask pixel (ground margin, wall tops, neighbour floor strip, straddling furniture); crisp edge, no bloom, no visible beam, no haze; stays inside the evaluator's green HSV range"
+    },
+    {
+     "element": "e_walls",
+     "archetype": "wall_strip",
+     "description": "dollhouse outer walls and partitions; door stubs are tiny open door leaves",
+     "material_hint": "dark walnut-stained birch plywood, satin",
+     "colour_rule": "keep_hue",
+     "height_rule": "tall",
+     "notes": "wall tops must keep the recovered 10/18 px thickness; no crown moulding widening them"
+    },
+    {
+     "element": "e_floor_kitchen",
+     "archetype": "tile",
+     "description": "cream miniature floor-tile sheet",
+     "material_hint": "embossed cream card tile sheet, grout finer than 2 px",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_bathroom",
+     "archetype": "tile",
+     "description": "pale blue miniature mosaic tile sheet",
+     "material_hint": "glossy pale blue ceramic-effect tile sheet",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_bedroom",
+     "archetype": "tile",
+     "description": "pale lavender-grey felt carpet offcut",
+     "material_hint": "fine wool felt",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_storage",
+     "archetype": "tile",
+     "description": "bare primed floor board of the storeroom",
+     "material_hint": "light neutral grey primer on wood",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "neutral grey, no green cast"
+    },
+    {
+     "element": "e_floor_living",
+     "archetype": "tile",
+     "description": "whitewashed miniature floorboards",
+     "material_hint": "limed pale wood strips",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_counter",
+     "archetype": "block",
+     "description": "miniature kitchen counter units",
+     "material_hint": "painted wood with beech-tone worktop",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_sink",
+     "archetype": "tile",
+     "description": "miniature white enamel sink with a silver tap",
+     "material_hint": "white gloss enamel paint, silver metal tap",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "stacked on top of the counter block"
+    },
+    {
+     "element": "e_stove",
+     "archetype": "block",
+     "description": "miniature black cooker hob with four silver-grey hotplates and a black oven-front block",
+     "material_hint": "black gloss paint, brushed metal discs",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": "the four hotplates stay four separate discs"
+    },
+    {
+     "element": "e_fridge",
+     "archetype": "block",
+     "description": "miniature white double-door fridge with a tiny silver handle",
+     "material_hint": "white gloss enamel paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "tall",
+     "notes": ""
+    },
+    {
+     "element": "e_toilet",
+     "archetype": "extruded_slab",
+     "description": "miniature white toilet with cistern",
+     "material_hint": "glazed white resin",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": "oval bowl opening visible from above"
+    },
+    {
+     "element": "e_bathtub",
+     "archetype": "block",
+     "description": "miniature white bathtub with a tiny chrome plug",
+     "material_hint": "white gloss resin, pale blue inner basin",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_vanity_mirror",
+     "archetype": "block",
+     "description": "miniature grey vanity with a round white basin and a silver mirror plaque on the wall top",
+     "material_hint": "grey painted wood, white resin basin, mirror foil",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_bath_mat",
+     "archetype": "tile",
+     "description": "pale blue felt bath mat",
+     "material_hint": "soft pale blue felt",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_bed",
+     "archetype": "block",
+     "description": "miniature double bed with a dark wooden headboard, taupe quilt and two pale grey pillows",
+     "material_hint": "fabric quilt over wood frame",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_nightstand_lamp",
+     "archetype": "block",
+     "description": "tiny bedside table with a brass lamp and warm yellow shade",
+     "material_hint": "painted wood, brass, yellow card shade",
+     "colour_rule": "free",
+     "height_rule": "low",
+     "notes": "shade yellow, never green"
+    },
+    {
+     "element": "e_wardrobe",
+     "archetype": "block",
+     "description": "miniature two-door brown wardrobe",
+     "material_hint": "brown painted wood",
+     "colour_rule": "keep_hue",
+     "height_rule": "tall",
+     "notes": ""
+    },
+    {
+     "element": "e_storage_shelving",
+     "archetype": "block",
+     "description": "miniature grey metal shelving unit holding tiny card boxes",
+     "material_hint": "grey painted metal, tan/grey/blue card boxes",
+     "colour_rule": "free",
+     "height_rule": "tall",
+     "notes": "box colours muted tan, grey, slate blue; no green"
+    },
+    {
+     "element": "e_sofa_armchair",
+     "archetype": "block",
+     "description": "miniature tan upholstered sofa, armchair and pale wood bookcase",
+     "material_hint": "tan linen fabric, pale wood",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_tv_unit",
+     "archetype": "block",
+     "description": "miniature black TV on a beech stand",
+     "material_hint": "black gloss screen, beech wood",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_rug",
+     "archetype": "tile",
+     "description": "beige woven rug",
+     "material_hint": "beige woven cotton",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_coffee_table",
+     "archetype": "block",
+     "description": "miniature coffee table with a brown wooden bowl",
+     "material_hint": "light wood, dark wood bowl",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_pouffe",
+     "archetype": "stone_puck",
+     "description": "tiny round beige floor cushions",
+     "material_hint": "beige knitted fabric",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_window_icon",
+     "archetype": "tile",
+     "description": "loose miniature four-pane window frames lying flat, not yet fitted",
+     "material_hint": "grey painted frame, pale blue acetate glazing",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "keep the 2x2 frame so it never reads as a bath fixture"
+    }
+   ],
+   "structure_map": "The charcoal wall lattice becomes the dollhouse's walnut-stained plywood outer walls and partitions at full dollhouse height; door stubs become tiny open door leaves; icon outlines become the painted edges and seams of each miniature piece.",
+   "dressing": [
+    "wooden toy train track along the edge of a rug",
+    "wicker basket of spare dollhouse furniture",
+    "stack of picture books",
+    "base of a tungsten floor lamp",
+    "small tin of dollhouse paints and glue"
+   ],
+   "affordance": "The dollhouse is roofless, so every room is visible from above and nothing in it moves; a ceiling play projector fades its graphics in over a couple of seconds, so a green outline can brighten gradually across the base board, wall tops and floors with nothing entering the scene.",
+   "answer_preservation": "Walls, fixtures and furniture sit on the recovered footprints, so the room holding the cooker, sink and fridge (or toilet, bath and vanity) is the abstract kitchen (or bathroom), and the projected outline is the recovered green-box mask with its recovered opacity per frame, so position, extent and fade timing equal the abstract answer.",
+   "distinct_from": "Only miniature wooden toy world and only warm-lit domain of the five; no dollhouse or house-plan domain exists in the ledger, whose toy worlds are LEGO bricks, plates, mazes and courtyards (O-24, O-17, O-39, O-55)."
+  },
+  {
+   "index": 1,
+   "key": "g43_domus_night_mapping",
+   "world": "excavated Roman town house (domus) during a night projection-mapping show",
+   "world_category": "museum_heritage",
+   "setting": "A small excavated Roman house in an open-air archaeological park: knee-high lava-stone wall footings mark out the rooms, and the site museum has re-staged each room with replica furnishings (hearth, marble basins, beds, couches, storage racks). During the evening show a projection-mapping rig on a lighting tower fades a green outline in around the room the narration describes.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "night: deep blue moonlit ambience, warm low uplights on the park perimeter outside the play area, projector the brightest source",
+    "hdri_hint": "outdoor_night",
+    "time": "night"
+   },
+   "ground": {
+    "description": "pale cool-grey volcanic-ash gravel path surrounding the house footings",
+    "material_hint": "gravel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_highlight_box",
+     "archetype": "decal_paint",
+     "description": "green outline projected by the show's mapping projector",
+     "material_hint": "emissive saturated green projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "fade in with the recovered per-frame opacity (0 at ~frame 3, full by ~frame 21, then hold); land on the top-most surface under each mask pixel (ground margin, wall tops, neighbour floor strip, straddling furniture); crisp edge, no bloom, no visible beam, no haze; stays inside the evaluator's green HSV range; low walls keep the tilt parallax between wall-top and floor segments small"
+    },
+    {
+     "element": "e_walls",
+     "archetype": "wall_strip",
+     "description": "knee-high Roman wall footings; door stubs become upright basalt door-jamb slabs",
+     "material_hint": "dark grey lava-stone opus incertum with pale mortared tops",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": "mortar joints must stay finer than the wall and never read as extra walls"
+    },
+    {
+     "element": "e_floor_kitchen",
+     "archetype": "tile",
+     "description": "cream lime-mortar floor of the kitchen (culina)",
+     "material_hint": "smooth cream lime mortar",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_bathroom",
+     "archetype": "tile",
+     "description": "pale blue-grey marble slab floor",
+     "material_hint": "honed pale blue-grey marble",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_bedroom",
+     "archetype": "tile",
+     "description": "white tessellated mosaic floor with a faint lavender-grey cast",
+     "material_hint": "small white limestone tesserae",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_storage",
+     "archetype": "tile",
+     "description": "beaten-earth storeroom floor",
+     "material_hint": "compacted light neutral grey earth",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "neutral grey, no green cast"
+    },
+    {
+     "element": "e_floor_living",
+     "archetype": "tile",
+     "description": "warm off-white mosaic floor of the dining room (triclinium)",
+     "material_hint": "off-white limestone tesserae",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_counter",
+     "archetype": "block",
+     "description": "masonry kitchen work bench",
+     "material_hint": "ochre-tan lime plaster over masonry",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_sink",
+     "archetype": "tile",
+     "description": "white marble water basin with a bronze spout set into the bench",
+     "material_hint": "white marble, bronze",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "stacked on top of the bench"
+    },
+    {
+     "element": "e_stove",
+     "archetype": "block",
+     "description": "raised masonry hearth with a blackened iron grill holding four grey bronze cooking pots, plus a dark iron oven-door slab",
+     "material_hint": "soot-blackened stone, dark iron, dull bronze",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": "the four pots read as four separate rings from above"
+    },
+    {
+     "element": "e_fridge",
+     "archetype": "block",
+     "description": "white marble two-door storage cupboard (armarium)",
+     "material_hint": "white marble with a carved centre seam",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_toilet",
+     "archetype": "extruded_slab",
+     "description": "white marble latrine seat with an oval opening and a cistern slab behind",
+     "material_hint": "white marble",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_bathtub",
+     "archetype": "block",
+     "description": "pale marble bath basin (alveus) with a bronze drain",
+     "material_hint": "pale blue-white marble",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_vanity_mirror",
+     "archetype": "block",
+     "description": "grey marble wash-stand with a round basin (labrum) and a polished silver mirror plaque on the footing",
+     "material_hint": "grey marble, polished silver",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_bath_mat",
+     "archetype": "tile",
+     "description": "pale blue-grey marble step slab in front of the wash-stand",
+     "material_hint": "honed pale marble",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_bed",
+     "archetype": "block",
+     "description": "replica wooden lectus bed with a dark carved headboard, taupe wool cover and two pale linen cushions",
+     "material_hint": "oiled wood, wool, linen",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_nightstand_lamp",
+     "archetype": "block",
+     "description": "small wooden side stool holding an unlit bronze oil lamp",
+     "material_hint": "oiled wood, bronze",
+     "colour_rule": "free",
+     "height_rule": "low",
+     "notes": "lamp reads warm bronze, never green; no flame glare"
+    },
+    {
+     "element": "e_wardrobe",
+     "archetype": "block",
+     "description": "wooden storage chest (arca) with a central seam",
+     "material_hint": "brown oiled wood with iron straps",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_storage_shelving",
+     "archetype": "block",
+     "description": "grey stone storage racks holding small clay jars and baskets",
+     "material_hint": "grey tuff shelves, terracotta and grey jars",
+     "colour_rule": "free",
+     "height_rule": "medium",
+     "notes": "jar colours terracotta, grey and slate; no green glaze"
+    },
+    {
+     "element": "e_sofa_armchair",
+     "archetype": "block",
+     "description": "masonry dining couches with tan linen cushions and a wooden scroll cabinet",
+     "material_hint": "plastered masonry, tan linen, wood",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_tv_unit",
+     "archetype": "block",
+     "description": "household shrine (lararium): dark basalt niche on a tan plaster plinth",
+     "material_hint": "dark basalt, tan plaster",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_rug",
+     "archetype": "tile",
+     "description": "beige figured mosaic panel in the dining-room floor",
+     "material_hint": "beige and cream tesserae",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_coffee_table",
+     "archetype": "block",
+     "description": "marble table (cartibulum) holding a bronze dish",
+     "material_hint": "tan marble, dull bronze",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_pouffe",
+     "archetype": "stone_puck",
+     "description": "round tufa stools",
+     "material_hint": "beige tufa stone",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_window_icon",
+     "archetype": "tile",
+     "description": "pale blue glass-paste mosaic emblem quartered by a grey stone cross border",
+     "material_hint": "pale blue glass tesserae, grey stone",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "keep the 2x2 division"
+    }
+   ],
+   "structure_map": "The charcoal wall lattice becomes knee-high lava-stone wall footings with mortared tops; door stubs become upright basalt door-jamb slabs; icon outlines become carved rims, joints and edges.",
+   "dressing": [
+    "timber visitor boardwalk with a rope rail along one frame edge",
+    "broken travertine column drums",
+    "stacked excavation sieves and a wheelbarrow",
+    "warm ground uplights on the perimeter",
+    "amphora fragments on a spoil heap"
+   ],
+   "affordance": "Stone footings and replica furnishings never move; outdoor projection-mapping shows fade graphics in and out on ruins at night, so a green outline can brighten gradually and fall on gravel, wall tops and floors alike.",
+   "answer_preservation": "Every wall and furnishing sits on its recovered footprint, so the room with the hearth, basin and cupboard (or latrine, bath and wash-stand) is the abstract kitchen (or bathroom), and the projected outline is the recovered green-box mask with its recovered opacity ramp, so location, size and timing equal the abstract answer.",
+   "distinct_from": "Only outdoor, night, ruin domain of the five; the ledger's heritage worlds (G-22 museum_tiles, O-45 museum_exhibit, O-55 sandstone_tower/stone_sculpture) are tiles, exhibits and sculptures, none a house footprint or a projection show."
+  },
+  {
+   "index": 2,
+   "key": "g43_rehab_living_suite",
+   "world": "occupational-therapy daily-living practice apartment in a rehabilitation hall",
+   "world_category": "medical_care",
+   "setting": "Inside a large rehabilitation therapy hall, a practice apartment is built from waist-high partitions so therapists can watch from the gallery: accessible kitchen, accessible bathroom, bedrooms, living room and storerooms with real furniture. A ceiling-mounted interactive therapy projector fades a green outline in around the room where the next practice task takes place.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "cool, even clinical LED panel light (5000-6000 K), soft shadows",
+    "hdri_hint": "indoor_hospital",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "mid-grey speckled slip-resistant safety vinyl of the therapy hall, heat-welded seams outside the play area",
+    "material_hint": "vinyl_floor",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_highlight_box",
+     "archetype": "decal_paint",
+     "description": "green outline from the ceiling therapy projector",
+     "material_hint": "emissive saturated green projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "fade in with the recovered per-frame opacity (0 at ~frame 3, full by ~frame 21, then hold); land on the top-most surface under each mask pixel (ground margin, wall tops, neighbour floor strip, straddling furniture); crisp edge, no bloom, no visible beam, no haze; stays inside the evaluator's green HSV range; bright clinical ambient: keep projector luminance well above it; tilt at most 8 degrees"
+    },
+    {
+     "element": "e_walls",
+     "archetype": "wall_strip",
+     "description": "waist-high partitions with a rounded grey cap rail; door stubs become half-open charcoal door leaves",
+     "material_hint": "charcoal high-pressure laminate",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": "low so the oblique camera never hides counters or fixtures against walls"
+    },
+    {
+     "element": "e_floor_kitchen",
+     "archetype": "tile",
+     "description": "cream anti-slip vinyl tiles",
+     "material_hint": "matte cream vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_bathroom",
+     "archetype": "tile",
+     "description": "pale blue non-slip wet-room vinyl",
+     "material_hint": "textured pale blue safety vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_bedroom",
+     "archetype": "tile",
+     "description": "pale lavender-grey carpet tiles",
+     "material_hint": "low-pile carpet",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_storage",
+     "archetype": "tile",
+     "description": "pale grey linoleum",
+     "material_hint": "neutral pale grey linoleum",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "neutral grey, no green cast"
+    },
+    {
+     "element": "e_floor_living",
+     "archetype": "tile",
+     "description": "whitewashed oak-look vinyl planks",
+     "material_hint": "pale limed-oak vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_counter",
+     "archetype": "block",
+     "description": "height-adjustable accessible kitchen base units",
+     "material_hint": "oak-effect laminate worktop, tan fronts",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_sink",
+     "archetype": "tile",
+     "description": "white ceramic sink with a lever mixer tap",
+     "material_hint": "white glazed ceramic, chrome",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "stacked on the worktop"
+    },
+    {
+     "element": "e_stove",
+     "archetype": "block",
+     "description": "black ceramic-glass hob with four grey cooking zones and a black side-opening oven front",
+     "material_hint": "black glass, grey printed zones",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": "four zones stay four separate discs"
+    },
+    {
+     "element": "e_fridge",
+     "archetype": "block",
+     "description": "white double-door fridge with a vertical grab handle",
+     "material_hint": "white painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_toilet",
+     "archetype": "extruded_slab",
+     "description": "white raised-height toilet with cistern",
+     "material_hint": "white glazed ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": "no grab rails inside the footprint"
+    },
+    {
+     "element": "e_bathtub",
+     "archetype": "block",
+     "description": "white acrylic bathtub with a chrome plug",
+     "material_hint": "white acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_vanity_mirror",
+     "archetype": "block",
+     "description": "grey accessible vanity with a round white basin and a tilting mirror on the partition cap",
+     "material_hint": "grey laminate, white ceramic, mirror glass",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_bath_mat",
+     "archetype": "tile",
+     "description": "pale blue non-slip bath mat",
+     "material_hint": "rubber-backed pale blue mat",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_bed",
+     "archetype": "block",
+     "description": "height-adjustable double bed with a dark upholstered headboard, taupe blanket and two pale grey pillows",
+     "material_hint": "fabric, wood-effect frame",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_nightstand_lamp",
+     "archetype": "block",
+     "description": "oak bedside cabinet with a brass reading lamp",
+     "material_hint": "oak veneer, brass, warm white shade",
+     "colour_rule": "free",
+     "height_rule": "low",
+     "notes": "shade warm white or yellow, never green"
+    },
+    {
+     "element": "e_wardrobe",
+     "archetype": "block",
+     "description": "brown wood-effect two-door wardrobe",
+     "material_hint": "brown wood-effect laminate",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_storage_shelving",
+     "archetype": "block",
+     "description": "grey steel storeroom shelving with lidded boxes",
+     "material_hint": "grey powder-coated steel, tan/grey/blue boxes",
+     "colour_rule": "free",
+     "height_rule": "medium",
+     "notes": "box colours muted, no green"
+    },
+    {
+     "element": "e_sofa_armchair",
+     "archetype": "block",
+     "description": "tan high-seat sofa and armchair with a light oak bookcase",
+     "material_hint": "tan wipe-clean upholstery, oak",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_tv_unit",
+     "archetype": "block",
+     "description": "black TV on a tan media console",
+     "material_hint": "black screen, oak-effect console",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_rug",
+     "archetype": "tile",
+     "description": "beige low-pile rug with bevelled trip-safe edges",
+     "material_hint": "beige low-pile wool",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_coffee_table",
+     "archetype": "block",
+     "description": "oak coffee table with an empty brown ceramic bowl",
+     "material_hint": "oak, brown glaze",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_pouffe",
+     "archetype": "stone_puck",
+     "description": "round beige vinyl-covered stools",
+     "material_hint": "beige wipe-clean vinyl",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_window_icon",
+     "archetype": "tile",
+     "description": "square gel-filled sensory floor tiles divided into 2x2 cells by a grey frame",
+     "material_hint": "pale blue translucent gel under clear vinyl, grey frame",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "keep the 2x2 division"
+    }
+   ],
+   "structure_map": "The charcoal wall lattice becomes waist-high charcoal laminate partitions with a grey cap rail; door stubs become half-open door leaves; icon outlines become cabinet edges, seams and upholstery piping.",
+   "dressing": [
+    "parallel walking bars along the hall edge",
+    "folded empty wheelchair by the gallery stairs",
+    "stack of navy therapy mats",
+    "wall-mounted hand-sanitiser station",
+    "trolley of therapy putty tubs in white and grey"
+   ],
+   "affordance": "Partitions and furniture are fixed practice fixtures that stay still; care-facility floor-projection systems fade their graphics in and out from the ceiling, so a green outline can rise gradually over a room and fall on floor, partition caps and furniture edges without anything entering.",
+   "answer_preservation": "Partitions and furniture occupy the recovered footprints, so the room with the hob, sink and fridge (or toilet, bath and vanity) is the abstract kitchen (or bathroom), and the projected outline is the recovered green-box mask with its per-frame opacity, so which room is outlined, the box extent and the fade timing are unchanged.",
+   "distinct_from": "Only clinical, cool-lit, waist-high-wall domain of the five; the ledger has no medical world, and it differs from G-12's Omni robot-home source by having no robot, no motion and a therapy-hall setting."
+  },
+  {
+   "index": 3,
+   "key": "g43_furniture_store_roomsets",
+   "world": "furniture superstore showroom block of room-sets under a gobo floor projector",
+   "world_category": "retail_market",
+   "setting": "The showroom of a big-box furniture store: a block of fully furnished room-sets (kitchen, bathroom, bedrooms, living room, storerooms) built from full-height charcoal display partitions with no ceiling, seen straight down from the store's ceiling camera. A ceiling gobo projector used for floor wayfinding fades a green outline in around the room-set on promotion.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright diffuse daylight through sawtooth roof lights mixed with neutral 4000 K track spots; projector strong enough to stay saturated",
+    "hdri_hint": "indoor_daylight",
+    "time": "midday"
+   },
+   "ground": {
+    "description": "pale grey polished concrete sales floor with visible aggregate; saw-cut joints only away from the room block",
+    "material_hint": "concrete_polished",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_highlight_box",
+     "archetype": "decal_paint",
+     "description": "green wayfinding outline from a ceiling gobo projector",
+     "material_hint": "emissive saturated green projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "fade in with the recovered per-frame opacity (0 at ~frame 3, full by ~frame 21, then hold); land on the top-most surface under each mask pixel (ground margin, wall tops, neighbour floor strip, straddling furniture); crisp edge, no bloom, no visible beam, no haze; stays inside the evaluator's green HSV range; daylight must not wash it out"
+    },
+    {
+     "element": "e_walls",
+     "archetype": "wall_strip",
+     "description": "full-height display partitions seen from above; door stubs are open showroom door leaves",
+     "material_hint": "charcoal-painted MDF with dark top edges",
+     "colour_rule": "keep_hue",
+     "height_rule": "tall",
+     "notes": "top edges keep the recovered 10/18 px thickness"
+    },
+    {
+     "element": "e_floor_kitchen",
+     "archetype": "tile",
+     "description": "cream porcelain floor tiles",
+     "material_hint": "matte cream porcelain, hairline grout",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_bathroom",
+     "archetype": "tile",
+     "description": "pale blue-white glazed floor tiles",
+     "material_hint": "glazed pale blue ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_bedroom",
+     "archetype": "tile",
+     "description": "pale lavender-grey wool carpet",
+     "material_hint": "cut-pile wool carpet",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_storage",
+     "archetype": "tile",
+     "description": "light grey epoxy utility-room floor",
+     "material_hint": "neutral pale grey epoxy",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "neutral grey, no green cast"
+    },
+    {
+     "element": "e_floor_living",
+     "archetype": "tile",
+     "description": "whitewashed ash floorboards",
+     "material_hint": "limed ash wood",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_counter",
+     "archetype": "block",
+     "description": "kitchen base cabinets with a light oak worktop",
+     "material_hint": "tan oak veneer",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_sink",
+     "archetype": "tile",
+     "description": "white ceramic inset sink with a chrome tap",
+     "material_hint": "white glazed ceramic, chrome",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "stacked on the worktop"
+    },
+    {
+     "element": "e_stove",
+     "archetype": "block",
+     "description": "black gas hob with four grey burner caps and a black built-in oven front",
+     "material_hint": "black enamel, cast iron, grey burner caps",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": "four burners stay four separate discs"
+    },
+    {
+     "element": "e_fridge",
+     "archetype": "block",
+     "description": "white freestanding double-door fridge",
+     "material_hint": "white painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "tall",
+     "notes": ""
+    },
+    {
+     "element": "e_toilet",
+     "archetype": "extruded_slab",
+     "description": "white close-coupled toilet with cistern",
+     "material_hint": "white glazed ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_bathtub",
+     "archetype": "block",
+     "description": "white enamelled steel bathtub with a chrome plug",
+     "material_hint": "white enamel",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_vanity_mirror",
+     "archetype": "block",
+     "description": "grey vanity cabinet with a round vessel basin and a mirror cabinet on the partition",
+     "material_hint": "grey lacquer, white ceramic, mirror glass",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_bath_mat",
+     "archetype": "tile",
+     "description": "pale blue cotton bath mat",
+     "material_hint": "looped pale blue cotton",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_bed",
+     "archetype": "block",
+     "description": "double bed with a dark upholstered headboard, taupe duvet and two pale grey pillows",
+     "material_hint": "linen bedding, upholstered headboard",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_nightstand_lamp",
+     "archetype": "block",
+     "description": "walnut nightstand with a brass table lamp",
+     "material_hint": "walnut veneer, brass, cream shade",
+     "colour_rule": "free",
+     "height_rule": "low",
+     "notes": "shade cream or yellow, never green"
+    },
+    {
+     "element": "e_wardrobe",
+     "archetype": "block",
+     "description": "brown oak-veneer wardrobe",
+     "material_hint": "brown oak veneer",
+     "colour_rule": "keep_hue",
+     "height_rule": "tall",
+     "notes": ""
+    },
+    {
+     "element": "e_storage_shelving",
+     "archetype": "block",
+     "description": "grey boltless steel shelving with storage boxes",
+     "material_hint": "grey powder-coated steel, tan/grey/blue boxes without labels",
+     "colour_rule": "free",
+     "height_rule": "tall",
+     "notes": "no text labels, no green boxes"
+    },
+    {
+     "element": "e_sofa_armchair",
+     "archetype": "block",
+     "description": "tan fabric sofa, armchair and light oak bookcase",
+     "material_hint": "tan woven fabric, oak",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_tv_unit",
+     "archetype": "block",
+     "description": "black flat TV on a tan oak media bench",
+     "material_hint": "black glass, oak",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_rug",
+     "archetype": "tile",
+     "description": "beige flat-weave rug",
+     "material_hint": "beige jute-cotton weave",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_coffee_table",
+     "archetype": "block",
+     "description": "oak coffee table with a brown ceramic bowl",
+     "material_hint": "oak, brown glaze",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_pouffe",
+     "archetype": "stone_puck",
+     "description": "beige knitted pouffes",
+     "material_hint": "beige chunky knit",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_window_icon",
+     "archetype": "tile",
+     "description": "square four-pane walk-on floor-light panels (unlit) set into the floor",
+     "material_hint": "pale blue frosted glass in grey metal frames",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "keep the 2x2 division; unlit so no glare"
+    }
+   ],
+   "structure_map": "The charcoal wall lattice becomes full-height charcoal display partitions whose top edges are seen from above; door stubs become open door leaves; icon outlines become cabinet edges, seams and upholstery welts.",
+   "dressing": [
+    "yellow shopping trolleys parked at an aisle end",
+    "pallet rack of flat-pack boxes beyond the room block",
+    "cushion bins at the aisle corner",
+    "hanging aisle-sign frames seen edge-on at the frame border",
+    "a rolled rug stand"
+   ],
+   "affordance": "Room-set furniture is display stock that stays in place; stores project wayfinding graphics onto floors from ceiling gobo projectors that dim up and down, so a green outline can brighten gradually over the room-set, landing on aisle floor, partition tops and room floors.",
+   "answer_preservation": "Partitions and furniture stand on the recovered footprints, so the room-set with the hob, sink and fridge (or toilet, bath and vanity) is the abstract kitchen (or bathroom), and the projected outline is the recovered green-box mask with its recovered opacity per frame, so the outlined room, box extent and fade timing are the abstract answer.",
+   "distinct_from": "Only retail, daylight-indoor, full-height-partition domain of the five; the ledger's retail-like worlds (G-12 market_stalls, vending_machine) are stalls and machines, not furnished room-sets, and the Omni G-12 tile_showroom idea is a tiled grid floor with no rooms."
+  },
+  {
+   "index": 4,
+   "key": "g43_showhome_scaffold_view",
+   "world": "show-home rooms under construction with staged furniture seen from a scaffold tower",
+   "world_category": "construction_site",
+   "setting": "On a housing development, a roofless show home has its blockwork walls up and each room staged with furniture for a pre-sale walkthrough, and a construction laser projector on the scaffold tower fades a green line rectangle in around the named room.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral soft overcast daylight with no hard shadows inside the rooms",
+    "hdri_hint": "outdoor_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "mid-grey smooth concrete ground slab running about a metre beyond the outer walls, clean and unmarked",
+    "material_hint": "concrete",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_highlight_box",
+     "archetype": "decal_paint",
+     "description": "green laser-line rectangle projected around the named room",
+     "material_hint": "emissive saturated green laser light on the top-most surfaces",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "opacity follows the recovered ramp from about frame 4 to frame 21, then holds; lands on slab, wall tops, neighbour floor strip and straddling furniture; crisp, no beam, haze or bloom"
+    },
+    {
+     "element": "e_walls",
+     "archetype": "wall_strip",
+     "description": "charcoal-painted concrete blockwork walls with thin open door leaves standing in the doorways",
+     "material_hint": "matte near-black masonry paint on blockwork",
+     "colour_rule": "keep_hue",
+     "height_rule": "tall",
+     "notes": "wall tops keep the recovered 10 and 18 px thickness"
+    },
+    {
+     "element": "e_floor_kitchen",
+     "archetype": "tile",
+     "description": "pale cream porcelain floor tiles",
+     "material_hint": "matte cream porcelain",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_bathroom",
+     "archetype": "tile",
+     "description": "very pale blue ceramic floor tiles",
+     "material_hint": "matte pale blue ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_bedroom",
+     "archetype": "tile",
+     "description": "pale lavender-grey carpet",
+     "material_hint": "short-pile pale lavender carpet",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_storage",
+     "archetype": "tile",
+     "description": "pale grey sealed screed floor",
+     "material_hint": "neutral pale grey sealed screed",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "neutral grey with no green cast"
+    },
+    {
+     "element": "e_floor_living",
+     "archetype": "tile",
+     "description": "pale warm oak-effect laminate planks",
+     "material_hint": "matte pale warm laminate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_counter",
+     "archetype": "block",
+     "description": "tan laminate kitchen counter run",
+     "material_hint": "matte tan laminate worktop",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_sink",
+     "archetype": "tile",
+     "description": "white ceramic sink with a small steel tap",
+     "material_hint": "white ceramic and brushed steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "set into the counter top"
+    },
+    {
+     "element": "e_stove",
+     "archetype": "block",
+     "description": "black glass hob with four grey burner rings and a black oven front",
+     "material_hint": "black ceramic glass and grey enamel",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": "four burners stay four separate discs"
+    },
+    {
+     "element": "e_fridge",
+     "archetype": "block",
+     "description": "white double-door fridge with a grey handle",
+     "material_hint": "white enamelled steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "tall",
+     "notes": ""
+    },
+    {
+     "element": "e_toilet",
+     "archetype": "extruded_slab",
+     "description": "white ceramic toilet with its cistern",
+     "material_hint": "glazed white porcelain",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_bathtub",
+     "archetype": "block",
+     "description": "pale blue-white acrylic bathtub with a dark drain",
+     "material_hint": "glossy pale acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_vanity_mirror",
+     "archetype": "block",
+     "description": "grey vanity unit with a round white basin and a mirror propped against the wall",
+     "material_hint": "grey laminate, white ceramic and silvered glass",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_bath_mat",
+     "archetype": "tile",
+     "description": "pale blue cotton bath mat",
+     "material_hint": "pale blue cotton",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_bed",
+     "archetype": "block",
+     "description": "double bed with a brown quilt, darker headboard and two pale grey pillows",
+     "material_hint": "brown linen, dark stained wood, pale grey cotton",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_nightstand_lamp",
+     "archetype": "block",
+     "description": "small brown bedside table with a pale yellow lamp",
+     "material_hint": "stained wood and pale yellow fabric shade",
+     "colour_rule": "free",
+     "height_rule": "low",
+     "notes": "lamp shade yellow, never green"
+    },
+    {
+     "element": "e_wardrobe",
+     "archetype": "block",
+     "description": "brown wooden wardrobe against a wall",
+     "material_hint": "stained oak veneer",
+     "colour_rule": "keep_hue",
+     "height_rule": "tall",
+     "notes": ""
+    },
+    {
+     "element": "e_storage_shelving",
+     "archetype": "block",
+     "description": "grey steel shelving with a few small boxes on the top bay",
+     "material_hint": "grey powder-coated steel with tan, grey and slate blue boxes",
+     "colour_rule": "free",
+     "height_rule": "medium",
+     "notes": "no green boxes"
+    },
+    {
+     "element": "e_sofa_armchair",
+     "archetype": "block",
+     "description": "tan fabric sofa, armchair and narrow bookcase",
+     "material_hint": "tan woven upholstery and pale wood",
+     "colour_rule": "keep_hue",
+     "height_rule": "medium",
+     "notes": ""
+    },
+    {
+     "element": "e_tv_unit",
+     "archetype": "block",
+     "description": "black television on a tan wooden stand",
+     "material_hint": "black glass and tan wood",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_rug",
+     "archetype": "tile",
+     "description": "large beige woven rug",
+     "material_hint": "beige wool",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_coffee_table",
+     "archetype": "block",
+     "description": "tan wooden coffee table with a brown bowl",
+     "material_hint": "tan oak and brown ceramic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_pouffe",
+     "archetype": "stone_puck",
+     "description": "beige fabric pouffes",
+     "material_hint": "beige upholstery",
+     "colour_rule": "keep_hue",
+     "height_rule": "low",
+     "notes": ""
+    },
+    {
+     "element": "e_window_icon",
+     "archetype": "tile",
+     "description": "four-pane window units lying flat on the floor waiting to be fitted",
+     "material_hint": "pale blue-tinted glass in grey frames",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "keep the 2x2 division"
+    }
+   ],
+   "structure_map": "The charcoal wall lattice becomes charcoal-painted blockwork walls, and door stubs become thin open door leaves.",
+   "dressing": [
+    "grey scaffold poles along one border outside the play area",
+    "a pallet of grey concrete blocks beyond the top edge",
+    "a grey cement mixer at one corner"
+   ],
+   "affordance": "Nothing in the staged rooms moves, and a construction laser projector on the scaffold ramps its power so the green line outline brightens gradually on the surfaces below.",
+   "answer_preservation": "Walls and furniture are built on the recovered footprints so the room with the hob, sink and fridge or the toilet, bath and vanity is the abstract target room, and the laser outline is the recovered box mask with its per-frame opacity.",
+   "distinct_from": "The card's only construction site, replacing the edible cake house with a real building shell seen from scaffolding."
+  },
+  {
+   "index": 5,
+   "key": "g43_fabshop_markout_deck",
+   "world": "modular-build fabrication shop marking out a full-size apartment plan on its layout deck",
+   "world_category": "workshop_industrial",
+   "setting": "A module shop sets the unit plan out 1:1 on its dark steel layout deck in matte marking film before cutting, and an overhead infrared development bar warms the heat-developing green band around the named room so it colours up over about two seconds and then holds.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "constant neutral white 5000K overhead diffusion, flat and shadowless, locked exposure, no flicker",
+    "hdri_hint": "studio_softbox_neutral",
+    "time": "indoor"
+   },
+   "ground": {
+    "description": "seamless dark phosphate-grey steel layout deck (L*~20, near-neutral), matte, sub-resolution grain, no scribe lines or joints within the plan",
+    "material_hint": "phosphated_steel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_highlight_box",
+     "archetype": "decal_paint",
+     "description": "hollow green rectangle of heat-developing marking film laid around the target room",
+     "material_hint": "matte thermochromic green film, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "developed by an infrared bar, invisible to the camera, so no visible light in the scene changes; fade in with the recovered per-frame opacity (0 at ~frame 3, full by ~frame 21, then hold to 27); the band is pre-applied along the whole box path, so it already lies on the top-most surface over margin, wall strip, neighbour floor strip and any straddling symbol; matte, crisp edge, no bloom, no halation, no beam, no haze; exposure locked so it renders at the recovered (64,138,64) and never clips; nothing else in frame is green"
+    },
+    {
+     "element": "e_walls",
+     "archetype": "wall_strip",
+     "description": "flat wall lattice: outer wall band, thicker partitions, short open door-leaf stubs",
+     "material_hint": "graphite matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "zero relief, so wall tops and footprints coincide and the 10/18 px band widths are exact; render at the LIGHT end of the charcoal tolerance (L*~42, dE00<18 from the recovered 56,61,55) so the lattice still separates from the dark floors; door stubs never close a doorway"
+    },
+    {
+     "element": "e_ground",
+     "archetype": "tile",
+     "description": "uniform dark margin surrounding the plan",
+     "material_hint": "dark neutral (L*~20, chroma<6) matte marking film, zero gloss, zero metallic",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "seamless and matte, grain far finer than a 4 px door stub; no seams, joints, speckle or printed lines inside or near the play area"
+    },
+    {
+     "element": "e_floor_kitchen",
+     "archetype": "tile",
+     "description": "kitchen room fill",
+     "material_hint": "dark warm-neutral (L*~24, chroma<8) matte marking film, zero gloss, zero metallic",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "dark so the white sink/fridge symbols separate by dL*~70"
+    },
+    {
+     "element": "e_floor_bathroom",
+     "archetype": "tile",
+     "description": "bathroom room fill",
+     "material_hint": "dark cool-neutral (L*~20, chroma<8) matte marking film, zero gloss, zero metallic",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "dark; keeps a faint cool cast so room fills stay distinguishable"
+    },
+    {
+     "element": "e_floor_bedroom",
+     "archetype": "tile",
+     "description": "bedroom room fill",
+     "material_hint": "dark neutral (L*~22, chroma<6) matte marking film, zero gloss, zero metallic",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_storage",
+     "archetype": "tile",
+     "description": "storeroom fill",
+     "material_hint": "dark neutral (L*~18, chroma<4) matte marking film, zero gloss, zero metallic",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "no green cast"
+    },
+    {
+     "element": "e_floor_living",
+     "archetype": "tile",
+     "description": "living-room fill",
+     "material_hint": "dark warm-neutral (L*~26, chroma<8) matte marking film, zero gloss, zero metallic",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_counter",
+     "archetype": "tile",
+     "description": "counter run (straight, L-shaped or with a peninsula) carrying the sink and hob",
+     "material_hint": "tan matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "flush with the floor; the sink and hob symbols lie on top of it by paint order"
+    },
+    {
+     "element": "e_kitchen_sink",
+     "archetype": "tile",
+     "description": "sink rectangle with a small grey tap disc and spout line",
+     "material_hint": "white with a grey tap matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "matte grey tap, never chrome: a specular tap was a measured hue blowout"
+    },
+    {
+     "element": "e_stove",
+     "archetype": "tile",
+     "description": "four-burner hob plus a separate small dark appliance front",
+     "material_hint": "dark graphite with four mid-grey burner discs matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the four discs stay four separate discs; the hob sits on the tan counter, so it reads against tan, not against the dark floor"
+    },
+    {
+     "element": "e_fridge",
+     "archetype": "tile",
+     "description": "fridge rectangle with a centre door seam and a small grey handle",
+     "material_hint": "white matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_toilet",
+     "archetype": "tile",
+     "description": "cistern rectangle plus an oval bowl",
+     "material_hint": "white matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the oval opening must stay legible as a bowl"
+    },
+    {
+     "element": "e_bathtub",
+     "archetype": "tile",
+     "description": "tub rectangle with an inner rim line and a dark drain dot",
+     "material_hint": "pale blue-white matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_vanity_mirror",
+     "archetype": "tile",
+     "description": "vanity rectangle with a round basin outline plus the mirror panel straddling the adjacent wall",
+     "material_hint": "grey with a white basin and a pale blue-grey panel matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the mirror panel is a flat matte panel, never mirror glass: a real reflection drifts and was measured as a crowding dark ellipse"
+    },
+    {
+     "element": "e_bath_mat",
+     "archetype": "tile",
+     "description": "small mat rectangle in front of the vanity",
+     "material_hint": "pale cyan matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_bed",
+     "archetype": "tile",
+     "description": "double bed with a darker headboard strip and two pale pillows",
+     "material_hint": "brown with pale lavender-grey pillows matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_nightstand_lamp",
+     "archetype": "tile",
+     "description": "small square beside the bed with a lamp dot",
+     "material_hint": "brown with a yellow lamp dot matte marking film, zero gloss, zero metallic",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "lamp dot yellow, never green"
+    },
+    {
+     "element": "e_wardrobe",
+     "archetype": "tile",
+     "description": "tall rectangle with a centre seam against a wall",
+     "material_hint": "brown matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_storage_shelving",
+     "archetype": "tile",
+     "description": "tall rack split into four bays by three lines with two or three small boxes in the top bay",
+     "material_hint": "grey with tan, sage-grey and slate-blue boxes matte marking film, zero gloss, zero metallic",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "box colours muted; no green"
+    },
+    {
+     "element": "e_sofa_armchair",
+     "archetype": "tile",
+     "description": "three-seat sofa with arms and seat seams, an armchair and a narrow bookcase with shelf lines",
+     "material_hint": "tan matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_tv_unit",
+     "archetype": "tile",
+     "description": "near-black screen rectangle on a stand against a wall",
+     "material_hint": "near-black on tan matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the screen lies on its tan stand, so it reads against tan rather than against the dark floor"
+    },
+    {
+     "element": "e_rug",
+     "archetype": "tile",
+     "description": "large rectangle in the middle of the living room",
+     "material_hint": "beige matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "square-cut edge, no bevel, no pile bulge"
+    },
+    {
+     "element": "e_coffee_table",
+     "archetype": "tile",
+     "description": "square at the rug centre holding an ellipse dish",
+     "material_hint": "tan with a brown dish matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_pouffe",
+     "archetype": "coin_token",
+     "description": "small discs in two rows of three above and below the coffee table",
+     "material_hint": "beige matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_window_icon",
+     "archetype": "tile",
+     "description": "square split into 2x2 panes by a frame, lying inside rooms near walls",
+     "material_hint": "pale blue with a grey frame matte marking film, zero gloss, zero metallic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "keep the 2x2 division so it never reads as a second bath or mat"
+    }
+   ],
+   "structure_map": "The charcoal wall lattice becomes a flat charcoal marking-film band of the recovered 10/18 px widths with door stubs as short open leaves; every furniture icon becomes a flat die-cut matte film symbol whose cut outline IS the recovered footprint, and icon outline strokes and seam lines become cut edges and seams of that piece, never separate objects.",
+   "dressing": [
+    "a rack of steel stock along the far wall, outside the deck",
+    "two grey tool cabinets beyond the deck edge"
+   ],
+   "affordance": "Marking film is stuck down and nothing on the deck moves; an overhead infrared bar warms the thermochromic band so its pigment develops uniformly from clear to full green and then holds.",
+   "answer_preservation": "Every wall band and furniture symbol occupies its recovered footprint at zero relief, so the room holding the hob, sink and fridge (or toilet, bath and vanity) is the abstract kitchen (or bathroom), and the green band is the recovered box mask driven by the recovered per-frame opacity, so which room is marked, the box extent and the fade timing are unchanged.",
+   "distinct_from": "The card's other five all stage 3D rooms lit by a projector; this is a zero-relief 1:1 marking-out deck on a dark ground where the green is developed chemically in a film, not cast as light."
+  },
+  {
+   "index": 6,
+   "key": "g43_school_hall_stone_inlay",
+   "world": "architecture school entrance hall whose floor carries a demonstration apartment plan inlaid in stone",
+   "world_category": "office_school",
+   "setting": "The teaching hall's floor has an apartment plan permanently inlaid in honed stone and dark metal, and a flush electroluminescent ribbon set along one room's outline is brought up on a dimmer during a night demonstration until it holds at full.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "constant neutral white ceiling wash, soft and even, no warm downlights, no coloured accent, locked exposure",
+    "hdri_hint": "interior_neutral_diffuse",
+    "time": "night"
+   },
+   "ground": {
+    "description": "honed near-black basalt floor (L*~18, near-neutral) with a uniform sub-millimetre grain, no aggregate, no grout lines near the plan",
+    "material_hint": "honed_basalt",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_highlight_box",
+     "archetype": "emissive_light",
+     "description": "hollow green rectangle of flush electroluminescent ribbon following the room outline across stone, wall band and inlaid symbols",
+     "material_hint": "low-luminance green electroluminescent phosphor behind a matte diffuser",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "surface-emitting at low luminance, so it casts no spill on neighbouring stone and no shadow; fade in with the recovered per-frame opacity (0 at ~frame 3, full by ~frame 21, then hold to 27); the band is pre-applied along the whole box path, so it already lies on the top-most surface over margin, wall strip, neighbour floor strip and any straddling symbol; matte, crisp edge, no bloom, no halation, no beam, no haze; exposure locked so it renders at the recovered (64,138,64) and never clips; nothing else in frame is green"
+    },
+    {
+     "element": "e_walls",
+     "archetype": "wall_strip",
+     "description": "flat wall lattice: outer wall band, thicker partitions, short open door-leaf stubs",
+     "material_hint": "graphite honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "zero relief, so wall tops and footprints coincide and the 10/18 px band widths are exact; render at the LIGHT end of the charcoal tolerance (L*~42, dE00<18 from the recovered 56,61,55) so the lattice still separates from the dark floors; door stubs never close a doorway"
+    },
+    {
+     "element": "e_ground",
+     "archetype": "tile",
+     "description": "uniform dark margin surrounding the plan",
+     "material_hint": "dark neutral (L*~20, chroma<6) honed stone inlay, matte, flush with the floor",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "seamless and matte, grain far finer than a 4 px door stub; no seams, joints, speckle or printed lines inside or near the play area"
+    },
+    {
+     "element": "e_floor_kitchen",
+     "archetype": "tile",
+     "description": "kitchen room fill",
+     "material_hint": "dark warm-neutral (L*~24, chroma<8) honed stone inlay, matte, flush with the floor",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "dark so the white sink/fridge symbols separate by dL*~70"
+    },
+    {
+     "element": "e_floor_bathroom",
+     "archetype": "tile",
+     "description": "bathroom room fill",
+     "material_hint": "dark cool-neutral (L*~20, chroma<8) honed stone inlay, matte, flush with the floor",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "dark; keeps a faint cool cast so room fills stay distinguishable"
+    },
+    {
+     "element": "e_floor_bedroom",
+     "archetype": "tile",
+     "description": "bedroom room fill",
+     "material_hint": "dark neutral (L*~22, chroma<6) honed stone inlay, matte, flush with the floor",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_storage",
+     "archetype": "tile",
+     "description": "storeroom fill",
+     "material_hint": "dark neutral (L*~18, chroma<4) honed stone inlay, matte, flush with the floor",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "no green cast"
+    },
+    {
+     "element": "e_floor_living",
+     "archetype": "tile",
+     "description": "living-room fill",
+     "material_hint": "dark warm-neutral (L*~26, chroma<8) honed stone inlay, matte, flush with the floor",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_counter",
+     "archetype": "tile",
+     "description": "counter run (straight, L-shaped or with a peninsula) carrying the sink and hob",
+     "material_hint": "tan honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "flush with the floor; the sink and hob symbols lie on top of it by paint order"
+    },
+    {
+     "element": "e_kitchen_sink",
+     "archetype": "tile",
+     "description": "sink rectangle with a small grey tap disc and spout line",
+     "material_hint": "white with a grey tap honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "matte grey tap, never chrome: a specular tap was a measured hue blowout"
+    },
+    {
+     "element": "e_stove",
+     "archetype": "tile",
+     "description": "four-burner hob plus a separate small dark appliance front",
+     "material_hint": "dark graphite with four mid-grey burner discs honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the four discs stay four separate discs; the hob sits on the tan counter, so it reads against tan, not against the dark floor"
+    },
+    {
+     "element": "e_fridge",
+     "archetype": "tile",
+     "description": "fridge rectangle with a centre door seam and a small grey handle",
+     "material_hint": "white honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_toilet",
+     "archetype": "tile",
+     "description": "cistern rectangle plus an oval bowl",
+     "material_hint": "white honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the oval opening must stay legible as a bowl"
+    },
+    {
+     "element": "e_bathtub",
+     "archetype": "tile",
+     "description": "tub rectangle with an inner rim line and a dark drain dot",
+     "material_hint": "pale blue-white honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_vanity_mirror",
+     "archetype": "tile",
+     "description": "vanity rectangle with a round basin outline plus the mirror panel straddling the adjacent wall",
+     "material_hint": "grey with a white basin and a pale blue-grey panel honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the mirror panel is a flat matte panel, never mirror glass: a real reflection drifts and was measured as a crowding dark ellipse"
+    },
+    {
+     "element": "e_bath_mat",
+     "archetype": "tile",
+     "description": "small mat rectangle in front of the vanity",
+     "material_hint": "pale cyan honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_bed",
+     "archetype": "tile",
+     "description": "double bed with a darker headboard strip and two pale pillows",
+     "material_hint": "brown with pale lavender-grey pillows honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_nightstand_lamp",
+     "archetype": "tile",
+     "description": "small square beside the bed with a lamp dot",
+     "material_hint": "brown with a yellow lamp dot honed stone inlay, matte, flush with the floor",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "lamp dot yellow, never green"
+    },
+    {
+     "element": "e_wardrobe",
+     "archetype": "tile",
+     "description": "tall rectangle with a centre seam against a wall",
+     "material_hint": "brown honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_storage_shelving",
+     "archetype": "tile",
+     "description": "tall rack split into four bays by three lines with two or three small boxes in the top bay",
+     "material_hint": "grey with tan, sage-grey and slate-blue boxes honed stone inlay, matte, flush with the floor",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "box colours muted; no green"
+    },
+    {
+     "element": "e_sofa_armchair",
+     "archetype": "tile",
+     "description": "three-seat sofa with arms and seat seams, an armchair and a narrow bookcase with shelf lines",
+     "material_hint": "tan honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_tv_unit",
+     "archetype": "tile",
+     "description": "near-black screen rectangle on a stand against a wall",
+     "material_hint": "near-black on tan honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the screen lies on its tan stand, so it reads against tan rather than against the dark floor"
+    },
+    {
+     "element": "e_rug",
+     "archetype": "tile",
+     "description": "large rectangle in the middle of the living room",
+     "material_hint": "beige honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "square-cut edge, no bevel, no pile bulge"
+    },
+    {
+     "element": "e_coffee_table",
+     "archetype": "tile",
+     "description": "square at the rug centre holding an ellipse dish",
+     "material_hint": "tan with a brown dish honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_pouffe",
+     "archetype": "coin_token",
+     "description": "small discs in two rows of three above and below the coffee table",
+     "material_hint": "beige honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_window_icon",
+     "archetype": "tile",
+     "description": "square split into 2x2 panes by a frame, lying inside rooms near walls",
+     "material_hint": "pale blue with a grey frame honed stone inlay, matte, flush with the floor",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "keep the 2x2 division so it never reads as a second bath or mat"
+    }
+   ],
+   "structure_map": "The charcoal wall lattice becomes a flat dark graphite metal band of the recovered 10/18 px widths with door stubs as short open leaves; every furniture icon becomes a flat honed stone inlay piece whose cut outline IS the recovered footprint, and icon outline strokes and seam lines become cut edges and seams of that piece, never separate objects.",
+   "dressing": [],
+   "affordance": "The inlay is part of the building and cannot move; the electroluminescent ribbon's driver ramps its voltage so the outline brightens uniformly from off to full and then holds.",
+   "answer_preservation": "Every wall band and furniture symbol occupies its recovered footprint at zero relief, so the room holding the hob, sink and fridge (or toilet, bath and vanity) is the abstract kitchen (or bathroom), and the green band is the recovered box mask driven by the recovered per-frame opacity, so which room is marked, the box extent and the fade timing are unchanged.",
+   "distinct_from": "Not a staged model or a showroom: a permanent flat floor inlay on near-black stone, and the green is emitted by the surface itself rather than projected onto it."
+  },
+  {
+   "index": 7,
+   "key": "g43_mocap_volume_retroreflect",
+   "world": "motion-capture stage volume with an apartment plan laid out as a full-size floor graphic",
+   "world_category": "electronics_tech",
+   "setting": "On a black mocap deck the apartment plan is laid out 1:1 as a matte printed floor graphic for blocking, and a narrow coaxial ring light on the overhead witness camera is brought up so the retroreflective green band around the named room returns light and holds.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "constant neutral white key from above, unchanged throughout; the ramping coaxial ring light is narrow and adds under 2 percent to diffuse surfaces",
+    "hdri_hint": "blackbox_studio_neutral",
+    "time": "indoor"
+   },
+   "ground": {
+    "description": "matte black mocap deck (L*~14, neutral), seamless painted MDF, no speckle, no tape, no camera shadows crossing the plan",
+    "material_hint": "matte_painted_deck",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_highlight_box",
+     "archetype": "decal_paint",
+     "description": "hollow green rectangle of retroreflective sheeting laid along the room outline over graphic, wall band and symbols",
+     "material_hint": "matte green retroreflective sheeting, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "brightness is set by the coaxial ring light's dimmer; the band returns it, the deck does not; fade in with the recovered per-frame opacity (0 at ~frame 3, full by ~frame 21, then hold to 27); the band is pre-applied along the whole box path, so it already lies on the top-most surface over margin, wall strip, neighbour floor strip and any straddling symbol; matte, crisp edge, no bloom, no halation, no beam, no haze; exposure locked so it renders at the recovered (64,138,64) and never clips; nothing else in frame is green"
+    },
+    {
+     "element": "e_walls",
+     "archetype": "wall_strip",
+     "description": "flat wall lattice: outer wall band, thicker partitions, short open door-leaf stubs",
+     "material_hint": "graphite matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "zero relief, so wall tops and footprints coincide and the 10/18 px band widths are exact; render at the LIGHT end of the charcoal tolerance (L*~42, dE00<18 from the recovered 56,61,55) so the lattice still separates from the dark floors; door stubs never close a doorway"
+    },
+    {
+     "element": "e_ground",
+     "archetype": "tile",
+     "description": "uniform dark margin surrounding the plan",
+     "material_hint": "dark neutral (L*~20, chroma<6) matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "seamless and matte, grain far finer than a 4 px door stub; no seams, joints, speckle or printed lines inside or near the play area"
+    },
+    {
+     "element": "e_floor_kitchen",
+     "archetype": "tile",
+     "description": "kitchen room fill",
+     "material_hint": "dark warm-neutral (L*~24, chroma<8) matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "dark so the white sink/fridge symbols separate by dL*~70"
+    },
+    {
+     "element": "e_floor_bathroom",
+     "archetype": "tile",
+     "description": "bathroom room fill",
+     "material_hint": "dark cool-neutral (L*~20, chroma<8) matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "dark; keeps a faint cool cast so room fills stay distinguishable"
+    },
+    {
+     "element": "e_floor_bedroom",
+     "archetype": "tile",
+     "description": "bedroom room fill",
+     "material_hint": "dark neutral (L*~22, chroma<6) matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_floor_storage",
+     "archetype": "tile",
+     "description": "storeroom fill",
+     "material_hint": "dark neutral (L*~18, chroma<4) matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "no green cast"
+    },
+    {
+     "element": "e_floor_living",
+     "archetype": "tile",
+     "description": "living-room fill",
+     "material_hint": "dark warm-neutral (L*~26, chroma<8) matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_kitchen_counter",
+     "archetype": "tile",
+     "description": "counter run (straight, L-shaped or with a peninsula) carrying the sink and hob",
+     "material_hint": "tan matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "flush with the floor; the sink and hob symbols lie on top of it by paint order"
+    },
+    {
+     "element": "e_kitchen_sink",
+     "archetype": "tile",
+     "description": "sink rectangle with a small grey tap disc and spout line",
+     "material_hint": "white with a grey tap matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "matte grey tap, never chrome: a specular tap was a measured hue blowout"
+    },
+    {
+     "element": "e_stove",
+     "archetype": "tile",
+     "description": "four-burner hob plus a separate small dark appliance front",
+     "material_hint": "dark graphite with four mid-grey burner discs matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the four discs stay four separate discs; the hob sits on the tan counter, so it reads against tan, not against the dark floor"
+    },
+    {
+     "element": "e_fridge",
+     "archetype": "tile",
+     "description": "fridge rectangle with a centre door seam and a small grey handle",
+     "material_hint": "white matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_toilet",
+     "archetype": "tile",
+     "description": "cistern rectangle plus an oval bowl",
+     "material_hint": "white matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the oval opening must stay legible as a bowl"
+    },
+    {
+     "element": "e_bathtub",
+     "archetype": "tile",
+     "description": "tub rectangle with an inner rim line and a dark drain dot",
+     "material_hint": "pale blue-white matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_vanity_mirror",
+     "archetype": "tile",
+     "description": "vanity rectangle with a round basin outline plus the mirror panel straddling the adjacent wall",
+     "material_hint": "grey with a white basin and a pale blue-grey panel matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the mirror panel is a flat matte panel, never mirror glass: a real reflection drifts and was measured as a crowding dark ellipse"
+    },
+    {
+     "element": "e_bath_mat",
+     "archetype": "tile",
+     "description": "small mat rectangle in front of the vanity",
+     "material_hint": "pale cyan matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_bed",
+     "archetype": "tile",
+     "description": "double bed with a darker headboard strip and two pale pillows",
+     "material_hint": "brown with pale lavender-grey pillows matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_nightstand_lamp",
+     "archetype": "tile",
+     "description": "small square beside the bed with a lamp dot",
+     "material_hint": "brown with a yellow lamp dot matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "lamp dot yellow, never green"
+    },
+    {
+     "element": "e_wardrobe",
+     "archetype": "tile",
+     "description": "tall rectangle with a centre seam against a wall",
+     "material_hint": "brown matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_storage_shelving",
+     "archetype": "tile",
+     "description": "tall rack split into four bays by three lines with two or three small boxes in the top bay",
+     "material_hint": "grey with tan, sage-grey and slate-blue boxes matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "free",
+     "height_rule": "flat",
+     "notes": "box colours muted; no green"
+    },
+    {
+     "element": "e_sofa_armchair",
+     "archetype": "tile",
+     "description": "three-seat sofa with arms and seat seams, an armchair and a narrow bookcase with shelf lines",
+     "material_hint": "tan matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_tv_unit",
+     "archetype": "tile",
+     "description": "near-black screen rectangle on a stand against a wall",
+     "material_hint": "near-black on tan matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "the screen lies on its tan stand, so it reads against tan rather than against the dark floor"
+    },
+    {
+     "element": "e_rug",
+     "archetype": "tile",
+     "description": "large rectangle in the middle of the living room",
+     "material_hint": "beige matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "square-cut edge, no bevel, no pile bulge"
+    },
+    {
+     "element": "e_coffee_table",
+     "archetype": "tile",
+     "description": "square at the rug centre holding an ellipse dish",
+     "material_hint": "tan with a brown dish matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_pouffe",
+     "archetype": "coin_token",
+     "description": "small discs in two rows of three above and below the coffee table",
+     "material_hint": "beige matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": ""
+    },
+    {
+     "element": "e_window_icon",
+     "archetype": "tile",
+     "description": "square split into 2x2 panes by a frame, lying inside rooms near walls",
+     "material_hint": "pale blue with a grey frame matte printed floor-graphic vinyl, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat",
+     "notes": "keep the 2x2 division so it never reads as a second bath or mat"
+    }
+   ],
+   "structure_map": "The charcoal wall lattice becomes a flat charcoal printed band of the recovered 10/18 px widths with door stubs as short open leaves; every furniture icon becomes a flat printed graphic panel whose cut outline IS the recovered footprint, and icon outline strokes and seam lines become cut edges and seams of that piece, never separate objects.",
+   "dressing": [
+    "a truss line of mocap cameras above and outside the deck",
+    "black curtain legs beyond the deck edge"
+   ],
+   "affordance": "The floor graphic is stuck to the deck and nothing on it moves; the witness camera's coaxial ring light is dimmed up, so only the retroreflective band's returned brightness rises, uniformly, then holds.",
+   "answer_preservation": "Every wall band and furniture symbol occupies its recovered footprint at zero relief, so the room holding the hob, sink and fridge (or toilet, bath and vanity) is the abstract kitchen (or bathroom), and the green band is the recovered box mask driven by the recovered per-frame opacity, so which room is marked, the box extent and the fade timing are unchanged.",
+   "distinct_from": "A flat printed layout on a black deck rather than staged rooms, and the green appears by retroreflection on the camera axis, not by a projector, a chemical film or a surface-emitting ribbon."
+  }
+ ],
+ "plugin": {
+  "needed": true,
+  "reason": "Recovery plugin 'floorplan parser': room lattice from the wall mask, icon grouping by grey outline strokes into typed furniture instances with room-type classification (colour-distance binding cannot separate near-white fixtures from near-white floors, the stove from the walls, or counter tan from storage-box tan), static layers from frame 0, one alpha-matted fade-in track for the green outline, and paint-order stacking of nested sub-parts. Engine side: decal_paint for the green mark needs a top-surface projection mode (emissive, per-frame opacity) so it lands on wall tops and straddling furniture instead of being hidden under them. No custom archetypes are used."
+ },
+ "risks": [
+  "Colour binding collapse: fridge, toilet, sink, basin and pillows (237-251) are within 40 RGB of the room floors (235-255) and the ground; the stove hob and dark appliance equal the wall charcoal; counter tan equals storage-box tan. Without the floorplan parser the kitchen can lose its sink/fridge or a storeroom gain a 'counter', which breaks room identity while every gate on geometry still passes.",
+  "Static-layer notch: the 16 px box band overwrites half a partition, a floor strip and straddling furniture (00002's bathroom mirror) in the neighbour room; an 'identical in every frame' static rule notches the walls exactly around the answer room and leaks the answer into frame 0. Take static layers from frame 0.",
+  "Fade fragmentation: frames 4-21 blend green over ground, wall and floor at partial opacity, giving colours >40 from green; recovered as colour tracks it fragments and drifts. It must be one hollow-rect track with per-frame opacity, and the render must reproduce the ramp, not a hard cut.",
+  "Occluded mark: a ground-level decal is hidden under wall tops where the box covers half a partition (~8 of 16 px) and under straddling furniture; the box then reads broken on partition sides and marking/room_id scores drop. Projection must conform to the top-most surface.",
+  "Evaluator is green-keyed (G-43 marking 0.30, room_id 0.50): daylight (store), bright clinical light (rehab) and tone mapping can desaturate the projected green out of range; gate hue and saturation inside the box mask. Nothing else may be green: no plants, no green storage boxes, no yellow-green lamp shades, no green EXIT signs (store, hospital), no green fondant or cypress foliage.",
+  "Oblique domains (domus, rehab): walls must stay low and the tilt at most 8 degrees; tall pieces (cupboard, wardrobe, shelving) must not hide counters or fixtures and wall-top segments of the box must stay aligned with floor segments.",
+  "Top-down tall walls (dollhouse, store, cake): wall tops must keep the recovered 10/18 px thickness; caps, mouldings or chocolate bevels that widen them shrink the visible rooms and shift perceived room rectangles.",
+  "Room-type legibility in reinterpreted worlds: the Roman hearth must show four distinct pots and the latrine an oval opening, the cake's fondant hob four discs; if a reviewer cannot tell the kitchen from the storeroom or the bathroom from the bedroom, the domain fails the task even with exact geometry.",
+  "Window icons sit on floors (sometimes partly under furniture in 00004) and are pale blue like bath fixtures; each domain turns them into flat 2x2-divided floor objects, and the division must survive so they never read as a second bath or mat.",
+  "Scale is forced by footprints (double bed 190-280 px wide, about 0.8 cm per px at full scale): dollhouse and cake are about 1:12 and 1:20, so dressing and texture scale must match or realism review flags it.",
+  "Door stubs are part of the wall layer; wall_strip extrudes them to wall height as open door leaves, and they must never be closed across a doorway or thickened into partitions.",
+  "No people or animals anywhere: no dolls in the dollhouse, no visitors at the domus, no patients or therapists, no shoppers, no party guests."
+ ]
+}

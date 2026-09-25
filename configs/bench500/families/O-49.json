@@ -1,0 +1,513 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-49",
+ "split": "Out-of-Domain_50",
+ "generator": "O-49_symmetry_completion_data-generator",
+ "task": "Complete a small square cell grid by filling the right-half cells so the pattern mirrors the left half across the vertical centre line.",
+ "reasoning_type": "symmetry completion (mirror reflection)",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_filled_cell",
+   "abstract": "dark navy filled square cell present from the first frame",
+   "rgb_hint": [
+    28,
+    40,
+    58
+   ],
+   "shape_class": "square",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "8-24"
+  },
+  {
+   "id": "e_new_cell",
+   "abstract": "right-half cell that fades in from pale grey to dark navy",
+   "rgb_hint": [
+    28,
+    40,
+    58
+   ],
+   "shape_class": "square",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "4-12"
+  },
+  {
+   "id": "e_grid_lines",
+   "abstract": "thin light blue-grey grid lines framing about 6x6 white cells",
+   "rgb_hint": [
+    204,
+    204,
+    228
+   ],
+   "shape_class": "grid",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "near-white canvas and empty cells",
+   "rgb_hint": [
+    246,
+    250,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "Nothing moves; over roughly 20 of 35 frames the missing right-half cells darken together from pale grey to navy, leaving a left-right symmetric pattern.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Static cell layers plus appear tracks with a fade; new and old cells share one colour, so new cells bind by birth frame."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o49_tote_buffer_grid",
+   "world": "automated tote buffer grid fed by lifts from below",
+   "world_category": "warehouse_logistics",
+   "setting": "A square steel buffer grid holds dark navy totes in some cells while empty cells show pale grey bin floors, and lifts raise new totes flush into place.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "cool LED warehouse light",
+    "hdri_hint": "indoor_warehouse",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "mid-grey sealed concrete floor around the grid",
+    "material_hint": "concrete",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_filled_cell",
+     "archetype": "block",
+     "description": "dark navy plastic tote seen from above",
+     "material_hint": "matte navy polypropylene",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_new_cell",
+     "archetype": "block",
+     "description": "navy tote rising into its cell from the lift shaft",
+     "material_hint": "matte navy polypropylene",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_grid_lines",
+     "archetype": "rod_rail",
+     "description": "pale galvanised grid rails between cells",
+     "material_hint": "galvanised steel",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Grid lines become galvanised rails of the buffer grid.",
+   "dressing": [
+    "conveyor spur beyond the grid",
+    "yellow safety barrier outside the play area"
+   ],
+   "affordance": "Vertical lifts push totes up through shadowed shafts, so each cell darkens as a tote rises into view.",
+   "answer_preservation": "Totes occupy recovered cells and new ones reach the surface at recovered frames.",
+   "distinct_from": "A tote grid, unlike ledger container_slots, packing_crates or G-13 parcel robot platform."
+  },
+  {
+   "index": 1,
+   "key": "o49_apartment_window_facade",
+   "world": "apartment-block fa\u00e7ade grid of windows at night",
+   "world_category": "urban_street",
+   "setting": "An apartment block fa\u00e7ade is a grid of frosted windows in pale mullions, some already tinted navy and the missing right-half ones pale grey.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "blue-hour city dusk with street glow",
+    "hdri_hint": "outdoor_city_night",
+    "time": "night"
+   },
+   "ground": {
+    "description": "mid-grey precast concrete fa\u00e7ade panels",
+    "material_hint": "concrete",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_filled_cell",
+     "archetype": "tile",
+     "description": "window pane glowing dark navy from blue interior lights",
+     "material_hint": "frosted electrochromic glass",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_new_cell",
+     "archetype": "tile",
+     "description": "pale grey window pane that switches to glowing dark navy",
+     "material_hint": "frosted electrochromic glass",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_grid_lines",
+     "archetype": "rod_rail",
+     "description": "pale limestone-coloured window mullions",
+     "material_hint": "pale cast stone",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The grid becomes the pale mullions framing each window.",
+   "dressing": [
+    "a street lamp head beyond the fa\u00e7ade edge",
+    "a balcony rail outside the play area"
+   ],
+   "affordance": "A building controller switches the right-half windows' smart glass and navy interior lights on together so they darken to navy.",
+   "answer_preservation": "Only the recovered missing cells change and all switch to the same navy, so the fa\u00e7ade mirrors across the centre line as in the abstract answer.",
+   "distinct_from": "Only street fa\u00e7ade world, unlike the tote grid, flip board, microplate and toy drawing board."
+  },
+  {
+   "index": 2,
+   "key": "o49_flip_tile_board_museum",
+   "world": "restored mechanical flip-tile display board in a technology museum",
+   "world_category": "museum_heritage",
+   "setting": "A working electromechanical flip-tile board, restored in a museum hall, shows navy and white tiles in a square frame.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm museum spotlights",
+    "hdri_hint": "indoor_museum_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "mid-grey painted steel board frame",
+    "material_hint": "painted_metal",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_filled_cell",
+     "archetype": "tile",
+     "description": "navy side of a flip tile",
+     "material_hint": "matte navy enamel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_new_cell",
+     "archetype": "tile",
+     "description": "tile turning from white to navy",
+     "material_hint": "matte navy enamel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_grid_lines",
+     "archetype": "groove",
+     "description": "pale gaps between tile housings",
+     "material_hint": "pale grey steel",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Grid lines become housing gaps between tiles.",
+   "dressing": [
+    "exhibit plaque below the board",
+    "rope barrier beyond the frame"
+   ],
+   "affordance": "Each tile's electromagnet flips it on command, so the navy face turns into view.",
+   "answer_preservation": "Tiles stay on recovered cells and flip navy at recovered frames.",
+   "distinct_from": "Museum flip-tile board, unlike G-41 flip-disc route puzzles and G-51 flag indicators."
+  },
+  {
+   "index": 3,
+   "key": "o49_microplate_precipitate",
+   "world": "hospital lab microplate with forming dark precipitate",
+   "world_category": "medical_care",
+   "setting": "A white square-well assay plate on a reader stage shows dark navy precipitate in some wells, and the dispensing robot's reagent makes more wells darken.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "cool night-shift lab lighting",
+    "hdri_hint": "indoor_lab",
+    "time": "night"
+   },
+   "ground": {
+    "description": "mid-grey anodised reader stage",
+    "material_hint": "anodised_aluminium",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_filled_cell",
+     "archetype": "liquid_fill",
+     "description": "well filled with dark navy precipitate",
+     "material_hint": "opaque navy precipitate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_new_cell",
+     "archetype": "liquid_fill",
+     "description": "well darkening as the reaction develops",
+     "material_hint": "opaque navy precipitate",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_grid_lines",
+     "archetype": "wall_strip",
+     "description": "pale plate walls between wells",
+     "material_hint": "white polystyrene",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Grid lines become the thin plate walls between wells.",
+   "dressing": [
+    "pipette tip box beside the stage",
+    "reader lid hinge beyond the frame"
+   ],
+   "affordance": "Reagent already dispensed in those wells reacts, so the colour develops smoothly by chemistry.",
+   "answer_preservation": "Wells stay on recovered cells and darken on the recovered fade schedule.",
+   "distinct_from": "Clinical assay plate, unlike G-13 specimen deck or G-16 sample-transport deck."
+  },
+  {
+   "index": 4,
+   "key": "o49_magnetic_drawing_board",
+   "world": "children's magnetic drawing board with a hidden plotter",
+   "world_category": "toys_games",
+   "setting": "A white magnetic drawing screen printed with a pale square grid shows navy magnetic-powder squares that a plotter behind the screen draws in.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm lamp light in a living room",
+    "hdri_hint": "indoor_home_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "mid-grey plastic toy frame",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_filled_cell",
+     "archetype": "decal_paint",
+     "description": "navy magnetic powder square on the screen",
+     "material_hint": "matte navy magnetic particles",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_new_cell",
+     "archetype": "decal_paint",
+     "description": "square darkening as particles are pulled up",
+     "material_hint": "matte navy magnetic particles",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_grid_lines",
+     "archetype": "decal_print",
+     "description": "pale blue-grey printed grid",
+     "material_hint": "printed ink",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Grid lines are printed on the screen.",
+   "dressing": [
+    "crayons beside the board",
+    "cushion edge beyond the frame"
+   ],
+   "affordance": "A magnet plotter behind the screen draws particles to the surface, and they darken as they gather.",
+   "answer_preservation": "Squares form only on recovered cells at recovered frames.",
+   "distinct_from": "A magnetic drawing toy, unlike G-16 robot table or O-45 magnetic_board with loose tokens."
+  },
+  {
+   "index": 5,
+   "key": "o49_thermochromic_pad_panel",
+   "world": "electronics lab test panel whose thermochromic cells darken to navy over buried heater pads",
+   "world_category": "electronics_tech",
+   "setting": "A near-white ceramic panel is printed with a square grid of cells; some already read dead navy, the rest are still pale. Nothing sits on the panel and nothing moves above it.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white bench LED, flat and shadowless, no warm spot and no coloured gel",
+    "hdri_hint": "indoor_cleanroom",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "near-white matte ceramic panel and surround, L* about 90, chroma under 4, glaze grain sub-pixel",
+    "material_hint": "matte white ceramic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_filled_cell",
+     "archetype": "tile",
+     "description": "cell already switched to opaque dead-matte navy, filling its cell edge to edge",
+     "material_hint": "matte opaque navy thermochromic coating, zero gloss, zero translucency",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_new_cell",
+     "archetype": "tile",
+     "description": "cell darkening from pale to the same opaque navy as its pad heats",
+     "material_hint": "matte opaque navy thermochromic coating, zero gloss, zero translucency",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_grid_lines",
+     "archetype": "decal_print",
+     "description": "hairline pale blue-grey printed seam between cells, no rail and no wall, so the cell footprint is not shrunk",
+     "material_hint": "matte printed ink",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "near-white panel field and the pale unfilled cells",
+     "material_hint": "matte white ceramic",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Grid lines are a printed hairline seam on the panel face; no physical divider stands between cells.",
+   "dressing": [],
+   "affordance": "Buried resistive pads under the selected cells are powered together, so their coating turns navy in place with nothing entering or crossing the panel.",
+   "answer_preservation": "Cells occupy the recovered footprints and darken on the recovered fade schedule, so the finished panel mirrors across the centre line as in the abstract answer.",
+   "distinct_from": "Resistive heat switching a dry coating, not a rising tote, switching glass, flipping tile, wet precipitate or magnet plotter; and the ground is pale near-neutral rather than the mid-grey used by all five earlier domains."
+  },
+  {
+   "index": 6,
+   "key": "o49_pigment_archive_shutters",
+   "world": "pigment archive sample board whose pale cell covers retract sideways into their own housings",
+   "world_category": "arts_crafts",
+   "setting": "A chalk-white sample board carries a square grid of pigment cells; some show the navy pigment swatch, the rest are still hidden under flush pale covers level with the board face.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white diffuse studio light, no warm lamp, no coloured bounce off the board",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "chalk-white matte board face and surround, L* about 89, chroma under 4, paper grain sub-pixel",
+    "material_hint": "matte gessoed board",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_filled_cell",
+     "archetype": "tile",
+     "description": "navy pigment swatch already uncovered, filling its cell edge to edge",
+     "material_hint": "matte opaque navy pigment, zero gloss, zero varnish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_new_cell",
+     "archetype": "tile",
+     "description": "navy swatch appearing as its pale cover withdraws into the housing",
+     "material_hint": "matte opaque navy pigment, zero gloss, zero varnish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_grid_lines",
+     "archetype": "decal_print",
+     "description": "hairline pale blue-grey ruled seam between cells, drawn not built, so cells keep their full footprint",
+     "material_hint": "matte drawn ink",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "chalk-white board field and the still-covered pale cells",
+     "material_hint": "matte gessoed board",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Grid lines are ruled on the board face; the cover housings sit under the board, never between cells.",
+   "dressing": [],
+   "affordance": "Each selected cell's pale cover is drawn sideways into a housing beneath the board face, so the motion is in-plane and self-contained and no arm passes over the grid.",
+   "answer_preservation": "Swatches sit on the recovered cell footprints and uncover on the recovered frames, so the mirrored pattern is exactly the abstract answer.",
+   "distinct_from": "In-plane mechanical retraction that uncovers pigment already present, unlike totes rising, glass switching, tiles flipping, chemistry developing or particles gathering."
+  },
+  {
+   "index": 7,
+   "key": "o49_flocking_bed_grid",
+   "world": "finishing-shop electrostatic flocking bed where navy fibre is drawn onto charged cells",
+   "world_category": "workshop_industrial",
+   "setting": "A pale bisque panel on the flocking bed carries a printed square grid; some cells already read dead-matte navy flock, the rest are bare pale panel.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white shop LED, flat, no warm sodium and no coloured gel",
+    "hdri_hint": "indoor_industrial",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "pale bisque panel and surround, L* about 87, chroma under 5, bisque grain sub-pixel",
+    "material_hint": "matte unglazed bisque",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_filled_cell",
+     "archetype": "tile",
+     "description": "cell already flocked, dead-matte navy filling the cell edge to edge",
+     "material_hint": "0.5 mm navy fibre flock, sub-resolution pile, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_new_cell",
+     "archetype": "tile",
+     "description": "cell filling with navy flock to the same dead-matte navy",
+     "material_hint": "0.5 mm navy fibre flock, sub-resolution pile, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_grid_lines",
+     "archetype": "decal_print",
+     "description": "hairline pale blue-grey printed register seam, no raised divider, so the flocked square keeps its full cell outline",
+     "material_hint": "matte printed ink",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "pale bisque field and the bare unflocked cells",
+     "material_hint": "matte unglazed bisque",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Grid lines are a printed register seam on the panel; nothing stands proud of the face.",
+   "dressing": [],
+   "affordance": "Electrodes under the selected cells are charged together, so navy flock is drawn to exactly those cells and stands upright there; the fibre source sits below the bed and never crosses the panel.",
+   "answer_preservation": "Flock lands only on the recovered cell footprints at the recovered frames, so the finished grid mirrors across the centre line as in the abstract answer.",
+   "distinct_from": "Electrostatic deposition on a dry face, distinct from lifts, electrochromic glass, magnet-flipped tiles, wet chemistry and the magnetic particle plotter."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "New and existing cells share one colour; the fade must start at the recovered frame so birth order stays readable.",
+  "Grid bars must stay thin enough not to shrink cell footprints.",
+  "Street glow reflections on the fa\u00e7ade glass can mask cell edges."
+ ]
+}

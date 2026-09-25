@@ -1,0 +1,226 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "aquarium_tank",
+ "catalogue_id": "N75",
+ "scale": {
+  "m_per_unit_nominal": 0.15,
+  "frame_m": [
+   0.615,
+   2.46
+  ]
+ },
+ "views": [
+  "side",
+  "top_down"
+ ],
+ "coverage": {
+  "side": 0.82,
+  "top_down": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Tiles140"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Marble006",
+   "value_target_l": 13.0,
+   "roughness": 0.4,
+   "tile_m": 2.6,
+   "note": "black basalt gravel (D) -- Marble006 (measured L* 11.2) tinted to L* 13, gain x1.21"
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    222,
+    221,
+    218
+   ],
+   "value_target_l": 88.1,
+   "roughness": 0.6,
+   "variation": 0.04,
+   "note": "pale aquarium sand (P) -- flat at the class target; relief from Gravel022",
+   "normal_from": "Gravel022"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "the back glass, a filter pipe, a bubble curtain (off)"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Concrete034",
+   "value_target_l": 70,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "channel",
+   "on": "surround",
+   "sides": "bottom",
+   "width": 0.3,
+   "depth": 0.1,
+   "rgb": [
+    70,
+    70,
+    70
+   ],
+   "note": "an overflow channel along the near margin"
+  },
+  {
+   "type": "channel",
+   "on": "surround",
+   "sides": "top",
+   "width": 0.2,
+   "depth": 0.08,
+   "rgb": [
+    94,
+    94,
+    94
+   ],
+   "note": "the filter weir along the back glass"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a thermometer",
+   "length": 1.8,
+   "radius": 0.068
+  },
+  {
+   "model": "proc:hoop",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a feeding ring",
+   "radius": 0.375,
+   "tube": 0.09
+  },
+  {
+   "model": "proc:plain_ball",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a plant weight",
+   "radius": 0.2335,
+   "tall": true,
+   "min_out": 0.6
+  }
+ ],
+ "wear": [
+  "dust_smudge:surround",
+  "water_marks:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "overcast_industrial_courtyard",
+   "glasshouse_interior"
+  ],
+  "key_k": 5500,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "glass_marble",
+  "starfish",
+  "sunflower_seed"
+ ],
+ "mechanisms": [
+  {
+   "name": "current_drift",
+   "motions": [
+    "drift",
+    "rotate_about_point",
+    "settle"
+   ]
+  },
+  {
+   "name": "hand_in_frame",
+   "motions": [
+    "lift",
+    "place",
+    "rest"
+   ]
+  },
+  {
+   "name": "buoyancy_rise",
+   "motions": [
+    "lift",
+    "settle"
+   ]
+  },
+  {
+   "name": "pump_flow",
+   "motions": [
+    "drift",
+    "settle"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a bare tank with a gravel bed (water). Scaffolded from the natural-2500 environment vocabulary; tone note 'P/D'."
+}

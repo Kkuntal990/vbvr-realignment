@@ -1,0 +1,208 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "billiards_table",
+ "catalogue_id": "E10",
+ "scale": {
+  "m_per_unit_nominal": 0.3,
+  "frame_m": [
+   1.0,
+   3.5
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.35,
+  "rim": 0.7,
+  "surround_pbr": "Carpet012"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Fabric049",
+   "value_target_l": 18,
+   "roughness": 0.9,
+   "tile_m": 1.2,
+   "note": "tile 1.2 m / 0.3 = 4.0 units: weave sub-resolution"
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    232,
+    226,
+    216
+   ],
+   "value_target_l": 90,
+   "roughness": 0.9,
+   "normal_from": "Fabric049",
+   "variation": 0.03,
+   "note": "ivory felt; SPEC 2.3 example (232,226,214) is chroma 6.6, over the P rule's <= 6, so it is re-solved at chroma 5.5"
+  },
+  "C": {
+   "pbr": null,
+   "rgb": [
+    26,
+    104,
+    62
+   ],
+   "value_target_l": 39,
+   "roughness": 0.9,
+   "normal_from": "Fabric049",
+   "variation": 0.03,
+   "chroma_max": 45,
+   "note": "tournament-green cloth; binds only when the contrast predictor clears every answer element (D4)"
+  }
+ },
+ "backdrop": null,
+ "structure_bindings": {
+  "rect|line": "cushion_rail",
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.22,
+   "height": 0.1,
+   "rgb": [
+    40,
+    38,
+    36
+   ],
+   "note": "cushion band"
+  },
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.45,
+   "height": 0.12,
+   "pbr": "Wood062",
+   "value_target_l": 30,
+   "note": "wooden rail (Wood062: the only Wood set at <= 25 % saturation; L* 30 keeps its tint gain inside one stop)"
+  },
+  {
+   "type": "pocket",
+   "on": "board",
+   "at": "corners+long_mid",
+   "radius": 0.3,
+   "rgb": [
+    30,
+    26,
+    24
+   ],
+   "note": "leather pocket torus + recessed dark disc"
+  },
+  {
+   "type": "plate",
+   "on": "board",
+   "along": "long_rails",
+   "count": 3,
+   "radius": 0.04,
+   "height": 0.004,
+   "rgb": [
+    236,
+    232,
+    220
+   ],
+   "note": "sight diamonds"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "board",
+   "anchor": "bottom_rail",
+   "length": 6.5,
+   "radius": 0.05,
+   "rgb": [
+    186,
+    170,
+    146
+   ],
+   "note": "cue: maple shaft, black butt"
+  },
+  {
+   "model": "proc:cube",
+   "on": "surround",
+   "anchor": "head_rail",
+   "size": 0.18,
+   "rgb": [
+    60,
+    90,
+    160
+   ],
+   "drop_rule": "answer_hue_within_deg:[220,20]",
+   "note": "chalk cube"
+  }
+ ],
+ "wear": [
+  "chalk_smudge:head_rail",
+  "rail_edge_wear"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "billiard_hall",
+   "abandoned_games_room_02"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "night",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "billiard_ball",
+  "chalk_arrow",
+  "chalk_dot",
+  "chalk_trail",
+  "cushion_rail",
+  "hockey_puck",
+  "plain_ball",
+  "rod",
+  "tape_strip"
+ ],
+ "mechanisms": [
+  {
+   "name": "cue_strike",
+   "motions": [
+    "straight",
+    "reflect",
+    "rest"
+   ]
+  },
+  {
+   "name": "robotic_cue_bridge",
+   "motions": [
+    "straight",
+    "reflect",
+    "rest"
+   ]
+  },
+  {
+   "name": "under_slate_magnet",
+   "motions": [
+    "any_planar"
+   ]
+  },
+  {
+   "name": "pocket_drop",
+   "motions": [
+    "vanish_at_edge"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "E10. Oblique reveal: a second table's corner and the lamp bank enter at 8 deg from the foot rail. A P fallback exists for blocked_contrast on C (SPEC 2.3)."
+}

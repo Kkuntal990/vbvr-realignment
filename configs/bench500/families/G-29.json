@@ -1,0 +1,795 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-29",
+  "split": "In-Domain_50",
+  "generator": "G-29_chart_extreme_with_data_data-generator",
+  "task": "Read the chart (bar heights, pie-sector sizes or scatter-point heights, backed by the printed numbers) to find the extreme item the prompt asks for (lowest bar, largest sector, highest point) and outline exactly that item in red.",
+  "reasoning_type": "chart reading / extremum comparison (min or max over data marks)",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_bar_steelblue",
+      "abstract": "steel-blue filled bar standing on the x-axis, 3 px black rim",
+      "rgb_hint": [
+        70,
+        130,
+        180
+      ],
+      "shape_class": "rect",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in each bar sample: 00000 Jan, 00002 Jan (the answer), 00003 Mon (the answer); absent in 00001/00004; 5.2k-11.7k px"
+    },
+    {
+      "id": "e_bar_skyblue",
+      "abstract": "sky-blue filled bar, 3 px black rim",
+      "rgb_hint": [
+        135,
+        206,
+        235
+      ],
+      "shape_class": "rect",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in 00000 (Feb), 00002 (Feb), 00003 (Tue); 4.6k-37k px"
+    },
+    {
+      "id": "e_bar_orange",
+      "abstract": "dark-orange filled bar, 3 px black rim",
+      "rgb_hint": [
+        255,
+        140,
+        0
+      ],
+      "shape_class": "rect",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in 00000 (Mar), 00002 (Mar), 00003 (Wed); 11k-51k px"
+    },
+    {
+      "id": "e_bar_teal",
+      "abstract": "light-sea-green (teal) filled bar, 3 px black rim",
+      "rgb_hint": [
+        32,
+        178,
+        170
+      ],
+      "shape_class": "rect",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in 00000 (Apr) and 00003 (Thu); 17k-28k px"
+    },
+    {
+      "id": "e_bar_pink",
+      "abstract": "deep-pink filled bar, 3 px black rim",
+      "rgb_hint": [
+        255,
+        20,
+        147
+      ],
+      "shape_class": "rect",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in 00000 only (May, the answer); 4.0k px"
+    },
+    {
+      "id": "e_sector_steelblue",
+      "abstract": "steel-blue pie sector (27.8%)",
+      "rgb_hint": [
+        70,
+        130,
+        180
+      ],
+      "shape_class": "polygon",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in 00001; 125k px"
+    },
+    {
+      "id": "e_sector_skyblue",
+      "abstract": "sky-blue pie sector (42.1%)",
+      "rgb_hint": [
+        135,
+        206,
+        235
+      ],
+      "shape_class": "polygon",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in 00001 (the answer); 192k px"
+    },
+    {
+      "id": "e_sector_orange",
+      "abstract": "dark-orange pie sector (30.1%)",
+      "rgb_hint": [
+        255,
+        140,
+        0
+      ],
+      "shape_class": "polygon",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in 00001; 136k px"
+    },
+    {
+      "id": "e_point_steelblue",
+      "abstract": "steel-blue scatter point, filled disc r ~12 px with a black ring",
+      "rgb_hint": [
+        70,
+        130,
+        180
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "5 in 00004 (~420-450 px fill each); the top-right point (95.7, 90.6) is the answer"
+    },
+    {
+      "id": "e_linework_black",
+      "abstract": "black chart line work: x and y axes with filled arrowheads and tick marks; in bar samples the 3 px bar rims touch the x-axis and join the same connected component",
+      "rgb_hint": [
+        0,
+        0,
+        0
+      ],
+      "shape_class": "polyline",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1 connected component in 00000/00002/00003/00004; absent in 00001"
+    },
+    {
+      "id": "e_pie_outline_black",
+      "abstract": "thin black pie outline: circle r ~380 px plus the 3 sector radii",
+      "rgb_hint": [
+        0,
+        0,
+        0
+      ],
+      "shape_class": "curve",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1 in 00001"
+    },
+    {
+      "id": "e_point_rim_black",
+      "abstract": "black ring outline round each scatter point",
+      "rgb_hint": [
+        0,
+        0,
+        0
+      ],
+      "shape_class": "ring",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "5 in 00004"
+    },
+    {
+      "id": "e_text_black",
+      "abstract": "black text: chart title, axis titles, tick-value labels, category labels (months / weekdays / math scores), pie percentages; information the solver can read magnitudes from",
+      "rgb_hint": [
+        0,
+        0,
+        0
+      ],
+      "shape_class": "text",
+      "role": "text_label",
+      "answer_bearing": false,
+      "count": "56-117 glyph components per sample, in every sample"
+    },
+    {
+      "id": "e_value_label_grey",
+      "abstract": "dark-grey numeric value printed just above each bar (e.g. 9966, 22992)",
+      "rgb_hint": [
+        51,
+        51,
+        51
+      ],
+      "shape_class": "text",
+      "role": "annotation_info",
+      "answer_bearing": false,
+      "count": "one number per bar: 5 / 3 / 4 in 00000 / 00002 / 00003 (15-24 glyph components); none in 00001/00004"
+    },
+    {
+      "id": "e_highlight_red",
+      "abstract": "saturated red hollow outline drawn round the answer: ~13-15 px rectangle centred on the answer bar's rim, ~15 px band along the answer sector's arc and both radii, ~5 px square round the answer point",
+      "rgb_hint": [
+        255,
+        0,
+        0
+      ],
+      "shape_class": "ring",
+      "role": "annotation_answer",
+      "answer_bearing": true,
+      "count": "1 per sample, born at frame 15 in all 5; 1.65k-26.9k px"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "30 frames at 10 fps, 1024x1024. Frames 0-14 are identical except codec drift at frames 1 and 12 (230-1400 px of compression flicker, not content). At frame 15 the red outline appears in a single frame around the answer item and holds unchanged to frame 29. Nothing moves, recolours or vanishes. Bar samples: the rectangle covers the answer's 3 px black rim, 1.0-1.4k px of the bar's own fill and the foot of its value label (63 px of '9966' in 00000). Pie: the band straddles the answer sector's boundary and covers 8.2k px of it plus 2.2k px of the orange and 1.7k px of the steel-blue neighbours. Scatter: the thin square touches nothing. Answers: 00000 May bar (pink), 00001 the 42.1% sky-blue sector, 00002 Jan bar (steel blue), 00003 Mon bar (steel blue), 00004 the top-right point.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "occluded_static_layer",
+      "text_regions",
+      "line_angles"
+    ],
+    "notes": "occluded_static_layer (the one that matters): from frame 15 the red band covers pixels that were black rim, bar fill, neighbouring pie-sector fill and value-label glyphs (measured 2.4k / 20.2k / 3.1k / 2.6k / 0 covered non-background px in 00000-00004). Under 'identical in every frame', those pixels drop out of the static layers and become vanish tracks. Rendered, that is a seam or gap exactly round the answer in frames 0-14, which leaks the answer in the first frame. Take every static layer (bars, sectors, rims, pie outline, labels) from the pre-event frames 0-14 and paint the red track over it. text_regions: 56-117 black glyph components plus 15-24 dark-grey (51,51,51) value-label glyphs per sample. Group glyphs into label boxes so decal_print cards sit under whole labels, and keep grey value labels apart from black text (RGB distance ~88). Generator text overlaps ('Month' over 'Mar', 'Math Score (points)' over the x tick labels) must stay as is. line_angles: in bar samples the axes, arrowheads, ticks and bar rims form one connected black component. Every domain maps that whole component to one material, so a split is optional, but axis segments (long 0/90 degree runs) are needed to lay rails, tape or stringing along a centreline. The pie outline (circle plus 3 radii) and the 5 point rings are separate components. Steel blue is used for bars, a sector and points, so binding relies on shape_class (rect / polygon / disc). Antialias greys (228, 204, 60, 36) are edge pixels, not layers. Background is uniform near-white (250-254, 254, 250)."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g29_design_sprint_table",
+      "world": "design-sprint workshop table with a projected callout",
+      "world_category": "office_school",
+      "setting": "A company meeting room after a design sprint. On a write-on workshop table the team built the chart from coloured labelling tape, cardstock wedges, dot-voting stickers, printed label strips and black graphic chart tape. The ultra-short-throw projector at the table end highlights the result.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "overcast daylight from a meeting-room window plus soft ceiling panels dimmed over the table so the projection reads",
+        "hdri_hint": "indoor_window",
+        "time": "day"
+      },
+      "ground": {
+        "description": "matte pale grey write-on melamine workshop table; faint ghosting of erased marker only outside the play area",
+        "material_hint": "melamine_laminate",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_bar_steelblue",
+          "archetype": "tile",
+          "description": "strip of steel-blue sticky labelling tape cut to the bar's length",
+          "material_hint": "matte coloured paper tape, faint fibre texture, crisp cut ends",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "one continuous strip per bar; no overlapping notes that would change the footprint"
+        },
+        {
+          "element": "e_bar_skyblue",
+          "archetype": "tile",
+          "description": "strip of sky-blue sticky labelling tape",
+          "material_hint": "matte coloured paper tape",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_bar_orange",
+          "archetype": "tile",
+          "description": "strip of orange sticky labelling tape",
+          "material_hint": "matte coloured paper tape",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_bar_teal",
+          "archetype": "tile",
+          "description": "strip of teal sticky labelling tape",
+          "material_hint": "matte coloured paper tape",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_bar_pink",
+          "archetype": "tile",
+          "description": "strip of deep-pink sticky labelling tape",
+          "material_hint": "matte coloured paper tape",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "must stay clearly pink, never drift toward the red of the callout"
+        },
+        {
+          "element": "e_sector_steelblue",
+          "archetype": "tile",
+          "description": "wedge cut from steel-blue cardstock",
+          "material_hint": "matte 250 gsm coloured card",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "three wedges laid edge to edge into one disc"
+        },
+        {
+          "element": "e_sector_skyblue",
+          "archetype": "tile",
+          "description": "wedge cut from sky-blue cardstock",
+          "material_hint": "matte 250 gsm coloured card",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_sector_orange",
+          "archetype": "tile",
+          "description": "wedge cut from orange cardstock",
+          "material_hint": "matte 250 gsm coloured card",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_point_steelblue",
+          "archetype": "coin_token",
+          "description": "round steel-blue dot-voting sticker",
+          "material_hint": "matte blue vinyl sticker",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_linework_black",
+          "archetype": "decal_paint",
+          "description": "black 3 mm graphic chart tape laid along both axes and round each tape bar, with scissor-cut arrow tips and short tape tick stubs",
+          "material_hint": "matte black crepe chart tape",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "exact mask; the tape is the chart-maker's real line tool"
+        },
+        {
+          "element": "e_pie_outline_black",
+          "archetype": "decal_paint",
+          "description": "black chart tape round the card disc and along the wedge joints",
+          "material_hint": "matte black crepe chart tape",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_point_rim_black",
+          "archetype": "decal_paint",
+          "description": "thin black fineliner ring drawn round each dot sticker on the write-on table",
+          "material_hint": "black permanent ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_text_black",
+          "archetype": "decal_print",
+          "description": "black laser-printed title card, axis-name strip, tick and category label strips stuck to the table",
+          "material_hint": "matte white 90 gsm paper, black toner",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "must stay legible at native resolution"
+        },
+        {
+          "element": "e_value_label_grey",
+          "archetype": "decal_print",
+          "description": "dark grey printed figure label stuck at each bar's head",
+          "material_hint": "matte white paper, dark grey toner",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_highlight_red",
+          "archetype": "decal_paint",
+          "description": "red outline cast onto the table by the ultra-short-throw projector at the table end",
+          "material_hint": "projected red light: emission only, no fixture geometry on the table",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "absent before frame 15. Draped over the tape rim, the bar's end, the value label and the neighbouring card wedges exactly on the mask; hollow with its hole kept; no spill or glow wider than 2 px"
+        }
+      ],
+      "structure_map": "The black line work becomes graphic chart tape (axes, arrow tips, ticks, bar and pie borders) plus fineliner rings round the dot stickers.",
+      "dressing": [
+        "unused sticky-note pads, two marker pens and a roll of chart tape beyond the chart's left edge",
+        "the projector's white body on the table end, outside the bottom frame edge",
+        "a closed laptop corner and a white coffee mug at the top margin",
+        "a clear plastic ruler lying along the right margin"
+      ],
+      "affordance": "Paper tape, card wedges and stickers are stuck flat to a level table and cannot move. A projector lights any outline on the table surface, over tape and neighbouring wedges alike. It switches on within one frame at a slide change, and nothing on the table marks the answer beforehand.",
+      "answer_preservation": "Every tape bar, card wedge, sticker, tape line and label is built on its abstract footprint, so bar lengths, sector angles, point heights and the printed numbers are unchanged. From frame 15 the projected red outline occupies exactly the abstract border mask, round the same bar, sector or point.",
+      "distinct_from": "The only office domain in the card and the only paper-and-tape build. Unlike the other four there is no food, timber, turf or veneer, and no sibling card uses a meeting-room table. Not a paraphrase of paper_sheet (O-65), which is a bare paper ground."
+    },
+    {
+      "index": 1,
+      "key": "g29_harvest_marrow_display",
+      "world": "harvest-festival marrow-length display on straw bales",
+      "world_category": "garden_farm",
+      "setting": "At a village harvest festival a chart of painted show marrows, gourds and dyed straw wedges is laid out on a white linen cloth over a platform of straw bales, and at the judging cue the show's overhead projector throws a red ribbon-width outline around the extreme item.",
+      "camera": "top_down",
+      "lighting": {"mood": "soft neutral daylight under a white marquee roof, even and shadow-light", "hdri_hint": "outdoor_tent_diffuse", "time": "day"},
+      "ground": {"description": "bleached white linen show cloth pulled flat over the bales, fine weave, no creases inside the play area", "material_hint": "fabric_linen_white", "keep_colour": false},
+      "element_map": [
+        {"element": "e_bar_steelblue", "archetype": "block", "description": "straight show marrow painted steel blue, lying along its bar footprint", "material_hint": "matte chalk-painted marrow skin", "colour_rule": "keep_hue", "height_rule": "low", "notes": ""},
+        {"element": "e_bar_skyblue", "archetype": "block", "description": "straight show marrow painted sky blue", "material_hint": "matte chalk-painted marrow skin", "colour_rule": "keep_hue", "height_rule": "low", "notes": ""},
+        {"element": "e_bar_orange", "archetype": "block", "description": "straight show marrow painted orange", "material_hint": "matte chalk-painted marrow skin", "colour_rule": "keep_hue", "height_rule": "low", "notes": ""},
+        {"element": "e_bar_teal", "archetype": "block", "description": "straight show marrow painted teal", "material_hint": "matte chalk-painted marrow skin", "colour_rule": "keep_hue", "height_rule": "low", "notes": ""},
+        {"element": "e_bar_pink", "archetype": "block", "description": "straight show marrow painted deep pink", "material_hint": "matte chalk-painted marrow skin", "colour_rule": "keep_hue", "height_rule": "low", "notes": "keep pink, distinct from the red outline"},
+        {"element": "e_sector_steelblue", "archetype": "tile", "description": "wedge of steel-blue dyed straw packed into a round display tray", "material_hint": "matte dyed chopped straw, level top", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "three wedges fill one circle"},
+        {"element": "e_sector_skyblue", "archetype": "tile", "description": "wedge of sky-blue dyed straw", "material_hint": "matte dyed chopped straw, level top", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_sector_orange", "archetype": "tile", "description": "wedge of orange dyed straw", "material_hint": "matte dyed chopped straw, level top", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_point_steelblue", "archetype": "ball", "description": "small round gourd painted steel blue", "material_hint": "matte chalk-painted gourd skin", "colour_rule": "keep_hue", "height_rule": "low", "notes": ""},
+        {"element": "e_linework_black", "archetype": "rod_rail", "description": "black-painted hazel rods laid as axes with black card arrow tips, tick stubs and bar borders", "material_hint": "matte black painted wood", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "arrow tips follow the arrowhead mask exactly"},
+        {"element": "e_pie_outline_black", "archetype": "rod_rail", "description": "black-painted willow hoop and three dividing rods round the straw wedges", "material_hint": "matte black painted willow", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_point_rim_black", "archetype": "ring_hoop", "description": "thin black twine ring round each gourd", "material_hint": "matte black jute twine", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_text_black", "archetype": "decal_print", "description": "black-lettered white show cards for the title, axis names, tick values, categories and percentages", "material_hint": "matte white card with black print", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "legible at native resolution"},
+        {"element": "e_value_label_grey", "archetype": "decal_print", "description": "dark grey figures on small white show cards at each marrow's end", "material_hint": "matte white card with dark grey print", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_highlight_red", "archetype": "decal_paint", "description": "red ribbon-width outline of light thrown by the overhead show projector", "material_hint": "projected red light, emission only, no fixture geometry in frame", "colour_rule": "keep_exact", "height_rule": "flat", "notes": "absent before frame 15, exactly on the recovered border mask, hollow"}
+      ],
+      "structure_map": "Black line work becomes painted hazel rods with card arrow tips, the pie outline a painted willow hoop with dividers, and point rims twine rings.",
+      "dressing": ["stacked golden straw bales beyond the cloth edge", "wicker baskets of apples outside the play area", "a marquee tent pole at one corner"],
+      "affordance": "Marrows, gourds, straw and cards lie still on the cloth, and the judges' projector switches its red outline cue on within one frame without anything being touched.",
+      "answer_preservation": "Every marrow, wedge, gourd, rod and card sits on its recovered footprint so lengths, angles, heights and printed numbers are unchanged, and the projected outline occupies exactly the recovered border mask from frame 15.",
+      "distinct_from": "The card's only farm-show world, unlike the design-sprint table, escape-room ledger, tech mini-golf hall and parcel-locker wall."
+    },
+    {
+      "index": 2,
+      "key": "g29_escape_room_uv_ledger",
+      "world": "escape-room ledger puzzle revealed by UV",
+      "world_category": "hospitality_venue",
+      "setting": "An escape room dressed as an old merchant's counting house. A sales-ledger puzzle is built into the puzzle table from painted timber batons, a round painted combination dial, blue knobs, forged iron straps, stencilled lettering and nailed tin tags. When the room's UV cue lamp switches on, invisible UV-reactive paint round the answer glows red.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "dim warm Edison-bulb pendant light. A narrow 365 nm UV cue spot aimed only at the tabletop switches on at the cue; the warm ambient stays unchanged",
+        "hdri_hint": "indoor_warm",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "matte pale warm-grey (Paris grey) chalk-painted tabletop; paint without optical brighteners; no bare-wood distressing inside the play area",
+        "material_hint": "painted_wood",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_bar_steelblue",
+          "archetype": "block",
+          "description": "steel-blue milk-painted timber baton set into the tabletop",
+          "material_hint": "matte milk paint on pine, fine brush marks",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_bar_skyblue",
+          "archetype": "block",
+          "description": "sky-blue painted timber baton",
+          "material_hint": "matte milk paint on pine",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_bar_orange",
+          "archetype": "block",
+          "description": "orange painted timber baton",
+          "material_hint": "matte milk paint on pine",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_bar_teal",
+          "archetype": "block",
+          "description": "teal painted timber baton",
+          "material_hint": "matte milk paint on pine",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_bar_pink",
+          "archetype": "block",
+          "description": "deep-pink painted timber baton",
+          "material_hint": "matte milk paint on pine",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "keep pink, distinct from the red glow"
+        },
+        {
+          "element": "e_sector_steelblue",
+          "archetype": "tile",
+          "description": "steel-blue painted sector of the round combination dial",
+          "material_hint": "matte milk paint on birch ply",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "the dial is fixed (locked), it does not turn"
+        },
+        {
+          "element": "e_sector_skyblue",
+          "archetype": "tile",
+          "description": "sky-blue painted dial sector",
+          "material_hint": "matte milk paint on birch ply",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_sector_orange",
+          "archetype": "tile",
+          "description": "orange painted dial sector",
+          "material_hint": "matte milk paint on birch ply",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_point_steelblue",
+          "archetype": "stone_puck",
+          "description": "round steel-blue painted timber knob",
+          "material_hint": "matte milk paint, softly rounded edge",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_linework_black",
+          "archetype": "rod_rail",
+          "description": "black wrought-iron flat straps: axes with forged arrowhead finials and rivet-stud ticks, and strap frames nailed round each baton",
+          "material_hint": "matte black forged iron, hammered texture",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "finials follow the arrowhead mask"
+        },
+        {
+          "element": "e_pie_outline_black",
+          "archetype": "rod_rail",
+          "description": "black iron strap rim and spokes of the dial",
+          "material_hint": "matte black forged iron",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_point_rim_black",
+          "archetype": "ring_hoop",
+          "description": "black iron collar ring round each knob",
+          "material_hint": "matte black iron",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_text_black",
+          "archetype": "decal_paint",
+          "description": "black stencilled lettering and numerals painted on the tabletop",
+          "material_hint": "matte black stencil paint, slight stencil-bridge breaks",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "legible; stencil bridges must not break a digit's identity"
+        },
+        {
+          "element": "e_value_label_grey",
+          "archetype": "decal_print",
+          "description": "dark grey stamped figures on small tin tags nailed at each baton's head",
+          "material_hint": "dull pewter-grey tin plate",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_highlight_red",
+          "archetype": "decal_paint",
+          "description": "invisible UV-reactive paint round the answer, glowing red once the UV cue lamp switches on",
+          "material_hint": "clear UV-fluorescent paint, red emission under 365 nm",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "invisible in frames 0-14, not even a sheen. From frame 15 it glows on the mask, over the iron strap, the baton end, the tin tag and the neighbouring dial sectors, because it was brushed over all of them. No other surface fluoresces"
+        }
+      ],
+      "structure_map": "The black line work becomes forged iron straps with arrowhead finials and rivet-stud ticks. The pie outline becomes the dial's iron rim and spokes, and the point rims become iron collars.",
+      "dressing": [
+        "brass-cornered strongbox with a padlock at the right margin",
+        "stack of old leather-bound ledgers and an unlit oil lamp beyond the top edge",
+        "iron key ring and a magnifying glass at the lower margin",
+        "quill in a pewter inkwell at the left edge"
+      ],
+      "affordance": "Timber, iron and paint are fixed into the tabletop and nothing moves. Invisible UV-reactive paint is clear under warm light and fluoresces the instant a UV lamp switches on: the classic escape-room reveal. It was brushed over everything under the outline, so the glow lands on the strap and the neighbouring sectors just where the abstract border does.",
+      "answer_preservation": "Batons, dial sectors, knobs, straps and labels sit on their abstract footprints, so lengths, angles, heights and numbers are unchanged. The glowing paint occupies exactly the abstract border mask and only appears at frame 15, round the same item.",
+      "distinct_from": "The only venue/entertainment domain and the only one whose callout is fluorescence rather than projected light. Painted timber and forged iron under warm dim light, unlike G-158's cabaret stage gobo and G-134's LED bar top. No escape-room world in the ledger."
+    },
+    {
+      "index": 3,
+      "key": "g29_tech_minigolf_course",
+      "world": "indoor tech mini-golf hall",
+      "world_category": "sports_recreation",
+      "setting": "An indoor tech mini-golf venue. The course is built from felt putting lanes of different lengths running from a common tee rail, a round three-sector putting green, and blue balls resting in tee rings on a distance-marked practice pad. Printed hole signs and a course banner lie on the turf, and the ceiling projection-tracking rig throws the red target outline.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "dim venue lighting, cool white track spots on the course, dark surroundings, no coloured wash on the play area",
+        "hdri_hint": "indoor_dark",
+        "time": "night"
+      },
+      "ground": {
+        "description": "short-pile dark green putting turf between the course pieces",
+        "material_hint": "artificial_turf",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_bar_steelblue",
+          "archetype": "tile",
+          "description": "steel-blue felt putting lane",
+          "material_hint": "dense short-pile needle-felt carpet dyed steel blue",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_bar_skyblue",
+          "archetype": "tile",
+          "description": "sky-blue felt putting lane",
+          "material_hint": "needle-felt carpet",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_bar_orange",
+          "archetype": "tile",
+          "description": "orange felt putting lane",
+          "material_hint": "needle-felt carpet",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_bar_teal",
+          "archetype": "tile",
+          "description": "teal felt putting lane",
+          "material_hint": "needle-felt carpet",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_bar_pink",
+          "archetype": "tile",
+          "description": "deep-pink felt putting lane",
+          "material_hint": "needle-felt carpet",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "keep pink, distinct from the red target outline"
+        },
+        {
+          "element": "e_sector_steelblue",
+          "archetype": "tile",
+          "description": "steel-blue felt sector of the round putting green",
+          "material_hint": "needle-felt carpet",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_sector_skyblue",
+          "archetype": "tile",
+          "description": "sky-blue felt sector of the round green",
+          "material_hint": "needle-felt carpet",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_sector_orange",
+          "archetype": "tile",
+          "description": "orange felt sector of the round green",
+          "material_hint": "needle-felt carpet",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_point_steelblue",
+          "archetype": "ball",
+          "description": "blue mini-golf ball at rest in its tee ring",
+          "material_hint": "glossy blue urethane with dimples",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "at rest the whole clip"
+        },
+        {
+          "element": "e_linework_black",
+          "archetype": "rod_rail",
+          "description": "black rubber bumper rails: the tee rail along the x-axis, the distance rail along the y-axis with short marker posts as ticks and black arrow plates at the rail ends, and the rails bounding each lane",
+          "material_hint": "matte black moulded rubber",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "arrow plates follow the arrowhead mask"
+        },
+        {
+          "element": "e_pie_outline_black",
+          "archetype": "rod_rail",
+          "description": "black rubber rail round the green and along its sector dividers",
+          "material_hint": "matte black rubber",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_point_rim_black",
+          "archetype": "ring_hoop",
+          "description": "black rubber tee ring each ball sits in",
+          "material_hint": "matte black rubber",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": ""
+        },
+        {
+          "element": "e_text_black",
+          "archetype": "decal_print",
+          "description": "black-printed course banner, hole-name signs and distance plaques on white vinyl panels lying on the turf",
+          "material_hint": "matte white vinyl, black print",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "legible under the dim spots"
+        },
+        {
+          "element": "e_value_label_grey",
+          "archetype": "decal_print",
+          "description": "dark grey printed lane-length plaque at each lane head",
+          "material_hint": "matte white vinyl, dark grey print",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_highlight_red",
+          "archetype": "decal_paint",
+          "description": "red target outline thrown onto the course by the ceiling projection-tracking rig",
+          "material_hint": "projected red light: emission only, no geometry on the course",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "absent before frame 15. Drapes over the rubber rail, the lane end, the plaque and the neighbouring green sectors exactly on the mask; hollow; no halo"
+        }
+      ],
+      "structure_map": "The black line work becomes rubber bumper rails, marker posts and arrow plates. The pie outline becomes the round green's rail, and the point rims become tee rings.",
+      "dressing": [
+        "putter rack and a ball dispenser beyond the course's left edge",
+        "low black-painted plywood course border at the frame edges",
+        "bucket of spare white golf balls at the bottom margin",
+        "scorecard holder post at the top-right corner"
+      ],
+      "affordance": "Lanes, the green and the rails are fixed course pieces on a level floor, and a ball at rest in a tee ring stays put. Tracking-projector mini-golf venues light targets on the turf with no hardware on the course, and a cue switches on within a frame.",
+      "answer_preservation": "Lanes, green sectors, balls, rails and plaques are built on their abstract footprints, so lane lengths, sector angles, ball heights on the pad and the printed figures are unchanged. The projected outline covers exactly the abstract border mask from frame 15, round the same lane, sector or ball.",
+      "distinct_from": "The only sports domain and the only turf ground; dark venue lighting. Unlike billiards, air-hockey and bowling (O-15), nothing rolls. Unlike G-131's projection training floor and G-158's LED glass court, the chart is built from mini-golf course pieces, not marks on a hall floor."
+    },
+    {
+      "index": 4,
+      "key": "g29_parcel_locker_chart_wall",
+      "world": "parcel-locker wall where lit compartment columns form a bar chart",
+      "world_category": "warehouse_logistics",
+      "setting": "A white parcel-locker bank in a logistics hub shows its daily statistics as backlit translucent compartment doors, a round segmented status dial and indicator lamps, and red edge LEDs behind the white face light an outline around the requested extreme item.",
+      "camera": "top_down",
+      "lighting": {"mood": "neutral cool LED ceiling light in a quiet hub lobby, no glare on the doors", "hdri_hint": "indoor_warehouse", "time": "night, artificial"},
+      "ground": {"description": "matte white powder-coated locker face panel, uniform, no handles or labels inside the play area", "material_hint": "painted_steel_white_matte", "keep_colour": false},
+      "element_map": [
+        {"element": "e_bar_steelblue", "archetype": "tile", "description": "column of translucent compartment doors backlit steel blue", "material_hint": "frosted acrylic door with steady steel-blue backlight", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_bar_skyblue", "archetype": "tile", "description": "column of translucent compartment doors backlit sky blue", "material_hint": "frosted acrylic door with sky-blue backlight", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_bar_orange", "archetype": "tile", "description": "column of translucent compartment doors backlit orange", "material_hint": "frosted acrylic door with orange backlight", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_bar_teal", "archetype": "tile", "description": "column of translucent compartment doors backlit teal", "material_hint": "frosted acrylic door with teal backlight", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_bar_pink", "archetype": "tile", "description": "column of translucent compartment doors backlit deep pink", "material_hint": "frosted acrylic door with deep-pink backlight", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "keep pink, distinct from the red outline"},
+        {"element": "e_sector_steelblue", "archetype": "tile", "description": "steel-blue backlit segment of the round status dial", "material_hint": "frosted acrylic segment with steel-blue backlight", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "three segments fill one circle"},
+        {"element": "e_sector_skyblue", "archetype": "tile", "description": "sky-blue backlit dial segment", "material_hint": "frosted acrylic segment with sky-blue backlight", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_sector_orange", "archetype": "tile", "description": "orange backlit dial segment", "material_hint": "frosted acrylic segment with orange backlight", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_point_steelblue", "archetype": "emissive_light", "description": "small round steel-blue indicator lamp on the locker face", "material_hint": "steady steel-blue lens lamp", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_linework_black", "archetype": "rod_rail", "description": "black steel door-frame strips forming the axes with arrow-cut end plates, tick stubs and the frame round each door column", "material_hint": "matte black powder-coated steel", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "arrow plates follow the arrowhead mask exactly"},
+        {"element": "e_pie_outline_black", "archetype": "rod_rail", "description": "black steel bezel and spokes of the round status dial", "material_hint": "matte black powder-coated steel", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_point_rim_black", "archetype": "ring_hoop", "description": "black steel bezel ring round each indicator lamp", "material_hint": "matte black steel", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_text_black", "archetype": "decal_print", "description": "black screen-printed lettering and numbers on the white locker face", "material_hint": "matte black screen print", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "legible at native resolution"},
+        {"element": "e_value_label_grey", "archetype": "decal_print", "description": "dark grey screen-printed figures above each door column", "material_hint": "matte dark grey screen print", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_highlight_red", "archetype": "decal_paint", "description": "red outline glowing through the white face from edge LEDs behind it", "material_hint": "emissive saturated red diffused through white panel", "colour_rule": "keep_exact", "height_rule": "flat", "notes": "invisible when off, absent before frame 15, exactly on the recovered border mask, hollow"}
+      ],
+      "structure_map": "Black line work becomes black steel door-frame strips with arrow plates, the pie outline the dial's bezel and spokes, and point rims lamp bezels.",
+      "dressing": ["a grey parcel trolley beyond the locker bank edge", "a grey touchscreen kiosk outside the play area", "stacked brown parcels on the floor below the frame"],
+      "affordance": "The locker controller switches the red LEDs behind the diffusing face on within one frame, and nothing on the wall moves.",
+      "answer_preservation": "Every door column, dial segment, lamp, frame strip and label sits on its recovered footprint so the chart is unchanged, and the red glow follows exactly the recovered border mask from frame 15.",
+      "distinct_from": "The card's only logistics world and only vertical locker face, unlike the workshop table, harvest display, escape-room ledger and mini-golf hall."
+    }
+  ],
+  "plugin": {
+    "needed": true,
+    "reason": "Recovery, not archetypes. The frame-15 highlight covers answer-adjacent pixels: the black rim, 1.0-1.4k px of the answer bar's fill, value-label glyphs, and in 00001 8.2k px of the answer sector plus 3.9k px of its neighbours. Generic 'identical in every frame' static layers drop those pixels, turning them into vanish tracks that render as a seam round the answer in frames 0-14, a first-frame answer leak. The plugin must (1) build static layers from the pre-event frames 0-14 and paint the red track over them, and (2) group glyphs into text regions with the dark-grey value labels kept apart from black text. All archetypes used are standard (tile, block, coin_token, stone_puck, ball, rope_line, rod_rail, ring_hoop, groove, decal_paint, decal_print)."
+  },
+  "risks": [
+    "Callout colour: the evaluator locates the answer by the red outline, so it is keep_exact (AgX off). Projected/fluorescent red must stay saturated (R >> G,B) and must not clip toward pink or orange under warm light.",
+    "The red band is not a ground mark: in bar and pie samples 45-75% of it lies over the answer's rim and fill (and over neighbouring sectors in 00001). The decal must conform over the rendered tops of rails, strips and sectors. A decal placed at ground level under them loses the inner half of the band and, for the pie, the radii entirely.",
+    "Hollow outline: the engine must keep the hole of the highlight mask. A filled red rectangle or sector would hide the answer item.",
+    "00000's answer bar is deep pink (255,20,147) directly under the red outline. Keep_hue on the pink material and keep_exact on the red, with no glow or halo, or the pink bar and the outline merge for a colour detector.",
+    "First-frame leak: nothing may exist at the answer before frame 15. No unlit fixture, no visible paint sheen, no seam from occluded-pixel recovery. The plugin's occluded_static_layer requirement covers the last of these.",
+    "UV domain (index 2): the UV cue must not change any other surface. Chalk paint and dressing without optical brighteners, and the warm ambient held constant, or the whole ground shifts at frame 15.",
+    "Oblique cameras (indices 0, 2, 4) keep all answer-bearing geometry flat or low. Balls and knobs are the tallest items and must not shift their apparent footprint; scan head, projector body and lamp stay outside the frame.",
+    "Dark green turf (index 3) lowers the contrast of the black rails; the white vinyl panels carry all the text.",
+    "Deliberately no daylight-outdoor domain: every physical mechanism for an outline that appears within one frame without pre-existing hardware (projection, laser preview, UV reveal) is unreadable in direct sun.",
+    "Prompt quirks to leave alone: 00003 says 'week' for weekday bars; 00001 says 'rectangular border' but the abstract outline follows the sector; generator text overlaps ('Month' over 'Mar', 'Math Score (points)' over tick labels) are part of the frame."
+  ]
+}

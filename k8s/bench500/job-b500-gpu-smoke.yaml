@@ -1,0 +1,184 @@
+# bench500 Blender route -- one-shot GPU lane smoke (same pod template as job-b500-render.yaml).
+#
+# Proves, on one render-class GPU: nvidia-smi, the apt/pip runtime, the staged Blender tarball
+# (untar to local disk), Cycles on OptiX and CUDA (factory cube, 1024 px, 32 spp, 3 frames) with
+# a CPU reference frame, run_shard.py logging to the PVC, and the probe queue lane (a worker on an
+# isolated queue root under /outputs/bench500-blender/smoke/probe-lane with a stub engine, left
+# up for B500_SMOKE_WORKER_IDLE_MIN idle minutes so probe_client.py can round-trip a request).
+# Results: /outputs/bench500-blender/smoke/gpu-smoke-<utc>-<pod>/.
+#
+#   scripts/bench500/stage_src.sh --tag <tag>
+#   .venv/bin/python scripts/bench500/launch_job.py k8s/bench500/job-b500-gpu-smoke.yaml \
+#       --env B500_SRC=/outputs/bench500-blender/src-snapshots/<tag> --apply
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: b500-gpu-smoke
+  namespace: svcl-self-improve
+  labels:
+    app: bench500-blender
+    b500-role: gpu-smoke
+spec:
+  completions: 1
+  parallelism: 1
+  completionMode: Indexed
+  backoffLimitPerIndex: 0
+  activeDeadlineSeconds: 5400
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: bench500-blender
+        b500-role: gpu-smoke
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              # Known-bad hosts (check_manifests.BAD_HOSTS): uicnrp-fiona2 "failed to initialize
+              # NVML: Driver/library version mismatch"; nautilus-ext-gpu01.fullerton.edu (RTX 3090)
+              # rejects every pod with UnexpectedAdmissionError "GPU is lost" (2026-09-15 proof run,
+              # 3 of 3 attempts, which exhausts backoffLimitPerIndex).
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["uicnrp-fiona2.evl.uic.edu", "nautilus-ext-gpu01.fullerton.edu"]
+              # Fast RT-core render cards only -- the product allow-list check_manifests.py enforces
+              # (RENDER_GPU_PRODUCTS; label values read with `kubectl get nodes -L
+              # nvidia.com/gpu.product` on 2026-09-15).  Excluded on purpose: GTX 10-series, TITAN
+              # Xp/X, RTX 2080 Ti, Quadro Turing, Tesla T4/V100 (the 2026-09-14 smoke drew a GTX
+              # 1080 Ti: 5.6 s/frame for the 1024 px / 32 spp cube, 11 GB), MIG slices, the
+              # A100/H100/H200/GH200 quota lanes, and RTX PRO 6000 Blackwell (not validated with
+              # Blender 4.3.2's kernels; reserved nodes anyway).
+              - key: nvidia.com/gpu.product
+                operator: In
+                values:
+                - NVIDIA-GeForce-RTX-4090
+                - NVIDIA-L40S
+                - NVIDIA-L40
+                - NVIDIA-RTX-5000-Ada-Generation
+                - NVIDIA-GeForce-RTX-3090
+                - NVIDIA-RTX-A6000
+                - NVIDIA-A40
+                - NVIDIA-RTX-A5000
+                - NVIDIA-A10
+                - NVIDIA-L4
+      containers:
+      - name: render
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          echo "=== b500-gpu-smoke $(hostname) on ${NODE_NAME} ==="
+          nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
+          nvidia-smi -L
+          OUT="${B500_ROOT}/smoke/gpu-smoke-$(date -u +%Y%m%dT%H%M%SZ)-$(hostname)"
+          mkdir -p "${OUT}"
+          echo "B500_SMOKE_OUT_DIR ${OUT}"
+          export DEBIAN_FRONTEND=noninteractive
+          t0=$(date +%s)
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg libx11-6 libxi6 libxrender1 libxfixes3 libxxf86vm1 \
+            libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 xz-utils >/tmp/apt.log
+          echo "B500_TIMING apt_s=$(( $(date +%s) - t0 ))"
+          t0=$(date +%s)
+          pip install -q "opencv-python-headless==4.10.0.84"
+          python -c "import cv2, numpy; print('cv2', cv2.__version__, 'numpy', numpy.__version__)"
+          echo "B500_TIMING pip_s=$(( $(date +%s) - t0 ))"
+
+          # The staged snapshot is visible and its entry points import in this image.
+          cat "${B500_SRC}/STAGED.json"
+          python "${B500_SRC}/scripts/bench500/run_shard.py" --help >/dev/null
+          python "${B500_SRC}/scripts/bench500/probe_worker.py" --help >/dev/null
+          echo "B500_SNAPSHOT_OK ${B500_SRC}"
+
+          # Blender: ONE official tarball, staged once on the PVC by scripts/bench500/stage_blender.sh
+          # (sha256-verified against download.blender.org), unpacked to local disk per pod.  Never
+          # copy the unpacked PVC directory (5.6k small files, 394 s on CephFS) or download per pod.
+          if [ ! -f "${B500_BLENDER_TAR}" ]; then
+            echo "missing ${B500_BLENDER_TAR}: run scripts/bench500/stage_blender.sh" >&2
+            exit 2
+          fi
+          t0=$(date +%s)
+          mkdir -p /opt/blender
+          tar -xJf "${B500_BLENDER_TAR}" -C /opt/blender --strip-components=1
+          BLENDER=/opt/blender/blender
+          echo "B500_TIMING blender_untar_s=$(( $(date +%s) - t0 ))"
+          "${BLENDER}" --version >/tmp/blender-version.txt
+          sed -n 1p /tmp/blender-version.txt
+
+          # Cycles on OptiX and CUDA, 1024 px, 32 spp, 3 frames, plus a CPU reference frame.
+          rc=0
+          B500_SMOKE_OUT="${OUT}/report.json" B500_SMOKE_DIR=/tmp/b500-smoke \
+            B500_SMOKE_RES=1024 B500_SMOKE_SPP=32 B500_SMOKE_BACKENDS=OPTIX,CUDA \
+            "${BLENDER}" -b --python-exit-code 1 \
+            --python-expr "$(cat "${B500_SRC}/scripts/bench500/smoke/gpu_bench.py")" \
+            >"${OUT}/blender.log" 2>&1 || rc=$?
+          echo "blender exit ${rc}"
+          grep -E '^B500_SMOKE|Error|error' "${OUT}/blender.log" || true
+          cp /tmp/b500-smoke/*_0003.png /tmp/b500-smoke/cpu_0002.png "${OUT}/" 2>/dev/null || true
+
+          # run_shard.py on the cluster: a unit whose plan is missing is logged, the shard
+          # carries on, and the exit code is 3 (fail fraction 1.0 > 0.5).
+          cat >/tmp/smoke-units.json <<JSON
+          {"name": "smoke-shard", "units": [{"id": "SMOKE/00000/0", "stage": "render",
+            "family": "SMOKE", "sample": "00000", "domain_index": 0, "frames": 3, "cost": 1,
+            "plan": "${OUT}/no-such-plan.json", "render_dir": "${OUT}/render/0",
+            "gate": "${OUT}/gates/0.json", "state": "${OUT}/no-such-state.json"}]}
+          JSON
+          src=0
+          python "${B500_SRC}/scripts/bench500/run_shard.py" --units-file /tmp/smoke-units.json \
+            --src "${B500_SRC}" --root "${OUT}" --log-dir "${OUT}/logs" --blender "${BLENDER}" \
+            --require-gpu || src=$?
+          echo "B500_RUN_SHARD_EXIT ${src}"
+          cat "${OUT}/logs/smoke-shard.jsonl"
+
+          # Probe lane on an isolated queue root with a stub engine snapshot.
+          LANE="${B500_ROOT}/smoke/probe-lane"
+          STUB="${LANE}/src-snapshots/stub"
+          mkdir -p "${STUB}/scripts/bench500"
+          cp "${B500_SRC}/scripts/bench500/smoke/stub_engine.py" "${STUB}/scripts/bench500/blender_engine.py"
+          echo "B500_PROBE_WORKER_READY ${LANE}"
+          python "${B500_SRC}/scripts/bench500/probe_worker.py" --root "${LANE}" \
+            --blender "${BLENDER}" --device optix --threads 12 \
+            --idle-exit-min "${B500_SMOKE_WORKER_IDLE_MIN}" --poll-s 5
+          echo "=== SMOKE DONE blender=${rc} run_shard=${src} ==="
+        env:
+        - name: B500_SRC
+          value: /outputs/think-gen-src-blender500
+        - name: B500_ROOT
+          value: /outputs/bench500-blender
+        - name: B500_BLENDER_TAR
+          value: /outputs/bench500-blender/tools/blender-4.3.2-linux-x64.tar.xz
+        - name: B500_SMOKE_WORKER_IDLE_MIN
+          value: "10"
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        resources:
+          limits:
+            cpu: "12"
+            memory: 32Gi
+            nvidia.com/gpu: "1"
+            ephemeral-storage: 40Gi
+          requests:
+            cpu: "12"
+            memory: 32Gi
+            nvidia.com/gpu: "1"
+            ephemeral-storage: 16Gi
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: dev-shm
+          mountPath: /dev/shm
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: dev-shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 8Gi

@@ -1,0 +1,120 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-247",
+  "split": "Out-of-Domain_50",
+  "generator": "G-247_identify_chinese_character_data-generator",
+  "task": "Among scattered black glyphs (Latin letters, digits, punctuation) find the single Chinese character and draw a red circle around it.",
+  "reasoning_type": "script/category recognition + single-target marking",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {"id": "e_glyph_chinese", "abstract": "one black Chinese character (e.g. 新, 生, 下, 天, 金), ~25 px", "rgb_hint": [12, 12, 12], "shape_class": "text", "role": "text_label", "answer_bearing": true, "count": "1"},
+    {"id": "e_glyph_other", "abstract": "black Latin letters, digits and punctuation marks of similar size", "rgb_hint": [12, 12, 12], "shape_class": "text", "role": "text_label", "answer_bearing": true, "count": "3-6"},
+    {"id": "e_mark_ring", "abstract": "thin red circle around the Chinese character, drawn progressively as a sweeping arc until closed", "rgb_hint": [228, 36, 36], "shape_class": "ring|curve", "role": "annotation_answer", "answer_bearing": true, "count": "1"},
+    {"id": "e_background", "abstract": "uniform near-white background", "rgb_hint": [252, 252, 252], "shape_class": "region", "role": "background", "answer_bearing": false, "count": "1"}
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Glyphs never move; from about frame 10 a red arc starts below the Chinese character and sweeps around it until the circle closes, then holds.",
+  "recovery": {"generic_ok": true, "needs": [], "notes": "All glyphs are one black class, so glyph identity comes from shape masks, not colour; the red ring is a single appear track whose mask grows as an arc."},
+  "domains": [
+    {
+      "index": 0, "key": "g247_classroom_glyph_tiles",
+      "world": "language-school classroom desk with black wooden glyph tiles",
+      "world_category": "office_school",
+      "setting": "Thin black-painted wooden glyph tiles lie flat on a pale birch classroom desk under a slim overhead drawing-robot gantry.",
+      "camera": "top_down",
+      "lighting": {"mood": "bright classroom daylight", "hdri_hint": "indoor_daylight", "time": "day"},
+      "ground": {"description": "pale neutral birch laminate desk top", "material_hint": "wood", "keep_colour": false},
+      "element_map": [
+        {"element": "e_glyph_chinese", "archetype": "extruded_slab", "description": "thin black-painted wooden tile cut as a Chinese character", "material_hint": "matte black lacquered wood", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_glyph_other", "archetype": "extruded_slab", "description": "thin black-painted wooden tiles cut as letters, digits and marks", "material_hint": "matte black lacquered wood", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "red marker arc drawn on the desk sweeping around the Chinese character tile", "material_hint": "saturated red marker ink", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the desk top is the play area.",
+      "dressing": ["stack of workbooks beyond the desk edge", "whiteboard outside the frame"],
+      "affordance": "A desk-mounted pen-plotter robot on a slim gantry drives its red marker tip around the character tile, drawing the arc with no teacher present.",
+      "answer_preservation": "Tiles sit on the recovered glyph footprints and the ink follows the recovered ring track, so the circled tile is the Chinese character.",
+      "distinct_from": "Only classroom world in the card; unlike the tank wagon, sign shop, circuit board and game café it uses wooden tiles on a desk."
+    },
+    {
+      "index": 1, "key": "g247_tank_wagon_stencils",
+      "world": "pale railway tank-wagon roof with black stencilled glyphs",
+      "world_category": "transport_vehicle",
+      "setting": "The flat pale grey roof walkway plate of a railway tank wagon carries black stencilled glyphs and a ring of flush red LED marker lights.",
+      "camera": "top_down",
+      "lighting": {"mood": "flat overcast railyard daylight", "hdri_hint": "outdoor_overcast", "time": "day"},
+      "ground": {"description": "pale neutral grey painted steel roof plate", "material_hint": "painted_metal", "keep_colour": false},
+      "element_map": [
+        {"element": "e_glyph_chinese", "archetype": "decal_paint", "description": "black stencilled Chinese character on the roof plate", "material_hint": "matte black stencil paint", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_glyph_other", "archetype": "decal_paint", "description": "black stencilled letters, digits and marks", "material_hint": "matte black stencil paint", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "emissive_light", "description": "red LED marker lights switching on in sequence around the Chinese character", "material_hint": "emissive saturated red", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the roof plate is the play area.",
+      "dressing": ["hatch and handrail stanchions beyond the play area", "overhead catenary outside the frame"],
+      "affordance": "The flush LED ring is on a sequencing controller that lights its segments one after another when the wagon's inspection circuit powers up.",
+      "answer_preservation": "Stencils sit on the recovered glyph footprints and the LEDs follow the recovered ring track, so the circled stencil is the Chinese character.",
+      "distinct_from": "Only rail-vehicle world in the card; unlike the classroom, sign shop, circuit board and game café it uses stencils on a tank wagon."
+    },
+    {
+      "index": 2,
+      "key": "g247_sign_shop_window",
+      "world": "sign shop window with vinyl letters and an addressable red LED halo",
+      "world_category": "retail_market",
+      "setting": "A white acrylic display panel in a sign shop window carries black vinyl glyphs and a hidden red LED strip ring behind one character.",
+      "camera": "top_down",
+      "lighting": {"mood": "warm evening shop lights", "hdri_hint": "indoor_shop", "time": "evening"},
+      "ground": {"description": "matte white acrylic display panel", "material_hint": "plastic", "keep_colour": false},
+      "element_map": [
+        {"element": "e_glyph_chinese", "archetype": "decal_print", "description": "black cut-vinyl Chinese character", "material_hint": "matte black vinyl", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_glyph_other", "archetype": "decal_print", "description": "black cut-vinyl letters, digits and marks", "material_hint": "matte black vinyl", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "emissive_light", "description": "red LED strip ring glowing through the acrylic, pixels lighting in sequence", "material_hint": "emissive red diffused through acrylic", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the panel is the play area.",
+      "dressing": ["vinyl rolls on a rack beyond the panel", "price card stand outside the play area"],
+      "affordance": "Addressable LEDs light pixel by pixel under a controller, drawing the red ring progressively.",
+      "answer_preservation": "Vinyl glyphs keep recovered masks and the lit LED arc follows the recovered growing ring.",
+      "distinct_from": "Only shop-window world here; not G-138's homeware window display."
+    },
+    {
+      "index": 3,
+      "key": "g247_white_pcb_ledring",
+      "world": "white-soldermask circuit board with a sequential red LED ring",
+      "world_category": "electronics_tech",
+      "setting": "A white PCB under test carries black silkscreen legends and a ring of tiny red SMD LEDs around one legend lights in sequence.",
+      "camera": "oblique_low",
+      "lighting": {"mood": "cool bench LED panel", "hdri_hint": "indoor_lab", "time": "day, artificial"},
+      "ground": {"description": "gloss white solder mask board", "material_hint": "plastic", "keep_colour": false},
+      "element_map": [
+        {"element": "e_glyph_chinese", "archetype": "decal_print", "description": "black silkscreen Chinese character legend", "material_hint": "matte black silkscreen ink", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_glyph_other", "archetype": "decal_print", "description": "black silkscreen letters, digits and symbols", "material_hint": "matte black silkscreen ink", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "emissive_light", "description": "circle of red 0402 LEDs switching on in order", "material_hint": "emissive saturated red", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the board face is the play area.",
+      "dressing": ["test probes clipped at the board edge", "ribbon cable leaving the frame"],
+      "affordance": "Firmware drives the LEDs one at a time, so the ring grows progressively with nothing moving.",
+      "answer_preservation": "Silkscreen glyphs keep recovered masks and lit LEDs follow the recovered arc growth.",
+      "distinct_from": "Only circuit-board world here; unlike O-15 pcb_shield_can it is a legend board with an LED ring."
+    },
+    {
+      "index": 4, "key": "g247_game_cafe_neon_wall",
+      "world": "board-game café wall of black letter tiles with a red neon circle",
+      "world_category": "hospitality_venue",
+      "setting": "Black resin letter tiles are fixed flat to a pale cream painted wall in a board-game café, with a red LED neon-flex circle mounted around one character.",
+      "camera": "top_down",
+      "lighting": {"mood": "warm café ambient light", "hdri_hint": "indoor_warm", "time": "evening"},
+      "ground": {"description": "pale neutral cream matte painted wall", "material_hint": "plaster", "keep_colour": false},
+      "element_map": [
+        {"element": "e_glyph_chinese", "archetype": "extruded_slab", "description": "thin black resin tile cut as a Chinese character", "material_hint": "matte black resin", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_glyph_other", "archetype": "extruded_slab", "description": "thin black resin tiles cut as letters, digits and marks", "material_hint": "matte black resin", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "emissive_light", "description": "red LED neon-flex tube lighting progressively around the Chinese character", "material_hint": "emissive saturated red neon-flex", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the wall panel is the play area.",
+      "dressing": ["shelf of board-game boxes below the play area", "pendant lamp outside the frame"],
+      "affordance": "The neon-flex tube has addressable segments on an opening-time controller that light them in sequence, so the circle grows without staff.",
+      "answer_preservation": "Tiles sit on the recovered glyph footprints and the tube follows the recovered ring track, so the circled tile is the Chinese character.",
+      "distinct_from": "Only hospitality world in the card; unlike the classroom, tank wagon, sign shop and circuit board it uses a café wall display."
+    }
+  ],
+  "plugin": {"needed": false, "reason": ""},
+  "risks": ["Glyph strokes are thin; decals must be rendered at a resolution that keeps the Chinese character recognisable.", "Red must stay saturated (R >> G,B) under warm or night lighting for a red-keyed evaluator.", "Emissive bloom must not smear into the glyph or close the gap.", "Oblique cameras must not distort glyph shapes enough to change identity."]
+}

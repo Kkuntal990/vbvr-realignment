@@ -1,0 +1,619 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-21",
+ "split": "In-Domain_50",
+ "generator": "O-21_construction_blueprint_data-generator",
+ "task": "Choose which of four numbered candidate polyominoes exactly matches the dashed gap in a blue square-cell structure, then move it into the gap.",
+ "reasoning_type": "shape matching (polyomino fit)",
+ "tier": "T2",
+ "view": "top_down",
+ "dynamics": "Panels are tested in turn (orange frame, lavender overlay) and marked pink X or green check; a copy of the chosen piece then slides into the gap, turns green and the dashed outline vanishes.",
+ "recovery": {
+  "generic_ok": false,
+  "needs": [
+   "same-colour split of structure, pieces and mover",
+   "mover recolour kept on one track"
+  ],
+  "notes": "Split the moving copy from same-blue pieces by motion."
+ },
+ "elements": [
+  {
+   "id": "e_structure",
+   "abstract": "blue square cells forming the structure",
+   "rgb_hint": [
+    60,
+    132,
+    180
+   ],
+   "shape_class": "square|polygon",
+   "role": "structure",
+   "answer_bearing": true,
+   "count": "8-14 cells"
+  },
+  {
+   "id": "e_gap_outline",
+   "abstract": "red dashed outlines of the gap cells, gone once filled",
+   "rgb_hint": [
+    236,
+    90,
+    90
+   ],
+   "shape_class": "square|polyline",
+   "role": "vanishing",
+   "answer_bearing": false,
+   "count": "2-3 cells"
+  },
+  {
+   "id": "e_trial_overlay",
+   "abstract": "translucent lavender cells briefly over the gap",
+   "rgb_hint": [
+    176,
+    160,
+    210
+   ],
+   "shape_class": "square",
+   "role": "annotation_info",
+   "answer_bearing": false,
+   "count": "0-3 cells"
+  },
+  {
+   "id": "e_candidate_panel",
+   "abstract": "grey square panel turning pink (rejected) or green (chosen)",
+   "rgb_hint": [
+    [
+     228,
+     228,
+     228
+    ],
+    [
+     252,
+     220,
+     220
+    ],
+    [
+     200,
+     250,
+     200
+    ]
+   ],
+   "shape_class": "square",
+   "role": "recolouring",
+   "answer_bearing": true,
+   "count": "4"
+  },
+  {
+   "id": "e_panel_number",
+   "abstract": "grey digit 1-4 in each panel corner",
+   "rgb_hint": [
+    120,
+    120,
+    120
+   ],
+   "shape_class": "text",
+   "role": "text_label",
+   "answer_bearing": false,
+   "count": "4"
+  },
+  {
+   "id": "e_candidate_piece",
+   "abstract": "blue 2-4 cell polyomino in each panel",
+   "rgb_hint": [
+    60,
+    132,
+    180
+   ],
+   "shape_class": "polygon|rect|square",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "4"
+  },
+  {
+   "id": "e_test_frame",
+   "abstract": "orange outline on the panel under test",
+   "rgb_hint": [
+    240,
+    180,
+    90
+   ],
+   "shape_class": "square",
+   "role": "annotation_info",
+   "answer_bearing": false,
+   "count": "0-1"
+  },
+  {
+   "id": "e_verdict_mark",
+   "abstract": "red X or green check in a panel corner",
+   "rgb_hint": [
+    [
+     210,
+     80,
+     80
+    ],
+    [
+     90,
+     190,
+     90
+    ]
+   ],
+   "shape_class": "polyline",
+   "role": "annotation_answer",
+   "answer_bearing": true,
+   "count": "1-4"
+  },
+  {
+   "id": "e_moving_piece",
+   "abstract": "blue copy of the chosen piece that slides into the gap and turns green",
+   "rgb_hint": [
+    [
+     60,
+     132,
+     180
+    ],
+    [
+     100,
+     200,
+     100
+    ]
+   ],
+   "shape_class": "polygon|rect|square",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "near-white field with a pale grey strip",
+   "rgb_hint": [
+    242,
+    244,
+    242
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "domains": [
+  {
+   "index": 0,
+   "key": "o21_oldtown_sett_patch",
+   "world": "cobbled old-town street with a missing sett patch and a paving crew",
+   "world_category": "urban_street",
+   "setting": "A bed of blue slate setts has a missing patch and four numbered sample trays wait on a pale bedding strip beside it.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft overcast daylight",
+    "hdri_hint": "outdoor_city_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale limestone-dust bedding layer",
+    "material_hint": "pale limestone grit",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_structure",
+     "archetype": "block",
+     "description": "laid blue slate square setts",
+     "material_hint": "blue slate",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_gap_outline",
+     "archetype": "decal_paint",
+     "description": "red dashed laser guide marks around the missing setts that switch off once filled",
+     "material_hint": "projected red light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_trial_overlay",
+     "archetype": "decal_paint",
+     "description": "translucent lavender cells projected over the gap by the setting machine",
+     "material_hint": "projected lavender light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_candidate_panel",
+     "archetype": "tile",
+     "description": "backlit sample tray glowing grey, pink or green",
+     "material_hint": "frosted polymer",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_panel_number",
+     "archetype": "decal_print",
+     "description": "grey stencilled tray number",
+     "material_hint": "printed ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_candidate_piece",
+     "archetype": "block",
+     "description": "sample sett cluster on its tray",
+     "material_hint": "blue slate",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_test_frame",
+     "archetype": "emissive_light",
+     "description": "orange LED edge strip lit on the tray under test",
+     "material_hint": "emissive orange",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_verdict_mark",
+     "archetype": "decal_print",
+     "description": "red X or green tick on the tray's status display",
+     "material_hint": "emissive display",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "stock sett cluster slid in by the vacuum setting head, then lit green by its guide lamp",
+     "material_hint": "blue slate",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "The laid setts are the structure.",
+   "dressing": [
+    "paving crew and wheelbarrows standing beyond the frame edge"
+   ],
+   "affordance": "A vacuum sett-setting machine tests trays in turn with its projector and slides a stock cluster into the gap.",
+   "answer_preservation": "Recovered footprints and timing are kept, so the filled gap is the abstract answer.",
+   "distinct_from": "A cobbled old-town street, unlike the battery, palletiser, mushroom and puzzle domains."
+  },
+  {
+   "index": 1,
+   "key": "o21_battery_module_station",
+   "world": "battery pack assembly station fitting cell modules",
+   "world_category": "electronics_tech",
+   "setting": "A pack frame of blue cell modules has an empty bay and four numbered module trays sit in a rack below.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool bright factory LEDs",
+    "hdri_hint": "indoor_industrial",
+    "time": "day shift"
+   },
+   "ground": {
+    "description": "white ESD-safe work surface",
+    "material_hint": "white laminate",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_structure",
+     "archetype": "block",
+     "description": "blue-wrapped prismatic modules in the pack",
+     "material_hint": "blue PET wrap",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_candidate_panel",
+     "archetype": "tile",
+     "description": "backlit tray glowing grey, pink or green",
+     "material_hint": "frosted acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_candidate_piece",
+     "archetype": "block",
+     "description": "reference module group in the tray",
+     "material_hint": "blue PET wrap",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_verdict_mark",
+     "archetype": "decal_print",
+     "description": "red X or green tick on its status display",
+     "material_hint": "emissive display",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "magazine module group seated by the gripper, lid LEDs turning green",
+     "material_hint": "translucent blue lid",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "Seated modules are the structure.",
+   "dressing": [
+    "torque driver on a balancer"
+   ],
+   "affordance": "A gantry gripper seats a magazine module group.",
+   "answer_preservation": "Recovered footprints and timing are kept, so the filled gap is the answer.",
+   "distinct_from": "Unique category, ground and lighting within this card."
+  },
+  {
+   "index": 2,
+   "key": "o21_crate_palletiser_night",
+   "world": "robot palletiser completing a crate layer on the night shift",
+   "world_category": "warehouse_logistics",
+   "setting": "A pallet layer of blue crates has a missing cluster and four numbered pick stations sit on a roller strip.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "cool LED high-bay light at night",
+    "hdri_hint": "warehouse_night",
+    "time": "night"
+   },
+   "ground": {
+    "description": "white epoxy warehouse floor",
+    "material_hint": "white epoxy",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_structure",
+     "archetype": "block",
+     "description": "blue plastic crates in the layer",
+     "material_hint": "blue HDPE",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_candidate_panel",
+     "archetype": "tile",
+     "description": "backlit plate glowing grey, pink or green",
+     "material_hint": "backlit polymer",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_candidate_piece",
+     "archetype": "block",
+     "description": "sample crate cluster on the station",
+     "material_hint": "blue HDPE",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_verdict_mark",
+     "archetype": "decal_print",
+     "description": "red X or green tick on its status display",
+     "material_hint": "emissive display",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "buffered crate cluster placed by the gantry, then lit green",
+     "material_hint": "blue HDPE",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "The crate layer is the structure.",
+   "dressing": [
+    "stretch-wrap stand beyond the cell"
+   ],
+   "affordance": "A gantry palletiser picks a buffered cluster under the chosen station and places it.",
+   "answer_preservation": "Recovered footprints and timing are kept, so the filled gap is the answer.",
+   "distinct_from": "Unique category, ground and lighting within this card."
+  },
+  {
+   "index": 3,
+   "key": "o21_mushroom_substrate_shelf",
+   "world": "mushroom-farm shelf of polyomino substrate blocks",
+   "world_category": "garden_farm",
+   "setting": "Blue-wrapped substrate blocks fill a grow shelf with a missing patch and four numbered sample trays sit on the shelf edge.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "dim cool grow-room LED light",
+    "hdri_hint": "indoor_greenhouse",
+    "time": "night"
+   },
+   "ground": {
+    "description": "white plastic shelf liner",
+    "material_hint": "white polypropylene sheet",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_structure",
+     "archetype": "block",
+     "description": "blue film-wrapped square substrate blocks",
+     "material_hint": "blue polyethylene film over substrate",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_gap_outline",
+     "archetype": "decal_paint",
+     "description": "red dashed guide light around the empty cells that switches off once filled",
+     "material_hint": "projected red light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_trial_overlay",
+     "archetype": "decal_paint",
+     "description": "translucent lavender cells projected over the gap by the shelf robot",
+     "material_hint": "projected lavender light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_candidate_panel",
+     "archetype": "tile",
+     "description": "backlit sample tray glowing grey, pink or green",
+     "material_hint": "frosted acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_panel_number",
+     "archetype": "decal_print",
+     "description": "grey printed tray number",
+     "material_hint": "printed ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_candidate_piece",
+     "archetype": "block",
+     "description": "sample block cluster on its tray",
+     "material_hint": "blue polyethylene film over substrate",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_test_frame",
+     "archetype": "emissive_light",
+     "description": "orange LED edge strip lit on the tray under test",
+     "material_hint": "emissive orange",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_verdict_mark",
+     "archetype": "decal_print",
+     "description": "red X or green tick on the tray's status display",
+     "material_hint": "emissive display",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "block cluster slid in by the shelf robot's suction gripper, then lit green by the grow-check lamp",
+     "material_hint": "blue polyethylene film over substrate",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "The seated substrate blocks are the structure.",
+   "dressing": [
+    "misting pipes along the shelf edge beyond the play area"
+   ],
+   "affordance": "A rail-mounted shelf robot tests each tray with its projector and pushes the matching block cluster into the gap.",
+   "answer_preservation": "Recovered footprints and timing are kept, so the filled gap is the abstract answer.",
+   "distinct_from": "A mushroom grow room, unlike the other four domains."
+  },
+  {
+   "index": 4,
+   "key": "o21_cafe_pentomino_tray",
+   "world": "wooden pentomino puzzle tray on a café table",
+   "world_category": "toys_games",
+   "setting": "A self-solving display puzzle of blue wooden squares has a missing patch and four numbered backlit cards lie beside it on a café table.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "warm daylight through a café window",
+    "hdri_hint": "indoor_cafe",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white honed marble café tabletop",
+    "material_hint": "white marble",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_structure",
+     "archetype": "block",
+     "description": "blue-painted wooden puzzle squares",
+     "material_hint": "painted beech",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_gap_outline",
+     "archetype": "decal_paint",
+     "description": "red dashed LED outline under the frosted tray floor that switches off once filled",
+     "material_hint": "emissive red under frosted acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_trial_overlay",
+     "archetype": "decal_paint",
+     "description": "translucent lavender cells lit under the tray floor during a trial",
+     "material_hint": "emissive lavender under frosted acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_candidate_panel",
+     "archetype": "tile",
+     "description": "backlit candidate card glowing grey, pink or green",
+     "material_hint": "frosted acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_panel_number",
+     "archetype": "decal_print",
+     "description": "grey printed card number",
+     "material_hint": "printed ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_candidate_piece",
+     "archetype": "block",
+     "description": "blue wooden candidate piece on its card",
+     "material_hint": "painted beech",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_test_frame",
+     "archetype": "emissive_light",
+     "description": "orange LED edge glow on the card under test",
+     "material_hint": "emissive orange",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_verdict_mark",
+     "archetype": "decal_print",
+     "description": "red X or green tick lit in the card corner",
+     "material_hint": "emissive display",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_moving_piece",
+     "archetype": "block",
+     "description": "steel-cored wooden piece dragged into the gap by a hidden magnet plotter, then lit green from below",
+     "material_hint": "painted beech over frosted acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    }
+   ],
+   "structure_map": "The placed wooden squares are the structure.",
+   "dressing": [
+    "coffee cup and saucer on the table outside the play area"
+   ],
+   "affordance": "A magnet plotter under the table lights each card in turn and slides the steel-cored matching piece into the gap.",
+   "answer_preservation": "Recovered footprints and timing are kept, so the filled gap is the abstract answer.",
+   "distinct_from": "A café puzzle toy, unlike the other four domains."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Mover, candidates and structure share one blue, so tracks may merge unless split by motion.",
+  "A gripper or head must not occlude the mover footprint.",
+  "Pink, green, lavender and orange lights must stay distinct and the tiny digits legible."
+ ]
+}

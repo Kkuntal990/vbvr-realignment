@@ -1,0 +1,437 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "G-250",
+ "split": "Out-of-Domain_50",
+ "generator": "G-250_color_triple_intersection_red_data-generator",
+ "task": "In a three-circle Venn diagram drawn as thin black outlines, colour red exactly the region inside all three circles.",
+ "reasoning_type": "set intersection / region identification",
+ "tier": "T3",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_circle_outline",
+   "abstract": "thin black circle outline, three per sample with differing radii, mutually overlapping",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "ring",
+   "role": "structure",
+   "answer_bearing": true,
+   "count": "3"
+  },
+  {
+   "id": "e_triple_region",
+   "abstract": "curved-triangle region common to all three circles, filling uniformly from pale pink to saturated red",
+   "rgb_hint": [
+    252,
+    0,
+    0
+   ],
+   "shape_class": "region",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "uniform near-white background",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "The circles never move; from about frame 10 the triple-intersection region fills uniformly with red, pale at first and saturated by the last frames, bounded exactly by the three arcs.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "The red region is one appear track with an opacity ramp whose mask is bounded by the black arcs; circles are static ring layers that stay drawn over the fill."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "g250_hoop_light_table",
+   "world": "classroom light table with three black embroidery hoops and an LCD colour mask",
+   "world_category": "office_school",
+   "setting": "Three thin black hoops lie overlapping on a white light table whose built-in LCD mask tints the shared region red for a sets lesson.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool classroom fluorescent light",
+    "hdri_hint": "indoor_office",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte white opal acrylic light-table top, softly lit",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle_outline",
+     "archetype": "ring_hoop",
+     "description": "thin black-lacquered wooden embroidery hoop lying flat",
+     "material_hint": "black lacquered beech",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_triple_region",
+     "archetype": "decal_print",
+     "description": "red-tinted region shown by the LCD mask under the acrylic",
+     "material_hint": "emissive red through opal acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The three hoops are the only structure.",
+   "dressing": [
+    "sorting cards stacked beyond the table edge",
+    "whiteboard in the background"
+   ],
+   "affordance": "An LCD layer under the acrylic can tint any region and ramp its opacity smoothly, so the red fades in with nothing moving.",
+   "answer_preservation": "Hoops lie on the recovered circle outlines and the tinted mask is the recovered triple region with its opacity ramp.",
+   "distinct_from": "Only classroom world here; not G-39's projector maths table, as the colour comes from an LCD panel under hoops."
+  },
+  {
+   "index": 1,
+   "key": "g250_fluidics_gasket_plate",
+   "world": "fluidics test plate with three overlapping black O-ring gaskets on a pale light plate",
+   "world_category": "lab_science",
+   "setting": "A clear microfluidic test chip sits on a white LED light plate with three overlapping thin black gasket rings bonded inside it, and red dye pumped through a port under the chip fills only the chamber shared by all three rings.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool bright lab light with the light plate glowing evenly from below",
+    "hdri_hint": "indoor_lab",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "evenly lit matte white opal light plate seen through the clear chip",
+    "material_hint": "acrylic_opal_backlit",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle_outline",
+     "archetype": "ring_hoop",
+     "description": "thin flat black elastomer gasket ring bonded between the chip layers, crossing the other rings where they overlap",
+     "material_hint": "matte black nitrile rubber",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_triple_region",
+     "archetype": "liquid_fill",
+     "description": "thin layer of red dye flooding the curved-triangle chamber walled by the three gaskets",
+     "material_hint": "translucent saturated red aqueous dye",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The three gasket rings wall off the chip's chambers, so the triple-overlap chamber is sealed from its neighbours.",
+   "dressing": [
+    "a syringe pump and grey tubing beyond the plate edge",
+    "a pipette rack outside the play area"
+   ],
+   "affordance": "A syringe pump pushes dye slowly through a port into the sealed triple-overlap chamber, so it fills uniformly from pale to saturated red while the gaskets stop it spreading.",
+   "answer_preservation": "The gaskets follow the recovered circle outlines and the dye occupies exactly the recovered triple-intersection mask with its opacity ramp.",
+   "distinct_from": "Only laboratory world here, unlike the classroom light table, silk-painting frame, shower floor and jeweller's vitrine."
+  },
+  {
+   "index": 2,
+   "key": "g250_silk_gutta_frame",
+   "world": "silk-painting frame with gutta-resist circles",
+   "world_category": "arts_crafts",
+   "setting": "White silk stretched on a frame bears three black gutta-resist circle lines, and red dye wicked in from a hidden felt wick fills only the shared region.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm studio lamp",
+    "hdri_hint": "indoor_studio",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "bright white habotai silk pulled taut",
+    "material_hint": "fabric",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle_outline",
+     "archetype": "decal_paint",
+     "description": "thin black gutta-resist line",
+     "material_hint": "glossy black gutta resist",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_triple_region",
+     "archetype": "decal_paint",
+     "description": "red silk dye spreading through the resist-bounded region",
+     "material_hint": "saturated red silk dye",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The gutta lines are the only structure and they wall in the dye.",
+   "dressing": [
+    "dye jars on the table beyond the frame",
+    "brushes in a cup outside the silk"
+   ],
+   "affordance": "Silk dye wicks and saturates within gutta boundaries, so colour deepens across the enclosed region and stops at the lines.",
+   "answer_preservation": "Gutta lines sit on recovered circles and the dye covers exactly the recovered triple region, deepening on schedule.",
+   "distinct_from": "Only textile-dye world here; not G-247's embroidery sampler or the quilting tables."
+  },
+  {
+   "index": 3,
+   "key": "g250_thermochromic_shower",
+   "world": "thermochromic shower floor panel with inlaid black rings",
+   "world_category": "domestic_indoor",
+   "setting": "A white thermochromic shower tray has three inlaid black rings, and a heating loop under the shared region warms it until it turns red.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "dim night bathroom light",
+    "hdri_hint": "indoor_home_night",
+    "time": "night"
+   },
+   "ground": {
+    "description": "gloss white acrylic shower tray",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle_outline",
+     "archetype": "groove",
+     "description": "thin inlaid black resin ring",
+     "material_hint": "black epoxy inlay",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_triple_region",
+     "archetype": "decal_paint",
+     "description": "thermochromic zone turning red as it warms",
+     "material_hint": "red leuco thermochromic coating",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The inlaid rings are the only structure.",
+   "dressing": [
+    "drain grate outside the rings",
+    "towel on a rail beyond the tray"
+   ],
+   "affordance": "A heating loop shaped to the region warms the coating evenly, and thermochromic colour develops gradually with temperature.",
+   "answer_preservation": "Rings match recovered circles and the coloured zone is the recovered triple region with its ramp.",
+   "distinct_from": "Only bathroom here; not G-3's walk-in shower, which has no inlays or colour change."
+  },
+  {
+   "index": 4,
+   "key": "g250_bangle_vitrine",
+   "world": "jeweller's vitrine with three black steel bangles on a backlit opal plinth",
+   "world_category": "retail_market",
+   "setting": "Three large black steel bangles overlap on a white opal glass plinth, and a dimmed red LED cell under the shared region brightens.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "warm boutique spotlights",
+    "hdri_hint": "indoor_shop",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "white opal glass plinth top",
+    "material_hint": "glass",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle_outline",
+     "archetype": "ring_hoop",
+     "description": "thin black blackened-steel bangle lying flat",
+     "material_hint": "satin blackened steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_triple_region",
+     "archetype": "emissive_light",
+     "description": "red light cell glowing through the opal glass in the shared region",
+     "material_hint": "emissive red diffused through opal glass",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The bangles are the only structure.",
+   "dressing": [
+    "velvet ring trays beyond the plinth",
+    "price card outside the play area"
+   ],
+   "affordance": "A masked LED cell under the glass ramps up on a dimmer, so the red region fades in without anything moving.",
+   "answer_preservation": "Bangles lie on recovered circles and the lit cell is masked to the recovered triple region.",
+   "distinct_from": "Only jewellery retail world here; not G-134's soap boutique table."
+  },
+  {
+   "index": 5,
+   "key": "g250_epaper_venn_panel",
+   "world": "electronics QA bay testing a large red-and-white electrophoretic panel",
+   "world_category": "electronics_tech",
+   "setting": "Three thin black registration circles are screen-printed flush on the matte white front sheet of a red-and-white e-paper panel under test; the addressed segment covering their common overlap darkens to full red.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white LED bench light, fully diffused, no glare or coloured bounce",
+    "hdri_hint": "studio_neutral_cool",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte near-white e-paper front sheet, rigid, perfectly planar, grainless at pixel scale (neutral L* ~91, chroma <3)",
+    "material_hint": "matte electrophoretic display film",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle_outline",
+     "archetype": "decal_print",
+     "description": "thin matte black line screen-printed flush into the panel face, zero relief",
+     "material_hint": "matte black screen ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_triple_region",
+     "archetype": "decal_print",
+     "description": "addressed panel segment whose red pigment rises to the surface, pale pink to saturated red",
+     "material_hint": "matte red electrophoretic pigment",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "tile",
+     "description": "the unaddressed white panel field around the circles",
+     "material_hint": "matte white electrophoretic film",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The three printed circles are the only structure; the panel face is otherwise featureless.",
+   "dressing": [],
+   "affordance": "An electric field drives red pigment particles to the viewing surface of the addressed segment, so the region deepens in place; the segment electrode edge is a hard boundary and nothing moves or glows.",
+   "answer_preservation": "Printed lines lie exactly on the recovered circle outlines and the addressed segment is exactly the recovered triple-intersection mask, deepening on its recovered opacity ramp.",
+   "distinct_from": "Reflective pigment migration under an electric field, not the LCD backlight of 0, the pumped dye of 1, the wicking dye of 2, the heat of 3 or the lit cell of 4; the only electronics world here."
+  },
+  {
+   "index": 6,
+   "key": "g250_radiochromic_qa_film",
+   "world": "radiotherapy QA couch with self-developing radiochromic film",
+   "world_category": "medical_care",
+   "setting": "A sheet of near-white radiochromic film lies flat on a matte QA plate carrying three thin black printed registration circles; a collimated beam from beneath, shaped to their common overlap, develops that region from pale pink to deep red.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white clinical LED, fully diffused, no warm cast",
+    "hdri_hint": "indoor_clinic_cool",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte near-white radiochromic film bonded flat to a rigid QA plate, uniform and grainless (neutral L* ~89, chroma <4)",
+    "material_hint": "matte polyester dosimetry film",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle_outline",
+     "archetype": "decal_print",
+     "description": "thin matte black registration circle printed on the film surface, zero relief",
+     "material_hint": "matte black pigment ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_triple_region",
+     "archetype": "decal_paint",
+     "description": "film region self-developing to saturated red as dose accumulates, edge set by the collimator jaw",
+     "material_hint": "self-developing radiochromic dye, matte",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "tile",
+     "description": "undosed near-white film field around the circles",
+     "material_hint": "matte polyester film",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The printed registration circles are the only structure; the film is otherwise blank.",
+   "dressing": [],
+   "affordance": "A collimator under the couch masks an invisible beam upward through the plate; absorbed dose polymerises the film dye in place, deepening pale pink to red with nothing above the film and nothing in motion.",
+   "answer_preservation": "Printed circles sit on the recovered outlines and the dosed area is exactly the recovered triple-intersection mask, darkening on its recovered ramp.",
+   "distinct_from": "Radiation-dose self-development with the source below the plate, unlike the backlight, pumped dye, wicking dye, heat or lit cell of 0-4; the only medical world here."
+  },
+  {
+   "index": 7,
+   "key": "g250_humidity_screed_bay",
+   "world": "floor-drying test bay with a humidity-indicating screed panel",
+   "world_category": "construction_site",
+   "setting": "Three thin black snap-line circles are ruled on a pale steel-trowelled screed test panel coated with a humidity-indicating pigment; a capillary mat cut to their common overlap raises moisture through the slab so that region turns pale pink then saturated red.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white site LED, fully diffused, no colour cast",
+    "hdri_hint": "indoor_soft_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "pale matte cement screed, steel-trowelled to a uniform closed finish with no aggregate or grain at pixel scale (neutral L* ~86, chroma <4)",
+    "material_hint": "matte cement screed",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_circle_outline",
+     "archetype": "decal_paint",
+     "description": "thin matte black snap-line ink ruled flat onto the screed, zero relief",
+     "material_hint": "matte black marking ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_triple_region",
+     "archetype": "decal_paint",
+     "description": "humidity-indicator pigment turning saturated red where the mat wets the slab, no free liquid on the surface",
+     "material_hint": "matte hygrochromic pigment",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "tile",
+     "description": "dry pale screed field around the circles",
+     "material_hint": "matte cement screed",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The ruled circles are the only structure; the screed panel is otherwise plain.",
+   "dressing": [],
+   "affordance": "A capillary mat beneath the panel, cut exactly to the shared region, raises moisture through the slab; the indicator pigment darkens in place and stops at the mat's cut edge, with no visible liquid and nothing moving.",
+   "answer_preservation": "Ruled circles follow the recovered outlines and the wetted indicator area is exactly the recovered triple-intersection mask with its opacity ramp.",
+   "distinct_from": "Moisture-driven indicator chemistry from below, not backlighting, pumped dye, wicking dye, surface heat or a lit cell; the only construction world here."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Fill must stop exactly at the arcs; emissive bleed or dye feathering past a line changes the region.",
+  "Red must be saturated at the end for a red-keyed evaluator, especially under warm lighting.",
+  "Hoop and bangle thickness must match the thin outlines so the region is not eroded.",
+  "Oblique camera must not shift apparent overlaps."
+ ]
+}

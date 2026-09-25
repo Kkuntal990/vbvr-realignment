@@ -1,0 +1,497 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-15",
+  "split": "In-Domain_50",
+  "generator": "G-15_grid_avoid_obstacles_data-generator",
+  "task": "On a 10x10 four-connected grid, move the yellow agent from the blue start cell to the red end cell along a shortest route that never enters a cell marked with a black X (the solver must find the obstacle-avoiding shortest path cell by cell).",
+  "reasoning_type": "path planning (shortest 4-connected grid path with blocked cells, BFS-style detour around obstacles)",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_background",
+      "abstract": "near-white field filling every grid cell",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_grid",
+      "abstract": "light grey 10x10 lattice of thin lines (11 horizontal + 11 vertical, pitch ~102.4 px, ~3 px thick, border lines on the frame edges), edge to edge across the 1024x1024 frame",
+      "rgb_hint": [
+        204,
+        204,
+        204
+      ],
+      "shape_class": "grid",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1 lattice in all 5 samples",
+      "notes": "Information-bearing though not answer-bearing: it defines the cells and the 4-neighbour move set, so it must stay legible. The lines are cell boundaries, NOT walls: the agent crosses them on every step, so the structure must be flat or recessed, never a raised barrier."
+    },
+    {
+      "id": "e_start_blue",
+      "abstract": "blue filled start square, ~95 px, inset ~3 px inside its cell",
+      "rgb_hint": [
+        12,
+        108,
+        252
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in every sample (cell differs per sample)",
+      "notes": "Covered at its centre by the agent during the opening hold, fully visible once the agent leaves; it stays for the whole clip."
+    },
+    {
+      "id": "e_goal_red",
+      "abstract": "red filled end square, ~95 px, inset ~3 px inside its cell",
+      "rgb_hint": [
+        252,
+        60,
+        36
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "1 in every sample (cell differs per sample)",
+      "notes": "Orange-leaning red; covered at its centre by the agent during the closing hold. Must not drift to orange next to the yellow agent."
+    },
+    {
+      "id": "e_obstacle_x",
+      "abstract": "black X obstacle mark: two ~4 px diagonal strokes crossing at the cell centre, spanning ~70 px, inset inside the cell (never touches the grid lines)",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "polyline",
+      "role": "annotation_info",
+      "answer_bearing": true,
+      "count": "8, 8, 11, 11, 9 across samples 00000-00004 (one per blocked cell; adjacent X cells stay separate marks)",
+      "notes": "Defines the blocked cells, so every X must stay a distinct, legible, dark mark in its own cell."
+    },
+    {
+      "id": "e_agent_yellow",
+      "abstract": "yellow disc agent, ~68 px diameter (area ~3670 px), centred in its cell",
+      "rgb_hint": [
+        252,
+        204,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1 in every sample",
+      "notes": "Moves by discrete jumps of exactly one cell (102 px) with no in-between positions; consecutive footprints do not overlap."
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Everything is static except the yellow agent: the grid, the blue start square, the red end square and every black X stay unchanged for the whole clip. The agent holds centred on the blue start square for the opening frames (8 frames in 00000/00002, 6 in 00004), then jumps one orthogonal cell per step (up/down/left/right, never diagonal, no in-between positions: measured integer cell centres in every frame of 00000, 00002 and 00004), dwelling 4 frames per cell (2 frames in the 16-step sample 00004). It follows a shortest obstacle-free route (9, 9, 5, 10, 16 steps for samples 00000-00004; 00001 detours around two X cells) and ends centred on the red end square, holding there for the final ~2-6 frames. No appear, vanish, recolour or rotation events. Frame counts 46, 46, 30, 50, 42 at 10 fps, 1024x1024.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "grid_lattice",
+      "amodal_static_under_mover",
+      "teleport_track_linking"
+    ],
+    "notes": "(1) grid_lattice: fit one 10x10 lattice (pitch ~102.4 px, border lines at the frame edges) so the thin light-grey lines become a single structure layer with exact cell boundaries instead of 22 fragmented segments; cell centres also let the agent track and the squares/Xs snap to cells. (2) amodal_static_under_mover: the blue start square is covered by the agent's disc for the opening hold and the red end square for the closing hold, so a 'pixels identical in every frame' split leaves a disc-shaped hole in each square and pushes the uncovered disc into a spurious track; recover each as one full static square (per-colour union over frames). (3) teleport_track_linking: the agent jumps 102 px between frames with a 68 px footprint, so consecutive masks never overlap; link by colour + shape + area (max jump >= 1 cell pitch), not IoU, so it stays one track (birth 0, death last frame) instead of a chain of appear/vanish events. (4) Each X is one connected component of two thin diagonals; keep it as a polyline element with its two segments. Codec fringe colours in the palette ((252,36,60), (252,60,60), (180,204,180), (204,204,180), (12,84,252)) belong to the neighbouring red/grid/blue layers and must not become layers of their own."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g15_claymation_cutting_mat",
+      "world": "claymation stop-motion set on an animator's desk",
+      "world_category": "arts_crafts",
+      "setting": "a stop-motion animator's tabletop rostrum: a pale grey self-healing cutting mat whose printed 1-inch grid is the 10x10 board, with a yellow plasticine ball animated square by square from a blue card start square to a red card goal square around crossed black craft-wire barriers; one exposure per frame, nothing touches the set during an exposure",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm tungsten softbox pair at 45 degrees, soft short shadows, neutral white balance so the card colours stay true",
+        "hdri_hint": "indoor_warm_studio",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "pale grey self-healing cutting mat, matte, faint hairline knife scores",
+        "material_hint": "matte vinyl / rubber",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "decal_print",
+          "description": "the mat's own printed mid-grey 1-inch guide grid and outer border line",
+          "material_hint": "matte printed ink on vinyl",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "must print lighter than the black wire Xs and darker than the mat so all 22 lines read"
+        },
+        {
+          "element": "e_start_blue",
+          "archetype": "tile",
+          "description": "blue card-stock square glued down as the start square",
+          "material_hint": "matte blue card stock, crisp cut edges",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_goal_red",
+          "archetype": "tile",
+          "description": "red card-stock square glued down as the goal square",
+          "material_hint": "matte red card stock",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "keep the red from sliding toward orange under the warm lamps"
+        },
+        {
+          "element": "e_obstacle_x",
+          "archetype": "rope_line",
+          "description": "two short lengths of black craft wire crossed into an X and pinned flat in a blocked square",
+          "material_hint": "black enamelled craft wire, low sheen",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "near-black value is the cue (no hue); wire diameter follows the ~4 px stroke width"
+        },
+        {
+          "element": "e_agent_yellow",
+          "archetype": "ball",
+          "description": "yellow plasticine ball, the animated character",
+          "material_hint": "smooth matte yellow modelling clay, faint tool marks",
+          "colour_rule": "keep_hue",
+          "height_rule": "medium",
+          "notes": "a uniform yellow top: no painted eyes or dark details inside the footprint"
+        }
+      ],
+      "structure_map": "the 10x10 lattice is the cutting mat's printed guide grid, which is why the animator uses it as the board",
+      "dressing": [
+        "grey and white plasticine offcuts and a clay sculpting tool beside the mat",
+        "a craft knife and a steel ruler along one edge",
+        "a roll of masking tape and a spool of black craft wire",
+        "the chrome foot of the rostrum stand in a corner outside the mat"
+      ],
+      "affordance": "Stop-motion footage exists exposure by exposure: the animator repositions the clay ball by one mat square between exposures, so a cell-to-cell jump with no in-between frames and several held frames per square is exactly how this footage is made; nothing needs to slide or roll.",
+      "answer_preservation": "The ball sits on the agent's recovered footprint in every frame, the cards sit on the start and goal squares, and each wire X sits on its X strokes, so the square-by-square route, its length and the ball's final rest on the red card are the abstract's.",
+      "distinct_from": "The family's only animation set and only craft-wire obstacles. Unlike the quilting cutting tables with overhead projectors on G-131/G-134/G-158, there is no projector and nothing is projected; unlike the robot and droplet boards on G-13/G-16, the mover is a hand-animated clay ball; unlike watercolour_paper and puzzle_card in the ledger, nothing is painted or printed as the answer."
+    },
+    {
+      "index": 1,
+      "key": "g15_led_pad_grid_controller",
+      "world": "illuminated button-grid music controller in a home studio",
+      "world_category": "electronics_tech",
+      "setting": "a 10x10 backlit silicone-pad grid controller (monome-style) on a producer's desk at night, running a pathfinding step-sequencer patch: the start pad glows steady blue, the target pad steady red, a round amber-yellow playhead lamp steps pad to pad, and dead pads are crossed out with black fine-tip marker",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "dark room lit by the controller's own pad glow plus a dim neutral desk lamp off to one side, no coloured room wash, no specular glare on the pads",
+        "hdri_hint": "indoor_night_dim",
+        "time": "night"
+      },
+      "ground": {
+        "description": "unlit frosted white translucent silicone pads, soft matte surface",
+        "material_hint": "translucent silicone rubber",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "groove",
+          "description": "the narrow gaps between adjacent pads down to the grey aluminium faceplate",
+          "material_hint": "light grey anodised aluminium visible in the pad gaps",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "recessed, so nothing stands proud of the pads"
+        },
+        {
+          "element": "e_start_blue",
+          "archetype": "emissive_light",
+          "description": "the start pad's square backlight zone lit steady blue",
+          "material_hint": "blue LED glow through frosted silicone, low bloom",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "square emitter clipped to the recovered square; bloom kept low so it does not tint neighbouring pads"
+        },
+        {
+          "element": "e_goal_red",
+          "archetype": "emissive_light",
+          "description": "the target pad's square backlight zone lit steady red",
+          "material_hint": "red LED glow through frosted silicone, low bloom",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_obstacle_x",
+          "archetype": "decal_paint",
+          "description": "black fine-tip paint-marker X drawn on a dead pad",
+          "material_hint": "opaque matte black paint-marker ink on silicone",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "stays dark and legible on an unlit pad"
+        },
+        {
+          "element": "e_agent_yellow",
+          "archetype": "emissive_light",
+          "description": "round centre playhead lamp of the active pad lit amber-yellow",
+          "material_hint": "yellow LED behind a round frosted lens, own baffled cavity",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "opaque emitter set a hair above the pad backlight so over the blue/red pads it occludes them instead of adding light (no white or green mixing)"
+        }
+      ],
+      "structure_map": "the lattice becomes the gaps between the 100 silicone pads, so every cell is a real pad and no extra objects appear in the play area",
+      "dressing": [
+        "the controller's brushed aluminium bezel and a braided USB cable leaving the frame",
+        "a laptop keyboard edge and a pair of closed-back headphones on the desk",
+        "a small audio interface with grey knobs",
+        "a coffee mug on a cork coaster in the corner"
+      ],
+      "affordance": "Pad lamps switch in milliseconds, so the playhead moves by one pad going dark and the adjacent pad's lamp lighting: a one-cell jump with no in-between frames and a hold while the step lasts is the device's native behaviour. The start and target zones stay lit because the patch never switches them off, and each lamp has its own baffled cavity, so the colours do not mix.",
+      "answer_preservation": "Each lamp zone and marker X is placed on its recovered footprint frame by frame and the emitted colours are the abstract hues, so the lit playhead's pad sequence, step count and final pad (the red one) are the abstract path.",
+      "distinct_from": "A desktop instrument at night, not a floor: unlike g16_led_game_floor, g158_led_glass_court and g134_led_bar_top it is a hand-sized pad controller with marker-crossed pads. It is the family's only emissive domain and differs from vending_machine and data_centre_floor (G-12) in the ledger."
+    },
+    {
+      "index": 2,
+      "key": "g15_robot_vacuum_carpet_tiles",
+      "world": "robot vacuum crossing a carpet-tiled den",
+      "world_category": "domestic_indoor",
+      "setting": "a family den floored with 50 cm light-grey carpet tiles, watched by a ceiling-mounted home camera in time-lapse mode: a round yellow robot vacuum leaves its blue dock mat for a spot-clean on the red rug square, routing around tiles fenced off with crossed black magnetic no-go boundary strips",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "soft overcast daylight through a large side window, even and shadow-light, no sun patches on the floor",
+        "hdri_hint": "indoor_daylight_soft",
+        "time": "day"
+      },
+      "ground": {
+        "description": "light-grey loop-pile carpet tiles, fine woven texture",
+        "material_hint": "carpet / textile",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "groove",
+          "description": "the butted seams between the carpet tiles, a slightly darker grey line",
+          "material_hint": "compressed carpet pile at the tile edges",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "flat seams the robot rolls over"
+        },
+        {
+          "element": "e_start_blue",
+          "archetype": "tile",
+          "description": "square blue rubber dock mat where the robot starts",
+          "material_hint": "matte blue ribbed rubber mat",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "the dock itself stands outside the play area and is not drawn in the cell"
+        },
+        {
+          "element": "e_goal_red",
+          "archetype": "tile",
+          "description": "thin red square rug, the spot-clean target",
+          "material_hint": "low-pile red cotton rug",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_obstacle_x",
+          "archetype": "rod_rail",
+          "description": "two black magnetic boundary strips crossed into an X on a no-go tile",
+          "material_hint": "flat matte black flexible magnetic strip",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "strip width follows the ~4 px stroke; lies flat on the carpet"
+        },
+        {
+          "element": "e_agent_yellow",
+          "archetype": "stone_puck",
+          "description": "round yellow robot vacuum",
+          "material_hint": "glossy yellow ABS top cover, thin grey bumper seam",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "uniform yellow top: no dark lidar turret or buttons inside the footprint"
+        }
+      ],
+      "structure_map": "the lattice becomes the seams of the 10x10 carpet-tile floor",
+      "dressing": [
+        "a grey fabric sofa base and a low oak sideboard along the walls",
+        "the robot's white charging dock against the skirting board",
+        "a woven storage basket and a floor lamp base in a corner",
+        "a curtain hem at the window edge"
+      ],
+      "affordance": "The robot drives on the flat carpet, rolls over seams and flat mats, and is built to refuse magnetic boundary strips, so it keeps out of the X tiles; it moves only along tile rows and columns, pausing at each tile centre. The home camera's time-lapse grabs one frame per pause, so the footage shows tile-to-tile jumps with repeated frames, as in the abstract.",
+      "answer_preservation": "The robot body sits on the agent's footprint each frame, and the mats, rug and strip Xs sit on their recovered squares and strokes, so the tile sequence, the detour around the strip-fenced tiles and the finish on the red rug are unchanged.",
+      "distinct_from": "The family's only home interior and textile floor. Unlike g13_foam_mat_floor_robot and g16_coding_robot_mat (educational robots on play or pocket mats) it is a household vacuum obeying magnetic no-go strips on a carpeted floor; the ledger has no carpet or robot-vacuum domain."
+    },
+    {
+      "index": 3,
+      "key": "g15_ship_deck_ut_crawler",
+      "world": "hull-thickness survey on a ship's weather deck in dry dock",
+      "world_category": "transport_vehicle",
+      "setting": "the weather deck of a cargo ship in dry dock, a drone looking straight down: inspectors marked a 10x10 ultrasonic-thickness survey grid on the grey-primed steel in soapstone, painted the start square blue and the finish square red, and crossed out holed or under-repair squares with black paint-stick Xs; a round yellow magnetic-wheel crawler takes a reading in each square along its route",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "flat overcast daylight, soft shadows, no sun glints on the steel",
+        "hdri_hint": "outdoor_overcast",
+        "time": "midday"
+      },
+      "ground": {
+        "description": "light grey primer-painted steel deck plate, faint weld-bead lines and wear scuffs",
+        "material_hint": "painted steel",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "decal_paint",
+          "description": "soapstone-marker survey grid lines drawn on the deck",
+          "material_hint": "chalky white-grey soapstone streaks",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "reads lighter-grey than the primer and far lighter than the black Xs"
+        },
+        {
+          "element": "e_start_blue",
+          "archetype": "decal_paint",
+          "description": "blue marking-paint filled square where the crawler is set down",
+          "material_hint": "semi-matte blue marking paint, slightly uneven roller edges",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_goal_red",
+          "archetype": "decal_paint",
+          "description": "red marking-paint filled square marking the end of the survey run",
+          "material_hint": "semi-matte red marking paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_obstacle_x",
+          "archetype": "decal_paint",
+          "description": "black paint-stick X on a square the crawler must not cross",
+          "material_hint": "waxy matte black paint-stick marking",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_agent_yellow",
+          "archetype": "stone_puck",
+          "description": "round low-profile yellow magnetic-wheel inspection crawler",
+          "material_hint": "yellow powder-coated aluminium shell, black wheels hidden underneath",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "uniform yellow top, cable-free (battery unit)"
+        }
+      ],
+      "structure_map": "the lattice becomes the inspectors' soapstone survey grid on the deck plate",
+      "dressing": [
+        "a hatch coaming edge and a pair of mooring bitts beyond the grid",
+        "coiled air hoses and welding leads along the deck edge",
+        "a scaffold tower foot and a yellow-and-black handrail at the frame border",
+        "a UT gauge case and couplant bottle on a rag outside the play area"
+      ],
+      "affordance": "Magnetic wheels grip the level steel deck, the crawler rolls across chalk and paint marks without obstruction, and it stops at each square's centre to take a thickness reading; the survey drone captures one frame per reading stop, so it appears square by square with repeated frames. Squares crossed out as holed or under repair are ones it is never driven over.",
+      "answer_preservation": "The crawler sits on the agent's footprint each frame, and the paint squares and Xs sit exactly on their recovered masks, so the surveyed square sequence, its length and its end on the red square equal the abstract path.",
+      "distinct_from": "The family's only outdoor, ship and painted-steel domain. Unlike g13_salt_flat_rover_trial, g31_rover_playa_field_site and g16_slab_embed_plates (rovers on salt, playa or concrete) it is a magnetic crawler on a steel deck under inspection markings; the ledger has no ship or dry-dock domain."
+    },
+    {
+      "index": 4,
+      "key": "g15_park_giant_chessboard",
+      "world": "park giant outdoor chessboard with a robot pawn and black X blocker discs",
+      "world_category": "sports_recreation",
+      "setting": "A public park's giant chessboard of pale sandstone slabs, one slab per cell, has a blue-painted start slab, a red-painted goal slab and black X marks on blocked slabs, and a yellow robot pawn steps across it square by square.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft overcast daylight with neutral white balance and faint short shadows",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale weathered sandstone paving slabs of one uniform light tone",
+        "material_hint": "matte sandstone",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "groove",
+          "description": "narrow mid-grey mortar joints between the square paving slabs",
+          "material_hint": "recessed grey cement mortar",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "Joints are flush-recessed so the pawn crosses them, and they read lighter than the black X marks."
+        },
+        {
+          "element": "e_start_blue",
+          "archetype": "decal_paint",
+          "description": "blue-painted start slab",
+          "material_hint": "matte blue line-marking paint on sandstone",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_goal_red",
+          "archetype": "decal_paint",
+          "description": "red-painted goal slab",
+          "material_hint": "matte red line-marking paint on sandstone",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "The paint stays a true red that never drifts toward orange beside the yellow pawn."
+        },
+        {
+          "element": "e_obstacle_x",
+          "archetype": "decal_paint",
+          "description": "black X blocker mark painted inside a blocked slab",
+          "material_hint": "matte black line-marking paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Stroke width follows the recovered X strokes and never touches the joints."
+        },
+        {
+          "element": "e_agent_yellow",
+          "archetype": "ball",
+          "description": "yellow robot pawn with a round domed head seen from above",
+          "material_hint": "satin yellow moulded plastic shell",
+          "colour_rule": "keep_hue",
+          "height_rule": "medium",
+          "notes": "The top is uniformly yellow with no dark sensors inside the footprint, and a long focal length keeps the head on its footprint."
+        }
+      ],
+      "structure_map": "the lattice becomes the recessed mortar joints between the chessboard's paving slabs",
+      "dressing": [
+        "a green park bench beyond the board edge",
+        "grey gravel path and lawn around the paved board",
+        "a stack of oversized white and black chess pieces stored in a corner outside the grid"
+      ],
+      "affordance": "The robot pawn is a battery demonstrator that drives one slab, stops dead centred on the next slab for a programmed dwell, and the park's lamp-mast camera captures one frame per stop, so the footage shows cell-to-cell jumps with holds and no in-between positions.",
+      "answer_preservation": "The pawn sits on the agent's recovered footprint every frame and the painted slabs and X marks sit on their recovered masks, so the slab-by-slab route, its length and the pawn's final rest on the red slab are the abstract answer.",
+      "distinct_from": "The family's only outdoor park and sport world, with a painted stone chessboard and a robot pawn rather than a clay ball, a button controller, a vacuum robot or a deck crawler."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Teleport motion: the agent's consecutive footprints never overlap (102 px jump, 68 px disc), so an IoU-linked tracker fragments it into a chain of short tracks; bindings still resolve by colour and shape, but gates that count tracks or appear/vanish events will misfire unless linking uses colour + area.",
+    "The start and end squares are covered at their centres by the agent during the opening and closing holds; without amodal recovery the static squares keep a disc-shaped hole and the uncovered disc becomes a phantom blue or red track.",
+    "Colour-keyed evaluation: the agent, start and end must keep their abstract hues. Warm tungsten (domain 0), the brass strips (domain 4) and any yellowish white balance can push the red toward orange or make brass read as agent-yellow; keep white balance neutral and brass pale and low-saturation.",
+    "Emissive overlap (domain 1): if the playhead emitter adds to the blue or red pad glow instead of occluding it, the overlap renders white or green and the start/end hue is lost for the hold frames; bloom must stay low.",
+    "Physical-agent top details: a dark lidar turret, buttons, a wheel shadow or a large specular highlight inside the yellow footprint (domains 2, 3, 4) would split the agent's colour region; keep the tops uniformly yellow and satin.",
+    "Thin X strokes (~4 px): wire, strip and marker widths must follow the recovered stroke width, and oblique_low foreshortening (domains 1, 2) must not merge the two diagonals into a blob or lose them against the pad or carpet texture.",
+    "Height parallax: the ball agents (domains 0, 4) stand one diameter tall; at frame edges a short focal length shifts their tops off the footprint, so use a long focal length.",
+    "Step-capture realism (domains 2, 3) rests on time-lapse or per-stop capture; the hold lengths (2 to 8 frames) must read as capture cadence, not as a frozen render.",
+    "Dressing must avoid saturated yellow, blue or red objects next to the board, so a colour-keyed detector does not pick up a second agent, start or goal outside the grid (the domain 3 handrail stays at the outer frame border, far from the grid)."
+  ]
+}

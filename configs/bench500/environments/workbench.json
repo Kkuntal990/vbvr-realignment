@@ -1,0 +1,217 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "workbench",
+ "catalogue_id": "E19",
+ "scale": {
+  "m_per_unit_nominal": 0.15,
+  "frame_m": [
+   0.4,
+   2.0
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.08,
+  "rim": 0.3,
+  "surround_pbr": "Concrete033"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Rubber004",
+   "value_target_l": 18,
+   "roughness": 0.6,
+   "tile_m": 1.6,
+   "note": "bench mat"
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    223,
+    214,
+    205
+   ],
+   "value_target_l": 86,
+   "roughness": 0.65,
+   "normal_from": null,
+   "variation": 0.04,
+   "note": "birch ply, desaturated to chroma <= 6 (SPEC 3.1 P rule)"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.85,
+  "note": "plain painted wall in class; the pegboard lives in the side margins only"
+ },
+ "structure_bindings": {
+  "rect|line": "bench_lip",
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "stripe_marks",
+   "on": "surround",
+   "side": "bottom",
+   "style": "hazard",
+   "width": 0.14,
+   "offset": 0.25,
+   "rgb": [
+    214,
+    180,
+    40
+   ],
+   "drop_rule": "answer_hue_within_deg:[48,20]",
+   "note": "workshop_rail hazard stripe; desaturated/dropped near yellow answers (R3)"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    150,
+    152,
+    156
+   ],
+   "note": "overhead gantry rail (side view: across the top margin)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "bottom_right",
+   "size": [
+    0.6,
+    0.5
+   ],
+   "height": 0.45,
+   "rgb": [
+    80,
+    82,
+    88
+   ],
+   "note": "vice"
+  },
+  {
+   "type": "slab",
+   "on": "surround",
+   "side": "left",
+   "width": 0.12,
+   "height": 0.01,
+   "offset": 0.3,
+   "rgb": [
+    190,
+    192,
+    196
+   ],
+   "note": "steel rule with tick decals"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "right_margin",
+   "length": 1.2,
+   "radius": 0.05,
+   "rgb": [
+    110,
+    110,
+    114
+   ],
+   "note": "clamp bar"
+  },
+  {
+   "model": "proc:hoop",
+   "on": "surround",
+   "anchor": "top_left",
+   "radius": 0.3,
+   "tube": 0.1,
+   "rgb": [
+    140,
+    128,
+    114
+   ],
+   "note": "spool (cylinder + torus)"
+  }
+ ],
+ "wear": [
+  "swarf_grit:surround",
+  "oil_stain:surround",
+  "paint_drips:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "storeroom",
+   "gear_store"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "bench_lip",
+  "chalk_dot",
+  "hockey_puck",
+  "hoop",
+  "label_card",
+  "marker_trail",
+  "o_ring",
+  "paint_ring",
+  "plain_ball",
+  "printed_card",
+  "push_pin",
+  "rod",
+  "tape_strip",
+  "toy_car",
+  "wood_block",
+  "wooden_block_kit"
+ ],
+ "mechanisms": [
+  {
+   "name": "xy_gantry",
+   "motions": [
+    "straight",
+    "lift",
+    "place",
+    "stack"
+   ]
+  },
+  {
+   "name": "magnetic_chuck",
+   "motions": [
+    "slide",
+    "rest"
+   ]
+  },
+  {
+   "name": "pneumatic_pusher",
+   "motions": [
+    "straight"
+   ]
+  },
+  {
+   "name": "indexing_table",
+   "motions": [
+    "rotate_about_point"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "E19. First side-view environment (O-22 A): floor = bench top, backdrop = plain wall."
+}

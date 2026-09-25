@@ -1,0 +1,220 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "lego_table",
+ "catalogue_id": "E16",
+ "scale": {
+  "m_per_unit_nominal": 0.04,
+  "frame_m": [
+   0.2,
+   0.8
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.03,
+  "rim": 0.3,
+  "surround_pbr": "Plastic010"
+ },
+ "surface": {
+  "D": {
+   "pbr": null,
+   "rgb": [
+    31,
+    31,
+    31
+   ],
+   "value_target_l": 12,
+   "roughness": 0.5,
+   "normal_from": null,
+   "variation": 0.02,
+   "note": "black tile plate (studs covered by 2x2 tiles)"
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    232,
+    232,
+    232
+   ],
+   "value_target_l": 92,
+   "roughness": 0.5,
+   "normal_from": null,
+   "variation": 0.02,
+   "note": "white tile plate"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.85,
+  "note": "plain wall in class (R5)"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": "baseplate_grid",
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.03,
+   "rgb": [
+    110,
+    110,
+    112
+   ],
+   "note": "plate edge"
+  },
+  {
+   "type": "edge_strip",
+   "on": "surround",
+   "sides": "all",
+   "width": 0.16,
+   "height": 0.02,
+   "rgb": [
+    200,
+    196,
+    190
+   ],
+   "note": "table edge"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.9,
+    0.7
+   ],
+   "height": 0.5,
+   "rgb": [
+    190,
+    190,
+    186
+   ],
+   "note": "brick bin"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "bottom_left",
+   "size": [
+    0.8,
+    0.6
+   ],
+   "height": 0.05,
+   "rgb": [
+    210,
+    206,
+    200
+   ],
+   "note": "instruction booklet"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:lego_brick",
+   "on": "surround",
+   "anchor": "brick_bin",
+   "size": 0.4,
+   "count": 6,
+   "rgb": [
+    200,
+    60,
+    60
+   ],
+   "drop_rule": "answer_hue_within_deg:[0,20]",
+   "note": "loose bricks, chroma 25"
+  },
+  {
+   "model": "proc:rod",
+   "on": "surround",
+   "anchor": "top_margin",
+   "length": 5.0,
+   "radius": 0.06,
+   "rgb": [
+    220,
+    200,
+    60
+   ],
+   "drop_rule": "answer_hue_within_deg:[52,20]",
+   "note": "toy gantry crane jib (side view, top margin); yellow, so dropped near yellow answers"
+  }
+ ],
+ "wear": [
+  "crayon_mark:beyond_board",
+  "fingerprints:plate_edge"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "school_hall",
+   "lythwood_lounge"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": true
+ },
+ "object_classes": [
+  "baseplate_grid",
+  "chalk_dot",
+  "foam_cutout_kit",
+  "label_card",
+  "led_dot",
+  "marker_trail",
+  "o_ring",
+  "plain_ball",
+  "push_pin",
+  "tape_strip",
+  "wood_block",
+  "wooden_block_kit"
+ ],
+ "mechanisms": [
+  {
+   "name": "toy_gantry_crane",
+   "motions": [
+    "place",
+    "lift",
+    "stack"
+   ]
+  },
+  {
+   "name": "sliding_plate",
+   "motions": [
+    "straight",
+    "rest"
+   ]
+  },
+  {
+   "name": "tilt",
+   "motions": [
+    "roll",
+    "rest"
+   ]
+  },
+  {
+   "name": "bin",
+   "motions": [
+    "appear_at_edge"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "E16. Studded baseplate only under solid-answer families (baseplate_grid binding), never under thin marks; lythwood_lounge is warm: warm_ok gates it to non-colour families."
+}

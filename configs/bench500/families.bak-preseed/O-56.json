@@ -1,0 +1,343 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-56",
+  "split": "Out-of-Domain_50",
+  "generator": "O-56_raven_data-generator",
+  "task": "Infer the row/column rule of a 3x3 Raven-style matrix of black outline shapes and fill the empty bottom-right cell with the missing pattern.",
+  "reasoning_type": "abstract pattern induction (Raven's progressive matrices)",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_grid",
+      "abstract": "thin black 3x3 grid of square cell outlines",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "grid",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_pattern",
+      "abstract": "black outline shapes (circles, triangles, diamonds, squares, crosses) in 1-3 sizes and counts per cell",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "ring|triangle|polygon|square|line",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "8 cells, 1-3 shapes each"
+    },
+    {
+      "id": "e_answer",
+      "abstract": "black outline pattern that fades in inside the empty bottom-right cell",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "ring|triangle|polygon|square|line",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "1-3 shapes"
+    },
+    {
+      "id": "e_background",
+      "abstract": "near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Nothing moves; after a few frames the missing pattern fades in over roughly five frames in the bottom-right cell and then holds.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "All marks share one black, so binding relies on the cell position: the bottom-right-cell layer born mid-clip is e_answer, the rest are static patterns or the grid."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o56_library_quiz_heat_card",
+      "world": "public-library quiz-night matrix card on a reading table",
+      "world_category": "office_school",
+      "setting": "A white quiz-night puzzle card lies on a pale birch library reading table, its last cell printed in heat-reveal ink over a hidden warming pad.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm evening reading-lamp light",
+        "hdri_hint": "indoor_library",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "white matte quiz card on a pale birch table",
+        "material_hint": "coated card stock",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "decal_print",
+          "description": "printed black cell rules on the card",
+          "material_hint": "black offset ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_pattern",
+          "archetype": "decal_print",
+          "description": "printed black outline shapes in the eight clue cells",
+          "material_hint": "black offset ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_answer",
+          "archetype": "decal_print",
+          "description": "heat-reveal outlines darkening from clear to black in the last cell",
+          "material_hint": "leuco thermal ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The grid becomes black rules printed on the card.",
+      "dressing": [
+        "a row of book spines on a shelf beyond the table edge",
+        "a green banker's lamp base outside the card"
+      ],
+      "affordance": "A timed warming pad under the table heats the last cell and the thermal ink printed there darkens over a second.",
+      "answer_preservation": "Only ink inside the recovered answer mask is heat-reactive, so the shape that darkens is the abstract answer.",
+      "distinct_from": "Only library and school world in the family, heat-activated ink on a card rather than magnetic, UV, e-paper, or water reveal."
+    },
+    {
+      "index": 1,
+      "key": "o56_photochromic_uv_cabinet",
+      "world": "photochromic ink test card in a UV exposure cabinet",
+      "world_category": "lab_science",
+      "setting": "A photochromic-ink test card lies on the floor of a materials lab UV exposure cabinet with a shutter mask over its last cell.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "cool white cabinet LEDs",
+        "hdri_hint": "indoor_lab",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "white coated test card on the stainless cabinet floor",
+        "material_hint": "coated paper",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "decal_print",
+          "description": "printed black cell rules",
+          "material_hint": "black offset ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_pattern",
+          "archetype": "decal_print",
+          "description": "pre-exposed photochromic outlines already darkened",
+          "material_hint": "dark photochromic ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_answer",
+          "archetype": "decal_print",
+          "description": "photochromic outlines darkening as UV reaches the last cell",
+          "material_hint": "photochromic ink clear to near-black",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The grid is printed on the test card.",
+      "dressing": [
+        "stainless cabinet walls beyond the card",
+        "grey radiometer probe in a corner"
+      ],
+      "affordance": "An automatic shutter opens UV onto the last cell and photochromic ink darkens over a second.",
+      "answer_preservation": "Only ink inside the recovered answer mask is photochromic, so the shape that darkens is the abstract answer.",
+      "distinct_from": "Only light-activated ink lab world; unlike UV-reveal escape rooms it darkens ink rather than fluorescing."
+    },
+    {
+      "index": 2,
+      "key": "o56_eink_tile_frame",
+      "world": "nine-tile e-paper puzzle frame on a hardware-startup demo desk",
+      "world_category": "electronics_tech",
+      "setting": "A milled aluminium frame holds nine separate e-paper tiles on a startup's demo desk, showing a matrix puzzle.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool overhead office LEDs",
+        "hdri_hint": "indoor_office",
+        "time": "day"
+      },
+      "ground": {
+        "description": "off-white e-paper tile faces",
+        "material_hint": "matte e-paper",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "wall_strip",
+          "description": "thin dark anodised frame bars between tiles",
+          "material_hint": "black anodised aluminium",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_pattern",
+          "archetype": "decal_print",
+          "description": "black e-ink outline shapes on eight tiles",
+          "material_hint": "black e-ink pigment",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_answer",
+          "archetype": "decal_print",
+          "description": "black e-ink outline shapes appearing as the ninth tile refreshes",
+          "material_hint": "black e-ink pigment",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The grid becomes the physical tile frame bars.",
+      "dressing": [
+        "USB-C cable leaving the frame edge",
+        "notebook beside the desk edge"
+      ],
+      "affordance": "The ninth tile's controller drives e-ink particles, which darken gradually during a refresh.",
+      "answer_preservation": "The refreshed tile draws exactly the recovered answer mask in the last cell.",
+      "distinct_from": "Only tiled e-paper device; not G-15's button grid or G-39's OLED lid."
+    },
+    {
+      "index": 3,
+      "key": "o56_potting_shed_slate_tiles",
+      "world": "potting-shed wall grid of 3x3 square slate plant-label tiles",
+      "world_category": "garden_farm",
+      "setting": "Nine limewashed square slate label tiles hang in a 3x3 grid on a pale shed wall beside a timed propagation mist line.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft daylight through a shed window",
+        "hdri_hint": "indoor_barn_shed",
+        "time": "day"
+      },
+      "ground": {
+        "description": "pale limewashed slate tiles on a whitewashed shed wall",
+        "material_hint": "limewashed slate",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "wall_strip",
+          "description": "dark tarred batten grid framing the nine slates",
+          "material_hint": "black tarred timber",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_pattern",
+          "archetype": "decal_paint",
+          "description": "black chalk-pen outline shapes on the eight clue slates",
+          "material_hint": "black chalk marker",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_answer",
+          "archetype": "decal_paint",
+          "description": "black chalk-pen outlines showing through as the white hydrochromic coat on the last slate turns clear",
+          "material_hint": "black chalk marker under hydrochromic coating",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The grid becomes dark tarred battens framing the nine slate tiles.",
+      "dressing": [
+        "clay pots on a bench below the tile grid",
+        "a coiled hose hanging beyond the grid"
+      ],
+      "affordance": "The propagation mist nozzle sprays the last slate on its timer and the wet hydrochromic white coat turns clear, revealing the lines underneath.",
+      "answer_preservation": "The hidden lines under the coating are the recovered answer mask, so the shape that appears is the abstract answer.",
+      "distinct_from": "Only garden world in the family, a shed wall of slates wetted by a mist timer rather than a toy, UV, e-paper, or cloth reveal."
+    },
+    {
+      "index": 4,
+      "key": "o56_water_reveal_sampler",
+      "world": "water-reveal practice cloth at a courtyard craft fair",
+      "world_category": "arts_crafts",
+      "setting": "A water-reveal practice cloth on a craft-fair table shows a matrix puzzle in dark wet lines, its last cell fed by a hidden wick.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft outdoor daylight under a canopy",
+        "hdri_hint": "outdoor_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "cream dry water-reveal cloth",
+        "material_hint": "cotton cloth",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid",
+          "archetype": "decal_print",
+          "description": "printed black cell border lines",
+          "material_hint": "black screen-printed ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_pattern",
+          "archetype": "decal_paint",
+          "description": "wet dark outlines on the cloth",
+          "material_hint": "wet water-reveal cloth turned black",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_answer",
+          "archetype": "decal_paint",
+          "description": "outline channels darkening as water wicks through them from below",
+          "material_hint": "water-reveal cloth darkening",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The grid becomes printed borders on the cloth.",
+      "dressing": [
+        "bamboo brush pot beside the cloth",
+        "canvas canopy pole at the table corner"
+      ],
+      "affordance": "Water reaching the cloth through a wick under hydrophobic masking darkens only the unmasked channels, gradually.",
+      "answer_preservation": "The unmasked channels are the recovered answer mask, so the wetted shape is the abstract answer.",
+      "distinct_from": "Only water-activated cloth world and only outdoor daylight world in the family."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Grid, patterns and answer share one black, so binding must use cell position and birth frame.",
+    "Thin outlines may alias under oblique_low; supersample.",
+    "The frosted glass under-light must stay moderate so dark lines keep contrast.",
+    "Dressing must contain no black outline shapes near the matrix."
+  ]
+}

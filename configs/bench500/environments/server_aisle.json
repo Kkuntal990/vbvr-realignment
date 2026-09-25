@@ -1,0 +1,210 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "server_aisle",
+ "catalogue_id": "N93",
+ "scale": {
+  "m_per_unit_nominal": 1.0,
+  "frame_m": [
+   4.1,
+   16.4
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": "Rubber004",
+   "value_target_l": 18.0,
+   "roughness": 0.6,
+   "tile_m": 1.6,
+   "note": "black anti-static tiles (D) -- Rubber004 (measured L* 18.0) tinted to L* 18, gain x1.00"
+  },
+  "P": {
+   "pbr": "Terrazzo004",
+   "value_target_l": 87.0,
+   "roughness": 0.5,
+   "tile_m": 2.0,
+   "note": "perforated white raised-floor tiles (P) -- Terrazzo004 (measured L* 86.1) tinted to L* 87, gain x1.03"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "rack doors, cable trays, a containment roof"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "ticks",
+   "on": "ground",
+   "sides": "left,right",
+   "width": 0.04,
+   "length": 0.35,
+   "pitch": 0.8,
+   "rgb": [
+    176,
+    176,
+    176
+   ],
+   "note": "a graduated scale along the plane's edge"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:hoop",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a patch reel",
+   "radius": 0.13,
+   "tube": 0.0312
+  },
+  {
+   "model": "proc:wood_block",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a rack unit label",
+   "size": 0.12,
+   "height": 0.12
+  },
+  {
+   "model": "proc:toy_car",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a trolley",
+   "size": [
+    0.75,
+    0.3
+   ]
+  }
+ ],
+ "wear": [
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "parking_garage",
+   "empty_warehouse_01"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "carpet_tile",
+  "engraved_label",
+  "fire_exit_arrow",
+  "junction_plate",
+  "led_indicator",
+  "solar_cell"
+ ],
+ "mechanisms": [
+  {
+   "name": "micrometer_stage",
+   "motions": [
+    "straight",
+    "rest"
+   ]
+  },
+  {
+   "name": "pipette_robot",
+   "motions": [
+    "lift",
+    "place"
+   ]
+  },
+  {
+   "name": "magnetic_stirrer_bed",
+   "motions": [
+    "any_planar"
+   ]
+  },
+  {
+   "name": "floor_tile_lifter",
+   "motions": [
+    "lift",
+    "place"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a cold aisle between racks (lab_technical). Scaffolded from the natural-2500 environment vocabulary; tone note 'P/D'."
+}

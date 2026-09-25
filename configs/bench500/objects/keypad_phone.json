@@ -1,0 +1,121 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "keypad_phone",
+ "name": "refurbished candybar keypad phone",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "extruded_slab",
+  "recipe": "a removable back shell with a perimeter seam and a thumb notch; sculpted rubber keys in a 3x4 grid plus soft keys and a four-way pad, each domed and webbed; an inset LCD behind a recessed window with a bezel step; a ribbed earpiece slot and a drilled speaker grille; a genuinely flat bottom edge and a slightly crowned back; worn key legends and a polished navigation pad",
+  "features": [
+   "shell_seam",
+   "key_grid",
+   "screen_recess",
+   "grille",
+   "chamfer"
+  ]
+ },
+ "footprint": {
+  "top_down": {
+   "class": "rect",
+   "iou": 0.92,
+   "aspect": [
+    1.0,
+    1.3
+   ]
+  },
+  "oblique_low": {
+   "class": "rect",
+   "iou": 0.85,
+   "aspect": [
+    1.0,
+    1.3
+   ]
+  },
+  "side": {
+   "class": "rect",
+   "iou": 0.92,
+   "aspect": [
+    1.0,
+    1.3
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "long",
+  "nominal": 0.122,
+  "min": 0.0976,
+  "max": 0.1525,
+  "variability": "continuous"
+ },
+ "height_ratio": 9.313,
+ "colour": {
+  "colourable": true,
+  "region": "shell",
+  "visible_fraction": {
+   "top_down": 0.95,
+   "oblique_low": 0.88,
+   "side": 0.88
+  },
+  "finish": "matte",
+  "roughness": 0.5,
+  "highlight_fraction": 0.05,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_or_pocket",
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "mover",
+  "static"
+ ],
+ "envs": [
+  "repair_counter",
+  "electronics_esd",
+  "home_desk"
+ ],
+ "frame_m": [
+  0.61,
+  7.32
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": null,
+  "faces": null,
+  "bbox_m": null,
+  "derived": []
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": " Size after: HMD 3210, 122 x 52 x 13.14 mm."
+}

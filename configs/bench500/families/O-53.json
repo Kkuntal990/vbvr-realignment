@@ -1,0 +1,408 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-53",
+  "split": "In-Domain_50",
+  "generator": "O-53_clock_data-generator",
+  "task": "Read the hour shown by a single hour hand on a 12-hour dial and rotate the hand clockwise by the stated number of hours (4 to 16) to show the later time.",
+  "reasoning_type": "modular arithmetic on a clock face",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_hour_hand",
+      "abstract": "black straight hour hand from the dial centre, rotating clockwise",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "line",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_pivot",
+      "abstract": "small black centre dot at the hand pivot",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "dot",
+      "role": "static",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_dial_rim",
+      "abstract": "thin black circular dial outline",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "ring",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_numerals",
+      "abstract": "black numerals 1-12 around the inside of the rim",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "text",
+      "role": "annotation_info",
+      "answer_bearing": true,
+      "count": "12"
+    },
+    {
+      "id": "e_ticks",
+      "abstract": "short black hour tick marks just inside the rim",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "line",
+      "role": "annotation_info",
+      "answer_bearing": true,
+      "count": "12"
+    },
+    {
+      "id": "e_ground",
+      "abstract": "white background inside and outside the dial",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Only the hour hand moves, sweeping clockwise about the fixed centre at a steady rate over 40 frames, possibly more than one full turn, and stops at the later hour.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "The hand shares colour with the static marks, so the moving track must be separated from static layers by motion; its angle per frame is the answer."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o53_lantern_clock_gallery",
+      "world": "single-hand brass lantern clock in a horology museum gallery",
+      "world_category": "museum_heritage",
+      "setting": "A restored 17th-century single-hand lantern clock dial shown face-on in a glass case.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm gallery spotlight with soft falloff",
+        "hdri_hint": "museum_interior_warm",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "cream silvered chapter-ring dial plate",
+        "material_hint": "painted brass dial",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_hour_hand",
+          "archetype": "rod_rail",
+          "description": "blackened steel single hour hand",
+          "material_hint": "blued black steel",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_pivot",
+          "archetype": "coin_token",
+          "description": "black arbor nut at the hand centre",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_dial_rim",
+          "archetype": "groove",
+          "description": "engraved black-waxed chapter ring edge",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_numerals",
+          "archetype": "decal_paint",
+          "description": "engraved black-waxed hour numerals",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_ticks",
+          "archetype": "decal_paint",
+          "description": "engraved black-waxed hour strokes",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "The rim becomes the engraved chapter ring of the brass dial.",
+      "dressing": [
+        "an ornate brass fret beyond the dial edge"
+      ],
+      "affordance": "The museum runs the clock's weight-driven movement on a demonstration fast-wind so the single hand sweeps steadily.",
+      "answer_preservation": "The hand follows the recovered angle every frame over fixed numerals, so its stopping hour equals the abstract answer.",
+      "distinct_from": "Only antique horology world; warm gallery light on a cream dial."
+    },
+    {
+      "index": 1,
+      "key": "o53_bakery_proofer_timer",
+      "world": "commercial bakery proofing-cabinet 12-hour timer dial",
+      "world_category": "kitchen_food",
+      "setting": "The white enamel motor-timer dial on a stainless proofing cabinet in a bakery back room.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool fluorescent kitchen light",
+        "hdri_hint": "indoor_kitchen_cool",
+        "time": "early morning, artificial"
+      },
+      "ground": {
+        "description": "white enamelled timer dial plate",
+        "material_hint": "white enamel on steel",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_hour_hand",
+          "archetype": "rod_rail",
+          "description": "black stamped-steel timer pointer",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_pivot",
+          "archetype": "coin_token",
+          "description": "black pointer hub cap",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_dial_rim",
+          "archetype": "ring_hoop",
+          "description": "thin black bezel ring round the dial",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_numerals",
+          "archetype": "decal_print",
+          "description": "black screen-printed hour numerals",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_ticks",
+          "archetype": "decal_print",
+          "description": "black printed hour ticks",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "The rim becomes the timer's black bezel ring set in the stainless panel.",
+      "dressing": [
+        "stacked proofing trays of dough beyond the panel"
+      ],
+      "affordance": "A synchronous timer motor behind the dial advances the pointer at a constant rate.",
+      "answer_preservation": "The pointer tracks the recovered angle each frame, so it rests on the same hour as the abstract hand.",
+      "distinct_from": "Only kitchen appliance world; cool artificial light on enamel."
+    },
+    {
+      "index": 2,
+      "key": "o53_lap_swim_sweep_clock",
+      "world": "leisure-centre lap-swim single-hand sweep clock on a tiled wall",
+      "world_category": "sports_recreation",
+      "setting": "A large white-faced single-hand pool clock hangs face-on on the tiled end wall above a lap lane.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright even pool-hall daylight from high windows",
+        "hdri_hint": "indoor_pool_hall",
+        "time": "day"
+      },
+      "ground": {
+        "description": "white weatherproof acrylic clock face",
+        "material_hint": "white matte acrylic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_hour_hand",
+          "archetype": "rod_rail",
+          "description": "black painted aluminium sweep hand",
+          "material_hint": "black powder-coated aluminium",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_pivot",
+          "archetype": "coin_token",
+          "description": "black hub cap at the hand centre",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_dial_rim",
+          "archetype": "ring_hoop",
+          "description": "thin black waterproof bezel ring",
+          "material_hint": "black moulded plastic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_numerals",
+          "archetype": "decal_print",
+          "description": "black screen-printed hour numerals on the face",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_ticks",
+          "archetype": "decal_print",
+          "description": "black printed hour ticks on the face",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The rim becomes the clock's black waterproof bezel mounted on the tiles.",
+      "dressing": [
+        "pale blue wall tiles and a lane rope far below the clock"
+      ],
+      "affordance": "A sealed electric movement behind the face drives the hand clockwise at a steady rate.",
+      "answer_preservation": "The hand follows the recovered angle every frame, so it stops on the same hour as the abstract hand.",
+      "distinct_from": "Only sports venue in the family, a wet pool-hall wall clock rather than a museum, bakery, classroom, or street dial."
+    },
+    {
+      "index": 3,
+      "key": "o53_dialysis_treatment_timer",
+      "world": "dialysis unit single-hand treatment timer dial",
+      "world_category": "medical_care",
+      "setting": "A white single-hand treatment timer dial is set into the pale grey front panel of a dialysis machine on a renal ward.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft cool ward light",
+        "hdri_hint": "indoor_hospital",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "white printed polycarbonate timer dial face",
+        "material_hint": "white polycarbonate",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_hour_hand",
+          "archetype": "rod_rail",
+          "description": "black moulded timer pointer",
+          "material_hint": "black moulded plastic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_pivot",
+          "archetype": "coin_token",
+          "description": "black pointer hub",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_dial_rim",
+          "archetype": "ring_hoop",
+          "description": "thin black dial surround ring",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_numerals",
+          "archetype": "decal_print",
+          "description": "black printed hour numerals on the dial",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_ticks",
+          "archetype": "decal_print",
+          "description": "black printed hour ticks on the dial",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "The rim becomes the black surround ring set in the machine's grey front panel.",
+      "dressing": [
+        "the machine's tubing clamps and a reclining chair arm beyond the panel"
+      ],
+      "affordance": "A stepper motor behind the dial advances the treatment pointer clockwise at a constant rate when the session timer runs.",
+      "answer_preservation": "The pointer tracks the recovered angle each frame, so it rests on the same hour as the abstract hand.",
+      "distinct_from": "Only medical equipment world in the family, a ward machine panel rather than a museum, bakery, pool, or street dial."
+    },
+    {
+      "index": 4,
+      "key": "o53_street_pillar_clock",
+      "world": "backlit single-hand clock on a Victorian street pillar at night",
+      "world_category": "urban_street",
+      "setting": "An illuminated opal dial of a cast-iron pillar clock on a town high street.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "night street with the dial glowing from behind",
+        "hdri_hint": "urban_night",
+        "time": "night"
+      },
+      "ground": {
+        "description": "white opal glass dial lit from behind",
+        "material_hint": "backlit opal glass",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_hour_hand",
+          "archetype": "rod_rail",
+          "description": "black cast hour hand",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_pivot",
+          "archetype": "coin_token",
+          "description": "black centre boss",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_dial_rim",
+          "archetype": "ring_hoop",
+          "description": "black cast-iron dial bezel",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_numerals",
+          "archetype": "decal_paint",
+          "description": "black painted hour numerals on the glass",
+          "colour_rule": "keep_hue"
+        },
+        {
+          "element": "e_ticks",
+          "archetype": "decal_paint",
+          "description": "black painted hour ticks",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "The rim becomes the cast-iron bezel holding the opal glass.",
+      "dressing": [
+        "wet cobbles reflecting the glow far below the dial"
+      ],
+      "affordance": "The pillar's electric slave movement is advanced by the master clock during a reset, sweeping the hand steadily.",
+      "answer_preservation": "The hand follows the recovered angle every frame, so it stops at the same hour as the abstract clip.",
+      "distinct_from": "Only outdoor night world; backlit glass dial."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "The hand shares black with numerals and ticks, so extraction must isolate it by motion.",
+    "Oblique cameras must not foreshorten the dial enough to misread which numeral the hand points to.",
+    "A raised hand casts a shadow that could read as a second hand; keep it flat or light soft.",
+    "The backlit night dial must not bloom over the thin black ticks."
+  ]
+}

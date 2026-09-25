@@ -1,0 +1,104 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "workbench",
+ "place": "bench mat",
+ "scale": {
+  "m_per_unit_nominal": 0.15,
+  "frame_m": [
+   0.3,
+   2.0
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.08,
+  "rim": 0.4,
+  "surround_pbr": "Concrete048"
+ },
+ "surface": {
+  "D": {
+   "pbr": "Rubber001",
+   "value_target_l": 18,
+   "roughness": 0.8,
+   "tile_m": 1.6
+  },
+  "P": {
+   "pbr": null,
+   "rgb": [
+    220,
+    214,
+    204
+   ],
+   "value_target_l": 86,
+   "roughness": 0.6
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface"
+ },
+ "structure_bindings": {
+  "rect|line": "bench_lip",
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.12,
+   "height": 0.06,
+   "rgb": [
+    70,
+    68,
+    64
+   ]
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:cube",
+   "on": "surround",
+   "anchor": "corner",
+   "size": 0.5,
+   "note": "vice"
+  }
+ ],
+ "wear": [],
+ "lighting": {
+  "hdri_hints": [
+   "storeroom",
+   "gear_store"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "hockey_puck",
+  "o_ring",
+  "hoop",
+  "wood_block",
+  "rod",
+  "label_card",
+  "printed_card"
+ ],
+ "mechanisms": [],
+ "drop_rules": [],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ }
+}

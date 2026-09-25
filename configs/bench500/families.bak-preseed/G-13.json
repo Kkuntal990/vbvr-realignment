@@ -1,0 +1,552 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-13",
+  "split": "In-Domain_50",
+  "generator": "G-13_grid_number_sequence_data-generator",
+  "task": "Move the orange agent from the green start cell through the yellow cells numbered 1, 2 and 3 in that order and then to the red end cell, taking a shortest 4-connected (up/down/left/right) path on the 10x10 grid for every leg.",
+  "reasoning_type": "path planning (ordered-waypoint shortest paths on a 4-connected grid)",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_background",
+      "abstract": "near-white empty grid cells",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1 (all 5 samples)"
+    },
+    {
+      "id": "e_grid_lines",
+      "abstract": "light-grey 1 px lattice, 11 vertical + 11 horizontal lines at ~102 px pitch (x,y = 0,102,...,1020) forming 10x10 cells over the whole frame",
+      "rgb_hint": [
+        204,
+        204,
+        204
+      ],
+      "shape_class": "grid",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1 lattice, identical in all 5 samples"
+    },
+    {
+      "id": "e_start_green",
+      "abstract": "one green filled cell (start point); covered by the agent for the first 5-6 frames",
+      "rgb_hint": [
+        12,
+        252,
+        12
+      ],
+      "shape_class": "square",
+      "role": "annotation_info",
+      "answer_bearing": true,
+      "count": "1 per sample (all 5); position varies"
+    },
+    {
+      "id": "e_end_red",
+      "abstract": "one red filled cell (end point); covered by the agent in the final frames and sometimes crossed mid-route",
+      "rgb_hint": [
+        252,
+        12,
+        12
+      ],
+      "shape_class": "square",
+      "role": "annotation_info",
+      "answer_bearing": true,
+      "count": "1 per sample (all 5); position varies"
+    },
+    {
+      "id": "e_waypoint_yellow",
+      "abstract": "yellow filled cells, the numbered waypoints; may touch the start/end cells edge-on or diagonally (e.g. sample 00002: cell 3 directly above the red cell)",
+      "rgb_hint": [
+        252,
+        252,
+        12
+      ],
+      "shape_class": "square",
+      "role": "annotation_info",
+      "answer_bearing": true,
+      "count": "3 per sample (all 5); positions vary"
+    },
+    {
+      "id": "e_digit_labels",
+      "abstract": "black digits 1, 2, 3 centred in the yellow cells (small glyphs, ~25 px tall; the '1' is ~9x25 px / 93 px); they give the visit order",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "text",
+      "role": "text_label",
+      "answer_bearing": true,
+      "count": "3 per sample (one glyph per yellow cell, always 1, 2, 3)"
+    },
+    {
+      "id": "e_agent_orange",
+      "abstract": "orange filled disc, diameter ~68 px (area 3670-3744 px, 0.67 of a cell), the only moving element",
+      "rgb_hint": [
+        252,
+        156,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1 per sample (all 5)"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Only the orange agent moves. It hops discretely from cell centre to cell centre, one orthogonal cell per step with no in-between positions (measured on 00000 and 00003: integer cell coordinates in every frame), dwelling 1-2 frames per cell after an initial 5-6 frame hold on the green cell. It visits cells 1, 2, 3 in order, may pass back over already-visited cells and over the red cell before finishing (00003 crosses the red cell at frames 19-20), and ends parked on the red cell for the last 2-3 frames. While on a coloured cell it covers that cell's centre and digit. The grid, start, end and numbered cells never move, recolour, appear or vanish; visited cells are not marked and there is no trail. 50 frames, 10 fps, 1024x1024, top-down.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "grid_lattice",
+      "text_regions",
+      "occluder_filled_static_layers",
+      "cell_snapped_track_no_interpolation"
+    ],
+    "notes": "(1) Occlusion: the agent covers the green cell at frames 0-5, the red cell at the end, and yellow cells plus their digits in passing, so a strict 'identical in every frame' static test carves disc-shaped holes out of those layers and emits green/red/yellow disc tracks that cannot bind to the square elements (they would fall back to decal_paint). Static layers must be the temporal mode with the orange track treated as an occluder painted on top. (2) Lattice: the grid is 1 px light grey (204) with an antialias class (228,228,228) that sits 41.6 RGB from both the grid colour and the background, just outside the 40 binding radius; fit a 10x10 lattice (pitch ~102.4 px, offset 0) and emit its segments so the structure renders as a visible seam and every antialias pixel is absorbed. Sample 00004 also shows a (204,204,180) yellow/grey edge blend. (3) Text: three black glyphs inside the yellow cells must be separate text layers bound to their enclosing yellow cell, masks kept exact for decal_print, antialiased glyph edges merged into the glyph. (4) Track: the disc teleports one cell per 1-2 frames; recover per-frame centres snapped to the lattice, never interpolate or smooth, and check that consecutive distinct positions are 4-adjacent."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g13_ewod_droplet_chip",
+      "world": "digital microfluidics (electrowetting) lab-on-a-chip",
+      "world_category": "lab_science",
+      "setting": "A 10x10 electrowetting electrode array on a glass cartridge under a stereo microscope on a bench; one dyed droplet is shuttled electrode to electrode by switching electrode voltages, from the green inlet electrode through assay-step electrodes 1, 2, 3 to the red outlet electrode.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool white LED ring light of the microscope, even and nearly shadowless",
+        "hdri_hint": "studio_neutral_cool",
+        "time": "indoor"
+      },
+      "ground": {
+        "description": "matte thin-film chromium electrode pads on glass under a clear hydrophobic top coat, one square electrode per cell",
+        "material_hint": "matte chromium on glass",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid_lines",
+          "archetype": "groove",
+          "description": "etched insulation gaps between neighbouring square electrodes",
+          "material_hint": "pale grey exposed glass in a shallow gap",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "must stay traversable: the droplet crosses a gap on every step"
+        },
+        {
+          "element": "e_start_green",
+          "archetype": "tile",
+          "description": "green-coated sample-inlet electrode",
+          "material_hint": "glossy green polymer coating over the electrode",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "solid coating, not a liquid reservoir, so the droplet can sit on it without mixing"
+        },
+        {
+          "element": "e_end_red",
+          "archetype": "tile",
+          "description": "red-coated outlet electrode",
+          "material_hint": "glossy red polymer coating",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_waypoint_yellow",
+          "archetype": "tile",
+          "description": "yellow-coated assay-step electrodes",
+          "material_hint": "glossy yellow polymer coating, no texture",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_digit_labels",
+          "archetype": "decal_print",
+          "description": "laser-marked black step numerals 1, 2, 3 on the yellow electrode coatings",
+          "material_hint": "matte black marking",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "exact glyph mask, no bump under the glyph"
+        },
+        {
+          "element": "e_agent_orange",
+          "archetype": "ball",
+          "description": "a single opaque orange-dyed aqueous droplet sitting as a round bead",
+          "material_hint": "glossy liquid with heavy orange dye, near-zero transmission",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "keep opaque so the pad beneath does not tint it toward yellow or red"
+        }
+      ],
+      "structure_map": "The lattice becomes the etched gaps between 100 square chromium electrodes; the outermost lines are the array's boundary gaps.",
+      "dressing": [
+        "grey PCB carrier edge with silver contact pads beyond the array",
+        "black anodised microscope stage clips at the cartridge corners",
+        "clear acrylic cartridge lid edge and a filling port outside the array",
+        "a white-capped sample tube lying on the grey bench mat beside the chip"
+      ],
+      "affordance": "Electrowetting can only move a droplet onto an adjacent electrode: energising the next pad pulls the bead across the gap and it settles centred on that pad, so it steps one orthogonal cell at a time and dwells between switchings, which is exactly the abstract hop-and-dwell motion; the coloured pads are solid coatings, so the bead can sit on them and cross them unchanged.",
+      "answer_preservation": "The droplet sits on the recovered orange disc footprint in every frame and each coloured electrode and numeral sits on its recovered cell footprint, so the order of electrodes visited (inlet, 1, 2, 3, outlet) and the final electrode are identical to the abstract; the bead stays opaque orange, distinct from the yellow and red pads.",
+      "distinct_from": "Microscopic liquid on a thin-film chip: no other G-13 domain is liquid or micro-scale; unlike the ledger's lab domains (petri_dish, optical_bench, lab_scanner, lab_drop_tower) and G-39's powder-dosing station."
+    },
+    {
+      "index": 1,
+      "key": "g13_nursery_pot_robot_bed",
+      "world": "container-plant nursery spacing bed with a pot-moving robot",
+      "world_category": "garden_farm",
+      "setting": "An empty outdoor container-nursery bed covered with white ground-cover fabric whose woven guide stripes form a 10x10 spacing grid; a round pot-moving robot runs a survey route from the green loading-station plate past yellow spacing bays 1, 2, 3 to the red dispatch plate, filmed by a mast camera as a step timelapse (one frame per robot stop or move).",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright overcast sky, soft shadowless daylight",
+        "hdri_hint": "farmland_overcast",
+        "time": "day"
+      },
+      "ground": {
+        "description": "white woven polypropylene ground-cover fabric laid flat over levelled sand, fine weave",
+        "material_hint": "fabric (Fabric016, white, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid_lines",
+          "archetype": "decal_paint",
+          "description": "light grey guide stripes woven into the ground-cover fabric every spacing interval",
+          "material_hint": "grey woven polypropylene tape stripes",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "flush woven stripes the robot drives over"
+        },
+        {
+          "element": "e_start_green",
+          "archetype": "tile",
+          "description": "green plastic loading-station marker plate pegged flat to the fabric",
+          "material_hint": "matte green HDPE plate",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_end_red",
+          "archetype": "tile",
+          "description": "red plastic dispatch-bay marker plate pegged flat",
+          "material_hint": "matte red HDPE plate",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "flat: the robot may cross it before the end"
+        },
+        {
+          "element": "e_waypoint_yellow",
+          "archetype": "tile",
+          "description": "yellow plastic spacing-bay marker plates pegged flat",
+          "material_hint": "matte smooth yellow HDPE, no texture",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "smooth face so the number stays legible"
+        },
+        {
+          "element": "e_digit_labels",
+          "archetype": "decal_print",
+          "description": "black stencil-sprayed bay numbers 1, 2, 3 on the yellow plates",
+          "material_hint": "matte black spray paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "exact glyph mask"
+        },
+        {
+          "element": "e_agent_orange",
+          "archetype": "stone_puck",
+          "description": "round orange pot-spacing nursery robot with a low domed shell and an empty gripper (no pot)",
+          "material_hint": "orange UV-stable polymer shell",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "low and pot-free so its shadow stays within its own cell"
+        }
+      ],
+      "structure_map": "The lattice becomes the grey guide stripes woven into the fabric; the outer stripes are the bed's edge rows.",
+      "dressing": [
+        "rows of potted shrubs on neighbouring beds beyond the outer stripes",
+        "grey irrigation riser pipe and a coiled grey hose outside the grid",
+        "stack of empty black nursery pots on a trolley far past the bed edge",
+        "grey gravel path along one border"
+      ],
+      "affordance": "Nursery pot-spacing robots drive on ground-cover fabric and stop at programmed bay positions, moving along rows and columns with on-the-spot turns; the step timelapse shows the robot once per stop, as the abstract's cell-by-cell hops.",
+      "answer_preservation": "The robot follows the recovered orange disc footprint every frame and every marker plate and number sits on its recovered cell, so the order of bays visited and the final red plate are unchanged; stripes and plates are flush, so nothing blocks a move.",
+      "distinct_from": "Only horticulture world in the family; not G-12 seed_tray/allotment_plots, G-22 greenhouse_trays or G-168 garden_frames, and not G-31's playa rover or G-16's school robot mat."
+    },
+    {
+      "index": 2,
+      "key": "g13_pick_place_matrix_tray",
+      "world": "pick-and-place machine over a 10x10 matrix tray",
+      "world_category": "electronics_tech",
+      "setting": "Inside the enclosure of a desktop pick-and-place machine: a pale blue antistatic matrix tray with 100 square pockets sits on the feeder table; during a calibration run the round orange pick head steps pocket to pocket from the green pick-up insert through yellow inspection inserts 1, 2, 3 to the red output insert, seen by the enclosure's inspection camera.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "cool bright LED strip inside the enclosure, dark room outside, at night",
+        "hdri_hint": "storeroom",
+        "time": "night"
+      },
+      "ground": {
+        "description": "pale blue antistatic polymer matrix tray, matte moulded finish, one square pocket per cell",
+        "material_hint": "plastic (Plastic010, pale blue, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid_lines",
+          "archetype": "groove",
+          "description": "thin moulded ribs between the tray's square pockets",
+          "material_hint": "pale grey rib tops on a pale blue tray",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "the head passes above; ribs are flush-topped so the grid reads as seams"
+        },
+        {
+          "element": "e_start_green",
+          "archetype": "tile",
+          "description": "green carrier insert seated flush in its pocket (pick-up position)",
+          "material_hint": "matte green polymer insert",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_end_red",
+          "archetype": "tile",
+          "description": "red carrier insert seated flush (reject/output position)",
+          "material_hint": "matte red polymer insert",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_waypoint_yellow",
+          "archetype": "tile",
+          "description": "yellow carrier inserts seated flush (inspection positions)",
+          "material_hint": "smooth matte yellow polymer insert",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_digit_labels",
+          "archetype": "decal_print",
+          "description": "black pad-printed position numbers 1, 2, 3 on the yellow inserts",
+          "material_hint": "matte black pad-print ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "exact glyph mask"
+        },
+        {
+          "element": "e_agent_orange",
+          "archetype": "stone_puck",
+          "description": "round orange vacuum pick-head housing hovering just above the tray",
+          "material_hint": "satin orange anodised aluminium housing",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "hovers a few mm above the tray so only its round top is seen; no nozzle tip visible"
+        }
+      ],
+      "structure_map": "The lattice becomes the ribs between the tray's square pockets; the outer lines are the tray rim.",
+      "dressing": [
+        "grey aluminium feeder rails with reels of component tape beyond the tray",
+        "black enclosure frame and interlock hinge at the border",
+        "grey nozzle-changer rack outside the tray",
+        "clear acrylic window edge far outside the play area"
+      ],
+      "affordance": "A pick-and-place gantry moves only in X and Y and settles over each pocket centre before the next move; at ~12 mm pitch one pocket per 0.1-0.2 s with a dwell is its native real-time motion, so the cell-by-cell hops need no timelapse.",
+      "answer_preservation": "The head's round top is placed on the recovered orange disc footprint every frame and every insert and number sits on its recovered cell, so the positions visited in order and the final red insert match the abstract.",
+      "distinct_from": "Only electronics-assembly world in the family, pale blue tray; not G-15's button-grid controller, G-31's substrate air table or O-24 circuit_cards."
+    },
+    {
+      "index": 3,
+      "key": "g13_sortation_robot_deck",
+      "world": "parcel-sorting robot platform in a distribution centre",
+      "world_category": "warehouse_logistics",
+      "setting": "A raised steel mezzanine deck where small round sorting robots shuttle between stations; on the night shift one empty robot runs a check route from its green induction panel past yellow scan-station panels 1, 2, 3 to the red chute-hatch panel, recorded by a low-frame-rate CCTV camera on the mezzanine rail.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "night shift: neutral-cool LED high-bay light pooled over the deck, black skylights and a dim hall beyond",
+        "hdri_hint": "indoor_industrial_night",
+        "time": "night"
+      },
+      "ground": {
+        "description": "light-grey powder-coated steel deck panels, one per cell, with a fine anti-slip texture",
+        "material_hint": "painted steel plate",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid_lines",
+          "archetype": "groove",
+          "description": "narrow joints between the bolted steel deck panels",
+          "material_hint": "dark joint with light grey bevelled panel edges",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "flush joints the robot rolls over"
+        },
+        {
+          "element": "e_start_green",
+          "archetype": "tile",
+          "description": "green-painted induction panel",
+          "material_hint": "green floor enamel on steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_end_red",
+          "archetype": "tile",
+          "description": "red-painted chute-hatch cover panel, closed and flush with the deck",
+          "material_hint": "red floor enamel on steel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "closed hatch: the robot can cross it mid-route"
+        },
+        {
+          "element": "e_waypoint_yellow",
+          "archetype": "tile",
+          "description": "yellow-painted scan-station panels",
+          "material_hint": "yellow floor enamel, smooth (no anti-slip grit)",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_digit_labels",
+          "archetype": "decal_print",
+          "description": "black stencil-painted station numbers 1, 2, 3",
+          "material_hint": "matte black floor paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "exact glyph mask"
+        },
+        {
+          "element": "e_agent_orange",
+          "archetype": "stone_puck",
+          "description": "round orange sorting robot with an empty flat orange tilt tray on top",
+          "material_hint": "orange powder-coated shell and orange tray",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "no parcel on the tray, so its top stays orange"
+        }
+      ],
+      "structure_map": "The lattice becomes the joints of a 10x10 field of bolted steel deck panels; the outer lines are the platform's edge angle.",
+      "dressing": [
+        "grey steel handrail stanchions along the platform edge beyond the deck",
+        "stacked blue plastic totes past the rail",
+        "the black rubber belt end of an induction conveyor beyond the far edge",
+        "a parked grey service cart and cable tray in the dim hall outside the play area"
+      ],
+      "affordance": "Grid sorting robots navigate panel by panel, stopping over each panel and moving only along rows and columns with on-the-spot 90-degree turns, and roll across flush joints, painted station panels and closed hatch covers; a low-frame-rate CCTV feed shows such stop-and-go moves as successive panel positions.",
+      "answer_preservation": "The robot is placed on the recovered orange disc footprint every frame and each painted panel and station number sits on its recovered cell, so the panels visited in order and the final red hatch are unchanged; the tray is empty, so no parcel changes the robot's colour or footprint.",
+      "distinct_from": "The only night-time and steel-deck G-13 domain; unlike the ledger's warehouse and yard domains (O-39 warehouse_aisles and container_yard, G-167 warehouse_tape, G-12 container_slots, G-168 packing_crates, O-24 construction_panels)."
+    },
+    {
+      "index": 4,
+      "key": "g13_biobank_store_gantry",
+      "world": "automated biobank sample store in a hospital",
+      "world_category": "medical_care",
+      "setting": "The room-temperature buffer deck of a hospital biobank's automated sample store, seen through its top inspection window: a 10x10 field of white rack-position lids; the gantry's round orange gripper head runs an order from the green import port past yellow order positions 1, 2, 3 to the red output port. No frost or vapour: the cold store is sealed below the deck.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool bright LED panels inside the store housing, even and nearly shadowless",
+        "hdri_hint": "hospital_room_2",
+        "time": "day"
+      },
+      "ground": {
+        "description": "white powder-coated aluminium rack-position lids, satin, one per cell",
+        "material_hint": "metal (Metal007, white powder coat, matte)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_grid_lines",
+          "archetype": "groove",
+          "description": "narrow brushed-stainless joints between the store's square rack-position lids",
+          "material_hint": "brushed stainless strip, light grey",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "flush joints under the gantry"
+        },
+        {
+          "element": "e_start_green",
+          "archetype": "tile",
+          "description": "green import-port lid flush in the deck",
+          "material_hint": "matte green polymer lid",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_end_red",
+          "archetype": "tile",
+          "description": "red output-port lid flush in the deck",
+          "material_hint": "matte red polymer lid",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "flush: the head may pass over it mid-route"
+        },
+        {
+          "element": "e_waypoint_yellow",
+          "archetype": "tile",
+          "description": "yellow order-position lids flush in the deck",
+          "material_hint": "smooth matte yellow polymer lid",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_digit_labels",
+          "archetype": "decal_print",
+          "description": "black printed order numbers 1, 2, 3 on the yellow lids",
+          "material_hint": "matte black printed ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "exact glyph mask"
+        },
+        {
+          "element": "e_agent_orange",
+          "archetype": "stone_puck",
+          "description": "round orange gripper head of the sample-store gantry, just above the deck",
+          "material_hint": "satin orange polymer housing",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "a few mm above the lids, so its footprint stays inside the cell"
+        }
+      ],
+      "structure_map": "The lattice becomes the stainless joints between 100 rack-position lids; the outer lines are the deck frame.",
+      "dressing": [
+        "grey gantry rails along two borders outside the grid",
+        "white store housing panels beyond the frame",
+        "grey barcode-reader housing at a corner outside the play area",
+        "clear inspection-window frame edge"
+      ],
+      "affordance": "An XY gantry picker travels along rows and columns and stops over each rack position before the next move, fast enough for one position per 0.1-0.2 s; the flush lids let the head pass over any position, including the output port.",
+      "answer_preservation": "The head is placed on the recovered orange disc footprint in every frame and each lid and number sits on its recovered cell, so the positions visited in order and the final red port match the abstract.",
+      "distinct_from": "Only biobank world; not G-16's clinical sample-transport deck (mover floating on tiles), G-39's pharmacy verifier or G-43's therapy apartment."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Occlusion recovery: the agent covers the green cell at frames 0-5, the red cell at the end, and yellow cells and digits in passing; without occluder-filled static layers those pixels become disc-shaped green/red/yellow tracks that fail shape binding and fall back to painted decals over the real pads.",
+    "Discrete hops: the agent jumps one cell per 1-2 frames with no in-between positions; the engine and gates must not interpolate, smooth or motion-blur between frames, and per-frame position checks should use lattice-snapped cell centres.",
+    "Hue separation: orange (252,156,12) sits between yellow and red; AgX desaturation or a translucent mover (domain 0 droplet over a yellow pad) can push it toward yellow or red. Check per-hue after render.",
+    "Grid binding: the 1 px grid has an antialias class (228,228,228) 41.6 RGB away from both the grid colour and the background, just outside the 40 binding radius, so it can go unbound unless the lattice fit absorbs it; 00004 also has a (204,204,180) edge blend.",
+    "Legibility: the digits are small (the '1' is ~9x25 px). Pad textures, anti-slip grit, foam pebbling or oblique foreshortening can make them unreadable, so yellow pads get smooth faces and glyph masks are never re-typeset or resized.",
+    "Traversability: the agent crosses a grid line on every move and crosses coloured cells (including the red end mid-route in 00003), so grid structure must be seams, grooves or flat cord and never wall_strip or foliage, and pads must be flush plates or tiles, never holes or raised docks.",
+    "Framing: the lattice spans the frame edge to edge (lines at 0 and 1020) and the agent uses border cells (00003 starts in row 0 and reaches column 9), so dressing can only appear beyond the outer lines and must never intrude on border cells.",
+    "Glare: the chromium electrodes (domain 0) and the white lids and fabric (domains 1, 4) can bloom; keep them matte and calibrate exposure.",
+    "Speed plausibility: the chip droplet, pick-and-place head and biobank gantry (0, 2, 4) move this fast in real time; the nursery robot (1) and sortation robot (3) rely on step/low-frame-rate capture."
+  ]
+}

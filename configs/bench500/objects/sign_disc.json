@@ -1,0 +1,130 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "sign_disc",
+ "name": "blank round sign face",
+ "kind": "flat_item",
+ "build": {
+  "kind": "param",
+  "archetype": "tile",
+  "recipe": "extrude the recovered disc 3 mm (aluminium blank), 3 mm corner radius; face = colourable matte 0.6 solid hue, back achromatic",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "disc",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "disc",
+   "iou": 0.97,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "across",
+  "nominal": 0.75,
+  "min": 0.6,
+  "max": 0.9,
+  "variability": "discrete",
+  "values": [
+   0.6,
+   0.75,
+   0.9
+  ]
+ },
+ "height_ratio": 0.004,
+ "colour": {
+  "colourable": true,
+  "region": "face",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 1.0
+  },
+  "finish": "matte",
+  "roughness": 0.6,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 1,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_only",
+  "overlap": "stack",
+  "stack": true
+ },
+ "roles_ok": [
+  "mover",
+  "static",
+  "appearing",
+  "vanishing"
+ ],
+ "envs": [
+  "parking_lot"
+ ],
+ "frame_m": [
+  4.0,
+  30.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "12": null,
+   "30": null
+  },
+  "albedo_lab": null,
+  "roughness_min": 0.6,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.75,
+   0.75,
+   0.003
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "sign_blank_kit member (G-206 B): blank sign faces laid flat in the sign yard."
+}

@@ -1,0 +1,123 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-248",
+  "split": "Out-of-Domain_50",
+  "generator": "G-248_mark_asymmetrical_shape_data-generator",
+  "task": "Among coloured shapes that are all symmetrical except one, find the single asymmetrical shape and circle it in red.",
+  "reasoning_type": "symmetry discrimination + single-target marking",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {"id": "e_shape_symmetric", "abstract": "filled muted-colour symmetrical shape (star, cross, hexagon, heptagon) with a thin dark outline, varied sizes", "rgb_hint": [[180, 84, 108], [108, 180, 204], [132, 132, 156], [60, 132, 108], [108, 84, 204], [132, 84, 84], [60, 108, 180]], "shape_class": "polygon", "role": "static", "answer_bearing": true, "count": "2-5"},
+    {"id": "e_shape_asymmetric", "abstract": "one filled asymmetrical shape (irregular clipped polygon or scalene sliver triangle) with a thin dark outline", "rgb_hint": [[180, 180, 84], [84, 180, 60], [180, 156, 84], [204, 108, 132], [84, 180, 132]], "shape_class": "polygon|triangle", "role": "static", "answer_bearing": true, "count": "1"},
+    {"id": "e_mark_ring", "abstract": "thin red circle centred on the asymmetrical shape, fading in from pale pink to saturated red", "rgb_hint": [220, 40, 40], "shape_class": "ring", "role": "annotation_answer", "answer_bearing": true, "count": "1"},
+    {"id": "e_background", "abstract": "uniform near-white background", "rgb_hint": [252, 252, 252], "shape_class": "region", "role": "background", "answer_bearing": false, "count": "1"}
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Shapes never move; from about frame 15 a red ring around the asymmetrical shape fades in from faint pink to full red and holds.",
+  "recovery": {"generic_ok": true, "needs": [], "notes": "In sample 00000 a star overlaps the asymmetrical polygon, so paint order must be kept; the ring is one appear track with an opacity ramp."},
+  "domains": [
+    {
+      "index": 0,
+      "key": "g248_white_ceramic_hob",
+      "world": "white glass-ceramic hob with a radiant ring warming up",
+      "world_category": "kitchen_food",
+      "setting": "Coloured silicone trivet mats lie on a white glass-ceramic cooktop and one radiant burner ring glows red beneath the glass.",
+      "camera": "top_down",
+      "lighting": {"mood": "warm under-cabinet kitchen light", "hdri_hint": "indoor_kitchen", "time": "evening"},
+      "ground": {"description": "gloss white glass-ceramic cooktop", "material_hint": "glass", "keep_colour": false},
+      "element_map": [
+        {"element": "e_shape_symmetric", "archetype": "tile", "description": "star, cross or hexagon silicone trivet with a dark rim", "material_hint": "matte tinted silicone", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_shape_asymmetric", "archetype": "tile", "description": "irregular offcut-shaped silicone trivet with a dark rim", "material_hint": "matte tinted silicone", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "emissive_light", "description": "thin radiant heating coil glowing red through the glass", "material_hint": "emissive red-hot coil under glass", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the cooktop is the play area.",
+      "dressing": ["control knobs row beyond the glass edge", "wooden spoon rest off the cooktop"],
+      "affordance": "A radiant element heats up over seconds and its red glow brightens gradually, matching the fade-in.",
+      "answer_preservation": "Trivets sit on recovered shape footprints and the glowing coil follows the recovered ring mask and opacity ramp.",
+      "distinct_from": "Only cooktop world here; not G-194's sugar-work slab or G-223's rice-paper griddle."
+    },
+    {
+      "index": 1,
+      "key": "g248_indicator_agar_tray",
+      "world": "methyl-red indicator gel tray in a teaching chemistry lab",
+      "world_category": "lab_science",
+      "setting": "Coloured polymer test coupons rest on a pale indicator gel slab, and acid seeping from a ring trough beneath turns a circle red.",
+      "camera": "oblique_low",
+      "lighting": {"mood": "cool fluorescent lab light", "hdri_hint": "indoor_lab", "time": "day, artificial"},
+      "ground": {"description": "pale straw-white translucent gel slab", "material_hint": "gel", "keep_colour": false},
+      "element_map": [
+        {"element": "e_shape_symmetric", "archetype": "tile", "description": "star, cross or hexagon polymer coupon with an etched dark edge", "material_hint": "satin tinted polymer", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_shape_asymmetric", "archetype": "tile", "description": "irregular polymer coupon with an etched dark edge", "material_hint": "satin tinted polymer", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "decal_paint", "description": "thin circle of gel turning red as acid diffuses up from the trough", "material_hint": "translucent red-stained gel", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the gel slab is the play area.",
+      "dressing": ["dropper bottles beyond the tray", "lab notebook off the bench edge"],
+      "affordance": "Acid diffusing from a buried ring trough shifts the indicator gradually to red, fading the circle in.",
+      "answer_preservation": "Coupons hold recovered footprints and the red stain follows the recovered ring mask and timing.",
+      "distinct_from": "Only chemistry world here; not G-39's powder-dosing station."
+    },
+    {
+      "index": 2,
+      "key": "g248_yoga_studio_mats",
+      "world": "yoga studio floor with coloured shaped mats",
+      "world_category": "sports_recreation",
+      "setting": "Coloured shaped foam balance mats lie on a pale maple studio floor, and a red LED ring set flush under a frosted floor inlay dims up around one mat.",
+      "camera": "top_down",
+      "lighting": {"mood": "soft diffuse daylight through frosted studio windows", "hdri_hint": "indoor_studio", "time": "day"},
+      "ground": {"description": "pale blond maple sprung studio floor with a matte lacquer", "material_hint": "wood", "keep_colour": false},
+      "element_map": [
+        {"element": "e_shape_symmetric", "archetype": "tile", "description": "star, cross, hexagon or heptagon foam balance mat with a dark bound edge", "material_hint": "matte tinted EVA foam", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_shape_asymmetric", "archetype": "tile", "description": "irregular offcut-shaped foam balance mat with a dark bound edge", "material_hint": "matte tinted EVA foam", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "emissive_light", "description": "thin red LED ring glowing through a flush frosted floor inlay", "material_hint": "emissive saturated red under frosted acrylic", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the open floor is the play area.",
+      "dressing": ["rolled mats in a rack along the wall outside the play area", "wooden yoga blocks stacked beyond the floor edge"],
+      "affordance": "A dimmer on the studio lighting controller ramps the hidden floor LED ring up smoothly, so the red circle fades in with nothing touching it.",
+      "answer_preservation": "Mats lie on the recovered shape footprints in paint order and the glow follows the recovered ring mask and opacity ramp.",
+      "distinct_from": "Only fitness-studio world here, unlike the cooktop, indicator gel, fridge door and intertidal rock domains."
+    },
+    {
+      "index": 3,
+      "key": "g248_fridge_magnet_door",
+      "world": "white smart-fridge door with a red LED halo behind the panel",
+      "world_category": "domestic_indoor",
+      "setting": "Coloured enamel fridge magnets sit on a white fridge door panel, and a red status halo behind the panel brightens around one magnet.",
+      "camera": "oblique_low",
+      "lighting": {"mood": "dim night kitchen lit by the fridge glow and a small lamp", "hdri_hint": "indoor_home_night", "time": "night"},
+      "ground": {"description": "matte white fridge door panel", "material_hint": "painted_metal", "keep_colour": false},
+      "element_map": [
+        {"element": "e_shape_symmetric", "archetype": "tile", "description": "star, cross or hexagon enamel magnet with a dark metal rim", "material_hint": "glossy tinted enamel", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_shape_asymmetric", "archetype": "tile", "description": "irregular enamel magnet with a dark metal rim", "material_hint": "glossy tinted enamel", "colour_rule": "keep_hue", "height_rule": "flat"},
+        {"element": "e_mark_ring", "archetype": "emissive_light", "description": "thin red halo ring glowing through the panel", "material_hint": "emissive red through white plastic", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the door panel is the play area.",
+      "dressing": ["door handle beyond the panel edge", "kitchen counter edge outside the frame"],
+      "affordance": "Magnets hold still on steel and a PWM-dimmed LED halo ramps up gradually on command.",
+      "answer_preservation": "Magnets sit on recovered footprints and the halo follows the recovered ring mask and ramp.",
+      "distinct_from": "Only home-appliance world here; not G-3's gift-shop kinetic magnet display."
+    },
+    {
+      "index": 4,
+      "key": "g248_intertidal_starfish",
+      "world": "coloured starfish on a pale intertidal rock platform, one missing an arm",
+      "world_category": "nature_outdoor",
+      "setting": "Coloured sea stars rest on a flat pale limestone rock platform at low tide, and a red survey projector lamp on a mast above slowly brightens a thin circle of light around one.",
+      "camera": "top_down",
+      "lighting": {"mood": "overcast coastal morning light", "hdri_hint": "outdoor_coast_overcast", "time": "day"},
+      "ground": {"description": "flat pale cream limestone rock shelf, dry and finely pitted", "material_hint": "rock", "keep_colour": false},
+      "element_map": [
+        {"element": "e_shape_symmetric", "archetype": "tile", "description": "symmetrical sea star or cushion star on the star, cross, hexagon or heptagon footprint with a dark rim", "material_hint": "matte textured tinted starfish skin", "colour_rule": "keep_hue", "height_rule": "low"},
+        {"element": "e_shape_asymmetric", "archetype": "tile", "description": "lopsided sea star missing an arm on the irregular footprint with a dark rim", "material_hint": "matte textured tinted starfish skin", "colour_rule": "keep_hue", "height_rule": "low"},
+        {"element": "e_mark_ring", "archetype": "emissive_light", "description": "thin projected circle of red light on the rock", "material_hint": "emissive saturated red light on rock", "colour_rule": "keep_hue", "height_rule": "flat"}
+      ],
+      "structure_map": "none: the rock shelf is the play area.",
+      "dressing": ["barnacle-crusted boulders beyond the shelf edge", "shallow tide pool outside the play area"],
+      "affordance": "Sea stars sit still on exposed rock at low tide, and a mast-mounted survey projector on a dimmer ramps its red ring up gradually.",
+      "answer_preservation": "Each sea star covers its recovered shape footprint so symmetry is unchanged, and the red light follows the recovered ring mask and ramp.",
+      "distinct_from": "Only natural shoreline world here, unlike the cooktop, indicator gel, yoga studio and fridge door domains."
+    }
+  ],
+  "plugin": {"needed": false, "reason": ""},
+  "risks": ["Symmetry depends on exact silhouettes; tile bevels must not round away star points or clip corners.", "Daylight can wash out LED studs; red must read saturated by the final frame.", "Sample 00000's overlapping star must keep paint order above the asymmetric piece.", "Tiny crosses (~10 px) need supersampling to stay legible."]
+}

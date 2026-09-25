@@ -1,0 +1,588 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-60",
+ "split": "Out-of-Domain_50",
+ "generator": "O-60_symbol_substitute_data-generator",
+ "task": "Replace the named symbol at the given position in a horizontal row of coloured symbols with a new symbol, leaving every other symbol in place.",
+ "reasoning_type": "sequence editing (positional substitution)",
+ "tier": "T2",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_symbol",
+   "abstract": "small coloured filled or outline symbols (triangles, diamonds, hearts, stars, arrows, squares, circles) in one row; those right of the target briefly fade out and back in place",
+   "rgb_hint": [
+    [
+     60,
+     180,
+     60
+    ],
+    [
+     156,
+     60,
+     228
+    ],
+    [
+     60,
+     180,
+     180
+    ],
+    [
+     60,
+     60,
+     228
+    ],
+    [
+     228,
+     156,
+     60
+    ],
+    [
+     228,
+     60,
+     60
+    ],
+    [
+     108,
+     156,
+     60
+    ]
+   ],
+   "shape_class": "triangle|polygon|arrow|square|disc|ring",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "4-8"
+  },
+  {
+   "id": "e_target",
+   "abstract": "the symbol at the named position that fades out",
+   "rgb_hint": [
+    [
+     60,
+     180,
+     60
+    ],
+    [
+     60,
+     180,
+     180
+    ],
+    [
+     228,
+     60,
+     156
+    ],
+    [
+     228,
+     60,
+     60
+    ],
+    [
+     60,
+     180,
+     180
+    ]
+   ],
+   "shape_class": "polygon|arrow|triangle",
+   "role": "vanishing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_replacement",
+   "abstract": "the new symbol that fades in at the target's slot",
+   "rgb_hint": [
+    [
+     228,
+     60,
+     156
+    ],
+    [
+     60,
+     60,
+     228
+    ],
+    [
+     60,
+     180,
+     60
+    ],
+    [
+     228,
+     156,
+     60
+    ],
+    [
+     60,
+     180,
+     180
+    ]
+   ],
+   "shape_class": "triangle|ring|square|polygon",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "near-white wide strip background",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "The target and the symbols to its right fade out, the replacement fades in at the target slot, then the right-hand symbols fade back in their original places; nothing moves.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "The right-hand symbols vanish and reappear at identical positions, so they can be one track with a visibility gap; the replacement is a new track at the target slot."
+ },
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Outdoor daylight can wash out LED symbols; keep emission strong and the face shaded.",
+  "Symbols are small on an 800x200 strip; supersample outline shapes.",
+  "Right-hand symbols reappear in place, so a recovery that splits them into new tracks must still bind them to e_symbol.",
+  "Dressing must stay outside the strip."
+ ],
+ "domains": [
+  {
+   "index": 0,
+   "key": "o60_coach_seatback_strip",
+   "world": "long-distance coach seat-back symbol display strip",
+   "world_category": "transport_vehicle",
+   "setting": "A seat-back information strip on a coach shows a row of coloured LED symbols behind a white diffuser that dim and relight in place.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "dim coach cabin with window daylight",
+    "hdri_hint": "vehicle_interior",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white opal diffuser strip set in the seat back",
+    "material_hint": "opal polycarbonate",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "emissive_light",
+     "description": "coloured LED seat-back symbol",
+     "material_hint": "LED behind diffuser",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "emissive_light",
+     "description": "LED symbol dimming out",
+     "material_hint": "LED behind diffuser",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_replacement",
+     "archetype": "emissive_light",
+     "description": "new LED symbol brightening in the same slot",
+     "material_hint": "LED behind diffuser",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the diffuser strip is the play area.",
+   "dressing": [
+    "grey fabric seat back and tray table outside the strip"
+   ],
+   "affordance": "The coach's display controller dims and relights the LEDs in place, so the swap needs no motion.",
+   "answer_preservation": "Each symbol keeps its recovered slot and hue, so the final row equals the abstract substituted row.",
+   "distinct_from": "Vehicle seat-back display, unlike the rack strip, dosing strip, trail sign or food and bike worlds."
+  },
+  {
+   "index": 1,
+   "key": "o60_bike_hire_strip",
+   "world": "cycling-club bike-hire status strip with coloured shape icons",
+   "world_category": "sports_recreation",
+   "setting": "A weatherproof bike-hire status strip at a cycling club shows coloured LED shape icons behind a white face that dim and relight in place.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "shaded overcast daylight",
+    "hdri_hint": "outdoor_overcast_urban",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white opal acrylic status face",
+    "material_hint": "opal acrylic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "emissive_light",
+     "description": "coloured LED shape icon",
+     "material_hint": "LED behind opal acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "emissive_light",
+     "description": "icon dimming out",
+     "material_hint": "LED behind opal acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_replacement",
+     "archetype": "emissive_light",
+     "description": "new icon brightening in the same slot",
+     "material_hint": "LED behind opal acrylic",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the status face is the play area.",
+   "dressing": [
+    "docked bicycles beside the strip housing",
+    "club banner outside the play area"
+   ],
+   "affordance": "The dock controller dims and relights the icons behind the acrylic with no moving parts.",
+   "answer_preservation": "Icons keep their recovered slots and hues, so only the named slot changes.",
+   "distinct_from": "Cycling-club hire strip, unlike the coach display, bento, dosing strip or trail sign."
+  },
+  {
+   "index": 2,
+   "key": "o60_bento_lift_tray",
+   "world": "bento box row of shaped rice-ball fillings under a clear lid",
+   "world_category": "kitchen_food",
+   "setting": "A bento vending tray holds a row of coloured shaped rice-ball fillings pressed up against a frosted lid by pocket lifts.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "bright even kiosk light",
+    "hdri_hint": "indoor_retail_bright",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "white frosted lid film over the bento row",
+    "material_hint": "frosted PET film",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "tile",
+     "description": "coloured shaped rice-ball filling pressed against the lid",
+     "material_hint": "coloured rice and furikake",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "filling lowered away from the lid so it blurs out",
+     "material_hint": "coloured rice",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_replacement",
+     "archetype": "tile",
+     "description": "new filling raised against the lid in the same slot",
+     "material_hint": "coloured rice",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the frosted lid is the play area.",
+   "dressing": [
+    "chopsticks and sauce sachets beside the box outside the lid"
+   ],
+   "affordance": "Pocket lifts lower fillings away from the frosted lid and raise a replacement, so they fade without sideways motion.",
+   "answer_preservation": "Fillings keep their recovered slots and hues, so the final row equals the abstract answer.",
+   "distinct_from": "Food bento tray, unlike the LED displays, vitamin strip or trail sign."
+  },
+  {
+   "index": 3,
+   "key": "o60_vitamin_dosing_strip",
+   "world": "hospital pharmacy dosing strip of shaped children's vitamins under frosted pockets",
+   "world_category": "medical_care",
+   "setting": "Shaped coloured children's vitamin tablets sit in a dosing strip under a frosted cover on an automated pharmacy packager.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "cool clinical LED panel",
+    "hdri_hint": "hospital_room",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "white frosted blister cover over the strip",
+    "material_hint": "frosted PET film",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "tile",
+     "description": "coloured shaped chewable tablet raised against the cover",
+     "material_hint": "matte sugar-coated tablet",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "wrong tablet lowered into the reject pocket",
+     "material_hint": "matte sugar-coated tablet",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_replacement",
+     "archetype": "tile",
+     "description": "correct tablet raised into the same pocket",
+     "material_hint": "matte sugar-coated tablet",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the cover is the play area.",
+   "dressing": [
+    "grey packager housing edge",
+    "printed patient label roll beside the strip"
+   ],
+   "affordance": "Pocket elevators lower tablets away from the frosted cover and raise a replacement, so tablets fade out and in without moving sideways.",
+   "answer_preservation": "Tablets meet the cover only on the recovered footprints, so the final strip is the abstract substituted row.",
+   "distinct_from": "Only medication world in the family; unlike G-138's tablet verifier it swaps a tablet in a dosing strip."
+  },
+  {
+   "index": 4,
+   "key": "o60_trail_status_sign",
+   "world": "national-park trailhead status sign with LED symbols on a white face",
+   "world_category": "nature_outdoor",
+   "setting": "A solar-powered trailhead sign shows coloured trail-condition symbols as LEDs behind a white face beside a forest path.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "dappled forest daylight",
+    "hdri_hint": "forest_day",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white weatherproof acrylic sign face",
+    "material_hint": "opal acrylic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "emissive_light",
+     "description": "coloured LED trail symbol",
+     "material_hint": "bright emissive coloured light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "emissive_light",
+     "description": "LED symbol dimming out",
+     "material_hint": "bright emissive coloured light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_replacement",
+     "archetype": "emissive_light",
+     "description": "new LED symbol brightening in place",
+     "material_hint": "bright emissive coloured light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "No structure; the sign face is the play area.",
+   "dressing": [
+    "timber sign posts",
+    "small solar panel on top of the frame"
+   ],
+   "affordance": "The sign's controller dims and relights symbols on a condition update, with no moving parts.",
+   "answer_preservation": "Each lit symbol is the recovered mask at that frame, so the sign ends on the abstract substituted row.",
+   "distinct_from": "Only outdoor forest world in the family; not the rover salt flats or playa."
+  },
+  {
+   "index": 5,
+   "key": "o60_letterpress_plunger_board",
+   "world": "print-museum sorting board where matte painted type sorts are dropped and raised by under-board plungers",
+   "world_category": "museum_heritage",
+   "setting": "A row of shaped matte painted sorts sits flush in wells along a near-white board; each well's plunger drops its sort below the face and raises the next, a white shutter closing flush behind it.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white gallery light, no warm accent, no coloured spill",
+    "hdri_hint": "indoor_studio",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte near-white board face, L* about 89, chroma under 2, seamless with grain far below pixel scale",
+    "material_hint": "matte white lacquer on board",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "tile",
+     "description": "shaped sort painted one flat saturated colour, sitting flush with the board face",
+     "material_hint": "matte opaque pigment on boxwood, zero gloss, zero emission",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "the sort at the named slot, dropped below the face by its plunger while a matte white shutter closes flush over the well",
+     "material_hint": "matte opaque pigment on boxwood",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_replacement",
+     "archetype": "tile",
+     "description": "the new sort raised flush into the same slot once the shutter opens",
+     "material_hint": "matte opaque pigment on boxwood",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the near-white matte board face around the row of wells",
+     "material_hint": "matte white lacquer on board",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Plungers, shutters and their linkage sit inside the board; only the flush sorts and the plain board face show.",
+   "dressing": [],
+   "affordance": "Each slot's plunger lowers its sort straight down out of sight and raises the next one, so a symbol leaves and arrives with no sideways motion at all.",
+   "answer_preservation": "Every slot keeps its recovered position and each sort its recovered shape and opaque pigment hue, so the replaced symbol and the untouched row are the abstract answer.",
+   "distinct_from": "Opaque painted sorts moved vertically behind a shutter, unlike the emissive LED strips and the back-lit bento and blister pockets of the existing five."
+  },
+  {
+   "index": 6,
+   "key": "o60_shade_chip_carousel_board",
+   "world": "paint-shop shade selector where under-board carousels bring matte colour chips under fixed apertures",
+   "world_category": "workshop_industrial",
+   "setting": "A row of symbol-shaped apertures is cut hairline-tight in a near-white matte selector board; under each aperture a carousel of matte pigment chips turns to present one chip flush with the cut.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "neutral white D65 colour-matching light, no warm lamp, no tinted surround",
+    "hdri_hint": "indoor_lab_cool",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte near-white selector board face, L* about 88, chroma under 2, seamless and uniform below pixel scale",
+    "material_hint": "matte white laminate",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "tile",
+     "description": "matte pigment chip presented flush in its symbol-shaped aperture, one flat saturated colour",
+     "material_hint": "matte pigment card, zero gloss, opaque, no backlight",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "tile",
+     "description": "the chip at the named aperture that its carousel turns away, leaving a blank white chip flush in the cut so the slot reads as plain board",
+     "material_hint": "matte pigment card, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_replacement",
+     "archetype": "tile",
+     "description": "the new chip the same carousel brings under that aperture",
+     "material_hint": "matte pigment card, opaque",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the near-white board face around the apertures",
+     "material_hint": "matte white laminate",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "Carousels and index drives sit under the board; only the hairline aperture cuts and the chip faces are in view.",
+   "dressing": [],
+   "affordance": "Each aperture's carousel indexes beneath the board, swapping a blank white chip for a coloured one and back, so a symbol appears or disappears with nothing moving in view.",
+   "answer_preservation": "Apertures hold the recovered slot positions and shapes and each chip its recovered hue, so the swap at the target slot and the unchanged row match the abstract answer.",
+   "distinct_from": "A sub-surface chip carousel behind fixed cuts, unlike the LED strips and back-lit pockets of the existing five and unlike the plunger board and the thermochromic panel."
+  },
+  {
+   "index": 7,
+   "key": "o60_thermochromic_overprint_panel",
+   "world": "ceramics-studio kiln indicator panel where overprinted thermochromic pigments reveal one symbol at a time",
+   "world_category": "arts_crafts",
+   "setting": "A near-white matte panel carries a row of symbols overprinted in matte thermochromic pigments; a flush heating grid under each slot clears one print and brings up another.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "even neutral white studio light, no warm cast, no coloured bounce",
+    "hdri_hint": "indoor_studio_daylight",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte near-white glazed panel face, L* about 90, chroma under 2, seamless with no crazing or speckle",
+    "material_hint": "matte white glaze",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_symbol",
+     "archetype": "decal_print",
+     "description": "matte thermochromic print of one symbol in a flat saturated colour, flush with the panel",
+     "material_hint": "matte leuco pigment print, zero gloss, zero emission",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_target",
+     "archetype": "decal_print",
+     "description": "the print at the named slot whose pigment clears to the panel white when its grid warms",
+     "material_hint": "matte leuco pigment print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_replacement",
+     "archetype": "decal_print",
+     "description": "the second print overprinted in the same slot, which colours up as the first clears",
+     "material_hint": "matte leuco pigment print",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "extruded_slab",
+     "description": "the near-white glazed panel face around the row",
+     "material_hint": "matte white glaze",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The heating grid is laminated inside the panel; only the flat prints and the plain panel face show.",
+   "dressing": [],
+   "affordance": "A flush heating grid under each slot drives its leuco pigment clear or coloured, so one symbol fades out and another fades in at the same slot with nothing moving at all.",
+   "answer_preservation": "Prints sit at the recovered slot positions with their recovered shapes and hues and never shift, so the replacement and the unchanged symbols read as in the abstract.",
+   "distinct_from": "A chemical colour change with zero moving parts and zero emission, unlike the LED and back-lit displays of the existing five and unlike the plunger board and the chip carousel."
+  }
+ ]
+}

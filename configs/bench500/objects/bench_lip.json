@@ -1,0 +1,122 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "bench_lip",
+ "name": "workbench lip / platform edge",
+ "kind": "structure",
+ "build": {
+  "kind": "param",
+  "archetype": "rod_rail",
+  "recipe": "swept square section on the layer's exact line, 0.03 x 0.03 m, painted steel matte",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "rect|line",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "rect|line",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "line|rect",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "width",
+  "nominal": 0.03,
+  "min": 0.02,
+  "max": 0.05,
+  "variability": "continuous"
+ },
+ "height_ratio": 1.0,
+ "colour": {
+  "colourable": false,
+  "region": "body",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 0.95,
+   "side": 1.0
+  },
+  "finish": "matte",
+  "roughness": 0.7,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "achromatic",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": false,
+  "rotate": false,
+  "scale": false,
+  "recolour": false,
+  "appear": false,
+  "vanish": false,
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "structure",
+  "static",
+  "background"
+ ],
+ "envs": [
+  "workbench"
+ ],
+ "frame_m": [
+  0.4,
+  2.0
+ ],
+ "default_rgb": [
+  70,
+  72,
+  76
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": 0.7,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null,
+  "derived": [
+   "anchor",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "workbench structure binding; in the O-22 side view it is the platform the blocks stand on."
+}

@@ -1,0 +1,359 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "O-34",
+  "split": "In-Domain_50",
+  "generator": "O-34_dot_to_dot_task_data-generator",
+  "task": "Connect five numbered blue dots with red straight segments in strict numerical order from 1 to 5.",
+  "reasoning_type": "sequence following + digit reading",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_dot",
+      "abstract": "small filled blue disc with a black outline",
+      "rgb_hint": [
+        [
+          60,
+          36,
+          204
+        ],
+        [
+          60,
+          60,
+          204
+        ],
+        [
+          60,
+          36,
+          180
+        ]
+      ],
+      "shape_class": "disc",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "5"
+    },
+    {
+      "id": "e_digit",
+      "abstract": "black digit 1-5 centred on each dot",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "text",
+      "role": "text_label",
+      "answer_bearing": true,
+      "count": "5"
+    },
+    {
+      "id": "e_segment",
+      "abstract": "thin red straight line between centres of consecutive dots, drawn in one segment at a time",
+      "rgb_hint": [
+        [
+          204,
+          60,
+          60
+        ],
+        [
+          180,
+          60,
+          60
+        ]
+      ],
+      "shape_class": "line",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "4"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform white ground",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Dots and digits stay fixed; red segments 1-2, 2-3, 3-4 and 4-5 appear one after another at even intervals and remain, and later segments may cross earlier ones.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Dots are tiny (~10 px) with digits covering most of the fill, so dot and digit must be recovered as separate layers and segments as appear-only line tracks."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o34_corkboard_red_string",
+      "world": "home-office corkboard with numbered blue push-pins",
+      "world_category": "domestic_indoor",
+      "setting": "A pale birch-cork board hangs in a home office with five numbered blue push-pins and red strings pre-threaded through pinholes to a motorised tensioner behind the board.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft daylight from a side window",
+        "hdri_hint": "indoor_home_day",
+        "time": "day"
+      },
+      "ground": {
+        "description": "Pale bleached cork board surface with fine grain.",
+        "material_hint": "cork_light",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_dot",
+          "archetype": "coin_token",
+          "description": "Round blue push-pin head with a black rim.",
+          "material_hint": "glossy blue plastic",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_digit",
+          "archetype": "decal_print",
+          "description": "Black printed number on the pin head.",
+          "material_hint": "black pad-printed ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_segment",
+          "archetype": "rope_line",
+          "description": "Taut red string running straight from one pin to the next.",
+          "material_hint": "red waxed cotton string",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the cork surface is the play area.",
+      "dressing": [
+        "desk lamp base below the board edge",
+        "sticky notes pinned outside the play area"
+      ],
+      "affordance": "Each string lies slack in a hidden slot until a motor behind the board reels it taut up against the cork, one string per step.",
+      "answer_preservation": "Pins sit on the recovered dot footprints and each string appears exactly on its recovered segment at its birth frame, so the order is 1-2, 2-3, 3-4, 4-5.",
+      "distinct_from": "Only domestic world in the card; unlike the climbing-wall laser or the field dye it uses physical string."
+    },
+    {
+      "index": 1,
+      "key": "o34_climbing_wall_route_laser",
+      "world": "bouldering gym wall with a route-setting laser projector",
+      "world_category": "sports_recreation",
+      "setting": "An evening bouldering gym where a pale training wall carries numbered blue holds and a ceiling laser draws the route between them.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm evening gym lighting",
+        "hdri_hint": "indoor_gym_warm",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "Pale off-white textured climbing wall panel.",
+        "material_hint": "textured_resin_white",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_dot",
+          "archetype": "stone_puck",
+          "description": "Small round blue resin climbing hold with a dark rim.",
+          "material_hint": "sandy blue resin",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_digit",
+          "archetype": "decal_print",
+          "description": "Black route number printed on the hold face.",
+          "material_hint": "black vinyl print",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_segment",
+          "archetype": "beam",
+          "description": "Red laser line traced on the wall between holds.",
+          "material_hint": "emissive red laser line",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the wall panel is the play area.",
+      "dressing": [
+        "crash mat edge below the frame"
+      ],
+      "affordance": "A galvo laser projector adds one route line at a time as the setting software steps through the sequence.",
+      "answer_preservation": "Holds sit on the recovered dot footprints and each laser line is the recovered segment lit at its birth frame, so order is preserved.",
+      "distinct_from": "Only climbing world here; no wall or climbing domain in the ledgers."
+    },
+    {
+      "index": 2,
+      "key": "o34_stubble_field_drone_marking",
+      "world": "stubble field survey marked by a dye-spraying drone",
+      "world_category": "garden_farm",
+      "setting": "A harvested wheat field where numbered blue survey discs mark drain points and a hovering sprayer drone above the camera lays red marker lines between them.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "bright late-morning sun",
+        "hdri_hint": "outdoor_field_sunny",
+        "time": "day"
+      },
+      "ground": {
+        "description": "Pale straw-coloured cut stubble.",
+        "material_hint": "straw_stubble_light",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_dot",
+          "archetype": "coin_token",
+          "description": "Blue plastic survey disc with a black rim pinned flat.",
+          "material_hint": "matte blue plastic",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_digit",
+          "archetype": "decal_print",
+          "description": "Black stencilled number on the disc.",
+          "material_hint": "black stencil paint",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_segment",
+          "archetype": "decal_paint",
+          "description": "Red biodegradable marker-dye line sprayed on the stubble.",
+          "material_hint": "red spray dye",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the field is the play area.",
+      "dressing": [
+        "tractor tramline beyond the frame edge"
+      ],
+      "affordance": "The drone flies straight legs above the frame and its nozzle deposits dye along each leg in turn.",
+      "answer_preservation": "Discs sit on recovered dot footprints and dye covers only the recovered segment masks on their frames, so the path matches.",
+      "distinct_from": "Only farm world here; unlike G-25's kite festival nothing flies within the frame."
+    },
+    {
+      "index": 3,
+      "key": "o34_chart_table_waypoints",
+      "world": "sailing chart table with numbered blue waypoints",
+      "world_category": "transport_vehicle",
+      "setting": "A yacht chart table holds a translucent paper chart with five numbered blue waypoint stickers over a sequenced red LED light-table.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm low cabin light at dusk",
+        "hdri_hint": "indoor_cabin_warm",
+        "time": "dusk"
+      },
+      "ground": {
+        "description": "Pale cream translucent chart paper with no printed water tint in the play area.",
+        "material_hint": "paper_cream",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_dot",
+          "archetype": "coin_token",
+          "description": "Round blue vinyl waypoint sticker with a black border.",
+          "material_hint": "matte blue vinyl",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_digit",
+          "archetype": "decal_print",
+          "description": "Black printed waypoint number on the sticker.",
+          "material_hint": "black printed ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_segment",
+          "archetype": "emissive_light",
+          "description": "Red course line glowing through the chart from a light-table trace beneath.",
+          "material_hint": "emissive red light-guide under paper",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the chart sheet is the play area.",
+      "dressing": [
+        "brass dividers and parallel rules beside the chart",
+        "compass binnacle edge outside the table"
+      ],
+      "affordance": "The navigation computer lights each etched light-guide leg under the chart in sequence, so red course lines appear with no one drawing them.",
+      "answer_preservation": "Stickers sit on the recovered dot footprints and each red leg lights exactly its recovered segment at its birth frame, preserving the order.",
+      "distinct_from": "Only transport world in the card; unlike the corkboard string or the field dye the lines are lit from beneath paper on a boat."
+    },
+    {
+      "index": 4,
+      "key": "o34_acupuncture_teaching_chart",
+      "world": "acupuncture clinic chart with numbered blue points",
+      "world_category": "medical_care",
+      "setting": "A clinic teaching wall chart of pale ivory board carries five numbered blue enamel point studs joined by hidden red meridian light strips.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "even cool clinic ceiling light",
+        "hdri_hint": "indoor_clinic_cool",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "Pale ivory laminated chart board, blank inside the play area.",
+        "material_hint": "laminate_ivory",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_dot",
+          "archetype": "coin_token",
+          "description": "Blue enamel point stud with a black metal bezel.",
+          "material_hint": "glossy blue enamel",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_digit",
+          "archetype": "decal_print",
+          "description": "Black printed point number on the stud.",
+          "material_hint": "black printed ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        },
+        {
+          "element": "e_segment",
+          "archetype": "emissive_light",
+          "description": "Red meridian line glowing through a slot in the laminate.",
+          "material_hint": "emissive red LED strip under diffuser",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No structure; the chart board is the play area.",
+      "dressing": [
+        "printed body outline and legend outside the play area",
+        "treatment couch edge below the chart"
+      ],
+      "affordance": "A teaching controller behind the board switches on each meridian LED strip in numerical order.",
+      "answer_preservation": "Studs occupy the recovered dot footprints and each strip lights only its recovered segment at its birth frame, so the connection order matches.",
+      "distinct_from": "Only medical world in the card; unlike the chart table it is a wall-mounted teaching board in a clinic."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Digits on ~10 px dots may be unreadable after rendering.",
+    "Crossing channels in the paper assay must not mix dye early.",
+    "Oblique views and laser bloom may thicken the thin segments."
+  ]
+}

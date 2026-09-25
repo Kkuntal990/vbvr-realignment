@@ -1,0 +1,145 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "printed_card",
+ "name": "printed card (answer text on a plate carrier)",
+ "kind": "flat_item",
+ "build": {
+  "kind": "param",
+  "archetype": "decal_print",
+  "recipe": "the state text mask as matte ink (roughness 0.8) on a white card plate 0.5 mm thick grown 1.5 stroke widths beyond the glyph box; the plate is the 'plate' carrier and shares the element's pass_index",
+  "features": [
+   "plate_carrier"
+  ]
+ },
+ "footprint": {
+  "top_down": {
+   "class": "text",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "text",
+   "iou": 0.98,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "text",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "plate_long_side",
+  "nominal": 0.15,
+  "min": 0.08,
+  "max": 0.3,
+  "variability": "continuous"
+ },
+ "height_ratio": 0.0,
+ "colour": {
+  "colourable": true,
+  "region": "ink",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 1.0,
+   "side": 1.0
+  },
+  "finish": "matte",
+  "roughness": 0.8,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": false,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "plate"
+ },
+ "heading": "axial",
+ "symmetry": 1,
+ "dynamics": {
+  "translate": false,
+  "rotate": false,
+  "scale": false,
+  "recolour": false,
+  "appear": "placed",
+  "vanish": "placed",
+  "overlap": "stack",
+  "stack": true
+ },
+ "roles_ok": [
+  "annotation_answer",
+  "annotation_info",
+  "text_label",
+  "appearing"
+ ],
+ "envs": [
+  "craft_table",
+  "kitchen_counter",
+  "workbench"
+ ],
+ "frame_m": [
+  0.3,
+  2.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "12": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "30": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   }
+  },
+  "albedo_lab": null,
+  "roughness_min": 0.8,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.15,
+   0.1,
+   0.0005
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "O-22 'Solved' text: ink is the gated mask, the white plate is its carrier (glyph height 0.02-0.08 m). SEAM: the silhouette/colour reads must exclude the plate part (carrier convention, SPEC 4.3)."
+}

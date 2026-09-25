@@ -1,0 +1,370 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-135",
+  "split": "Out-of-Domain_50",
+  "generator": "G-135_select_next_figure_small_large_alternating_sequence_data-generator",
+  "task": "From a top row of three shapes alternating small-big-small, pick the candidate in the lower row that continues the pattern as the next big shape of the right kind, and circle it in red.",
+  "reasoning_type": "pattern continuation (size alternation) + selection",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_seq_shape",
+      "abstract": "small or big filled disc, square or triangle in the upper sequence row, mostly blue, sometimes red or green",
+      "rgb_hint": [
+        [
+          12,
+          12,
+          252
+        ],
+        [
+          252,
+          12,
+          12
+        ],
+        [
+          12,
+          252,
+          12
+        ]
+      ],
+      "shape_class": "disc|square|triangle",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "3"
+    },
+    {
+      "id": "e_candidate",
+      "abstract": "filled disc, square or triangle of varying size in the lower candidate row, blue or red",
+      "rgb_hint": [
+        [
+          12,
+          12,
+          252
+        ],
+        [
+          252,
+          12,
+          12
+        ]
+      ],
+      "shape_class": "disc|square|triangle",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "3"
+    },
+    {
+      "id": "e_mark_ring",
+      "abstract": "thin red circle drawn around the chosen candidate",
+      "rgb_hint": [
+        252,
+        12,
+        12
+      ],
+      "shape_class": "ring",
+      "role": "annotation_answer",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_ground",
+      "abstract": "plain white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "All shapes stay still; within the first few frames a red ring traces around one candidate and then stays for the rest of the 60-frame clip.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Shapes are tiny static layers; the red ring is an appearing track that can overlap a red candidate, so bind it by ring shape rather than colour."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g135_garden_centre_pot_bench",
+      "world": "garden-centre bench of glazed pots in small-big-small rows",
+      "world_category": "garden_farm",
+      "setting": "An empty garden-centre display bench before opening holds a back row of glazed terracotta pots in small-big-small sizes and a front pick row, with a pick-to-light LED ring system set flush into the bench top.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft even glasshouse daylight through whitewashed glazing",
+        "hdri_hint": "glasshouse_interior",
+        "time": "morning"
+      },
+      "ground": {
+        "description": "pale grey powder-coated steel bench top with a faint matte texture",
+        "material_hint": "metal (painted, matte, pale grey)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "archetype": "extruded_slab",
+          "description": "empty glazed terracotta pot seen from above in a round, square or triangular planter shape",
+          "material_hint": "glossy coloured glaze over terracotta, rim only one shade darker",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Footprint is the recovered disc, square or triangle polygon with its orientation kept, and the small-big size difference must stay obvious."
+        },
+        {
+          "element": "e_candidate",
+          "archetype": "extruded_slab",
+          "description": "empty glazed terracotta pot waiting in the pick row",
+          "material_hint": "glossy coloured glaze over terracotta, rim only one shade darker",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Footprint is the recovered polygon, with sizes taken exactly from the bound layer and no per-object scale jitter."
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "emissive_light",
+          "description": "red LED ring set flush in the bench top that lights around the answer pot like an electronic plant-tag marker",
+          "material_hint": "emissive red LED strip under a frosted diffuser",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Follows the recovered ring mask and its trace timing, keeping a visible ground gap from any red candidate."
+        }
+      ],
+      "structure_map": "No structure; the bench top is the play area.",
+      "dressing": [
+        "stack of grey plastic seed trays beyond the bench edge",
+        "coiled grey hose on the floor outside the frame margin",
+        "white price-label reel in a corner"
+      ],
+      "affordance": "Pots sit still on the bench, and the pick-to-light controller switches on a flush LED ring segment by segment so it traces around one pot without anyone touching it.",
+      "answer_preservation": "Pots keep their recovered footprints, sizes and hues, and the lit ring follows the recovered ring mask and timing, so the circled pot is the abstract answer.",
+      "distinct_from": "The only horticulture world in this card, with glazed pots on a steel bench rather than boot trays, light-pipe caps, bowls woods or beads on a light pad."
+    },
+    {
+      "index": 1,
+      "key": "g135_boot_room_rack_halo",
+      "world": "boot-room shoe rack of rubber boot trays in small-big-small rows with an LED halo",
+      "world_category": "domestic_indoor",
+      "setting": "A quiet home boot room holds a wide frosted-glass boot shelf seen from above, with coloured moulded rubber boot drip trays in a small-big-small back row and a front choice row, and a smart LED strip under the glass.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm soft ceiling light in a small utility room",
+        "hdri_hint": "lythwood_lounge",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "pale frosted white glass shelf, evenly lit and matte",
+        "material_hint": "glass (frosted, matte, near white)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "archetype": "tile",
+          "description": "moulded rubber boot drip tray in a round, square or triangular shape",
+          "material_hint": "matte coloured moulded rubber with a shallow raised rim",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered disc, square or triangle polygon with its orientation kept, and the small-big size difference must stay obvious."
+        },
+        {
+          "element": "e_candidate",
+          "archetype": "tile",
+          "description": "moulded rubber boot drip tray in the choice row",
+          "material_hint": "matte coloured moulded rubber with a shallow raised rim",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Footprint is the recovered polygon, with sizes taken exactly from the bound layer and no per-object scale jitter."
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "emissive_light",
+          "description": "red halo lit through the frosted glass by the shelf's under-glass LED strip",
+          "material_hint": "emissive red light diffused through frosted glass",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Follows the recovered ring mask and its trace timing, keeping a visible ground gap from any red candidate."
+        }
+      ],
+      "structure_map": "No structure; the frosted shelf is the play area.",
+      "dressing": [
+        "grey wellington boots standing on the floor below the shelf edge",
+        "white coat hooks on the wall beyond the margin",
+        "grey doormat corner cut by the frame"
+      ],
+      "affordance": "Rubber trays rest flat on the shelf, and an addressable LED strip under the glass lights its segments in sequence so a halo traces around one tray by itself.",
+      "answer_preservation": "Trays sit on the recovered footprints with recovered sizes and hues, and the halo lights only the recovered ring mask over the recovered frames.",
+      "distinct_from": "The only household world in this card, rubber trays on frosted glass rather than pots on steel, caps on ceramic, woods on a rink mat or beads on a light pad."
+    },
+    {
+      "index": 2,
+      "key": "g135_led_cap_kitting_fixture",
+      "world": "indicator light-cap kitting fixture under an inspection laser pointer",
+      "world_category": "electronics_tech",
+      "setting": "Coloured LED light-pipe caps placed in two rows on a white ceramic fixture plate at an electronics assembly line.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool clean-room LED light",
+        "hdri_hint": "indoor_cleanroom",
+        "time": "night shift, artificial"
+      },
+      "ground": {
+        "description": "white alumina ceramic fixture plate",
+        "material_hint": "white ceramic",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "archetype": "extruded_slab",
+          "description": "round, square or triangular translucent light-pipe cap",
+          "material_hint": "tinted polycarbonate",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_candidate",
+          "archetype": "extruded_slab",
+          "description": "light-pipe cap waiting in the pick row",
+          "material_hint": "tinted polycarbonate",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "decal_paint",
+          "description": "red ring traced by the station's galvo laser pointer",
+          "material_hint": "emissive red laser line",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "No structure; the ceramic plate is the play area.",
+      "dressing": [
+        "a reel of components beside the fixture"
+      ],
+      "affordance": "The kitting station's galvo laser traces a ring around the next part to pick within a few frames.",
+      "answer_preservation": "Caps keep recovered positions, sizes and hues, and the laser ring is drawn on the recovered mask over the recovered frames.",
+      "distinct_from": "Only electronics assembly world; unlike G-138 it marks caps not sign blanks."
+    },
+    {
+      "index": 3,
+      "key": "g135_short_mat_bowls_rink",
+      "world": "bowls club short-mat rink with woods and delivery mats laid in small-big-small rows",
+      "world_category": "sports_recreation",
+      "setting": "An empty indoor bowls club hall holds a pale grey short-mat rink carpet with coloured woods and shaped rubber delivery mats laid in a small-big-small back row and a front choice row, under a ceiling measuring-light projector.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "even cool sports-hall LED lighting at moderate level",
+        "hdri_hint": "school_hall",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "pale grey needle-punch short-mat rink carpet with a fine even texture",
+        "material_hint": "fabric (carpet, matte, pale grey)",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "archetype": "extruded_slab",
+          "description": "coloured bowls wood for a round shape or a shaped rubber delivery mat for a square or triangle",
+          "material_hint": "coloured lacquered composite for woods and matte coloured rubber for mats",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Footprint is the recovered disc, square or triangle polygon with its orientation kept, and the small-big size difference must stay obvious."
+        },
+        {
+          "element": "e_candidate",
+          "archetype": "extruded_slab",
+          "description": "coloured wood or delivery mat in the choice row",
+          "material_hint": "coloured lacquered composite for woods and matte coloured rubber for mats",
+          "colour_rule": "keep_hue",
+          "height_rule": "low",
+          "notes": "Footprint is the recovered polygon, with sizes taken exactly from the bound layer and no per-object scale jitter."
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "decal_paint",
+          "description": "red measuring-hoop ring cast by the ceiling projector around the answer piece",
+          "material_hint": "emissive red projected light, crisp constant stroke",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "Follows the recovered ring mask and its trace timing, keeping a visible ground gap from any red candidate."
+        }
+      ],
+      "structure_map": "No structure; the rink carpet between the rows is bare.",
+      "dressing": [
+        "grey bowls bag beside the rink edge",
+        "white scoreboard pegs on the far bank",
+        "steel measuring tape in a corner"
+      ],
+      "affordance": "Woods and mats rest still on the carpet, and the club's ceiling projector draws a measuring hoop that traces around one piece within a few frames and holds.",
+      "answer_preservation": "Each piece keeps its recovered footprint, size and hue, and the projected hoop follows the recovered ring mask, so the marked piece is the abstract answer.",
+      "distinct_from": "The only sports world in this card, bowls kit on a grey rink carpet rather than garden pots, boot trays, electronic caps or beads, and indoor so no green lawn shares the green answer hue."
+    },
+    {
+      "index": 4,
+      "key": "g135_bead_loom_lightpad",
+      "world": "bead-weaving studio light pad with a pattern-guide ring",
+      "world_category": "arts_crafts",
+      "setting": "Glass beads of two sizes in round, cube and triangle cuts laid in rows on a bead mat over a craft light pad.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm desk lamp at night",
+        "hdri_hint": "indoor_studio_warm",
+        "time": "night"
+      },
+      "ground": {
+        "description": "white flocked bead mat on the light pad",
+        "material_hint": "white flock fabric",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "archetype": "extruded_slab",
+          "description": "opaque glass bead in round, cube or triangle cut",
+          "material_hint": "opaque glass",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_candidate",
+          "archetype": "extruded_slab",
+          "description": "glass bead waiting in the pick row",
+          "material_hint": "opaque glass",
+          "colour_rule": "keep_hue",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_mark_ring",
+          "archetype": "emissive_light",
+          "description": "red ring lit by the pattern-guide light pad under the mat",
+          "material_hint": "emissive red light through fabric",
+          "colour_rule": "keep_hue"
+        }
+      ],
+      "structure_map": "No structure; the bead mat is the play area.",
+      "dressing": [
+        "a bead loom frame beyond the mat"
+      ],
+      "affordance": "The pattern-guide light pad lights a red ring under the next bead of the stored pattern.",
+      "answer_preservation": "Beads keep the recovered footprints, sizes and hues, and the ring is the recovered mark lit over the recovered frames.",
+      "distinct_from": "Only beadwork world; warm night lamp and fabric ground."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Shapes are tiny at 1024 px, so small and big must stay clearly different after rendering.",
+    "The red ring can merge with a red candidate; keep a visible ground gap.",
+    "Faceted or translucent materials may blur the square versus triangle outline.",
+    "Board LEDs and pad glow must not add red light elsewhere."
+  ]
+}

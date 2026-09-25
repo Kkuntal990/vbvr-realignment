@@ -1,0 +1,126 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "foam_polygon",
+ "name": "foam polygon cut-out",
+ "kind": "flat_item",
+ "build": {
+  "kind": "param",
+  "archetype": "tile",
+  "recipe": "extrude the recovered polygon 5 mm (EVA foam), no bevel; matte 0.8; dark backing sheet as a 1 mm under-layer (absorbs the abstract outline)",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "polygon",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "polygon",
+   "iou": 0.97,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "across",
+  "nominal": 0.08,
+  "min": 0.03,
+  "max": 0.15,
+  "variability": "continuous"
+ },
+ "height_ratio": 0.062,
+ "colour": {
+  "colourable": true,
+  "region": "face",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 1.0
+  },
+  "finish": "matte",
+  "roughness": 0.8,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 1,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_only",
+  "overlap": "stack",
+  "stack": true
+ },
+ "roles_ok": [
+  "mover",
+  "static",
+  "appearing",
+  "vanishing"
+ ],
+ "envs": [
+  "craft_table",
+  "lego_table"
+ ],
+ "frame_m": [
+  0.3,
+  2.0
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "12": null,
+   "30": null
+  },
+  "albedo_lab": null,
+  "roughness_min": 0.8,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.08,
+   0.08,
+   0.005
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "foam_cutout_kit member (G-3 B, G-206 A). Pastel native; continuous size."
+}

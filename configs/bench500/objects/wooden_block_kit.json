@@ -1,0 +1,123 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "wooden_block_kit",
+ "name": "painted wooden block kit",
+ "kind": "kit",
+ "build": {
+  "kind": "param",
+  "archetype": null,
+  "recipe": "resolved per bound layer's shape_class to the member object's build",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "disc|square|rect|triangle",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "disc|square|rect|triangle",
+   "iou": 0.97,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "across",
+  "nominal": 0.05,
+  "min": 0.03,
+  "max": 0.08,
+  "variability": "discrete",
+  "values": [
+   0.03,
+   0.045,
+   0.06,
+   0.08
+  ]
+ },
+ "height_ratio": 0.0,
+ "colour": {
+  "colourable": true,
+  "region": "paint",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 1.0
+  },
+  "finish": "matte",
+  "roughness": 0.6,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "axial",
+ "symmetry": 1,
+ "dynamics": {
+  "translate": true,
+  "rotate": true,
+  "scale": false,
+  "recolour": false,
+  "appear": "edge_only",
+  "vanish": "edge_only",
+  "overlap": "stack",
+  "stack": true
+ },
+ "roles_ok": [
+  "mover",
+  "static",
+  "appearing",
+  "vanishing"
+ ],
+ "envs": [
+  "craft_table",
+  "kitchen_counter",
+  "workbench",
+  "lego_table"
+ ],
+ "frame_m": [
+  0.3,
+  2.0
+ ],
+ "members": {
+  "disc": "wooden_disc",
+  "square": "wooden_square",
+  "rect": "wooden_plank",
+  "triangle": "wooden_triangle"
+ },
+ "member_kind": "flat_item",
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": null,
+  "faces": null,
+  "bbox_m": null,
+  "derived": []
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "One beech material, 20 mm thick, four outlines; discrete sizes for size-sequence families."
+}

@@ -1,0 +1,706 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "O-18",
+ "split": "In-Domain_50",
+ "generator": "O-18_glass_refraction_data-generator",
+ "task": "Given the incident ray, its angle and the glass refractive index in the prompt, draw the refracted ray from the incidence point into the glass to the image edge.",
+ "reasoning_type": "physics (Snell's law)",
+ "tier": "T3",
+ "view": "side",
+ "elements": [
+  {
+   "id": "e_interface",
+   "abstract": "black horizontal air-glass boundary line at mid height",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "line",
+   "role": "structure",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_hatch",
+   "abstract": "grey hatch strokes just below the boundary",
+   "rgb_hint": [
+    108,
+    108,
+    108
+   ],
+   "shape_class": "polyline",
+   "role": "structure",
+   "answer_bearing": false,
+   "count": "1 band"
+  },
+  {
+   "id": "e_normal",
+   "abstract": "thin grey vertical normal tick at the incidence point",
+   "rgb_hint": [
+    84,
+    84,
+    84
+   ],
+   "shape_class": "line",
+   "role": "annotation_info",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_incident_ray",
+   "abstract": "blue arrow from the upper-left to the incidence point",
+   "rgb_hint": [
+    12,
+    12,
+    252
+   ],
+   "shape_class": "arrow|line",
+   "role": "static",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_angle_label",
+   "abstract": "black angle arc and 'theta = 20-76 deg' text, gone after ~3 frames",
+   "rgb_hint": [
+    12,
+    12,
+    12
+   ],
+   "shape_class": "text|curve",
+   "role": "vanishing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_refracted_ray",
+   "abstract": "red arrow growing from the incidence point down into the glass to the edge",
+   "rgb_hint": [
+    252,
+    12,
+    12
+   ],
+   "shape_class": "arrow|line",
+   "role": "appearing",
+   "answer_bearing": true,
+   "count": "1"
+  },
+  {
+   "id": "e_background",
+   "abstract": "uniform near-white field",
+   "rgb_hint": [
+    252,
+    252,
+    252
+   ],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "dynamics": "The angle label vanishes after ~3 frames, then the red refracted ray grows along a fixed direction until it reaches the image edge.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "One growing red track with fixed direction plus a vanish-only label track."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "o18_foundry_cast_block",
+   "world": "optical-glass foundry inspection of a freshly cast glass block",
+   "world_category": "workshop_industrial",
+   "setting": "A sawn cast glass block stands edge-on before a white backlit inspection wall.",
+   "camera": "side",
+   "lighting": {
+    "mood": "cool LED high-bay light",
+    "hdri_hint": "indoor_industrial",
+    "time": "day shift"
+   },
+   "ground": {
+    "description": "white backlit inspection wall",
+    "material_hint": "white acrylic diffuser",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_interface",
+     "archetype": "rod_rail",
+     "description": "black-painted top chamfer of the block",
+     "material_hint": "black paint on glass",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_print",
+     "description": "grey scribed normal tick",
+     "material_hint": "engraved glass",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "beam",
+     "description": "blue inspection laser in dusty air",
+     "material_hint": "emissive blue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black angle readout on an e-ink strip that clears",
+     "material_hint": "e-ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_refracted_ray",
+     "archetype": "beam",
+     "description": "red predicted track traced by a galvo projector behind the diffuser",
+     "material_hint": "emissive red",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The block body fills the lower half with its top face as the boundary.",
+   "dressing": [
+    "steel lifting clamps",
+    "glass offcut crate at the edge"
+   ],
+   "affordance": "The laser is aimed at the block, the readout clears and a projector traces the predicted track.",
+   "answer_preservation": "All marks keep recovered footprints and timing, so the red track is the abstract ray.",
+   "distinct_from": "Industrial cast block, unlike the ledger's optical bench or projector block."
+  },
+  {
+   "index": 1,
+   "key": "o18_glass_brick_facade",
+   "world": "construction site laying a solid cast-glass-brick facade",
+   "world_category": "construction_site",
+   "setting": "A solid glass brick course is laser-checked edge-on against a white site hoarding.",
+   "camera": "side",
+   "lighting": {
+    "mood": "bright overcast daylight",
+    "hdri_hint": "outdoor_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white painted plywood hoarding",
+    "material_hint": "painted plywood",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_interface",
+     "archetype": "rod_rail",
+     "description": "black bedding-adhesive line on the brick top",
+     "material_hint": "black adhesive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_paint",
+     "description": "grey pencil plumb tick on tape",
+     "material_hint": "graphite",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "beam",
+     "description": "blue survey laser through site dust",
+     "material_hint": "emissive blue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black angle reading on a survey tablet screen that switches off",
+     "material_hint": "LCD",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_refracted_ray",
+     "archetype": "beam",
+     "description": "red computed path drawn in the brick by a line projector",
+     "material_hint": "emissive red",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The glass brick fills the lower half with its bedded top as the boundary.",
+   "dressing": [
+    "trowel on a scaffold board"
+   ],
+   "affordance": "The survey instrument fires its laser, blanks its screen and projects the computed track.",
+   "answer_preservation": "Marks sit on recovered geometry and timing, so the red path is the answer.",
+   "distinct_from": "Outdoor facade brick, not a window pane or windscreen."
+  },
+  {
+   "index": 2,
+   "key": "o18_glass_museum_monolith",
+   "world": "glass art museum gallery with a cast-glass monolith exhibit",
+   "world_category": "museum_heritage",
+   "setting": "A clear cast-glass monolith is shown edge-on against a pale gallery wall.",
+   "camera": "side",
+   "lighting": {
+    "mood": "warm tungsten gallery spots",
+    "hdri_hint": "museum_interior",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "off-white gallery plaster wall",
+    "material_hint": "matte plaster",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_interface",
+     "archetype": "rod_rail",
+     "description": "dark bronze trim capping the monolith",
+     "material_hint": "patinated bronze",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_print",
+     "description": "grey engraved reference tick",
+     "material_hint": "engraving",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "beam",
+     "description": "blue exhibit laser through faint haze",
+     "material_hint": "emissive blue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black angle caption projected on the wall, then faded",
+     "material_hint": "projected light",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_refracted_ray",
+     "archetype": "beam",
+     "description": "red optical filament in the glass lit outward by a sequencer",
+     "material_hint": "emissive red filament",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The monolith body is the lower half with its capped top as the boundary.",
+   "dressing": [
+    "bronze label plaque on the plinth"
+   ],
+   "affordance": "The exhibit sequencer fires the laser, fades the caption and lights the filament from the entry point.",
+   "answer_preservation": "Lights follow recovered masks and timing, so the red filament is the abstract ray.",
+   "distinct_from": "Heritage gallery art piece, not an aquarium or gelatin block."
+  },
+  {
+   "index": 3,
+   "key": "o18_canyon_quartz_boulder",
+   "world": "clear quartz boulder in a desert canyon with a survey laser",
+   "world_category": "nature_outdoor",
+   "setting": "A sawn clear quartz boulder is seen end-on against a pale gypsum canyon wall with a survey laser aimed at its top face.",
+   "camera": "side",
+   "lighting": {
+    "mood": "shaded canyon floor under bright sky",
+    "hdri_hint": "outdoor_desert_sunny",
+    "time": "day"
+   },
+   "ground": {
+    "description": "pale bleached gypsum canyon wall",
+    "material_hint": "stone",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_interface",
+     "archetype": "rod_rail",
+     "description": "black desert-varnish band along the boulder's flat sawn top",
+     "material_hint": "black rock varnish",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_print",
+     "description": "grey scribed survey tick on the top face",
+     "material_hint": "scribed quartz",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "beam",
+     "description": "blue survey laser through fine canyon dust",
+     "material_hint": "emissive blue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black angle readout on a solar e-ink survey tag that clears",
+     "material_hint": "e-ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_refracted_ray",
+     "archetype": "beam",
+     "description": "red guide-laser trace scanned outward into the quartz by a motorised galvo head",
+     "material_hint": "emissive red",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The quartz boulder fills the lower half with its flat sawn top as the boundary.",
+   "dressing": [
+    "survey tripod and desert scrub beyond the frame edge"
+   ],
+   "affordance": "The survey head fires the blue laser, clears its e-ink readout and scans the red guide trace outward.",
+   "answer_preservation": "The beams use the recovered masks and timing, so the red trace is the abstract refracted ray.",
+   "distinct_from": "The only outdoor geology world, unlike the foundry, facade site, museum and optics lab."
+  },
+  {
+   "index": 4,
+   "key": "o18_ophthalmic_eye_block",
+   "world": "ophthalmic optics lab with a glass eye-model block",
+   "world_category": "medical_care",
+   "setting": "A glass eye-model block on an ophthalmic optics bench is seen end-on against a white matte backboard.",
+   "camera": "side",
+   "lighting": {
+    "mood": "cool dim clinical lab light",
+    "hdri_hint": "indoor_lab",
+    "time": "day"
+   },
+   "ground": {
+    "description": "white matte optical-bench backboard",
+    "material_hint": "painted_board",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_interface",
+     "archetype": "rod_rail",
+     "description": "black anodised clamp edge along the block's top face",
+     "material_hint": "black anodised aluminium",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_print",
+     "description": "grey engraved normal tick",
+     "material_hint": "engraved glass",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "beam",
+     "description": "blue diode laser through light fog",
+     "material_hint": "emissive blue",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black angle readout on a bench LCD strip that clears",
+     "material_hint": "LCD strip",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_refracted_ray",
+     "archetype": "beam",
+     "description": "red ray traced into the block by a motorised scanning laser",
+     "material_hint": "emissive red",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The glass eye-model block fills the lower half with its top face as the boundary.",
+   "dressing": [
+    "slit-lamp microscope beyond the frame edge"
+   ],
+   "affordance": "The bench controller fires the blue laser, clears the readout and scans the red trace along the Snell direction.",
+   "answer_preservation": "The beams use the recovered masks and timing, so the red trace is the abstract refracted ray.",
+   "distinct_from": "The only clinical optics world, unlike the foundry, facade site, museum and canyon boulder."
+  },
+  {
+   "index": 5,
+   "key": "o18_tape_blade_optics_bench",
+   "world": "metrology wall where a red steel tape blade extends along a set bearing from a flush housing",
+   "world_category": "lab_science",
+   "setting": "A matte chalk-white backboard is split at mid height by a black straightedge; below it an opaque matte panel stands for the dense medium, with fine scribed hatch strokes just under the edge.",
+   "camera": "side",
+   "lighting": {
+    "mood": "neutral white 5000 K diffuse bar, even, no backlight, no haze, no bloom",
+    "hdri_hint": "indoor_lab_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte chalk-white board, L* about 86, chroma under 3, fine uniform, never backlit",
+    "material_hint": "matte painted composite board",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_interface",
+     "archetype": "rod_rail",
+     "description": "black anodised straightedge across the board at mid height",
+     "material_hint": "matte black anodised aluminium, zero gloss",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_hatch",
+     "archetype": "groove",
+     "description": "fine grey scribed hatch strokes just below the straightedge",
+     "material_hint": "scribed line filled with matte grey",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_print",
+     "description": "thin grey printed normal tick at the incidence point",
+     "material_hint": "matte grey ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "rod_rail",
+     "description": "matte blue batten fixed from the upper left to the incidence point",
+     "material_hint": "matte blue painted batten, opaque, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black angle text on a printed slip that clears after three frames",
+     "material_hint": "matte black ink on white card",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_refracted_ray",
+     "archetype": "rod_rail",
+     "description": "matte red tape blade extending from the incidence point into the lower panel to the board edge",
+     "material_hint": "matte red painted spring steel, opaque, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "wall_strip",
+     "description": "the board face, uniform above and below the straightedge",
+     "material_hint": "matte painted composite",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "An opaque matte panel fills the lower half with the straightedge as the boundary; no glass, no transmission, no refraction of anything on screen.",
+   "dressing": [
+    "cable tray and rail clamps beyond the board edge"
+   ],
+   "affordance": "A motor in a flush housing behind the incidence point drives the red tape blade out along one fixed bearing at a steady rate, and the angle slip retracts into its slot after three frames.",
+   "answer_preservation": "The blade leaves the recovered incidence point along the recovered direction and stops at the recovered length per frame, so the drawn refraction is unchanged.",
+   "distinct_from": "A physical blade replaces every projected or laser beam used by the foundry, facade, gallery, canyon and ophthalmic worlds, and the dense medium is opaque, so no beam is emissive and nothing is traced through glass."
+  },
+  {
+   "index": 6,
+   "key": "o18_thermochromic_wall_strip",
+   "world": "heated wall strip where a matte tape turns red outward from the incidence point",
+   "world_category": "electronics_tech",
+   "setting": "A matte off-white instrument wall carries a black boundary rail at mid height, a grey hatch band under it and a pale thermochromic tape running down into the lower half along one set bearing.",
+   "camera": "side",
+   "lighting": {
+    "mood": "neutral white 5000 K panel, even, no glow, no haze, no coloured light",
+    "hdri_hint": "indoor_room_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte off-white instrument wall, L* about 84, chroma under 4, fine uniform, not backlit",
+    "material_hint": "matte powder-coated panel",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_interface",
+     "archetype": "rod_rail",
+     "description": "black boundary rail across the wall at mid height",
+     "material_hint": "matte black painted steel",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_hatch",
+     "archetype": "groove",
+     "description": "grey hatch strokes recessed in the wall just below the rail",
+     "material_hint": "matte grey in a shallow groove",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_print",
+     "description": "thin grey printed normal tick at the incidence point",
+     "material_hint": "matte grey ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "decal_paint",
+     "description": "matte blue painted stripe from the upper left to the incidence point",
+     "material_hint": "matte blue paint, opaque, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black angle text on a bistable tag that flips blank after three frames",
+     "material_hint": "matte black on a white bistable tag",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_refracted_ray",
+     "archetype": "decal_paint",
+     "description": "thermochromic tape developing to deep matte red from the incidence point down to the wall edge",
+     "material_hint": "matte red thermochromic pigment, opaque at full depth",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "wall_strip",
+     "description": "the instrument wall, uniform above and below the rail",
+     "material_hint": "matte powder-coated panel",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The lower half is an opaque matte wall section standing for the dense medium; no glass, no tint, no haze.",
+   "dressing": [
+    "controller box and conduit outside the wall panel"
+   ],
+   "affordance": "A resistance wire behind the tape warms from the incidence point outward at a steady rate, so the red develops along a fixed bearing with nothing moving in front of the wall.",
+   "answer_preservation": "Only the tape laid along the recovered direction develops, and the developed length matches the recovered per-frame extent from the recovered incidence point.",
+   "distinct_from": "A thermal reveal on an opaque strip, not a laser, galvo or projected trace as in the foundry, facade, gallery, canyon and ophthalmic worlds; no emissive source can clip the red or blue to white."
+  },
+  {
+   "index": 7,
+   "key": "o18_pin_display_board",
+   "world": "tactile pin board where red-headed pins rise in sequence along a fixed bearing",
+   "world_category": "office_school",
+   "setting": "A matte white tactile board is divided at mid height by a black rail with a grey hatch band beneath it; a dense field of flush pins covers the lower half, all heads level until the sequence starts.",
+   "camera": "side",
+   "lighting": {
+    "mood": "neutral white 5000 K room panel, even, soft, no specular highlight",
+    "hdri_hint": "indoor_school_neutral",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "matte white tactile board face, L* about 88, chroma under 3, pin field finer than the ray stroke, no printed grid",
+    "material_hint": "matte white ABS board with sub-resolution pin pitch",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_interface",
+     "archetype": "rod_rail",
+     "description": "black rail across the board at mid height",
+     "material_hint": "matte black ABS",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_hatch",
+     "archetype": "groove",
+     "description": "grey hatch strokes moulded into the board below the rail",
+     "material_hint": "matte grey moulding",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_normal",
+     "archetype": "decal_print",
+     "description": "thin grey printed normal tick at the incidence point",
+     "material_hint": "matte grey ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_incident_ray",
+     "archetype": "decal_paint",
+     "description": "matte blue painted line from the upper left to the incidence point",
+     "material_hint": "matte blue paint, opaque, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_angle_label",
+     "archetype": "decal_print",
+     "description": "black angle text on a pin row that drops flat after three frames",
+     "material_hint": "matte black pin heads on white",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_refracted_ray",
+     "archetype": "peg",
+     "description": "matte red pin heads rising in order along the fixed bearing from the incidence point to the board edge",
+     "material_hint": "matte red ABS pin heads, opaque, non-emissive",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    },
+    {
+     "element": "e_background",
+     "archetype": "wall_strip",
+     "description": "the board face, uniform above and below the rail",
+     "material_hint": "matte white ABS",
+     "colour_rule": "free",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "The lower half is the opaque pin field standing for the dense medium; no glass and no translucent layer anywhere.",
+   "dressing": [
+    "solenoid driver rack and desk edge beyond the board"
+   ],
+   "affordance": "Solenoids behind the board raise red-headed pins one after another along a single bearing at a steady rate, so the red line lengthens with nothing passing in front of the face.",
+   "answer_preservation": "Pins rise only on the recovered ray line, in order from the recovered incidence point, so the line's direction and per-frame length are the recovered ones.",
+   "distinct_from": "Mechanical pins, not light: unlike the foundry laser, facade projection, gallery galvo, canyon survey laser and ophthalmic beam, the red mark is an opaque surface, so hue is measurable and nothing blooms."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Physically traced refraction of the blue beam would disagree with the red ray, so beams must not refract.",
+  "Glass may tint the backdrop and wash out the grey hatch and normal tick.",
+  "Haze may widen beams beyond their footprint.",
+  "The small theta text must stay legible."
+ ]
+}

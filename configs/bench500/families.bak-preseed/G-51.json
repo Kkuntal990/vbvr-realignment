@@ -1,0 +1,468 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-51",
+  "split": "In-Domain_50",
+  "generator": "G-51_predict_next_color_data-generator",
+  "task": "Work out the repeating colour pattern shown by the four filled squares in a row and fill the empty fifth square with the colour that continues it.",
+  "reasoning_type": "sequence completion / periodic colour-pattern induction (periods 2-4)",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_seq_cell",
+      "abstract": "filled colour square in slots 1-4 (the given sequence), 80x80 px including its black stroke, on one horizontal row y 216-296, slot pitch 100 px (x0 = 16, 116, 216, 316); unchanged for all 120 frames",
+      "rgb_hint": [
+        [
+          228,
+          60,
+          60
+        ],
+        [
+          252,
+          204,
+          12
+        ],
+        [
+          60,
+          132,
+          252
+        ],
+        [
+          252,
+          108,
+          12
+        ],
+        [
+          36,
+          204,
+          84
+        ]
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "4 per sample, 20 across the 5: 00000 red red yellow yellow; 00001 blue orange yellow blue; 00002 blue yellow blue yellow; 00003 yellow green blue yellow; 00004 orange red green orange. 2-3 distinct colours per sample, drawn from red, yellow, blue, orange, green; same-colour squares are separate objects (20 px white gap)"
+    },
+    {
+      "id": "e_answer_cell",
+      "abstract": "fill of slot 5 (x 416-496): absent (white) in frames 0-59, then a solid square of the predicted colour from frame 60 to the end, appearing in one frame with no fade or motion",
+      "rgb_hint": [
+        [
+          228,
+          60,
+          60
+        ],
+        [
+          252,
+          108,
+          12
+        ],
+        [
+          60,
+          132,
+          252
+        ],
+        [
+          36,
+          204,
+          84
+        ]
+      ],
+      "shape_class": "square",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "1 per sample: 00000 red (AABB period 4), 00001 orange (ABC period 3), 00002 blue (AB period 2), 00003 green (ABC period 3), 00004 red (ABC period 3). Its colour always equals a colour already present in slots 1-4"
+    },
+    {
+      "id": "e_cell_stroke",
+      "abstract": "2 px near-black square outline around every filled square; four are static from frame 0, the fifth appears at frame 60 together with the answer fill",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "square",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "5 per sample (4 static layers + 1 track born at f60); a 1 px dark hue-tinted fringe (e.g. 108,12,12 / 12,12,132) sits between stroke and fill"
+    },
+    {
+      "id": "e_empty_slot_stroke",
+      "abstract": "3 px light-grey square outline of the vacant fifth slot, white interior identical to the background; marks where the answer goes; its pixels are overwritten by the answer's black stroke and fill at frame 60",
+      "rgb_hint": [
+        204,
+        204,
+        204
+      ],
+      "shape_class": "square",
+      "role": "vanishing",
+      "answer_bearing": false,
+      "count": "1 per sample, frames 0-59 (decodes as about 197,200,197)"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white canvas (252,252,252), about 89.6% of the frame; also the interior of the empty fifth slot",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "512x512, 30 fps, 120 frames, top-down flat diagram with no gravity involved. Frames 0-59 hold: slots 1-4 show their coloured squares with black strokes, slot 5 is an empty light-grey outline on the white ground. At frame 60, in a single frame, slot 5 becomes a filled square of the predicted colour with a black stroke identical to the other four, covering the grey outline exactly (same footprint). Frames 60-119 hold. Nothing moves, nothing else changes, and all five samples switch at the same frame 60 (measured on 00000 and 00003; the contact sheet agrees for all five).",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Generic colour+connectivity recovery covers this family: static layers = 4 fills + 4 black strokes; tracks = the grey empty-slot outline (f0-59, vanish at f60), the fifth fill (appear f60) and the fifth black stroke (appear f60). Three details: (1) absorb the 1 px dark hue-tinted fringe between each fill and its stroke into the stroke, so it does not become thin unbound ring layers that fall back to decal_paint; (2) tolerate h264 flicker (per-pixel L1 up to ~42 at edges around the f11 keyframe) so it spawns no tracks; (3) record the f60 appear event for the fifth fill and stroke as one group. Binding: the answer fill has the same RGB as one of the sequence squares, so compile_plans must bind it by role (track born at f60 in slot 5) and not by colour; a colour-only bind would attach it to e_seq_cell and render the answer from frame 0."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g51_memory_game_console",
+      "world": "electronic colour-sequence memory game",
+      "world_category": "toys_games",
+      "setting": "A living-room coffee table in the evening; the frame is filled by the top of a long bar-shaped handheld memory game (about 14 cm across). It shows its pattern on five square frosted silicone play pads in a row, each lit from below by its own RGB LED. The four pads already played stay lit and the fifth pad lights when the game shows the next colour.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "warm table-lamp light from one side with soft falloff, moderate so the lit pads are not washed out and there is no specular hotspot on the pad row",
+        "hdri_hint": "indoor_warm",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "satin white ABS game shell with a faint moulding texture, strictly neutral white, one continuous surface under the pad row",
+        "material_hint": "plastic_satin_white",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_cell",
+          "archetype": "emissive_light",
+          "description": "square frosted silicone play pad lit from below by an RGB LED",
+          "material_hint": "frosted translucent silicone over an LED, emission tinted to the pad colour, matte face",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "emission tuned so the pad face reads the abstract RGB; glow must stay inside the pad gap and not spill onto the neighbouring pad or the empty fifth pad"
+        },
+        {
+          "element": "e_answer_cell",
+          "archetype": "emissive_light",
+          "description": "the fifth play pad lighting up with the next colour",
+          "material_hint": "same frosted silicone pad, LED switched on at its birth frame",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "no geometry, tint or glow before f60; an unlit pad is frosted white, so before f60 the shell inside the gap is a faithful stand-in"
+        },
+        {
+          "element": "e_cell_stroke",
+          "archetype": "groove",
+          "description": "narrow recessed gap around each pad where the silicone meets the shell",
+          "material_hint": "shadowed recess with a matte charcoal rubber floor",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "follows the 2 px stroke mask, no wider"
+        },
+        {
+          "element": "e_empty_slot_stroke",
+          "archetype": "groove",
+          "description": "the same recessed gap around the unlit fifth pad",
+          "material_hint": "shadowed recess with a matte charcoal rubber floor, identical to e_cell_stroke",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "rendered identically to e_cell_stroke so the hand-over at f60 is invisible; it is what marks the vacant pad against the white shell"
+        }
+      ],
+      "structure_map": "The black strokes become the dark recessed gap around every pad; the grey outline of the vacant slot becomes the same gap around the unlit fifth pad. There is no other static structure.",
+      "dressing": [
+        "round grey START button and a two-position mode slider moulded into the shell well above the pad row",
+        "speaker grille of small drilled holes in the shell below the pad row",
+        "two small battery-door screws near the bottom margin",
+        "the shell's rounded edge dropping to a charcoal felt table runner at the frame corners"
+      ],
+      "affordance": "The game's LEDs are switched electronically in well under a frame, so a pad going from unlit to lit between f59 and f60 is ordinary behaviour; the pads are fixed in the shell and nothing has to move.",
+      "answer_preservation": "Each pad glows on its recovered 80 px square in keep_exact colour and the fifth pad lights at f60 in the recovered answer colour, so the colour the game shows in slot 5 equals the abstract fifth square.",
+      "distinct_from": "The only toy and handheld-device domain of the five, under warm evening light with an oblique camera. Earlier toy domains (lego_bricks, lego_maze, puzzle_board, shape_sorter, wooden_tokens, playroom_floor, robotic_game_table) all use unpowered pieces; none is a lit memory game."
+    },
+    {
+      "index": 1,
+      "key": "g51_pumpstation_flag_indicators",
+      "world": "pumping-station control desk with electromagnetic flag indicators",
+      "world_category": "workshop_industrial",
+      "setting": "The flat steel top of a control desk in a municipal water pumping station. Five square electromagnetic flag indicators are set into the panel in a row and show the pumps' duty rotation as colour codes. Each indicator throws its flag from a blank face, painted the desk grey, to a coloured enamel face when its relay energises; the fifth shows the next pump in the rotation.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "overcast daylight from high roof-lights over the plant room, even and neutral with soft shadows",
+        "hdri_hint": "indoor_industrial",
+        "time": "day"
+      },
+      "ground": {
+        "description": "light-grey powder-coated steel desk panel with a fine stipple texture, neutral grey with no beige or blue cast, no cut-outs or labels inside the play area",
+        "material_hint": "powder_coat_grey",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_cell",
+          "archetype": "tile",
+          "description": "coloured flag face of an electromagnetic flag indicator, sitting in its square aperture",
+          "material_hint": "satin stove-enamelled steel flag",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "flush with the bezel top; no symbol or text on the flag"
+        },
+        {
+          "element": "e_answer_cell",
+          "archetype": "tile",
+          "description": "the fifth indicator's flag after it flips to its coloured face",
+          "material_hint": "satin stove-enamelled steel flag",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "the flip takes about 20 ms, inside one frame; before f60 the blank face matches the desk grey, so the aperture reads as panel"
+        },
+        {
+          "element": "e_cell_stroke",
+          "archetype": "extruded_slab",
+          "description": "black anodised square bezel clamping each indicator aperture",
+          "material_hint": "matte black anodised aluminium",
+          "colour_rule": "free",
+          "height_rule": "low",
+          "notes": "about 2 mm proud of the panel, width exactly the stroke mask"
+        },
+        {
+          "element": "e_empty_slot_stroke",
+          "archetype": "extruded_slab",
+          "description": "the same black bezel around the fifth indicator while its flag shows the blank face",
+          "material_hint": "matte black anodised aluminium, identical to e_cell_stroke",
+          "colour_rule": "free",
+          "height_rule": "low",
+          "notes": "identical geometry and material to the stroke that replaces it at f60, so no pop"
+        }
+      ],
+      "structure_map": "The black strokes become black anodised indicator bezels; the grey outline of the vacant slot becomes the same bezel around the indicator still showing its blank face.",
+      "dressing": [
+        "two black rotary selector switches and a key switch in the top margin",
+        "a strip of blank, unlabelled engraved label plates in the bottom margin",
+        "countersunk panel fixing screws at the frame corners",
+        "a closed grey ring binder and a graphite pencil on the desk at one corner"
+      ],
+      "affordance": "Flag indicators are bistable electromechanical displays: the coil throws the flag over in tens of milliseconds, so the fifth aperture changes from blank to coloured between two frames while nothing else on the desk moves.",
+      "answer_preservation": "Enamel flags lie on the recovered squares in keep_exact colours and the fifth flag appears at f60 in the recovered answer colour, so the flag the desk shows in slot 5 is the abstract answer.",
+      "distinct_from": "The only mechanical, non-light domain of the five, lit by daylight. Unlike steel_bench, workshop_ply and the laser QC bench used for other families, nothing lies loose on this surface; the objects are fixed indicators in a control desk."
+    },
+    {
+      "index": 2,
+      "key": "g51_apiary_flipdisc_hive_lids",
+      "world": "apiary row of beehive boxes with a colour pattern and an unpainted fifth box",
+      "world_category": "garden_farm",
+      "setting": "Seen from above, five square beehive lids stand in a row on a pale limestone hive stand, four painted in orientation colours and the fifth carrying a solar flip-disc colour panel that still shows its blank pale face.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "soft hazy morning daylight with gentle neutral shadows and no sun glints on the lids",
+        "hdri_hint": "outdoor_overcast",
+        "time": "morning"
+      },
+      "ground": {
+        "description": "pale near-white weathered limestone slab hive stand, one continuous slab under the whole row",
+        "material_hint": "limestone_pale",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_cell",
+          "archetype": "tile",
+          "description": "square hive lid painted in a flat orientation colour",
+          "material_hint": "matte exterior paint on a sealed timber lid",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "no text, numbers or hive symbols on the lid"
+        },
+        {
+          "element": "e_answer_cell",
+          "archetype": "tile",
+          "description": "fifth hive lid's flip-disc panel after every disc turns to its coloured side",
+          "material_hint": "matte painted flip discs packed edge to edge so they read as one flat colour",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "All discs flip within one frame, and before f60 their blank side is pale limestone-white like the slab so the slot reads as empty."
+        },
+        {
+          "element": "e_cell_stroke",
+          "archetype": "extruded_slab",
+          "description": "black bitumen-painted metal roof edge around each hive lid",
+          "material_hint": "matte black painted galvanised steel flashing",
+          "colour_rule": "free",
+          "height_rule": "low",
+          "notes": "Width exactly the stroke mask, dark against the pale slab."
+        },
+        {
+          "element": "e_empty_slot_stroke",
+          "archetype": "extruded_slab",
+          "description": "mid-grey unpainted galvanised roof edge around the fifth hive lid",
+          "material_hint": "mid grey bare galvanised steel flashing",
+          "colour_rule": "free",
+          "height_rule": "low",
+          "notes": "Vanishes at f60 as the black stroke appears on the same footprint."
+        }
+      ],
+      "structure_map": "The black strokes become black-painted roof flashing around each lid and the grey empty-slot outline becomes the bare galvanised flashing of the unpainted fifth hive.",
+      "dressing": [
+        "grey stone blocks and dry grey-brown bark mulch beyond the slab edge above the row",
+        "a grey smoker can and a steel hive tool lying on gravel in the bottom margin",
+        "the small grey solar cell and controller box on the fifth hive's back edge outside the play area"
+      ],
+      "affordance": "A flip-disc panel is bistable and its electromagnet coils throw every disc over in a few milliseconds, so the fifth lid changes from blank to coloured between two frames with no person or bee involved.",
+      "answer_preservation": "Painted lids hold their recovered squares in keep_exact colour and the fifth lid's discs show the recovered answer colour from f60, so the colour in slot 5 is the abstract answer.",
+      "distinct_from": "The only outdoor farm domain of the five and the only one whose answer is shown by flipped painted discs rather than light, flags on a desk, fluorescing liquid or a toy."
+    },
+    {
+      "index": 3,
+      "key": "g51_fluorescence_cuvette_block",
+      "world": "teaching fluorimeter block with five dye cuvettes",
+      "world_category": "lab_science",
+      "setting": "A dimmed teaching lab. A black anodised aluminium holder block has a row of five square wells, each holding a square quartz cuvette of a dilute fluorescent dye (coumarin blue, fluorescein green, a yellow fluorophore, rhodamine orange, a red dye). Each well has its own UV excitation LED in its floor. The demonstration switches the wells on one at a time in the dye pattern and leaves them on; the fifth well switches on last.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "cool dimmed LED ceiling panels; the fluorescing cuvettes are self-lit and the block stays readable",
+        "hdri_hint": "indoor_lab",
+        "time": "artificial"
+      },
+      "ground": {
+        "description": "matte black anodised aluminium holder block top with fine machining marks, filling the frame; neutral black, no engraving inside the play area",
+        "material_hint": "anodised_aluminium_black",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_cell",
+          "archetype": "emissive_light",
+          "description": "dye solution fluorescing in its cuvette, seen from above as a glowing square",
+          "material_hint": "fluorescing dye in a quartz cuvette, uniform emission tinted to the dye colour, no bloom",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "emission is the dye's own colour (light adds), so hue and value follow the abstract RGB directly"
+        },
+        {
+          "element": "e_answer_cell",
+          "archetype": "emissive_light",
+          "description": "the fifth cuvette starting to fluoresce when its excitation LED switches on",
+          "material_hint": "fluorescing dye in a quartz cuvette, same as the others",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "fluorescence starts within nanoseconds of excitation; before f60 the dilute dye is colourless over the black well floor, so it matches the ground"
+        },
+        {
+          "element": "e_cell_stroke",
+          "archetype": "extruded_slab",
+          "description": "bright bead-blasted aluminium lip machined around each well",
+          "material_hint": "bead-blasted bare aluminium, light grey",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "light lip so the cell edges stay legible on the black block; width exactly the stroke mask"
+        },
+        {
+          "element": "e_empty_slot_stroke",
+          "archetype": "extruded_slab",
+          "description": "the same bright lip around the fifth, unlit well",
+          "material_hint": "bead-blasted bare aluminium, identical to e_cell_stroke",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "this lip is the only mark of the vacant fifth well on the black block, so it must stay clearly visible in frames 0-59"
+        }
+      ],
+      "structure_map": "The black strokes become machined bright aluminium lips around each well; the vacant slot's grey outline becomes the same lip around the fifth well.",
+      "dressing": [
+        "a grey PTFE cuvette rack holding clear spare cuvettes in the top margin",
+        "a stoppered clear glass dye stock vial and a white lint-free wipe in the bottom margin",
+        "the block's hex mounting bolts at the frame corners",
+        "a black USB cable leaving the block along one edge"
+      ],
+      "affordance": "Fluorescent dyes emit their own colour only while excited, so a cuvette whose UV LED switches on starts glowing instantly in its dye colour. The holder, cuvettes and liquid never move, and light adds, so the glow shows the emission colour directly.",
+      "answer_preservation": "Each glowing cuvette occupies its recovered square in keep_exact colour and the fifth starts glowing at f60 in the recovered answer colour, so the dye colour lit in slot 5 is the abstract answer.",
+      "distinct_from": "The only dark-ground, lab and liquid domain of the five, lit by cool artificial light. Unlike petri_dish, lab_scanner, optical_bench and the droplet chip used for other families, the event here is fluorescence switching on in fixed cuvettes."
+    },
+    {
+      "index": 4,
+      "key": "g51_agility_reaction_pads",
+      "world": "colour-sequence footwork drill on LED reaction pads",
+      "world_category": "sports_recreation",
+      "setting": "A covered outdoor training area at a sports club in daytime. Five square LED reaction pads (about 30 cm) are pegged flat in a line on the rubber safety surface for a colour-sequence footwork drill. The drill controller lights the pads in a repeating colour pattern and leaves each on; the fifth pad lights with the next step.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright overcast daylight under a translucent canopy, soft neutral shadows, no sun patches or glare on the pads",
+        "hdri_hint": "outdoor_overcast",
+        "time": "midday"
+      },
+      "ground": {
+        "description": "light grey EPDM rubber safety surface with a fine black and white granule fleck, strictly grey with no coloured granules, one continuous poured surface",
+        "material_hint": "rubber_epdm_grey",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_seq_cell",
+          "archetype": "emissive_light",
+          "description": "square LED reaction pad with a matte polycarbonate face, lit in its drill colour",
+          "material_hint": "matte textured polycarbonate diffuser over RGB LEDs",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "low-profile pad; emission strong enough to hold the abstract RGB under daylight, matte face with no reflections"
+        },
+        {
+          "element": "e_answer_cell",
+          "archetype": "emissive_light",
+          "description": "the fifth reaction pad lighting for the next step",
+          "material_hint": "matte textured polycarbonate diffuser over RGB LEDs",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "no tint or glow before f60"
+        },
+        {
+          "element": "e_cell_stroke",
+          "archetype": "extruded_slab",
+          "description": "black moulded rubber bumper rim around each pad",
+          "material_hint": "matte black rubber",
+          "colour_rule": "free",
+          "height_rule": "low",
+          "notes": "rim width exactly the stroke mask, about 1 cm tall"
+        },
+        {
+          "element": "e_empty_slot_stroke",
+          "archetype": "extruded_slab",
+          "description": "the same black rubber bumper rim around the unlit fifth pad",
+          "material_hint": "matte black rubber, identical to e_cell_stroke",
+          "colour_rule": "free",
+          "height_rule": "low",
+          "notes": "marks the vacant pad against the grey surface; identical to the stroke that replaces it at f60"
+        }
+      ],
+      "structure_map": "The black strokes become the black rubber bumper rims of the pads; the vacant slot's grey outline becomes the same rim around the unlit fifth pad.",
+      "dressing": [
+        "a coiled black agility ladder and two white flat marker discs in the top margin",
+        "a black medicine ball and a clear water bottle in the bottom margin",
+        "the drill controller tablet lying face-down on a grey towel in a corner",
+        "a stitched seam where the rubber surface meets a grey concrete kerb at the frame edge"
+      ],
+      "affordance": "Reaction pads are lit by a wireless controller and switch on instantly; the pads are pegged down on a level surface, so nothing moves and one pad lighting between two frames is exactly how the drill runs.",
+      "answer_preservation": "Each pad glows on its recovered square in keep_exact colour and the fifth lights at f60 in the recovered answer colour, so the pad the athlete would step on next shows the abstract answer colour.",
+      "distinct_from": "The only outdoor daylight, athletic domain of the five. Unlike the LED glass court (G-158), agility pads here are discrete pegged-down units on rubber; the ledger's sports worlds (ice_rink, squash_court, bowling_lane, dek_rink, sports_facility) are arenas without lit pads."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Answer leak by binding: the answer fill always has the same RGB as a sequence square. If compile_plans binds by colour alone it can attach the f60 track to e_seq_cell and render the answer from frame 0. Bind e_answer_cell by track role (born at f60, slot 5) and gate that its pass_index is absent in frames 0-59.",
+    "Emissive colour fidelity: four of five domains carry the answer as light. Lit pads must render the abstract RGB (keep_exact, Standard view transform) without clipping toward white; orange (252,108,12) sits 72 RGB units from red and 96 from yellow, so over-driven emission can make them read alike. Calibrate emission per colour and gate hue on the pad centre, not the glow.",
+    "Glow spill: a lit neighbour (slot 4) must not tint the vacant slot 5 interior in frames 0-59, and the fifth pad must show no tint, reflection or partial glow before f60. Keep bloom off and glow radius inside the stroke.",
+    "Rim hand-over at f60: the 3 px grey outline (vanishing) is replaced by the 2 px black stroke (appearing) on the same square. Both map to one physical rim with identical material, and the swap must land exactly at f60 with no one-frame gap or double geometry; the 1 px width change must not read as a pop.",
+    "Unlit state stand-in: the engine has no geometry inside slot 5 before f60, so the ground shows through the rim. That is physically exact for the toy shell, the flag desk and the cuvette block. On the tram slab and rubber pads it reads as a pale unlit lens only approximately; do not add an unlit lens object before birth, because presence gates would count it.",
+    "Oblique_low (domains 0 and 3): the row spans x 16-496 with 16 px side margins. Tilt and perspective must keep all five cells fully in frame at their footprints, and dressing goes only in the 216 px margins above and below the row, never at the sides.",
+    "Dark ground (domain 3): the only ground that inverts the abstract's white background. An evaluator that finds cells by thresholding against a light background may mislocate them there. Rims are rendered light so cell edges stay legible, but score that domain against its own floor and ceiling.",
+    "Tier T3: the sequence rule is abstract and has no physical cause in any world. Read this family as a predicted-null control; a naturalisation gain here signals a pipeline confound. No dressing may use saturated red, orange, yellow, green or blue near the row."
+  ]
+}

@@ -1,0 +1,195 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "theatre_stage",
+ "catalogue_id": "E29",
+ "scale": {
+  "m_per_unit_nominal": 1.2,
+  "frame_m": [
+   3.0,
+   14.0
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "D": {
+   "pbr": null,
+   "rgb": [
+    24,
+    24,
+    24
+   ],
+   "value_target_l": 8,
+   "roughness": 0.9,
+   "normal_from": null,
+   "variation": 0.02,
+   "note": "matte black stage deck"
+  },
+  "P": null
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.9,
+  "note": "plain black cyc (a mid cyc would be the play surface, R5)"
+ },
+ "structure_bindings": {
+  "rect|line": "deck_edge",
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "stripe_marks",
+   "on": "ground",
+   "side": "left",
+   "style": "dashes",
+   "width": 0.06,
+   "offset": 0.4,
+   "rgb": [
+    200,
+    190,
+    170
+   ],
+   "note": "spike-tape marks, chroma <= 25"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "bottom",
+   "length": 6.0,
+   "radius": 0.03,
+   "rgb": [
+    70,
+    70,
+    72
+   ],
+   "count": 2,
+   "spacing": 0.4,
+   "note": "wagon track: two flush rods leading off"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 9.0,
+   "radius": 0.05,
+   "rgb": [
+    60,
+    60,
+    62
+   ],
+   "note": "fly bar across the top margin (side view)"
+  },
+  {
+   "type": "slab",
+   "on": "ground",
+   "side": "right",
+   "width": 0.5,
+   "height": 0.3,
+   "offset": 0.6,
+   "rgb": [
+    50,
+    48,
+    46
+   ],
+   "note": "proscenium edge"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:cube",
+   "on": "ground",
+   "anchor": "bottom_left",
+   "size": 0.35,
+   "rgb": [
+    48,
+    48,
+    50
+   ],
+   "note": "stage weight"
+  }
+ ],
+ "wear": [
+  "paint_scuffs:ground",
+  "cable_run:left_margin",
+  "gaffer_tape_x:right_margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "circus_arena",
+   "theater_01"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "night",
+  "warm_ok": true
+ },
+ "object_classes": [
+  "chalk_arrow",
+  "chalk_dot",
+  "chalk_trail",
+  "deck_edge",
+  "hoop",
+  "led_dot",
+  "led_line",
+  "led_ring",
+  "led_sign",
+  "light_pool",
+  "plain_ball",
+  "robot_vacuum",
+  "rod",
+  "stage_crate",
+  "tape_strip"
+ ],
+ "mechanisms": [
+  {
+   "name": "scenery_wagon",
+   "motions": [
+    "straight",
+    "rest"
+   ]
+  },
+  {
+   "name": "revolve",
+   "motions": [
+    "rotate_about_point"
+   ]
+  },
+  {
+   "name": "fly_bar",
+   "motions": [
+    "appear_at_edge",
+    "vanish_at_edge",
+    "lift"
+   ]
+  },
+  {
+   "name": "stage_lighting",
+   "motions": [
+    "light_grow",
+    "light_fade",
+    "light_recolour"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "E29. D only; light answers live here. theater_01 is warm: allowed only for families with no colour answer (warm_ok), graded neutral."
+}

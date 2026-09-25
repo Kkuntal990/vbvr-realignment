@@ -1,0 +1,205 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "survey_plot",
+ "catalogue_id": "N91",
+ "scale": {
+  "m_per_unit_nominal": 1.5,
+  "frame_m": [
+   6.15,
+   24.6
+  ]
+ },
+ "views": [
+  "top_down",
+  "oblique_low",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "oblique_low": 0.78,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": false,
+  "height": 0.0,
+  "rim": 0.0,
+  "surround_pbr": null
+ },
+ "surface": {
+  "P": {
+   "pbr": null,
+   "rgb": [
+    222,
+    221,
+    218
+   ],
+   "value_target_l": 88.1,
+   "roughness": 0.75,
+   "variation": 0.04,
+   "note": "a dressed sand plot (P) -- flat at the class target; relief from Gravel022",
+   "normal_from": "Gravel022"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "a tripod, a hedge, a trig point"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "ground",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "ground",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "ground",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "ticks",
+   "on": "ground",
+   "sides": "left,right",
+   "width": 0.04,
+   "length": 0.35,
+   "pitch": 0.8,
+   "rgb": [
+    176,
+    176,
+    176
+   ],
+   "note": "a graduated scale along the plane's edge"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:bollard",
+   "on": "ground",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a ranging pole",
+   "radius": 0.132,
+   "height": 0.9,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:candle",
+   "on": "ground",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a peg",
+   "radius": 0.05,
+   "height": 0.18
+  },
+  {
+   "model": "proc:hoop",
+   "on": "ground",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a tape reel",
+   "radius": 0.0865,
+   "tube": 0.020759999999999997
+  }
+ ],
+ "wear": [
+  "dust_smudge:margin",
+  "scuff_arcs:margin",
+  "edge_wear:margin"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "farmland_overcast",
+   "alps_field"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "archery_arrow",
+  "clay_pigeon",
+  "compass_needle",
+  "fingerpost",
+  "racing_bib",
+  "robot_mower",
+  "shot_put",
+  "solar_cell",
+  "windsock"
+ ],
+ "mechanisms": [
+  {
+   "name": "micrometer_stage",
+   "motions": [
+    "straight",
+    "rest"
+   ]
+  },
+  {
+   "name": "pipette_robot",
+   "motions": [
+    "lift",
+    "place"
+   ]
+  },
+  {
+   "name": "magnetic_stirrer_bed",
+   "motions": [
+    "any_planar"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a staked field plot with a levelling staff (lab_technical). Scaffolded from the natural-2500 environment vocabulary; tone note 'M/P'."
+}

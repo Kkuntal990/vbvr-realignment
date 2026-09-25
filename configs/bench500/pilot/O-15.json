@@ -1,0 +1,205 @@
+{
+  "schema": "bench500-card/v2",
+  "family": "O-15",
+  "split": "In-Domain_50",
+  "generator": "O-15_ball_bounces_given_time_data-generator",
+  "task": "Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+  "reasoning_type": "physics (elastic reflection, trajectory prediction)",
+  "tier": "T1",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_ball",
+      "abstract": "small black ball",
+      "rgb_hint": [
+        12,
+        12,
+        12
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_trail",
+      "abstract": "thin orange path drawn behind the ball",
+      "rgb_hint": [
+        252,
+        132,
+        12
+      ],
+      "shape_class": "polyline",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_velocity_arrow",
+      "abstract": "short orange arrow from the ball showing launch direction, first frame only",
+      "rgb_hint": [
+        252,
+        132,
+        12
+      ],
+      "shape_class": "arrow",
+      "role": "vanishing",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_box_wall",
+      "abstract": "thin grey rectangular boundary",
+      "rgb_hint": [
+        132,
+        132,
+        132
+      ],
+      "shape_class": "rect",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_stop_marker",
+      "abstract": "small red-yellow dot on the ball at the final bounce",
+      "rgb_hint": [
+        220,
+        40,
+        20
+      ],
+      "shape_class": "dot",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "0-1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "The ball moves at constant speed in straight lines, reflects off the walls with equal angles, leaves a growing orange trail and stops at the 2nd, 3rd or 5th bounce.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "The trail and ball track are the answer; the arrow shares the trail hue, so bind it by shape and first-frame-only life."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o15_billiards_green_cloth",
+      "environment": "billiards_table",
+      "surface": "C",
+      "camera": "top_down",
+      "element_map": [
+        {
+          "element": "e_ball",
+          "object": "billiard_ball",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": true,
+          "notes": "8-ball; (12,12,12) is achromatic so the L* 25 dark-solid floor applies; predicted dE00 vs green cloth ~40 = at the bar (pilot measures it). Anchor: 0.057 m over the ball's ~15 px footprint at 512 px predicts metres_per_px 0.0038 and frame_m ~1.95, inside billiard_ball [0.5, 3.5] and billiards_table [1.0, 3.5]"
+        },
+        {
+          "element": "e_trail",
+          "object": "chalk_trail",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.min": 0.003
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "kind mark (decal_paint, grown stroke); drawn progressively; carrier waived: orange (L* 70) vs cloth (L* 40) predicts dL 30 / dE00 > 40; stays on the v1 thin-mark test (presentation.v1_mark_risk). The 1 px state stroke is 0.0038 m at this scale, a hair under the descriptor's 0.004 floor, so the floor is lowered; the engine presents the stroke at >= 3 px (0.011 m) anyway"
+        },
+        {
+          "element": "e_velocity_arrow",
+          "object": "chalk_arrow",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "not answer-bearing; first frame only (SPEC section 2.3); the state labels the 22x40 px arrow 'text' and it binds through the fragment rule"
+        },
+        {
+          "element": "e_stop_marker",
+          "object": "chalk_dot",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "kind mark on the ball's track: chalk transferred at the last cushion contact; rests on the ball by paint order (in_pocket stacking); red (220,40,20) vs green cloth is a hue-opposite pair, dE00 >> 40"
+        }
+      ],
+      "structure_map": {
+        "e_box_wall": "cushion_rail"
+      },
+      "description": "pool table, tournament-green cloth, ball rolls and rebounds off the cushions; chalk shed behind it",
+      "answer_preservation": "the ball is keyframed on the recovered track; the cushions stand on the recovered rect at its exact footprint; trail and dot are the recovered masks",
+      "distinct_from": "domain 1 is air_hockey_table / P"
+    },
+    {
+      "index": 1,
+      "key": "o15_air_hockey_white",
+      "environment": "air_hockey_table",
+      "surface": "P",
+      "camera": "top_down",
+      "element_map": [
+        {
+          "element": "e_ball",
+          "object": "hockey_puck",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.nominal": 0.0635,
+            "size_m.min": 0.0635,
+            "size_m.max": 0.0635
+          },
+          "pose_deg": null,
+          "scale_anchor": true,
+          "notes": "black puck; (12,12,12) achromatic so the L* 25 floor applies; black on the white top (L* 92) predicts dL > 60. Anchor: the descriptor's 76.2 mm (an ice puck) over ~15 px at 512 px gives frame_m 2.60, outside air_hockey_table [0.8, 2.5]; the 2.5-inch (63.5 mm) air-hockey puck is the real small-table size and predicts metres_per_px 0.0042 and frame_m ~2.17"
+        },
+        {
+          "element": "e_trail",
+          "object": "marker_trail",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.max": 0.02
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "orange felt-tip wick under the puck, drawn progressively; kind mark on P: orange (L* ~67) vs white top (L* 92) predicts dL ~25 so the rim carrier is waived; the honest v1 thin-mark case (presentation.v1_mark_risk). The engine's presented stroke (>= 3 px = 0.013 m) sits above the descriptor's 0.012 ceiling, hence the wider wick"
+        },
+        {
+          "element": "e_velocity_arrow",
+          "object": "chalk_arrow",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "not answer-bearing; first frame only. SPEC section 5 leaves the arrow unmapped for this staging; chalk_arrow is reused from domain 0 because a loose chalk arrow is honestly scattered by the air film at launch (the frame-1 vanish), whereas a lit or inked arrow would need a cut"
+        },
+        {
+          "element": "e_stop_marker",
+          "object": "led_dot",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "SPEC section 5: an emissive_device in the puck (a red LED in its top face that lights at the final rebound); PILOT.json pins led_dot under light - bound by key, the descriptor's kind picks the build path; rides the puck by paint order (the dot lies inside the disc); red on the black puck is the local ground, not the white top"
+        }
+      ],
+      "structure_map": {
+        "e_box_wall": "table_rail"
+      },
+      "description": "air-hockey table, white top, black puck glides on the air film and rebounds off the rails; a felt-tip wick under the puck draws the trail; a red LED in the puck lights at the final rebound",
+      "answer_preservation": "the puck is keyframed on the recovered track, the rails stand on the recovered rect at its exact footprint, and trail and LED dot are the recovered masks drawn and lit at their recovered frames",
+      "distinct_from": "domain 0 is billiards_table / C"
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "The velocity arrow and trail share orange, so the arrow must vanish before the trail starts.",
+    "Dye and paint trails must stay thin and not spread.",
+    "Oblique cameras must not let rims hide the ball at wall contacts."
+  ]
+}

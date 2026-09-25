@@ -1,0 +1,146 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "led_dot",
+ "name": "LED dot",
+ "kind": "light",
+ "build": {
+  "kind": "param",
+  "archetype": "emissive_light",
+  "recipe": "presentation.mark emissive ink over the exact mask; on/off by presence",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "dot|disc",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "dot|disc",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "dot|disc",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "width",
+  "nominal": 0.012,
+  "min": 0.004,
+  "max": 0.05,
+  "variability": "continuous"
+ },
+ "height_ratio": 0.0,
+ "colour": {
+  "colourable": true,
+  "region": "glow",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 1.0,
+   "side": 1.0
+  },
+  "finish": "emissive",
+  "roughness": null,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": false,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": true,
+  "rotate": false,
+  "scale": false,
+  "recolour": true,
+  "appear": "fade",
+  "vanish": "fade",
+  "overlap": "penetrable",
+  "stack": false
+ },
+ "roles_ok": [
+  "annotation_answer",
+  "appearing",
+  "recolouring",
+  "vanishing"
+ ],
+ "envs": [
+  "air_hockey_table",
+  "craft_table",
+  "theatre_stage",
+  "lego_table"
+ ],
+ "frame_m": [
+  0.3,
+  14.0
+ ],
+ "surfaces_ok": [
+  "D"
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": {
+   "0": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "12": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   },
+   "30": {
+    "cover": 1.0,
+    "ratio": 1.0,
+    "colourable": 1.0
+   }
+  },
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": [
+   0.012,
+   0.012,
+   0.0
+  ],
+  "derived": [
+   "view_class",
+   "anchor",
+   "top_fill",
+   "bbox_m"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "O-15 B stop marker: LED in the puck lights at the last rebound."
+}

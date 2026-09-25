@@ -1,0 +1,290 @@
+{
+ "schema": "bench500-card/v1",
+ "family": "G-24",
+ "split": "Out-of-Domain_50",
+ "generator": "G-24_separate_objects_no_spin_data-generator",
+ "task": "Slide each coloured object straight to the right, without rotating, until it sits exactly inside its matching stationary dashed target outline.",
+ "reasoning_type": "shape-outline correspondence + translation planning",
+ "tier": "T2",
+ "view": "top_down",
+ "elements": [
+  {
+   "id": "e_object",
+   "abstract": "filled coloured shape (hexagon, triangle, disc, square, some tilted) with a thin dark edge, on the left",
+   "rgb_hint": [
+    [252, 84, 84],
+    [228, 108, 108],
+    [252, 228, 60],
+    [228, 180, 84],
+    [204, 108, 108],
+    [252, 156, 36],
+    [132, 12, 132],
+    [108, 252, 156],
+    [180, 180, 180],
+    [252, 252, 228],
+    [108, 204, 156]
+   ],
+   "shape_class": "polygon|triangle|disc|square",
+   "role": "mover",
+   "answer_bearing": true,
+   "count": "2-4"
+  },
+  {
+   "id": "e_target_outline",
+   "abstract": "dashed dark-grey outline matching one object's shape, size and tilt, offset horizontally to the right",
+   "rgb_hint": [84, 84, 84],
+   "shape_class": "polyline|ring",
+   "role": "annotation_info",
+   "answer_bearing": true,
+   "count": "2-4"
+  },
+  {
+   "id": "e_background",
+   "abstract": "uniform near-white background",
+   "rgb_hint": [252, 252, 252],
+   "shape_class": "region",
+   "role": "background",
+   "answer_bearing": false,
+   "count": "1"
+  }
+ ],
+ "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+ "dynamics": "All objects translate horizontally right together over the clip with no rotation, passing over each other's paths where needed, and stop covering their dashed outlines exactly in the final frame.",
+ "recovery": {
+  "generic_ok": true,
+  "needs": [],
+  "notes": "Objects cross over outlines and occasionally each other mid-clip, so tracks must hold identity by colour and shape through overlaps; outlines are occluded at the end but stay static."
+ },
+ "domains": [
+  {
+   "index": 0,
+   "key": "g24_cellular_sorter_bays",
+   "world": "cellular omni-wheel sorter sliding shaped totes into floor bays",
+   "world_category": "warehouse_logistics",
+   "setting": "Coloured shaped plastic totes rest on a grey modular cellular conveyor that slides them sideways into dashed bay outlines.",
+   "camera": "oblique_low",
+   "lighting": {
+    "mood": "cool high-bay LED light",
+    "hdri_hint": "indoor_industrial",
+    "time": "day, artificial"
+   },
+   "ground": {
+    "description": "light warm-grey hexagonal conveyor cell deck, matte, clearly darker than the cream tote",
+    "material_hint": "plastic",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_object",
+     "archetype": "block",
+     "description": "shaped plastic tote lid in the object's colour",
+     "material_hint": "satin moulded plastic",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_target_outline",
+     "archetype": "decal_paint",
+     "description": "dashed charcoal bay marking printed on the deck",
+     "material_hint": "charcoal floor marking paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none: the cell deck is the play area.",
+   "dressing": [
+    "pallet racking beyond the deck",
+    "yellow guard rail outside the play area"
+   ],
+   "affordance": "Independently driven omni-wheel cells translate items in any direction without rotation.",
+   "answer_preservation": "Totes follow recovered horizontal tracks without rotation and stop on the recovered outline footprints.",
+   "distinct_from": "Only logistics sorter here; not G-13's parcel robot platform, which uses drive robots."
+  },
+  {
+   "index": 1,
+   "key": "g24_barge_deck_crate_bays",
+   "world": "river barge deck with coloured crates sliding into painted bays",
+   "world_category": "transport_vehicle",
+   "setting": "Low shaped coloured cargo crates ride flush deck conveyors across a moored river barge's flat steel deck toward dashed painted bays.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft riverside daylight",
+    "hdri_hint": "outdoor_overcast",
+    "time": "day"
+   },
+   "ground": {
+    "description": "light neutral grey anti-slip painted steel deck, clearly darker than the cream crate",
+    "material_hint": "painted_metal",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_object",
+     "archetype": "block",
+     "description": "low cargo crate cut to the object's shape with a thin dark edge band",
+     "material_hint": "painted marine plywood in the object colour",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_target_outline",
+     "archetype": "decal_paint",
+     "description": "dashed charcoal bay outline painted on the deck",
+     "material_hint": "charcoal deck marking paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none: the deck is the play area; guided conveyor chains run flush beneath the crates.",
+   "dressing": [
+    "mooring bollards and rope coils along the gunwale beyond the play area",
+    "river water outside the frame"
+   ],
+   "affordance": "Flush guided chain conveyors in the deck push every crate straight to the right and stop it at its bay, so nothing rotates and no crew is needed.",
+   "answer_preservation": "Crates follow the recovered footprints on pure horizontal paths and stop on the recovered dashed outlines, so the final layout equals the abstract one.",
+   "distinct_from": "Only vessel world in the card; unlike the sorter, maglev line, shuffleboard court and tool shed it moves cargo on a barge."
+  },
+  {
+   "index": 2,
+   "key": "g24_planar_maglev_stations",
+   "world": "planar maglev mover line in an electronics assembly plant",
+   "world_category": "electronics_tech",
+   "setting": "Coloured shaped carrier plates float on a grey planar-motor tile surface and slide into silkscreened dashed station outlines.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "cool blue-white night-shift lights",
+    "hdri_hint": "indoor_industrial",
+    "time": "night"
+   },
+   "ground": {
+    "description": "light silver-grey matte planar-motor stator tiles, clearly darker than the cream carrier",
+    "material_hint": "painted_metal",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_object",
+     "archetype": "tile",
+     "description": "anodised maglev carrier plate cut to the object's shape",
+     "material_hint": "anodised coloured aluminium",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_target_outline",
+     "archetype": "decal_print",
+     "description": "dashed charcoal silkscreened station outline",
+     "material_hint": "charcoal screen-print ink",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none: the stator surface is the play area.",
+   "dressing": [
+    "pick-and-place head housing beyond the line",
+    "cable chain along the frame edge"
+   ],
+   "affordance": "Planar maglev movers are steered magnetically in XY with fixed orientation, so pure translation is native.",
+   "answer_preservation": "Carriers follow recovered tracks with zero rotation and stop on recovered outline footprints.",
+   "distinct_from": "Only maglev electronics world here; not G-31's air-bearing solar-cell fab."
+  },
+  {
+   "index": 3,
+   "key": "g24_shuffleboard_shaped_pucks",
+   "world": "shuffleboard court with coloured shaped pucks and painted scoring outlines",
+   "world_category": "sports_recreation",
+   "setting": "An automated indoor shuffleboard court carries coloured pucks cut in the object shapes toward dashed painted scoring outlines.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "warm even games-hall light",
+    "hdri_hint": "indoor_warm",
+    "time": "evening"
+   },
+   "ground": {
+    "description": "light neutral grey polished concrete court, clearly darker than the cream puck",
+    "material_hint": "concrete",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_object",
+     "archetype": "extruded_slab",
+     "description": "shaped shuffleboard puck with a thin dark rubber rim",
+     "material_hint": "glossy coloured phenolic resin",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_target_outline",
+     "archetype": "decal_paint",
+     "description": "dashed charcoal scoring outline painted on the court",
+     "material_hint": "charcoal court paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none: the court is the play area; a magnetic carriage track runs under the surface.",
+   "dressing": [
+    "cue sticks racked beyond the court edge",
+    "scoreboard outside the frame"
+   ],
+   "affordance": "Magnetic carriages under the court drag each steel-cored puck straight to the right and park it, so the pucks slide without rotating and without players.",
+   "answer_preservation": "Pucks follow the recovered footprints on pure horizontal paths and stop on the recovered dashed outlines, so the final layout equals the abstract one.",
+   "distinct_from": "Only sports world in the card; unlike the sorter, barge, maglev line and tool shed it uses game pucks on a court."
+  },
+  {
+   "index": 4,
+   "key": "g24_shed_shadow_board",
+   "world": "garden tool-shed shadow board with shaped hand tools sliding into painted outlines",
+   "world_category": "garden_farm",
+   "setting": "Coloured tool-hanger plaques cut to the object shapes hang on a hidden rail across a pale shed shadow board with dashed painted outlines.",
+   "camera": "top_down",
+   "lighting": {
+    "mood": "soft daylight through a shed window",
+    "hdri_hint": "indoor_warm",
+    "time": "day"
+   },
+   "ground": {
+    "description": "light neutral grey painted plywood shadow board, clearly darker than the cream plaque",
+    "material_hint": "wood",
+    "keep_colour": false
+   },
+   "element_map": [
+    {
+     "element": "e_object",
+     "archetype": "tile",
+     "description": "coloured plywood tool-hanger plaque cut exactly to the object's shape with a thin dark edge",
+     "material_hint": "satin painted plywood in the object colour",
+     "colour_rule": "keep_hue",
+     "height_rule": "low"
+    },
+    {
+     "element": "e_target_outline",
+     "archetype": "decal_paint",
+     "description": "dashed charcoal tool outline painted on the board",
+     "material_hint": "charcoal enamel paint",
+     "colour_rule": "keep_hue",
+     "height_rule": "flat"
+    }
+   ],
+   "structure_map": "none: the board face is the play area; a belt-driven rail runs hidden behind it.",
+   "dressing": [
+    "watering cans on the shed floor below the board",
+    "seed trays on a shelf outside the frame"
+   ],
+   "affordance": "A hidden belt-driven rail behind the board carries each plaque straight to the right on a fixed carriage, so it cannot rotate and no gardener is involved.",
+   "answer_preservation": "Plaques follow the recovered footprints on pure horizontal paths and stop on the recovered dashed outlines, so the final layout equals the abstract one.",
+   "distinct_from": "Only garden world in the card; unlike the sorter, barge, maglev line and shuffleboard it uses a shed tool board."
+  }
+ ],
+ "plugin": {
+  "needed": false,
+  "reason": ""
+ },
+ "risks": [
+  "Dashed outlines stay dark grey on light-medium grounds; dash spacing and footprint must be kept so the correspondence stays readable.",
+  "Movers must not rotate at all; physics settling must be disabled.",
+  "Crossing objects overlap mid-clip; heights must keep paint order consistent.",
+  "The pale cream object needs a ground clearly darker than it yet lighter than the dark dashed outlines."
+ ]
+}

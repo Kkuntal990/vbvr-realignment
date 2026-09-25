@@ -1,0 +1,111 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "hoop",
+ "name": "silicone hoop",
+ "kind": "solid",
+ "build": {
+  "kind": "param",
+  "archetype": "ring_hoop",
+  "recipe": "torus; satin silicone; placed between frames",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "ring",
+   "iou": 0.98,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "ring",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": {
+   "class": "line",
+   "iou": 0.9,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "size_m": {
+  "axis": "diameter",
+  "nominal": 0.12,
+  "min": 0.05,
+  "max": 1.0,
+  "variability": "continuous"
+ },
+ "height_ratio": 0.15,
+ "colour": {
+  "colourable": true,
+  "region": "whole",
+  "visible_fraction": {
+   "top_down": 0.95,
+   "oblique_low": 0.93,
+   "side": 0.95
+  },
+  "finish": "satin",
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "any",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "stack": true,
+  "appear": "any",
+  "vanish": "any",
+  "overlap": "forbid"
+ },
+ "roles_ok": [
+  "annotation_answer",
+  "static",
+  "appearing"
+ ],
+ "envs": [
+  "workbench",
+  "kitchen_counter",
+  "gym_court",
+  "lawn"
+ ],
+ "frame_m": [
+  0.2,
+  3.0
+ ],
+ "measured": {
+  "gate_version": "real-v2.0",
+  "tool": "fixture",
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": null,
+  "top_fill": 1.0,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "SPEC 4.3 promoted mark: appears fully formed"
+}

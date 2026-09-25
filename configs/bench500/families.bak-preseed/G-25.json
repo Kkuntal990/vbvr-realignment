@@ -1,0 +1,554 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-25",
+  "split": "In-Domain_50",
+  "generator": "G-25_seperate_object_spinning_data-generator",
+  "task": "For each coloured flat piece on the left, find the dashed outline on the right with the same shape and size (it sits at the same height), rotate the piece in place to that outline's orientation, then slide it straight right until it fits exactly inside the outline.",
+  "reasoning_type": "mental rotation + shape/size correspondence (rigid spatial transformation)",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_piece_square",
+      "abstract": "filled square piece (solid colour, grey rim) that rotates in place then slides right into its outline",
+      "rgb_hint": [
+        [
+          97,
+          150,
+          252
+        ],
+        [
+          252,
+          164,
+          0
+        ],
+        [
+          0,
+          254,
+          251
+        ],
+        [
+          196,
+          139,
+          217
+        ],
+        [
+          231,
+          118,
+          116
+        ],
+        [
+          252,
+          19,
+          143
+        ],
+        [
+          124,
+          126,
+          0
+        ]
+      ],
+      "shape_class": "square|rect",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "1-2 per sample (7 across the 5: 00000 blue+orange, 00001 cyan, 00002 lilac small+salmon, 00003 deep pink, 00004 olive); area 3.3k-43k px"
+    },
+    {
+      "id": "e_piece_triangle",
+      "abstract": "filled triangle piece that rotates in place then slides right into its outline",
+      "rgb_hint": [
+        [
+          125,
+          0,
+          125
+        ],
+        [
+          171,
+          215,
+          224
+        ]
+      ],
+      "shape_class": "triangle",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "0-1 per sample (2 across the 5: 00000 purple, 00003 pale blue)"
+    },
+    {
+      "id": "e_piece_disc",
+      "abstract": "filled disc piece; its rotation is invisible, so only the slide shows",
+      "rgb_hint": [
+        [
+          252,
+          19,
+          143
+        ],
+        [
+          113,
+          200,
+          154
+        ],
+        [
+          196,
+          100,
+          96
+        ]
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "0-1 per sample (3 across the 5: 00001 magenta, 00003 green, 00004 indian red, the largest disc ~25k px)"
+    },
+    {
+      "id": "e_piece_hexagon",
+      "abstract": "filled regular hexagon piece that rotates in place then slides right into its outline",
+      "rgb_hint": [
+        [
+          217,
+          79,
+          252
+        ],
+        [
+          251,
+          190,
+          200
+        ],
+        [
+          171,
+          215,
+          224
+        ]
+      ],
+      "shape_class": "polygon",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "0-1 per sample (3 across the 5: 00002 violet, 00003 pale pink, 00004 pale blue)"
+    },
+    {
+      "id": "e_piece_rim",
+      "abstract": "~3 px mid-grey stroke drawn around every piece, moving rigidly with it",
+      "rgb_hint": [
+        116,
+        116,
+        116
+      ],
+      "shape_class": "ring|polyline",
+      "role": "mover",
+      "answer_bearing": false,
+      "count": "one per piece (2-4 per sample); should be merged into its piece by recovery, mapped only as a fallback"
+    },
+    {
+      "id": "e_target_outline",
+      "abstract": "dark-grey dashed outline of each piece's target pose on the right half; stationary, covered by the arriving piece at the end",
+      "rgb_hint": [
+        84,
+        84,
+        84
+      ],
+      "shape_class": "polyline|square|triangle|disc|polygon",
+      "role": "annotation_info",
+      "answer_bearing": true,
+      "count": "one per piece (2-4 per sample); 25-94 dash fragments per sample before grouping"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white canvas (252,252,252), 92-97% of the frame",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "17 frames at 10 fps, 1024x1024, top-down. Frames 0-2 hold. Frames 3-6: every piece rotates in place about its own centre, all at once, to its outline's angle (discs show no change). Frame 7 holds. Frames 8-14: every piece translates purely in +x at constant y, all at once (~60-90 px per frame), to its outline; pieces that must cross paths pass over one another (00001, 00003, 00004: visible piece area drops to 55% / 64% / 78% of frame 0 mid-slide, the piece drawn on top is consistent through the crossing). Frames 14-16: each piece sits exactly on its dashed outline, hiding it except for dash ends at the rim; frames 15-16 hold. Nothing appears, vanishes or changes colour; the outlines never move.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "rotation",
+      "stroke_merge",
+      "occlusion_z_order",
+      "dashed_outline_grouping",
+      "occluded_static_layer"
+    ],
+    "notes": "rotation: pieces are rigid; fit cx, cy, angle per frame by registering the frame-0 polygon (minAreaRect is mod-90 ambiguous for squares, so register against the previous frame); disc angle is undefined, keep 0. stroke_merge: the ~3 px grey rim (~116 grey) must be fused into its piece's fill track, otherwise every piece spawns a moving grey ring track (distance 55 from the dash grey, so it will not bind to the outline element). occlusion_z_order: in 3 of 5 samples pieces overlap during frames 9-13; colour+connectivity tracking shrinks the lower piece's footprint and emits merge/split events, which would make the engine shrink a tile mid-slide. Propagate the full frame-0 template rigidly through occlusion and record per-frame paint order so flat pieces stack (upper piece lifted by one piece thickness). dashed_outline_grouping: dashes are 25-94 separate connected components per sample; group them into one closed outline per piece (a morphological close is not enough at 25 px). A robust construction: the outline pose equals the piece's frame-16 pose, so take the frame-16 piece polygon and keep the frame-0 dark-grey dash pixels within ~8 px of its boundary as that outline's decal mask. occluded_static_layer: outline pixels are hidden under the pieces in frames 13-16, so they are not pixel-static; recover them from frame 0 as static layers and do not emit vanish events. Correspondence is guaranteed by construction (same y, same shape and size), not by colour: two hues repeat across shape classes between samples ((252,19,143) is a disc in 00001 and a square in 00003; (171,215,224) is a triangle in 00003 and a hexagon in 00004), so bind by shape class first."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g25_congruence_magnet_demo_table",
+      "world": "secondary-school geometry demonstration table with a hidden magnetic drive",
+      "world_category": "office_school",
+      "setting": "A maths classroom's demonstration table for a lesson on congruence. Thin magnetic acrylic shapes lie on the white glass top beside dashed target outlines printed under the glass. Under the glass a planar gantry of magnet pucks, one per shape, turns every shape about its centre and then slides it right into the outline of the same shape.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool, even daylight from tall classroom windows plus neutral ceiling panels; matte glass, no reflections over the play area",
+        "hdri_hint": "indoor_daylight_window",
+        "time": "day"
+      },
+      "ground": {
+        "description": "matte white back-painted glass table top, uniform, strictly neutral, no scratches or smudges inside the play area",
+        "material_hint": "back_painted_glass_white_matte",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_piece_square",
+          "archetype": "tile",
+          "description": "thin square demonstration shape in solid acrylic with a steel disc set in its underside",
+          "material_hint": "opaque satin acrylic in the recovered hue, 1.5 mm",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "an upper shape is lifted one shape thickness where it rides over another"
+        },
+        {
+          "element": "e_piece_triangle",
+          "archetype": "tile",
+          "description": "thin triangular demonstration shape",
+          "material_hint": "opaque satin acrylic, 1.5 mm, sharp corners",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_disc",
+          "archetype": "tile",
+          "description": "thin round demonstration shape",
+          "material_hint": "opaque satin acrylic, 1.5 mm, untextured so it shows no spin",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_hexagon",
+          "archetype": "tile",
+          "description": "thin regular hexagon demonstration shape",
+          "material_hint": "opaque satin acrylic, 1.5 mm",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_rim",
+          "archetype": "extruded_slab",
+          "description": "grey polished acrylic edge of each shape",
+          "material_hint": "mid-grey satin acrylic edge band",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "fallback only; preferred recovery merges the rim into the shape"
+        },
+        {
+          "element": "e_target_outline",
+          "archetype": "decal_print",
+          "description": "dashed target outline screen-printed in dark grey on the underside of the glass",
+          "material_hint": "matte dark grey ceramic ink seen through clear glass over the white backing",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "exact recovered dash mask; stays visible until a shape covers it"
+        }
+      ],
+      "structure_map": "no fixed structure in the play area; the printed dashed outlines are the only static marks",
+      "dressing": [
+        "a closed grey textbook and a clear protractor beyond the top edge",
+        "the table's brushed aluminium frame along the bottom border",
+        "a grey remote control for the demo drive at one corner",
+        "a white mini whiteboard, blank, outside the play area"
+      ],
+      "affordance": "A magnet puck under thin glass holds a steel-cored shape and can turn it about its own centre or drag it in a straight line; one puck per shape lets all shapes move at once at their own speeds. The shapes are 1.5 mm thin, so one dragged across another rides over it.",
+      "answer_preservation": "Each shape is a flat tile on its piece's recovered footprint and pose in every frame and each printed outline is the recovered outline mask, so the final frame shows every shape, in its own hue, lying exactly inside the outline of the same shape at the abstract orientation.",
+      "distinct_from": "The card's only classroom and only white-glass ground, top-down in daylight. Replaces a quilt appliqué table that paraphrased the quilting tables of G-131, G-134 and G-158. Unlike G-16's coding-robot mat and G-15's electromagnet array, the moving things are thin congruent shapes fitted to printed outlines."
+    },
+    {
+      "index": 1,
+      "key": "g25_faience_inlay_refit_case",
+      "world": "Egyptology gallery case demonstrating how a pectoral's inlays refit",
+      "world_category": "museum_heritage",
+      "setting": "An Egyptology gallery. A low display case shows how the loose inlays of a jewelled pectoral fit their sockets: replica faience and glass-paste inlays lie on a limestone-look plinth beside dashed outlines of their sockets, and a motion base hidden in the plinth turns each inlay into its socket's orientation and slides it home, on a loop.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "dim gallery, neutral 4000 K conservation spots over the case, low-reflection glass, no glare or hot spot on the play area",
+        "hdri_hint": "indoor_museum_dim_neutral",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "honed pale grey limestone-look plinth top, uniform fine grain, no fossils, veins or cracks inside the play area",
+        "material_hint": "limestone_pale_grey_honed",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_piece_square",
+          "archetype": "tile",
+          "description": "square replica faience inlay, steel-backed",
+          "material_hint": "satin glazed faience in the recovered hue, 2 mm, crisp edges",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_triangle",
+          "archetype": "tile",
+          "description": "triangular replica glass-paste inlay, steel-backed",
+          "material_hint": "opaque satin glass paste in the recovered hue, 2 mm",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_disc",
+          "archetype": "tile",
+          "description": "round replica faience inlay",
+          "material_hint": "satin glazed faience, 2 mm, untextured",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_hexagon",
+          "archetype": "tile",
+          "description": "hexagonal replica glass-paste inlay",
+          "material_hint": "opaque satin glass paste, 2 mm",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_rim",
+          "archetype": "extruded_slab",
+          "description": "thin grey unglazed edge of each inlay",
+          "material_hint": "matte grey fired body",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "fallback only; preferred recovery merges the rim into the inlay"
+        },
+        {
+          "element": "e_target_outline",
+          "archetype": "decal_paint",
+          "description": "dashed socket outline incised into the plinth and filled with dark grey pigment",
+          "material_hint": "matte dark grey mineral pigment in a shallow incision",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "exact recovered dash mask"
+        }
+      ],
+      "structure_map": "no fixed structure in the play area; the incised dashed socket outlines are the only static marks",
+      "dressing": [
+        "the case's dark grey steel frame along the frame borders",
+        "a small grey label rail with no legible text beyond the bottom edge",
+        "a grey plaster cast of a pectoral fragment on a stand outside the play area"
+      ],
+      "affordance": "Magnet pucks in a motion base under a thin plinth top hold steel-backed inlays, turn them in place and slide them in straight lines, one puck per inlay so all move together. Inlays are 2 mm thin, so one can ride over another during a crossing.",
+      "answer_preservation": "Each inlay is a flat tile on its piece's recovered footprint and pose frame by frame and the incised outlines are the recovered outline masks, so every inlay ends in its own hue exactly inside the outline of the same shape at the abstract orientation.",
+      "distinct_from": "The card's only museum world, dim and oblique, on a limestone-look ground. Replaces a sugar-paste plaque bench that paraphrased G-194's pastry sugar-work slab. Unlike the ledger's museum_tiles (G-22), museum_exhibit (O-45) and G-43's projected Roman domus, pieces physically move into sockets."
+    },
+    {
+      "index": 2,
+      "key": "g25_depalletiser_carton_nesting",
+      "world": "robotic depalletiser rotating shaped cartons onto painted outlines",
+      "world_category": "warehouse_logistics",
+      "setting": "In a distribution centre a depalletiser's cellular omni-wheel conveyor deck turns flat die-cut shaped cartons in place and then slides each one right onto its painted dashed outline for a pick robot.",
+      "camera": "top_down",
+      "lighting": {"mood": "even neutral LED high-bay light with soft shadows and no glare on the deck", "hdri_hint": "indoor_warehouse", "time": "day, artificial"},
+      "ground": {"description": "matte white perforated slip plate over the omni-wheel cells, wheel tips too fine to resolve, clean and uniform inside the play area", "material_hint": "painted_steel_white_matte", "keep_colour": false},
+      "element_map": [
+        {"element": "e_piece_square", "archetype": "tile", "description": "flat square die-cut carton printed solid in the recovered colour", "material_hint": "matte printed corrugated board, 4 mm, crisp corners", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "same thickness for every carton so a carton crossing another rides over it"},
+        {"element": "e_piece_triangle", "archetype": "tile", "description": "flat triangular die-cut carton printed solid in the recovered colour", "material_hint": "matte printed corrugated board, 4 mm, sharp corners", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_piece_disc", "archetype": "tile", "description": "flat round die-cut carton lid printed solid in the recovered colour", "material_hint": "matte printed corrugated board, 4 mm, clean round edge", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_piece_hexagon", "archetype": "tile", "description": "flat hexagonal die-cut carton printed solid in the recovered colour", "material_hint": "matte printed corrugated board, 4 mm, crisp corners", "colour_rule": "keep_hue", "height_rule": "flat", "notes": ""},
+        {"element": "e_piece_rim", "archetype": "extruded_slab", "description": "unprinted grey cut edge of the corrugated board round each carton", "material_hint": "matte grey board edge", "colour_rule": "free", "height_rule": "flat", "notes": "fallback only; preferred recovery merges the rim into the carton"},
+        {"element": "e_target_outline", "archetype": "decal_paint", "description": "dark grey dashed placement outline painted on the white slip plate", "material_hint": "matte dark grey floor-marking paint", "colour_rule": "keep_hue", "height_rule": "flat", "notes": "exact recovered dash mask"}
+      ],
+      "structure_map": "No fixed structure in the play area; the painted dashed outlines are the only static marks.",
+      "dressing": ["grey steel conveyor side guards along the frame borders", "a stack of grey empty pallets beyond the top edge", "a parked grey pick-robot arm outside the right margin"],
+      "affordance": "A cellular omni-wheel conveyor spins the wheels under a carton in opposite senses to turn it about its centre and then all in one direction to translate it straight, so every carton rotates and slides at once, and a thin flat carton pushed across another rides over it.",
+      "answer_preservation": "Each carton is a flat tile on its piece's recovered footprint and pose every frame in paint order and the painted outlines are the recovered dash masks, so every carton ends in its own hue inside the outline of the same shape at the abstract angle.",
+      "distinct_from": "The card's only logistics world with a white warehouse deck, unlike the classroom glass table, museum limestone case, microrobot coil plate and watch-parts levitation stage."
+    },
+    {
+      "index": 3,
+      "key": "g25_millirobot_coil_array_testbed",
+      "world": "microrobotics lab testbed steering magnetic sheet millirobots",
+      "world_category": "lab_science",
+      "setting": "A university microrobotics lab. Thin dyed-silicone sheet robots with embedded magnetic particles lie on the matte black cover of a planar coil-array testbed, beside light grey dashed target outlines printed on the cover. The array's local fields turn each robot about its centre and then drive it right into the outline of its shape, filmed from above by the lab's macro camera.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool, even LED ring light around the overhead camera, dark lab beyond; matte cover, no specular glints over the play area",
+        "hdri_hint": "indoor_lab_cool",
+        "time": "artificial"
+      },
+      "ground": {
+        "description": "matte black polymer cover plate over the coil array, uniform, no coil pattern, screws or labels visible inside the play area",
+        "material_hint": "black_polymer_matte",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_piece_square",
+          "archetype": "tile",
+          "description": "square silicone sheet millirobot",
+          "material_hint": "opaque dyed silicone elastomer in the recovered hue, 1 mm, faint satin",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "a soft sheet robot crawls over a neighbour during a crossing; lift the upper one by one thickness"
+        },
+        {
+          "element": "e_piece_triangle",
+          "archetype": "tile",
+          "description": "triangular silicone sheet millirobot",
+          "material_hint": "opaque dyed silicone, 1 mm, sharp corners",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_disc",
+          "archetype": "tile",
+          "description": "round silicone sheet millirobot",
+          "material_hint": "opaque dyed silicone, 1 mm, untextured",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_hexagon",
+          "archetype": "tile",
+          "description": "hexagonal silicone sheet millirobot",
+          "material_hint": "opaque dyed silicone, 1 mm",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_rim",
+          "archetype": "extruded_slab",
+          "description": "grey undyed silicone edge band of each robot",
+          "material_hint": "matte mid-grey silicone",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "fallback only; preferred recovery merges the rim into the robot"
+        },
+        {
+          "element": "e_target_outline",
+          "archetype": "decal_print",
+          "description": "dashed target outline printed on the cover plate in light grey",
+          "material_hint": "matte light grey pad-printed ink",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "hue stays neutral; value inverted to light for contrast on black"
+        }
+      ],
+      "structure_map": "no fixed structure in the play area; the printed dashed target outlines are the only static marks",
+      "dressing": [
+        "the grey aluminium frame of the testbed along the frame border",
+        "a grey ribbon cable and a tweezer tray beyond the top edge",
+        "a closed grey lab notebook at one corner",
+        "a grey camera stand foot outside the play area"
+      ],
+      "affordance": "A planar coil array makes local magnetic fields that can rotate one magnetised sheet robot in place and pull another in a straight line at the same time, so every robot moves independently. Sheet robots are soft and 1 mm thin, so one can crawl over another.",
+      "answer_preservation": "Each robot is a flat tile on its piece's recovered footprint and pose frame by frame and each printed dash pattern is the recovered outline mask, so every robot ends in its own hue exactly inside the outline of the same shape at the abstract orientation.",
+      "distinct_from": "The card's only research-lab world and its black ground with light marks. Unlike G-13's electrowetting droplet chip (droplets, not shaped robots) and the ledger's petri_dish and lab_scanner, the moving things are rigid-shaped sheets fitted to outlines."
+    },
+    {
+      "index": 4,
+      "key": "g25_acoustic_levitation_bezel_stage",
+      "world": "watch-parts plant's acoustic levitation alignment stage for ceramic bezel blanks",
+      "world_category": "electronics_tech",
+      "setting": "A clean assembly room at a smartwatch-parts plant. Opaque coloured ceramic bezel blanks float a fraction of a millimetre above a dark graphite-grey ultrasonic levitation plate marked with light grey dashed nest outlines. Phased zones in the plate turn each blank contact-free to its nest's orientation, then carry it right into the nest.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright neutral-white cleanroom LED ceiling, shadowless, no yellow lithography light, no glare on the plate",
+        "hdri_hint": "indoor_cleanroom_neutral",
+        "time": "artificial"
+      },
+      "ground": {
+        "description": "matte dark graphite-grey sintered ceramic levitation plate, uniform, no visible transducer pattern or holes inside the play area",
+        "material_hint": "ceramic_graphite_matte",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_piece_square",
+          "archetype": "tile",
+          "description": "square opaque coloured ceramic blank",
+          "material_hint": "polished zirconia ceramic in the recovered hue, 1.2 mm, fully opaque",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "opaque so no colour shows through where one blank passes over another"
+        },
+        {
+          "element": "e_piece_triangle",
+          "archetype": "tile",
+          "description": "triangular coloured ceramic blank",
+          "material_hint": "polished opaque zirconia, 1.2 mm",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_disc",
+          "archetype": "tile",
+          "description": "round coloured ceramic blank",
+          "material_hint": "polished opaque zirconia, 1.2 mm, no pattern",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_hexagon",
+          "archetype": "tile",
+          "description": "hexagonal coloured ceramic blank",
+          "material_hint": "polished opaque zirconia, 1.2 mm",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": ""
+        },
+        {
+          "element": "e_piece_rim",
+          "archetype": "extruded_slab",
+          "description": "grey ground chamfer round each blank",
+          "material_hint": "matte grey ground ceramic",
+          "colour_rule": "free",
+          "height_rule": "flat",
+          "notes": "fallback only; preferred recovery merges the rim into the blank"
+        },
+        {
+          "element": "e_target_outline",
+          "archetype": "decal_print",
+          "description": "dashed nest outline laser-marked light grey on the levitation plate",
+          "material_hint": "matte light grey laser marking",
+          "colour_rule": "keep_hue",
+          "height_rule": "flat",
+          "notes": "hue stays neutral; value inverted to light for contrast on the dark plate"
+        }
+      ],
+      "structure_map": "no fixed structure in the play area; the laser-marked dashed nest outlines are the only static marks",
+      "dressing": [
+        "a grey anti-static blank magazine along the top border",
+        "the stage's grey aluminium housing and a status panel with no legible text at the bottom edge",
+        "a closed grey parts tray at one corner outside the play area"
+      ],
+      "affordance": "Near-field acoustic levitation floats flat parts on a squeeze film over a vibrating plate, and phasing the plate's zones tilts the film to spin a part in place or carry it along, each zone independent so all blanks move at once. A floating blank carried over a lower one rides up on it, stacked by paint order.",
+      "answer_preservation": "Each blank is a flat tile on its piece's recovered footprint and pose in every frame and the laser marks are the recovered outline masks, so every blank ends, in its own hue, exactly inside the nest of its shape at the abstract orientation.",
+      "distinct_from": "The card's only contact-free mechanism and only cleanroom, on a dark graphite ceramic. Replaces a kite domain whose wind cannot turn a kite to a set angle and whose salt-flat ground repeated G-13. Unlike G-31's air-bearing wafer table (a single agent along lanes), pieces rotate and nest; unlike G-158's tangible table, nothing is a UI token."
+    }
+  ],
+  "plugin": {
+    "needed": true,
+    "reason": "Recovery, not archetypes: generic colour+connectivity tracking breaks on this family. It needs (1) rigid-template tracking with per-frame paint order so pieces keep their full footprint while they overlap in 00001/00003/00004, (2) the grey rim merged into each piece's fill track, (3) the 25-94 dash fragments grouped into one outline per piece, which can be anchored on the piece's frame-16 pose, and (4) the outlines kept as static layers from frame 0 even though the arriving pieces cover them in frames 13-16. All archetypes are standard (tile, extruded_slab, decal_print, decal_paint)."
+  },
+  "risks": [
+    "Piece-piece crossings: an engine that keeps a fixed tile height will interpenetrate the pieces; the upper piece (per recovered paint order) must be lifted by one piece thickness during overlap, and every piece stays height_rule flat.",
+    "If recovery tracks the visible fill per frame, a partly covered piece shrinks mid-slide and the rendered tile changes size, which breaks the footprint contract. Use rigid templates.",
+    "If outlines are emitted as vanishing tracks when covered, the decal disappears under the piece and the tail of the clip loses the target marks. Keep them static.",
+    "Pastel pieces ((171,215,224), (251,190,200), (196,139,217)) have chroma of only about 40-60. On the light grounds (white glass 0, limestone 1, aluminium 2) the ground must stay strictly neutral, and the museum spots (1) and night LEDs (2) must stay neutral-white. Check hue separation on the render.",
+    "Hues repeat across shape classes between samples, so binding and any natural-domain evaluator must key on shape class plus the recovered track, not colour alone.",
+    "Disc pieces have no visible rotation; a textured disc material must not spin with a spurious fitted angle.",
+    "Every drive (magnet pucks 0-2, coil array 3, levitation zones 4) is hidden under the ground: no puck, gantry, coil or transducer pattern may show through inside the play area.",
+    "Dressing colours are kept low-chroma so no prop outside the play area matches a piece hue and acts as a distractor for a colour-keyed detector.",
+    "Domains 3 and 4 invert the outline's value (light marks on dark grounds). Hue stays neutral, but any detector keyed on dark-grey dashes has to be re-anchored per domain.",
+    "Family is T3 (abstract rigid transform, Group D in family-classification.md), so it is a predicted-null family for naturalisation, not a family expected to gain."
+  ]
+}

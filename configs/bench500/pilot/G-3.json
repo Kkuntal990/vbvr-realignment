@@ -1,0 +1,336 @@
+{
+  "schema": "bench500-card/v2",
+  "family": "G-3",
+  "split": "In-Domain_50",
+  "generator": "G-3_stable_sort_data-generator",
+  "task": "Six flat pieces (two shape types x three sizes) lie scattered; slide them into one horizontal row on the image midline, grouped by shape type, each group ordered smallest to largest from left to right, without changing any piece's shape, size or colour.",
+  "reasoning_type": "sorting: group by shape category, then order by size (stable sort)",
+  "tier": "T2",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_disc_blue",
+      "abstract": "light-blue filled disc with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        108,
+        180,
+        252
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00000 (diameters ~87/129/191 px); 0 in the other samples"
+    },
+    {
+      "id": "e_disc_red",
+      "abstract": "coral-red filled disc with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        228,
+        108,
+        108
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00002; 0 elsewhere"
+    },
+    {
+      "id": "e_disc_orange",
+      "abstract": "light-orange filled disc with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        252,
+        180,
+        108
+      ],
+      "shape_class": "disc",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00003 (same orange as that sample's triangles, so type is read from silhouette only); 0 elsewhere"
+    },
+    {
+      "id": "e_square_orange",
+      "abstract": "light-orange filled axis-aligned square with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        252,
+        180,
+        108
+      ],
+      "shape_class": "square|rect",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00000 (sides ~75/120/189 px); 0 elsewhere"
+    },
+    {
+      "id": "e_square_green",
+      "abstract": "mint-green filled axis-aligned square with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        108,
+        228,
+        156
+      ],
+      "shape_class": "square|rect",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00001; 0 elsewhere"
+    },
+    {
+      "id": "e_square_blue",
+      "abstract": "light-blue filled axis-aligned square with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        108,
+        180,
+        252
+      ],
+      "shape_class": "square|rect",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00002 and 3 in 00004; 0 elsewhere"
+    },
+    {
+      "id": "e_triangle_orange",
+      "abstract": "light-orange filled upright (point-up) triangle with a thin dark outline, one of three sizes",
+      "rgb_hint": [
+        252,
+        180,
+        108
+      ],
+      "shape_class": "triangle|polygon",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3 in 00001, 3 in 00003, 3 in 00004; 0 in 00000 and 00002"
+    },
+    {
+      "id": "e_outline_dark",
+      "abstract": "~2 px dark-grey stroke drawn around every piece, moving rigidly with it",
+      "rgb_hint": [
+        84,
+        84,
+        84
+      ],
+      "shape_class": "ring|polyline|polygon",
+      "role": "mover",
+      "answer_bearing": false,
+      "count": "one closed stroke per piece, 6 per sample; recovery should merge it into its piece footprint, mapped only as a fallback"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform light-grey background",
+      "rgb_hint": [
+        228,
+        228,
+        228
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1 per sample (~90% of first-frame pixels)"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "All 5 samples: 1024x1024, 12 fps, 96 frames, exactly 6 pieces = 2 shape types x 3 sizes (00000 blue discs + orange squares; 00001 orange triangles + green squares; 00002 red discs + blue squares; 00003 orange discs + orange triangles; 00004 blue squares + orange triangles). Frames 0-18 are a static hold of the scattered layout. Over frames 19-77 all six pieces move at the same time, each on a straight line at constant speed (checked on 00000: the frame-48 positions sit at the midpoint of start and end), from its scattered start to its slot in one horizontal row whose piece centres lie on the image midline (y ~512), leftmost edge ~x 60 and rightmost ~x 960, ~20 px gaps; the type group that goes first is fixed by the generator. Pieces never rotate, resize, recolour, appear or vanish, but their paths cross: pieces overlap for most of the move (00000 visible piece count drops from 6 to 2 blobs; 00003 from 6 to 2), and a smaller piece can be fully covered (00000 frame 48: the small blue disc is entirely hidden under the large blue disc; the large square is drawn over the medium square). Frames 78-95 are a static hold of the sorted row.",
+  "recovery": {
+    "generic_ok": false,
+    "needs": [
+      "rigid-piece tracking through merges: overlapping same-hue pieces fuse into one colour-connected blob (00000 discs and squares, 00001 squares, 00002 and 00004 squares, and all six pieces in 00003 share one orange)",
+      "no vanish/appear events for full covers: a covered piece keeps its track, footprint and identity while hidden (00000 small blue disc around frame 48)",
+      "shape template per piece (disc / axis-aligned square / point-up triangle, with its exact size) fitted in the unoccluded hold frames 0-18 and 78-95; type must come from geometry, not colour",
+      "motion model: straight-line constant-speed interpolation between the two holds over frames 19-77, verified per frame by occlusion-aware compositing against the clip",
+      "per-frame paint order (which piece is drawn over which) recovered from overlap boundaries, exported so the engine stacks flat pieces in that order",
+      "merge the dark 84-grey outline stroke into the enclosed fill so each footprint is the piece's full outer silhouette"
+    ],
+    "notes": "Measured on 00000 and 00003 at 256 px: zero frame difference over frames 0-18 and 78-95, constant ~1.2-1.7k changed pixels per frame over 19-77; foreground area falls ~22% (00000) mid-move because of covers. The generic colour+connectivity extractor would round-trip these blobs at high IoU yet hand the engine welded, popping objects, so the roundtrip verdict alone cannot catch the failure. No static layers, no text, no structure: the whole scene is background plus six rigid movers."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g3_baking_tray_cookies",
+      "environment": "kitchen_counter",
+      "surface": "P",
+      "camera": "top_down",
+      "element_map": [
+        {
+          "element": "e_disc_blue",
+          "kit": "cookie_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "continuous",
+            "size_m.min": 0.03,
+            "size_m.nominal": 0.09
+          },
+          "pose_deg": null,
+          "scale_anchor": true,
+          "notes": "round iced cookie; kit member resolves per layer shape_class (round); icing/face keep_hue; flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous. Anchor: 0.09 m nominal is the LARGEST instance of this element (188 px) - the element has three instances, so the compiler must pick one deterministic instance and this card assumes the largest; that predicts metres_per_px 0.00048, frame_m ~0.49 m and piece sizes 0.034-0.09 m"
+        },
+        {
+          "element": "e_disc_red",
+          "kit": "cookie_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "continuous",
+            "size_m.min": 0.03
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "round iced cookie; kit member resolves per layer shape_class (round); icing/face keep_hue; flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous"
+        },
+        {
+          "element": "e_disc_orange",
+          "kit": "cookie_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "continuous",
+            "size_m.min": 0.03
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "round iced cookie; kit member resolves per layer shape_class (round); icing/face keep_hue; flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous"
+        },
+        {
+          "element": "e_square_orange",
+          "kit": "cookie_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "continuous",
+            "size_m.min": 0.03
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "square iced cracker; kit member resolves per layer shape_class (square); icing/face keep_hue; declared square|rect - the landed cookie_kit has no rect member (seam); flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous"
+        },
+        {
+          "element": "e_square_green",
+          "kit": "cookie_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "continuous",
+            "size_m.min": 0.03
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "square iced cracker; kit member resolves per layer shape_class (square); icing/face keep_hue; declared square|rect - the landed cookie_kit has no rect member (seam); flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous"
+        },
+        {
+          "element": "e_square_blue",
+          "kit": "cookie_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "continuous",
+            "size_m.min": 0.03
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "square iced cracker; kit member resolves per layer shape_class (square); icing/face keep_hue; declared square|rect - the landed cookie_kit has no rect member (seam); flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous"
+        },
+        {
+          "element": "e_triangle_orange",
+          "kit": "cookie_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "continuous",
+            "size_m.min": 0.03
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "triangle iced chip; kit member resolves per layer shape_class (triangle); icing/face keep_hue; declared triangle|polygon, both kit members; flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous"
+        }
+      ],
+      "structure_map": {},
+      "description": "baking tray on a pale quartz kitchen counter (the kitchen_counter registry's baking-tray frame-kit variant); iced biscuits - round cookies, square crackers, triangle chips - slide into one sorted row on the tray. e_outline_dark is deliberately unbound: the rigid_pieces plugin merges the ~2 px stroke into each piece's footprint and the biscuit's own dark baked edge carries it (SPEC section 5); no kit has a polyline member, so a binding would be refused (validate_cards v2)",
+      "answer_preservation": "each piece is its recovered polygon extruded to the kit's one thickness at its recovered position on every frame and stacked in the recovered paint order, so shape class, size order and the final row are the abstract answer by construction",
+      "distinct_from": "domain 1 is craft_table / D"
+    },
+    {
+      "index": 1,
+      "key": "g3_craft_mat_foam",
+      "environment": "craft_table",
+      "surface": "D",
+      "camera": "top_down",
+      "element_map": [
+        {
+          "element": "e_disc_blue",
+          "kit": "foam_cutout_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.nominal": 0.1
+          },
+          "pose_deg": null,
+          "scale_anchor": true,
+          "notes": "foam disc; kit member resolves per layer shape_class (round); icing/face keep_hue; flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous. Anchor: 0.1 m nominal is the LARGEST instance of this element (188 px) - the element has three instances, so the compiler must pick one deterministic instance and this card assumes the largest; that predicts metres_per_px 0.00053, frame_m ~0.54 m and piece sizes 0.038-0.1 m"
+        },
+        {
+          "element": "e_disc_red",
+          "kit": "foam_cutout_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "foam disc; kit member resolves per layer shape_class (round); icing/face keep_hue; flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous"
+        },
+        {
+          "element": "e_disc_orange",
+          "kit": "foam_cutout_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "foam disc; kit member resolves per layer shape_class (round); icing/face keep_hue; flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous"
+        },
+        {
+          "element": "e_square_orange",
+          "kit": "foam_cutout_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "foam square; kit member resolves per layer shape_class (square); icing/face keep_hue; declared square|rect - the landed cookie_kit has no rect member (seam); flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous"
+        },
+        {
+          "element": "e_square_green",
+          "kit": "foam_cutout_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "foam square; kit member resolves per layer shape_class (square); icing/face keep_hue; declared square|rect - the landed cookie_kit has no rect member (seam); flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous"
+        },
+        {
+          "element": "e_square_blue",
+          "kit": "foam_cutout_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "foam square; kit member resolves per layer shape_class (square); icing/face keep_hue; declared square|rect - the landed cookie_kit has no rect member (seam); flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous"
+        },
+        {
+          "element": "e_triangle_orange",
+          "kit": "foam_cutout_kit",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "foam triangle; kit member resolves per layer shape_class (triangle); icing/face keep_hue; declared triangle|polygon, both kit members; flat_item stacks in the recovered paint order when paths cross (D9). sizes are the answer (84/126/188 px discs and 72/116/186 px squares in 00000 at 1024 px, a 2.2x spread inside one element), so size_m.variability must be continuous"
+        }
+      ],
+      "structure_map": {},
+      "description": "black self-healing cutting mat on a craft table; pastel 5 mm EVA foam cut-outs slide into one sorted row, pushed by the plotter gantry parked in the top margin. e_outline_dark is deliberately unbound: the rigid_pieces plugin merges the ~2 px stroke into each piece's footprint and the foam's dark backing sheet carries it (SPEC section 5); no kit has a polyline member, so a binding would be refused",
+      "answer_preservation": "each piece is its recovered polygon extruded 5 mm at its recovered position on every frame and stacked in the recovered paint order, so shape class, size order and the final row are the abstract answer by construction",
+      "distinct_from": "domain 0 is kitchen_counter / P"
+    }
+  ],
+  "plugin": {
+    "needed": true,
+    "reason": "Recovery plugin (rigid_pieces), not a custom archetype: generic colour+connectivity tracking fuses overlapping same-hue pieces into blobs (every sample; all six pieces share one orange in 00003) and turns full covers into vanish/appear events (00000 frame ~48), so the state must be rebuilt as six rigid disc/square/triangle templates fitted in the hold frames 0-18 and 78-95 (outline stroke merged in), moved on straight constant-speed paths over frames 19-77, verified per frame by occlusion-aware compositing, with a per-frame paint order the engine uses to stack the flat pieces. All archetypes used are standard."
+  },
+  "risks": [
+    "Without the rigid_pieces plugin the state round trip can still pass (fused blobs rasterise back perfectly) while the render welds pieces together and pops covered pieces out of existence, which is both unphysical and answer-damaging.",
+    "Stacking: overlapping flat pieces need a z-order that follows the recovered paint order every frame; a wrong order puts the wrong piece on top compared with the ground truth in the overlap frames.",
+    "Thickness: pieces must stay thin (1-3 mm at the stated scales, equal within a domain for coin_token and tile) so a stacked piece's side wall and the oblique_low parallax do not push its silhouette off the footprint.",
+    "Hue: the abstract orange (252,180,108) and blue (108,180,252) are light pastels; felt, enamel and foam can push orange toward tan and blue toward grey, and the evening lamp (2) must stay neutral-white. Measure hue on the render.",
+    "Type from silhouette: in 00003 both types are the same orange, so bevels, felt fuzz and foam softness must not round triangle tips or square corners toward a disc.",
+    "Every drive (pin display 0, magnet carriages 1-3, clockwork sliders 4) is hidden under the ground; no pin grid, magnet, slot or guide may show inside the play area.",
+    "Ground values span black (1), dark slate (3), mid grey (0), pale grey (4) and white (2); on the mid-grey Lycra the coral red is close in value, so rely on its hue and check it on the render.",
+    "Dressing must stay neutral in hue (no orange, blue, red or green props) and outside the play area: pieces reach within ~60-80 px of the frame edges (00003 large disc bottom ~y 950).",
+    "The glide starts at frame 19 and stops dead at frame 78 with no deceleration; every domain gives a programmed drive that stops at the slot, so the renderer must not add easing."
+  ]
+}

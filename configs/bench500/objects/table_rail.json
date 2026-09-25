@@ -1,0 +1,114 @@
+{
+ "schema": "bench500-object/v1",
+ "key": "table_rail",
+ "name": "air-hockey table rail",
+ "kind": "structure",
+ "build": {
+  "kind": "param",
+  "archetype": "wall_strip",
+  "recipe": "extruded wall on the layer's exact footprint, h 0.05 m, 5 mm top radius; dark laminate (30,30,32) matte",
+  "features": []
+ },
+ "footprint": {
+  "top_down": {
+   "class": "rect|line",
+   "iou": 1.0,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "oblique_low": {
+   "class": "rect|line",
+   "iou": 0.95,
+   "aspect": [
+    1.0,
+    1.0
+   ]
+  },
+  "side": null
+ },
+ "size_m": {
+  "axis": "width",
+  "nominal": 0.05,
+  "min": 0.04,
+  "max": 0.07,
+  "variability": "continuous"
+ },
+ "height_ratio": 1.0,
+ "colour": {
+  "colourable": false,
+  "region": "body",
+  "visible_fraction": {
+   "top_down": 1.0,
+   "oblique_low": 0.95
+  },
+  "finish": "matte",
+  "roughness": 0.7,
+  "highlight_fraction": 0.0,
+  "metallic": 0.0,
+  "hues": "achromatic",
+  "white_ok": true,
+  "black_ok": true,
+  "pastel_ok": true,
+  "contrast_carrier": "none"
+ },
+ "heading": "none",
+ "symmetry": 0,
+ "dynamics": {
+  "translate": false,
+  "rotate": false,
+  "scale": false,
+  "recolour": false,
+  "appear": false,
+  "vanish": false,
+  "overlap": "forbid",
+  "stack": false
+ },
+ "roles_ok": [
+  "structure",
+  "static",
+  "background"
+ ],
+ "envs": [
+  "air_hockey_table"
+ ],
+ "frame_m": [
+  0.8,
+  2.5
+ ],
+ "default_rgb": [
+  30,
+  30,
+  32
+ ],
+ "measured": {
+  "gate_version": null,
+  "tool": null,
+  "view_class": null,
+  "albedo_lab": null,
+  "roughness_min": 0.7,
+  "top_fill": null,
+  "top_mean_rgb": null,
+  "anchor": "centroid",
+  "faces": null,
+  "bbox_m": null,
+  "derived": [
+   "anchor",
+   "roughness_min"
+  ]
+ },
+ "provenance": {
+  "source": "param",
+  "source_id": null,
+  "licence": null,
+  "url": null,
+  "author": null,
+  "attribution": null,
+  "sha256": null,
+  "fetched": null,
+  "generated": false,
+  "modified": ""
+ },
+ "notes": "air_hockey_table structure binding (O-15 B)."
+}

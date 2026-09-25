@@ -1,0 +1,376 @@
+{
+  "schema": "bench500-card/v2",
+  "family": "O-22",
+  "split": "Out-of-Domain_50",
+  "generator": "O-22_construction_stack_data-generator",
+  "task": "The solver must rearrange lettered coloured blocks across three stack positions, moving only top blocks one at a time, to match the target arrangement in the fewest moves.",
+  "reasoning_type": "planning (blocks-world / minimum-move rearrangement)",
+  "tier": "T2",
+  "view": "side",
+  "elements": [
+    {
+      "id": "e_block",
+      "abstract": "lettered coloured square block (R Y G O B) moved in the CURRENT panel",
+      "rgb_hint": [
+        [
+          228,
+          84,
+          60
+        ],
+        [
+          228,
+          204,
+          12
+        ],
+        [
+          36,
+          204,
+          108
+        ],
+        [
+          228,
+          132,
+          36
+        ],
+        [
+          60,
+          156,
+          228
+        ]
+      ],
+      "shape_class": "square",
+      "role": "mover",
+      "answer_bearing": true,
+      "count": "3-4"
+    },
+    {
+      "id": "e_target_block",
+      "abstract": "identical lettered blocks stacked in the TARGET panel as the goal arrangement",
+      "rgb_hint": [
+        [
+          228,
+          84,
+          60
+        ],
+        [
+          228,
+          204,
+          12
+        ],
+        [
+          36,
+          204,
+          108
+        ],
+        [
+          228,
+          132,
+          36
+        ],
+        [
+          60,
+          156,
+          228
+        ]
+      ],
+      "shape_class": "square",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "3-4"
+    },
+    {
+      "id": "e_block_letter",
+      "abstract": "small dark letter printed on each block, moving with it",
+      "rgb_hint": [
+        60,
+        60,
+        60
+      ],
+      "shape_class": "text",
+      "role": "text_label",
+      "answer_bearing": false,
+      "count": "6-8"
+    },
+    {
+      "id": "e_platform",
+      "abstract": "thin grey base line under each panel's stack positions",
+      "rgb_hint": [
+        132,
+        132,
+        132
+      ],
+      "shape_class": "line",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "2"
+    },
+    {
+      "id": "e_divider",
+      "abstract": "thin light-grey vertical line between CURRENT and TARGET panels",
+      "rgb_hint": [
+        204,
+        204,
+        204
+      ],
+      "shape_class": "line",
+      "role": "structure",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_header_text",
+      "abstract": "small dark headers CURRENT and TARGET",
+      "rgb_hint": [
+        60,
+        60,
+        60
+      ],
+      "shape_class": "text",
+      "role": "text_label",
+      "answer_bearing": false,
+      "count": "2"
+    },
+    {
+      "id": "e_move_counter",
+      "abstract": "small grey 'Moves: N' counter that increments after each move",
+      "rgb_hint": [
+        108,
+        108,
+        132
+      ],
+      "shape_class": "text",
+      "role": "morphing",
+      "answer_bearing": false,
+      "count": "1"
+    },
+    {
+      "id": "e_solved_text",
+      "abstract": "green 'Solved in N moves (Optimal: N)' text appearing at the end",
+      "rgb_hint": [
+        36,
+        156,
+        60
+      ],
+      "shape_class": "text",
+      "role": "annotation_answer",
+      "answer_bearing": true,
+      "count": "1"
+    },
+    {
+      "id": "e_background",
+      "abstract": "near-white panel background",
+      "rgb_hint": [
+        245,
+        246,
+        250
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "One top block at a time lifts, moves sideways and drops onto another stack, the counter increments, and a green solved message appears at the end; the target panel never changes.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Same-colour blocks appear in both panels, so tracks bind by panel side."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "o22_workbench_wood_blocks",
+      "environment": "workbench",
+      "surface": "P",
+      "camera": "side",
+      "element_map": [
+        {
+          "element": "e_block",
+          "object": "wood_block",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "footprint.side.class": "square|rect|polygon"
+          },
+          "pose_deg": null,
+          "scale_anchor": true,
+          "notes": "painted wooden block in one of the five hues (R Y G O B, all saturated so PBR Neutral); lifted, carried and lowered by the overhead gantry rail in the top margin (workbench S mechanism). Anchor: 0.04 m fixed over the 37 px short side predicts metres_per_px 0.00108 and a 0.52 m frame short side (workbench [0.4, 2.0]). Yellow (228,204,12) L* ~82 vs the birch backdrop L* 86 is the contrast case to watch (dE00 must carry it, else the compiler downgrades to the registry's D mat). the card says square but 00000's blocks are 56x37 px rectangles whose masks the extractor labels rect/polygon (the printed letter is a notch in the fill), so the footprint class is widened; the box is built from the recovered polygon either way"
+        },
+        {
+          "element": "e_target_block",
+          "object": "wood_block",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "footprint.side.class": "square|rect|polygon"
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "identical blocks in the TARGET bay, static for the whole clip; the card says square but 00000's blocks are 56x37 px rectangles whose masks the extractor labels rect/polygon (the printed letter is a notch in the fill), so the footprint class is widened; the box is built from the recovered polygon either way"
+        },
+        {
+          "element": "e_block_letter",
+          "object": "printed_card",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "dynamics.translate": true,
+            "size_m.min": 0.01,
+            "size_m.nominal": 0.013
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "SPEC section 5 names decal_print (a v1 archetype); PILOT.json pins no glyph mark object, so the nearest pinned key is printed_card: the state's own glyph mask as matte ink on a small white label stuck to the block face (its plate carrier and the ink share the letter's pass_index). The label rides the block - the letter track moves with it in the state - so dynamics.translate is declared true (the descriptor default is a card lying still); glyph height 12 px = 0.013 m, under the descriptor's 0.02 floor"
+        },
+        {
+          "element": "e_divider",
+          "object": "rod",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "light-grey painted upright rod standing on the bench between the CURRENT and TARGET bays, on the recovered line's exact footprint; not answer-bearing; a 1-2 px line's compiled footprint (12-16 px) is 0.013-0.017 m, inside the rod's 0.006-0.04 diameters"
+        },
+        {
+          "element": "e_header_text",
+          "object": "label_card",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "continuous",
+            "size_m.min": 0.03
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "SPEC section 5: label_card - per the registry a dark plaque (card face = the element colour (60,60,60)) with the header printed on it in a free colour, pinned to the backdrop above each bay; 46x16 px = 0.05 m long side, at the descriptor's floor, so the floor is lowered"
+        },
+        {
+          "element": "e_move_counter",
+          "object": "label_card",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "continuous",
+            "size_m.min": 0.03
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "'Moves: N' as a matte e-paper tag (label_card) whose print changes at the recovered frames (morphing text is rebuilt per frame from the state mask; no cut); ~41x14 px = 0.044 m"
+        },
+        {
+          "element": "e_solved_text",
+          "object": "printed_card",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.min": 0.01,
+            "size_m.nominal": 0.013
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "SPEC section 5: printed card, green (36,156,60) ink on a white plate; a card placed between frames = appears fully formed, so it is a body under section 4.3 rule 1; green L* ~57 vs the birch backdrop L* 86 predicts dL ~29, carrier waived; glyph height ~12 px = 0.013 m"
+        }
+      ],
+      "structure_map": {
+        "e_platform": "bench_lip"
+      },
+      "description": "birch-ply workbench seen from the side; painted lettered wooden blocks are restacked across three positions by the overhead gantry (above the frame); the TARGET bay stands beside the CURRENT bay behind a rod divider",
+      "answer_preservation": "every block is keyframed on its recovered lift-carry-drop track and every target block on its static footprint, each letter rides its own recovered track, and the solved card appears at its recovered frame, so stacks, letters and the move count are the abstract answer by construction",
+      "distinct_from": "domain 1 is theatre_stage / D"
+    },
+    {
+      "index": 1,
+      "key": "o22_stage_road_cases",
+      "environment": "theatre_stage",
+      "surface": "D",
+      "camera": "side",
+      "element_map": [
+        {
+          "element": "e_block",
+          "object": "stage_crate",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "footprint.side.class": "square|rect|polygon"
+          },
+          "pose_deg": null,
+          "scale_anchor": true,
+          "notes": "road case with a coloured laminate panel face; flown between marks by the fly bar in the top margin (theatre_stage S mechanism: fly in/out). Anchor: 0.6 m nominal over the 37 px short side predicts metres_per_px 0.0162 and a 7.8 m frame short side (theatre_stage [3.0, 14.0]); every hue is saturated on the L* 8 deck. the card says square but 00000's blocks are 56x37 px rectangles whose masks the extractor labels rect/polygon (the printed letter is a notch in the fill), so the footprint class is widened; the box is built from the recovered polygon either way"
+        },
+        {
+          "element": "e_target_block",
+          "object": "stage_crate",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "footprint.side.class": "square|rect|polygon"
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "identical road cases in the TARGET set, static for the whole clip; the card says square but 00000's blocks are 56x37 px rectangles whose masks the extractor labels rect/polygon (the printed letter is a notch in the fill), so the footprint class is widened; the box is built from the recovered polygon either way"
+        },
+        {
+          "element": "e_block_letter",
+          "object": "led_sign",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "dynamics.translate": true
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "SPEC section 5 says stencilled letters; on the stage the only pinned text object whose frame_m and envs admit theatre_stage is led_sign (label_card / printed_card stop at 2 m frames), so the letter is a lit LED letter panel on the case front that rides the case (dynamics.translate declared true, as led_dot already rides the puck); 12 px = 0.19 m wide"
+        },
+        {
+          "element": "e_divider",
+          "object": "rod",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.variability": "continuous",
+            "size_m.nominal": 0.2,
+            "size_m.max": 0.3
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "light-grey truss upright between the working and TARGET sets, on the recovered line's exact footprint; not answer-bearing; a 1-2 px line's compiled footprint (12-16 px) is 0.19-0.26 m at stage scale, so the rod's diameter range is widened to a truss section"
+        },
+        {
+          "element": "e_header_text",
+          "object": "led_sign",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "lit set labels naming the two sets (kind light on the D deck; label_card is not hosted by theatre_stage); 46 px = 0.75 m wide, static"
+        },
+        {
+          "element": "e_move_counter",
+          "object": "led_sign",
+          "colour_rule": "keep_hue",
+          "overrides": {},
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "stage-management LED counter (kind light, honest on the D deck); dim blue-grey (108,108,132) keep_hue; the digits change at the recovered frames with no cut; ~41 px = 0.66 m wide"
+        },
+        {
+          "element": "e_solved_text",
+          "object": "led_sign",
+          "colour_rule": "keep_hue",
+          "overrides": {
+            "size_m.nominal": 3.0,
+            "size_m.max": 6.0
+          },
+          "pose_deg": null,
+          "scale_anchor": false,
+          "notes": "SPEC section 5: green LED sign (kind light, section 4.3 rule 2) lighting fully formed at its recovered frame; green L* ~57 vs deck L* 8; the full 'Solved in N moves (Optimal: N)' string spans up to ~300 px = ~5 m at stage scale, an LED banner, above the descriptor's 1.5 m ceiling"
+        }
+      ],
+      "structure_map": {
+        "e_platform": "deck_edge"
+      },
+      "description": "black stage deck seen from the wings; road cases with lit letter panels are flown between three marks by the fly system; the TARGET set stands beside the working set behind a truss upright; LED signs show the set names, the move count and the solved message",
+      "answer_preservation": "every road case is keyframed on its recovered lift-carry-drop track and every target case on its static footprint, each letter panel rides its own recovered track, and the LED signs light at their recovered frames, so stacks, letters and the move count are the abstract answer by construction",
+      "distinct_from": "domain 0 is workbench / P"
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Yellow and orange blocks are close in hue; warm arcade light and translucent ice must keep them apart.",
+    "Tiny letters and counter text must stay legible at 640x480 after printing on materials."
+  ]
+}

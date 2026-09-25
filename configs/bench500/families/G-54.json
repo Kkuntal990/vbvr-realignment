@@ -1,0 +1,336 @@
+{
+  "schema": "bench500-card/v1",
+  "family": "G-54",
+  "split": "In-Domain_50",
+  "generator": "G-54_connecting_color_data-generator",
+  "task": "Given scattered pastel shapes where exactly two share each colour, the solver must join every same-colour pair with a smooth curve of that colour without crossing other shapes or curves.",
+  "reasoning_type": "colour matching + non-crossing connection",
+  "tier": "T3",
+  "view": "top_down",
+  "elements": [
+    {
+      "id": "e_shape",
+      "abstract": "flat pastel disc, square or triangle; each colour appears on exactly two shapes (shapes of a pair may differ)",
+      "rgb_hint": [
+        [
+          108,
+          156,
+          252
+        ],
+        [
+          180,
+          180,
+          252
+        ],
+        [
+          252,
+          204,
+          132
+        ],
+        [
+          252,
+          132,
+          156
+        ],
+        [
+          132,
+          204,
+          132
+        ]
+      ],
+      "shape_class": "disc|square|triangle",
+      "role": "static",
+      "answer_bearing": true,
+      "count": "4-6 (2-3 pairs)"
+    },
+    {
+      "id": "e_curve",
+      "abstract": "thin smooth curve in the pair colour that grows from one shape of a pair to the other",
+      "rgb_hint": [
+        [
+          108,
+          156,
+          252
+        ],
+        [
+          180,
+          180,
+          252
+        ],
+        [
+          252,
+          204,
+          132
+        ],
+        [
+          252,
+          132,
+          156
+        ],
+        [
+          132,
+          204,
+          132
+        ]
+      ],
+      "shape_class": "curve",
+      "role": "appearing",
+      "answer_bearing": true,
+      "count": "2-3 (one per pair)"
+    },
+    {
+      "id": "e_background",
+      "abstract": "uniform near-white background",
+      "rgb_hint": [
+        252,
+        252,
+        252
+      ],
+      "shape_class": "region",
+      "role": "background",
+      "answer_bearing": false,
+      "count": "1"
+    }
+  ],
+  "roles_vocab": "mover | static | appearing | vanishing | recolouring | morphing | structure | annotation_info | annotation_answer | background | text_label",
+  "dynamics": "Shapes never move; over the clip each pair's curve extends progressively from one shape to its partner, all curves growing at the same time, and stays drawn at the end.",
+  "recovery": {
+    "generic_ok": true,
+    "needs": [],
+    "notes": "Blue and lavender are close in hue, so binding must use the exact pastel value; curves are thin growing tracks that must be kept as per-frame masks."
+  },
+  "domains": [
+    {
+      "index": 0,
+      "key": "g54_hostel_route_pin_board",
+      "world": "youth-hostel common-room route map board with paired coloured pins",
+      "world_category": "hospitality_venue",
+      "setting": "In a youth-hostel common room a route-planning board lies flat on a low table, with pastel pin heads pushed into a plain charcoal felt field and pastel cords laid out between matching pins.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "warm even ceiling light in a common room with soft shadows",
+        "hdri_hint": "indoor_warm",
+        "time": "evening"
+      },
+      "ground": {
+        "description": "plain dark charcoal felt covering the board's play area with no printed map inside it",
+        "material_hint": "fabric_felt",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_shape",
+          "archetype": "extruded_slab",
+          "description": "flat pastel map-pin head moulded as a disc, square or triangle",
+          "material_hint": "matte pastel moulded plastic",
+          "colour_rule": "keep_exact",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_curve",
+          "archetype": "rope_line",
+          "description": "thin pastel braided cord lying flat along the felt",
+          "material_hint": "matte braided polyester cord",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No static structure; the charcoal felt field is the play area.",
+      "dressing": [
+        "the printed route map and legend panels on the board border outside the play area",
+        "a stack of travel guidebooks and a mug on the table beyond the board"
+      ],
+      "affordance": "Each cord pays out from a spool under its start pin and is towed across the felt by a magnetic bead that a hidden XY plotter drags along the route beneath the board, so the cord lengthens by itself.",
+      "answer_preservation": "Pins sit on the recovered footprints in exact pair colours and each laid cord covers exactly the recovered curve mask at every frame.",
+      "distinct_from": "The only hospitality domain of the five and the only one where the curves are loose cords on felt rather than coulis, wire, thread, hydrogel or sand lines."
+    },
+    {
+      "index": 1,
+      "key": "g54_wire_harness_board",
+      "world": "automated wire-harness layout board",
+      "world_category": "electronics_tech",
+      "setting": "On a night-shift harness line a wire-laying head routes coloured insulated wire between matching pastel connector housings clipped to a black formboard.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "cool white LED task light at night",
+        "hdri_hint": "indoor_industrial_night",
+        "time": "night"
+      },
+      "ground": {
+        "description": "matte black anti-static formboard",
+        "material_hint": "black_rubber_mat",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_shape",
+          "archetype": "extruded_slab",
+          "description": "pastel plastic connector housing moulded round, square or triangular",
+          "material_hint": "satin pastel nylon",
+          "colour_rule": "keep_exact",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_curve",
+          "archetype": "rope_line",
+          "description": "thin insulated wire in the matching pastel colour",
+          "material_hint": "glossy PVC insulation",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No static structure; the formboard is the play area.",
+      "dressing": [
+        "wire spool rack beyond the board edge",
+        "label printer on the bench corner"
+      ],
+      "affordance": "The laying head feeds wire off spools along a programmed path, so each wire extends progressively from one connector to its mate.",
+      "answer_preservation": "Housings occupy the recovered shape footprints in exact colours and wires cover the recovered curve masks as they grow.",
+      "distinct_from": "Only electronics harness world and night light; not G-131's kitting bench or any ledger cable scene."
+    },
+    {
+      "index": 2,
+      "key": "g54_iv_line_training_board",
+      "world": "hospital IV line-routing training board with paired coloured ports",
+      "world_category": "medical_care",
+      "setting": "On a nursing-school skills-lab bench a charcoal training board carries pastel moulded port plates, and pastel-dyed saline advances through clear tubing routed between matching ports.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "bright neutral clinical ceiling light with soft shadows",
+        "hdri_hint": "indoor_lab",
+        "time": "day"
+      },
+      "ground": {
+        "description": "matte dark charcoal silicone training board surface",
+        "material_hint": "rubber_matte_dark",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_shape",
+          "archetype": "extruded_slab",
+          "description": "pastel colour-coded IV port plate moulded as a disc, square or triangle",
+          "material_hint": "matte pastel medical-grade plastic",
+          "colour_rule": "keep_exact",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_curve",
+          "archetype": "rope_line",
+          "description": "column of pastel-dyed saline filling thin clear IV tubing",
+          "material_hint": "clear PVC tube filled with opaque pastel-tinted fluid",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "only the filled length is rendered and the empty tubing ahead of the fluid front is not drawn"
+        }
+      ],
+      "structure_map": "No static structure; the charcoal board surface is the play area.",
+      "dressing": [
+        "a grey infusion pump and a hanging clear fluid bag beyond the board's top edge",
+        "a sealed sterile pack and a steel tray on the bench outside the play area"
+      ],
+      "affordance": "A syringe pump under the board pushes dyed saline from each start port into its tubing, so the coloured fluid front advances along the routed line until it reaches the partner port.",
+      "answer_preservation": "Port plates hold the recovered footprints in exact colours and the filled tube length matches the recovered curve mask at each frame.",
+      "distinct_from": "The only medical domain of the five and the only one where the curve grows as fluid filling tubing rather than laid, stitched, extruded or drawn material."
+    },
+    {
+      "index": 3,
+      "key": "g54_bioprinter_build_plate",
+      "world": "extrusion bioprinter drawing hydrogel traces between cell-ink pads",
+      "world_category": "lab_science",
+      "setting": "In a tissue-engineering lab a bioprinter extrudes pastel-stained hydrogel traces linking matching pastel cell-ink pads on a black anodised build plate.",
+      "camera": "top_down",
+      "lighting": {
+        "mood": "cool clean-bench LED light",
+        "hdri_hint": "indoor_lab_cool",
+        "time": "day, artificial"
+      },
+      "ground": {
+        "description": "black anodised aluminium build plate",
+        "material_hint": "anodised_metal",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_shape",
+          "archetype": "extruded_slab",
+          "description": "printed pastel hydrogel pad shaped as a disc, square or triangle",
+          "material_hint": "translucent pastel hydrogel",
+          "colour_rule": "keep_exact",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_curve",
+          "archetype": "rope_line",
+          "description": "thin extruded hydrogel filament in the pad colour",
+          "material_hint": "glossy pastel hydrogel",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat"
+        }
+      ],
+      "structure_map": "No static structure; the build plate is the play area.",
+      "dressing": [
+        "printhead cartridges in a rack past the plate edge",
+        "petri dish stack on the bench corner"
+      ],
+      "affordance": "The printhead moves along a toolpath and extrudes filament continuously, so each trace grows from pad to pad.",
+      "answer_preservation": "Pads keep recovered footprints and exact colours and each filament covers the recovered curve mask as it grows.",
+      "distinct_from": "Only biofabrication world; unlike G-13's electrowetting chip or G-39's dosing station nothing moves but the extruded trace."
+    },
+    {
+      "index": 4,
+      "key": "g54_fete_bunting_posts",
+      "world": "garden fête lawn with paired coloured bunting poles",
+      "world_category": "garden_farm",
+      "setting": "Seen from above, a garden fête has laid dark charcoal event matting on its lawn, with short pastel bunting posts standing on it and pastel bunting cords running out along the matting between matching posts.",
+      "camera": "oblique_low",
+      "lighting": {
+        "mood": "bright overcast summer afternoon with soft neutral shadows",
+        "hdri_hint": "outdoor_overcast",
+        "time": "afternoon"
+      },
+      "ground": {
+        "description": "dark charcoal woven event matting laid over the lawn, continuous across the play area",
+        "material_hint": "fabric_woven_dark",
+        "keep_colour": false
+      },
+      "element_map": [
+        {
+          "element": "e_shape",
+          "archetype": "extruded_slab",
+          "description": "short pastel-painted bunting post with a disc, square or triangle cross-section",
+          "material_hint": "matte pastel painted timber",
+          "colour_rule": "keep_exact",
+          "height_rule": "low"
+        },
+        {
+          "element": "e_curve",
+          "archetype": "rope_line",
+          "description": "pastel cotton bunting cord with tiny same-colour pennants lying flat on the matting",
+          "material_hint": "matte pastel cotton tape",
+          "colour_rule": "keep_exact",
+          "height_rule": "flat",
+          "notes": "pennants stay inside the curve mask width"
+        }
+      ],
+      "structure_map": "No static structure; the charcoal matting is the play area.",
+      "dressing": [
+        "a cream marquee corner and a trestle table of cakes beyond the matting edge",
+        "a hedge and a grey garden bench at the far edge of the frame"
+      ],
+      "affordance": "Each bunting cord unreels from a spool inside its start post and is pulled along a slotted guide channel hidden under the matting by a thin winch line from the partner post, so the cord advances by itself.",
+      "answer_preservation": "Posts stand on the recovered footprints in exact pair colours and the unreeled cord covers exactly the recovered curve mask at each frame.",
+      "distinct_from": "The only outdoor garden domain of the five, replacing the beach, and the only one whose curves are winched bunting cords."
+    }
+  ],
+  "plugin": {
+    "needed": false,
+    "reason": ""
+  },
+  "risks": [
+    "Blue (108,156,252) and lavender (180,180,252) are close; lighting and materials must preserve the exact pastel values or pairs become ambiguous.",
+    "Dark grounds are required for pastel legibility; warm light must not shift peach and pink toward each other.",
+    "Rope_line thickness must stay thin so curves do not overlap shapes they pass near.",
+    "The growing tool (nozzle, head, robot) must not occlude shapes or appear in the footprint area."
+  ]
+}

@@ -1,0 +1,220 @@
+{
+ "schema": "bench500-environment/v1",
+ "id": "bottling_line",
+ "catalogue_id": "N53",
+ "scale": {
+  "m_per_unit_nominal": 0.12,
+  "frame_m": [
+   0.492,
+   1.968
+  ]
+ },
+ "views": [
+  "top_down",
+  "side"
+ ],
+ "coverage": {
+  "top_down": 0.82,
+  "side": 0.82
+ },
+ "board": {
+  "enabled": true,
+  "height": 0.14,
+  "rim": 0.3,
+  "surround_pbr": "Concrete033"
+ },
+ "surface": {
+  "P": {
+   "pbr": "Concrete034",
+   "value_target_l": 86.0,
+   "roughness": 0.5,
+   "tile_m": 2.2,
+   "note": "stainless slat-top chain (P) -- Concrete034 (measured L* 74.8) tinted to L* 86, gain x1.42"
+  }
+ },
+ "backdrop": {
+  "class": "same_as_surface",
+  "roughness": 0.75,
+  "note": "the filler carousel, a guard, a case packer"
+ },
+ "structure_bindings": {
+  "rect|line": null,
+  "grid": null,
+  "region": null
+ },
+ "frame_kit": [
+  {
+   "type": "edge_strip",
+   "on": "board",
+   "sides": "all",
+   "width": 0.2,
+   "height": 0.07,
+   "pbr": "Metal046B",
+   "value_target_l": 28,
+   "note": "the working plane's own edge (lip / rail / kerb)"
+  },
+  {
+   "type": "box",
+   "on": "surround",
+   "corner": "top_right",
+   "size": [
+    0.55,
+    0.45
+   ],
+   "height": 0.9,
+   "rgb": [
+    100,
+    100,
+    100
+   ],
+   "note": "a standing fixture in the margin, there to cast a setting-specific shadow"
+  },
+  {
+   "type": "rod",
+   "on": "surround",
+   "side": "top",
+   "length": 4.0,
+   "radius": 0.06,
+   "rgb": [
+    136,
+    139,
+    143
+   ],
+   "note": "an overhead or back rail crossing the top margin"
+  },
+  {
+   "type": "stripe_marks",
+   "on": "surround",
+   "side": "bottom",
+   "style": "hazard",
+   "width": 0.13,
+   "offset": 0.3,
+   "rgb": [
+    153,
+    149,
+    144
+   ],
+   "note": "a painted edge marking outside the play area"
+  },
+  {
+   "type": "roller_bank",
+   "on": "surround",
+   "side": "top",
+   "radius": 0.09,
+   "count": 8,
+   "rgb": [
+    141,
+    145,
+    149
+   ],
+   "note": "the slat-chain drive"
+  }
+ ],
+ "props": [
+  {
+   "model": "proc:cardboard_box",
+   "on": "surround",
+   "anchor": "left_margin",
+   "rgb": [
+    127,
+    123,
+    119
+   ],
+   "note": "a crate",
+   "size": 0.75,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:mug",
+   "on": "surround",
+   "anchor": "right_margin",
+   "rgb": [
+    150,
+    147,
+    141
+   ],
+   "note": "a cap hopper chute",
+   "radius": 0.338,
+   "height": 0.75,
+   "tall": true,
+   "min_out": 0.6
+  },
+  {
+   "model": "proc:hoop",
+   "on": "surround",
+   "anchor": "top_margin",
+   "rgb": [
+    175,
+    171,
+    164
+   ],
+   "note": "a label reel",
+   "radius": 0.375,
+   "tube": 0.09
+  }
+ ],
+ "wear": [
+  "dust_smudge:surround",
+  "scuff_arcs:surround",
+  "edge_wear:rail"
+ ],
+ "lighting": {
+  "hdri_hints": [
+   "hospital_room_2",
+   "empty_warehouse_01"
+  ],
+  "key_k": 5000,
+  "key_elevation_min": 60,
+  "sun": false,
+  "time": "day",
+  "warm_ok": false
+ },
+ "object_classes": [
+  "belt_arrow",
+  "crown_cap",
+  "engraved_label",
+  "gauge_glass",
+  "gauge_needle",
+  "lcd_readout",
+  "pipe_flange"
+ ],
+ "mechanisms": [
+  {
+   "name": "belt_run",
+   "motions": [
+    "straight",
+    "carry",
+    "appear_at_edge",
+    "vanish_at_edge"
+   ]
+  },
+  {
+   "name": "pneumatic_pusher",
+   "motions": [
+    "straight"
+   ]
+  },
+  {
+   "name": "overhead_gantry",
+   "motions": [
+    "lift",
+    "place",
+    "stack"
+   ]
+  },
+  {
+   "name": "slat_chain",
+   "motions": [
+    "straight",
+    "carry"
+   ]
+  }
+ ],
+ "provenance": {
+  "pbr": "asset_index",
+  "models": []
+ },
+ "notes": "a stopped filler table (industrial). Scaffolded from the natural-2500 environment vocabulary; tone note 'P'."
+}
