@@ -4,6 +4,14 @@
 500 items; cross-checked against the authors' EvalKit on the abstract twins. Results
 are in the last section and in `outputs/natural-eval/battery-v1/battery_report.md`.
 
+**Update (2026-09-25):** re-validated on the final natural set (Hub `44dc965`). Five
+instrument fixes since v1, each described in section 2 or 4 below: photometric alignment
+against the GT at the same time; displacement controls that must actually displace;
+camera registration; change-weighted per-pixel progress; pace-invariant process. Battery
+v4 (the first three): **49 VALIDATED / 51 WEAK / 0 BROKEN** (v2, same data, old code:
+39 / 56 / 5); every GT scores 1.00 against itself. Batteries v5/v6 (the last two) are
+running; section 6 still shows v1 until they report.
+
 Code: `src/think_gen/natural_evalkit/`. CLIs: `scripts/eval/natural_evalkit_run.py`
 (score a directory of generated videos), `scripts/eval/natural_evalkit_battery.py`
 (the validation battery), `scripts/eval/natural_evalkit_crosscheck.py` (the abstract
@@ -55,10 +63,24 @@ by construction) tells the evaluator *where* and *when* the answer changes the f
 Nothing is matched against an absolute colour; every comparison is made relative to the
 GT's own first and last frames, inside the region the GT changes.
 
-Measurements (`measures.py`), all at a 512² working resolution in Lab after a robust
-per-channel affine alignment (median / MAD, gain clipped to 0.8-1.25) fitted where the
-task leaves the frame alone. That is the "relative, calibrated colour" rule from the
-colour-survival measurement: nothing absolute, everything against the item's own render.
+Measurements (`measures.py`), all at a 512² working resolution in Lab. Before anything
+is measured, each generated frame is put on the ground truth's footing twice:
+
+- **Geometrically** (`register.py`): an image-to-video model creeps, dollies and jitters
+  the camera, which a pixel-wise comparison reads as change everywhere. Each frame is
+  mapped onto the GT's first frame by a similarity transform fitted to corner points of
+  the GT's static region, tracked with pyramidal Lucas-Kanade flow (forward-backward
+  checked) and fitted with RANSAC, which discards whatever the task moves. Pixels the warp
+  brings in from outside the frame are filled from the GT's *first* frame, which reads as
+  "nothing happened here" and hands out no answer. An exact copy registers to the
+  identity and is left untouched.
+- **Photometrically**: a robust per-channel affine map (median / MAD, gain clipped to
+  0.8-1.25) fitted where the task leaves the frame alone, **against the GT frame at the
+  same normalised time** (a scene the task re-lights must not be re-lit toward its first
+  frame), with an offset only for a channel whose spread is under 4 units (a/b spreads of
+  0-2 are quantisation, not contrast). That is the "relative, calibrated colour" rule from
+  the colour-survival measurement: nothing absolute, everything against the item's own
+  render.
 
 1. **Change field.** The GT's last-vs-first change mask is the task footprint. The
    threshold is adaptive (6× the frame's robust noise) between a floor (8 for the clean
@@ -69,24 +91,33 @@ colour-survival measurement: nothing absolute, everything against the item's own
    under 10 % of the footprint means the split is noise and the whole footprint is used.
    A tolerance zone of 3 % of the frame side surrounds it. A GT whose footprint is under
    20 working pixels is **unmeasurable**: the item is reported, never averaged.
-2. **Progress.** For any frame and zone, `p = d0 / (d0 + d1)` with `d0 = d(frame,
-   gt_first) − ε` and `d1 = d(frame, gt_last) − ε`, where ε is the frame's own rendering
-   difference from the GT measured where nothing should change (80th percentile of the
+2. **Progress.** For any frame and zone, `p = d0 / (d0 + d1)`, where `d0` and `d1` are
+   the frame's per-pixel distances to the GT's first and last frames, each reduced by ε
+   and floored at zero *per pixel*, then averaged with each pixel **weighted by the GT's
+   own last-vs-first change** there. ε is the frame's rendering difference from the GT
+   frame at the same time, measured where nothing should change (80th percentile of the
    static region). A frame that still looks like the start reads 0, one that looks like
-   the answer reads 1, and a codec, exposure or blur difference, which adds the same
-   amount to both distances, no longer pulls the ratio toward one half.
+   the answer reads 1; a codec, exposure or blur difference, which adds the same amount to
+   both distances, does not pull the ratio toward one half; and the unchanging tolerance
+   ring around a thin mark does not dilute the mark (averaged first and reduced after, a
+   brightened but correct G-134 clip read 0).
 3. **Final state** = `(0.7·arrival + 0.3·departure)` (arrival only when nothing leaves),
    blended 50/50 with **per-object endpoints** when objects are trackable by appearance
    (first-frame crops of the start-zone components that find themselves in the GT last
    frame with NCC ≥ 0.55; a wrong endpoint scores `max(0, 1 − d / 0.2·side)`, the
    EvalKit's own distance form), times `(1 − unexpected)`, the share of the generated
    change that lies outside the tolerance zone.
-4. **Process** = timing (1 − mean |p_gen(t) − p_gt(t)| over 24 normalised time points,
-   with a monotonicity term) blended with **trajectory** agreement of the consecutive-
-   frame motion centroids (`exp(−d / 0.08·side)`, times the fraction of GT motion the
-   candidate also has) for families that move things.
-5. **Preservation** = the EvalKit's first-frame SSIM mapping, averaged with a static term
-   (mean Lab change outside the task footprint, zero credit at ΔE 20).
+4. **Process** = timing (1 − mean |p_gen − p_gt| along a **banded monotone alignment** of
+   the two 24-point progress curves, ±25 % of the clip, with a monotonicity term) blended
+   with **trajectory** agreement of the consecutive-frame motion centroids
+   (`exp(−d / 0.08·side)` along the same kind of alignment, stillness before and after the
+   motion trimmed, a pause where the GT moves counting zero) for families that move
+   things. The EvalKit's process criteria judge the path, not its pace: a correct clip
+   that finishes early and holds keeps its credit, while a reversed, frozen or half-done
+   clip cannot be aligned onto the GT.
+5. **Preservation** = the EvalKit's first-frame SSIM mapping (on the frame as generated,
+   before registration), averaged with a static term (mean Lab change outside the task
+   footprint beyond the GT's own change there, zero credit at ΔE 20).
 6. **No extra** = `1 − unexpected`.
 
 Family-specific evaluators reuse those measurements with the EvalKit's own criteria:
@@ -125,11 +156,19 @@ GT so the evaluator is tested on the imagery it will meet.
 | nuisance | JPEG q45, exposure ×1.15+8, blur σ1.5, noise σ6, 0.8× / 1.25× pace, 20 % held ending | each ≥ ceiling − 0.10 |
 | partial | stop at 25 / 50 / 75 % of the answer and hold: by time for moving families; otherwise by the GT's own per-frame arrival progress, the 25 % cut falling just *before* that level so a one-frame marker is absent | p25 ≤ p50 ≤ p75 ≤ ceiling (±0.05), p25 ≤ ceiling − 0.2·w_F |
 | diagnostic | still answer: first frame then the last frame held | reported only (process credit must fall, final credit must hold) |
-| negative, subtle | every arrival component displaced by half an object width in the final frames | ≤ ceiling − 0.03 and ≥ the two-width result |
-| negative, gross | displaced by two widths; wrong splice (correct first frame, a sibling sample's rest); reversed; frozen | each ≤ ceiling − 0.7·w_F |
+| negative, subtle | every arrival component displaced by half an object width (at most 1/16 of the frame) in the final frames | ≤ ceiling − 0.03 and ≥ the two-width result |
+| negative, gross | displaced by two widths (at most 1/4 of the frame); wrong splice (correct first frame, a sibling sample's rest); reversed; frozen | each ≤ ceiling − 0.7·w_F |
+| reported only | camera drift (1.5 % / 0.9 % of the side by the last frame), dolly-in 3 %, per-frame shake 0.4 %, exposure flicker 4 % (`--extra camera`) | reported against the ceiling; not yet gating |
 | reported only | wrong instance (a sibling's whole clip: its first frame already violates the conditioning, which the task rule does not score) | mean reported per family |
 | negative, process | frames shuffled (the last frame is often still the answer) | ≤ ceiling − 0.5·w_P where w_P ≥ 0.1 |
 | separation | AUROC of {identity + nuisance} vs gross negatives | ≥ 0.90 |
+
+A displacement control is only a negative if it actually moves the answer: its direction
+is chosen among onward / back / the two perpendiculars so that at least 80 % of the
+answer's change stays in the frame and (two-width) at most 30 % lands back on the
+answer; a control that cannot do that is reported and excluded from grading (before this
+rule, G-21's 446-px-wide answer asked for a ~900-px move, only a stray corner patch moved,
+and the "displaced" clip scored as high as the GT).
 
 The sibling for the wrong-instance controls is the same-family sample whose last frame
 reads least "arrived" in the item's arrival zone; a sibling that shares the answer (O-53's

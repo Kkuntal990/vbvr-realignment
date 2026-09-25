@@ -101,6 +101,25 @@ def test_identity_scores_high_and_negatives_low() -> None:
     assert m_wrong.unexpected > 0.3
 
 
+def test_identity_is_exact_when_the_scene_is_relit() -> None:
+    # the task re-lights the whole room (O-55's rotating polycube): the "static" region
+    # brightens over the clip, and a low-chroma background has a/b spreads of ~1 unit.
+    # Scored against itself the clip must show no change outside the task zone.
+    grey = cv2.cvtColor(cv2.cvtColor(BACKGROUND, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
+    base = moving_clip([(40, 40), (200, 200)], n=24)
+    gt = []
+    for i, f in enumerate(base):
+        g = grey.copy()
+        sq = np.any(f != BACKGROUND, axis=-1)
+        g[sq] = f[sq]
+        gt.append(np.clip(g.astype(np.float32) * (1.0 + 0.012 * i), 0, 255).astype(np.uint8))
+    ref = build_reference(gt)
+    m = measure(gt, ref)
+    assert m.unexpected == 0.0
+    assert m.final_state > 0.95
+    assert m.static > 0.99
+
+
 def test_partial_credit_is_monotone() -> None:
     gt = moving_clip([(40, 40), (220, 40)], n=40)
     ref = build_reference(gt)
@@ -196,6 +215,23 @@ def test_controls_have_expected_shapes() -> None:
         assert by_name["shifted_two"].params["object_width_px"] > 0
 
 
+def test_camera_controls_are_optional_and_filterable() -> None:
+    gt = moving_clip([(40, 40), (200, 40)], n=20)
+    ref = build_reference(gt)
+    standard = ctl.make_controls(gt, ref)
+    assert not {c.name for c in standard} & set(ctl.CAMERA_NUISANCES)
+    only = ["identity", *ctl.CAMERA_NUISANCES]
+    battery = ctl.make_controls(gt, ref, extra=("camera",), only=only)
+    assert [c.name for c in battery] == only
+    for c in battery:
+        frames = c.frames
+        assert len(frames) == 20 and frames[0].shape == gt[0].shape
+        # the conditioning frame is left alone; the camera moves after it
+        assert np.array_equal(frames[0], gt[0])
+    drift = {c.name: c for c in battery}["camera_drift"].frames
+    assert not np.array_equal(drift[-1], gt[-1])
+
+
 def test_get_evaluator_routes_families() -> None:
     assert isinstance(get_evaluator("O-15"), NaturalBallBounceEvaluator)
     assert isinstance(get_evaluator("G-18"), NaturalRouteEvaluator)
@@ -238,3 +274,61 @@ def test_real_item_identity_scores_near_one() -> None:
     frames = read_frames(item.video_path)
     res = get_evaluator("O-15").score_frames(frames, frames, item.eval_info())
     assert res["score"] > 0.9
+
+
+def test_displacement_controls_are_checked_for_validity() -> None:
+    # a small marker: the two-width move lands off the answer and is a valid negative
+    small = marker_clip((128, 128))
+    plan = ctl._shift_plan(small[0].shape, len(small), build_reference(small), 2.0)
+    assert plan is not None and plan["valid"]
+    assert plan["moved_frac"] >= ctl.MIN_MOVED_FRAC
+    assert plan["landing_overlap"] <= ctl.MAX_LANDING_OVERLAP
+    # a thin bar across the frame (G-21's 446-px component) cannot move two widths along
+    # itself, but a sideways move takes it off the answer: still a valid negative
+    bar = []
+    for i in range(25):
+        f = BACKGROUND.copy()
+        if i >= 10:
+            cv2.rectangle(f, (10, 120), (245, 136), (250, 250, 250), -1)
+        bar.append(f)
+    plan = ctl._shift_plan(bar[0].shape, len(bar), build_reference(bar), 2.0)
+    assert plan is not None and plan["valid"] and plan["direction"] in ("left", "right")
+    # a block over most of the frame cannot be moved off itself: flagged, not graded
+    block = []
+    for i in range(25):
+        f = BACKGROUND.copy()
+        if i >= 10:
+            cv2.rectangle(f, (20, 20), (235, 235), (250, 250, 250), -1)
+        block.append(f)
+    plan = ctl._shift_plan(block[0].shape, len(block), build_reference(block), 2.0)
+    assert plan is None or not plan["valid"]
+    for c in ctl.make_controls(block, build_reference(block)):
+        if c.name == "shifted_two":
+            assert c.params["valid"] is False
+
+
+def test_registration_undoes_camera_motion_and_leaves_copies_alone() -> None:
+    from think_gen.natural_evalkit.register import register
+
+    gt = moving_clip([(60, 60), (190, 190)], n=24)
+    ref = build_reference(gt)
+    assert ref.anchor is not None
+    same, info = register(to_work(gt[5]), ref.anchor)
+    assert info["registered"] == 0.0 and np.array_equal(same, to_work(gt[5]))
+    base = get_evaluator("G-3").score_frames(gt, gt, {"family": "G-3"})["score"]
+    for name in ("camera_drift", "camera_zoom", "camera_shake"):
+        clip = next(
+            c for c in ctl.make_controls(gt, ref, extra=("camera",)) if c.name == name
+        ).frames
+        score = get_evaluator("G-3").score_frames(clip, gt, {"family": "G-3"})["score"]
+        assert score >= base - 0.10, (name, score, base)
+
+
+def test_process_is_pace_invariant_but_order_sensitive() -> None:
+    gt = moving_clip([(40, 40), (220, 40), (220, 220)], n=40)
+    ref = build_reference(gt)
+    same = measure(gt, ref).process
+    held = measure(gt + [gt[-1]] * 8, ref).process  # finished early, then held (20 %)
+    assert held >= same - 0.05
+    assert measure(gt[::-1], ref).process < same - 0.3
+    assert measure([gt[0]] * 40, ref).process < same - 0.3
