@@ -128,3 +128,35 @@ class TestClient:
 
     def test_key_repr_never_shows_the_secret(self) -> None:
         assert "SECRET" not in repr(client.Key("key-01", "SECRET"))
+
+
+class TestTrim:
+    @staticmethod
+    def clip(n: int, moving: range) -> list[np.ndarray]:
+        frames, x = [], 20
+        for i in range(n):
+            if i in moving:
+                x += 8
+            frame = np.full((256, 256, 3), 60, np.uint8)
+            frame[100:140, x : x + 30] = (0, 0, 255)
+            frames.append(frame)
+        return frames
+
+    def test_native_motion_window_finds_the_moving_frames(self) -> None:
+        assert prepare.native_motion_window(self.clip(40, range(10, 20))) == (10, 19)
+        assert prepare.native_motion_window(self.clip(10, range(0))) is None
+
+    def test_trimmed_guide_drops_the_still_tail(self, tmp_path: Path) -> None:
+        source = tmp_path / "source.mp4"
+        prepare.write_video(self.clip(60, range(10, 20)), source, fps=10)
+        full = prepare.build_guide(source, 10.0, tmp_path / "full")
+        trim = prepare.build_guide(source, 10.0, tmp_path / "trim", trim=True)
+        assert (trim.native_start, trim.native_end) == (5, 21)  # 0.5 s head, round(2.5) = 2 tail
+        assert trim.timemap[0] == 5 and max(trim.timemap) == 21
+        assert trim.duration < full.duration
+        assert trim.duration >= prepare.MIN_S
+
+    def test_still_clause_is_optional_and_clean(self) -> None:
+        text = prompt.build_prompt("Dominoes on a table", still=True)
+        assert prompt.STILL_CLAUSE.strip() in text
+        assert prompt.lint(text) == []

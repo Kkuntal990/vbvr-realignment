@@ -49,6 +49,10 @@ TEMPLATES = {
     ),
 }
 DEFAULT_TEMPLATE = "camera"
+STILL_CLAUSE = (
+    " Once the last movement in Video1 ends, everything stays exactly where it came to rest until "
+    "the end: nothing else moves, appears or disappears."
+)
 REFERENCE_CLAUSE = (
     " Image1 is a real photograph of the opening moment of this scene: match its look, and do not "
     "use it as a literal first frame."
@@ -61,7 +65,7 @@ PLATE_PROMPT = (
     "size, and the same number of them; make each one a convincing real object of its kind. Put "
     "nothing new near the objects."
 )
-MAX_WORDS = 170
+MAX_WORDS = 200
 
 TASK_WORDS = (
     "animate", "bounce", "bounces", "collect", "collects", "solve", "solution", "answer",
@@ -142,10 +146,12 @@ def normalise_scene(scene: str) -> str:
     return " ".join(scene.split()).rstrip(" .") + "."
 
 
-def build_prompt(scene: str, template: str = DEFAULT_TEMPLATE, reference: bool = False) -> str:
-    """Fill a template; ``reference`` appends the clause that introduces Image1."""
+def build_prompt(
+    scene: str, template: str = DEFAULT_TEMPLATE, reference: bool = False, still: bool = False
+) -> str:
+    """Fill a template; optional clauses introduce Image1 and forbid late events."""
     text = TEMPLATES[template].format(scene=normalise_scene(scene))
-    return text + (REFERENCE_CLAUSE if reference else "")
+    return text + (STILL_CLAUSE if still else "") + (REFERENCE_CLAUSE if reference else "")
 
 
 def plate_prompt(scene: str) -> str:

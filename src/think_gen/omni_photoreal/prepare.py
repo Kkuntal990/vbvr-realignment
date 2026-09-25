@@ -45,6 +45,8 @@ class GuideSpec:
         source_frames: Native frame count.
         timemap: For each guide frame, the native frame index it shows.
         band: Side-band fill used (``"mirror"`` or ``"image"``).
+        native_start: First native frame the guide covers (after head trimming).
+        native_end: Last native frame the guide covers (after tail trimming).
     """
 
     width: int
@@ -57,6 +59,8 @@ class GuideSpec:
     source_frames: int
     timemap: list[int]
     band: str
+    native_start: int = 0
+    native_end: int = -1
 
     @property
     def duration(self) -> float:
@@ -123,6 +127,27 @@ def read_frames(video: Path, side: int | None = None) -> list[np.ndarray]:
     if not frames:
         raise RuntimeError(f"no frames decoded from {video}")
     return frames
+
+
+def native_motion_window(
+    frames: list[np.ndarray], diff: float = 8.0, area: float = 0.0005
+) -> tuple[int, int] | None:
+    """First and last native frame that differ visibly from their predecessor.
+
+    A pixel moves when its grey level changes by more than ``diff``; a frame moves when more than
+    ``area`` of its pixels do. Measured on all 500 final clips: 169 have over a second of
+    stillness after the last motion (O-24/00000: 4.2 s), and 77 never move at all.
+    """
+    previous = None
+    moving = []
+    for index, frame in enumerate(frames):
+        small = cv2.resize(frame, (256, 256), interpolation=cv2.INTER_AREA)
+        gray = cv2.GaussianBlur(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), (3, 3), 0)
+        gray = gray.astype(np.float32)
+        if previous is not None and (np.abs(gray - previous) > diff).mean() > area:
+            moving.append(index)
+        previous = gray
+    return (moving[0], moving[-1]) if moving else None
 
 
 def content_box() -> tuple[int, int, int, int]:
@@ -192,6 +217,9 @@ def build_guide(
     out_dir: Path,
     band_image: Path | None = None,
     end_hold_s: float = 1.0,
+    trim: bool = False,
+    head_s: float = 0.5,
+    tail_s: float = 0.25,
 ) -> GuideSpec:
     """Build ``guide.mp4``, ``guide_first.png`` and ``guide.json`` in ``out_dir``.
 
@@ -202,12 +230,24 @@ def build_guide(
         band_image: 16:9 image whose side bands fill the canvas (an outpaint of frame 0); the
             mirrored-blur fill is used when None.
         end_hold_s: Preferred end hold.
+        trim: Cut the native clip to its motion window, keeping ``head_s`` before the first motion
+            and ``tail_s`` after the last. Long still stretches invite Omni to invent events
+            (measured 2026-09-25 on O-24: a wobble and a ninth domino, both in the still tail).
+        head_s: Stillness kept before the first motion when trimming.
+        tail_s: Stillness kept after the last motion when trimming (the end hold follows).
 
     Returns:
         The saved :class:`GuideSpec`.
     """
     source = read_frames(video, side=OUT_H)
-    start, end, timemap = plan_timing(len(source), fps, end_hold_s=end_hold_s)
+    first, last = 0, len(source) - 1
+    if trim:
+        window = native_motion_window(source)
+        if window is not None:
+            first = max(0, window[0] - int(round(head_s * fps)))
+            last = min(len(source) - 1, window[1] + int(round(tail_s * fps)))
+    start, end, timemap = plan_timing(last - first + 1, fps, end_hold_s=end_hold_s)
+    timemap = [first + index for index in timemap]
     if band_image is not None:
         band = cv2.resize(cv2.imread(str(band_image)), (OUT_W, OUT_H), interpolation=cv2.INTER_AREA)
         band_kind = "image"
@@ -231,13 +271,17 @@ def build_guide(
         source_frames=len(source),
         timemap=timemap,
         band=band_kind,
+        native_start=first,
+        native_end=last,
     )
     (out_dir / "guide.json").write_text(json.dumps(spec.to_dict(), indent=1))
     logger.info(
-        "guide %s: %.2f s (%d frames), holds %.2f/%.2f s, band=%s",
+        "guide %s: %.2f s (%d frames), native %d-%d, holds %.2f/%.2f s, band=%s",
         out_dir,
         spec.duration,
         len(timemap),
+        first,
+        last,
         start,
         end,
         band_kind,

@@ -21,7 +21,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-from think_gen.omni_photoreal import client, prepare, prompt, sources
+from think_gen.omni_photoreal import client, gates, prepare, prompt, sources
 
 logger = logging.getLogger(__name__)
 
@@ -147,16 +147,22 @@ class Arm:
         template: Key of :data:`prompt.TEMPLATES`.
         plate: Send a photographic first-frame plate as ``<IMAGE_REF_0>``.
         task: Omni ``video_config.task`` (``None`` lets the model choose).
+        guide: ``"full"`` native clip, or ``"trim"`` to its motion window.
+        still: Add the clause forbidding events after the last movement.
     """
 
     template: str = prompt.DEFAULT_TEMPLATE
     plate: bool = False
     task: str | None = "edit"
+    guide: str = "full"
+    still: bool = False
 
     @property
     def name(self) -> str:
-        """Short label, e.g. ``camera+plate`` or ``faithful/notask``."""
+        """Short label, e.g. ``camera+plate+trim+still``."""
         label = self.template + ("+plate" if self.plate else "")
+        label += "+trim" if self.guide == "trim" else ""
+        label += "+still" if self.still else ""
         return label + ("" if self.task == "edit" else f"/{self.task or 'notask'}")
 
 
@@ -191,11 +197,21 @@ def prepare_item(
     scene = prompt.describe_scene(
         frame0, item.design_caption, item.prompt, item_dir / "scene.json", keys
     )
-    band_image = outpaint_band(item, item_dir, keys) if band == "outpaint" else None
-    guide_dir = item_dir / "guide"
-    if not (guide_dir / "guide.mp4").exists():
-        prepare.build_guide(item.video, item.fps, guide_dir, band_image=band_image)
+    guide_for(item, item_dir, keys, band, "full")
     return item_dir, scene
+
+
+def guide_for(
+    item: sources.Item, item_dir: Path, keys: list[client.Key], band: str, kind: str
+) -> Path:
+    """Path of the item's ``kind`` guide video, building it on first use."""
+    guide_dir = item_dir / ("guide" if kind == "full" else f"guide-{kind}")
+    if not (guide_dir / "guide.mp4").exists():
+        band_image = outpaint_band(item, item_dir, keys) if band == "outpaint" else None
+        prepare.build_guide(
+            item.video, item.fps, guide_dir, band_image=band_image, trim=kind == "trim"
+        )
+    return guide_dir / "guide.mp4"
 
 
 def draw(
@@ -204,11 +220,14 @@ def draw(
     scene: dict[str, Any],
     arm: Arm,
     keys: list[client.Key],
+    band: str = "outpaint",
 ) -> dict[str, Any]:
     """One Omni draw in a fresh ``attempt-NN`` folder; returns its result record."""
-    guide = item_dir / "guide" / "guide.mp4"
+    guide = guide_for(item, item_dir, keys, band, arm.guide)
     reference = make_plate(item, item_dir, scene["scene"], keys) if arm.plate else None
-    text = prompt.build_prompt(scene["scene"], arm.template, reference=reference is not None)
+    text = prompt.build_prompt(
+        scene["scene"], arm.template, reference=reference is not None, still=arm.still
+    )
     problems = prompt.lint(text)
     if problems:
         logger.warning("%s: prompt lint %s", item.key, problems)
@@ -226,6 +245,7 @@ def draw(
         "arm": arm.name,
         "arm_config": asdict(arm),
         "key": key.name,
+        "guide": str(guide.relative_to(item_dir)),
         "prompt": text,
         "prompt_lint": problems,
     }
@@ -269,6 +289,8 @@ def main() -> None:
     )
     parser.add_argument("--plate", choices=("no", "yes", "both"), default="no")
     parser.add_argument("--task", choices=("edit", "none"), default="edit")
+    parser.add_argument("--guide", nargs="+", choices=("full", "trim"), default=["full"])
+    parser.add_argument("--still", choices=("no", "yes", "both"), default="no")
     parser.add_argument("--no-omni", action="store_true", help="prepare only; no video spend")
     parser.add_argument("--keys-file", default=client.DEFAULT_KEYS_FILE)
     args = parser.parse_args()
@@ -283,10 +305,13 @@ def main() -> None:
     keys = client.load_keys(args.keys_file)
     run_dir = RUN_ROOT / args.run
     plates = {"no": [False], "yes": [True], "both": [False, True]}[args.plate]
+    stills = {"no": [False], "yes": [True], "both": [False, True]}[args.still]
     arms = [
-        Arm(template=t, plate=p, task=None if args.task == "none" else "edit")
+        Arm(template=t, plate=p, task=None if args.task == "none" else "edit", guide=g, still=v)
         for t in args.template
         for p in plates
+        for g in args.guide
+        for v in stills
     ]
     for key in args.items:
         item = items[key]
@@ -295,7 +320,10 @@ def main() -> None:
             continue
         for arm in arms:
             for _ in range(args.draws):
-                record = draw(item, item_dir, scene, arm, keys)
+                record = draw(item, item_dir, scene, arm, keys, args.band)
+                if record.get("status") == "ok":
+                    record["gates"] = gates.measure_attempt(item_dir / record["attempt"])
+                    print(json.dumps({"flags": record["gates"]["flags"]}), flush=True)
                 keep = ("item", "attempt", "arm", "status", "elapsed_s")
                 print(json.dumps({k: record.get(k) for k in keep}), flush=True)
 
