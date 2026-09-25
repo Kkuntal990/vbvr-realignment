@@ -1,17 +1,32 @@
 # Omni photoreal pass over the final Blender set — analysis and plan
 
-Branch `natural-omni-photoreal` · written 2026-09-25 · status: **PLAN, nothing run yet**
+Branch `natural-omni-photoreal` · written 2026-09-25 · status: **building (§0 decisions apply)**
 
 **Goal.** Turn the 500 final VBVR-Natural Blender clips (HF `xvreason/vbvr-natural-2500` @ `44dc965`)
-into photographic video with Google `gemini-omni-1.1-flash`. The motion, timing, object inventory
-and answer stay those of the Blender clip. We have 5 API keys at no charge.
+into video that looks **filmed with a real camera**, using Google `gemini-omni-1.1-flash`. The
+motion, timing, object count and answer stay those of the task. We have 5 API keys at no charge.
 
 **The one-line change of approach.** Earlier Omni work asked the model to do two jobs: invent a
 natural scene, and choreograph the task from an abstract diagram. It is measurably good at the
 first and bad at the second. The Blender renders already solve the second job: every clip is a
-natural staging with the correct objects, camera, motion and answer. So Omni is demoted to a
-**re-photograph edit** — change materials, light and photographic detail and nothing else. Each
-output is then checked frame by frame against its pixel-aligned Blender source.
+natural staging with the right objects, camera and motion. So the Blender clip becomes Omni's
+**design and motion reference**. Omni films that design for real, and is free to replace the
+Blender objects with better real-world versions.
+
+## 0. Owner decisions, 2026-09-25 (they supersede anything below that conflicts)
+
+1. **Output is Omni's default: 16:9, 720p, 24 fps.** The square Blender frame is padded to 16:9
+   and the side bands become real scene. The deliverable is not cropped back.
+2. **The Blender clip is a design reference, not a copy target.** Omni may replace the
+   primitive-looking Blender objects with better naturalistic ones. What must hold is the *task*:
+   the same objects in role and number, the same motion and events, the same outcome. The gates
+   (§4) therefore compare objects, motion and outcome, not pixels. Where the Blender clip itself
+   has the wrong outcome (15 flagged clips), the abstract VBVR answer is the authority.
+3. **Realism target:** it should look like a video taken with a camera. No reference examples; the
+   owner's verdicts on the first outputs are the anchor.
+4. **No Blender fallback.** A failing item is re-iterated until it is right (§3.4 escalation
+   ladder), never replaced by its Blender clip.
+5. **Tier does not matter; start working.**
 
 ---
 
@@ -114,10 +129,13 @@ There were two independent lines. Both have been archived; see §9 for where eac
 - **Never send a second video** ("reasoning across multiple videos… degraded").
 - **Prompt, at most 60 words, linted:**
 
-  > Turn Video1 into real footage filmed with a real camera: {scene}. One continuous locked-off
-  > shot, no scene cuts. Keep every object's shape, size, position, motion and timing, and the
-  > camera, exactly as in Video1. Change only materials, lighting and photographic detail. Add
-  > nothing and remove nothing. Keep everything else the same.
+  > Film Video1 for real: make it look like real video footage taken with a real camera on a
+  > tripod. The scene: {scene}. Keep the camera view, the layout, the timing and the way every object
+  > moves exactly as in Video1. Make each object a convincing real-world object of its kind, with
+  > real materials, real light and natural shadows. Keep the same number of objects. Add nothing
+  > and remove nothing. One continuous shot, no scene cuts.
+
+  (Revised per §0.2: objects may be upgraded, motion and count may not.)
 
   `{scene}` is one sentence from the card or `render.json` caption naming the place and each
   object class with its count **in words**. Example: "ivory dominoes standing on end on a wooden
@@ -148,8 +166,19 @@ frame" (the official wording).
 - If all 4 fail **in one repairable class** (e.g. an added object), try one
   `previous_interaction_id` correction turn on the nearest miss. GEARS finds that repair beats
   resampling at equal compute; this was never exercised here, so it is a pilot arm.
-- If the item still fails, **the Blender clip stays in the dataset.** The Omni column is marked
-  missing with the failure class, so the set remains 500/500.
+- **No fallback (§0.4): an item that still fails climbs an escalation ladder** until it passes.
+  Each rung changes one input, chosen by the failure class:
+  1. resample (independent draws);
+  2. one correction turn on the nearest miss;
+  3. a failure-specific prompt clause (e.g. name the exact object count, forbid the added object
+     class, spell out the ending);
+  4. a photographic `<IMAGE_REF_0>` plate of the design's first frame;
+  5. a simplified or re-staged guide (e.g. a larger mover, a closer camera, a re-rendered Blender
+     clip with the flagged outcome fixed);
+  6. the family's next-ranked design concept (`outputs/family-review-selection-20260919/selected-500.json`
+     has five per family).
+
+  Every rung and its readout is logged, and the owner sees items that reach rung 5.
 - Every rejection is stored with its gate readout. The REJECT-cached-forever bug of `bench500.py`
   is not carried over: retries are explicit.
 
@@ -157,10 +186,14 @@ frame" (the official wording).
 
 ## 4. Gates: render-referenced and family-agnostic
 
-Output and source share the camera, geometry and clock, so every frame has a pixel-aligned
-reference. That replaces the colour-keyed abstract trackers, which are the source of the seven
-mislocks. **Every gate is calibrated on the control battery (§4.1) before it may reject anything.**
-This repo already shipped one blind gate (see `think-gen-gate-blind-on-photographic-plates`).
+Output and source share the camera and clock, so every frame has a spatially aligned reference.
+That replaces the colour-keyed abstract trackers, which are the source of the seven mislocks.
+**Per §0.2 object appearance may change**, so the gates compare at object level: where each mover
+is, when it moves, how many there are, and how it ends. Pixel-level terms (G3 edges, G4 point
+tracks, G5 area ratio) apply only to the static layout and to object centroids, with tolerances
+that allow a better-looking object of a different silhouette. **Every gate is calibrated on the
+control battery (§4.1) before it may reject anything.** This repo already shipped one blind gate
+(see `think-gen-gate-blind-on-photographic-plates`).
 
 | # | Gate | Measure | Catches |
 |---|---|---|---|
@@ -213,7 +246,7 @@ Tier every family from measured features of its render and state:
 |---|---|---|---|
 | A | Few large movers, rigid dynamics, no answer text | Omni's strength | Full recipe |
 | B | Small movers (under about 40 px at 720p) or many objects | Size growth and duplication risk | Pilot 720p vs 1080p; W re-render with a closer camera if needed |
-| C | Mazes, graphs, grids, answer-bearing text | Simplification risk (NB wall IoU 0.72; MazeBench) | Pilot first; may stay Blender-only (a declared predicted-null arm, as VIPE did) |
+| C | Mazes, graphs, grids, answer-bearing text | Simplification risk (NB wall IoU 0.72; MazeBench) | Pilot first; expect to climb the §3.4 ladder (no Blender fallback per §0.4) |
 
 ---
 
@@ -333,13 +366,10 @@ Worktrees were removed 2026-09-25. All uncommitted and ignored text was snapshot
   - `natural-alt-ff:scripts/themes/gate_trajectory.py` and `scripts/natural_alt/gate_ccnf.py` (CoTracker, G4)
   - `src/think_gen/natural_evalkit/` (G6)
 
-## 10. Open questions for the owner
+## 10. Owner questions — all answered 2026-09-25 (see §0)
 
-1. ~~Separate projects?~~ Owner guessed one project; **measured: 5 isolated file stores → very
-   likely 5 projects** (§7). Still open: the **tier** of each project. Whoever created each key can
-   see it in AI Studio (API-keys page for the project, usage page for tier and per-model limits), or
-   stage 0 infers it from a 429's quota limit.
-2. **Output shape:** keep the published 1024² square (the item-matched twin), or also deliver 16:9?
-3. **Scope on failure:** is "Omni where it passes, Blender elsewhere" acceptable, or must every family get an Omni clip?
-4. **Realism target:** 5–10 examples the owner considers "photographic enough" (real footage or prior bests), to anchor G7.
-5. Fix the flagged wrong-outcome renders (O-29, G-221, O-54, …) before the Omni pass, or exclude those items?
+1. Projects: the 5 keys have isolated file stores (very likely 5 projects); tier "does not matter".
+2. Output shape: Omni default, 16:9 at 720p.
+3. Failure scope: no Blender fallback; iterate until right (§3.4 ladder).
+4. Realism: "look like we are taking a video from a camera"; no examples, owner verdicts anchor G7.
+5. Wrong-outcome renders: the Blender clip is a design reference only; the abstract answer is the authority.
