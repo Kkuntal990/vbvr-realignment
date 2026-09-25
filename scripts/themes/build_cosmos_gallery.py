@@ -51,9 +51,14 @@ FAMILY_INVARIANTS = {
     "G-168": "Same rectangles, same aspect ratios, marker on the one nearest 1:1.",
 }
 
+# Deliberately NOT "answer moved". The verify metric compares each clip's
+# temporal-change footprint, which conflates a displaced answer with the restyle itself
+# and with frame-to-frame flicker -- measured on G-168, where the candidate's changing
+# region was 47.5% of the frame against the reference's 29.5% while every slab stayed
+# exactly put. The label reports what the gate DID; the reader judges the clips.
 VERDICT_STYLE = {
-    "ACCEPT": ("ok", "Answer survived"),
-    "REJECT": ("bad", "Answer moved"),
+    "ACCEPT": ("ok", "Gate: passed"),
+    "REJECT": ("bad", "Gate: rejected"),
 }
 
 

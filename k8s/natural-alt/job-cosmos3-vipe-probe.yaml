@@ -21,7 +21,8 @@ spec:
             - matchExpressions:
               - key: nvidia.com/gpu.product
                 operator: In
-                values: [NVIDIA-A100-PCIE-40GB]
+                values:
+                - NVIDIA-RTX-A6000
       containers:
       - name: generate
         image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
@@ -65,8 +66,8 @@ spec:
         - {name: TOKENIZERS_PARALLELISM, value: "false"}
         - {name: PYTHONUNBUFFERED, value: "1"}
         resources:
-          requests: {cpu: "2", memory: 48Gi, ephemeral-storage: 24Gi, nvidia.com/a100: "1"}
-          limits: {cpu: "4", memory: 80Gi, ephemeral-storage: 40Gi, nvidia.com/a100: "1"}
+          requests: {cpu: "2", memory: 48Gi, ephemeral-storage: 24Gi, nvidia.com/rtxa6000: "1"}
+          limits: {cpu: "4", memory: 80Gi, ephemeral-storage: 40Gi, nvidia.com/rtxa6000: "1"}
         volumeMounts:
         - {name: outputs, mountPath: /outputs}
         - {name: shm, mountPath: /dev/shm}

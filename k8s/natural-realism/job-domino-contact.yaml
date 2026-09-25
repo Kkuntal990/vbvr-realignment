@@ -9,9 +9,9 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: domino-contact
+  name: domino-contact-2
   namespace: svcl-self-improve
-  labels: {app: think-gen, task: domino-contact}
+  labels: {app: think-gen, task: domino-contact-2}
 spec:
   backoffLimit: 2
   completions: 1
@@ -19,7 +19,7 @@ spec:
   ttlSecondsAfterFinished: 172800
   template:
     metadata:
-      labels: {app: think-gen, task: domino-contact}
+      labels: {app: think-gen, task: domino-contact-2}
     spec:
       restartPolicy: Never
       affinity:
@@ -38,7 +38,11 @@ spec:
                          Quadro-RTX-6000, Quadro-RTX-8000, NVIDIA-TITAN-RTX, Tesla-T4]
               - key: kubernetes.io/hostname
                 operator: NotIn
-                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+                # k8s-3090-01 reported 'out of GPU and shared host memory' on a 24 GB card for a
+                # scene that renders fine elsewhere, then refused admission twice more.
+                # Contended or unhealthy, not undersized.
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu,
+                         k8s-3090-01.usd.edu]
       containers:
       - name: render
         image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
@@ -46,7 +50,7 @@ spec:
         - {name: SAMPLES, value: "1"}
         # The six new domains. O-24 and O-15 read from review-recovered / review-v2 exactly
         # as the existing variants of those families do.
-        - {name: NEW_SPECS, value: "O-24:wooden_dominoes O-24:roof_tiles O-24:vinyl_records O-24:chocolate_bars O-24:photo_frames O-24:lego_bricks"}
+        - {name: NEW_SPECS, value: "O-24:roof_tiles O-24:vinyl_records O-24:chocolate_bars O-24:photo_frames O-24:lego_bricks"}
         # The A/B pair, rendered once per arm.
         - {name: AB_SPECS, value: ""}
         - {name: RESOLUTION, value: "1280"}
@@ -120,7 +124,7 @@ spec:
             render "${SPEC%%:*}" "${SPEC##*:}" "$AB_BASE"
           done
 
-          echo "=== counts (expect 6 / 0 / 0) ==="
+          echo "=== counts (expect 5 more / 0 / 0) ==="
           find "$NEW_OUT" -name ground_truth.mp4 | wc -l
           find "$AB_UP" -name ground_truth.mp4 | wc -l
           find "$AB_BASE" -name ground_truth.mp4 | wc -l

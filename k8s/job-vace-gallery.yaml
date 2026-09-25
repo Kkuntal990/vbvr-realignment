@@ -1,0 +1,100 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vace-gallery
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: vace-gallery}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: think-gen, task: vace-gallery}
+    spec:
+      restartPolicy: Never
+      # Reproduces the O-39 corn-maze recipe -- the only natural clips anyone has called
+      # realistic -- across the 12 plated stagings in G-12, O-15, O-17 and O-18.
+      # Control is the v9 Cycles clip (exact geometry and motion), reference is the
+      # hand-edited photoreal plate. The pilot measured 125 s/clip at 512^2/97 on an A100.
+      #
+      # A100: priority 0, NO priorityClassName (that is the H100-only exception).
+      # NO tolerations (admin policy 2026-06-26) -- target nodes by affinity only.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              # Wan2.1-VACE-1.3B at 512^2 is small; the pilot used an A100 but does not
+              # need one, and the A100 lane has been fully booked. Generic eval-lane cards
+              # (>=40 GB) schedule immediately.
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-L40, NVIDIA-L40S, NVIDIA-RTX-A6000, NVIDIA-A40,
+                         NVIDIA-GeForce-RTX-4090]
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [alveo.sdsu.edu, uicnrp-fiona2, uicnrp-fiona2.evl.uic.edu]
+      containers:
+      - name: vace
+        image: pytorch/pytorch:2.7.1-cuda12.8-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -euo pipefail
+          set -o pipefail
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg git libgl1 >/tmp/apt.log
+          nvidia-smi || true
+
+          WORK=/scratch/vace
+          CODE=/outputs/vace-gallery/code
+          OUT=/outputs/vace-gallery/results
+          mkdir -p "$WORK" "$OUT" /outputs/vace-gallery/logs
+
+          # Pin DiffSynth to the commit the pilot used; a moving HEAD would change the
+          # sampler under us and make this run non-comparable with the corn maze.
+          git clone -q https://github.com/modelscope/DiffSynth-Studio.git "$WORK/DiffSynth-Studio"
+          git -C "$WORK/DiffSynth-Studio" checkout -q fed7b18fac2ed4cb802796eec91970e7659bccde
+          pip install -q -e "$WORK/DiffSynth-Studio"
+
+          # DiffSynth's downloader writes to ./models rather than MODELSCOPE_CACHE, so run
+          # from the PVC cache: a preemption then does not discard multi-GB weights.
+          mkdir -p /outputs/cache/diffsynth
+          cd /outputs/cache/diffsynth
+
+          python "$CODE/run_vace_gallery.py" \
+            --runner "$CODE/run_vace_refinement.py" \
+            --plate-root /outputs/theme-smoke/natural-realism-gallery-plates \
+            --control-root /outputs/theme-smoke/natural-v9 \
+            --out-root "$OUT" \
+            --model-id Wan-AI/Wan2.1-VACE-1.3B \
+            --vace-model-path /outputs/models/Wan2.1-VACE-1.3B/diffusion_pytorch_model.safetensors \
+            --t5-path /outputs/models/Wan2.1-T2V-1.3B/models_t5_umt5-xxl-enc-bf16.pth \
+            --vae-path /outputs/models/Wan2.1-T2V-1.3B/Wan2.1_VAE.pth \
+            --tokenizer-path /outputs/models/Wan2.1-T2V-1.3B/google/umt5-xxl \
+            --height 512 --width 512 --fps 16 --steps 30 --seed 20260907 \
+            --summary /outputs/vace-gallery/summary.json \
+            2>&1 | tee /outputs/vace-gallery/logs/gallery.log
+
+          echo "=== outputs ==="
+          find "$OUT" -name "vace.mp4" | head -20
+          echo "=== VACE GALLERY COMPLETE ==="
+        env:
+        - name: HF_HOME
+          value: /outputs/cache/hf
+        - name: HUGGING_FACE_HUB_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        resources:
+          limits: {cpu: "8", memory: 40Gi, ephemeral-storage: 80Gi, nvidia.com/gpu: "1"}
+          requests: {cpu: "8", memory: 40Gi, ephemeral-storage: 80Gi, nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: scratch, mountPath: /scratch}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: scratch
+        emptyDir: {sizeLimit: 100Gi}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 16Gi}
