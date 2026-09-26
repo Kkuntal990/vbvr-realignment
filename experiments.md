@@ -334,3 +334,30 @@ line as added because the guide renders that marker as an arrow (now fixed: both
 and read O-62's ball rolling toward the camera as a size change. Consistent with the earlier finding
 that VLM judges are near chance on physics. Owner verdicts on the review page decide for now; the
 next judge to try watches both videos (native video input) rather than stills.
+
+## 2026-09-25/26 — Family G-3 (stable sort), first family worked end to end: 0/31 draws
+
+G-3: six objects of two kinds, three sizes each, rearranged into one row (kind, then small→large);
+the Blender design is a bakery with an overhead gantry gripper doing sequential pick-and-place (8 s,
+96 frames @ 12 fps). All five samples carry a render flag: the final-row outlines are drawn on the
+table at frame 0 (answer leak). Run `outputs/omni-photoreal/runs/family-G-3/`; each draw judged by
+eye on 12-moment strips (`inspect_draw.py`), since the automatic review is unreliable.
+
+| recipe (arm) | draws | outcome |
+|---|---|---|
+| transfer (room plate + single cut-outs) | 3 | extra/vanishing dishes; one right final row with dishes vanishing mid-clip |
+| + persistence clause | 2 | five bowls and four tins at frame 0 |
+| objects-only cut-outs + persist | 2 | extra dishes at frame 0, camera zoomed |
+| set cut-outs (count-accurate) | 2 | extra dishes at frame 0 |
+| words only (no images) | 2 | best: real pick-and-place robot, right final row once, but dishes pop in and tins resize |
+| words only on the **cleaned** guide | 12 (all 5 samples) | every draw adds same-kind objects; two 00002 draws switch to a low side view |
+| camera3 (replacement-free) on the cleaned guide | 4 | framing kept best, but still a fourth bowl / six triangles; Omni re-draws marks on the table |
+| (overnight, 00:53–02:08 PDT) | 12 | all Omni calls hung 20 min on all 5 keys — platform stall, nothing sent twice |
+
+**What was learned.** (1) Omni does not hold the count of three same-kind objects of different
+sizes plus a moving agent: it adds instances in almost every draw, with or without reference
+images, and more when replacements are spelled out. (2) A "must not appear" clause does not remove
+a render flaw; `cleanup.py` removes G-3's outlines from the guide (frame-0 still cleaned by Nano
+Banana 2, thin whitish unsaturated mask, patched only where the frame still shows frame 0's
+table), but Omni can re-draw such marks. (3) Nano Banana Pro hung on all keys around midnight while
+Nano Banana 2 answered in ~20 s; the cleaner now tries NB2 first. G-3 is open.
