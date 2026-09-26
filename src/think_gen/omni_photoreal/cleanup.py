@@ -115,10 +115,10 @@ def clean_guide(guide: Path, flaws: list[str], out_dir: Path, keys: list[client.
         # three keys in a row (2026-09-26, ~00:00 PDT), so after one Pro hang fall back to
         # Nano Banana 2 on the next keys.
         text = CLEAN_PROMPT.format(flaws=" ".join(flaws))
-        tries = [
-            (client.IMAGE_MODEL, keys[0]),
+        tries = [  # Nano Banana 2 first: it cleaned G-3 in 20 s while Pro hung 5 min per key
+            (client.FALLBACK_IMAGE_MODEL, keys[0]),
             (client.FALLBACK_IMAGE_MODEL, keys[1 % len(keys)]),
-            (client.FALLBACK_IMAGE_MODEL, keys[2 % len(keys)]),
+            (client.IMAGE_MODEL, keys[2 % len(keys)]),
         ]
         for attempt, (model, key) in enumerate(tries):
             body = client.image_edit_request(out_dir / "first.png", text, "16:9", model=model)
