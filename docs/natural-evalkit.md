@@ -11,8 +11,8 @@ displacement controls that must actually displace; camera registration; change-w
 per-pixel progress; pace-invariant process; pace tolerance only for order-preserving clips;
 7x7 Lab pre-smoothing; partial credit by path reach, graded only where the GT's own progress
 is in order; exposure counted only where the edit leaves the answer intact; a per-pixel
-arrival vote in the final state. **v10a: 79 VALIDATED / 21 WEAK / 0 BROKEN** (v2, same data,
-v1 code: 39 / 56 / 5); every GT scores 1.00 against itself; median Spearman agreement with
+arrival vote in the final state; a continuous (not integer) spread in the photometric
+alignment. **v12a: 83 VALIDATED / 17 WEAK / 0 BROKEN** (v2, same data, v1 code: 39 / 56 / 5); every GT scores 1.00 against itself; median Spearman agreement with
 the authors' EvalKit on the same controls 0.68 (v1 0.65). Progression, one change per run:
 
 | battery | change | VALIDATED / WEAK / BROKEN |
@@ -28,6 +28,16 @@ the authors' EvalKit on the same controls 0.68 (v1 0.65). Progression, one chang
 | v9a + exposure validity | the exposure control grades only where it keeps >= 80 % of the answer (v9a rows re-summarised; scores unchanged) | 77 / 23 / 0 |
 | v10a | final-state arrival/departure = mean of the zone ratio and a per-pixel vote (`progress_vote`: per-pixel ratio >= 0.75 counts fully, <= 0.25 not at all) | **79 / 21 / 0** |
 | v10b (not adopted) | "new answers only" gate on the clip's first frame + a 64-px speck floor on unexpected change | 76 / 24 / 0 |
+| v11 (not adopted) | template matching on smoothed grey | 76 / 24 / 0 |
+| v12a | alignment spread = mean absolute deviation (8-bit Lab MADs are integers: a one-unit tick gave one frame a 14 % contrast gain), gains within 3 % of 1 not applied | **83 / 17 / 0** |
+| v12b (not adopted) | v12a + unexpected change net of the GT's own drift | 82 / 18 / 0 |
+
+v12a gained G-41, G-140, G-147, G-169, G-219, G-223, G-250, O-55 (noise 0.967 -> 0.975,
+flicker 0.962 -> 0.979) and lost four: O-54 and O-65 by threshold flips (wrong splice 0.514 ->
+0.553 against 0.545; exposure 0.924 -> 0.891 against 0.900), and two real regressions --
+G-174's wrong splice rose 0.373 -> 0.479 (a more consistent alignment also makes a sibling's
+scene look more like this one) and G-189's exposure fell 0.914 -> 0.790. Adopted as the best
+net result (owner, 2026-09-26).
 
 v10b is not adopted: the gate works on the negatives (shuffled 0.67 -> 0.49, G-135's shuffle
 0.98 -> 0.08; reversed and wrong instance lower too) but misfires under blur, noise and
@@ -50,13 +60,13 @@ onto the original change, weighted by it. 50 of 500 exposure rows fall below the
 families (all five items of G-131, G-134, G-147, G-160, G-167, G-250, O-27, O-33). Flags and
 the re-summarised report: `docs/analysis/natural-evalkit-battery-v9a-exposure-validity/`.
 
-The 21 WEAK that remain (v10a): 7 gross negatives -- 6 wrong-splice in fixed-layout families
+The WEAK that remained after v10a (21; v12a leaves 17, see its report): 7 gross negatives -- 6 wrong-splice in fixed-layout families
 (a sibling fills the same slots with other objects; the authors' rule cannot separate G-3,
 G-273 or O-64 either) and O-85's two-width displacement; 9 exposure margins on items that keep
 the answer; single noise/blur/re-encode margins (G-41, G-147, G-168, G-169, O-18, O-55); and
 G-135's shuffle. Section 6 still shows v1 in
-detail; the v8, v9a and v10a reports are in `docs/analysis/natural-evalkit-battery-v8/`,
-`-v9a/` and `-v10a/`.
+detail; the v8, v9a, v10a and v12a reports are in `docs/analysis/natural-evalkit-battery-v8/`,
+`-v9a/`, `-v10a/` and `-v12a/`.
 
 ## 1. The problem
 

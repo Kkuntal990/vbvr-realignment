@@ -1,0 +1,100 @@
+# Natural EvalKit validation battery v12b = v12a + ONE change: outside the task zone, a pixel
+# is an unexpected change only if the clip changed it by more than the GT itself did (by at
+# least the change threshold), so the GT's own sub-threshold drift, scaled by exposure or
+# topped up by noise, is not an extra change. Outputs: /outputs/natural-eval/battery-v12b/.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: natural-evalkit-battery-v12b
+  namespace: svcl-self-improve
+  labels:
+    app: think-gen
+    task: natural-evalkit
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: natural-evalkit
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["alveo.sdsu.edu"]
+      containers:
+      - name: battery
+        image: python:3.11-slim
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: hf-token-xvreason
+              key: token
+        - name: WORKERS
+          value: "20"
+        - name: SNAPSHOT_REV
+          value: "44dc965389549273616f58226139ef86b529946b"
+        - name: SRC
+          value: "/outputs/natural-evalkit-src-wt-fae5619c"
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends ffmpeg libgl1 libglib2.0-0 >/dev/null
+          pip install -q --no-cache-dir "numpy<2.3" opencv-python-headless huggingface_hub tqdm pillow imageio imageio-ffmpeg
+          SNAP=/outputs/natural-eval/hf-44dc965
+          if [ "$(find "$SNAP/videos" -name video.mp4 2>/dev/null | wc -l)" != "500" ]; then
+            python - <<'EOF'
+          import os
+          from huggingface_hub import snapshot_download
+          snapshot_download("xvreason/vbvr-natural-2500", repo_type="dataset",
+                            revision=os.environ["SNAPSHOT_REV"], local_dir="/outputs/natural-eval/hf-44dc965",
+                            allow_patterns=["README.md", "metadata.csv", "meta/*", "videos/*"], max_workers=16)
+          EOF
+          fi
+          find "$SNAP/videos" -name video.mp4 | wc -l
+          export PYTHONPATH="$SRC/src"
+          cd "$SRC"
+          OUT=/outputs/natural-eval/battery-v12b
+          mkdir -p "$OUT"
+          for attempt in 1 2 3; do
+            python scripts/eval/natural_evalkit_battery.py \
+              --bench "$SNAP" \
+              --state-root /outputs/natural-evalkit-data/state-44dc965/input \
+              --out "$OUT" --workers "$WORKERS" \
+              --extra camera 2>&1 | tee -a "$OUT/job.log"
+            python - "$OUT/battery_rows.jsonl" <<'PY' && break
+          import json, sys
+          rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+          ok = {(r["family"], r["sample"]) for r in rows if not r.get("error")}
+          bad = {(r["family"], r["sample"]) for r in rows if r.get("error")} - ok
+          print(f"attempt check: {len(ok)} items scored, {len(bad)} still errored", flush=True)
+          sys.exit(1 if bad else 0)
+          PY
+          done
+          echo BATTERY_V12B_DONE
+        resources:
+          requests:
+            cpu: "20"
+            memory: "40Gi"
+            ephemeral-storage: "4Gi"
+          limits:
+            cpu: "20"
+            memory: "40Gi"
+            ephemeral-storage: "4Gi"
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc

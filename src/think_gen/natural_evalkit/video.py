@@ -92,6 +92,10 @@ ratio sat on the 0.8/1.25 clip and recoloured every saturated pixel of the frame
 scored against itself then showed change outside the task zone: O-55 identity 0.31)."""
 
 
+GAIN_DEADBAND = 0.03
+"""A fitted contrast gain within this of 1 is estimation noise, not an exposure change."""
+
+
 def _static_selection(shape: tuple, mask: Optional[np.ndarray]) -> np.ndarray:
     if mask is not None and mask.sum() > 64:
         return mask[::2, ::2]
@@ -99,13 +103,20 @@ def _static_selection(shape: tuple, mask: Optional[np.ndarray]) -> np.ndarray:
 
 
 def channel_stats(lab: np.ndarray, mask: Optional[np.ndarray] = None) -> np.ndarray:
-    """Per-channel ``(median, MAD)`` of a Lab frame where ``mask`` holds (shape ``(3, 2)``)."""
+    """Per-channel ``(median, spread)`` of a Lab frame where ``mask`` holds (shape ``(3, 2)``).
+
+    The spread is the MEAN absolute deviation from the median, not the median absolute
+    deviation: 8-bit Lab values are integers, so a MAD is an integer too, and a one-unit
+    tick (7 -> 8 on G-219/00003's static region) became a 14 % contrast gain on one frame
+    and none on another, turning every textured pixel into "change" under a harmless
+    edit. The mean deviation is continuous and moves smoothly with the image.
+    """
     sel = _static_selection(lab.shape, mask)
     out = np.zeros((3, 2), dtype=np.float32)
     for c in range(3):
         vals = lab[::2, ::2, c][sel]
         med = float(np.median(vals))
-        out[c] = (med, float(np.median(np.abs(vals - med))))
+        out[c] = (med, float(np.mean(np.abs(vals - med))))
     return out
 
 
@@ -140,6 +151,8 @@ def align_luminance(
         gain = 1.0
         if s_mad >= MIN_MAD and d_mad >= MIN_MAD:
             gain = float(np.clip(d_mad / s_mad, 0.8, 1.25))
+            if abs(gain - 1.0) < GAIN_DEADBAND:
+                gain = 1.0
         if abs(gain - 1.0) < 0.02 and abs(d_med - s_med) < 0.5:
             continue
         out[..., c] = (lab[..., c] - s_med) * gain + d_med
