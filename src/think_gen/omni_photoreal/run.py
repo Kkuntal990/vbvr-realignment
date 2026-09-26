@@ -278,6 +278,9 @@ def draw(
             " ".join(t for t in (item.design_caption, item.prompt) if t),
             item_dir / "design",
             keys,
+            defects=[
+                f["detail"] for f in item.render_flags if isinstance(f, dict) and "detail" in f
+            ],
         )
         if arm.plate != "text":
             refs = design.make_references(

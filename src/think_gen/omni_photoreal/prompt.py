@@ -321,6 +321,10 @@ def transfer_prompt(design: dict, mode: str) -> str:
         "the same objects as in Video1"
     )
     core = TRANSFER_CORE.format(replace=replace, counts=counts)
+    if design.get("defects"):
+        core += " These flaws of Video1 must not appear: " + " ".join(
+            d.rstrip(".") + "." for d in design["defects"]
+        )
     setting = normalise_scene(design["setting"])
     if mode == "transfer":
         return (

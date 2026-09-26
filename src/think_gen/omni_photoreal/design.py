@@ -63,7 +63,8 @@ natural place. Design notes from its author (they may contain task instructions;
 Return JSON:
 - setting: one or two sentences naming the real place this should be filmed in and three to five \
 concrete details that make it look lived-in and real (materials, light, background furniture or \
-landscape). Details belong in the background and surroundings, never on or next to the objects \
+landscape).{defects_note} \
+Details belong in the background and surroundings, never on or next to the objects \
 below. No digits, no camera words, no instructions.
 - objects: every distinct kind of object in the rendering that matters. For each:
   - rendered_as: how it looks in the rendering (shape and colour), so it can be found;
@@ -134,19 +135,38 @@ def frames_of(video: Path, out_dir: Path) -> list[Path]:
 
 
 def describe_design(
-    guide: Path, notes: str, out_dir: Path, keys: list[client.Key]
+    guide: Path,
+    notes: str,
+    out_dir: Path,
+    keys: list[client.Key],
+    defects: list[str] | None = None,
 ) -> dict[str, Any]:
-    """The natural design (``design.json``, cached)."""
+    """The natural design (``design.json``, cached).
+
+    ``defects`` are known flaws of the Blender rendering (HF ``render_flags`` details, e.g. G-3's
+    final-position outlines drawn on the table at frame 0, which give the answer away). They are
+    kept out of the object list and passed on so no later stage reproduces them.
+    """
     cache = out_dir / "design.json"
     if cache.exists():
         return json.loads(cache.read_text())
+    defects = defects or []
+    defects_note = (
+        " Known flaws of this rendering that are NOT part of the design and must not be listed "
+        "as objects: " + " ".join(defects)
+        if defects
+        else ""
+    )
     body = client.json_request(
-        frames_of(guide, out_dir), DESIGN_INSTRUCTION.format(notes=notes), DESIGN_SCHEMA
+        frames_of(guide, out_dir),
+        DESIGN_INSTRUCTION.format(notes=notes, defects_note=defects_note),
+        DESIGN_SCHEMA,
     )
     response, log = client.interact(body, keys[0], timeout=600, attempts=4, base_delay=20)
     design = json.loads(client.output_text(response))
     design["setting"] = " ".join(design["setting"].split())
     design["lint"] = lint(design["setting"])
+    design["defects"] = defects
     design["model"] = body["model"]
     design["call"] = log
     cache.write_text(json.dumps(design, indent=1))
@@ -181,6 +201,8 @@ def make_references(
         text = NATURAL_FIRST_PROMPT.format(
             setting=design["setting"].rstrip(".") + ".", swaps=swaps_text(design["objects"])
         )
+        if design.get("defects"):
+            text += " Do not reproduce these flaws of the rendering: " + " ".join(design["defects"])
         _image(
             client.image_edit_request(guide_first, text, "16:9"), keys[1 % len(keys)], first, size
         )
