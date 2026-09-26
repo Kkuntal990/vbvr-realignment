@@ -2,7 +2,8 @@
 import json, subprocess
 from pathlib import Path
 
-RUN = Path('/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/omni-photoreal/runs/smoke-20260925')
+RUNS = [Path('/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/omni-photoreal/runs/smoke-20260925'),
+        Path('/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/omni-photoreal/runs/family-G-3')]
 OUT = Path('/private/tmp/claude-501/-Users-kuntalkokate-svcl-projects-vbvr-realignment/213fcf9e-32d3-4120-8406-cf013ddf375a/scratchpad/review')
 MEDIA = OUT / 'media'
 
@@ -20,7 +21,22 @@ ARMS = {
     'transfer:transfer': 'NEW: natural first frame split into a room plate + object cut-outs, sent as references; Omni edits the Blender motion',
     'transfer:text': 'NEW: the same natural design described in words only (no images)',
     'transfer:firstframe': 'NEW: the whole natural first frame declared as the first frame of the edit (undocumented form)',
+    'transfer:transfer+persist': 'NEW + clause: every object stays in view and moves only when carried',
+    'transfer:objects+persist': 'NEW: object cut-outs only (no room plate) + persistence clause',
+    'transfer:transferset': 'NEW: room plate + cut-outs showing each kind as a full set (count-accurate)',
 }
+G3 = {
+    'attempt-01': 'Extra bowl and extra tin appear; row order wrong.',
+    'attempt-02': 'Bowls end in the right order, but extra bowls sit in front of the row and the tins are out of order.',
+    'attempt-03': 'Final row is right, but the small bowl vanishes after about 2.5 s and a large bowl vanishes at the end; the opening is re-staged and zoomed.',
+    'attempt-04': 'Frame 0 already has five bowls and four tins.',
+    'attempt-06': 'Extra dishes at frame 0; camera zoomed in.',
+    'attempt-08': 'Best so far: real pick-and-place robot, final row right. But the small bowl pops in at about 2 s, the tins change size to make a neat progression, and the Blender answer outlines stay on the table.',
+    'attempt-09': 'Final row has only two bowls and two tins, in the wrong order.',
+    'attempt-10': 'Frame 0 has about five bowls and four tins.',
+    'attempt-11': 'A fourth tin at the start; one tin is still stranded below the row at the end.',
+}
+
 NOTES = {  # verified by eye in this session
     'O-24/00000/attempt-01': 'Near-identical to the Blender render. Around 4–5 s two standing dominoes in the middle twist into each other and settle back.',
     'O-24/00000/attempt-02': 'The grey void became a real room. A tripod appears under the table (from the word "tripod"). A third domino falls; the chain should stop after two.',
@@ -40,13 +56,15 @@ NOTES = {  # verified by eye in this session
     'G-21/00000/attempt-07': 'As draw 6; the objects show through the half-lowered curtain.',
 }
 IMPORTANT_ROLES = ('moves', 'changes', 'marker')
+for a, note in G3.items():
+    NOTES[f'G-3/00000/{a}'] = note
 PLATES = {'+plate': ['plate'], '+bgplate': ['plate-background'], '+plates2': ['plate', 'plate-last'], '+frames': ['plate', 'plate-last']}
 
 def sh(cmd):
     subprocess.run(cmd, check=True)
 
 draws, blocked, plates_done = [], [], set()
-for result_path in sorted(RUN.glob('*/*/attempt-*/result.json')):
+for result_path in sorted(p for RUN in RUNS for p in RUN.glob('*/*/attempt-*/result.json')):
     a = result_path.parent
     item_dir = a.parent
     r = json.loads(result_path.read_text())
