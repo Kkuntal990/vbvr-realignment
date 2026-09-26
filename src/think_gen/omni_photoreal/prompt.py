@@ -342,7 +342,9 @@ def transfer_prompt(design: dict, mode: str, persist: bool = False) -> str:
             swaps.append(f"the {obj['rendered_as']} with {obj['real_object']}")
     replace = ("Replace " + "; ".join(swaps) + ".") if swaps and mode != "firstframe" else ""
     present = [
-        o for o in active if o["count_in_words"].strip().lower() not in {"zero", "none", "no"}
+        o
+        for o in active
+        if o["count_in_words"].strip().lower() not in {"zero", "none", "no"} and not o.get("agent")
     ]
     counts = " and ".join(f"{o['count_in_words']} {o['real_object']}" for o in present) or (
         "the same objects as in Video1"
@@ -350,6 +352,8 @@ def transfer_prompt(design: dict, mode: str, persist: bool = False) -> str:
     core = TRANSFER_CORE.format(replace=replace, counts=counts)
     if persist:
         core += PERSIST_CLAUSE
+    if design.get("extra"):
+        core += " " + design["extra"].strip()
     if design.get("defects"):
         core += " These flaws of Video1 must not appear: " + " ".join(
             d.rstrip(".") + "." for d in design["defects"]

@@ -128,6 +128,39 @@ def make_set_cutouts(
     return cutouts
 
 
+AGENTS = {
+    # Owner choice for G-3 (2026-09-26): replace the gantry gripper with a person's hands.
+    "hands": {
+        "match": ("gripper", "gantry", "track", "crane", "robot", "claw", "arm"),
+        "real_object": "a baker's two hands and forearms reaching in from outside the picture",
+        "extra": (
+            "There is no machine in the scene: remove the metal frame, rails, carriage and gripper "
+            "entirely. Each object is lifted and set down by the baker's hands exactly when and "
+            "where the gripper in Video1 lifts and sets it down; the hands carry one object at a "
+            "time and leave the picture when the work is done."
+        ),
+    },
+}
+
+
+def with_agent(design: dict[str, Any], agent: str) -> dict[str, Any]:
+    """A copy of ``design`` whose mechanical mover is replaced by ``agent`` (see :data:`AGENTS`)."""
+    if not agent:
+        return design
+    spec = AGENTS[agent]
+    swapped = dict(design, objects=[dict(o) for o in design["objects"]])
+    hits = 0
+    for obj in swapped["objects"]:
+        if obj["role"] == "moves" and any(w in obj["rendered_as"].lower() for w in spec["match"]):
+            obj["real_object"] = spec["real_object"]
+            obj["agent"] = True  # carries things; never counted as a task object
+            hits += 1
+    if not hits:
+        raise ValueError(f"no mechanical mover to replace with {agent!r} in this design")
+    swapped["extra"] = spec["extra"]
+    return swapped
+
+
 def swaps_text(objects: list[dict[str, Any]]) -> str:
     """Replacement list ("the <rendered> with <count> <real>; ...") for all but scenery."""
     parts = [

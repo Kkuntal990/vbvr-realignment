@@ -169,6 +169,7 @@ class Arm:
     guide: str = "full"
     still: bool = False
     persist: bool = False
+    agent: str = ""
 
     @property
     def name(self) -> str:
@@ -178,6 +179,7 @@ class Arm:
                 f"transfer:{self.plate}"
                 + ("+persist" if self.persist else "")
                 + ("+clean" if self.guide == "clean" else "")
+                + (f"+{self.agent}" if self.agent else "")
             )
         else:
             label = self.template + {
@@ -325,7 +327,10 @@ def draw(
                 reference = [refs["environment"]] + [path for _, path in sets]
             else:
                 first_frame = refs["natural_first"]
-        text = prompt.transfer_prompt(plan, arm.plate, persist=arm.persist)
+        staged = design.with_agent(plan, arm.agent)
+        if arm.guide == "clean":  # flaws are already out of the guide; naming them can prime Omni
+            staged = dict(staged, defects=[])
+        text = prompt.transfer_prompt(staged, arm.plate, persist=arm.persist)
     else:
         if arm.plate in ("firstlast", "frames"):
             reference = [
@@ -413,6 +418,7 @@ def main() -> None:
     parser.add_argument("--guide", nargs="+", choices=("full", "trim", "clean"), default=["full"])
     parser.add_argument("--still", choices=("no", "yes", "both"), default="no")
     parser.add_argument("--persist", choices=("no", "yes", "both"), default="no")
+    parser.add_argument("--agent", choices=("", "hands"), default="")
     parser.add_argument("--no-omni", action="store_true", help="prepare only; no video spend")
     parser.add_argument("--keys-file", default=client.DEFAULT_KEYS_FILE)
     args = parser.parse_args()
@@ -437,6 +443,7 @@ def main() -> None:
             guide=g,
             still=v,
             persist=k,
+            agent=args.agent,
         )
         for t in args.template
         for p in plates
