@@ -97,6 +97,37 @@ OBJECT_PROMPT = (
 )
 
 
+SET_PROMPT = (
+    "Show exactly {count} {real_object} exactly as they look in this photograph (same material, "
+    "colour, shape, light and the same sizes relative to each other), side by side, alone and "
+    "centred on a plain white background, with nothing else in the picture."
+)
+
+
+def make_set_cutouts(
+    first: Path, design: dict[str, Any], out_dir: Path, keys: list[client.Key]
+) -> list[tuple[dict[str, Any], Path]]:
+    """One count-accurate cut-out per moving kind: all its instances together, sizes kept.
+
+    A single-instance cut-out for a kind with three instances coincided with an extra instance
+    in the draw (G-3/00000: five bowls and four tins at frame 0); the reference now shows the set.
+    """
+    cutouts = []
+    for number, obj in enumerate(active_objects(design)):
+        path = out_dir / f"set-{number}.png"
+        if not path.exists():
+            text = SET_PROMPT.format(count=obj["count_in_words"], real_object=obj["real_object"])
+            _image(
+                client.image_edit_request(first, text, "16:9"),
+                keys[(5 + number) % len(keys)],
+                path,
+                None,
+            )
+            logger.info("set cut-out made: %s", path)
+        cutouts.append((obj, path))
+    return cutouts
+
+
 def swaps_text(objects: list[dict[str, Any]]) -> str:
     """Replacement list ("the <rendered> with <count> <real>; ...") for all but scenery."""
     parts = [

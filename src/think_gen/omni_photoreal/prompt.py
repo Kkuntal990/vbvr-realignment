@@ -315,11 +315,15 @@ def transfer_prompt(design: dict, mode: str, persist: bool = False) -> str:
     active = [o for o in objects if o["role"] in ("moves", "changes")]
     swaps = []
     for obj in objects:
-        if mode in ("transfer", "objects") and obj in active:
-            offset = 2 if mode == "transfer" else 1
+        if mode in ("transfer", "objects", "transferset") and obj in active:
+            offset = 1 if mode == "objects" else 2
+            shown = (
+                f"the {obj['count_in_words']} {obj['real_object']}"
+                if mode == "transferset"
+                else f"the {obj['real_object']}"
+            )
             swaps.append(
-                f"the {obj['rendered_as']} with the {obj['real_object']} shown in "
-                f"Image{active.index(obj) + offset}"
+                f"the {obj['rendered_as']} with {shown} shown in Image{active.index(obj) + offset}"
             )
         else:
             swaps.append(f"the {obj['rendered_as']} with {obj['real_object']}")
@@ -338,7 +342,7 @@ def transfer_prompt(design: dict, mode: str, persist: bool = False) -> str:
             d.rstrip(".") + "." for d in design["defects"]
         )
     setting = normalise_scene(design["setting"])
-    if mode == "transfer":
+    if mode in ("transfer", "transferset"):
         return (
             "Turn Video1 into real footage filmed with a real camera held perfectly still, set in "
             f"the real place shown in Image1. {core} Use the images only as references for how "

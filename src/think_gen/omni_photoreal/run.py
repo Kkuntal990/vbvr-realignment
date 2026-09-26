@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 REPO = Path(__file__).resolve().parents[3]
 OUTPUTS = REPO / "outputs"
 RUN_ROOT = OUTPUTS / "omni-photoreal" / "runs"
-TRANSFER_MODES = ("transfer", "text", "firstframe", "objects")
+TRANSFER_MODES = ("transfer", "text", "firstframe", "objects", "transferset")
 
 OUTPAINT_PROMPT = (
     "This picture has two flat grey bands, one on the left and one on the right. Fill both bands "
@@ -291,6 +291,11 @@ def draw(
                 reference = [refs["environment"]] + [path for _, path in refs["objects"]]
             elif arm.plate == "objects":
                 reference = [path for _, path in refs["objects"]]
+            elif arm.plate == "transferset":
+                sets = design.make_set_cutouts(
+                    refs["natural_first"], plan, item_dir / "design", keys
+                )
+                reference = [refs["environment"]] + [path for _, path in sets]
             else:
                 first_frame = refs["natural_first"]
         text = prompt.transfer_prompt(plan, arm.plate, persist=arm.persist)
