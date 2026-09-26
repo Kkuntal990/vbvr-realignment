@@ -24,6 +24,9 @@ ARMS = {
     'transfer:transfer+persist': 'NEW + clause: every object stays in view and moves only when carried',
     'transfer:objects+persist': 'NEW: object cut-outs only (no room plate) + persistence clause',
     'transfer:transferset': 'NEW: room plate + cut-outs showing each kind as a full set (count-accurate)',
+    'transfer:text+clean': 'NEW: natural design in words, on the guide with the answer outlines removed',
+    'camera3+clean+still': 'Replacement-free "remake as real footage" prompt, on the cleaned guide',
+    'transfer:text+clean+hands': 'NEW: a baker\'s hands replace the gantry (words only, cleaned guide)',
 }
 G3 = {
     'attempt-01': 'Extra bowl and extra tin appear; row order wrong.',
@@ -35,6 +38,10 @@ G3 = {
     'attempt-09': 'Final row has only two bowls and two tins, in the wrong order.',
     'attempt-10': 'Frame 0 has about five bowls and four tins.',
     'attempt-11': 'A fourth tin at the start; one tin is still stranded below the row at the end.',
+    'attempt-22': 'Hands: very natural close-up footage, but extra tins and no final row.',
+    'attempt-23': 'Hands: natural; ends with bowls and tins side by side but not one sorted row.',
+    'attempt-24': 'Hands, overhead view: about four bowls and six tins; ends clustered.',
+    'attempt-25': 'Hands, side view: three bowls in a row at the end, tins scattered and one extra.',
 }
 
 NOTES = {  # verified by eye in this session
@@ -56,6 +63,8 @@ NOTES = {  # verified by eye in this session
     'G-21/00000/attempt-07': 'As draw 6; the objects show through the half-lowered curtain.',
 }
 IMPORTANT_ROLES = ('moves', 'changes', 'marker')
+NOTES['G-3/00001/attempt-07'] = 'Hands: natural, but extra triangles; no single row at the end.'
+NOTES['G-3/00001/attempt-08'] = 'Hands, overhead: extra triangles and squares; partial row.'
 for a, note in G3.items():
     NOTES[f'G-3/00000/{a}'] = note
 PLATES = {'+plate': ['plate'], '+bgplate': ['plate-background'], '+plates2': ['plate', 'plate-last'], '+frames': ['plate', 'plate-last']}

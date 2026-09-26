@@ -311,7 +311,10 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
   const counts = DATA.draws.reduce((m, d) => (m[d.family] = (m[d.family] || 0) + 1, m), {});
   fams.forEach(f => { const b = el("button", { type: "button", class: "filter", "data-f": f, "aria-pressed": "false", text: f === "All" ? `All (${DATA.draws.length})` : `${f} (${counts[f]})` }); b.addEventListener("click", () => { filter = f; applyFilter(); }); document.getElementById("filters").append(b); });
   const blocked = document.getElementById("blocked");
-  DATA.blocked.forEach(b => blocked.append(el("div", {}, el("b", { text: `${b.item} · ${b.attempt.replace("attempt-", "draw ")} (${b.arm}): ` }), "Google's input filter refused the request (HTTP 400, \"Input blocked\"). The same video went through with the earlier prompt wording.")));
+  const why = e => /Input blocked/.test(e) ? "Google's input filter refused the request (HTTP 400, \"Input blocked\")."
+    : /Timeout|RemoteDisconnected/.test(e) ? "Omni did not answer within 20 minutes (overnight platform stall, 2026-09-26 00:53-02:08 PDT); the request was not re-sent."
+    : e;
+  DATA.blocked.forEach(b => blocked.append(el("div", {}, el("b", { text: `${b.item} · ${b.attempt.replace("attempt-", "draw ")} (${b.arm}): ` }), why(b.error || ""))));
   applyFilter(); summarise();
 
   const dbState = document.getElementById("db-state");
