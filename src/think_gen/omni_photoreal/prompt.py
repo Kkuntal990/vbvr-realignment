@@ -292,24 +292,34 @@ TRANSFER_CORE = (
 )
 
 
-def transfer_prompt(design: dict, mode: str) -> str:
+PERSIST_CLAUSE = (
+    " Every one of these objects stays in view the whole time: an object moves only while "
+    "something carries or pushes it, and none disappears, reappears or is duplicated."
+)
+
+
+def transfer_prompt(design: dict, mode: str, persist: bool = False) -> str:
     """Stage-2 prompt for a motion-transfer edit of the Blender clip.
 
     Args:
         design: ``design.json`` (setting + objects with roles).
         mode: ``"transfer"`` (Image1 = environment plate, Image2.. = one cut-out per moving or
             changing object kind, in design order), ``"text"`` (the same replacements in words
-            only) or ``"firstframe"`` (Image1 = the whole natural first frame, declared as
-            ``<FIRST_FRAME>``).
+            only), ``"objects"`` (Image1.. = the cut-outs only; the place in words, so the camera
+            framing comes from Video1 alone) or ``"firstframe"`` (Image1 = the whole natural first
+            frame, declared as ``<FIRST_FRAME>``).
+        persist: Add the clause that every object stays in view and only moves when carried
+            (G-3 draws lost and regained dishes mid-clip).
     """
     objects = [o for o in design["objects"] if o["role"] != "scenery"]
     active = [o for o in objects if o["role"] in ("moves", "changes")]
     swaps = []
     for obj in objects:
-        if mode == "transfer" and obj in active:
+        if mode in ("transfer", "objects") and obj in active:
+            offset = 2 if mode == "transfer" else 1
             swaps.append(
                 f"the {obj['rendered_as']} with the {obj['real_object']} shown in "
-                f"Image{active.index(obj) + 2}"
+                f"Image{active.index(obj) + offset}"
             )
         else:
             swaps.append(f"the {obj['rendered_as']} with {obj['real_object']}")
@@ -321,6 +331,8 @@ def transfer_prompt(design: dict, mode: str) -> str:
         "the same objects as in Video1"
     )
     core = TRANSFER_CORE.format(replace=replace, counts=counts)
+    if persist:
+        core += PERSIST_CLAUSE
     if design.get("defects"):
         core += " These flaws of Video1 must not appear: " + " ".join(
             d.rstrip(".") + "." for d in design["defects"]
@@ -331,6 +343,12 @@ def transfer_prompt(design: dict, mode: str) -> str:
             "Turn Video1 into real footage filmed with a real camera held perfectly still, set in "
             f"the real place shown in Image1. {core} Use the images only as references for how "
             "things look, not as frames of the video."
+        )
+    if mode == "objects":
+        return (
+            "Turn Video1 into real footage filmed with a real camera held perfectly still. The "
+            f"place: {setting} {core} Use the images only as references for how the objects look, "
+            "not as frames of the video."
         )
     if mode == "text":
         return (

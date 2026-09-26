@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 REPO = Path(__file__).resolve().parents[3]
 OUTPUTS = REPO / "outputs"
 RUN_ROOT = OUTPUTS / "omni-photoreal" / "runs"
-TRANSFER_MODES = ("transfer", "text", "firstframe")
+TRANSFER_MODES = ("transfer", "text", "firstframe", "objects")
 
 OUTPAINT_PROMPT = (
     "This picture has two flat grey bands, one on the left and one on the right. Fill both bands "
@@ -159,12 +159,13 @@ class Arm:
     task: str | None = "edit"
     guide: str = "full"
     still: bool = False
+    persist: bool = False
 
     @property
     def name(self) -> str:
         """Short label, e.g. ``camera+plate+trim+still``."""
         if self.plate in TRANSFER_MODES:  # the transfer prompts ignore the template
-            label = f"transfer:{self.plate}"
+            return f"transfer:{self.plate}" + ("+persist" if self.persist else "")
         else:
             label = self.template + {
                 "": "",
@@ -288,9 +289,11 @@ def draw(
             )
             if arm.plate == "transfer":
                 reference = [refs["environment"]] + [path for _, path in refs["objects"]]
+            elif arm.plate == "objects":
+                reference = [path for _, path in refs["objects"]]
             else:
                 first_frame = refs["natural_first"]
-        text = prompt.transfer_prompt(plan, arm.plate)
+        text = prompt.transfer_prompt(plan, arm.plate, persist=arm.persist)
     else:
         if arm.plate in ("firstlast", "frames"):
             reference = [
@@ -377,6 +380,7 @@ def main() -> None:
     parser.add_argument("--task", choices=("edit", "none"), default="edit")
     parser.add_argument("--guide", nargs="+", choices=("full", "trim"), default=["full"])
     parser.add_argument("--still", choices=("no", "yes", "both"), default="no")
+    parser.add_argument("--persist", choices=("no", "yes", "both"), default="no")
     parser.add_argument("--no-omni", action="store_true", help="prepare only; no video spend")
     parser.add_argument("--keys-file", default=client.DEFAULT_KEYS_FILE)
     args = parser.parse_args()
@@ -392,12 +396,21 @@ def main() -> None:
     run_dir = RUN_ROOT / args.run
     plates = ["" if p == "none" else p for p in args.plate]
     stills = {"no": [False], "yes": [True], "both": [False, True]}[args.still]
+    persists = {"no": [False], "yes": [True], "both": [False, True]}[args.persist]
     arms = [
-        Arm(template=t, plate=p, task=None if args.task == "none" else "edit", guide=g, still=v)
+        Arm(
+            template=t,
+            plate=p,
+            task=None if args.task == "none" else "edit",
+            guide=g,
+            still=v,
+            persist=k,
+        )
         for t in args.template
         for p in plates
         for g in args.guide
         for v in stills
+        for k in persists
     ]
     for key in args.items:
         item = items[key]
