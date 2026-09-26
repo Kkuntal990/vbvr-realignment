@@ -22,7 +22,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 import cv2
 import numpy as np
 
-from .change import components_of
+from .change import GT_THRESHOLD, components_of
 from .measures import (
     Reference,
     arrival_components,
@@ -30,7 +30,7 @@ from .measures import (
     partial_cut_frame,
     progress_time,
 )
-from .video import WORK_SIZE
+from .video import WORK_SIZE, to_lab, to_work
 
 Frames = List[np.ndarray]
 
@@ -136,6 +136,38 @@ def _flicker(frames: Frames, sigma: float, rng: np.random.Generator) -> Frames:
         np.clip(f.astype(np.float32) * float(g), 0, 255).astype(np.uint8)
         for f, g in zip(frames, gains)
     ]
+
+
+RETAINED_MIN = 0.8
+"""A photometric nuisance is only a nuisance if the answer survives it: an edit that keeps
+less than this share of the GT's own change is reported, not graded. Fixed before looking at
+outcomes (2026-09-25), by the same rule as the displacement controls (a control that cannot
+do what it claims does not grade the evaluator)."""
+
+
+def answer_retained(
+    first_bgr: np.ndarray, last_bgr: np.ndarray, edit: Callable[[Frames], Frames]
+) -> float:
+    """Share of the GT's own answer that survives a photometric edit, on the GT alone.
+
+    The edit is applied to the GT's first and last frames; the edited first-to-last change
+    is projected, per pixel and in Lab, onto the original change and weighted by it (the
+    answer's pixels count, the unchanging surround does not). 1 when the answer is intact,
+    lower when the edit erases it: x1.15+8 clips and desaturates a faint coloured mark on
+    a bright surface (G-161's red shift falls from +16 to +11 in a*). Measured on the GT, so
+    it does not depend on the evaluator under test.
+    """
+    f0, f1 = to_lab(to_work(first_bgr)), to_lab(to_work(last_bgr))
+    e0 = to_lab(to_work(edit([first_bgr])[0]))
+    e1 = to_lab(to_work(edit([last_bgr])[0]))
+    dg, de = f1 - f0, e1 - e0
+    g2 = (dg * dg).sum(-1)
+    core = np.sqrt(g2) > GT_THRESHOLD
+    if not core.any():
+        return 1.0
+    a = np.clip((de * dg).sum(-1)[core] / np.maximum(g2[core], 1.0), 0.0, 1.0)
+    w = np.sqrt(g2[core])
+    return float((w * a).sum() / w.sum())
 
 
 def _hold(frames: Frames, fraction: float) -> Frames:
@@ -319,6 +351,7 @@ def make_controls(
     n = len(frames)
     noise_seed = int(rng.integers(0, 2**31 - 1))
     perm = rng.permutation(n)
+    exposure_retained = answer_retained(frames[0], frames[-1], lambda f: _exposure(f, 1.15, 8.0))
     controls: List[Control] = [
         Control("identity", "positive", lambda: list(frames), "ceiling"),
         Control("reencode", "nuisance", lambda: _jpeg(frames, 45), "hold", {"jpeg_quality": 45}),
@@ -327,7 +360,12 @@ def make_controls(
             "nuisance",
             lambda: _exposure(frames, 1.15, 8.0),
             "hold",
-            {"gain": 1.15, "bias": 8},
+            {
+                "gain": 1.15,
+                "bias": 8,
+                "answer_retained": exposure_retained,
+                "valid": bool(exposure_retained >= RETAINED_MIN),
+            },
         ),
         Control("blur", "nuisance", lambda: _blur(frames, 1.5), "hold", {"sigma_px": 1.5}),
         Control(

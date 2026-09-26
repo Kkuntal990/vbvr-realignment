@@ -340,3 +340,19 @@ def test_process_credit_grows_with_how_far_the_clip_got() -> None:
     ref = build_reference(gt)
     stopped = [measure(gt[: k + 1] + [gt[k]] * (39 - k), ref).process for k in (10, 20, 30)]
     assert stopped[0] < stopped[1] < stopped[2] < measure(gt, ref).process
+
+
+def test_exposure_control_is_valid_only_if_the_answer_survives_it() -> None:
+    def edit(fs: List[np.ndarray]) -> List[np.ndarray]:
+        return ctl._exposure(fs, 1.15, 8.0)
+
+    # a faint red tint appearing on a near-white card: brightening clips it away
+    card = np.full((SIZE, SIZE, 3), 238, np.uint8)
+    tinted = card.copy()
+    cv2.circle(tinted, (128, 128), 30, (222, 222, 252), -1)
+    assert ctl.answer_retained(card, tinted, edit) < ctl.RETAINED_MIN
+    # a bold object moving on the usual background survives it
+    gt = moving_clip([(40, 40), (200, 40)], n=10)
+    assert ctl.answer_retained(gt[0], gt[-1], edit) >= ctl.RETAINED_MIN
+    exposure = next(c for c in ctl.make_controls(gt, build_reference(gt)) if c.name == "exposure")
+    assert exposure.params["valid"] is True

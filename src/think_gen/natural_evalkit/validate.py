@@ -292,6 +292,7 @@ def summarise(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
     errors: Dict[str, int] = {}
     degenerate: Dict[str, int] = {}
     invalid_shift: Dict[str, int] = {}
+    invalid_nuisance: Dict[str, int] = {}
     partial_gt: Dict[str, Dict[str, List[float]]] = {}
     unmeasurable: Dict[str, set] = {}
     zone_fracs: Dict[str, List[float]] = {}
@@ -313,6 +314,10 @@ def summarise(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
         if str(row["control"]).startswith("shifted_") and params.get("valid") is False:
             # the displacement could not move the answer off itself inside the frame
             invalid_shift[fam] = invalid_shift.get(fam, 0) + 1
+            continue
+        if str(row["control"]) in NUISANCES and params.get("valid") is False:
+            # the edit itself erased the answer (answer_retained < RETAINED_MIN)
+            invalid_nuisance[fam] = invalid_nuisance.get(fam, 0) + 1
             continue
         by_fam.setdefault(fam, {}).setdefault(str(row["control"]), []).append(float(row["score"]))
         if str(row["control"]).startswith("partial_") and "gt_progress" in params:
@@ -427,6 +432,7 @@ def summarise(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
             "errors": errors.get(fam, 0),
             "degenerate_wrong_instance_rows": degenerate.get(fam, 0),
             "invalid_shift_rows": invalid_shift.get(fam, 0),
+            "invalid_nuisance_rows": invalid_nuisance.get(fam, 0),
             "partial_controls_apply": partial_applies,
             "gt_progress_at_partial_cuts": gtp,
             "unmeasurable_samples": sorted(unmeasurable.get(fam, set())),
