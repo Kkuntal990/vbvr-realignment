@@ -361,3 +361,9 @@ a render flaw; `cleanup.py` removes G-3's outlines from the guide (frame-0 still
 Banana 2, thin whitish unsaturated mask, patched only where the frame still shows frame 0's
 table), but Omni can re-draw such marks. (3) Nano Banana Pro hung on all keys around midnight while
 Nano Banana 2 answered in ~20 s; the cleaner now tries NB2 first. G-3 is open.
+
+**G-3, hands instead of the gantry (owner choice, 2026-09-26): 0/6** (00000 ×4, 00001 ×2;
+`--plate text --guide clean --agent hands`). The most camera-like footage of the project so far
+(real hands and forearms on a floury butcher block, real bakery), but the counts break as before
+(extra tins/triangles), no draw ends in the single sorted row, and Omni reframes to human-scale
+close-ups or side views. G-3 total: 0/37. Hands fix realism, not counting.
