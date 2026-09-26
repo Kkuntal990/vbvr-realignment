@@ -111,9 +111,12 @@ for result_path in sorted(RUN.glob('*/*/attempt-*/result.json')):
         'arm': arm, 'arm_text': ARMS.get(arm, arm), 'clip': f'media/{slug}.mp4', 'poster': f'media/{slug}.jpg',
         'refs': refs, 'scene': scene['scene'], 'prompt': r['prompt'], 'seconds': r.get('elapsed_s'),
         'gate_flags': [f for f in gates.get('flags', []) if f != 'barely_restyled'],
+        'hard_flags': [f for f in gates.get('flags', []) if f in ('cut', 'camera_reframed')],
         'barely_restyled': 'barely_restyled' in gates.get('flags', []),
         'gate_numbers': {k: gates.get(k) for k in ('outside_window_share', 'outcome_extra', 'outcome_missing', 'motion_iou', 'camera_drift_px')},
-        'review': {k: review.get(k) for k in ('count_mismatch', 'added_in_draw', 'missing_in_draw', 'same_ending', 'ending_difference', 'realism', 'realism_problems')},
+        'review': {k: review.get(k) for k in ('count_mismatch', 'added_in_draw', 'missing_in_draw', 'same_ending', 'ending_difference', 'realism', 'realism_problems',
+                                                'version', 'added_or_duplicated', 'missing', 'motion_similar', 'motion_notes', 'physically_plausible', 'physics_notes', 'same_outcome', 'outcome_notes', 'flags')},
+        'auto_pass': (None if review.get('version') != 2 else (not [f for f in gates.get('flags', []) if f in ('cut', 'camera_reframed')] and not review.get('flags'))),
         'note': NOTES.get(key, ''),
     })
 data = {'run': 'smoke-20260925', 'draws': draws, 'blocked': blocked}

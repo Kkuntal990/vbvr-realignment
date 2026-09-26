@@ -23,7 +23,11 @@ def task_kinds(item_dir: Path) -> list[str]:
     design = item_dir / "design" / "design.json"
     if design.exists():
         objects = json.loads(design.read_text())["objects"]
-        return [o["real_object"] for o in objects if o["role"] in TASK_ROLES]
+        return [
+            f"{o['real_object']} (in the guide: {o['rendered_as']})"
+            for o in objects
+            if o["role"] in TASK_ROLES
+        ]
     return review.kinds_from_scene(json.loads((item_dir / "scene.json").read_text()))
 
 

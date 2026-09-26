@@ -131,14 +131,14 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
         <li><strong>New recipe:</strong> sending the room and each object as separate references gave natural scenes in every family, and the moving object was not duplicated in the draws checked by eye. The billiard ball and the ball drop follow the guide's positions frame by frame.</li>
         <li>The dominoes (O-24) still fall past the gap under every recipe, new or old.</li>
         <li>Earlier recipes: a photographic opening frame as the reference duplicated the moving object in every draw; the stillness clause stops invented movement after things come to rest.</li>
-        <li>The automatic checks are uncalibrated and flag almost every draw (timing and scenery counts are noisy). Your verdicts are what calibrate them.</li>
+        <li><strong>Judged by your rule</strong> (similar motion, physically plausible, same outcome; not pixel-exact): automatic checks now flag only gross failures, and a vision review answers the three questions. <strong>That review is not reliable yet</strong>: in spot checks it called the curtain static in a draw where it clearly drops and rises. Treat its verdicts as hints; yours decide.</li>
       </ul>
     </div>
   </section>
 
   <section class="panel" style="display:grid;gap:10px">
     <div class="label">By recipe</div>
-    <div class="tablebox"><table id="arm-table"><thead><tr><th>Recipe</th><th>Draws</th><th>No check fired</th><th>Your verdict: task right</th><th>Camera-real</th></tr></thead><tbody></tbody></table></div>
+    <div class="tablebox"><table id="arm-table"><thead><tr><th>Recipe</th><th>Draws</th><th>Auto-review pass (unverified)</th><th>Your verdict: task right</th><th>Camera-real</th></tr></thead><tbody></tbody></table></div>
   </section>
 
   <section style="display:grid;gap:12px">
@@ -166,6 +166,9 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
     timing: ["Motion timing differs", "warn"],
     camera_moved: ["Camera moved", "bad"],
     cut: ["Scene cut", "bad"],
+    camera_reframed: ["Camera reframed", "bad"],
+    invented_event: ["Movement after things came to rest (check)", "warn"],
+    ending_far_off: ["Ending looks different (check)", "warn"],
   };
   const verdicts = {};
   let db = null, dbReady = false, filter = "All", group = "new";
@@ -186,6 +189,7 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
     const head = el("div", { class: "card-head" },
       el("div", { class: "card-title" }, el("h3", { text: `${d.item} · ${d.attempt.replace("attempt-", "draw ")}` }), el("span", { class: "armchip", text: d.arm })),
       el("p", { class: "armtext", text: d.arm_text }));
+    if (d.auto_pass !== null && d.auto_pass !== undefined) head.append(el("div", { class: "chips" }, el("span", { class: "chip " + (d.auto_pass ? "ok" : "bad"), text: d.auto_pass ? "Auto-review: pass (unverified)" : "Auto-review: fail (unverified)" })));
     const video = el("video", { src: d.clip, poster: d.poster, controls: "", muted: "", loop: "", playsinline: "", preload: "none", "aria-label": `Blender guide above, Omni draw below, ${d.item} ${d.attempt}` });
     video.muted = true;
     const stage = el("div", { class: "stage" }, video, el("span", { class: "tag top", text: "BLENDER GUIDE" }), el("span", { class: "tag bottom", text: "OMNI DRAW" }));
@@ -205,12 +209,23 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
     body.append(el("div", { class: "sect" }, el("div", { class: "label", text: "Automatic checks (uncalibrated)" }), gates));
     const r = d.review || {};
     const rev = el("div", { class: "sect" }, el("div", { class: "label", text: `Vision review · realism ${r.realism ?? "–"}/5` }));
+    if (r.version === 2) {
+      const judge = (ok, yes, no, note) => el("p", { class: "review-line" }, el("span", { class: "chip " + (ok ? "ok" : "bad"), text: ok ? yes : no }), " ", note || "");
+      rev.append(judge(r.motion_similar, "Motion similar", "Motion differs", r.motion_notes),
+        judge(r.physically_plausible, "Physically plausible", "Implausible", r.physics_notes),
+        judge(r.same_outcome, "Same outcome", "Outcome differs", r.outcome_notes));
+      if (r.added_or_duplicated && r.added_or_duplicated.length) rev.append(el("p", { class: "review-line" }, el("b", { text: "Added: " }), r.added_or_duplicated.join("; ")));
+      if (r.missing && r.missing.length) rev.append(el("p", { class: "review-line" }, el("b", { text: "Missing: " }), r.missing.join("; ")));
+      if (r.count_mismatch && r.count_mismatch.length) rev.append(el("p", { class: "review-line" }, el("b", { text: "Counts: " }), r.count_mismatch.join("; ")));
+      if (r.realism_problems && r.realism_problems.length) rev.append(el("p", { class: "review-line" }, el("b", { text: "Looks unreal: " }), r.realism_problems.join("; ")));
+    } else {
     if (r.ending_difference) rev.append(el("p", { class: "review-line" }, el("b", { text: "Ending: " }), r.ending_difference));
     else if (r.same_ending) rev.append(el("p", { class: "review-line", text: "Ending: same as the guide." }));
     if (r.added_in_draw && r.added_in_draw.length) rev.append(el("p", { class: "review-line" }, el("b", { text: "Added: " }), r.added_in_draw.join("; ")));
     if (r.missing_in_draw && r.missing_in_draw.length) rev.append(el("p", { class: "review-line" }, el("b", { text: "Missing: " }), r.missing_in_draw.join("; ")));
     if (r.count_mismatch && r.count_mismatch.length) rev.append(el("p", { class: "review-line" }, el("b", { text: "Counts: " }), r.count_mismatch.join("; ")));
     if (r.realism_problems && r.realism_problems.length) rev.append(el("p", { class: "review-line" }, el("b", { text: "Looks unreal: " }), r.realism_problems.join("; ")));
+    }
     body.append(rev);
     if (d.refs.length) {
       const refs = el("div", { class: "refs" });
@@ -268,11 +283,11 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
     const [bp, bf] = document.getElementById("p-bar").children;
     bp.style.width = (100 * pass / draws.length) + "%"; bf.style.width = (100 * fail / draws.length) + "%";
     const arms = {};
-    draws.forEach(d => { const a = arms[d.arm] ||= { text: d.arm_text, n: 0, clean: 0, right: 0, judged: 0, real: 0, realJudged: 0 }; a.n++; if (!d.gate_flags.length) a.clean++; const v = verdicts[d.slug] || {}; if (v.task) { a.judged++; if (v.task === "yes") a.right++; } if (v.real) { a.realJudged++; if (v.real === "yes") a.real++; } });
+    draws.forEach(d => { const a = arms[d.arm] ||= { text: d.arm_text, n: 0, clean: 0, right: 0, judged: 0, real: 0, realJudged: 0 }; a.n++; if (d.auto_pass) a.clean++; if (d.auto_pass !== null && d.auto_pass !== undefined) a.scored = (a.scored || 0) + 1; const v = verdicts[d.slug] || {}; if (v.task) { a.judged++; if (v.task === "yes") a.right++; } if (v.real) { a.realJudged++; if (v.real === "yes") a.real++; } });
     const tb = document.querySelector("#arm-table tbody"); tb.replaceChildren();
     Object.entries(arms).sort((x, y) => y[1].n - x[1].n).forEach(([k, a]) => tb.append(el("tr", {},
       el("td", {}, el("span", { class: "armchip", text: k }), el("div", { class: "armtext", text: a.text })),
-      el("td", { class: "n", text: String(a.n) }), el("td", { class: "n", text: `${a.clean}/${a.n}` }),
+      el("td", { class: "n", text: String(a.n) }), el("td", { class: "n", text: a.scored ? `${a.clean}/${a.scored}` : "not rescored" }),
       el("td", { class: "n", text: a.judged ? `${a.right}/${a.judged}` : "–" }), el("td", { class: "n", text: a.realJudged ? `${a.real}/${a.realJudged}` : "–" }))));
   }
 

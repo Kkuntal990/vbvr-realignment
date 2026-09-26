@@ -411,7 +411,7 @@ def main() -> None:
                         design_file = item_dir / "design" / "design.json"
                         kinds = (
                             [
-                                o["real_object"]
+                                f"{o['real_object']} (in the guide: {o['rendered_as']})"
                                 for o in json.loads(design_file.read_text())["objects"]
                                 if o["role"] in ("moves", "changes", "marker")
                             ]

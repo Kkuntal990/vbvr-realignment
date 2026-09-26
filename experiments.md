@@ -323,3 +323,14 @@ fixed in ff404cf); cut-outs sometimes include a sliver of the scene or an adjace
 Engineering: two half-applied scripted edits (arm-name table, first-frame branch) crashed or
 silently mis-sent requests; six attempt folders were marked `not_sent`; pytest had been piped into
 `tail`, hiding a failure. Review page v2: https://claude.ai/artifact/SeQWMCVNjxruih3fFoFx2z
+
+**Rescore under the owner's rule (same day):** "no pixel perfection in colour or motion; similar to
+the abstract/Blender motion and physically sensible; the abstract motion is the guide." Gates now
+flag only gross failures (cut, camera reframed >40 px at 320, invented events >25% after rest,
+ending far off); `review_v2` judges similar motion / plausible physics / same outcome from
+six-moment strips. Result: **0/28 auto-pass, but the review is not reliable** — it called G-21's
+curtain "entirely static" in a draw whose strip shows it dropping and rising, counted O-15's chalk
+line as added because the guide renders that marker as an arrow (now fixed: both names are passed),
+and read O-62's ball rolling toward the camera as a size change. Consistent with the earlier finding
+that VLM judges are near chance on physics. Owner verdicts on the review page decide for now; the
+next judge to try watches both videos (native video input) rather than stills.
