@@ -37,6 +37,12 @@ Blender objects with better real-world versions.
       timing of the reference video (the Blender clip, or the abstract clip), which is used only
       as a motion reference, never as the look.
    Which Omni request form does stage 2 best is the open research question (§11).
+7. **Acceptance is not pixel-exact (2026-09-25):** "we do not need pixel perfection in color or
+   even the motion. Only it should be similar to the abstract/blender videos motion and physically
+   should make sense. The motion in abstract videos is guide." Gates catch only gross failures; the
+   semantic judgment (similar event sequence and path, same outcome, no added/lost task objects,
+   plausible physics) is a paired review over frame strips. A physical ending beats a non-physical
+   source ending (O-62's ball lands and rolls).
 
 ---
 
