@@ -73,6 +73,9 @@ point by point, a correct clip that finished early and held lost ~0.24 of its pr
 credit. A banded monotone alignment keeps order (reversed, frozen, partial clips cannot
 align) while absorbing pace."""
 
+VOTE_LO, VOTE_HI = 0.25, 0.75
+"""Per-pixel ratio band of :func:`progress_vote` (below: not arrived; above: arrived)."""
+
 MIN_ARRIVAL_FRAC = 0.1
 """The arrival zone must be at least this share of the zone, else the whole zone is used."""
 
@@ -247,6 +250,40 @@ def progress_in(
     else:
         d0, d1 = float((w * e0).sum() / w.sum()), float((w * e1).sum() / w.sum())
     return d0 / (d0 + d1 + 1e-6)
+
+
+def progress_vote(
+    lab: np.ndarray,
+    first_lab: np.ndarray,
+    last_lab: np.ndarray,
+    zone: np.ndarray,
+    bbox: Optional[Tuple[int, int, int, int]] = None,
+    weight: Optional[np.ndarray] = None,
+) -> float:
+    """Share of the answer's pixels that have clearly arrived, with a soft band.
+
+    Per pixel, ``r = d0 / (d0 + d1)`` (distances to the GT's first and last frames);
+    ``r >= VOTE_HI`` counts fully, ``r <= VOTE_LO`` not at all, linear between; pixels
+    count by ``weight`` (the GT's own change). Where the zone-mean ratio of
+    :func:`progress_in` shrinks with every photometric residual on the answer, a mark
+    that is 15 % washed out still reads as arrived here, while a displaced, frozen or
+    reversed answer still reads 0. The GT against itself reads exactly 1.
+    """
+    if bbox is None:
+        bbox = mask_bbox(zone)
+    if bbox is None:
+        return 0.0
+    y0, y1, x0, x1 = bbox
+    z = zone[y0:y1, x0:x1]
+    sub = lab[y0:y1, x0:x1]
+    e0 = delta_e(sub, first_lab[y0:y1, x0:x1])[z]
+    e1 = delta_e(sub, last_lab[y0:y1, x0:x1])[z]
+    r = e0 / (e0 + e1 + 1e-6)
+    s = np.clip((r - VOTE_LO) / (VOTE_HI - VOTE_LO), 0.0, 1.0)
+    w = weight[y0:y1, x0:x1][z] if weight is not None else None
+    if w is None or float(w.sum()) <= 1e-6:
+        return float(s.mean())
+    return float((w * s).sum() / w.sum())
 
 
 def noise_floor(lab: np.ndarray, ref_lab: np.ndarray, static_mask: np.ndarray) -> float:
@@ -677,6 +714,15 @@ def measure(gen_frames_bgr: Sequence[np.ndarray], ref: Reference) -> Measurement
         if has_start
         else 1.0
     )
+    # the zone-mean ratio grades partial answers; the per-pixel vote keeps a correct but
+    # photometrically shifted answer from reading as half-arrived (v10a)
+    m.arrival = 0.5 * m.arrival + 0.5 * progress_vote(
+        gen_last, ref.first_lab, ref.last_lab, ref.arrival_zone, ref.arrival_bbox, ref.gt_change
+    )
+    if has_start:
+        m.departure = 0.5 * m.departure + 0.5 * progress_vote(
+            gen_last, ref.first_lab, ref.last_lab, ref.start_zone, ref.start_bbox, ref.gt_change
+        )
     region_final = (0.7 * m.arrival + 0.3 * m.departure) if has_start else m.arrival
     m.object_endpoint, endpoint_evidence = object_endpoints(gen_last_bgr, ref)
     if m.object_endpoint >= 0:

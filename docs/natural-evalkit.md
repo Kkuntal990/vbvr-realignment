@@ -10,8 +10,9 @@ instrument fixes since v1, each found by the battery and each with a regression 
 displacement controls that must actually displace; camera registration; change-weighted
 per-pixel progress; pace-invariant process; pace tolerance only for order-preserving clips;
 7x7 Lab pre-smoothing; partial credit by path reach, graded only where the GT's own progress
-is in order; exposure counted only where the edit leaves the answer intact. **77 VALIDATED /
-23 WEAK / 0 BROKEN** (v2, same data, v1 code: 39 / 56 / 5); every GT scores 1.00 against itself; median Spearman agreement with
+is in order; exposure counted only where the edit leaves the answer intact; a per-pixel
+arrival vote in the final state. **v10a: 79 VALIDATED / 21 WEAK / 0 BROKEN** (v2, same data,
+v1 code: 39 / 56 / 5); every GT scores 1.00 against itself; median Spearman agreement with
 the authors' EvalKit on the same controls 0.68 (v1 0.65). Progression, one change per run:
 
 | battery | change | VALIDATED / WEAK / BROKEN |
@@ -24,7 +25,14 @@ the authors' EvalKit on the same controls 0.68 (v1 0.65). Progression, one chang
 | v8 | Lab pre-smoothing 3x3 -> 7x7 | 69 / 31 / 0 |
 | v9a | trajectory credit by path reach; partial ordering only where the GT's progress is in order | **71 / 29 / 0** |
 | v9b (reverted) | final state = the clip's own change projected on the GT's change | 66 / 34 / 0 |
-| v9a + exposure validity | the exposure control grades only where it keeps >= 80 % of the answer (v9a rows re-summarised; scores unchanged) | **77 / 23 / 0** |
+| v9a + exposure validity | the exposure control grades only where it keeps >= 80 % of the answer (v9a rows re-summarised; scores unchanged) | 77 / 23 / 0 |
+| v10a | final-state arrival/departure = mean of the zone ratio and a per-pixel vote (`progress_vote`: per-pixel ratio >= 0.75 counts fully, <= 0.25 not at all) | **79 / 21 / 0** |
+| v10b (not adopted) | "new answers only" gate on the clip's first frame + a 64-px speck floor on unexpected change | 76 / 24 / 0 |
+
+v10b is not adopted: the gate works on the negatives (shuffled 0.67 -> 0.49, G-135's shuffle
+0.98 -> 0.08; reversed and wrong instance lower too) but misfires under blur, noise and
+re-encode where a faint mark reads close to the first frame (G-134/00001 blur 0.99 -> 0.51),
+and the speck floor changed nothing (the G-169 / O-55 noise losses are not specks).
 
 v9b is a measured negative and was reverted: measuring a clip against its own first frame
 sharpened the negatives (shuffled 0.67 -> 0.50, wrong instance 0.37 -> 0.29) but doubled the
@@ -42,11 +50,13 @@ onto the original change, weighted by it. 50 of 500 exposure rows fall below the
 families (all five items of G-131, G-134, G-147, G-160, G-167, G-250, O-27, O-33). Flags and
 the re-summarised report: `docs/analysis/natural-evalkit-battery-v9a-exposure-validity/`.
 
-The 23 WEAK that remain: 7 wrong-splice gross negatives in fixed-layout families (a sibling
-fills the same slots with other objects; the authors' rule cannot separate G-3, G-273 or O-64
-either), 11 exposure margins on items that keep the answer, single noise/blur/re-encode
-margins (G-41, G-168, G-169, O-18, O-55) and one shuffle (G-135). Section 6 still shows v1 in
-detail; the v8 and v9a reports are in `docs/analysis/natural-evalkit-battery-v8/` and `-v9a/`.
+The 21 WEAK that remain (v10a): 7 gross negatives -- 6 wrong-splice in fixed-layout families
+(a sibling fills the same slots with other objects; the authors' rule cannot separate G-3,
+G-273 or O-64 either) and O-85's two-width displacement; 9 exposure margins on items that keep
+the answer; single noise/blur/re-encode margins (G-41, G-147, G-168, G-169, O-18, O-55); and
+G-135's shuffle. Section 6 still shows v1 in
+detail; the v8, v9a and v10a reports are in `docs/analysis/natural-evalkit-battery-v8/`,
+`-v9a/` and `-v10a/`.
 
 ## 1. The problem
 
