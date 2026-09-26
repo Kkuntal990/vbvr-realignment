@@ -418,7 +418,7 @@ def main() -> None:
                             if arm.plate in TRANSFER_MODES and design_file.exists()
                             else review.kinds_from_scene(scene)
                         )
-                        reviewed = review.review(
+                        reviewed = review.review_v2(
                             item_dir / record["guide"],
                             attempt / "omni.mp4",
                             kinds,

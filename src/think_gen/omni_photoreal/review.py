@@ -159,3 +159,150 @@ def review(
 def kinds_from_scene(scene: dict[str, Any]) -> list[str]:
     """Object kinds to count: the real-object names the scene description chose."""
     return [obj["real_object"] for obj in scene.get("objects", [])]
+
+
+# ---------------------------------------------------------------------------------------------
+# v2 (2026-09-25): judge against the owner's rule, not pixels. "We do not need pixel perfection in
+# color or even the motion. Only it should be similar to the abstract/blender videos motion and
+# physically should make sense." The model sees both whole clips as frame strips.
+
+TASK_COUNTS = {
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "kind": {"type": "string"},
+            "guide_first": {"type": "integer"},
+            "draw_first": {"type": "integer"},
+            "guide_last": {"type": "integer"},
+            "draw_last": {"type": "integer"},
+        },
+        "required": ["kind", "guide_first", "draw_first", "guide_last", "draw_last"],
+    },
+}
+SCHEMA_V2: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "task_counts": TASK_COUNTS,
+        "added_or_duplicated": {"type": "array", "items": {"type": "string"}},
+        "missing": {"type": "array", "items": {"type": "string"}},
+        "motion_similar": {"type": "boolean"},
+        "motion_notes": {"type": "string"},
+        "physically_plausible": {"type": "boolean"},
+        "physics_notes": {"type": "string"},
+        "same_outcome": {"type": "boolean"},
+        "outcome_notes": {"type": "string"},
+        "realism": {"type": "integer"},
+        "realism_problems": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": [
+        "task_counts", "added_or_duplicated", "missing", "motion_similar", "motion_notes",
+        "physically_plausible", "physics_notes", "same_outcome", "outcome_notes", "realism",
+        "realism_problems",
+    ],
+}  # fmt: skip
+
+INSTRUCTION_V2 = """\
+Image 1 is a strip of six moments (left to right, top row then bottom row) from a GUIDE video, a \
+computer rendering of a task. Image 2 is the same six moments from a DRAW: a video meant to show \
+the same task filmed for real, in a natural place with real objects. Images 3 to 6 are the first \
+and last frames of the guide and the draw, enlarged: 3 guide first, 4 draw first, 5 guide last, 6 \
+draw last.
+
+The draw does NOT need to match the guide pixel for pixel. Colours, materials, exact sizes, exact \
+positions and exact timing may differ, and objects may look like different real objects. Judge \
+only these questions.
+
+Task objects to track: {kinds}
+
+Return JSON:
+- task_counts: for each task object kind, how many are visible in the guide's and the draw's first \
+and last frames (count one by one on the enlarged images).
+- added_or_duplicated: task-like objects in the draw with no counterpart in the guide, including a \
+second copy of a moving object (empty if none). Ignore background scenery.
+- missing: guide task objects the draw lacks at any point where the guide shows them.
+- motion_similar: true if the same things move, in the same order, along a roughly similar path, \
+with roughly similar timing. False if something moves that should stay still, a mover takes a \
+clearly different route or direction, events happen in a different order, or an event is missing.
+- motion_notes: one sentence.
+- physically_plausible: false if anything in the draw could not happen in reality: objects \
+teleporting, popping into or out of existence without a cause, passing through solid things, \
+floating without support, changing shape or size, or moving against gravity.
+- physics_notes: one sentence.
+- same_outcome: true if the draw ends in the same task outcome as the guide (which objects moved, \
+fell, stopped, lit up or changed, and roughly where they end). A physically correct ending counts \
+as the same outcome when the guide's own ending is physically impossible (for example a ball that \
+falls through the ground in the guide may rest on the ground in the draw).
+- outcome_notes: one sentence.
+- realism: 1-5, how much the draw looks like footage from a real camera.
+- realism_problems: concrete visual reasons it does not look real (empty if none).\
+"""
+
+
+def strip(video: Path, path: Path, count: int = 6) -> Path:
+    """Six moments of a video as one 3x2 image (each cell 400x225)."""
+    frames = prepare.read_frames(video)
+    picks = np.linspace(0, len(frames) - 1, count).round().astype(int)
+    cells = [cv2.resize(frames[i], (400, 225), interpolation=cv2.INTER_AREA) for i in picks]
+    grid = np.vstack([np.hstack(cells[:3]), np.hstack(cells[3:])])
+    cv2.imwrite(str(path), grid)
+    return path
+
+
+def review_v2(
+    guide: Path, draw: Path, kinds: list[str], out_dir: Path, key: client.Key
+) -> dict[str, Any]:
+    """Paired review under the owner's acceptance rule; saves ``review.json`` in ``out_dir``.
+
+    Flags: ``added_object``, ``missing_object``, ``count_mismatch`` (task objects only),
+    ``motion_dissimilar``, ``implausible_physics``, ``outcome_differs``; realism below 4 is
+    reported as ``not_camera_real`` but is advisory.
+    """
+    folder = out_dir / "review"
+    folder.mkdir(parents=True, exist_ok=True)
+    x, y, w, h = prepare.content_box()
+    paths = [strip(guide, folder / "1_guide_strip.png"), strip(draw, folder / "2_draw_strip.png")]
+    for number, (name, video, index) in enumerate(
+        (("guide_first", guide, 0), ("draw_first", draw, 0), ("guide_last", guide, -1),
+         ("draw_last", draw, -1)),
+        start=3,
+    ):  # fmt: skip
+        frame = frame_at(video, index)
+        crop = cv2.resize(frame[y : y + h, x : x + w], (1024, 1024), interpolation=cv2.INTER_CUBIC)
+        path = folder / f"{number}_{name}_zoom.png"
+        cv2.imwrite(str(path), crop)
+        paths.append(path)
+    body = client.json_request(paths, INSTRUCTION_V2.format(kinds="; ".join(kinds)), SCHEMA_V2)
+    response, log = client.interact(body, key, timeout=600, attempts=4, base_delay=20)
+    result = json.loads(client.output_text(response))
+    mismatch = []
+    for row in result["task_counts"]:
+        for moment in ("first", "last"):
+            if row[f"guide_{moment}"] != row[f"draw_{moment}"]:
+                mismatch.append(
+                    f"{moment}: {row['kind']} {row[f'guide_{moment}']} -> {row[f'draw_{moment}']}"
+                )
+    flags = []
+    if result["added_or_duplicated"]:
+        flags.append("added_object")
+    if result["missing"]:
+        flags.append("missing_object")
+    if mismatch:
+        flags.append("count_mismatch")
+    if not result["motion_similar"]:
+        flags.append("motion_dissimilar")
+    if not result["physically_plausible"]:
+        flags.append("implausible_physics")
+    if not result["same_outcome"]:
+        flags.append("outcome_differs")
+    advisory = ["not_camera_real"] if result["realism"] < 4 else []
+    result.update(
+        version=2, count_mismatch=mismatch, flags=flags, advisory=advisory,
+        model=body["model"], call=log,
+    )  # fmt: skip
+    if (out_dir / "review.json").exists():
+        old = json.loads((out_dir / "review.json").read_text())
+        if old.get("version") != 2:
+            (out_dir / "review_v1.json").write_text(json.dumps(old, indent=1))
+    (out_dir / "review.json").write_text(json.dumps(result, indent=1))
+    return result

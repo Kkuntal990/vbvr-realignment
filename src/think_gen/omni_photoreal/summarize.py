@@ -14,8 +14,12 @@ from think_gen.omni_photoreal.run import RUN_ROOT
 
 # A draw is CLEAN when no deterministic gate fires and the review finds no added, missing or
 # changed object. Realism is reported, not required, until owner verdicts calibrate it.
-BLOCKING_REVIEW = {"count_mismatch", "added_object", "missing_object", "ending_differs"}
-ADVISORY_GATES = {"barely_restyled"}
+# Owner rule 2026-09-25: similar motion + plausible physics + same outcome, not pixel-exact.
+BLOCKING_REVIEW = {
+    "count_mismatch", "added_object", "missing_object", "ending_differs",
+    "motion_dissimilar", "implausible_physics", "outcome_differs",
+}  # fmt: skip
+ADVISORY_GATES = {"barely_restyled", "ending_far_off", "invented_event"}  # hints for the review
 
 
 def rows(run_dir: Path) -> list[dict[str, Any]]:

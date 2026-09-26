@@ -55,6 +55,16 @@ PROVISIONAL = {
     "window_grace_s": 0.5,  # draw motion allowed this long before/after the guide's motion
     "outside_window_max": 0.10,  # share of the draw's motion outside the guide's motion window
 }
+# Owner rule 2026-09-25: "we do not need pixel perfection in color or even the motion; it should be
+# similar to the abstract/blender motion and physically make sense." These bars flag only GROSS
+# failures; the pixel-level readings above become notes, and the semantic judgment (similar motion,
+# plausible physics, same outcome) is the paired review's job.
+GROSS = {
+    "camera_drift_px": 40.0,  # an eighth of the 320 px frame: a real reframing, not handheld drift
+    "invented_event_share": 0.25,  # share of motion after the guide came to rest (1 s grace)
+    "invented_grace_s": 1.0,
+    "outcome_far": 0.45,  # end-vs-start change outside / missing from the guide's, either way
+}
 
 
 def load(video: Path, count: int | None = None) -> list[np.ndarray]:
@@ -178,6 +188,13 @@ def measure(guide: Path, draw: Path) -> dict[str, Any]:
     )
 
     window = motion_window(g_series)
+    wide = np.ones(len(d_series), bool)
+    if window is not None:
+        wide_grace = int(round(GROSS["invented_grace_s"] * 24))
+        wide[max(0, window[0] - wide_grace) : window[1] + wide_grace + 1] = False
+    invented_share = (
+        float(d_series[wide].sum() / d_series.sum()) if float(d_series.sum()) > 0 else 0.0
+    )
     grace = int(round(bars["window_grace_s"] * 24))
     outside = np.ones(len(d_series), bool)
     if window is not None:
@@ -216,26 +233,36 @@ def measure(guide: Path, draw: Path) -> dict[str, Any]:
         "appearance_change": round(appearance, 3),
         "bars": bars,
     }
-    flags = []
+    result["invented_event_share"] = round(invented_share, 3)
+    flags = []  # gross failures only (owner rule); ``notes`` keep the pixel-level readings
     if cut_frames:
         flags.append("cut")
+    if drift is not None and drift > GROSS["camera_drift_px"]:
+        flags.append("camera_reframed")
+    if invented_share > GROSS["invented_event_share"]:
+        flags.append("invented_event")
+    if max(outcome_extra, outcome_missing) > GROSS["outcome_far"]:
+        flags.append("ending_far_off")
+    notes = []
     if drift is not None and drift > bars["camera_drift_px"]:
-        flags.append("camera_moved")
+        notes.append("camera_moved")
     if result["motion_iou"] < bars["motion_iou_min"]:
-        flags.append("motion_elsewhere")
+        notes.append("motion_elsewhere")
     if extra > bars["extra_motion_max"]:
-        flags.append("extra_motion")
+        notes.append("extra_motion")
     if timing < bars["timing_corr_min"]:
-        flags.append("timing")
+        notes.append("timing")
     if outside_share > bars["outside_window_max"]:
-        flags.append("motion_outside_window")
+        notes.append("motion_outside_window")
     if outcome_extra > bars["outcome_extra_max"]:
-        flags.append("outcome_extra_change")
+        notes.append("outcome_extra_change")
     if outcome_missing > bars["outcome_missing_max"]:
-        flags.append("outcome_missing_change")
+        notes.append("outcome_missing_change")
     if appearance < bars["appearance_min"]:
-        flags.append("barely_restyled")
+        notes.append("barely_restyled")
     result["flags"] = flags
+    result["notes"] = notes
+    result["gross_bars"] = GROSS
     return result
 
 
