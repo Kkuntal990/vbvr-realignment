@@ -58,6 +58,19 @@ TEMPLATES = {
         "is a real object of its kind. Keep the same objects, the same number of them, every "
         "movement and the ending as in Video1. One continuous shot, no scene cuts."
     ),
+    # camera3: camera's wording minus the literal tripod (O-24) and minus camera2's "held perfectly
+    # still", which drew HTTP 400 "Input blocked" twice. It names no replacements: on O-24 the
+    # replacement-free camera prompt was the only realistic recipe that never duplicated objects.
+    "camera3": (
+        "Remake Video1 as real footage filmed with a real camera from a fixed position. Video1 "
+        "is a computer rendering: use it only as the plan for the camera position, the layout "
+        "and the exact timing and path of every movement, and do not keep its rendered look. "
+        "The real scene: {scene} Film it in a real place: replace flat repeating textures and "
+        "any empty grey background with real surfaces and real surroundings, with natural wear,"
+        " real daylight or room light, soft shadows and the natural grain of a real camera. "
+        "Every object is a real object of its kind. Keep the same objects, the same number of "
+        "them, every movement and the ending as in Video1. One continuous shot, no scene cuts."
+    ),
 }
 DEFAULT_TEMPLATE = "camera"
 STILL_CLAUSE = (
