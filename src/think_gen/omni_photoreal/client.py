@@ -135,13 +135,16 @@ def video_edit_request(
     return body
 
 
+FALLBACK_IMAGE_MODEL = "gemini-3.1-flash-image"  # Nano Banana 2; used when Pro hangs
+
+
 def image_edit_request(
-    image: Path | list[Path], prompt: str, aspect_ratio: str = "16:9"
+    image: Path | list[Path], prompt: str, aspect_ratio: str = "16:9", model: str = IMAGE_MODEL
 ) -> dict[str, Any]:
-    """Nano Banana Pro edit of one image, optionally with more images (JPEG output only)."""
+    """Nano Banana edit of one image, optionally with more images (JPEG output only)."""
     images = [image] if isinstance(image, Path) else image
     return {
-        "model": IMAGE_MODEL,
+        "model": model,
         "input": envelope([media_part(p) for p in images] + [{"type": "text", "text": prompt}]),
         "response_format": {
             "type": "image",

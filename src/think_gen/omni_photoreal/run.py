@@ -21,7 +21,16 @@ from typing import Any
 import cv2
 import numpy as np
 
-from think_gen.omni_photoreal import client, design, gates, prepare, prompt, review, sources
+from think_gen.omni_photoreal import (
+    cleanup,
+    client,
+    design,
+    gates,
+    prepare,
+    prompt,
+    review,
+    sources,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -165,7 +174,11 @@ class Arm:
     def name(self) -> str:
         """Short label, e.g. ``camera+plate+trim+still``."""
         if self.plate in TRANSFER_MODES:  # the transfer prompts ignore the template
-            return f"transfer:{self.plate}" + ("+persist" if self.persist else "")
+            return (
+                f"transfer:{self.plate}"
+                + ("+persist" if self.persist else "")
+                + ("+clean" if self.guide == "clean" else "")
+            )
         else:
             label = self.template + {
                 "": "",
@@ -175,6 +188,7 @@ class Arm:
                 "frames": "+frames",
             }.get(self.plate, f"+{self.plate}")
         label += "+trim" if self.guide == "trim" else ""
+        label += "+clean" if self.guide == "clean" else ""
         label += "+still" if self.still else ""
         return label + ("" if self.task == "edit" else f"/{self.task or 'notask'}")
 
@@ -251,7 +265,20 @@ def prepare_item(
 def guide_for(
     item: sources.Item, item_dir: Path, keys: list[client.Key], band: str, kind: str
 ) -> Path:
-    """Path of the item's ``kind`` guide video, building it on first use."""
+    """Path of the item's ``kind`` guide video, building it on first use.
+
+    ``kind``: ``"full"``; ``"trim"`` (cut to the motion window); ``"clean"`` (the full guide with
+    the item's known render flaws removed, see :mod:`cleanup`; the full guide when it has none).
+    """
+    if kind == "clean":
+        full = guide_for(item, item_dir, keys, band, "full")
+        flaws = [f["detail"] for f in item.render_flags if isinstance(f, dict) and "detail" in f]
+        if not flaws:
+            return full
+        clean_dir = item_dir / "guide-clean"
+        if not (clean_dir / "guide.mp4").exists():
+            cleanup.clean_guide(full, flaws, clean_dir, keys)
+        return clean_dir / "guide.mp4"
     guide_dir = item_dir / ("guide" if kind == "full" else f"guide-{kind}")
     if not (guide_dir / "guide.mp4").exists():
         band_image = outpaint_band(item, item_dir, keys) if band == "outpaint" else None
@@ -383,7 +410,7 @@ def main() -> None:
         default=["none"],
     )
     parser.add_argument("--task", choices=("edit", "none"), default="edit")
-    parser.add_argument("--guide", nargs="+", choices=("full", "trim"), default=["full"])
+    parser.add_argument("--guide", nargs="+", choices=("full", "trim", "clean"), default=["full"])
     parser.add_argument("--still", choices=("no", "yes", "both"), default="no")
     parser.add_argument("--persist", choices=("no", "yes", "both"), default="no")
     parser.add_argument("--no-omni", action="store_true", help="prepare only; no video spend")
