@@ -382,7 +382,8 @@ strips (right = every item ends on its own star; nothing added, lost or duplicat
 | R2 | + first frame held to the guide's viewpoint, clear matching colours | 9 | 1 | extra stars; items enlarged or rolling past their star; 00003 band showed a curved backdrop |
 | R3 | + stars counted, "keeps the size of its counterpart" | 7 | 3 | extra stars, a split sketchbook, 00003 barely restyled |
 | R3 | + hands slide the items (`--agent slide-hands`) | 4 | 1 | most camera-like of the pass, but hands spawn a second copy of an item (3/4) |
-| R4 | **composite guide** (`--plate composite`) | 3 | **3** | a star peeks out from under two items (~15 px); items slide on their own |
+| R4 | **composite guide** (`--plate composite`) | 5 | **4** | the miss enlarged 00000's sketchbook ~3x; a star peeks out from under two items (~15 px); items slide on their own |
+| R4 | composite + hands | 4 | 0 | stars dropped, items enlarged, four to six hands, a triangle split mid-clip |
 
 **The composite guide** (`src/think_gen/omni_photoreal/composite.py`): the mover pixels are where
 the natural first frame differs from the environment plate; each Blender mover is found at its
@@ -399,7 +400,8 @@ names details visible from it; colours are plain and pair items with their stars
 outpaint no longer draws walls or a curved backdrop for a view from above; Nano Banana Pro hangs
 fall back to Nano Banana 2.
 
-**Open:** items still slide on their own (the owner's physics rule); composite + slide-hands draws
-were queued when Omni stalled on all keys (~14:50–15:20 PDT, five 20-min timeouts, none re-sent).
+**Open:** items still slide on their own (the owner's physics rule): hands fix that visually but
+break counts every time, so a physical cause needs another form. 00002 has no composite draw: Omni
+timed out on ~12 requests across all keys between 14:50 and 16:20 PDT (none re-sent).
 A zsh loop passed `${agent:+--agent $agent}` as ONE word, so round-2 hands calls never ran.
 Review page v6: https://claude.ai/artifact/SeQWMCVNjxruih3fFoFx2z ("Best so far" filter).

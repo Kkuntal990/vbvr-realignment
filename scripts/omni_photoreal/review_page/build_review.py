@@ -211,6 +211,12 @@ G5 = {
         "best",
         "Composite: notebook and triangle reach their stars on a real oak table; the triangle sits a few pixels off its star (the star peeks out).",
     ),
+    "family-G-5-r5/G-5/00000/attempt-02": ("", "Composite + hands: the most real-looking draw (hands slide all three items, endings match) but Omni dropped every star sticker, so the targets are gone."),
+    "family-G-5-r5/G-5/00000/attempt-03": ("", "Composite: ball and triangle right, but Omni enlarged the small sketchbook about 3x and spun it while sliding."),
+    "family-G-5-r5/G-5/00001/attempt-02": ("", "Composite + hands: four to six hands, a second red triangle and an extra red star."),
+    "family-G-5-r5/G-5/00001/attempt-04": ("", "Composite + hands: the ending is right, but a second red triangle splits off mid-clip and a hand carries it away."),
+    "family-G-5-r5/G-5/00001/attempt-03": ("best", "Composite: ball, triangle and gift box each end centred on their own star. A small stray pink sticker from the first natural frame stays in place."),
+    "family-G-5-r5/G-5/00002/attempt-02": ("", "Composite + hands: book and box enlarged; the book never reaches its star."),
     "family-G-5-r5/G-5/00004/attempt-01": (
         "best",
         "Composite: ball, gift box and sketchbook each reach their own star; Omni cleaned the composite's seams. The ball sits a little off its star.",
@@ -511,10 +517,11 @@ G5_FINDING = (
     "a <strong>composite guide</strong> works best: the natural photo's own objects are moved "
     "along the Blender paths, and Omni only turns that into footage. It pins the number, size and "
     "colour of every item and star, which Omni otherwise changed in most draws (extra stickers, "
-    "enlarged or split items, a ball rolling past its star). All three composite draws that came "
-    "back are right; the rest are held up by an Omni stall. Items still slide on their own; the "
-    "hands version (real hands slide each item) is queued. Earlier rounds: the natural-objects "
-    "recipe got 6 of 29 draws right; words only switched to a room view and scattered stars."
+    "enlarged or split items, a ball rolling past its star). Plain composite: 4 of 5 returned "
+    "draws right (00000, 00001, 00003, 00004; a second 00000 draw enlarged the sketchbook). Hands "
+    "sliding the items look the most real but failed 4 of 4 (stars dropped, items enlarged, "
+    "extra hands and a split triangle). Omni timed out on many requests this afternoon, so "
+    "00002 has no composite draw yet. Earlier recipes: 6 of 29 judged draws right."
 )
 template = (Path(__file__).parent / "template.html").read_text()
 page = template.replace("__G5__", G5_FINDING).replace(
