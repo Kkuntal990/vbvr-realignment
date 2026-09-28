@@ -367,3 +367,39 @@ Nano Banana 2 answered in ~20 s; the cleaner now tries NB2 first. G-3 is open.
 (real hands and forearms on a floury butcher block, real bakery), but the counts break as before
 (extra tins/triangles), no draw ends in the single sorted row, and Omni reframes to human-scale
 close-ups or side views. G-3 total: 0/37. Hands fix realism, not counting.
+
+## 2026-09-28 — Family G-5 (multi-object placement): composite guide is the working recipe
+
+G-5: two or three distinct items slide in straight lines, together, each onto the small star
+sticker of its own colour (3 s at 10 fps; guide 4 s with the 1 s hold). Runs
+`outputs/omni-photoreal/runs/family-G-5{,-r2,-r3,-r4,-r5}/`; each draw judged by eye on 12-moment
+strips (right = every item ends on its own star; nothing added, lost or duplicated).
+
+| round | recipe | draws judged | right | what went wrong |
+|---|---|---|---|---|
+| R1 | natural-objects references (room plate + cut-outs) | 5 | 1 | stage 1 turned 00001/00003 to a 3/4 view; Omni zoomed 00002 2x; extra stars |
+| R1 | words only | 5 | 0 | Omni switches to a 3/4 room view, scatters star confetti, leaves items unmoved |
+| R2 | + first frame held to the guide's viewpoint, clear matching colours | 9 | 1 | extra stars; items enlarged or rolling past their star; 00003 band showed a curved backdrop |
+| R3 | + stars counted, "keeps the size of its counterpart" | 7 | 3 | extra stars, a split sketchbook, 00003 barely restyled |
+| R3 | + hands slide the items (`--agent slide-hands`) | 4 | 1 | most camera-like of the pass, but hands spawn a second copy of an item (3/4) |
+| R4 | **composite guide** (`--plate composite`) | 3 | **3** | a star peeks out from under two items (~15 px); items slide on their own |
+
+**The composite guide** (`src/think_gen/omni_photoreal/composite.py`): the mover pixels are where
+the natural first frame differs from the environment plate; each Blender mover is found at its
+start and at its end (best last-frame match where the guide changes and the first frame does not
+match) and searched for only along that straight segment, with monotonic progress; the natural
+sprites move along those paths over the natural frame, whose vacated spots are Poisson-filled
+from the plate. Omni then only makes it footage. It pins count, size and colour of every item and
+sticker, the three things Omni changed in most motion-transfer draws. Tracking bugs caught on the
+way: a free tracker lost 00004's ball where it crossed the sketchbook; last-frame-only matching
+put 00002's box end on a static grey sketchbook; last-minus-first gain was inflated by negative
+correlation next to the ball's own start; saturated wood grain made marker snapping useless
+(removed). Stage-1 fixes that also help the other arms: the design records the viewpoint and only
+names details visible from it; colours are plain and pair items with their stars; the side-band
+outpaint no longer draws walls or a curved backdrop for a view from above; Nano Banana Pro hangs
+fall back to Nano Banana 2.
+
+**Open:** items still slide on their own (the owner's physics rule); composite + slide-hands draws
+were queued when Omni stalled on all keys (~14:50–15:20 PDT, five 20-min timeouts, none re-sent).
+A zsh loop passed `${agent:+--agent $agent}` as ONE word, so round-2 hands calls never ran.
+Review page v6: https://claude.ai/artifact/SeQWMCVNjxruih3fFoFx2z ("Best so far" filter).

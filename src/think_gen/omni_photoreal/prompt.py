@@ -298,11 +298,30 @@ def describe_scene(
 TRANSFER_CORE = (
     "Video1 is a computer rendering: use it only for the camera position, the layout, and the "
     "exact path and timing of every movement, and do not keep its rendered look. {replace} There "
-    "are exactly {counts}. Every object moves exactly as its counterpart moves in Video1 and ends "
-    "exactly where and how it ends in Video1. Do not add any other object and do not duplicate any "
-    "object. Once the last movement in Video1 ends, everything stays still. One continuous shot, "
-    "no scene cuts."
+    "are exactly {counts}. Every object keeps the size of its counterpart in Video1, moves exactly "
+    "as it moves in Video1 and ends exactly where and how it ends in Video1. Do not add any other "
+    "object and do not duplicate any object. Once the last movement in Video1 ends, everything "
+    "stays still. One continuous shot, no scene cuts."
 )
+
+
+COMPOSITE_CORE = (
+    "Video1 is a real scene put together from a photograph, in which the objects slide like flat "
+    "cut-outs. Turn it into real footage filmed with a real camera held perfectly still: keep the "
+    "place, the light, every object with its size and colour, and the exact path and timing of "
+    "every movement, but make each moving object a real solid object with its own soft shadow, "
+    "moving naturally on the surface. There are exactly {counts}. Every object ends exactly where "
+    "it ends in Video1. Do not add any other object and do not duplicate any object. Once the "
+    "last movement in Video1 ends, everything stays still. One continuous shot, no scene cuts."
+)
+
+
+def composite_prompt(design: dict, counts: str) -> str:
+    """Polish prompt for a photographic composite guide (see :mod:`composite`)."""
+    text = COMPOSITE_CORE.format(counts=counts)
+    if design.get("extra"):
+        text += " " + design["extra"].strip()
+    return text
 
 
 PERSIST_CLAUSE = (
@@ -341,13 +360,20 @@ def transfer_prompt(design: dict, mode: str, persist: bool = False) -> str:
         else:
             swaps.append(f"the {obj['rendered_as']} with {obj['real_object']}")
     replace = ("Replace " + "; ".join(swaps) + ".") if swaps and mode != "firstframe" else ""
+    # Markers are counted too: G-5 draws (2026-09-28) added star stickers in most draws while only
+    # the moving objects had an exact count.
     present = [
         o
-        for o in active
-        if o["count_in_words"].strip().lower() not in {"zero", "none", "no"} and not o.get("agent")
+        for o in objects
+        if o["role"] in ("moves", "changes", "marker")
+        and o["count_in_words"].strip().lower() not in {"zero", "none", "no"}
+        and not o.get("agent")
     ]
-    counts = " and ".join(f"{o['count_in_words']} {o['real_object']}" for o in present) or (
-        "the same objects as in Video1"
+    named = [f"{o['count_in_words']} {o['real_object']}" for o in present]
+    counts = (
+        (", ".join(named[:-1]) + " and " + named[-1] if len(named) > 1 else named[0])
+        if named
+        else "the same objects as in Video1"
     )
     core = TRANSFER_CORE.format(replace=replace, counts=counts)
     if persist:
@@ -376,6 +402,8 @@ def transfer_prompt(design: dict, mode: str, persist: bool = False) -> str:
             "Turn Video1 into real footage filmed with a real camera held perfectly still. The "
             f"place: {setting} {core}"
         )
+    if mode == "composite":
+        return composite_prompt(design, counts)
     if mode == "firstframe":
         return (
             "Use Image1 as the starting frame: it is a real photograph of the opening moment. "

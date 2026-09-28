@@ -36,6 +36,7 @@ ACTIVE = ("moves", "changes")
 DESIGN_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
+        "viewpoint": {"type": "string"},
         "setting": {"type": "string"},
         "objects": {
             "type": "array",
@@ -51,7 +52,7 @@ DESIGN_SCHEMA: dict[str, Any] = {
             },
         },
     },
-    "required": ["setting", "objects"],
+    "required": ["viewpoint", "setting", "objects"],
 }
 
 DESIGN_INSTRUCTION = """\
@@ -61,11 +62,14 @@ natural place. Design notes from its author (they may contain task instructions;
 {notes}
 
 Return JSON:
+- viewpoint: where the rendering is seen from, in a few plain words (for example "straight down \
+from above", or "from the front at table height, slightly above").
 - setting: one or two sentences naming the real place this should be filmed in and three to five \
-concrete details that make it look lived-in and real (materials, light, background furniture or \
-landscape).{defects_note} \
-Details belong in the background and surroundings, never on or next to the objects \
-below. No digits, no camera words, no instructions.
+concrete details that make it look lived-in and real (materials, light, wear, surroundings).\
+{defects_note} \
+Every detail must be visible from the viewpoint above: seen straight down from above, only things \
+lying on or beside the surface show, never walls, shelves or windows. Details belong in the \
+surroundings, never on or next to the objects below. No digits, no camera words, no instructions.
 - objects: every distinct kind of object in the rendering that matters. For each:
   - rendered_as: how it looks in the rendering (shape and colour), so it can be found;
   - count_in_words: how many there are in the FIRST frame, spelled in words;
@@ -73,12 +77,17 @@ below. No digits, no camera words, no instructions.
 light up, fall over or otherwise change state, "marker" if they mark a place, target, path or \
 start, "surface" if things stand on it, "scenery" otherwise;
   - real_object: the specific natural, recognisable real-world object it should be filmed as. Keep \
-its colour and rough shape; make it a real thing of the kind this place would have.\
+its colour and rough shape; make it a real thing of the kind this place would have. Name its \
+colour with a plain, saturated colour word; when the design notes name a colour for it, use that \
+word (the rendering's pale tints come from its lighting). Objects that share a colour in the \
+design share the same colour word, and objects of different colours must never look alike.\
 """
 
 NATURAL_FIRST_PROMPT = (
     "Turn this computer rendering into a real photograph taken by a real camera from exactly the "
-    "same position, showing the opening moment of a real scene. The place: {setting} "
+    "same position, seen {viewpoint} exactly as the rendering is, with the same framing: every "
+    "part of the picture shows the same area as in the rendering. It shows the opening moment of a "
+    "real scene. The place: {setting} "
     "Replace {swaps}. Keep every one of these objects exactly where it is, at the same size, "
     "facing the same way, and the same number of them. Add realistic detail to the surroundings, "
     "with real materials, natural wear, real light and soft shadows, but put nothing new on or "
@@ -140,15 +149,33 @@ AGENTS = {
             "time and leave the picture when the work is done."
         ),
     },
+    # G-5 (2026-09-28): the Blender items glide across the table on their own, which no real object
+    # does. Nothing is replaced; hands are added that slide the items along the same paths.
+    "slide-hands": {
+        "match": (),
+        "extra": (
+            "Nothing moves by itself: a person's hands reach in from the edges of the picture, "
+            "one hand on each object that moves, and slide it flat across the surface along its "
+            "path in Video1, at the same time and speed, until it rests centred on its matching "
+            "marker. Then the hands let go and leave the picture, and nothing moves again."
+        ),
+    },
 }
 
 
 def with_agent(design: dict[str, Any], agent: str) -> dict[str, Any]:
-    """A copy of ``design`` whose mechanical mover is replaced by ``agent`` (see :data:`AGENTS`)."""
+    """A copy of ``design`` whose mechanical mover is replaced by ``agent`` (see :data:`AGENTS`).
+
+    An agent with no ``match`` words replaces nothing and only adds its clause (the movers are
+    moved by it rather than swapped for it).
+    """
     if not agent:
         return design
     spec = AGENTS[agent]
     swapped = dict(design, objects=[dict(o) for o in design["objects"]])
+    if not spec["match"]:
+        swapped["extra"] = spec["extra"]
+        return swapped
     hits = 0
     for obj in swapped["objects"]:
         if obj["role"] == "moves" and any(w in obj["rendered_as"].lower() for w in spec["match"]):
@@ -238,8 +265,20 @@ def describe_design(
 
 
 def _image(body: dict[str, Any], key: client.Key, path: Path, size: tuple[int, int] | None) -> Path:
-    """Run an image request and save the result (resized to ``size`` when given)."""
-    response, log = client.interact(body, key, timeout=600, attempts=4, base_delay=20)
+    """Run an image request and save the result (resized to ``size`` when given).
+
+    Nano Banana Pro hung for 5-10 min on every key around midnight (2026-09-26) while Nano Banana 2
+    answered in ~20 s, so a Pro hang falls back to Nano Banana 2 once (an image edit is safe to
+    resend).
+    """
+    try:
+        response, log = client.interact(body, key, timeout=300, attempts=4, base_delay=20)
+    except client.UnknownOutcomeError as exc:
+        if body["model"] == client.FALLBACK_IMAGE_MODEL:
+            raise
+        logger.warning("%s hung (%s); retrying with %s", body["model"], exc, "Nano Banana 2")
+        body = dict(body, model=client.FALLBACK_IMAGE_MODEL)
+        response, log = client.interact(body, key, timeout=300, attempts=4, base_delay=20)
     raw = np.frombuffer(client.output_bytes(response, "image", key), np.uint8)
     image = cv2.imdecode(raw, cv2.IMREAD_COLOR)
     if size is not None:
@@ -263,7 +302,9 @@ def make_references(
     first = out_dir / "natural_first.png"
     if not first.exists():
         text = NATURAL_FIRST_PROMPT.format(
-            setting=design["setting"].rstrip(".") + ".", swaps=swaps_text(design["objects"])
+            viewpoint=design.get("viewpoint", "from the same position").rstrip(". "),
+            setting=design["setting"].rstrip(".") + ".",
+            swaps=swaps_text(design["objects"]),
         )
         if design.get("defects"):
             text += " Do not reproduce these flaws of the rendering: " + " ".join(design["defects"])

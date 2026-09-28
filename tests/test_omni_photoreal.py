@@ -214,3 +214,41 @@ def test_objects_absent_at_frame_zero_are_never_drawn_or_counted() -> None:
     text = prompt.transfer_prompt({"setting": "A farm field", "objects": objects}, "transfer")
     assert "exactly one hiker." in text and "zero" not in text
     assert "yellow dots with the piles of corn kernels shown in Image3" in text
+
+
+def test_additive_agent_keeps_objects_and_adds_its_clause() -> None:
+    from think_gen.omni_photoreal import design
+
+    plan = {
+        "setting": "A craft table",
+        "objects": [
+            {"rendered_as": "red sphere", "count_in_words": "one", "role": "moves",
+             "real_object": "red rubber ball"},
+            {"rendered_as": "red star", "count_in_words": "one", "role": "marker",
+             "real_object": "red star sticker"},
+        ],
+    }  # fmt: skip
+    staged = design.with_agent(plan, "slide-hands")
+    assert staged["objects"] == plan["objects"] and "extra" not in plan
+    text = prompt.transfer_prompt(staged, "text")
+    assert "exactly one red rubber ball and one red star sticker." in text  # markers counted
+    assert "hands reach in" in text
+    with pytest.raises(ValueError):
+        design.with_agent(plan, "hands")  # no machine to replace
+
+
+def test_composite_prompt_counts_and_agent_clause() -> None:
+    from think_gen.omni_photoreal import design
+
+    plan = {
+        "setting": "A craft table",
+        "objects": [
+            {"rendered_as": "red sphere", "count_in_words": "one", "role": "moves",
+             "real_object": "red rubber ball"},
+            {"rendered_as": "red star", "count_in_words": "one", "role": "marker",
+             "real_object": "red star sticker"},
+        ],
+    }  # fmt: skip
+    text = prompt.transfer_prompt(design.with_agent(plan, "slide-hands"), "composite")
+    assert "exactly one red rubber ball and one red star sticker." in text
+    assert "Replace" not in text and "hands reach in" in text and not prompt.lint(text)

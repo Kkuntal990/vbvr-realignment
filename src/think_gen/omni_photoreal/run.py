@@ -24,6 +24,7 @@ import numpy as np
 from think_gen.omni_photoreal import (
     cleanup,
     client,
+    composite,
     design,
     gates,
     prepare,
@@ -37,14 +38,17 @@ logger = logging.getLogger(__name__)
 REPO = Path(__file__).resolve().parents[3]
 OUTPUTS = REPO / "outputs"
 RUN_ROOT = OUTPUTS / "omni-photoreal" / "runs"
-TRANSFER_MODES = ("transfer", "text", "firstframe", "objects", "transferset")
+TRANSFER_MODES = ("composite", "transfer", "text", "firstframe", "objects", "transferset")
 
 OUTPAINT_PROMPT = (
     "This picture has two flat grey bands, one on the left and one on the right. Fill both bands "
     "so the whole picture becomes one continuous wide photograph of the same place seen from the "
     "same camera position: continue the floor, surfaces, walls, surroundings and lighting outward "
-    "naturally. Leave the centre square exactly as it is. Keep the bands to background and "
-    "surroundings only: do not put in any object that looks like the objects in the centre."
+    "naturally, seen from exactly the same viewpoint. When the picture looks straight down on a "
+    "surface, the bands show more of that surface, or what lies beyond its edges, also from "
+    "straight above, never walls or a curved backdrop. Leave the centre square exactly as it is. "
+    "Keep the bands to background and surroundings only: do not put in any object that looks like "
+    "the objects in the centre."
 )
 
 
@@ -300,6 +304,7 @@ def draw(
 ) -> dict[str, Any]:
     """One Omni draw in a fresh ``attempt-NN`` folder; returns its result record."""
     guide = guide_for(item, item_dir, keys, band, arm.guide)
+    blender_guide = guide
     first_frame: Path | None = None
     reference: Path | list[Path] | None = None
     if arm.plate in TRANSFER_MODES:
@@ -316,7 +321,17 @@ def draw(
             refs = design.make_references(
                 item_dir / "guide" / "guide_first.png", plan, item_dir / "design", keys
             )
-            if arm.plate == "transfer":
+            if arm.plate == "composite":
+                # The natural first frame's own objects moved along the guide's paths; Omni
+                # only polishes it (see composite.py). The Blender guide is kept for review.
+                blender_guide = guide
+                folder = item_dir / (
+                    "composite" if arm.guide == "full" else f"composite-{arm.guide}"
+                )
+                if not (folder / "guide.mp4").exists():
+                    composite.build_composite(guide, item_dir / "design", folder)
+                guide = folder / "guide.mp4"
+            elif arm.plate == "transfer":
                 reference = [refs["environment"]] + [path for _, path in refs["objects"]]
             elif arm.plate == "objects":
                 reference = [path for _, path in refs["objects"]]
@@ -367,6 +382,7 @@ def draw(
         "arm_config": asdict(arm),
         "key": key.name,
         "guide": str(guide.relative_to(item_dir)),
+        "blender_guide": str(blender_guide.relative_to(item_dir)),
         "prompt": text,
         "prompt_lint": problems,
     }
@@ -418,7 +434,7 @@ def main() -> None:
     parser.add_argument("--guide", nargs="+", choices=("full", "trim", "clean"), default=["full"])
     parser.add_argument("--still", choices=("no", "yes", "both"), default="no")
     parser.add_argument("--persist", choices=("no", "yes", "both"), default="no")
-    parser.add_argument("--agent", choices=("", "hands"), default="")
+    parser.add_argument("--agent", choices=("",) + tuple(design.AGENTS), default="")
     parser.add_argument("--no-omni", action="store_true", help="prepare only; no video spend")
     parser.add_argument("--keys-file", default=client.DEFAULT_KEYS_FILE)
     args = parser.parse_args()

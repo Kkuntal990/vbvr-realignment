@@ -108,8 +108,8 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
 
 <div class="wrap">
   <header style="display:grid;gap:10px">
-    <div class="meta">vbvr-natural-omni-photoreal · run smoke-20260925 · gemini-omni-1.1-flash · 720p · 24 fps</div>
-    <h1>Omni Smoke Review</h1>
+    <div class="meta">vbvr-natural-omni-photoreal · smoke, G-3, G-5 · gemini-omni-1.1-flash · 720p · 24 fps</div>
+    <h1>Omni Photoreal Review</h1>
     <p class="lede">Each clip plays the <strong>Blender guide on top</strong> and the <strong>Omni draw below</strong>, frame-aligned. The <strong>new recipe</strong> borrows only the Blender design: a natural first frame is made first, split into a room plate and object cut-outs, and Omni moves those objects along the Blender trajectories. For every draw, mark whether the task plays out right and whether it looks like footage from a real camera; your verdicts are saved with the page and set the thresholds for the automatic checks.</p>
   </header>
 
@@ -128,6 +128,7 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
     <div class="panel findings">
       <div class="label">What we know so far</div>
       <ul>
+        <li><strong>G-5 (multi-object placement), 2026-09-28:</strong> __G5__</li>
         <li><strong>New recipe:</strong> sending the room and each object as separate references gave natural scenes in every family, and the moving object was not duplicated in the draws checked by eye. The billiard ball and the ball drop follow the guide's positions frame by frame.</li>
         <li>The dominoes (O-24) still fall past the gap under every recipe, new or old.</li>
         <li>Earlier recipes: a photographic opening frame as the reference duplicated the moving object in every draw; the stillness clause stops invented movement after things come to rest.</li>
@@ -171,7 +172,7 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
     ending_far_off: ["Ending looks different (check)", "warn"],
   };
   const verdicts = {};
-  let db = null, dbReady = false, filter = "All", group = "new";
+  let db = null, dbReady = false, filter = DATA.default_family || "All", group = DATA.default_group || "new";
 
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
@@ -185,7 +186,7 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
   function docId(d) { return d.slug.replace(/[^A-Za-z0-9_.~:@+-]/g, "-"); }
 
   function card(d) {
-    const c = el("article", { class: "card", "data-family": d.family, "data-group": d.group, id: "d-" + d.slug });
+    const c = el("article", { class: "card", "data-family": d.family, "data-group": d.group, "data-best": d.best ? "1" : "0", id: "d-" + d.slug });
     const head = el("div", { class: "card-head" },
       el("div", { class: "card-title" }, el("h3", { text: `${d.item} · ${d.attempt.replace("attempt-", "draw ")}` }), el("span", { class: "armchip", text: d.arm })),
       el("p", { class: "armtext", text: d.arm_text }));
@@ -293,7 +294,7 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
 
   function applyFilter() {
     let shown = 0;
-    document.querySelectorAll(".card").forEach(c => { const on = (filter === "All" || c.dataset.family === filter) && (group === "all" || c.dataset.group === group); c.hidden = !on; if (on) shown++; });
+    document.querySelectorAll(".card").forEach(c => { const on = (filter === "All" || c.dataset.family === filter) && (group === "all" || (group === "best" ? c.dataset.best === "1" : c.dataset.group === group)); c.hidden = !on; if (on) shown++; });
     document.getElementById("empty").hidden = shown > 0;
     document.querySelectorAll("#filters .filter").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter ? "true" : "false"));
     document.querySelectorAll("#groups .filter").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === group ? "true" : "false"));
@@ -301,8 +302,8 @@ textarea { width: 100%; min-height: 54px; resize: vertical; font: 13px/1.45 var(
 
   const grid = document.getElementById("grid");
   DATA.draws.forEach(d => grid.append(card(d)));
-  const groupCount = g => DATA.draws.filter(d => g === "all" || d.group === g).length;
-  [["new", "New recipe: natural frame + motion transfer"], ["earlier", "Earlier recipes"], ["all", "Everything"]].forEach(([g, label]) => {
+  const groupCount = g => DATA.draws.filter(d => g === "all" || (g === "best" ? d.best : d.group === g)).length;
+  [["best", "Best so far"], ["new", "New recipe: natural frame + motion transfer"], ["earlier", "Earlier recipes"], ["all", "Everything"]].forEach(([g, label]) => {
     const b = el("button", { type: "button", class: "filter", "data-g": g, "aria-pressed": "false", text: `${label} (${groupCount(g)})` });
     b.addEventListener("click", () => { group = g; applyFilter(); });
     document.getElementById("groups").append(b);
