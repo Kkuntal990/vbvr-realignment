@@ -217,6 +217,7 @@ G5 = {
     "family-G-5-r5/G-5/00001/attempt-04": ("", "Composite + hands: the ending is right, but a second red triangle splits off mid-clip and a hand carries it away."),
     "family-G-5-r5/G-5/00001/attempt-03": ("best", "Composite: ball, triangle and gift box each end centred on their own star. A small stray pink sticker from the first natural frame stays in place."),
     "family-G-5-r5/G-5/00002/attempt-02": ("", "Composite + hands: book and box enlarged; the book never reaches its star."),
+    "family-G-5-r5/G-5/00004/attempt-04": ("", "Composite + hands: the orange ball turns into a large orange star and the sketchbook is enlarged."),
     "family-G-5-r5/G-5/00004/attempt-01": (
         "best",
         "Composite: ball, gift box and sketchbook each reach their own star; Omni cleaned the composite's seams. The ball sits a little off its star.",
@@ -519,8 +520,8 @@ G5_FINDING = (
     "colour of every item and star, which Omni otherwise changed in most draws (extra stickers, "
     "enlarged or split items, a ball rolling past its star). Plain composite: 4 of 5 returned "
     "draws right (00000, 00001, 00003, 00004; a second 00000 draw enlarged the sketchbook). Hands "
-    "sliding the items look the most real but failed 4 of 4 (stars dropped, items enlarged, "
-    "extra hands and a split triangle). Omni timed out on many requests this afternoon, so "
+    "sliding the items look the most real but failed 5 of 5 (stars dropped, items enlarged, "
+    "extra hands, a split triangle, a ball turned into a star). Omni timed out on many requests this afternoon, so "
     "00002 has no composite draw yet. Earlier recipes: 6 of 29 judged draws right."
 )
 template = (Path(__file__).parent / "template.html").read_text()
