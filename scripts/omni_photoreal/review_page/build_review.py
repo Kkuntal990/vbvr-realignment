@@ -22,6 +22,7 @@ ROUNDS = {
     "family-G-5-r5": ("R4", "g5r4"),
     "family-G-5-r6": ("R5", "g5r5"),
     "family-G-5-d1": ("R6", "g5r6"),
+    "family-G-5-d2": ("R7", "g5r7"),
 }
 RUNS += [ROOT / name for name in ROUNDS]
 OUT = Path(
@@ -57,6 +58,10 @@ ARMS = {
     "R6 detail:gen+refvbvr+turn": "Option 1 + VBVR reference, then one correction turn",
     "R6 detail:edit-blender+turn": "Option 2 (Blender source), then one correction turn",
     "R6 detail:edit-vbvr+turn": "Option 2 (VBVR source), then one correction turn",
+    "R7 detail:edit-blender": "G-5 round 7, option 2: Blender clip edited with the detailed prompt (no 'computer rendering' intro, which trips Omni's input filter)",
+    "R7 detail:edit-vbvr": "G-5 round 7, option 2: abstract VBVR clip edited with the detailed prompt (shapes named as real objects)",
+    "R6 detail:edit-blender (probe: scene + motion, no intro)": "Filter probe: Blender clip edit with scene + motion text only",
+    "R6 detail:edit-blender (probe: intro + object list, no scene)": "Filter probe: Blender clip edit with the intro and object list only",
     "R5 transfer:i2v": "G-5 round 5: image-to-video from the natural first frame only (as VIPE and WorldReasonBench), prompt spells out each move",
     "R5 transfer:i2vend": "G-5 round 5: image-to-video from the natural first frame to a pinned last frame (the composite's end state)",
     "R4 transfer:composite+slide-hands": "G-5 round 4 composite + a person's hands slide each item to its star",
@@ -288,6 +293,118 @@ G5 = {
     "family-G-5-r6/G-5/00003/attempt-01": (
         "best",
         "First + last frame: notebook and triangle slide roughly straight onto their stars on a real oak table; ends exactly right.",
+    ),
+    "family-G-5-d1/G-5/00000/attempt-01": (
+        "",
+        "Option 1: the items turn into star shapes at about 3 s.",
+    ),
+    "family-G-5-d1/G-5/00000/attempt-02": (
+        "",
+        "Correction turn: returned essentially the same video (frame difference at re-encoding level). The triangle is duplicated.",
+    ),
+    "family-G-5-d1/G-5/00000/attempt-03": (
+        "",
+        "Option 1 + Blender clip reference: Omni re-staged the opening (items moved, enlarged); ends in a row, not on the stars.",
+    ),
+    "family-G-5-d1/G-5/00000/attempt-04": (
+        "",
+        "Correction turn: returned essentially the same video (frame difference at re-encoding level).",
+    ),
+    "family-G-5-d1/G-5/00000/attempt-05": (
+        "",
+        "Option 1 + VBVR clip reference: sketchbook and ball end together in the middle.",
+    ),
+    "family-G-5-d1/G-5/00000/attempt-06": (
+        "",
+        "Correction turn: returned essentially the same video (frame difference at re-encoding level).",
+    ),
+    "family-G-5-d1/G-5/00001/attempt-01": (
+        "",
+        "Option 1: a large brown notebook and scissors appear; the triangle ends under the ball.",
+    ),
+    "family-G-5-d1/G-5/00001/attempt-02": (
+        "",
+        "Correction turn: returned essentially the same video (frame difference at re-encoding level).",
+    ),
+    "family-G-5-d1/G-5/00001/attempt-03": (
+        "",
+        "Option 1 + Blender reference: a brown notebook appears; the triangle ends beside the ball.",
+    ),
+    "family-G-5-d1/G-5/00001/attempt-04": (
+        "",
+        "Correction turn: returned essentially the same video (frame difference at re-encoding level).",
+    ),
+    "family-G-5-d1/G-5/00002/attempt-01": (
+        "",
+        "Option 1: the sketchbook swells to about three times its size.",
+    ),
+    "family-G-5-d1/G-5/00002/attempt-02": (
+        "",
+        "Correction turn: returned essentially the same video (frame difference at re-encoding level).",
+    ),
+    "family-G-5-d1/G-5/00002/attempt-03": (
+        "",
+        "Option 1 + Blender reference: ends near the right layout, but the gift box swings far right and back, and the sketchbook doubles in size.",
+    ),
+    "family-G-5-d1/G-5/00002/attempt-04": (
+        "",
+        "Correction turn: replaced the real scene with the Blender render's look.",
+    ),
+    "family-G-5-d1/G-5/00002/attempt-05": (
+        "",
+        "Option 1 + VBVR reference: Omni re-staged the opening; the box ends on top of the notebook.",
+    ),
+    "family-G-5-d1/G-5/00002/attempt-06": (
+        "",
+        "Correction turn: returned essentially the same video (frame difference at re-encoding level).",
+    ),
+    "family-G-5-d1/G-5/00002/attempt-08": (
+        "best",
+        "Option 2, VBVR clip edited with the detailed prompt: a real desk Omni built itself; the gift box ends on its red star and the notebook covers its green star. Items slide on their own; the notebook is bigger than the abstract rectangle.",
+    ),
+    "family-G-5-d1/G-5/00002/attempt-09": (
+        "",
+        "Correction turn: returned essentially the same video (frame difference at re-encoding level). The correction writer wrongly said the notebook never moves.",
+    ),
+    "family-G-5-d1/G-5/00003/attempt-01": (
+        "",
+        "Option 1: the notebook ends in the middle; its pink star stays uncovered.",
+    ),
+    "family-G-5-d1/G-5/00003/attempt-02": (
+        "",
+        "Correction turn: returned essentially the same video (frame difference at re-encoding level).",
+    ),
+    "family-G-5-d1/G-5/00003/attempt-03": (
+        "",
+        "Option 1 + Blender reference: the notebook merges with a pink star shape; the triangle flips.",
+    ),
+    "family-G-5-d1/G-5/00003/attempt-04": (
+        "",
+        "Correction turn: returned essentially the same video (frame difference at re-encoding level).",
+    ),
+    "family-G-5-d1/G-5/00004/attempt-01": (
+        "",
+        "Option 1: the ball goes up-right instead of up-left; box and sketchbook stop short.",
+    ),
+    "family-G-5-d1/G-5/00004/attempt-02": (
+        "",
+        "Correction turn: returned essentially the same video (frame difference at re-encoding level).",
+    ),
+    "family-G-5-d1/G-5/00004/attempt-04": (
+        "",
+        "Option 1 + VBVR reference: the ball ends in the middle, not on its star.",
+    ),
+    "family-G-5-d1/G-5/00004/attempt-05": (
+        "",
+        "Correction turn: returned essentially the same video (frame difference at re-encoding level).",
+    ),
+    "family-G-5-d1/G-5/00004/attempt-08": (
+        "best",
+        "Option 2 probe, Blender clip edited with scene + motion text (no 'computer rendering' intro): ball, gift box and sketchbook end where the guide ends them; real objects, but the table keeps some of the render's pattern.",
+    ),
+    "family-G-5-d1/G-5/00004/attempt-09": (
+        "",
+        "Option 2 probe, intro + object list without the scene: the gift box grows about four times.",
     ),
     "family-G-5-r5/G-5/00004/attempt-01": (
         "best",

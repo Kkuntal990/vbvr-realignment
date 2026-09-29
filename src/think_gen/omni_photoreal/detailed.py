@@ -226,17 +226,20 @@ def arm_prompt(detail: dict[str, Any], arm: str) -> str:
                 "timing exactly, but not its look. Do not use Video1 as a source for editing."
             )
         return text
-    look = "abstract_as" if arm == "edit-vbvr" else "blender_as"
-    swaps = "; ".join(
-        f"the {o[look]} is {article(o['name'])} {o['name']}"
-        for o in detail["objects"]
-        if o.get(look) and o["name"]
-    )
-    return (
-        "Video1 is a computer rendering: keep its framing and the exact positions, paths and "
-        "timing of every movement, and turn it into real footage of this real scene. "
-        f"{scene} In Video1, {swaps}. {motion} {CONSTRAINTS} Keep everything else the same."
-    )
+    # Omni's input filter blocked the edit whenever "Video1 is a computer rendering ... turn it
+    # into real footage of this real scene" came with the long scene description (bisected on
+    # G-5/00004, 2026-09-28: either part alone passed). So the edit states the scene directly.
+    text = f"Real footage. {scene} {motion} {CONSTRAINTS} Keep everything else the same."
+    if arm == "edit-vbvr":  # flat shapes: say which real object each one is
+        shapes = "; ".join(
+            f"the {o['abstract_as']} is {article(o['name'])} {o['name']}"
+            for o in detail["objects"]
+            if o.get("abstract_as") and o["name"]
+        )
+        text = f"Real footage. {scene} The shapes in Video1 are real objects: {shapes}. " + (
+            f"{motion} {CONSTRAINTS} Keep everything else the same."
+        )
+    return text
 
 
 def write_correction(

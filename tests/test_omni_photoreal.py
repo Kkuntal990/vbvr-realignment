@@ -299,5 +299,6 @@ def test_detailed_arm_prompts_and_correction_turn() -> None:
     assert gen.endswith("Do not use Video1 as a source for editing.") and "[0.1-2.9s]" in gen
     edit = detailed.arm_prompt(detail, "edit-vbvr")
     assert "the orange circle is an orange ball" in edit and "peach" not in edit
+    assert "computer rendering" not in edit  # trips Omni's input filter with a long scene
     body = client.continue_request("abc", "Move the ball left. Keep everything else the same.")
     assert body["previous_interaction_id"] == "abc" and "video_config" not in str(body)
