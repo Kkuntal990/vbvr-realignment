@@ -1,0 +1,387 @@
+"""Detailed-prompt arms (owner plan, 2026-09-28): natural first frame + an exhaustive prompt.
+
+The owner's two options, after first-frame-only generation failed to hold G-5's outcome:
+
+1. Generate from the natural first frame with a detailed prompt written from the abstract VBVR
+   clip and the Blender clip ("every detail should be mentioned"), in combinations:
+   ``gen`` (first frame + prompt), ``gen+refblender`` / ``gen+refvbvr`` (plus that clip as a
+   ``<VIDEO_REF_0>``), each optionally followed by a correction turn (``previous_interaction_id``).
+2. Edit a source video with the detailed prompt: ``edit-blender`` (the Blender guide) or
+   ``edit-vbvr`` (the abstract clip, framed the same way), also with an optional correction turn.
+
+The detailed description is written once per item by Gemini 3.1 Pro from the natural first frame
+(Image1), the abstract clip (Video1) and the Blender clip (Video2), and cached as ``detail.json``.
+The correction turn's text is written by the same model from the draw and the Blender clip; the
+VLM is known to be unreliable as a judge, so every correction is saved for inspection.
+"""
+
+import argparse
+import hashlib
+import json
+import logging
+import time
+from pathlib import Path
+from typing import Any
+
+import cv2
+
+from think_gen.omni_photoreal import cleanup, client, composite, prepare, sources
+from think_gen.omni_photoreal.prompt import lint
+from think_gen.omni_photoreal.run import (
+    OUTPUTS,
+    REPO,
+    RUN_ROOT,
+    contact_sheet,
+    next_attempt,
+    probe,
+)
+
+logger = logging.getLogger(__name__)
+
+ARMS = ("gen", "gen+refblender", "gen+refvbvr", "edit-blender", "edit-vbvr")
+REF_SECONDS = 2.95  # Omni video references: at most three seconds each
+
+DETAIL_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "scene": {"type": "string"},
+        "objects": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "abstract_as": {"type": "string"},
+                    "blender_as": {"type": "string"},
+                    "moves": {"type": "boolean"},
+                    "start": {"type": "string"},
+                    "end": {"type": "string"},
+                    "path": {"type": "string"},
+                    "timing": {"type": "string"},
+                },
+                "required": ["name", "abstract_as", "blender_as", "moves", "start", "end"],
+            },
+        },
+        "motion": {"type": "string"},
+    },
+    "required": ["scene", "objects", "motion"],
+}
+
+DETAIL_INSTRUCTION = """\
+Image1 is a real photograph: the first frame of a video that is still to be made. Video1 is a \
+flat diagram of the same task and Video2 a computer rendering of it. Both videos show the exact \
+movements the real video must reproduce, and both are laid out like Image1: the same objects in \
+about the same places, seen straight down from above. The task shown: {task}
+Design notes: {notes}
+How the rendering's objects appear in the photograph: {mapping}
+Measured movements (positions as fractions of the picture's width from the left edge and of its \
+height from the top, times in seconds from the start): {tracks}
+
+Return JSON:
+- scene: a detailed description of Image1 as a real photograph: the surface (material, colour, \
+grain, wear), the light, and every object in it with its colour, material, size relative to the \
+others, and where it lies in the picture (words such as upper left, centre, a third of the way in \
+from the left edge). Mention every object, including small stickers, and nothing that is not there.
+- objects: every object that moves, and every marker a moving object ends on. For each: name (as \
+it looks in Image1), abstract_as (how it looks in Video1), blender_as (how it looks in Video2), \
+moves, start (where it is in the first frame), end (where it is in the last frame, for example \
+"centred on the red star sticker"), path (its shape and direction), timing (when it starts and \
+stops moving).
+- motion: one paragraph that states exactly what happens in the video, using timecodes such as \
+[0-3s], and naming each object as it looks in Image1: where each moving object starts, the \
+direction and shape of its path, how far and how fast it moves, when it starts and stops and \
+exactly where it ends (centred on which marker), what it passes, and that everything else never \
+moves. Take positions and times from the measured movements; state positions in words with \
+spelled-out fractions (for example "about two fifths of the way in from the left edge, just \
+above the middle") and relative to neighbouring objects, never as numbers; use numbers only in \
+the timecodes. The video lasts {duration} seconds; after the movements end it stays still to \
+the end.
+Describe only what the videos show; do not invent objects, sounds, hands or people.\
+"""
+
+CONSTRAINTS = (
+    "Static locked-off single shot with a fixed frame throughout; one continuous shot with no "
+    "scene cuts. Every object keeps its size, shape and colour; nothing appears, disappears, "
+    "splits or is duplicated, and no other object is added. After the last movement ends, "
+    "everything stays completely still."
+)
+
+CORRECTION_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "differences": {"type": "array", "items": {"type": "string"}},
+        "correction": {"type": "string"},
+    },
+    "required": ["differences", "correction"],
+}
+
+CORRECTION_INSTRUCTION = """\
+Video1 is a generated video. Video2 shows the movements it had to reproduce (its look does not \
+matter). The required movements: {motion}
+Compare them. Ignore differences in look, colour, material and lighting; only the positions, \
+paths and timing of the objects, the number and size of objects, the view and the ending matter. \
+Return JSON:
+- differences: each concrete way the objects, paths, timing, count, sizes, view or ending of \
+Video1 differ from what is required (empty if none);
+- correction: if there are differences, a short instruction of at most three sentences for a video \
+editing model, saying exactly what to change in Video1 so it matches, ending with "Keep everything \
+else the same."; otherwise an empty string.\
+"""
+
+
+def bench_dir(item: sources.Item) -> Path:
+    """The item's abstract VBVR bench folder (stored relative to the repository)."""
+    path = Path(item.abstract_dir)
+    return path if path.is_absolute() else REPO / path
+
+
+def abstract_guide(item: sources.Item, item_dir: Path) -> Path:
+    """The abstract VBVR clip framed like the Blender guide (16:9, 24 fps, 1 s hold), cached."""
+    folder = item_dir / "abstract"
+    if not (folder / "guide.mp4").exists():
+        video = bench_dir(item) / "ground_truth.mp4"
+        prepare.build_guide(video, item.fps, folder, band_image=None)
+    return folder / "guide.mp4"
+
+
+def reference_clip(guide: Path, out: Path) -> Path:
+    """The first ``REF_SECONDS`` of a guide (Omni caps video references at three seconds)."""
+    if not out.exists():
+        frames = prepare.read_frames(guide)
+        prepare.write_video(frames[: int(REF_SECONDS * prepare.OUT_FPS)], out)
+    return out
+
+
+def measured_tracks(item_dir: Path) -> str:
+    """Start, end and moving time of each mover, from the tracked Blender paths (composite.py)."""
+    frames = prepare.read_frames(item_dir / "guide" / "guide.mp4")
+    natural = cv2.imread(str(item_dir / "design" / "natural_first.png"))
+    environment = cleanup.align(cv2.imread(str(item_dir / "design" / "environment.png")), natural)
+    _, sprites = composite.build_sprites(natural, environment, frames)
+    height, width = natural.shape[:2]
+    fps = prepare.OUT_FPS
+    lines = []
+    for sprite in sprites:
+        path = sprite.path
+        moving = [t for t in range(1, len(path)) if path[t] != path[t - 1]]
+        if not moving:
+            continue
+        (x0, y0), (x1, y1) = path[0], path[-1]
+        lines.append(
+            f"the mover starting at ({x0 / width:.2f}, {y0 / height:.2f}) ends at "
+            f"({x1 / width:.2f}, {y1 / height:.2f}), moving from {(moving[0] - 1) / fps:.1f} s "
+            f"to {moving[-1] / fps:.1f} s along a straight line"
+        )
+    return "; ".join(lines) or "none measured"
+
+
+def describe_detail(
+    item: sources.Item, item_dir: Path, abstract: Path, keys: list[client.Key]
+) -> dict[str, Any]:
+    """The detailed description (``detail.json``, cached)."""
+    cache = item_dir / "detail" / "detail.json"
+    if cache.exists():
+        return json.loads(cache.read_text())
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    design = json.loads((item_dir / "design" / "design.json").read_text())
+    mapping = "; ".join(
+        f"{o['rendered_as']} -> {o['real_object']}"
+        for o in design["objects"]
+        if o["role"] in ("moves", "marker", "changes")
+    )
+    task = (bench_dir(item) / "prompt.txt").read_text().strip()
+    spec = json.loads((item_dir / "guide" / "guide.json").read_text())
+    duration = round(len(spec["timemap"]) / spec["fps"])
+    tracks = measured_tracks(item_dir)
+    text = DETAIL_INSTRUCTION.format(
+        task=task,
+        notes=item.design_caption or item.prompt,
+        mapping=mapping,
+        tracks=tracks,
+        duration=duration,
+    )
+    media = [item_dir / "design" / "natural_first.png", abstract, item_dir / "guide" / "guide.mp4"]
+    body = client.json_request(media, text, DETAIL_SCHEMA)
+    response, log = client.interact(body, keys[0], timeout=600, attempts=4, base_delay=20)
+    detail = json.loads(client.output_text(response))
+    detail.update(duration_s=duration, tracks=tracks, model=body["model"], call=log)
+    cache.write_text(json.dumps(detail, indent=1))
+    return detail
+
+
+def article(noun: str) -> str:
+    """ "a" or "an" for a noun phrase."""
+    return "an" if noun[:1].lower() in "aeiou" else "a"
+
+
+def arm_prompt(detail: dict[str, Any], arm: str) -> str:
+    """The Omni prompt of an arm, composed from the detailed description."""
+    scene = " ".join(detail["scene"].split())
+    motion = " ".join(detail["motion"].split())
+    if arm.startswith("gen"):
+        text = f"Real footage. {scene} {motion} {CONSTRAINTS} Use Image1 as the starting frame."
+        if "+ref" in arm:
+            text += (
+                " Video1 shows the same movements in a simpler picture: follow its paths and "
+                "timing exactly, but not its look. Do not use Video1 as a source for editing."
+            )
+        return text
+    look = "abstract_as" if arm == "edit-vbvr" else "blender_as"
+    swaps = "; ".join(
+        f"the {o[look]} is {article(o['name'])} {o['name']}"
+        for o in detail["objects"]
+        if o.get(look) and o["name"]
+    )
+    return (
+        "Video1 is a computer rendering: keep its framing and the exact positions, paths and "
+        "timing of every movement, and turn it into real footage of this real scene. "
+        f"{scene} In Video1, {swaps}. {motion} {CONSTRAINTS} Keep everything else the same."
+    )
+
+
+def write_correction(
+    draw: Path, reference: Path, detail: dict[str, Any], key: client.Key
+) -> dict[str, Any]:
+    """The VLM's differences and correction text for a draw (see the module docstring)."""
+    text = CORRECTION_INSTRUCTION.format(motion=" ".join(detail["motion"].split()))
+    body = client.json_request([draw, reference], text, CORRECTION_SCHEMA)
+    response, log = client.interact(body, key, timeout=600, attempts=4, base_delay=20)
+    out = json.loads(client.output_text(response))
+    out["call"] = log
+    return out
+
+
+def send(
+    body: dict[str, Any],
+    attempt: Path,
+    record: dict[str, Any],
+    key: client.Key,
+    top: Path,
+) -> dict[str, Any]:
+    """POST one Omni request, save the video and the record (never re-sent on a timeout)."""
+    attempt.mkdir(parents=True)
+    (attempt / "prompt.txt").write_text(record["prompt"] + "\n")
+    (attempt / "request.json").write_text(json.dumps(client.sanitize(body), indent=1))
+    started = time.time()
+    try:
+        response, log = client.interact(body, key)
+    except (client.GoogleApiError, client.UnknownOutcomeError) as exc:
+        record.update(status="error", error=str(exc), elapsed_s=round(time.time() - started))
+        (attempt / "result.json").write_text(json.dumps(record, indent=1))
+        logger.error("%s %s: %s", record["item"], attempt.name, exc)
+        return record
+    (attempt / "response.json").write_text(json.dumps(client.sanitize(response), indent=1))
+    video = attempt / "omni.mp4"
+    video.write_bytes(client.output_bytes(response, "video", key))
+    contact_sheet(top, video, attempt / "sheet.jpg")
+    record.update(
+        status="ok",
+        elapsed_s=round(time.time() - started),
+        call=log,
+        interaction_id=response.get("id"),
+        output=probe(video),
+    )
+    (attempt / "result.json").write_text(json.dumps(record, indent=1))
+    logger.info(
+        "%s %s [%s]: ok in %d s", record["item"], attempt.name, record["arm"], record["elapsed_s"]
+    )
+    return record
+
+
+def draw(
+    item: sources.Item, item_dir: Path, arm: str, keys: list[client.Key], turn: bool
+) -> list[dict[str, Any]]:
+    """One draw of ``arm`` (plus its correction turn when ``turn``); returns the records."""
+    blender = item_dir / "guide" / "guide.mp4"
+    abstract = abstract_guide(item, item_dir)
+    detail = describe_detail(item, item_dir, abstract, keys)
+    text = arm_prompt(detail, arm)
+    first = item_dir / "design" / "natural_first.png"
+    if arm == "gen":
+        body = client.video_generate_request(first, text, duration_s=detail["duration_s"])
+        source, top = None, blender
+    elif arm in ("gen+refblender", "gen+refvbvr"):
+        guide = blender if arm == "gen+refblender" else abstract
+        ref = reference_clip(guide, guide.parent / "reference.mp4")
+        body = client.video_generate_request(
+            first, text, duration_s=detail["duration_s"], video_refs=[ref]
+        )
+        source, top = ref, guide
+    else:
+        source = blender if arm == "edit-blender" else abstract
+        body = client.video_edit_request(source, text, task=None, thinking="high")
+        top = source
+    attempt = next_attempt(item_dir)
+    key = keys[
+        int(hashlib.sha256(f"{item.key}|{attempt.name}".encode()).hexdigest(), 16) % len(keys)
+    ]
+    record: dict[str, Any] = {
+        "item": item.key,
+        "attempt": attempt.name,
+        "arm": f"detail:{arm}",
+        "key": key.name,
+        "guide": str((source or blender).relative_to(item_dir)),
+        "blender_guide": str(top.relative_to(item_dir)),
+        "prompt": text,
+        "prompt_lint": lint(text),
+    }
+    first_record = send(body, attempt, record, key, top)
+    records = [first_record]
+    if not turn or first_record["status"] != "ok" or not first_record.get("interaction_id"):
+        return records
+    try:
+        fix = write_correction(attempt / "omni.mp4", blender, detail, keys[0])
+    except (client.GoogleApiError, client.UnknownOutcomeError) as exc:
+        logger.error("%s correction failed: %s", item.key, exc)
+        return records
+    (attempt / "correction.json").write_text(json.dumps(fix, indent=1))
+    if not fix["correction"].strip():
+        logger.info("%s %s: no correction needed per the VLM", item.key, attempt.name)
+        return records
+    follow = next_attempt(item_dir)
+    turn_record: dict[str, Any] = {
+        "item": item.key,
+        "attempt": follow.name,
+        "arm": f"detail:{arm}+turn",
+        "key": key.name,
+        "parent": attempt.name,
+        "guide": record["guide"],
+        "blender_guide": record["blender_guide"],
+        "prompt": fix["correction"],
+        "differences": fix["differences"],
+        "prompt_lint": lint(fix["correction"]),
+    }
+    body = client.continue_request(first_record["interaction_id"], fix["correction"])
+    records.append(send(body, follow, turn_record, key, top))  # same key: the turn is stored there
+    return records
+
+
+def main() -> None:
+    """CLI entry point."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--run", required=True, help="run folder under outputs/omni-photoreal/runs")
+    parser.add_argument("--items", nargs="+", required=True, help="FAMILY/SAMPLE keys")
+    parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS))
+    parser.add_argument("--draws", type=int, default=1)
+    parser.add_argument("--turn", action="store_true", help="add a correction turn per ok draw")
+    parser.add_argument("--describe-only", action="store_true")
+    parser.add_argument("--keys-file", default=client.DEFAULT_KEYS_FILE)
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    items = sources.load_items(OUTPUTS)
+    keys = client.load_keys(args.keys_file)
+    for key_name in args.items:
+        item = items[key_name]
+        item_dir = RUN_ROOT / args.run / item.family / item.sample
+        if args.describe_only:
+            describe_detail(item, item_dir, abstract_guide(item, item_dir), keys)
+            continue
+        for arm in args.arms:
+            for _ in range(args.draws):
+                for record in draw(item, item_dir, arm, keys, args.turn):
+                    keep = ("item", "attempt", "arm", "status", "elapsed_s")
+                    print(json.dumps({k: record.get(k) for k in keep}), flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -282,3 +282,22 @@ def test_i2v_prompt_pairs_items_with_their_marker_colour(tmp_path: Path) -> None
     )
     assert body["response_format"]["duration"] == "4s"
     assert body["generation_config"]["video_config"]["task"] == "image_to_video"
+
+
+def test_detailed_arm_prompts_and_correction_turn() -> None:
+    from think_gen.omni_photoreal import detailed
+
+    detail = {
+        "scene": "A wooden table seen from above.",
+        "motion": "[0.1-2.9s] the orange ball slides to the orange star.",
+        "objects": [
+            {"name": "orange ball", "abstract_as": "orange circle", "blender_as": "peach sphere",
+             "moves": True, "start": "lower right", "end": "on the orange star"},
+        ],
+    }  # fmt: skip
+    gen = detailed.arm_prompt(detail, "gen+refvbvr")
+    assert gen.endswith("Do not use Video1 as a source for editing.") and "[0.1-2.9s]" in gen
+    edit = detailed.arm_prompt(detail, "edit-vbvr")
+    assert "the orange circle is an orange ball" in edit and "peach" not in edit
+    body = client.continue_request("abc", "Move the ball left. Keep everything else the same.")
+    assert body["previous_interaction_id"] == "abc" and "video_config" not in str(body)

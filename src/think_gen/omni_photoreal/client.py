@@ -90,6 +90,7 @@ def video_edit_request(
     task: str | None = "edit",
     frame_roles: bool = False,
     first_frame: Path | None = None,
+    thinking: str | None = None,
 ) -> dict[str, Any]:
     """Omni edit of ``guide``, with optional images.
 
@@ -130,8 +131,13 @@ def video_edit_request(
         "store": True,
         "background": False,
     }
+    config: dict[str, Any] = {}
     if task is not None:
-        body["generation_config"] = {"video_config": {"task": task}}
+        config["video_config"] = {"task": task}
+    if thinking:
+        config["thinking_level"] = thinking
+    if config:
+        body["generation_config"] = config
     return body
 
 
@@ -142,6 +148,7 @@ def video_generate_request(
     aspect_ratio: str = "16:9",
     duration_s: int | None = None,
     thinking: str | None = "high",
+    video_refs: list[Path] | None = None,
 ) -> dict[str, Any]:
     """Omni generation from a first frame (image-to-video), optionally ending on ``last``.
 
@@ -151,11 +158,18 @@ def video_generate_request(
     a string of whole seconds ("4s", 3-10; an integer is a 400 "Invalid input at
     'response_format'"); a first + last frame pair is ``task: image_to_video``; and
     ``thinking_level`` ("low"/"high") sets how much the model plans physics and interactions.
+    ``video_refs`` are ``<VIDEO_REF_n>`` clips (at most three, three seconds each; Google: they
+    "work best with likenesses"), placed after the images as Google's own tool orders parts.
     """
     images = [first] if last is None else [first, last]
+    videos = video_refs or []
     roles = "<FIRST_FRAME>@Image1" + ("" if last is None else " <LAST_FRAME>@Image2")
-    parts = [media_part(path) for path in images]
-    parts.append({"type": "text", "text": f"[# Sources {roles}]\n{prompt}"})
+    declaration = f"[# Sources {roles}]"
+    if videos:
+        refs = " ".join(f"<VIDEO_REF_{i}>@Video{i + 1}" for i in range(len(videos)))
+        declaration += f" [# References {refs}]"
+    parts = [media_part(path) for path in images + videos]
+    parts.append({"type": "text", "text": f"{declaration}\n{prompt}"})
     response_format: dict[str, Any] = {
         "type": "video",
         "resolution": "720p",
@@ -178,6 +192,28 @@ def video_generate_request(
         config["thinking_level"] = thinking
     if config:
         body["generation_config"] = config
+    return body
+
+
+def continue_request(
+    previous_id: str, prompt: str, thinking: str | None = "high"
+) -> dict[str, Any]:
+    """A follow-up turn on a stored Omni interaction (``previous_interaction_id``).
+
+    No ``task``: Google's cookbook says an explicit task "prevents you from chaining edits", and
+    its own script drops ``task`` whenever ``previous_interaction_id`` is set. The turn must use
+    the key (project) that made the first interaction.
+    """
+    body: dict[str, Any] = {
+        "model": VIDEO_MODEL,
+        "input": prompt,
+        "previous_interaction_id": previous_id,
+        "response_format": {"type": "video", "resolution": "720p", "delivery": "inline"},
+        "store": True,
+        "background": False,
+    }
+    if thinking:
+        body["generation_config"] = {"thinking_level": thinking}
     return body
 
 

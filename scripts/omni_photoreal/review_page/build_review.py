@@ -21,6 +21,7 @@ ROUNDS = {
     "family-G-5-r4": ("R3", "g5r3"),
     "family-G-5-r5": ("R4", "g5r4"),
     "family-G-5-r6": ("R5", "g5r5"),
+    "family-G-5-d1": ("R6", "g5r6"),
 }
 RUNS += [ROOT / name for name in ROUNDS]
 OUT = Path(
@@ -46,6 +47,16 @@ ARMS = {
     "R3 transfer:transfer": "G-5 round 3: as round 2 + exact star count + objects keep their guide size",
     "R3 transfer:transfer+slide-hands": "G-5 round 3 + a person's hands slide each item to its star",
     "R4 transfer:composite": "G-5 round 4: the natural photo's own objects moved along the Blender paths (composite), Omni turns it into footage",
+    "R6 detail:gen": "G-5 round 6 (owner plan, option 1): natural first frame + a detailed prompt written from the VBVR and Blender clips (every object, position, path and timecode)",
+    "R6 detail:gen+refblender": "Option 1 + the Blender clip as a video reference",
+    "R6 detail:gen+refvbvr": "Option 1 + the abstract VBVR clip as a video reference",
+    "R6 detail:edit-blender": "Option 2: edit of the Blender clip with the detailed prompt",
+    "R6 detail:edit-vbvr": "Option 2: edit of the abstract VBVR clip with the detailed prompt",
+    "R6 detail:gen+turn": "Option 1, then one correction turn (previous_interaction_id)",
+    "R6 detail:gen+refblender+turn": "Option 1 + Blender reference, then one correction turn",
+    "R6 detail:gen+refvbvr+turn": "Option 1 + VBVR reference, then one correction turn",
+    "R6 detail:edit-blender+turn": "Option 2 (Blender source), then one correction turn",
+    "R6 detail:edit-vbvr+turn": "Option 2 (VBVR source), then one correction turn",
     "R5 transfer:i2v": "G-5 round 5: image-to-video from the natural first frame only (as VIPE and WorldReasonBench), prompt spells out each move",
     "R5 transfer:i2vend": "G-5 round 5: image-to-video from the natural first frame to a pinned last frame (the composite's end state)",
     "R4 transfer:composite+slide-hands": "G-5 round 4 composite + a person's hands slide each item to its star",
@@ -258,10 +269,22 @@ G5 = {
         "",
         "First frame only: the triangle duplicates, Omni invents two big new stars in the middle and moves items onto them.",
     ),
-    "family-G-5-r6/G-5/00001/attempt-03": ("", "First + last frame: box and triangle right; the ball again rolls down to the middle and back up before settling on its star."),
-    "family-G-5-r6/G-5/00002/attempt-03": ("", "First + last frame: the sketchbook grows into a large spinning notebook and ends beside its green star; Omni did not hold the pinned last frame."),
-    "family-G-5-r6/G-5/00002/attempt-04": ("", "First frame only: the sketchbook grows, spins and slides left, away from its star; neither item reaches its star."),
-    "family-G-5-r6/G-5/00004/attempt-04": ("", "First frame only: the gift box heads for its star and slides back, the ball rises and falls back, the sketchbook drifts; nothing ends on its star."),
+    "family-G-5-r6/G-5/00001/attempt-03": (
+        "",
+        "First + last frame: box and triangle right; the ball again rolls down to the middle and back up before settling on its star.",
+    ),
+    "family-G-5-r6/G-5/00002/attempt-03": (
+        "",
+        "First + last frame: the sketchbook grows into a large spinning notebook and ends beside its green star; Omni did not hold the pinned last frame.",
+    ),
+    "family-G-5-r6/G-5/00002/attempt-04": (
+        "",
+        "First frame only: the sketchbook grows, spins and slides left, away from its star; neither item reaches its star.",
+    ),
+    "family-G-5-r6/G-5/00004/attempt-04": (
+        "",
+        "First frame only: the gift box heads for its star and slides back, the ball rises and falls back, the sketchbook drifts; nothing ends on its star.",
+    ),
     "family-G-5-r6/G-5/00003/attempt-01": (
         "best",
         "First + last frame: notebook and triangle slide roughly straight onto their stars on a real oak table; ends exactly right.",
@@ -393,7 +416,7 @@ for result_path in sorted(p for RUN in RUNS for p in RUN.glob("*/*/attempt-*/res
     refs = []
     design_path = item_dir / "design" / "design.json"
     design = json.loads(design_path.read_text()) if design_path.exists() else None
-    if arm.startswith("transfer:"):
+    if arm.startswith(("transfer:", "detail:")):
         wanted = []
         if arm.startswith("transfer:transfer"):
             wanted = (
@@ -405,6 +428,8 @@ for result_path in sorted(p for RUN in RUNS for p in RUN.glob("*/*/attempt-*/res
                     for p in sorted((item_dir / "design").glob("object-*.png"))
                 ]
             )
+        elif arm.startswith("detail:gen"):
+            wanted = [("natural_first.png", "First frame (sent)")]
         elif arm in ("transfer:i2v", "transfer:i2vend"):
             wanted = [("natural_first.png", "First frame (sent)")] + (
                 [("../composite/last.png", "Last frame (sent)")] if arm == "transfer:i2vend" else []
@@ -439,7 +464,7 @@ for result_path in sorted(p for RUN in RUNS for p in RUN.glob("*/*/attempt-*/res
                 )
                 plates_done.add(name)
             refs.append({"file": f"media/{name}", "label": label})
-    for tag, folders in ({} if arm.startswith("transfer:") else PLATES).items():
+    for tag, folders in ({} if arm.startswith(("transfer:", "detail:")) else PLATES).items():
         if arm.split("+still")[0].endswith(tag) or f"{tag}+" in arm + "+":
             for f in folders:
                 src = item_dir / f / "plate.png"
@@ -477,7 +502,7 @@ for result_path in sorted(p for RUN in RUNS for p in RUN.glob("*/*/attempt-*/res
     review = json.loads((a / "review.json").read_text()) if (a / "review.json").exists() else {}
     scene = json.loads((item_dir / "scene.json").read_text())
     review_counts = review.get("count_mismatch") or []
-    if design and arm.startswith("transfer:"):
+    if design and arm.startswith(("transfer:", "detail:")):
         keep = [o["real_object"].lower() for o in design["objects"] if o["role"] in IMPORTANT_ROLES]
         review_counts = [c for c in review_counts if any(k in c.lower() for k in keep)]
         review = dict(review, count_mismatch=review_counts)
@@ -490,8 +515,10 @@ for result_path in sorted(p for RUN in RUNS for p in RUN.glob("*/*/attempt-*/res
             "attempt": a.name,
             "round": round_label,
             "best": key in BEST,
-            "group": "new" if arm.startswith("transfer:") else "earlier",
-            "design_setting": design["setting"] if design and arm.startswith("transfer:") else "",
+            "group": "new" if arm.startswith(("transfer:", "detail:")) else "earlier",
+            "design_setting": design["setting"]
+            if design and arm.startswith(("transfer:", "detail:"))
+            else "",
             "arm": f"{round_label} {arm}" if round_label else arm,
             "arm_text": ARMS.get(f"{round_label} {arm}" if round_label else arm, arm),
             "clip": f"media/{slug}.mp4",
