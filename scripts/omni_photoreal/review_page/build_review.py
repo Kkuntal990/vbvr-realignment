@@ -26,6 +26,7 @@ ROUNDS = {
     "family-G-5-d3": ("R8", "g5r8"),
 }
 RUNS += [ROOT / name for name in ROUNDS]
+NO_POSTER = {"g5r6", "g5r7", "g5r8"}
 OUT = Path(
     "/private/tmp/claude-501/-Users-kuntalkokate-svcl-projects-vbvr-realignment/213fcf9e-32d3-4120-8406-cf013ddf375a/scratchpad/review"
 )
@@ -469,6 +470,86 @@ G5 = {
         "",
         "VBVR-clip edit: all three reach their stars, but an extra big green notebook and an orange star appear at the right edge (side-band blurs).",
     ),
+    "family-G-5-d3/G-5/00000/attempt-01": (
+        "",
+        "VBVR-clip edit: Omni scattered about ten star stickers; the sketchbook ends off its star.",
+    ),
+    "family-G-5-d3/G-5/00000/attempt-02": (
+        "",
+        "VBVR-clip edit: star confetti again; the sketchbook ends tilted, off its star.",
+    ),
+    "family-G-5-d3/G-5/00000/attempt-03": (
+        "",
+        "Blender-clip edit: barely restyled despite the 'real camera footage' opening.",
+    ),
+    "family-G-5-d3/G-5/00000/attempt-04": (
+        "best",
+        "Blender-clip edit: ball, sketchbook and triangle end where the guide ends them; real objects, but the table keeps some of the render's pattern.",
+    ),
+    "family-G-5-d3/G-5/00001/attempt-01": (
+        "best",
+        "VBVR-clip edit: a very real desk; ball, gift box and triangle each end exactly on their own stars. Flaw: two extra stickers (yellow, pink) that stay put.",
+    ),
+    "family-G-5-d3/G-5/00001/attempt-02": (
+        "",
+        "VBVR-clip edit: endings right, but three or four extra star stickers.",
+    ),
+    "family-G-5-d3/G-5/00001/attempt-03": (
+        "",
+        "Blender-clip edit: a very real art desk with window light, but a second red triangle sits at the top.",
+    ),
+    "family-G-5-d3/G-5/00001/attempt-04": (
+        "best",
+        "Blender-clip edit: a real desk; ball, gift box and triangle end where the guide ends them; nothing added.",
+    ),
+    "family-G-5-d3/G-5/00002/attempt-01": (
+        "best",
+        "VBVR-clip edit: a real wooden desk; gift box and notebook each end on their stars; exactly one star of each colour.",
+    ),
+    "family-G-5-d3/G-5/00002/attempt-02": (
+        "",
+        "VBVR-clip edit: a second red gift box is left at the moving box's start.",
+    ),
+    "family-G-5-d3/G-5/00002/attempt-03": (
+        "",
+        "Blender-clip edit: positions right, but an extra green notebook sits under the gift box's start.",
+    ),
+    "family-G-5-d3/G-5/00002/attempt-04": (
+        "best",
+        "Blender-clip edit: a real walnut table; gift box and notebook end where the guide ends them; nothing added.",
+    ),
+    "family-G-5-d3/G-5/00003/attempt-01": (
+        "",
+        "VBVR-clip edit: triangle ends on its star, but an extra orange star appears and the pink star is placed off the clip's spot.",
+    ),
+    "family-G-5-d3/G-5/00003/attempt-02": (
+        "",
+        "VBVR-clip edit: both stars placed off the clip's spots; the notebook and triangle end beside them.",
+    ),
+    "family-G-5-d3/G-5/00003/attempt-03": (
+        "",
+        "Blender-clip edit: a real art desk, but the pink notebook never moves.",
+    ),
+    "family-G-5-d3/G-5/00003/attempt-04": (
+        "",
+        "Blender-clip edit: motion right, but extra orange stars and a wooden triangle prop are added; the notebook stops short of its star.",
+    ),
+    "family-G-5-d3/G-5/00004/attempt-01": (
+        "",
+        "VBVR-clip edit: the ball ends on the notebook instead of its star; an extra red star.",
+    ),
+    "family-G-5-d3/G-5/00004/attempt-02": (
+        "",
+        "VBVR-clip edit: all three end on their stars, but a second green star and a red star that appears mid-clip.",
+    ),
+    "family-G-5-d3/G-5/00004/attempt-03": (
+        "best",
+        "Blender-clip edit with the restyle opening: a real wooden table; ball, gift box and notebook end where the guide ends them.",
+    ),
+    "family-G-5-d3/G-5/00004/attempt-04": (
+        "best",
+        "Blender-clip edit: real wooden table; all three end where the guide ends them.",
+    ),
     "family-G-5-r5/G-5/00004/attempt-01": (
         "best",
         "Composite: ball, gift box and sketchbook each reach their own star; Omni cleaned the composite's seams. The ball sits a little off its star.",
@@ -702,7 +783,8 @@ for result_path in sorted(p for RUN in RUNS for p in RUN.glob("*/*/attempt-*/res
             "arm": f"{round_label} {arm}" if round_label else arm,
             "arm_text": ARMS.get(f"{round_label} {arm}" if round_label else arm, arm),
             "clip": f"media/{slug}.mp4",
-            "poster": f"media/{slug}.jpg",
+            # The artifact holds at most 512 files, so later rounds ship without posters.
+            "poster": "" if run_tag in NO_POSTER else f"media/{slug}.jpg",
             "refs": refs,
             "scene": scene["scene"],
             "prompt": r["prompt"],
@@ -774,14 +856,16 @@ print(
 print("largest", max((p.stat().st_size, p.name) for p in MEDIA.iterdir()))
 
 G5_FINDING = (
-    "a <strong>composite guide</strong> works best: the natural photo's own objects are moved "
-    "along the Blender paths, and Omni only turns that into footage. Plain composite: 4 of 5 "
-    "returned draws right. <strong>Image-to-video</strong> (the way VIPE and WorldReasonBench "
-    "use these models) looks just as real but does not hold a prescribed multi-object outcome: "
-    "from the first frame alone, 0 of 5 (items wander, Omni invents new stars); with the last "
-    "frame pinned too, the ending is usually right but paths curve or double back and one draw "
-    "enlarged a book off its star (1 of 5 right). Hands sliding the items look the most real but failed 5 of 5. Omni timed out on "
-    "many requests today, so 00002 has no good draw yet. Earlier recipes: 6 of 29 right."
+    "your <strong>option 2</strong> works best: a detailed prompt (every object, position, path "
+    "and timecode, written from the VBVR and Blender clips) with a source clip to edit. In round 8 "
+    "the Blender-clip edit got 5 of 10 right and the VBVR-clip edit 2 of 10, and every sample but "
+    "00003 has a right draw. Two fixes were needed: Omni's input filter blocks 'Video1 is a "
+    "computer rendering ... turn it into real footage of this real scene' when it comes with a long "
+    "scene description, and the VBVR clip must be padded with plain white (a mirrored blurred band "
+    "made Omni add ghost objects). VBVR-clip edits look the most real (Omni builds the whole scene) "
+    "but often redraw the thin star stickers in the wrong place or add copies. <strong>Option "
+    "1</strong> (first image + detailed prompt, with or without a reference clip) got 0 of 17; "
+    "correction turns return the same video (12 of 13). Earlier: composite guide 4 of 5."
 )
 template = (Path(__file__).parent / "template.html").read_text()
 page = template.replace("__G5__", G5_FINDING).replace(

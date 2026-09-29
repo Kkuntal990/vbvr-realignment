@@ -418,3 +418,37 @@ endings. API facts found: `response_format.duration` is a string ("4s"; an integ
 first + last frame is `task: image_to_video`, `generation_config.thinking_level` is the one
 quality knob, and setting `task` blocks `previous_interaction_id` correction turns.
 
+
+## 2026-09-28 (night) — G-5, owner plan: detailed prompts (option 1 = first image, option 2 = edit a clip)
+
+Owner plan: (1) natural first frame; (2) a detailed prompt from the VBVR/Blender clips, "every
+detail"; (3) Omni — option 1 generates from the first frame (combinations: + Blender or VBVR clip
+as a video reference, + a correction turn); option 2 edits a source clip with the detailed prompt.
+`src/think_gen/omni_photoreal/detailed.py`: Gemini 3.1 Pro writes scene + objects + a timecoded
+motion paragraph from the natural first frame, the VBVR clip and the Blender clip, with each
+mover's start, end and moving time measured from the tracked Blender paths (composite.py).
+Runs `family-G-5-d1` (round 6), `-d2` (7), `-d3` (8). By eye, 12-moment strips.
+
+| round | arm | judged | right | notes |
+|---|---|---|---|---|
+| 6 | option 1: first image + detailed prompt | 5 | 0 | items morph into stars, swell, go the wrong way |
+| 6 | + Blender clip as video reference | 4 | 0 | Omni re-stages the opening; 1 of 4 requests 404 |
+| 6 | + VBVR clip as video reference | 3 | 0 | re-staged opening; 2 of 5 requests 404 |
+| 6 | + correction turn (`previous_interaction_id`) | 8 | 0 | 12 of 13 turns returned the same video (2-5 grey-level difference) |
+| 6 | option 2: edit Blender / VBVR clip | 1 | 1 | 9 of 10 requests "Input blocked" (400) |
+| 7 | option 2, no "computer rendering" intro | 16 | 5 | Blender edits often barely restyled; VBVR edits grew ghost objects from the mirrored band |
+| 8 | Blender edit + "real camera footage, not a rendering" | 10 | 5 | the best arm; one right draw for 00000, 00001, 00002, 00004 |
+| 8 | VBVR edit on a plain white band | 10 | 2 | the most real scenes; Omni redraws the thin star stickers off-place or adds copies |
+
+**Findings.** (1) Omni's input filter blocks an edit whose prompt says "Video1 is a computer
+rendering ... turn it into real footage of this real scene" together with a long real-scene
+description (bisected on 00004: either part alone passes); "Make Video1 look like real camera
+footage, not a rendering: real materials, real light and natural shadows" passes. (2) Without a
+restyle instruction Omni returns the Blender render almost unchanged. (3) Padding the square VBVR
+clip with a mirrored blur put coloured blobs in the side bands that Omni turned into real objects;
+pad with the clip's own white. (4) Correction turns do not re-plan motion. (5) Video references
+make Omni re-stage the opening and 404 intermittently. (6) First-image generation does not hold a
+prescribed multi-object outcome (0/17 here, 0/5 + 1/5 in round 5), matching the literature.
+Open: 00003 has no right option-2 draw (its right draws are the composite and a round-7 edit);
+the star stickers are the weak point of VBVR edits; items still slide on their own.
+Review page v13 (rounds 6-8 without posters: the artifact caps at 512 files).
