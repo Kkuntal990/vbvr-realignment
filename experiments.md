@@ -384,6 +384,8 @@ strips (right = every item ends on its own star; nothing added, lost or duplicat
 | R3 | + hands slide the items (`--agent slide-hands`) | 4 | 1 | most camera-like of the pass, but hands spawn a second copy of an item (3/4) |
 | R4 | **composite guide** (`--plate composite`) | 5 | **4** | the miss enlarged 00000's sketchbook ~3x; a star peeks out from under two items (~15 px); items slide on their own |
 | R4 | composite + hands | 5 | 0 | stars dropped, items enlarged, four to six hands, a triangle split mid-clip, a ball turned into a star |
+| R5 | image-to-video, first frame only (`--plate i2v`, the VIPE/WorldReasonBench mode) | 3 | 0 | items wander, Omni invents new big stars and duplicates a triangle |
+| R5 | image-to-video, first + composite last frame (`--plate i2vend`) | 3 | 1 | ending always right; paths curve or double back, items spin |
 
 **The composite guide** (`src/think_gen/omni_photoreal/composite.py`): the mover pixels are where
 the natural first frame differs from the environment plate; each Blender mover is found at its
@@ -405,3 +407,14 @@ break counts every time, so a physical cause needs another form. 00002 has no co
 timed out on ~12 requests across all keys between 14:50 and 16:20 PDT (none re-sent).
 A zsh loop passed `${agent:+--agent $agent}` as ONE word, so round-2 hands calls never ran.
 Review page v6: https://claude.ai/artifact/SeQWMCVNjxruih3fFoFx2z ("Best so far" filter).
+
+**Research (2026-09-28, report `docs/omni-best-use-research-2026-09-28.md`):** VIPE and Google's
+"video models are zero-shot reasoners" get their look from plain image-to-video in which the model
+owns and solves the motion; their rates are for open-ended solving, and they fall to 0.08–0.33 on
+tasks that dictate a separate outcome per object (e.g. Veo 3 shape fitting 0.25). VIPE's
+mechanism — photographic conditioning pixels lift scene consistency from 0% to 59% — explains why
+the composite guide (real pixels carrying the motion) is the only arm that holds counts and
+endings. API facts found: `response_format.duration` is a string ("4s"; an integer is a 400),
+first + last frame is `task: image_to_video`, `generation_config.thinking_level` is the one
+quality knob, and setting `task` blocks `previous_interaction_id` correction turns.
+

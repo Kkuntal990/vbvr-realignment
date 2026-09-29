@@ -20,6 +20,7 @@ ROUNDS = {
     "family-G-5-r3": ("R2", "g5r2b"),
     "family-G-5-r4": ("R3", "g5r3"),
     "family-G-5-r5": ("R4", "g5r4"),
+    "family-G-5-r6": ("R5", "g5r5"),
 }
 RUNS += [ROOT / name for name in ROUNDS]
 OUT = Path(
@@ -45,6 +46,8 @@ ARMS = {
     "R3 transfer:transfer": "G-5 round 3: as round 2 + exact star count + objects keep their guide size",
     "R3 transfer:transfer+slide-hands": "G-5 round 3 + a person's hands slide each item to its star",
     "R4 transfer:composite": "G-5 round 4: the natural photo's own objects moved along the Blender paths (composite), Omni turns it into footage",
+    "R5 transfer:i2v": "G-5 round 5: image-to-video from the natural first frame only (as VIPE and WorldReasonBench), prompt spells out each move",
+    "R5 transfer:i2vend": "G-5 round 5: image-to-video from the natural first frame to a pinned last frame (the composite's end state)",
     "R4 transfer:composite+slide-hands": "G-5 round 4 composite + a person's hands slide each item to its star",
     "transfer:text": "NEW: the same natural design described in words only (no images)",
     "transfer:firstframe": "NEW: the whole natural first frame declared as the first frame of the edit (undocumented form)",
@@ -211,13 +214,54 @@ G5 = {
         "best",
         "Composite: notebook and triangle reach their stars on a real oak table; the triangle sits a few pixels off its star (the star peeks out).",
     ),
-    "family-G-5-r5/G-5/00000/attempt-02": ("", "Composite + hands: the most real-looking draw (hands slide all three items, endings match) but Omni dropped every star sticker, so the targets are gone."),
-    "family-G-5-r5/G-5/00000/attempt-03": ("", "Composite: ball and triangle right, but Omni enlarged the small sketchbook about 3x and spun it while sliding."),
-    "family-G-5-r5/G-5/00001/attempt-02": ("", "Composite + hands: four to six hands, a second red triangle and an extra red star."),
-    "family-G-5-r5/G-5/00001/attempt-04": ("", "Composite + hands: the ending is right, but a second red triangle splits off mid-clip and a hand carries it away."),
-    "family-G-5-r5/G-5/00001/attempt-03": ("best", "Composite: ball, triangle and gift box each end centred on their own star. A small stray pink sticker from the first natural frame stays in place."),
-    "family-G-5-r5/G-5/00002/attempt-02": ("", "Composite + hands: book and box enlarged; the book never reaches its star."),
-    "family-G-5-r5/G-5/00004/attempt-04": ("", "Composite + hands: the orange ball turns into a large orange star and the sketchbook is enlarged."),
+    "family-G-5-r5/G-5/00000/attempt-02": (
+        "",
+        "Composite + hands: the most real-looking draw (hands slide all three items, endings match) but Omni dropped every star sticker, so the targets are gone.",
+    ),
+    "family-G-5-r5/G-5/00000/attempt-03": (
+        "",
+        "Composite: ball and triangle right, but Omni enlarged the small sketchbook about 3x and spun it while sliding.",
+    ),
+    "family-G-5-r5/G-5/00001/attempt-02": (
+        "",
+        "Composite + hands: four to six hands, a second red triangle and an extra red star.",
+    ),
+    "family-G-5-r5/G-5/00001/attempt-04": (
+        "",
+        "Composite + hands: the ending is right, but a second red triangle splits off mid-clip and a hand carries it away.",
+    ),
+    "family-G-5-r5/G-5/00001/attempt-03": (
+        "best",
+        "Composite: ball, triangle and gift box each end centred on their own star. A small stray pink sticker from the first natural frame stays in place.",
+    ),
+    "family-G-5-r5/G-5/00002/attempt-02": (
+        "",
+        "Composite + hands: book and box enlarged; the book never reaches its star.",
+    ),
+    "family-G-5-r5/G-5/00004/attempt-04": (
+        "",
+        "Composite + hands: the orange ball turns into a large orange star and the sketchbook is enlarged.",
+    ),
+    "family-G-5-r6/G-5/00000/attempt-01": (
+        "",
+        "First + last frame: ends exactly right on a real table, nothing added; but the sketchbook swings in a curve and the triangle rotates instead of sliding straight.",
+    ),
+    "family-G-5-r6/G-5/00001/attempt-01": (
+        "",
+        "First + last frame: ends right, but the ball wanders down and back up before reaching its star, and the triangle spins.",
+    ),
+    "family-G-5-r6/G-5/00000/attempt-02": (
+        "",
+        "First frame only: items wander the wrong way, the triangle spins, and new blue and white stars appear.",
+    ),
+    "family-G-5-r6/G-5/00001/attempt-02": (
+        "",
+        "First frame only: the triangle duplicates, Omni invents two big new stars in the middle and moves items onto them.",
+    ),
+    "family-G-5-r6/G-5/00003/attempt-01": (
+        "best",
+        "First + last frame: notebook and triangle slide roughly straight onto their stars on a real oak table; ends exactly right.",
+    ),
     "family-G-5-r5/G-5/00004/attempt-01": (
         "best",
         "Composite: ball, gift box and sketchbook each reach their own star; Omni cleaned the composite's seams. The ball sits a little off its star.",
@@ -356,6 +400,10 @@ for result_path in sorted(p for RUN in RUNS for p in RUN.glob("*/*/attempt-*/res
                     (p.name, "Object cut-out")
                     for p in sorted((item_dir / "design").glob("object-*.png"))
                 ]
+            )
+        elif arm in ("transfer:i2v", "transfer:i2vend"):
+            wanted = [("natural_first.png", "First frame (sent)")] + (
+                [("../composite/last.png", "Last frame (sent)")] if arm == "transfer:i2vend" else []
             )
         elif arm.startswith("transfer:composite"):
             wanted = [
@@ -516,13 +564,13 @@ print("largest", max((p.stat().st_size, p.name) for p in MEDIA.iterdir()))
 
 G5_FINDING = (
     "a <strong>composite guide</strong> works best: the natural photo's own objects are moved "
-    "along the Blender paths, and Omni only turns that into footage. It pins the number, size and "
-    "colour of every item and star, which Omni otherwise changed in most draws (extra stickers, "
-    "enlarged or split items, a ball rolling past its star). Plain composite: 4 of 5 returned "
-    "draws right (00000, 00001, 00003, 00004; a second 00000 draw enlarged the sketchbook). Hands "
-    "sliding the items look the most real but failed 5 of 5 (stars dropped, items enlarged, "
-    "extra hands, a split triangle, a ball turned into a star). Omni timed out on many requests this afternoon, so "
-    "00002 has no composite draw yet. Earlier recipes: 6 of 29 judged draws right."
+    "along the Blender paths, and Omni only turns that into footage. Plain composite: 4 of 5 "
+    "returned draws right. <strong>Image-to-video</strong> (the way VIPE and WorldReasonBench "
+    "use these models) looks just as real but does not hold a prescribed multi-object outcome: "
+    "from the first frame alone, 0 of 3 (items wander, Omni invents new stars); with the last "
+    "frame pinned too, the ending is always right but the paths curve or double back (1 of 3 "
+    "right). Hands sliding the items look the most real but failed 5 of 5. Omni timed out on "
+    "many requests today, so 00002 has no good draw yet. Earlier recipes: 6 of 29 right."
 )
 template = (Path(__file__).parent / "template.html").read_text()
 page = template.replace("__G5__", G5_FINDING).replace(
