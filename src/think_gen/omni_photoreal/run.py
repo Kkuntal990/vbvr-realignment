@@ -38,7 +38,10 @@ logger = logging.getLogger(__name__)
 REPO = Path(__file__).resolve().parents[3]
 OUTPUTS = REPO / "outputs"
 RUN_ROOT = OUTPUTS / "omni-photoreal" / "runs"
-TRANSFER_MODES = ("composite", "transfer", "text", "firstframe", "objects", "transferset")
+TRANSFER_MODES = (
+    "composite", "transfer", "text", "firstframe", "objects", "transferset", "i2v", "i2vend",
+)  # fmt: skip
+GENERATE_MODES = ("i2v", "i2vend")  # no source video: Omni makes the motion from a first frame
 
 OUTPAINT_PROMPT = (
     "This picture has two flat grey bands, one on the left and one on the right. Fill both bands "
@@ -307,6 +310,7 @@ def draw(
     blender_guide = guide
     first_frame: Path | None = None
     reference: Path | list[Path] | None = None
+    last_frame: Path | None = None
     if arm.plate in TRANSFER_MODES:
         plan = design.describe_design(
             item_dir / "guide" / "guide.mp4",
@@ -331,6 +335,17 @@ def draw(
                 if not (folder / "guide.mp4").exists():
                     composite.build_composite(guide, item_dir / "design", folder)
                 guide = folder / "guide.mp4"
+            elif arm.plate in GENERATE_MODES:
+                first_frame = refs["natural_first"]
+                if arm.plate == "i2vend":
+                    # The photographic end state: the composite's last frame (every natural
+                    # sprite at its Blender end position).
+                    folder = item_dir / "composite"
+                    if not (folder / "guide.mp4").exists():
+                        composite.build_composite(guide, item_dir / "design", folder)
+                    last_frame = folder / "last.png"
+                    if not last_frame.exists():
+                        cv2.imwrite(str(last_frame), prepare.read_frames(folder / "guide.mp4")[-1])
             elif arm.plate == "transfer":
                 reference = [refs["environment"]] + [path for _, path in refs["objects"]]
             elif arm.plate == "objects":
@@ -363,14 +378,22 @@ def draw(
     attempt = next_attempt(item_dir)
     attempt.mkdir(parents=True)
     (attempt / "prompt.txt").write_text(text + "\n")
-    body = client.video_edit_request(
-        guide,
-        text,
-        reference=reference,
-        task=arm.task,
-        frame_roles=arm.plate == "frames",
-        first_frame=first_frame,
-    )
+    if arm.plate in GENERATE_MODES:
+        assert first_frame is not None
+        spec = json.loads((guide.parent / "guide.json").read_text())
+        duration = max(3, round(len(spec["timemap"]) / spec["fps"]))  # Omni makes 3-10 s
+        body = client.video_generate_request(
+            first_frame, text, last=last_frame, duration_s=duration
+        )
+    else:
+        body = client.video_edit_request(
+            guide,
+            text,
+            reference=reference,
+            task=arm.task,
+            frame_roles=arm.plate == "frames",
+            first_frame=first_frame,
+        )
     key = keys[
         int(hashlib.sha256(f"{item.key}|{attempt.name}".encode()).hexdigest(), 16) % len(keys)
     ]

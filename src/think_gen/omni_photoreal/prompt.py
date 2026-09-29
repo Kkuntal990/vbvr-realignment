@@ -316,6 +316,67 @@ COMPOSITE_CORE = (
 )
 
 
+COLOURS = (
+    "red", "orange", "yellow", "green", "blue", "purple", "pink", "white", "black", "brown",
+    "grey", "gray",
+)  # fmt: skip
+
+I2V_CORE = (
+    "Real footage in one continuous shot from a camera held perfectly still, looking {viewpoint}; "
+    "the view never changes and there are no cuts. {motion} Everything moves smoothly and stops "
+    "exactly there, and then nothing moves again. There are exactly {counts}, and every one of "
+    "them stays in view at its own size: nothing appears, disappears, splits or is duplicated. "
+    "Nothing else in the scene moves."
+)
+
+
+def colour_of(name: str) -> str | None:
+    """First colour word in an object name (``"red rubber ball"`` -> ``"red"``)."""
+    words = re.findall(r"[a-z]+", name.lower())
+    return next((w for w in words if w in COLOURS), None)
+
+
+def solution_text(design: dict) -> str:
+    """The prescribed outcome in words: each moving item onto the marker of its own colour.
+
+    Written for colour-matched placement (G-5); falls back to the generic rule when the colours
+    do not pair one to one.
+    """
+    movers = [o for o in design["objects"] if o["role"] == "moves" and not o.get("agent")]
+    markers = [o for o in design["objects"] if o["role"] == "marker"]
+    by_colour = {colour_of(m["real_object"]): m for m in markers if colour_of(m["real_object"])}
+    moves = []
+    for mover in movers:
+        marker = by_colour.get(colour_of(mover["real_object"]))
+        if marker is None:
+            break
+        moves.append(
+            f"the {mover['real_object']} slides in a straight line across the surface and stops "
+            f"centred on the {marker['real_object']}"
+        )
+    else:
+        if moves:
+            return "At the same time, " + "; ".join(moves) + "."
+    return (
+        "Each moving item slides in a straight line across the surface and stops centred on the "
+        "marker of its own colour."
+    )
+
+
+def i2v_prompt(design: dict, counts: str, with_end: bool = False) -> str:
+    """Image-to-video prompt: Image1 is the first frame; the text states the outcome."""
+    text = I2V_CORE.format(
+        viewpoint=design.get("viewpoint", "straight down from above").rstrip(". "),
+        motion=solution_text(design),
+        counts=counts,
+    )
+    if with_end:
+        text += " Image2 is the last frame: the video ends exactly on it."
+    if design.get("extra"):
+        text += " " + design["extra"].strip()
+    return text
+
+
 def composite_prompt(design: dict, counts: str) -> str:
     """Polish prompt for a photographic composite guide (see :mod:`composite`)."""
     text = COMPOSITE_CORE.format(counts=counts)
@@ -404,6 +465,8 @@ def transfer_prompt(design: dict, mode: str, persist: bool = False) -> str:
         )
     if mode == "composite":
         return composite_prompt(design, counts)
+    if mode in ("i2v", "i2vend"):
+        return i2v_prompt(design, counts, with_end=mode == "i2vend")
     if mode == "firstframe":
         return (
             "Use Image1 as the starting frame: it is a real photograph of the opening moment. "

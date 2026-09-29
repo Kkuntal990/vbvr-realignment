@@ -252,3 +252,33 @@ def test_composite_prompt_counts_and_agent_clause() -> None:
     text = prompt.transfer_prompt(design.with_agent(plan, "slide-hands"), "composite")
     assert "exactly one red rubber ball and one red star sticker." in text
     assert "Replace" not in text and "hands reach in" in text and not prompt.lint(text)
+
+
+def test_i2v_prompt_pairs_items_with_their_marker_colour(tmp_path: Path) -> None:
+    plan = {
+        "viewpoint": "straight down from above",
+        "setting": "A craft table",
+        "objects": [
+            {"rendered_as": "red sphere", "count_in_words": "one", "role": "moves",
+             "real_object": "red rubber ball"},
+            {"rendered_as": "green block", "count_in_words": "one", "role": "moves",
+             "real_object": "green sketchbook"},
+            {"rendered_as": "stars", "count_in_words": "one", "role": "marker",
+             "real_object": "red star sticker"},
+            {"rendered_as": "stars", "count_in_words": "one", "role": "marker",
+             "real_object": "green star sticker"},
+        ],
+    }  # fmt: skip
+    text = prompt.transfer_prompt(plan, "i2vend")
+    assert "red rubber ball slides in a straight line" in text
+    assert "stops centred on the green star sticker" in text
+    assert text.endswith("the video ends exactly on it.") and not prompt.lint(text)
+    first, last = tmp_path / "f.png", tmp_path / "l.png"
+    first.write_bytes(b"a")
+    last.write_bytes(b"b")
+    body = client.video_generate_request(first, text, last=last, duration_s=4)
+    assert body["input"][0]["content"][-1]["text"].startswith(
+        "[# Sources <FIRST_FRAME>@Image1 <LAST_FRAME>@Image2]"
+    )
+    assert body["response_format"]["duration"] == "4s"
+    assert body["generation_config"]["video_config"]["task"] == "image_to_video"

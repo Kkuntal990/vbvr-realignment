@@ -135,6 +135,52 @@ def video_edit_request(
     return body
 
 
+def video_generate_request(
+    first: Path,
+    prompt: str,
+    last: Path | None = None,
+    aspect_ratio: str = "16:9",
+    duration_s: int | None = None,
+    thinking: str | None = "high",
+) -> dict[str, Any]:
+    """Omni generation from a first frame (image-to-video), optionally ending on ``last``.
+
+    No source video: the model makes the motion itself, as WorldReasonBench and VIPE use these
+    models (one photograph plus a prompt). Roles are ``<FIRST_FRAME>`` and ``<LAST_FRAME>`` in a
+    ``[# Sources ...]`` declaration. From Google's Omni docs (research 2026-09-28): the duration is
+    a string of whole seconds ("4s", 3-10; an integer is a 400 "Invalid input at
+    'response_format'"); a first + last frame pair is ``task: image_to_video``; and
+    ``thinking_level`` ("low"/"high") sets how much the model plans physics and interactions.
+    """
+    images = [first] if last is None else [first, last]
+    roles = "<FIRST_FRAME>@Image1" + ("" if last is None else " <LAST_FRAME>@Image2")
+    parts = [media_part(path) for path in images]
+    parts.append({"type": "text", "text": f"[# Sources {roles}]\n{prompt}"})
+    response_format: dict[str, Any] = {
+        "type": "video",
+        "resolution": "720p",
+        "delivery": "inline",
+        "aspect_ratio": aspect_ratio,
+    }
+    if duration_s is not None:
+        response_format["duration"] = f"{int(duration_s)}s"
+    body: dict[str, Any] = {
+        "model": VIDEO_MODEL,
+        "input": envelope(parts),
+        "response_format": response_format,
+        "store": True,
+        "background": False,
+    }
+    config: dict[str, Any] = {}
+    if last is not None:
+        config["video_config"] = {"task": "image_to_video"}
+    if thinking:
+        config["thinking_level"] = thinking
+    if config:
+        body["generation_config"] = config
+    return body
+
+
 FALLBACK_IMAGE_MODEL = "gemini-3.1-flash-image"  # Nano Banana 2; used when Pro hangs
 
 
