@@ -452,3 +452,43 @@ prescribed multi-object outcome (0/17 here, 0/5 + 1/5 in round 5), matching the 
 Open: 00003 has no right option-2 draw (its right draws are the composite and a round-7 edit);
 the star stickers are the weak point of VBVR edits; items still slide on their own.
 Review page v13 (rounds 6-8 without posters: the artifact caps at 512 files).
+
+## 2026-09-29 — G-5 round 9: option 2 with Google's edit guidance (short prompt, photo reference, cut-outs)
+
+Owner asked to improve option 2 with Google's Omni guides and examples (more turns, more reference
+images). Research notes: `docs/research-notes/omni-option2-improve-2026-09-29/` (official pages
+unchanged since 2026-08-27; community first-hand reports). What was adopted, all in
+`detailed.py::short_prompt`: (a) a SHORT edit prompt — one line per moving object with its start,
+path, end and timecodes — instead of the ~500-word scene paragraph (Google: "overly descriptive
+prompts can lead to unintended changes"); (b) a source-lock block ("a re-texture of the existing
+shot, not a new generation: keep the camera, framing, timing and every object's path and size");
+(c) exact counts ("Exactly one pink sketchbook, one ... ; none of them appears twice in any
+frame"); (d) "No dialogue. No music."; (e) the natural first frame as an image reference
+(`[# Sources <VIDEO_0>@Video1] [# References <IMAGE_REF_0>@Image1]`, `+img`); (f) the per-object
+cut-outs as further named references ("Image2 is the pink sketchbook ... These images should not
+be used as literal initial frames", `+objs`). Not adopted: 1080p (documented as an upscale of the
+720p render), extra turns (community: a second turn changes the video but drifts; attach every
+reference on turn 1), `seed` (undocumented for Omni). Sources already met the spec (1280x720,
+24 fps, 4 s, no audio). Run `family-G-5-d4`, 5 items, 45 draws of which 6 failed (one network error, five ~21-min
+timeouts in an Omni stall ~13:50-14:20); 6 retries, 3 came back and 3 timed out again in a second
+stall from ~14:55. 42 judged.
+By eye on the 12-moment strips; "right" = every mover ends on its own star with the paths and
+counts of the guide (extra or missing peripheral scenery noted but not counted against a draw).
+
+| arm (source + references) | right | notes |
+|---|---|---|
+| Blender edit, short prompt, no image (`+short`) | 2/5 | layout and paths held on all 4 (the long prompt lost them in round 8); 00004 the most realistic G-5 draw yet; 00000 barely restyled; 00002 grew a second gift box; 00003's retry barely moved the sketchbook |
+| Blender edit + natural first frame (`+img`) | 5/7 | paths held on all 7; right on 00001 (x2), 00002 (barely restyled), 00003, 00004 (retry); 00000 added a notebook, 00004 duplicated the sketchbook |
+| Blender edit + first frame + cut-outs (`+objs`) | 4/10 | paths held on all 10, but cut-outs get pasted in as extra props (00001, 00002), enlarged (00002) or extra stars appear (00000, 00004) |
+| VBVR edit + natural first frame (`vbvr+img`) | 5/10 | the most photographic scenes; misses are a drifting static ball (00001), a ghost slab (00000), extra/misplaced stars (00003, 00004) |
+| VBVR edit + first frame + cut-outs (`vbvr+objs`) | 7/10 | right on the task on 7, but 4 of those drop the peripheral items (Omni keeps only what the diagram shows); 00002 enlarges the sketchbook, 00000 sprays stars |
+
+**Findings.** (1) The short prompt plus the source lock fixes layout drift: 22 of 22 Blender-clip
+edits kept the source layout and every path (round 8 re-composed the scene on 00003). (2) The
+photo reference carries the look (wood, spiral binding, window light) without the filter-tripping
+"computer rendering" sentence. (3) Per-object cut-outs do not help on Blender edits: Omni pastes
+them in as extra props or rescales them. (4) VBVR-clip edits with the photo are now right on 12
+of 20 and are the most real, versus 2 of 10 in round 8; their failure is still the star stickers
+(extra or off-place) and dropped scenery. (5) Every sample now has at least one right option-2
+draw, including 00003 (5 right draws). (6) Exact counts in the prompt did not stop duplicates on
+their own (00002 +short, 00004 +img). Review page v14 (`g5r9`, no posters).

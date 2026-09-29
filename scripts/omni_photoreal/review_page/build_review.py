@@ -24,9 +24,11 @@ ROUNDS = {
     "family-G-5-d1": ("R6", "g5r6"),
     "family-G-5-d2": ("R7", "g5r7"),
     "family-G-5-d3": ("R8", "g5r8"),
+    "family-G-5-d4": ("R9", "g5r9"),
 }
 RUNS += [ROOT / name for name in ROUNDS]
-NO_POSTER = {"g5r6", "g5r7", "g5r8"}
+# The artifact holds at most 512 files (465 at v13), so every G-5 round ships without posters.
+NO_POSTER = {tag for _, tag in ROUNDS.values()}
 OUT = Path(
     "/private/tmp/claude-501/-Users-kuntalkokate-svcl-projects-vbvr-realignment/213fcf9e-32d3-4120-8406-cf013ddf375a/scratchpad/review"
 )
@@ -60,6 +62,11 @@ ARMS = {
     "R6 detail:gen+refvbvr+turn": "Option 1 + VBVR reference, then one correction turn",
     "R6 detail:edit-blender+turn": "Option 2 (Blender source), then one correction turn",
     "R6 detail:edit-vbvr+turn": "Option 2 (VBVR source), then one correction turn",
+    "R9 detail:edit-blender+short": "G-5 round 9 (Google's edit guidance): Blender clip edited with a SHORT prompt (one line per move, a source-lock block, exact counts), no image",
+    "R9 detail:edit-blender+img": "G-5 round 9: Blender clip edit, short prompt + the natural first frame as an image reference (Image1)",
+    "R9 detail:edit-blender+objs": "G-5 round 9: as +img, plus a cut-out of each moving object as a named reference (Image2, Image3, ...)",
+    "R9 detail:edit-vbvr+img": "G-5 round 9: abstract VBVR clip edit, short prompt + the natural first frame as an image reference",
+    "R9 detail:edit-vbvr+objs": "G-5 round 9: as above, plus a cut-out of each moving object as a named reference",
     "R8 detail:edit-blender": "G-5 round 8, option 2: Blender clip edited with the detailed prompt + a 'real camera footage, not a rendering' opening",
     "R8 detail:edit-vbvr": "G-5 round 8, option 2: abstract VBVR clip (plain white side bands) edited with the detailed prompt",
     "R7 detail:edit-blender": "G-5 round 7, option 2: Blender clip edited with the detailed prompt (no 'computer rendering' intro, which trips Omni's input filter)",
@@ -559,6 +566,12 @@ for key, (tag, note) in G5.items():
     NOTES[key] = note
     if tag == "best":
         BEST.add(key)
+# Round 9 verdicts (2026-09-29), judged by eye on the sheets: {item/attempt: [arm, right, note]}.
+G5R9 = json.loads((Path(__file__).parent / "g5r9_notes.json").read_text())
+for key, (_arm, right, note) in G5R9.items():
+    NOTES[f"family-G-5-d4/{key}"] = note
+    if right:
+        BEST.add(f"family-G-5-d4/{key}")
 IMPORTANT_ROLES = ("moves", "changes", "marker")
 NOTES["G-3/00001/attempt-07"] = "Hands: natural, but extra triangles; no single row at the end."
 NOTES["G-3/00001/attempt-08"] = "Hands, overhead: extra triangles and squares; partial row."
@@ -691,6 +704,14 @@ for result_path in sorted(p for RUN in RUNS for p in RUN.glob("*/*/attempt-*/res
             )
         elif arm.startswith("detail:gen"):
             wanted = [("natural_first.png", "First frame (sent)")]
+        elif arm.startswith("detail:edit") and r.get("references"):  # round 9 image references
+            wanted = [
+                (
+                    Path(ref).name,
+                    "First frame as reference (Image1)" if i == 0 else "Object cut-out (sent)",
+                )
+                for i, ref in enumerate(r["references"])
+            ]
         elif arm in ("transfer:i2v", "transfer:i2vend"):
             wanted = [("natural_first.png", "First frame (sent)")] + (
                 [("../composite/last.png", "Last frame (sent)")] if arm == "transfer:i2vend" else []
@@ -856,16 +877,17 @@ print(
 print("largest", max((p.stat().st_size, p.name) for p in MEDIA.iterdir()))
 
 G5_FINDING = (
-    "your <strong>option 2</strong> works best: a detailed prompt (every object, position, path "
-    "and timecode, written from the VBVR and Blender clips) with a source clip to edit. In round 8 "
-    "the Blender-clip edit got 5 of 10 right and the VBVR-clip edit 2 of 10, and every sample but "
-    "00003 has a right draw. Two fixes were needed: Omni's input filter blocks 'Video1 is a "
-    "computer rendering ... turn it into real footage of this real scene' when it comes with a long "
-    "scene description, and the VBVR clip must be padded with plain white (a mirrored blurred band "
-    "made Omni add ghost objects). VBVR-clip edits look the most real (Omni builds the whole scene) "
-    "but often redraw the thin star stickers in the wrong place or add copies. <strong>Option "
-    "1</strong> (first image + detailed prompt, with or without a reference clip) got 0 of 17; "
-    "correction turns return the same video (12 of 13). Earlier: composite guide 4 of 5."
+    "<strong>Round 9</strong> (Google's edit guidance, 42 draws): a SHORT edit prompt (one line "
+    "per move + a source-lock block + exact counts) with the natural first frame attached as an "
+    "image reference. Every Blender-clip edit now keeps the source layout and every path (round 8 "
+    "re-composed the scene); the photo carries the look. Blender edit + photo: 5 of 7 right. "
+    "VBVR-clip edit + photo: 12 of 20 right and the most photographic scenes, but Omni still "
+    "redraws star stickers off-place or adds copies, and with per-object cut-outs it drops the "
+    "peripheral items. Per-object cut-outs on Blender edits hurt (pasted in as extra props, or "
+    "rescaled). Every sample, including 00003, now has right option-2 draws. Not adopted after "
+    "the research: 1080p (an upscale), extra turns (drift; attach references on turn 1), seed. "
+    "Earlier: round 8 long-prompt edits 5/10 and 2/10; option 1 (first image + prompt) 0/17; "
+    "composite guide 4/5."
 )
 template = (Path(__file__).parent / "template.html").read_text()
 page = template.replace("__G5__", G5_FINDING).replace(

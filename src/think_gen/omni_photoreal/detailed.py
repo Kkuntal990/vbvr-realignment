@@ -39,7 +39,20 @@ from think_gen.omni_photoreal.run import (
 
 logger = logging.getLogger(__name__)
 
-ARMS = ("gen", "gen+refblender", "gen+refvbvr", "edit-blender", "edit-vbvr")
+ARMS = (
+    "gen",
+    "gen+refblender",
+    "gen+refvbvr",
+    "edit-blender",
+    "edit-vbvr",
+    # Round 9 (2026-09-29): Google's edit guidance applied -- short surgical prompts, the natural
+    # first frame as an appearance reference (``+img``), plus the per-object cut-outs (``+objs``).
+    "edit-blender+short",
+    "edit-blender+img",
+    "edit-blender+objs",
+    "edit-vbvr+img",
+    "edit-vbvr+objs",
+)
 REF_SECONDS = 2.95  # Omni video references: at most three seconds each
 
 DETAIL_SCHEMA: dict[str, Any] = {
@@ -265,6 +278,91 @@ def arm_prompt(detail: dict[str, Any], arm: str) -> str:
     return text
 
 
+SHORT_TAIL = (
+    "Static locked-off camera, one continuous shot, no scene cuts. Do not add, remove, enlarge or "
+    "duplicate any object. No dialogue. No music. Keep everything else the same."
+)
+# Community pattern (Higgsfield's "SOURCE LOCK", the only one shown on real plates, 2026-09):
+# a short description plus a lock block that names what may not change.
+SOURCE_LOCK = (
+    "This is a re-texture of the existing shot, not a new generation: keep the camera, framing, "
+    "timing and every object's path and size the same as in Video1."
+)
+
+
+def short_motion(detail: dict[str, Any]) -> str:
+    """One sentence per moving object: where it starts, its path, where it stops, when."""
+    lines = []
+    for o in detail["objects"]:
+        if not o.get("moves"):
+            continue
+        when = f" from {o['timing']}" if o.get("timing") else ""
+        path = f" {o['path']}" if o.get("path") else ""
+        lines.append(
+            f"the {o['name']} slides{path} from the {o['start']} and stops {o['end']}{when}"
+        )
+    text = "; ".join(lines)
+    return (text[:1].upper() + text[1:] + ". Then everything stays still.") if text else ""
+
+
+def exact_counts(detail: dict[str, Any]) -> str:
+    """ "Exactly one pink sketchbook, one orange block, ...": every listed object appears once."""
+    names = [o["name"] for o in detail["objects"] if o.get("name")]
+    if not names:
+        return ""
+    listed = names[0] if len(names) == 1 else ", one ".join(names[:-1]) + f" and one {names[-1]}"
+    return f"Exactly one {listed}; none of them appears twice in any frame."
+
+
+def shape_mapping(detail: dict[str, Any]) -> str:
+    """ "the pink rectangle is a pink sketchbook; ..." for the abstract clip's shapes."""
+    return "; ".join(
+        f"the {o['abstract_as']} is {article(o['name'])} {o['name']}"
+        for o in detail["objects"]
+        if o.get("abstract_as") and o["name"]
+    )
+
+
+def short_prompt(detail: dict[str, Any], arm: str, n_objects: int = 0) -> str:
+    """The round-9 edit prompts: short; Image1 is the natural first frame for ``+img``/``+objs``.
+
+    Google's edit guidance: "Simple prompts work best for video editing. Overly descriptive
+    prompts can lead to unintended changes" and "Keep everything else the same". The long scene
+    paragraph of the earlier arms is replaced by the photograph itself.
+    """
+    motion = short_motion(detail)
+    with_image = "+img" in arm or "+objs" in arm
+    if arm.startswith("edit-blender"):
+        if with_image:
+            head = (
+                "Make Video1 look like real camera footage of the scene in Image1: the same "
+                "objects, materials, light and layout as Image1, not a rendering."
+            )
+        else:
+            head = (
+                "Make Video1 look like real camera footage, not a rendering: real materials, "
+                "real light and natural shadows."
+            )
+        body = f"Keep every movement of Video1 exactly the same: {motion}"
+    else:  # edit-vbvr: flat shapes
+        head = (
+            "Video1 is a flat diagram of the movements. Make it real camera footage of the scene "
+            f"in Image1, in which the shapes are the real objects of Image1: "
+            f"{shape_mapping(detail)}."
+        )
+        body = f"Keep the paths and timing of Video1 exactly the same: {motion}"
+    parts = [head, body, SOURCE_LOCK, exact_counts(detail)]
+    if n_objects:
+        names = [o["name"] for o in detail["objects"] if o.get("moves")][:n_objects]
+        binds = "; ".join(f"Image{i + 2} is the {name}" for i, name in enumerate(names))
+        parts.append(
+            f"{binds}: show each exactly as pictured, once. These images should not be used as "
+            "literal initial frames."
+        )
+    parts.append(SHORT_TAIL)
+    return " ".join(part for part in parts if part)
+
+
 def write_correction(
     draw: Path, reference: Path, detail: dict[str, Any], key: client.Key
 ) -> dict[str, Any]:
@@ -321,8 +419,14 @@ def draw(
     blender = item_dir / "guide" / "guide.mp4"
     abstract = abstract_guide(item, item_dir)
     detail = describe_detail(item, item_dir, abstract, keys)
-    text = arm_prompt(detail, arm)
     first = item_dir / "design" / "natural_first.png"
+    objects = sorted(item_dir.glob("design/object-*.png"))
+    text = (
+        short_prompt(detail, arm, len(objects) if "+objs" in arm else 0)
+        if "+" in arm and arm.startswith("edit")
+        else arm_prompt(detail, arm)
+    )
+    refs: list[Path] = []
     if arm == "gen":
         body = client.video_generate_request(first, text, duration_s=detail["duration_s"])
         source, top = None, blender
@@ -334,8 +438,14 @@ def draw(
         )
         source, top = ref, guide
     else:
-        source = blender if arm == "edit-blender" else abstract
-        body = client.video_edit_request(source, text, task=None, thinking="high")
+        source = blender if arm.startswith("edit-blender") else abstract
+        if "+img" in arm:
+            refs = [first]
+        elif "+objs" in arm:
+            refs = [first, *objects]
+        body = client.video_edit_request(
+            source, text, reference=refs or None, task=None, thinking="high"
+        )
         top = source
     attempt = next_attempt(item_dir)
     key = keys[
@@ -350,6 +460,7 @@ def draw(
         "blender_guide": str(top.relative_to(item_dir)),
         "prompt": text,
         "prompt_lint": lint(text),
+        "references": [str(r.relative_to(item_dir)) for r in refs],
     }
     first_record = send(body, attempt, record, key, top)
     records = [first_record]

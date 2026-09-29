@@ -302,3 +302,30 @@ def test_detailed_arm_prompts_and_correction_turn() -> None:
     assert "computer rendering" not in edit  # trips Omni's input filter with a long scene
     body = client.continue_request("abc", "Move the ball left. Keep everything else the same.")
     assert body["previous_interaction_id"] == "abc" and "video_config" not in str(body)
+
+
+def test_detailed_short_edit_prompts() -> None:
+    from think_gen.omni_photoreal import detailed
+
+    detail = {
+        "scene": "A long scene paragraph that the short prompts must not repeat.",
+        "motion": "[0.1-2.9s] the orange ball slides to the orange star.",
+        "objects": [
+            {"name": "orange ball", "abstract_as": "orange circle", "blender_as": "peach sphere",
+             "moves": True, "start": "lower right", "end": "centred on the orange star",
+             "path": "straight up and left", "timing": "0.1s to 2.9s"},
+            {"name": "orange star", "abstract_as": "orange star", "blender_as": "orange star",
+             "moves": False, "start": "upper left", "end": "upper left"},
+        ],
+    }  # fmt: skip
+    short = detailed.short_prompt(detail, "edit-blender+short")
+    assert "long scene paragraph" not in short and "Image1" not in short
+    assert "stops centred on the orange star from 0.1s to 2.9s" in short
+    assert short.endswith("No dialogue. No music. Keep everything else the same.")
+    assert "Exactly one orange ball and one orange star; none of them appears twice" in short
+    assert "re-texture of the existing shot" in short
+    img = detailed.short_prompt(detail, "edit-blender+img")
+    assert "scene in Image1" in img and "Image2" not in img
+    objs = detailed.short_prompt(detail, "edit-vbvr+objs", 1)
+    assert "the orange circle is an orange ball" in objs and "Image2 is the orange ball" in objs
+    assert "literal initial frames" in objs and len(objs.split()) < 200
