@@ -23,6 +23,7 @@ ROUNDS = {
     "family-G-5-r6": ("R5", "g5r5"),
     "family-G-5-d1": ("R6", "g5r6"),
     "family-G-5-d2": ("R7", "g5r7"),
+    "family-G-5-d3": ("R8", "g5r8"),
 }
 RUNS += [ROOT / name for name in ROUNDS]
 OUT = Path(
@@ -58,6 +59,8 @@ ARMS = {
     "R6 detail:gen+refvbvr+turn": "Option 1 + VBVR reference, then one correction turn",
     "R6 detail:edit-blender+turn": "Option 2 (Blender source), then one correction turn",
     "R6 detail:edit-vbvr+turn": "Option 2 (VBVR source), then one correction turn",
+    "R8 detail:edit-blender": "G-5 round 8, option 2: Blender clip edited with the detailed prompt + a 'real camera footage, not a rendering' opening",
+    "R8 detail:edit-vbvr": "G-5 round 8, option 2: abstract VBVR clip (plain white side bands) edited with the detailed prompt",
     "R7 detail:edit-blender": "G-5 round 7, option 2: Blender clip edited with the detailed prompt (no 'computer rendering' intro, which trips Omni's input filter)",
     "R7 detail:edit-vbvr": "G-5 round 7, option 2: abstract VBVR clip edited with the detailed prompt (shapes named as real objects)",
     "R6 detail:edit-blender (probe: scene + motion, no intro)": "Filter probe: Blender clip edit with scene + motion text only",
@@ -405,6 +408,66 @@ G5 = {
     "family-G-5-d1/G-5/00004/attempt-09": (
         "",
         "Option 2 probe, intro + object list without the scene: the gift box grows about four times.",
+    ),
+    "family-G-5-d2/G-5/00000/attempt-01": (
+        "",
+        "Barely restyled: Omni returned the Blender render almost unchanged (no restyle instruction in this wording).",
+    ),
+    "family-G-5-d2/G-5/00000/attempt-02": (
+        "",
+        "Barely restyled: Omni returned the Blender render almost unchanged (no restyle instruction in this wording).",
+    ),
+    "family-G-5-d2/G-5/00001/attempt-01": (
+        "",
+        "Blender-clip edit: a second red triangle appears and two notebooks are added; render look kept.",
+    ),
+    "family-G-5-d2/G-5/00001/attempt-02": (
+        "",
+        "Barely restyled: Omni returned the Blender render almost unchanged (no restyle instruction in this wording).",
+    ),
+    "family-G-5-d2/G-5/00001/attempt-03": (
+        "",
+        "VBVR-clip edit: real wooden table; ball and triangle end on their stars, but Omni put the pink star too far right, so the gift box stops beside it (the mirrored side band had a pink blur there).",
+    ),
+    "family-G-5-d2/G-5/00002/attempt-01": (
+        "",
+        "Barely restyled: Omni returned the Blender render almost unchanged (no restyle instruction in this wording).",
+    ),
+    "family-G-5-d2/G-5/00002/attempt-02": (
+        "",
+        "Barely restyled: Omni returned the Blender render almost unchanged (no restyle instruction in this wording).",
+    ),
+    "family-G-5-d2/G-5/00002/attempt-03": (
+        "",
+        "VBVR-clip edit: real desk, but a second red gift box appears at the bottom right, from a red blur in the mirrored side band.",
+    ),
+    "family-G-5-d2/G-5/00002/attempt-04": (
+        "",
+        "VBVR-clip edit: a second red gift box again (side-band blur).",
+    ),
+    "family-G-5-d2/G-5/00003/attempt-01": (
+        "best",
+        "Blender-clip edit: a very real paint-splattered art desk; notebook and triangle end on their stars. One extra pink star sticker is added.",
+    ),
+    "family-G-5-d2/G-5/00003/attempt-02": (
+        "",
+        "Barely restyled: Omni returned the Blender render almost unchanged (no restyle instruction in this wording).",
+    ),
+    "family-G-5-d2/G-5/00004/attempt-01": (
+        "best",
+        "Blender-clip edit: real ball, gift box and notebook end where the guide ends them; the table keeps the render's patterned surface.",
+    ),
+    "family-G-5-d2/G-5/00004/attempt-02": (
+        "",
+        "Barely restyled: Omni returned the Blender render almost unchanged (no restyle instruction in this wording).",
+    ),
+    "family-G-5-d2/G-5/00004/attempt-03": (
+        "best",
+        "VBVR-clip edit: a real pine table Omni built itself; the orange ball, red gift box and green notebook each end exactly on their stars. Best draw of the day.",
+    ),
+    "family-G-5-d2/G-5/00004/attempt-04": (
+        "",
+        "VBVR-clip edit: all three reach their stars, but an extra big green notebook and an orange star appear at the right edge (side-band blurs).",
     ),
     "family-G-5-r5/G-5/00004/attempt-01": (
         "best",

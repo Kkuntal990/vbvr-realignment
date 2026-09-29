@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import cv2
+import numpy as np
 
 from think_gen.omni_photoreal import cleanup, client, composite, prepare, sources
 from think_gen.omni_photoreal.prompt import lint
@@ -135,12 +136,26 @@ def bench_dir(item: sources.Item) -> Path:
     return path if path.is_absolute() else REPO / path
 
 
-def abstract_guide(item: sources.Item, item_dir: Path) -> Path:
-    """The abstract VBVR clip framed like the Blender guide (16:9, 24 fps, 1 s hold), cached."""
-    folder = item_dir / "abstract"
+def abstract_guide(item: sources.Item, item_dir: Path, band: str = "white") -> Path:
+    """The abstract VBVR clip framed like the Blender guide (16:9, 24 fps, 1 s hold), cached.
+
+    ``band="white"`` pads the sides with the clip's own plain white. The mirrored-blur band
+    (``"mirror"``) put faint coloured blobs at the sides, and Omni turned them into real objects:
+    a second red gift box (G-5/00002) and an extra notebook and star (00004), 2026-09-28.
+    """
+    folder = item_dir / ("abstract" if band == "mirror" else f"abstract-{band}")
     if not (folder / "guide.mp4").exists():
         video = bench_dir(item) / "ground_truth.mp4"
-        prepare.build_guide(video, item.fps, folder, band_image=None)
+        image = None
+        if band == "white":
+            folder.mkdir(parents=True, exist_ok=True)
+            image = folder / "band.png"
+            first = prepare.read_frames(video)[0]
+            background = [int(v) for v in np.median(first.reshape(-1, 3), axis=0)]
+            cv2.imwrite(
+                str(image), np.full((prepare.OUT_H, prepare.OUT_W, 3), background, np.uint8)
+            )
+        prepare.build_guide(video, item.fps, folder, band_image=image)
     return folder / "guide.mp4"
 
 
@@ -230,6 +245,14 @@ def arm_prompt(detail: dict[str, Any], arm: str) -> str:
     # into real footage of this real scene" came with the long scene description (bisected on
     # G-5/00004, 2026-09-28: either part alone passed). So the edit states the scene directly.
     text = f"Real footage. {scene} {motion} {CONSTRAINTS} Keep everything else the same."
+    if arm == "edit-blender":
+        # Without an explicit restyle request Omni often returned the render nearly unchanged
+        # (5 of 7 draws, 2026-09-28); this opening is not the phrase that trips the filter.
+        text = (
+            "Make Video1 look like real camera footage, not a rendering: real materials, real "
+            f"light and natural shadows. {scene} {motion} {CONSTRAINTS} Keep the layout and the "
+            "movements the same."
+        )
     if arm == "edit-vbvr":  # flat shapes: say which real object each one is
         shapes = "; ".join(
             f"the {o['abstract_as']} is {article(o['name'])} {o['name']}"
