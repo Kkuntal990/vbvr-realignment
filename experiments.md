@@ -384,7 +384,7 @@ strips (right = every item ends on its own star; nothing added, lost or duplicat
 | R3 | + hands slide the items (`--agent slide-hands`) | 4 | 1 | most camera-like of the pass, but hands spawn a second copy of an item (3/4) |
 | R4 | **composite guide** (`--plate composite`) | 5 | **4** | the miss enlarged 00000's sketchbook ~3x; a star peeks out from under two items (~15 px); items slide on their own |
 | R4 | composite + hands | 5 | 0 | stars dropped, items enlarged, four to six hands, a triangle split mid-clip, a ball turned into a star |
-| R5 | image-to-video, first frame only (`--plate i2v`, the VIPE/WorldReasonBench mode) | 3 | 0 | items wander, Omni invents new big stars and duplicates a triangle |
+| R5 | image-to-video, first frame only (`--plate i2v`, the VIPE/WorldReasonBench mode) | 4 | 0 | items wander, Omni invents new big stars and duplicates a triangle |
 | R5 | image-to-video, first + composite last frame (`--plate i2vend`) | 5 | 1 | ending usually right; paths curve or double back, items spin; one draw enlarged a book off its star |
 
 **The composite guide** (`src/think_gen/omni_photoreal/composite.py`): the mover pixels are where
