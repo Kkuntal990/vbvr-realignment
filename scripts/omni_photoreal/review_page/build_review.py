@@ -258,6 +258,7 @@ G5 = {
         "",
         "First frame only: the triangle duplicates, Omni invents two big new stars in the middle and moves items onto them.",
     ),
+    "family-G-5-r6/G-5/00001/attempt-03": ("", "First + last frame: box and triangle right; the ball again rolls down to the middle and back up before settling on its star."),
     "family-G-5-r6/G-5/00003/attempt-01": (
         "best",
         "First + last frame: notebook and triangle slide roughly straight onto their stars on a real oak table; ends exactly right.",
@@ -568,7 +569,7 @@ G5_FINDING = (
     "returned draws right. <strong>Image-to-video</strong> (the way VIPE and WorldReasonBench "
     "use these models) looks just as real but does not hold a prescribed multi-object outcome: "
     "from the first frame alone, 0 of 3 (items wander, Omni invents new stars); with the last "
-    "frame pinned too, the ending is always right but the paths curve or double back (1 of 3 "
+    "frame pinned too, the ending is always right but the paths curve or double back (1 of 4 "
     "right). Hands sliding the items look the most real but failed 5 of 5. Omni timed out on "
     "many requests today, so 00002 has no good draw yet. Earlier recipes: 6 of 29 right."
 )
