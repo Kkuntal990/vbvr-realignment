@@ -861,7 +861,8 @@ data = {
     "draws": draws,
     "blocked": blocked,
     "default_family": "G-5",
-    "default_group": "best",
+    "default_group": "last",
+    "last_rounds": ["R8", "R9"],  # the owner's "only the last 2" view (2026-09-29)
 }
 (OUT / "review-data.json").write_text(json.dumps(data, indent=1, ensure_ascii=False))
 total = sum(p.stat().st_size for p in MEDIA.iterdir())
