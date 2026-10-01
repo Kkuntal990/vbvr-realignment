@@ -36,6 +36,7 @@ API = "https://generativelanguage.googleapis.com/v1beta"
 VIDEO_MODEL = "gemini-omni-1.1-flash"
 IMAGE_MODEL = "gemini-3-pro-image"
 TEXT_MODEL = "gemini-3.1-pro-preview"
+JSON_IMAGE_PX = 768  # longest side of images sent to the text model
 DEFAULT_KEYS_FILE = "~/.config/vbvr/google-keys.json"
 RETRYABLE = {408, 429, 500, 502, 503, 504}
 MIME = {".mp4": "video/mp4", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
@@ -76,6 +77,21 @@ def media_part(path: Path) -> dict[str, Any]:
     mime = MIME[path.suffix.lower()]
     kind = "video" if mime.startswith("video/") else "image"
     return {"type": kind, "mime_type": mime, "data": base64.b64encode(path.read_bytes()).decode()}
+
+
+def small_image_part(path: Path, longest: int = JSON_IMAGE_PX) -> dict[str, Any]:
+    """Inline JPEG of an image scaled so its longest side is at most ``longest`` pixels."""
+    import cv2  # local: the client is otherwise stdlib-only
+
+    image = cv2.imread(str(path))
+    scale = longest / max(image.shape[:2])
+    if scale < 1:
+        size = (round(image.shape[1] * scale), round(image.shape[0] * scale))
+        image = cv2.resize(image, size, interpolation=cv2.INTER_AREA)
+    ok, data = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    if not ok:
+        raise ValueError(f"cannot encode {path}")
+    return {"type": "image", "mime_type": "image/jpeg", "data": base64.b64encode(data).decode()}
 
 
 def envelope(parts: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -242,8 +258,16 @@ def image_edit_request(
 def json_request(
     images: list[Path], prompt: str, schema: dict[str, Any], model: str = TEXT_MODEL
 ) -> dict[str, Any]:
-    """Vision-language request answered as JSON under ``schema``."""
-    parts = [media_part(p) for p in images] + [{"type": "text", "text": prompt}]
+    """Vision-language request answered as JSON under ``schema``.
+
+    Images go as small JPEGs: Gemini 3.1 Pro hung for 10 min on a 1024x1024 PNG on 4 of 5 keys and
+    answered the same question in 5 s from a 512-pixel JPEG (2026-09-29; WorldReasonBench saw the
+    same on a 1280x720 PNG).
+    """
+    parts = [
+        small_image_part(p) if p.suffix.lower() in (".png", ".jpg", ".jpeg") else media_part(p)
+        for p in images
+    ] + [{"type": "text", "text": prompt}]
     return {
         "model": model,
         "input": envelope(parts),

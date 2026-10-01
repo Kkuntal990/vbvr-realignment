@@ -1,6 +1,6 @@
 """Build media + data for the Omni photoreal review page (smoke, G-3, G-5)."""
 
-import json, subprocess
+import json, os, re, subprocess
 from pathlib import Path
 
 RUNS = [
@@ -27,12 +27,20 @@ ROUNDS = {
     "family-G-5-d4": ("R9", "g5r9"),
 }
 RUNS += [ROOT / name for name in ROUNDS]
+# Round 10 (2026-09-29): five families with real everyday objects gets its own page
+# (REVIEW_SCOPE=r10), since the main page is near the artifact's 512-file cap.
+SCOPE = os.environ.get("REVIEW_SCOPE", "all")
+ROUNDS["real5-r10"] = ("R10", "r10")
+if SCOPE == "r10":
+    RUNS = [ROOT / "real5-r10"]
 # The artifact holds at most 512 files (465 at v13), so every G-5 round ships without posters.
 NO_POSTER = {tag for _, tag in ROUNDS.values()}
 OUT = Path(
     "/private/tmp/claude-501/-Users-kuntalkokate-svcl-projects-vbvr-realignment/213fcf9e-32d3-4120-8406-cf013ddf375a/scratchpad/review"
+    + ("-r10" if SCOPE == "r10" else "")
 )
 MEDIA = OUT / "media"
+MEDIA.mkdir(parents=True, exist_ok=True)
 
 ARMS = {
     "faithful": "Keep-everything prompt, no reference image",
@@ -62,6 +70,10 @@ ARMS = {
     "R6 detail:gen+refvbvr+turn": "Option 1 + VBVR reference, then one correction turn",
     "R6 detail:edit-blender+turn": "Option 2 (Blender source), then one correction turn",
     "R6 detail:edit-vbvr+turn": "Option 2 (VBVR source), then one correction turn",
+    "R10 detail:gen-plan+end": "Round 10 experiment: the same planned prompt + a detailed end-state paragraph (where every moved object rests, what is empty, counts); first frame only",
+    "R10 detail:gen-plan+end+last": "Round 10 experiment: detailed end-state paragraph AND the natural last frame",
+    "R10 detail:gen-plan+last": "Round 10 + a natural LAST frame too (the first photo with each moved object placed where the Blender last frame has it, layout-checked): Omni image-to-video from first + last photo and the same planned prompt",
+    "R10 detail:gen-plan": "Round 10 (WorldReasonBench way): a natural first frame with real everyday objects and a detailed background, a prompt planned by Gemini 3.1 Pro from the VBVR task and clip, then Omni image-to-video from the first frame and prompt only",
     "R9 detail:edit-blender+short": "G-5 round 9 (Google's edit guidance): Blender clip edited with a SHORT prompt (one line per move, a source-lock block, exact counts), no image",
     "R9 detail:edit-blender+img": "G-5 round 9: Blender clip edit, short prompt + the natural first frame as an image reference (Image1)",
     "R9 detail:edit-blender+objs": "G-5 round 9: as +img, plus a cut-out of each moving object as a named reference (Image2, Image3, ...)",
@@ -566,6 +578,14 @@ for key, (tag, note) in G5.items():
     NOTES[key] = note
     if tag == "best":
         BEST.add(key)
+# Round 10 verdicts, same format, all five families.
+R10_NOTES = Path(__file__).parent / "r10_notes.json"
+for key, (_arm, right, note) in (
+    json.loads(R10_NOTES.read_text()).items() if R10_NOTES.exists() else []
+):
+    NOTES[f"real5-r10/{key}"] = note
+    if right:
+        BEST.add(f"real5-r10/{key}")
 # Round 9 verdicts (2026-09-29), judged by eye on the sheets: {item/attempt: [arm, right, note]}.
 G5R9 = json.loads((Path(__file__).parent / "g5r9_notes.json").read_text())
 for key, (_arm, right, note) in G5R9.items():
@@ -704,6 +724,8 @@ for result_path in sorted(p for RUN in RUNS for p in RUN.glob("*/*/attempt-*/res
             )
         elif arm.startswith("detail:gen"):
             wanted = [("natural_first.png", "First frame (sent)")]
+            if arm.endswith("+last"):
+                wanted.append(("natural_last.png", "Last frame (sent)"))
         elif arm.startswith("detail:edit") and r.get("references"):  # round 9 image references
             wanted = [
                 (
@@ -782,7 +804,12 @@ for result_path in sorted(p for RUN in RUNS for p in RUN.glob("*/*/attempt-*/res
             break
     gates = json.loads((a / "gates.json").read_text()) if (a / "gates.json").exists() else {}
     review = json.loads((a / "review.json").read_text()) if (a / "review.json").exists() else {}
-    scene = json.loads((item_dir / "scene.json").read_text())
+    scene_file = item_dir / "scene.json"  # round 10 has no scene sentence; its design setting
+    scene = (
+        json.loads(scene_file.read_text())
+        if scene_file.exists()
+        else {"scene": json.loads((item_dir / "design" / "design.json").read_text())["setting"]}
+    )
     review_counts = review.get("count_mismatch") or []
     if design and arm.startswith(("transfer:", "detail:")):
         keep = [o["real_object"].lower() for o in design["objects"] if o["role"] in IMPORTANT_ROLES]
@@ -860,8 +887,8 @@ data = {
     "run": "omni-photoreal",
     "draws": draws,
     "blocked": blocked,
-    "default_family": "G-5",
-    "default_group": "last",
+    "default_family": "All" if SCOPE == "r10" else "G-5",
+    "default_group": "all" if SCOPE == "r10" else "last",
     "last_rounds": ["R8", "R9"],  # the owner's "only the last 2" view (2026-09-29)
 }
 (OUT / "review-data.json").write_text(json.dumps(data, indent=1, ensure_ascii=False))
@@ -894,5 +921,25 @@ template = (Path(__file__).parent / "template.html").read_text()
 page = template.replace("__G5__", G5_FINDING).replace(
     "__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 )
+if SCOPE == "r10":
+    page = page.replace("<title>Omni Photoreal Review</title>", "<title>Omni Real Objects</title>")
+    page = page.replace("<h1>Omni Photoreal Review</h1>", "<h1>Omni Real Objects</h1>")
+    page = page.replace(
+        "smoke, G-3, G-5 · gemini-omni-1.1-flash", "round 10 · five families · gemini-omni-1.1-flash"
+    )
+    page = re.sub(
+        r'<p class="lede">.*?</p>',
+        lambda _: '<p class="lede">' + (Path(__file__).parent / "r10_lede.html").read_text() + "</p>",
+        page,
+        count=1,
+        flags=re.S,
+    )
+    page = re.sub(
+        r'(<div class="label">What we know so far</div>\s*<ul>).*?(</ul>)',
+        lambda m: m.group(1) + (Path(__file__).parent / "r10_findings.html").read_text() + m.group(2),
+        page,
+        count=1,
+        flags=re.S,
+    )
 (OUT / "index.html").write_text(page)
 print("page", OUT / "index.html", f"{len(page) / 1e3:.0f} kB")

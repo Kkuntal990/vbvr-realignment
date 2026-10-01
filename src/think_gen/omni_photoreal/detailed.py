@@ -26,7 +26,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-from think_gen.omni_photoreal import cleanup, client, composite, prepare, sources
+from think_gen.omni_photoreal import cleanup, client, composite, design, prepare, sources
 from think_gen.omni_photoreal.prompt import lint
 from think_gen.omni_photoreal.run import (
     OUTPUTS,
@@ -34,6 +34,7 @@ from think_gen.omni_photoreal.run import (
     RUN_ROOT,
     contact_sheet,
     next_attempt,
+    prepare_item,
     probe,
 )
 
@@ -53,6 +54,7 @@ ARMS = (
     "edit-vbvr+img",
     "edit-vbvr+objs",
 )
+RECIPE = ("edit-blender+img", "edit-vbvr+img")  # round 9's best two; used for the five families
 REF_SECONDS = 2.95  # Omni video references: at most three seconds each
 
 DETAIL_SCHEMA: dict[str, Any] = {
@@ -185,7 +187,11 @@ def measured_tracks(item_dir: Path) -> str:
     frames = prepare.read_frames(item_dir / "guide" / "guide.mp4")
     natural = cv2.imread(str(item_dir / "design" / "natural_first.png"))
     environment = cleanup.align(cv2.imread(str(item_dir / "design" / "environment.png")), natural)
-    _, sprites = composite.build_sprites(natural, environment, frames)
+    try:
+        _, sprites = composite.build_sprites(natural, environment, frames)
+    except Exception as exc:  # noqa: BLE001 -- the tracker is an aid; the VLM still sees the clips
+        logger.warning("%s: tracking failed (%s); no measured tracks", item_dir, exc)
+        return "none measured"
     height, width = natural.shape[:2]
     fps = prepare.OUT_FPS
     lines = []
@@ -201,6 +207,25 @@ def measured_tracks(item_dir: Path) -> str:
             f"to {moving[-1] / fps:.1f} s along a straight line"
         )
     return "; ".join(lines) or "none measured"
+
+
+def prepare_design(item: sources.Item, item_dir: Path, keys: list[client.Key]) -> dict[str, Any]:
+    """Guide, natural design and natural first frame for an item (all cached).
+
+    The stages ``run.py`` runs before a transfer draw: the Blender guide with its outpainted side
+    band, ``design.json`` (real everyday objects only, see :func:`design.abstract_names`), then the
+    natural first frame, the environment plate (for the measured tracks) and the cut-outs.
+    """
+    prepare_item(item, item_dir.parent.parent, keys, "outpaint")
+    plan = design.describe_design(
+        item_dir / "guide" / "guide.mp4",
+        " ".join(t for t in (item.design_caption, item.prompt) if t),
+        item_dir / "design",
+        keys,
+        defects=[f["detail"] for f in item.render_flags if isinstance(f, dict) and "detail" in f],
+    )
+    design.make_references(item_dir / "guide" / "guide_first.png", plan, item_dir / "design", keys)
+    return plan
 
 
 def describe_detail(
@@ -323,6 +348,15 @@ def shape_mapping(detail: dict[str, Any]) -> str:
     )
 
 
+def blender_mapping(detail: dict[str, Any]) -> str:
+    """ "the orange cone is a mandarin; ...": rendered objects that differ from the real ones."""
+    return "; ".join(
+        f"the {o['blender_as']} is {article(o['name'])} {o['name']}"
+        for o in detail["objects"]
+        if o.get("blender_as") and o["name"] and o["blender_as"].lower() != o["name"].lower()
+    )
+
+
 def short_prompt(detail: dict[str, Any], arm: str, n_objects: int = 0) -> str:
     """The round-9 edit prompts: short; Image1 is the natural first frame for ``+img``/``+objs``.
 
@@ -338,6 +372,9 @@ def short_prompt(detail: dict[str, Any], arm: str, n_objects: int = 0) -> str:
                 "Make Video1 look like real camera footage of the scene in Image1: the same "
                 "objects, materials, light and layout as Image1, not a rendering."
             )
+            renamed = blender_mapping(detail)
+            if renamed:  # round 10: rendered shapes become different real objects
+                head += f" The objects in Video1 are the real objects of Image1: {renamed}."
         else:
             head = (
                 "Make Video1 look like real camera footage, not a rendering: real materials, "
@@ -502,14 +539,20 @@ def main() -> None:
     parser.add_argument("--draws", type=int, default=1)
     parser.add_argument("--turn", action="store_true", help="add a correction turn per ok draw")
     parser.add_argument("--describe-only", action="store_true")
+    parser.add_argument("--prepare-only", action="store_true", help="design + first frame only")
     parser.add_argument("--keys-file", default=client.DEFAULT_KEYS_FILE)
+    parser.add_argument("--key-offset", type=int, default=0, help="rotate the key pool (lanes)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     items = sources.load_items(OUTPUTS)
     keys = client.load_keys(args.keys_file)
+    keys = keys[args.key_offset % len(keys) :] + keys[: args.key_offset % len(keys)]
     for key_name in args.items:
         item = items[key_name]
         item_dir = RUN_ROOT / args.run / item.family / item.sample
+        prepare_design(item, item_dir, keys)
+        if args.prepare_only:
+            continue
         if args.describe_only:
             describe_detail(item, item_dir, abstract_guide(item, item_dir), keys)
             continue

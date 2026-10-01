@@ -329,3 +329,39 @@ def test_detailed_short_edit_prompts() -> None:
     objs = detailed.short_prompt(detail, "edit-vbvr+objs", 1)
     assert "the orange circle is an orange ball" in objs and "Image2 is the orange ball" in objs
     assert "literal initial frames" in objs and len(objs.split()) < 200
+
+
+def test_real_object_rule_and_planned_prompt_checks() -> None:
+    from think_gen.omni_photoreal import design, planned
+
+    objects = [
+        {"role": "moves", "real_object": "orange triangular block", "real_look": ""},
+        {"role": "marker", "real_object": "printed spot", "real_look": "flat printed stars"},
+        {"role": "moves", "real_object": "gift box", "real_look": "a cube-shaped wrapped box"},
+        {"role": "moves", "real_object": "two red Lego bricks", "real_look": "shiny plastic"},
+        {"role": "surface", "real_object": "square wooden table", "real_look": ""},
+    ]
+    bad = design.abstract_names({"objects": objects})
+    assert bad == ["orange triangular block ()", "printed spot (flat printed stars)"]
+    marker = {"role": "marker", "rendered_as": "pink star", "count_in_words": "one"}
+    marker.update(where="upper left", real_object="pink coaster")
+    marker["real_look"] = "a round cork coaster dyed pink"
+    text = design.swaps_text([marker])
+    assert text == (
+        "the pink star (upper left) with one pink coaster (a round cork coaster dyed pink)"
+    )
+    assert planned.prompt_leaks("As in the diagram, the ball rolls.") == ["diagram"]
+    assert planned.prompt_leaks("Every object keeps its size, shape and colour.") == []
+    mover = {"role": "moves", "rendered_as": "red circle", "count_in_words": "one"}
+    scenery = {"role": "scenery", "rendered_as": "grey box", "count_in_words": "one"}
+    plan = {"objects": [dict(mover, real_object="apple"), dict(scenery, real_object="book")]}
+    assert planned.mapping_text(plan) == "the red circle -> one apple"
+
+
+def test_end_state_is_inserted_before_the_negatives() -> None:
+    from think_gen.omni_photoreal import planned
+
+    tail = "No scene cuts. Use this image as the starting frame."
+    out = planned.with_end_state(f"[0-2s] A hand slides it. {tail}", "At the end, it rests.")
+    assert out == f"[0-2s] A hand slides it. At the end, it rests. {tail}"
+    assert planned.ARMS[0] == "detail:gen-plan" and len(set(planned.ARMS)) == 4
