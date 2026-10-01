@@ -44,14 +44,32 @@ ARM = "detail:gen-plan"
 ARM_LAST = "detail:gen-plan+last"  # + a natural last frame as Omni's <LAST_FRAME>
 LAST_PROMPT = (
     "Image1 is a real photograph. Image2 is a computer rendering of the same scene from the same "
-    "viewpoint a moment later, after some objects have moved. Make the real photograph of that "
-    "later moment: the same photograph as Image1, with the same camera, framing, place, light, "
-    "background details and the same real objects looking exactly as they do in Image1, except "
-    "that every object that moved now lies where Image2 shows it, at the same size as in Image1. "
-    "Objects that did not move stay exactly where they are in Image1. No new objects, no copies, "
-    "nothing left behind where a moved object used to be."
+    "viewpoint a moment later, after some objects have moved or changed. Make the real photograph "
+    "of that later moment: the same photograph as Image1, with the same camera, framing, place, "
+    "light, background details and the same real objects looking exactly as they do in Image1 "
+    "(same kind, material, colour and size), except that every object that moved now lies where "
+    "Image2 shows it, turned as Image2 shows it, and every object that changed (fell over, mixed, "
+    "filled, lit up, turned, appeared or disappeared) is now in the state Image2 shows, in "
+    "Image1's real look. Objects that did not move or change stay exactly as they are in Image1. "
+    "No new objects, no copies, nothing left behind where a moved object used to be."
 )
 LAST_TAIL = "Use Image1 as the first frame and Image2 as the last frame."
+# Round 11 (2026-09-30): editing the natural first frame to MOVE objects failed often (the image
+# model returned a copy of the first frame, moved a target too, or copied the rendering's look).
+# Restyling the Blender LAST frame with the natural first frame as the look reference puts every
+# object exactly where the rendering ends it and kept every background detail on G-8/00001.
+RESTYLE_PROMPT = (
+    "Image1 is a computer rendering. Image2 is a real photograph of the same scene from the same "
+    "camera, taken a moment EARLIER. Make the real photograph of the moment Image1 shows: it must "
+    "look exactly like Image2 -- the same place, light, surface, every background detail around "
+    "the edges, and the same real objects with exactly the same look, material, colour and size "
+    "as in Image2 -- but every object must be exactly where Image1 has it, turned as Image1 has "
+    "it and in the state Image1 shows. Where an object stood in Image2 but not in Image1, show the "
+    "bare surface. Never copy Image1's look, plain shapes or colours; copy only where things are "
+    "and what state they are in. Keep every printed label, number and mark of Image2 exactly as "
+    "it is and add no new words."
+)
+LAST_METHODS = ("restyle", "restyle", "move", "restyle", "move")
 # Owner, 2026-09-29: "the last frame is wrong in almost all videos" -- test a detailed end state
 # in the prompt (+end), a natural last frame (+last), and both, against the plain plan.
 ARM_END = "detail:gen-plan+end"
@@ -90,6 +108,16 @@ in the frame (each appears exactly once). Words only, no numbers except the seco
 mention diagrams, renderings, shapes, videos or tasks.\
 """
 DURATION_S = 6
+
+
+def duration_for(item: sources.Item) -> int:
+    """Omni clip length for an item: its Blender clip's length plus a second, 5-10 s (round 11).
+
+    A fixed 6 s squeezed the multi-step families (O-31, O-44: 9-10 s) and stretched the 2 s ones.
+    """
+    return int(min(10, max(5, round(item.duration) + 1)))
+
+
 PREPARE_TRIES = 4  # Pro returned 503 "high demand" and dropped connections (2026-09-29 21:00)
 CALL_TIMEOUT_S = 480.0  # WorldReasonBench: a call still pending after this is a stall
 
@@ -210,7 +238,9 @@ def make_first_frame(item: sources.Item, item_dir: Path, keys: list[client.Key])
     return refs["natural_first"]
 
 
-def make_end_state(item: sources.Item, item_dir: Path, keys: list[client.Key]) -> dict[str, Any]:
+def make_end_state(
+    item: sources.Item, item_dir: Path, keys: list[client.Key], dur: int = DURATION_S
+) -> dict[str, Any]:
     """The detailed end-state paragraph (``plan/end_state.json``, cached; a text call, so it is
     resent on the next key when it fails)."""
     cache = item_dir / "plan" / "end_state.json"
@@ -220,7 +250,7 @@ def make_end_state(item: sources.Item, item_dir: Path, keys: list[client.Key]) -
     text = END_INSTRUCTION.format(
         mapping=mapping_text(plan),
         task=(bench_dir(item) / "prompt.txt").read_text().strip(),
-        reach=DURATION_S - 1,
+        reach=dur - 1,
     )
     media = [
         item_dir / "design" / "natural_first.png",
@@ -248,11 +278,17 @@ def make_end_state(item: sources.Item, item_dir: Path, keys: list[client.Key]) -
 
 
 def with_end_state(prompt: str, end_state: str) -> str:
-    """The planned prompt with the end-state paragraph inserted before its negatives."""
+    """The planned prompt with the end-state paragraph inserted before its negatives.
+
+    Inserted at a sentence boundary: the marker can sit inside a sentence ("There are exactly ...,
+    and no scene cuts"), and splitting there produced "There are At the end ..." (O-32, 10-01).
+    """
     for marker in ("No scene cuts", "no scene cuts", "Use this image as the starting frame."):
         at = prompt.find(marker)
         if at > 0:
-            return f"{prompt[:at].rstrip()} {end_state} {prompt[at:]}"
+            cut = max(prompt.rfind(". ", 0, at), prompt.rfind("] ", 0, at))
+            cut = cut + 2 if cut >= 0 else at
+            return f"{prompt[:cut].rstrip()} {end_state} {prompt[cut:].lstrip()}"
     return f"{prompt.rstrip()} {end_state}"
 
 
@@ -264,9 +300,11 @@ a photograph made as that last frame. The objects to check (as rendered -> as re
 the object resting on them): {markers}.
 Return JSON:
 - problems: every way Image3 is wrong as the real last frame: an object that moved is not where \
-Image2 has it (off by more than about its own width); an object that should not move has moved; \
-an object looks different from how it looks in Image1 (for example it turned into a plain \
-triangle or block, or changed kind or colour); an object from Image1 is missing or appears twice; \
+Image2 has it (off by more than about its own width) or not turned as Image2 has it; an object \
+that changed state (fell, mixed, filled, lit up, turned) is not in the state Image2 shows; an \
+object that should not move or change has; an object looks different from how it looks in Image1 \
+apart from the change Image2 shows (for example it turned into a plain triangle or block, or \
+changed kind or colour); an object from Image1 is missing or appears twice; \
 or the camera, framing, place or background details differ from Image1. Targets or markers that \
 are covered are expected. Rendering-only things in Image2 that Image1 does not have are not \
 expected in Image3.
@@ -298,6 +336,39 @@ def check_last(
     return json.loads(client.output_text(response))
 
 
+def looks_text(plan: dict[str, Any], item_dir: Path) -> str:
+    """Each task object's real look and the written end state, for the last-frame edit.
+
+    Round 11 (2026-09-30): with only "Image2 shows where things end" the image model copied the
+    rendering's look into the last frame (a red yarn ball became a smooth sphere 5 times out of 5,
+    a gift box a plain block) and dropped background items.
+    """
+    looks = "; ".join(
+        f"the {o['real_object']} stays {o['real_look']}"
+        for o in plan["objects"]
+        if o["role"] in ("moves", "changes", "marker") and o.get("real_look")
+    )
+    text = (
+        " Use Image2 only as a map of where things end and what state they end in; never copy "
+        "its look, its plain shapes or its colours. Every background detail of Image1 (every item "
+        "around the edges, every mark on the surface) stays exactly as it is."
+    )
+    if looks:
+        text += f" The objects keep their real look from Image1: {looks}."
+    end = read_json_file(item_dir / "plan" / "end_state.json")
+    if end and end.get("end_state"):
+        text += " " + end["end_state"].replace("At the end, from about", "In this later moment,", 1)
+    return text
+
+
+def read_json_file(path: Path) -> Any:
+    """JSON at ``path`` or None."""
+    try:
+        return json.loads(path.read_text())
+    except (FileNotFoundError, ValueError):
+        return None
+
+
 def make_last_frame(item_dir: Path, keys: list[client.Key]) -> Path:
     """The natural last frame (``design/natural_last.png``, cached): the natural first frame with
     every mover moved to where the Blender last frame has it, layout-checked like the first."""
@@ -308,19 +379,38 @@ def make_last_frame(item_dir: Path, keys: list[client.Key]) -> Path:
     plan = json.loads((out_dir / "design.json").read_text())
     guide_last = out_dir / "guide_last.png"
     checks = []
+    extra = looks_text(plan, item_dir)
+    looks = "; ".join(
+        f"the {o['real_object']} stays {o['real_look']}"
+        for o in plan["objects"]
+        if o["role"] in ("moves", "changes", "marker") and o.get("real_look")
+    )
+    notes = out_dir / "reviewer_last.txt"  # a frame reviewer's request (round 11)
+    note = (
+        " Also: " + notes.read_text().strip()
+        if notes.exists() and notes.read_text().strip()
+        else ""
+    )
     for number in range(LAST_FRAME_TRIES):
         candidate = out_dir / f"natural_last_try{number}.png"
+        method = LAST_METHODS[number % len(LAST_METHODS)]
         if not candidate.exists():
+            if method == "restyle":
+                images = [guide_last, out_dir / "natural_first.png"]
+                prompt = RESTYLE_PROMPT + (
+                    f" The objects keep their real look from Image2: {looks}." if looks else ""
+                )
+            else:
+                images = [out_dir / "natural_first.png", guide_last]
+                prompt = LAST_PROMPT + extra
             design._image(
-                client.image_edit_request(
-                    [out_dir / "natural_first.png", guide_last], LAST_PROMPT, "16:9"
-                ),
+                client.image_edit_request(images, prompt + note, "16:9"),
                 keys[(2 + number) % len(keys)],
                 candidate,
                 (1280, 720),
             )
         check = check_last(out_dir / "natural_first.png", guide_last, candidate, plan, keys[0])
-        checks.append({"file": candidate.name, **check})
+        checks.append({"file": candidate.name, "method": method, **check})
         logger.info("last frame try %d: %s %s", number, check["same_layout"], check["problems"])
         if check["same_layout"]:
             break
@@ -339,7 +429,9 @@ def last_frame_passed(item_dir: Path) -> bool | None:
     return any(c["same_layout"] for c in json.loads(checks_file.read_text()))
 
 
-def make_plan(item: sources.Item, item_dir: Path, keys: list[client.Key]) -> dict[str, Any]:
+def make_plan(
+    item: sources.Item, item_dir: Path, keys: list[client.Key], dur: int = DURATION_S
+) -> dict[str, Any]:
     """Stage 2: the planned prompt (``plan/plan.json``, cached). A text call is safe to resend,
     so a stall or failure moves on to the next key."""
     cache = item_dir / "plan" / "plan.json"
@@ -350,8 +442,8 @@ def make_plan(item: sources.Item, item_dir: Path, keys: list[client.Key]) -> dic
     text = PLAN_INSTRUCTION.format(
         mapping=mapping_text(plan),
         task=(bench_dir(item) / "prompt.txt").read_text().strip(),
-        dur=DURATION_S,
-        reach=DURATION_S - 1,
+        dur=dur,
+        reach=dur - 1,
     )
     media = [
         item_dir / "design" / "natural_first.png",
@@ -388,6 +480,7 @@ def generate(
     plan: dict[str, Any],
     keys: list[client.Key],
     arm: str = ARM,
+    dur: int = DURATION_S,
 ) -> dict[str, Any]:
     """Stage 3: one Omni image-to-video draw in a fresh ``attempt-NN`` folder.
 
@@ -402,9 +495,7 @@ def generate(
     if arm in (ARM_LAST, ARM_BOTH):
         last = item_dir / "design" / "natural_last.png"
         text = text.replace("Use this image as the starting frame.", "").rstrip() + " " + LAST_TAIL
-    body = client.video_generate_request(
-        first, text, last=last, duration_s=DURATION_S, thinking="high"
-    )
+    body = client.video_generate_request(first, text, last=last, duration_s=dur, thinking="high")
     attempt = next_attempt(item_dir)
     attempt.mkdir(parents=True)
     (attempt / "prompt.txt").write_text(text + "\n")

@@ -1,0 +1,105 @@
+# Round 11 — reviewer rubric (VBVR-Natural × Gemini Omni)
+
+You review requests from the round-11 campaign. Each VBVR bench sample is being turned into a
+real-looking video: a natural FIRST photograph and a natural LAST photograph are made from the
+Blender rendering, then Gemini Omni makes the video between them from a planned prompt. There are
+two kinds of request; the `kind` field says which. Open every image path you are given with the
+Read tool and look properly. Write your verdict as valid JSON (Write tool) at `verdict_path`,
+nothing else in the file.
+
+Owner's acceptance rule: similar motion and physically plausible, same outcome as the task; not
+pixel-exact. Real everyday objects (toys, Lego, fruit, books, gift boxes, tools, cups ...), never
+plain geometric shapes; a real, detailed, lived-in background.
+
+## Kind 1 — `frames` (before any Omni spend)
+
+You get `sheet` (six tiles: Blender first / NATURAL FIRST / VBVR abstract first, Blender last /
+NATURAL LAST / VBVR abstract last), the full-size `natural_first` and `natural_last`, the task,
+the object list (`rendered_as` → `real_object`), the setting, the automatic Pro checks and the
+planner's solution.
+
+Approve only if ALL hold:
+
+1. **Same task, same answer.** The natural first frame has every task object of the Blender first
+   frame, the same count, in about the same place (the photo may be framed a little wider). The
+   natural last frame shows the same end state as the Blender last frame / VBVR abstract last:
+   every moved object where it ends, every changed object in its end state, nothing else moved.
+2. **Real objects.** Each task object is a recognisable real thing with its own natural shape and
+   material — not a plain triangle, star, square, block or decal. Targets (outlines, spots, slots)
+   are real too: printed on a mat, cut into a board, a plate, a coaster.
+3. **Sizes fit.** Objects and their targets have matching sizes and shapes (a tool fits its
+   outline, a cookie fits its silhouette, a puck fits its circle). Nothing is grossly enlarged
+   compared with the Blender layout.
+4. **First and last are the same photograph.** Same camera, framing, light, background details,
+   and every object looks the same (kind, colour, material, size) in both, apart from the task's
+   change. No object appears twice, vanishes, or is added in the last frame.
+5. **Detailed natural background.** A real place with real materials and a few real things around
+   the edges; not a plain or empty backdrop. No text or numbers that are not in the task.
+
+Verdict:
+
+```json
+{"item": "G-8/00000", "round": 1, "approve": true, "redo": "", "first_note": "", "last_note": "",
+ "problems": [], "summary": "Real craft table, tools fit outlines, last frame matches."}
+```
+
+If not approved, set `redo` to `"first"`, `"last"` or `"both"` and write the note(s) as one or two
+plain instructions to the image model about exactly what to fix (for example "Make the hammer
+the same size as its yellow outline, about a third smaller." / "The pouch must stay a soft orange
+fabric zip pouch, not a triangle."). Redoing the first frame also remakes the last frame. There
+are at most three review rounds; in a later round reject only for a real problem.
+
+## Kind 2 — `video` (after each Omni attempt)
+
+You get `grid` (12 frames with times), `video_last_frame`, `natural_first` and `natural_last`
+(the frames Omni was given as first and last frame), `blender_last` (the target end state),
+`frames_sheet`, the plan (solution, mechanism, camera, final state), `prompt_used`, `metrics`
+(`start_similarity` / `end_similarity` vs the natural frames — below about 0.8 means the start
+or end drifted; `possible_cuts`), `previous_verdicts` and `attempts_left`.
+
+Check, in order:
+
+1. **Start and end** — frame 0 is the natural first frame; the final frame matches the natural
+   last frame (same arrangement). The end state is right for the task.
+2. **One continuous shot** — no cuts, no re-staging, camera as planned.
+3. **Process** — the task happens in a plausible way: objects are moved by hands or by physics,
+   along sensible paths, in the planned order. Nothing teleports, jumps to the end, slides by
+   itself without a cause, or moves that should not.
+4. **Identity and count** — every object keeps its kind, colour, size and count in EVERY frame:
+   no extra copies appearing and vanishing mid-video, no growing or shrinking, no morphing
+   (translucent discs, blobs, an object turning into another), no new objects or people.
+5. **Realism** — looks like real camera footage; hands look natural. Only severe visual defects.
+
+| score | meaning |
+|---|---|
+| 5 | Right outcome, clean process, no visible defects, looks real |
+| 4 | Right outcome and process; minor cosmetic flaws only |
+| 3 | Right ending but one clear defect mid-video (an extra copy for a moment, an object grows, a brief morph), or a slightly-off ending |
+| 2 | Wrong outcome or broken process (objects left behind, duplicated at the end, cut, re-staged) |
+| 1 | Unusable |
+
+Actions (the controller allows 3 videos per item and keeps the best-scored one):
+
+- `accept` — score ≥ 4.
+- `correct` — a previous-turn edit of this video, only for a small, local, nameable defect
+  (one extra object in one place, one object left a little short). Write `correction`: one or two
+  sentences naming the defect with its time and what it should be, ending "Keep everything else
+  the same." Measured: on a first+last-frame video a correction turn returned nearly the same
+  video (O-36/00000, 2026-09-30), and in WorldReasonBench corrections helped 8 of 46 times against
+  190 of 474 for regenerations — so prefer `regenerate` unless the fix is truly local.
+- `regenerate` — anything else. You may leave `revised_prompt` empty to reuse the prompt (a fresh
+  draw often fixes it), or write a full revised prompt in the same structure as `prompt_used`
+  (single continuous shot, camera, timed beats, mechanism, end state, invariants, negatives) that
+  fixes the specific problem, and end it with "Use Image1 as the first frame and Image2 as the
+  last frame." Keep it under 230 words.
+- If `attempts_left` is 0, still give the honest score; the action is ignored.
+
+```json
+{"item": "G-8/00000", "attempt": 1, "score": 3, "action": "regenerate",
+ "issues": [{"type": "extra_object", "t": "2-3s", "detail": "a second hammer appears and vanishes"}],
+ "correction": "", "revised_prompt": "",
+ "summary": "Right ending with hands, but a second hammer flickers in at 2 s."}
+```
+
+`type` is one of: `start_frame`, `end_frame`, `cut`, `camera`, `process`, `physics`,
+`extra_object`, `missing_object`, `size`, `morph`, `identity`, `realism`, `quality`.

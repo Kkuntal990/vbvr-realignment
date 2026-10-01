@@ -160,7 +160,10 @@ NATURAL_FIRST_PROMPT = (
     "the rendering has them. The surroundings are a real, detailed, "
     "lived-in place, never a plain or empty surface: real materials, natural wear, real light "
     "and soft shadows, with the setting's details filling the picture around the edges; but put "
-    "nothing new on or next to the objects."
+    "nothing new on or next to the objects. The rendering's left and right parts were added to "
+    "widen it and may show seams, stretched strips or repeated objects: the photograph is ONE "
+    "seamless real scene with no seams, strips, blurred bands or repeated objects, and no "
+    "printed words, captions or signs."
 )
 LAYOUT_CHECK = """\
 Image1 is a computer rendering. Image2 is a photograph made from it, in which each rendered \
@@ -402,10 +405,12 @@ def _image(body: dict[str, Any], key: client.Key, path: Path, size: tuple[int, i
     """
     try:
         response, log = client.interact(body, key, timeout=300, attempts=4, base_delay=20)
-    except client.UnknownOutcomeError as exc:
-        if body["model"] == client.FALLBACK_IMAGE_MODEL:
+    except (client.UnknownOutcomeError, client.GoogleApiError) as exc:
+        overloaded = isinstance(exc, client.UnknownOutcomeError) or exc.status in client.RETRYABLE
+        if body["model"] == client.FALLBACK_IMAGE_MODEL or not overloaded:
             raise
-        logger.warning("%s hung (%s); retrying with %s", body["model"], exc, "Nano Banana 2")
+        # also on 503 "high demand" (2026-09-30), not only on a hang
+        logger.warning("%s failed (%s); retrying with %s", body["model"], exc, "Nano Banana 2")
         body = dict(body, model=client.FALLBACK_IMAGE_MODEL)
         response, log = client.interact(body, key, timeout=300, attempts=4, base_delay=20)
     raw = np.frombuffer(client.output_bytes(response, "image", key), np.uint8)
@@ -441,6 +446,9 @@ def make_references(
         )
         if design.get("defects"):
             text += " Do not reproduce these flaws of the rendering: " + " ".join(design["defects"])
+        notes = out_dir / "reviewer_first.txt"  # a frame reviewer's request (round 11)
+        if notes.exists() and notes.read_text().strip():
+            text += " Also: " + notes.read_text().strip()
         # The image model sometimes re-stages the scene (G-5/00000, 2026-09-29: objects enlarged
         # into a row, targets moved), which changes the answer; a layout check keeps the photo
         # on the rendering's places, sizes and counts.
