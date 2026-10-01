@@ -8,7 +8,8 @@ Read tool and look properly. Write your verdict as valid JSON (Write tool) at `v
 nothing else in the file.
 
 Owner's acceptance rule: similar motion and physically plausible, same outcome as the task; not
-pixel-exact. Real everyday objects (toys, Lego, fruit, books, gift boxes, tools, cups ...), never
+pixel-exact. A physical ending beats a non-physical source ending (owner, 2026-09-25): a ball that
+leaves the rendering's frame lands and rests on visible ground instead of vanishing (O-62). Real everyday objects (toys, Lego, fruit, books, gift boxes, tools, cups ...), never
 plain geometric shapes; a real, detailed, lived-in background.
 
 ## Kind 1 — `frames` (before any Omni spend)
@@ -33,7 +34,10 @@ Approve only if ALL hold:
 4. **First and last are the same photograph.** Same camera, framing, light, background details,
    and every object looks the same (kind, colour, material, size) in both, apart from the task's
    change. No object appears twice, vanishes, or is added in the last frame.
-5. **Detailed natural background.** A real place with real materials and a few real things around
+5. **The last frame shows the cause, not just the result.** If the task uses something up
+   (paint taken from a mound, liquid poured from a jar), the last frame must show it reduced or
+   marked; a source left untouched makes Omni conjure the result out of nowhere (O-2, 10-01).
+6. **Detailed natural background.** A real place with real materials and a few real things around
    the edges; not a plain or empty backdrop. No text or numbers that are not in the task.
 
 Verdict:
@@ -92,10 +96,21 @@ Actions (the controller allows 3 videos per item and keeps the best-scored one):
   (single continuous shot, camera, timed beats, mechanism, end state, invariants, negatives) that
   fixes the specific problem, and end it with "Use Image1 as the first frame and Image2 as the
   last frame." Keep it under 230 words.
+- In a revised prompt, name each move explicitly (which object, from where to where, in what
+  order) and forbid the exact defect you saw. Measured on the first videos (2026-10-01): Omni
+  reaches the right ending but cheats on the way — sliding-box puzzles relabel numbers or add a
+  box instead of sliding ("a box is never lifted, added or relabelled; the hand always enters
+  empty"), coasters or tiles fade in instead of being placed ("each one is carried in by a hand
+  and set down; nothing fades in"), a second ball replays the run ("there is exactly one ball in
+  every frame"). Read the earlier frame verdict in the item's review folder: its summary may
+  correct the planner's solution (e.g. which tiles rotate), and the revised prompt must follow it.
 - If `attempts_left` is 0, still give the honest score; the action is ignored.
 
+Also write `best_attempt`: the number of the best video of this item so far, this one included
+(it breaks ties between equal scores).
+
 ```json
-{"item": "G-8/00000", "attempt": 1, "score": 3, "action": "regenerate",
+{"item": "G-8/00000", "attempt": 1, "score": 3, "action": "regenerate", "best_attempt": 1,
  "issues": [{"type": "extra_object", "t": "2-3s", "detail": "a second hammer appears and vanishes"}],
  "correction": "", "revised_prompt": "",
  "summary": "Right ending with hands, but a second hammer flickers in at 2 s."}

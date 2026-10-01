@@ -423,6 +423,31 @@ def _image(body: dict[str, Any], key: client.Key, path: Path, size: tuple[int, i
     return path
 
 
+SEAM_WORDS = ("seam", "collage", "strip", "panel", "stitched", "band")
+SQUARE_NOTE = (
+    " The rendering shows only the middle of the scene: extend the same real place naturally to "
+    "the left and right to fill the wide picture, keeping every object of the rendering exactly "
+    "where it is in the middle."
+)
+
+
+def square_source(guide_frame: Path, out_dir: Path, notes: str) -> Path:
+    """The unpadded square middle of a guide frame when a reviewer flagged seams (round 11).
+
+    The guide pads the square Blender frame to 16:9 with generated side strips; the image model
+    copied them as seams and repeated objects (O-24, O-32, two review rounds in a row). From the
+    square alone it extends the real scene itself.
+    """
+    if not any(w in notes.lower() for w in SEAM_WORDS):
+        return guide_frame
+    spec = json.loads((guide_frame.parent.parent / "guide" / "guide.json").read_text())
+    x, y, w, h = spec["content_box"]
+    image = cv2.imread(str(guide_frame))
+    out = out_dir / f"{guide_frame.stem}_square.png"
+    cv2.imwrite(str(out), image[y : y + h, x : x + w])
+    return out
+
+
 def make_references(
     guide_first: Path,
     design: dict[str, Any],
@@ -447,8 +472,12 @@ def make_references(
         if design.get("defects"):
             text += " Do not reproduce these flaws of the rendering: " + " ".join(design["defects"])
         notes = out_dir / "reviewer_first.txt"  # a frame reviewer's request (round 11)
-        if notes.exists() and notes.read_text().strip():
-            text += " Also: " + notes.read_text().strip()
+        note_text = notes.read_text().strip() if notes.exists() else ""
+        if note_text:
+            text += " Also: " + note_text
+        source = square_source(guide_first, out_dir, note_text)
+        if source != guide_first:
+            text += SQUARE_NOTE
         # The image model sometimes re-stages the scene (G-5/00000, 2026-09-29: objects enlarged
         # into a row, targets moved), which changes the answer; a layout check keeps the photo
         # on the rendering's places, sizes and counts.
@@ -457,7 +486,7 @@ def make_references(
             candidate = out_dir / f"natural_first_try{number}.png"
             if not candidate.exists():
                 _image(
-                    client.image_edit_request(guide_first, text, "16:9"),
+                    client.image_edit_request(source, text, "16:9"),
                     keys[(1 + number) % len(keys)],
                     candidate,
                     size,

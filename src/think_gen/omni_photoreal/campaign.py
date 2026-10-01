@@ -509,10 +509,17 @@ class Campaign:
         """Best-scored attempt (ties go to the later one), or no video with a reason."""
         d = self.dir(item)
         best = None
+        verdicts = {}
         for n in range(1, MAX_ATTEMPTS + 1):
             v = read_json(d / "review" / f"a{n}.verdict.json")
-            if v and (best is None or v.get("score", 0) >= best[1]):
-                best = (n, v.get("score", 0), v.get("summary", ""))
+            if v:
+                verdicts[n] = v
+                if best is None or v.get("score", 0) >= best[1]:
+                    best = (n, v.get("score", 0), v.get("summary", ""))
+        if best and verdicts:  # a tie goes to the attempt the last reviewer named best
+            hint = verdicts[max(verdicts)].get("best_attempt")
+            if hint in verdicts and verdicts[hint].get("score", 0) == best[1]:
+                best = (hint, best[1], verdicts[hint].get("summary", ""))
         if best is None:
             write_json(d / "final.json", {"status": "no_video", "reason": reason})
             self.events.emit("FINAL", item=item.key, attempt=0, score=0, reason=reason)

@@ -396,7 +396,15 @@ def make_last_frame(item_dir: Path, keys: list[client.Key]) -> Path:
         method = LAST_METHODS[number % len(LAST_METHODS)]
         if not candidate.exists():
             if method == "restyle":
-                images = [guide_last, out_dir / "natural_first.png"]
+                seam_notes = " ".join(
+                    (out_dir / n).read_text()
+                    for n in ("reviewer_first.txt", "reviewer_last.txt")
+                    if (out_dir / n).exists()
+                )
+                images = [
+                    design.square_source(guide_last, out_dir, seam_notes),
+                    out_dir / "natural_first.png",
+                ]
                 prompt = RESTYLE_PROMPT + (
                     f" The objects keep their real look from Image2: {looks}." if looks else ""
                 )
