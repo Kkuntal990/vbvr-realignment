@@ -71,6 +71,12 @@ def main() -> None:
         thumb(d / "design" / "natural_first.png", media / f"{slug}_first.jpg")
         thumb(d / "design" / "natural_last.png", media / f"{slug}_last.jpg")
         verdict = json.loads((d / "review" / f"a{n}.verdict.json").read_text())
+        tags = []
+        if (d / "design" / "composite.json").exists():
+            tags.append("composed frames")
+        if (d / "final.r11.json").exists():
+            tags.append("extra draws")
+        verdict["_tags"] = tags
         cards.append((item, tier, f, verdict))
 
     def card(item: str, tier: str | None, f: dict, v: dict | None) -> str:
@@ -80,7 +86,7 @@ def main() -> None:
                     f'<p class="why">No video: {html.escape(f.get("reason", ""))}</p></article>')  # fmt: skip
         tries = f["attempt"]
         return f"""<article class="card {tier}" data-tier="{tier}">
-  <div class="head"><h3>{item}</h3><span class="score s{f['score']}">{f['score']}/5</span></div>
+  <div class="head"><h3>{item}{"".join(f' <span class="tag">{t}</span>' for t in v.get("_tags", []))}</h3><span class="score s{f['score']}">{f['score']}/5</span></div>
   <video src="media/{slug}.mp4" controls muted loop playsinline preload="metadata"></video>
   <div class="cap"><span>Blender reference</span><span>Omni video (attempt {tries})</span></div>
   <p class="sum">{html.escape(v.get('summary', ''))}</p>
@@ -125,6 +131,7 @@ h3{margin:0;font-size:15px}.score{font-weight:600;border-radius:6px;padding:2px 
 .s2,.s1,.s0{background:var(--bad-s);color:var(--bad)}
 video{width:100%;max-width:100%;aspect-ratio:32/9;background:#000;border-radius:6px}
 .cap{display:grid;grid-template-columns:1fr 1fr;color:var(--muted);font-size:12px;text-align:center}
+.tag{font-size:11px;font-weight:500;color:var(--acc);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .sum{margin:0;color:var(--ink)}.why{margin:0;color:var(--muted)}
 .ph{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.ph img{width:100%;border-radius:4px}
 details summary{cursor:pointer;color:var(--muted);font-size:13px}
@@ -132,7 +139,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 <div class="wrap">
   <header style="display:grid;gap:8px">
     <h1>VBVR Natural Videos</h1>
-    <p class="lede">Round 11: one video per VBVR bench sample, made by Gemini Omni from a natural first photograph and a natural last photograph (real everyday objects, detailed backgrounds) with a planned prompt. Each frame pair and each video was checked by a reviewer; a sample gets up to three Omni attempts and the best-scored one is shown. Scores: 4–5 accepted, 3 right ending with one visible flaw, 1–2 failed. The Blender reference plays on the left.</p>
+    <p class="lede">Round 11: one video per VBVR bench sample, made by Gemini Omni from a natural first photograph and a natural last photograph (real everyday objects, detailed backgrounds) with a planned prompt. Each frame pair and each video was checked by a reviewer; a sample gets up to three Omni attempts and the best-scored one is shown. Scores: 4–5 accepted, 3 right ending with one visible flaw, 1–2 failed. The Blender reference plays on the left. Fixes after the first pass (owner, 2026-10-01): samples with one flaw got up to two more Omni draws with reviewer-written prompts ("extra draws"), and samples whose image-model frames were rejected three times got <em>composed</em> frames — the first photograph's own objects cut out and moved to their end pose, so sizes and the rest of the scene cannot change ("composed frames").</p>
   </header>
   <div class="stats"><span class="stat"><b>__ACCEPTED__</b>accepted</span><span class="stat"><b>__FLAWED__</b>one flaw</span><span class="stat"><b>__FAILED__</b>failed or no video</span><span class="stat"><b>__OPEN__</b>still in progress</span><span class="stat"><b>__TOTAL__</b>samples</span></div>
   <div class="filters" role="group" aria-label="Filter">

@@ -559,3 +559,42 @@ accepted, no code). (2) Deterministic last frames for rigid moves — paste the 
 the Blender end positions — to clear the size/count frame failures. (3) Intermediate natural
 keyframes, one short clip per step, for the multi-step families (O-47, O-44, O-49, O-31, O-2, O-75).
 Picks page: artifact EKSk1gKhrjWUNxFKZFHYp6 v4 (`scripts/omni_photoreal/r11_page.py`).
+
+## 2026-10-01 — Round 11 fixes: more draws (step 1) and composed frames (step 2)
+
+Owner ask: "how do we fix the videos which failed or have some flaw?" → "let's do 1 and 2".
+**Result: 50 → 68 of 100 accepted; every sample now has a video** (16 score 3, 16 score ≤2, 0 no
+video). Commits 22a3343 (code), this entry; picks page EKSk1gKhrjWUNxFKZFHYp6 v6 (tags "extra
+draws" / "composed frames").
+
+**Step 1 — two more draws for the 18 score-3 samples** (`--max-attempts 5`; draw 4's prompt written
+per item from all three earlier verdicts, `review/reopen-prompt.txt`): **6 of 18 accepted**
+(G-273/00004, O-24/00001, O-32/00004, O-46/00001, O-6/00001, O-75/00003), 11 stay 3, and O-31/00003
+dropped to 2 — its planner had the eating order wrong, so attempt 1's 3 was rescored 2
+(`score_before_order_fix` kept). The measured 38% lift from one more draw became 33% over two.
+Defects that repeat on every draw did not move: O-44 elbows bend like soft tubing, O-2 paint
+snaps to a smooth fill, O-53's hour hand stretches 10–12%, O-75 bubbles, G-194/00002's small hoop
+shrinks (the shrink is in its approved last frame).
+
+**Step 2 — composed frames for the 19 samples whose frames were rejected three times**
+(`src/think_gen/omni_photoreal/composed.py`, guide `docs/omni-composed-frames.md`): each object
+cut out of the natural first photograph with its shadow (difference to a Nano Banana removal
+plate), pasted at its end pose (rigid pose measured on the Blender guide by rotated masked
+template matching), the hole filled from the plate with a smooth tone correction. Four Claude
+agents wrote the per-item specs (rigid moves; merges of the good part of the old last frame;
+coloured-light pools; targets repainted from the object's own outline; new first photos via
+`refirst` for O-32/O-62). **All 19 frame pairs approved in round 4 (O-16/00003 in round 5 after
+the green coaster became a colour filter); 12 of 19 accepted videos** (G-194/00001, G-25/00001,
+G-25/00002, O-6/00000, O-6/00003, O-16/00000, O-16/00001, O-18/00003, O-19/00003 (score 5),
+O-24/00004, O-32/00000, O-62/00002), 5 at 3, 2 at 2.
+
+Lessons: (1) composition fixes the frames by construction (sizes measured equal before/after);
+(2) the planner and end-state writer read only the Blender clip, so a composed ending that
+deliberately differs (ball resting on the ground, both spotlights kept, coasters stacked) got
+contradicting prompts ("the spotlights merge into one unit") — they now also see the composed
+last frame; (3) design.json object names drift from the photograph (a set square still called a
+"sailboat") and must be fixed before planning; (4) `square_source` matched "strip" inside
+"stripe" and silently cropped O-32's photo — now whole words; (5) Omni still fakes physics on
+falls (O-62 balls rise 5–8 m too high or fall 3x too fast) and on rigid turns (O-44 elbows);
+(6) the local disk ran down to 0.4 GB from reviewers' extracted frames — reviewers now pipe
+frames into memory.
