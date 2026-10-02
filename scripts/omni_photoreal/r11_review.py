@@ -6,6 +6,7 @@ Usage:
     python scripts/omni_photoreal/r11_review.py claim --max 6 --batch b001   # prints JSON list
     python scripts/omni_photoreal/r11_review.py release --older-than 60      # free stale claims
     python scripts/omni_photoreal/r11_review.py status
+    python scripts/omni_photoreal/r11_review.py reopen G-194/00002 O-6/00001   # more draws
 """
 
 import argparse
@@ -43,6 +44,9 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("release")
     r.add_argument("--older-than", type=float, default=60, help="minutes")
     sub.add_parser("status")
+    o = sub.add_parser("reopen", help="move final.json aside (to final.<tag>.json) for more draws")
+    o.add_argument("items", nargs="+")
+    o.add_argument("--tag", default="r11")
     args = parser.parse_args(argv)
 
     if args.cmd == "claim":
@@ -58,6 +62,14 @@ def main(argv: list[str] | None = None) -> int:
                 {"kind": data["kind"], "request": str(req), "verdict_path": data["verdict_path"]}
             )
         print(json.dumps(out, indent=1))
+    elif args.cmd == "reopen":
+        for key in args.items:
+            final = ROOT / args.run / key / "final.json"
+            if not final.exists():
+                print(f"{key}: no final.json, skipped")
+                continue
+            final.rename(final.with_name(f"final.{args.tag}.json"))
+            print(f"{key}: reopened")
     elif args.cmd == "release":
         freed = 0
         for req in pending(args.run):

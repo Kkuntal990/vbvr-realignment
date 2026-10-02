@@ -82,7 +82,8 @@ Check, in order:
 | 2 | Wrong outcome or broken process (objects left behind, duplicated at the end, cut, re-staged) |
 | 1 | Unusable |
 
-Actions (the controller allows 3 videos per item and keeps the best-scored one):
+Actions (the controller allows 3 videos per item, 5 for items reopened for more draws —
+`attempts_left` says how many remain — and keeps the best-scored one):
 
 - `accept` — score ≥ 4.
 - `correct` — a previous-turn edit of this video, only for a small, local, nameable defect

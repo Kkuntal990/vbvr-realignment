@@ -438,7 +438,9 @@ def square_source(guide_frame: Path, out_dir: Path, notes: str) -> Path:
     copied them as seams and repeated objects (O-24, O-32, two review rounds in a row). From the
     square alone it extends the real scene itself.
     """
-    if not any(w in notes.lower() for w in SEAM_WORDS):
+    # whole words only: "stripe" matched "strip" and silently cropped O-32's photo (10-01)
+    words = set(re.findall(r"[a-z]+", notes.lower()))
+    if not any(w in words or w + "s" in words for w in SEAM_WORDS):
         return guide_frame
     spec = json.loads((guide_frame.parent.parent / "guide" / "guide.json").read_text())
     x, y, w, h = spec["content_box"]

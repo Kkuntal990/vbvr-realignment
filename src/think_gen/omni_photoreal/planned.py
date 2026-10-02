@@ -107,6 +107,21 @@ objects never moved and still lie where they started, and the exact count of eac
 in the frame (each appears exactly once). Words only, no numbers except the seconds; never \
 mention diagrams, renderings, shapes, videos or tasks.\
 """
+# A composed last frame (``composed.py``) deliberately differs from the rendering's end where the
+# rendering is unphysical or the reviewer asked (O-62: the ball rests on the ground instead of
+# leaving the frame; O-16: both spotlights stay). The planner and the end-state writer read only
+# the rendering, so their prompts contradicted the frame Omni must end on (O-16 attempt 1,
+# 2026-10-01: "the spotlights merge into one unit"); they now also see the composed photograph.
+PLAN_COMPOSED_NOTE = (
+    "\n\nImage2 is the exact LAST frame of the video: the same photograph after the task. The "
+    "video must end exactly on Image2. Where Image2 differs from the end of the videos (an object "
+    "the rendering lets leave the frame rests on the ground instead, objects the rendering merges "
+    "or removes stay as Image2 shows them), Image2 is right: plan the motion that leads to Image2."
+)
+END_COMPOSED_NOTE = (
+    "\n\nImage3 is the exact last frame of the real video, a photograph. Where Image3 differs from "
+    "Image2, Image3 is right: describe Image3."
+)
 DURATION_S = 6
 
 
@@ -257,6 +272,9 @@ def make_end_state(
         item_dir / "design" / "guide_last.png",
         abstract_guide(item, item_dir),
     ]
+    if composed_last(item_dir):
+        media.append(item_dir / "design" / "natural_last.png")
+        text += END_COMPOSED_NOTE
     body = client.json_request(media, text, END_SCHEMA)
     errors: list[str] = []
     for key in keys:
@@ -430,11 +448,20 @@ def make_last_frame(item_dir: Path, keys: list[client.Key]) -> Path:
 
 
 def last_frame_passed(item_dir: Path) -> bool | None:
-    """Did the chosen natural last frame pass its check (None when unknown)?"""
+    """Did the chosen natural last frame pass its check (None when unknown)? A composed last
+    frame (``composed.py``: the first photograph's own objects moved) is final by construction;
+    the frame reviewer judges it."""
+    if (item_dir / "design" / "composite.json").exists():
+        return True
     checks_file = item_dir / "design" / "natural_last_checks.json"
     if not checks_file.exists():
         return None
     return any(c["same_layout"] for c in json.loads(checks_file.read_text()))
+
+
+def composed_last(item_dir: Path) -> bool:
+    """Is the natural last frame a composed one (``composed.py``)?"""
+    return (item_dir / "design" / "composite.json").exists()
 
 
 def make_plan(
@@ -458,6 +485,9 @@ def make_plan(
         abstract_guide(item, item_dir),
         item_dir / "guide" / "guide.mp4",
     ]
+    if composed_last(item_dir):
+        media.append(item_dir / "design" / "natural_last.png")
+        text += PLAN_COMPOSED_NOTE
     body = client.json_request(media, text, PLAN_SCHEMA)
     errors: list[str] = []
     for key in keys:

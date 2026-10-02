@@ -16,8 +16,12 @@ stopped and restarted at any time (the WorldReasonBench campaign's design):
 3. **Omni** -- image-to-video from the first + last photographs and the planned prompt with the
    end state (the "both" arm: 63 of 64 right endings in round 10 when the last frame passed).
 4. **video review** -- a Claude reviewer scores the video and accepts it, asks for a previous-turn
-   correction (``previous_interaction_id``) or a regeneration; at most ``MAX_ATTEMPTS`` videos,
-   the best-scored is the item's final video.
+   correction (``previous_interaction_id``) or a regeneration; at most ``--max-attempts`` videos
+   (3 by default), the best-scored is the item's final video.
+
+Reopening (owner, 2026-10-01: more draws for the score-3 items): move an item's ``final.json``
+aside, write the next prompt to ``review/reopen-prompt.txt``, and run with ``--items`` and a
+higher ``--max-attempts``; its frames and earlier attempts are kept.
 
 Omni health: each call is cut at ``CALL_TIMEOUT_S`` and moved to the next key; after
 ``PAUSE_AFTER`` failed calls in a row all Omni work pauses (15 -> 30 -> 60 min) and resumes.
@@ -259,6 +263,8 @@ class Campaign:
         self.prep_pool = concurrent.futures.ThreadPoolExecutor(args.prep_workers)
         self.omni_pool = concurrent.futures.ThreadPoolExecutor(args.omni_workers)
         self.last_queue_emit = 0.0
+        self.max_attempts = args.max_attempts
+        self.max_frame_rounds = args.max_frame_rounds
 
     def dir(self, item: sources.Item) -> Path:
         """Item directory."""
@@ -365,6 +371,7 @@ class Campaign:
             ],
             "setting": design_file.get("setting"),
             "auto_check_last_passed": bool(planned.last_frame_passed(d)),
+            "composed": read_json(d / "design" / "composite.json"),
             "auto_checks": {
                 "first": read_json(d / "design" / "natural_first_checks.json"),
                 "last": read_json(d / "design" / "natural_last_checks.json"),
@@ -499,7 +506,7 @@ class Campaign:
                 video, d / "design" / "natural_first.png", d / "design" / "natural_last.png"
             ),
             "previous_verdicts": [read_json(rdir / f"a{k}.verdict.json") for k in range(1, n)],
-            "attempts_left": MAX_ATTEMPTS - n,
+            "attempts_left": self.max_attempts - n,
             "verdict_path": str(rdir / f"a{n}.verdict.json"),
         }
         write_json(rdir / f"a{n}.request.json", request)
@@ -510,7 +517,7 @@ class Campaign:
         d = self.dir(item)
         best = None
         verdicts = {}
-        for n in range(1, MAX_ATTEMPTS + 1):
+        for n in range(1, self.max_attempts + 1):
             v = read_json(d / "review" / f"a{n}.verdict.json")
             if v:
                 verdicts[n] = v
@@ -537,7 +544,7 @@ class Campaign:
     def attempts(self, d: Path) -> list[dict[str, Any]]:
         """Attempt records that produced a video, in order."""
         out = []
-        for n in range(1, MAX_ATTEMPTS + 1):
+        for n in range(1, self.max_attempts + 1):
             rec = read_json(d / "attempts" / f"a{n}.json")
             if rec and rec.get("status") == "ok":
                 out.append(rec)
@@ -565,7 +572,7 @@ class Campaign:
             verdict = read_json(rdir / f"frames-r{rnd}.verdict.json") or {}
             if verdict.get("approve"):
                 break
-            if rnd >= MAX_FRAME_ROUNDS:
+            if rnd >= self.max_frame_rounds:
                 self.finalize(item, "frames_rejected")
                 return None
             if not (rdir / f"frames-r{rnd}.applied").exists():
@@ -592,12 +599,17 @@ class Campaign:
         if not verdict:
             return None  # waiting for the video reviewer
         action = verdict.get("action")
-        if action == "accept" or n >= MAX_ATTEMPTS:
+        if action == "accept" or n >= self.max_attempts:
             self.finalize(item, "accepted" if action == "accept" else "max_attempts")
             return None
         if action == "correct" and verdict.get("correction") and last.get("interaction_id"):
             return ("attempt", (n + 1, "correct", verdict["correction"], last))
-        prompt = verdict.get("revised_prompt") or self.omni_prompt(d)
+        reopen = d / "review" / "reopen-prompt.txt"
+        prompt = (
+            verdict.get("revised_prompt")
+            or (reopen.read_text().strip() if reopen.exists() else "")
+            or self.omni_prompt(d)
+        )
         if planned.LAST_TAIL not in prompt:
             prompt = f"{prompt.rstrip()} {planned.LAST_TAIL}"
         return ("attempt", (n + 1, "regenerate", prompt, None))
@@ -701,7 +713,10 @@ def main() -> None:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--run", required=True)
-    parser.add_argument("--families", nargs="+", required=True)
+    parser.add_argument("--families", nargs="+", default=[])
+    parser.add_argument("--items", nargs="+", default=[], help="F/S keys instead of families")
+    parser.add_argument("--max-attempts", type=int, default=MAX_ATTEMPTS)
+    parser.add_argument("--max-frame-rounds", type=int, default=MAX_FRAME_ROUNDS)
     parser.add_argument(
         "--samples", nargs="+", default=["00000", "00001", "00002", "00003", "00004"]
     )
@@ -717,7 +732,10 @@ def main() -> None:
         handlers=[logging.FileHandler(root / "campaign.log"), logging.StreamHandler()],
     )
     all_items = sources.load_items(OUTPUTS)
-    items = [all_items[f"{f}/{s}"] for f in args.families for s in args.samples]
+    keys = args.items or [f"{f}/{s}" for f in args.families for s in args.samples]
+    if not keys:
+        parser.error("give --families or --items")
+    items = [all_items[k] for k in keys]
     Campaign(items, args).run()
 
 
