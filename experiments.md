@@ -492,3 +492,70 @@ of 20 and are the most real, versus 2 of 10 in round 8; their failure is still t
 (extra or off-place) and dropped scenery. (5) Every sample now has at least one right option-2
 draw, including 00003 (5 right draws). (6) Exact counts in the prompt did not stop duplicates on
 their own (00002 +short, 00004 +img). Review page v14 (`g5r9`, no posters).
+
+## 2026-09-29/30 — Round 10: planned image-to-video with real objects, and the end-state experiment
+
+Owner ask: Gemini 3.1 Pro (not Flash) for all planning; convert the Blender first frame into a natural
+photograph (real everyday objects instead of shapes, detailed background), have Pro plan a single-shot
+timecoded prompt from the photo plus the VBVR abstract clip and the Blender clip, then Omni
+image-to-video (the WorldReasonBench recipe). Then, because the endings were wrong: test a detailed
+end-state paragraph in the prompt, a natural LAST frame given to Omni, and both. Run `real5-r10`
+(5 families x 5 samples). Code `src/think_gen/omni_photoreal/planned.py` (`--arm`), commit da1aec6.
+
+| arm | right ending |
+|---|---|
+| plain plan (first frame + prompt) | 5/39 |
+| + end-state paragraph | about the same as plain (3/16 vs 2/16 on the first 8 items) |
+| + natural last frame (when the Pro last-frame check passed) | 63/64 |
+
+**Findings.** (1) The natural last frame is what fixes the ending; prompt text alone barely helps.
+(2) With a last frame Omni reaches the ending but sometimes cheats on the way (extra crates appear and
+vanish, a translucent disc morphs). (3) The last frame must be made by RESTYLING the Blender last
+frame with the natural first frame as the look reference; asking Nano Banana Pro to "move" objects
+in the natural first frame copied the render look, returned copies or moved the targets (G-8/00002:
+move 0/5, restyle passed first try). (4) Gemini Pro "hangs" (10 min on 4 of 5 keys) were 1024 px PNG
+payloads; `client.json_request` now sends <=768 px JPEGs. (5) G-24 owner feedback: objects did not
+fit their outlines — the first-frame prompt and the layout check now require outlines that fit.
+
+## 2026-09-30/10-01 — Round 11: 20 families x 5 samples with the round-10 recipe, Claude reviewers
+
+Owner ask: only the best method (natural first + last photo + planned prompt), 20 more families,
+a reviewer on the first and last frames before Omni and on every video, up to 3 videos per sample,
+wait and retry when Omni fails. Run `real20-r11` (G-8 G-25 G-194 G-273 O-2 O-6 O-16 O-18 O-19 O-21
+O-24 O-31 O-32 O-44 O-46 O-47 O-49 O-53 O-62 O-75), controller
+`src/think_gen/omni_photoreal/campaign.py`, reviewer claims `scripts/omni_photoreal/r11_review.py`,
+rubric `docs/omni-r11-review-rubric.md`; commits 2506c48, f6b744d. 2026-09-30 18:26 → 10-01 16:59.
+
+**Result: 50 of 100 accepted (score 4–5), 18 with one flaw (score 3), 13 failed videos (score 2),
+19 with no video (frames rejected three times).** 184 videos reviewed; mean final score 3.54 over the
+81 samples with a video. Final scores: 5 x7, 4 x43, 3 x18, 2 x13.
+
+| family | accepted of 5 | family | accepted of 5 |
+|---|---|---|---|
+| G-8, O-21 | 5 | O-31, O-32, O-62, O-75 | 2 |
+| G-273, O-18, O-53 | 4 | O-6, O-47 | 1 |
+| G-194, G-25, O-19, O-24, O-46, O-49 | 3 | O-2, O-16, O-44 | 0 |
+
+- **Frames gate.** Approved in round 1: 27; round 2: 31; round 3: 23; rejected after 3 rounds: 19
+  (O-16 x4, O-6 x3, O-62 x3, G-25 x2, O-32 x2, G-194, O-18, O-19, O-24, O-44). Causes: objects
+  growing or shrinking between first and last frame, objects added or lost in the last frame,
+  wrong optical angles (O-18/O-19), outline orientation or size not matching the tool (G-25, O-6),
+  `square_source` zooming or restaging (O-32), mast scale or labels lost (O-62).
+- **Videos.** 19 accepted on the first draw; 103 follow-ups, all regenerations (reviewers never chose
+  a correction turn), 31 of them reached 4+. A further draw lifts a best-so-far 3 to 4+ 38% of the
+  time (16/42) and a 2 to 4+ 25% (14/56).
+- **Where videos fail (reviewer issue types).** Omni reaches the pinned ending but fakes the middle:
+  O-2 paint appears without being mixed (process x34), O-44 pipes bend instead of tiles rotating
+  (morph x20), O-47 numbers relabel instead of boxes sliding (identity x19, extra x14), O-75 bubbles
+  in a sealed system (physics x16), O-31 wrong eating order and phantom balls, O-49 coasters pop in,
+  O-46 toys pushed by other toys or carried in as a second copy.
+- **Operational.** 2 Omni health pauses, 1152 prep waits on 503 "high demand" (Nano Banana 2
+  fallback added), one reviewer batch lost to a network outage and redispatched. Ties between equal
+  scores now go to the reviewer's `best_attempt` (re-picked O-44/00004, O-47/00004, O-75/00002).
+  A last frame that leaves a used-up source untouched makes Omni conjure the result (O-2): rubric rule.
+
+**Next (proposed, not run).** (1) Two more draws for the 18 score-3 samples (expected ~10 more
+accepted, no code). (2) Deterministic last frames for rigid moves — paste the first-photo objects at
+the Blender end positions — to clear the size/count frame failures. (3) Intermediate natural
+keyframes, one short clip per step, for the multi-step families (O-47, O-44, O-49, O-31, O-2, O-75).
+Picks page: artifact EKSk1gKhrjWUNxFKZFHYp6 v4 (`scripts/omni_photoreal/r11_page.py`).
