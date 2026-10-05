@@ -304,7 +304,10 @@ def _post_once(body: dict[str, Any], key: Key, timeout: float) -> dict[str, Any]
     except urllib.error.HTTPError as exc:
         text = exc.read().decode(errors="replace").replace(key.secret, "[REDACTED]")
         try:
-            error = json.loads(text).get("error", {})
+            parsed = json.loads(text)
+            if isinstance(parsed, list):  # a 401 body is a one-element list (key-05, 2026-10-02)
+                parsed = parsed[0] if parsed and isinstance(parsed[0], dict) else {}
+            error = parsed.get("error", {}) if isinstance(parsed, dict) else {}
         except ValueError:
             error = {}
         message = str(error.get("message", text))[:500]

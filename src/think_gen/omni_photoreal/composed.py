@@ -192,7 +192,9 @@ class Scene:
 def transform(op: dict[str, Any], pivot: tuple[float, float]) -> np.ndarray:
     """2x3 affine of a move/paint op: rotate about the pivot, then translate."""
     centre = tuple(op.get("pivot") or pivot)
-    matrix = cv2.getRotationMatrix2D(centre, float(op.get("angle", 0.0)), 1.0)
+    matrix = cv2.getRotationMatrix2D(
+        centre, float(op.get("angle", 0.0)), float(op.get("scale", 1.0))
+    )
     matrix[:, 2] += (float(op.get("dx", 0.0)), float(op.get("dy", 0.0)))
     return matrix
 
@@ -497,13 +499,20 @@ def stage_plates(d: Path, keys: list[client.Key]) -> Path:
     return out
 
 
-def stage_suggest(d: Path) -> dict[str, Any]:
+def guide_frame(d: Path, t: float) -> np.ndarray:
+    """The Blender guide video's frame at ``t`` seconds."""
+    frames = prepare.read_frames(d / "guide" / "guide.mp4")
+    return frames[min(len(frames) - 1, max(0, int(round(t * prepare.OUT_FPS))))]
+
+
+def stage_suggest(d: Path, at: float | None = None) -> dict[str, Any]:
     """Blender poses of every object (``composite_suggest.json``) and an overlay of the moved
-    masks on the Blender last frame (``composite_suggest.jpg``)."""
+    masks on the Blender last frame (``composite_suggest.jpg``); with ``at``, the poses at that
+    time of the guide video (``composite_suggest_t<at>.json``/``.jpg``), for step keyframes."""
     spec = read_spec(d)
     scene = Scene(d, spec)
     first = load(d / "design" / "guide_first.png")
-    last = load(d / "design" / "guide_last.png")
+    last = load(d / "design" / "guide_last.png") if at is None else guide_frame(d, at)
     poses = {}
     shown = last.copy()
     for n, (key, mask) in enumerate(scene.masks.items()):
@@ -517,8 +526,9 @@ def stage_suggest(d: Path) -> dict[str, Any]:
         start, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL,
                                     cv2.CHAIN_APPROX_SIMPLE)  # fmt: skip
         cv2.drawContours(shown, start, -1, (200, 200, 200), 1)
-    (d / "design" / "composite_suggest.json").write_text(json.dumps(poses, indent=1))
-    cv2.imwrite(str(d / "design" / "composite_suggest.jpg"), shown, [cv2.IMWRITE_JPEG_QUALITY, 88])
+    stem = "composite_suggest" if at is None else f"composite_suggest_t{at:g}"
+    (d / "design" / f"{stem}.json").write_text(json.dumps(poses, indent=1))
+    cv2.imwrite(str(d / "design" / f"{stem}.jpg"), shown, [cv2.IMWRITE_JPEG_QUALITY, 88])
     return poses
 
 
@@ -541,6 +551,30 @@ def stage_build(d: Path) -> dict[str, Any]:
         report[name] = steps
     if frames["last"] is None:
         raise ValueError("the spec builds no last frame")
+    keyframes = spec.get("keyframes")
+    if keyframes is not None:  # step keyframes (round 12): K0 = first, K1..Kn-1 here, Kn = last
+        strip = [frames["first"]]
+        for kf in keyframes:
+            frame, steps = build_frame(scene, common + kf["ops"])
+            cv2.imwrite(str(d / "design" / f"composed_{kf['name']}.png"), frame)
+            report[kf["name"]] = steps
+            strip.append(frame)
+        strip.append(frames["last"])
+        tiles = [cv2.resize(t, (384, 216), interpolation=cv2.INTER_AREA) for t in strip]
+        labels = ["first"] + [kf["name"] for kf in keyframes] + ["last"]
+        times = [0.0] + [kf.get("t") for kf in keyframes] + [None]
+        guide_row = []
+        for tile, label, t in zip(tiles, labels, times):
+            cv2.putText(tile, label, (6, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 2)
+            g = load(d / "design" / "guide_last.png") if t is None else guide_frame(d, float(t))
+            g = cv2.resize(g, (384, 216), interpolation=cv2.INTER_AREA)
+            cv2.putText(
+                g, f"Blender {label}", (6, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 2
+            )
+            guide_row.append(g)
+        cv2.imwrite(str(d / "design" / "keyframes_preview.jpg"),
+                    np.vstack([np.hstack(tiles), np.hstack(guide_row)]),
+                    [cv2.IMWRITE_JPEG_QUALITY, 85])  # fmt: skip
     tiles = [frames["first"], frames["last"], load(d / "design" / "guide_last.png")]
     tiles = [cv2.resize(t, (640, 360), interpolation=cv2.INTER_AREA) for t in tiles]
     for tile, label in zip(tiles, ("composed first", "composed last", "Blender last")):
@@ -609,10 +643,41 @@ def stage_install(d: Path) -> dict[str, Any]:
     return {"item": str(d), "next_round": last_round + 1, "first_changed": changed_first}
 
 
+def stage_motion(d: Path, times: list[float]) -> dict[str, Any]:
+    """Where the Blender guide moves: mean frame-to-frame change per 0.25 s (pauses between
+    steps are the natural keyframe times), and the guide frames at ``times`` with a strip
+    (``design/guide_steps.jpg``) to choose step keyframes from."""
+    frames = prepare.read_frames(d / "guide" / "guide.mp4")
+    grey = [cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32) for f in frames]
+    energy = [0.0] + [float(np.abs(b - a).mean()) for a, b in zip(grey[:-1], grey[1:])]
+    step = prepare.OUT_FPS // 4
+    profile = [round(float(np.mean(energy[i : i + step])), 3) for i in range(0, len(energy), step)]
+    if times:
+        tiles = []
+        for t in times:
+            g = guide_frame(d, t)
+            cv2.imwrite(str(d / "design" / f"guide_t{t:g}.png"), g)
+            g = cv2.resize(g, (384, 216), interpolation=cv2.INTER_AREA)
+            cv2.putText(g, f"{t:g} s", (6, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+            tiles.append(g)
+        blank = np.zeros_like(tiles[0])
+        rows = []
+        for i in range(0, len(tiles), 4):
+            row = tiles[i : i + 4]
+            rows.append(np.hstack(row + [blank] * (4 - len(row))))
+        cv2.imwrite(str(d / "design" / "guide_steps.jpg"), np.vstack(rows),
+                    [cv2.IMWRITE_JPEG_QUALITY, 85])  # fmt: skip
+    return {"seconds": round(len(frames) / prepare.OUT_FPS, 2), "per_quarter_second": profile}
+
+
 def main() -> None:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("stage", choices=["refirst", "plates", "suggest", "build", "install"])
+    parser.add_argument(
+        "stage", choices=["refirst", "plates", "suggest", "build", "install", "motion"]
+    )
+    parser.add_argument("--at", type=float, default=None, help="suggest: guide time in seconds")
+    parser.add_argument("--times", type=float, nargs="*", default=[], help="motion: frames to save")
     parser.add_argument("--note", default="", help="refirst: what the new first frame must fix")
     parser.add_argument("--run", default="real20-r11")
     parser.add_argument("--item", required=True, help="F/S")
@@ -626,7 +691,9 @@ def main() -> None:
     elif args.stage == "plates":
         print(stage_plates(d, client.load_keys()))
     elif args.stage == "suggest":
-        print(json.dumps(stage_suggest(d), indent=1))
+        print(json.dumps(stage_suggest(d, args.at), indent=1))
+    elif args.stage == "motion":
+        print(json.dumps(stage_motion(d, args.times)))
     elif args.stage == "build":
         report = stage_build(d)
         print(json.dumps({k: v for k, v in report.items() if k != "spec"}, indent=1))

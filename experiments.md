@@ -598,3 +598,43 @@ last frame; (3) design.json object names drift from the photograph (a set square
 falls (O-62 balls rise 5–8 m too high or fall 3x too fast) and on rigid turns (O-44 elbows);
 (6) the local disk ran down to 0.4 GB from reviewers' extracted frames — reviewers now pipe
 frames into memory.
+
+## 2026-10-02/05 — Round 12 pilot: per-step keyframes (5 failed + 5 accepted controls)
+
+Owner ask: "let's do step 3 with per-step keyframes. First do with 5 failed videos and 5 successful
+ones too, so we know the method does not regress our successful videos." Why: on the 32 sub-4
+round-11 videos Omni hit both pinned ends (median similarity 0.999) but faked the middle (364 of 369
+reviewer issues mid-video: relabelled boxes, bent elbows, stretched clock hands, wrong ball arcs).
+Method (`src/think_gen/omni_photoreal/stepwise.py`, keyframes via `composed.py` `keyframes`,
+guide `docs/omni-step-keyframes.md`): a composed photograph at every step boundary (the first
+photo's own objects at the Blender pose of that moment), one 3–4 s Omni clip per step (first +
+last frame), clips joined with 3-frame crossfades, one hand description (`actor`) in every step;
+the reviewer names `bad_steps` and only those are remade (max 3 attempts); controls are judged
+against their accepted round-11 video (`vs_round11`). Run `runs/steps-pilot`, 48 clips.
+
+| item | round 11 | stepwise | vs round 11 | steps |
+|---|---|---|---|---|
+| O-47/00004 sliding boxes (failed) | 2 | **4** | fixed: no box ever relabels (digits template-matched in every frame) | 5 |
+| O-44/00003 pipe tiles (failed) | 2 | **4** | fixed: coasters turn rigidly (elbow fits its turned start shape at 0.90–0.98) | 3 |
+| O-46/00003 toy placement (failed) | 2 | **4** | fixed: one of each toy every frame, nothing pushed | 4 |
+| O-53/00001 clock hand (failed) | 3 | **4** | fixed: hand length within +3% (was +12%); fingertip push took 3 attempts | 4 |
+| O-62/00000 thrown ball (failed) | 3 | 2 | not fixed: rise still to ~17–18 m (peak 14.15), 2 m jump at the boundary | 2 |
+| O-53/00003 clock (control) | 5 | 5 | better (round 11's hand stretched 142→156 px, missed then) | 2 |
+| O-47/00000 sliding boxes (control) | 4 | 4 | better (boxes slide one at a time, not as a column) | 5 |
+| O-46/00004 biscuits (control) | 5 | 4 | same (after 3 attempts) | 3 |
+| O-6/00001 plate turn (control) | 4 | 4 | same (after 2 attempts) | 2 |
+| O-62/00002 dropped ball (control) | 4 | 3 | worse (g fitted 4.1 then 5.6 vs 7.5; one step, so not a keyframe effect) | 1 |
+
+**Findings.** (1) Per-step keyframes remove the structural cheating on discrete and rigid tasks: 4 of 4
+such failed items fixed, none of the four discrete/rigid controls regressed (2 better, 2 same).
+(2) They do not help continuous physics: Omni ignores the timing/amplitude of a fall even inside a
+short anchored clip (O-62/00000's peak keyframe was overshot 3 times and not reached at the clip
+end), and retiming with `play_seconds` cannot fix a wrong trajectory; keep single-shot (or another
+method) for falls. (3) Costs: more draws per video (each step is a draw; controls needed 2–3
+attempts), joined videos 12–20 s vs 6 s, and heavy per-item keyframe authoring (agents measured
+poses by hand; `suggest --at` failed on rotations and near-duplicates). (4) Separate clips change the
+hand between steps unless one `actor` is pinned; hard cuts flicker, 3-frame crossfades fixed it.
+Bugs found: clip names `s0.a1` lost their suffix (`with_suffix`) and O-62/00000's steps were made
+3x each (4 wasted calls) — now `s0_a1`; key-05 returns 401 "bound service account deleted or
+disabled" (owner action needed) — skipped via `--skip-keys`, 401/403 now move to the next key, and
+the client parses list-wrapped error bodies.

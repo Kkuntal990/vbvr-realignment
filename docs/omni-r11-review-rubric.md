@@ -119,3 +119,34 @@ Also write `best_attempt`: the number of the best video of this item so far, thi
 
 `type` is one of: `start_frame`, `end_frame`, `cut`, `camera`, `process`, `physics`,
 `extra_object`, `missing_object`, `size`, `morph`, `identity`, `realism`, `quality`.
+
+## Round 12 pilot — per-step keyframes (`runs/steps-pilot`)
+
+Each item's video is made in steps: composed photographs (keyframes) at every step boundary, one
+short Omni clip per step from one keyframe to the next, and the clips joined into one video
+(`src/think_gen/omni_photoreal/stepwise.py`, `docs/omni-step-keyframes.md`).
+
+### Kind 3 — `keyframes` (before any Omni spend)
+
+You get `strip` (top row the keyframes in order, bottom row the Blender guide at the same times),
+the full-size `frames`, the `steps` (one prompt per consecutive pair) and the task. Approve only if:
+every keyframe is a correct state of the task at that point (against the Blender row and the
+task's rules); each consecutive pair differs by exactly ONE simple change, the one its step prompt
+describes; every object keeps its kind, size, colour and labels in every keyframe; nothing else in
+the photograph changes; the composition is clean (no halos, ghosts, cut-off parts). Write
+`{"item", "round", "approve", "problems": [...], "fix": "what to change in which keyframe or
+prompt", "summary"}`.
+
+### Stepwise `video` (`mode: "stepwise"`)
+
+As Kind 2, plus: `steps` gives each step's prompt, clip and grid (`steps[i].grid`), and
+`keyframes` the boundary photographs. Judge the joined video as a whole (the hand leaving and
+re-entering between steps is fine; a visible jump, flash or restage at a step boundary is not), and
+each step on its own. Add to the verdict:
+
+- `bad_steps`: the step numbers (0-based) whose clip has a defect; only those are made again.
+  Give each a revised prompt in `step_prompts` (`{"1": "..."}`, same template, the exact defect
+  forbidden). An empty `bad_steps` with action `regenerate` remakes every step.
+- `vs_round11` (when the request has `round11_accepted`, the item's accepted single-shot video):
+  `"better"`, `"same"` or `"worse"`, with one sentence why in `vs_round11_note`. Compare the
+  process and realism, not only the ending. Open its `grid` (and the video if needed).
