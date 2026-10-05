@@ -638,3 +638,28 @@ Bugs found: clip names `s0.a1` lost their suffix (`with_suffix`) and O-62/00000'
 3x each (4 wasted calls) — now `s0_a1`; key-05 returns 401 "bound service account deleted or
 disabled" (owner action needed) — skipped via `--skip-keys`, 401/403 now move to the next key, and
 the client parses list-wrapped error bodies.
+
+### 2026-10-05 — stepwise videos at the original length (owner: "let's stick to original length")
+
+Joined stepwise videos ran 8–20 s (Omni clips are >= 3 s and each step spends 2–3 s on one hand
+move) against 5–6 s originally. `stepwise.join(..., target)` now fits the joined video to
+`prep.json` `duration_s` from the same clips (no Omni calls): still openings/endings trimmed
+(per-pixel motion detection), 3 hand-free frames kept at each join, moves only ever sped up,
+physics steps at their real timing, the rest held with fresh grain. Reviewed twice:
+
+| item | steps | speed-up | fitted score | pace |
+|---|---|---|---|---|
+| O-44/00003 | 3 | 1.0x | 4 | natural, better than round 11 |
+| O-53/00003 | 2 | 1.6x | 4 | natural, same as round 11 |
+| O-6/00001 | 2 | 1.4x | 4 | brisk but believable |
+| O-46/00004 | 3 | 2.0x | 4 | brisk but believable |
+| O-46/00003 | 4 | 2.7x | 3 | see-through copies (frame averaging) |
+| O-47/00000, O-47/00004 | 5 | 3.0–3.3x | 3 | fast-forward |
+| O-53/00001 | 4 | 3.3x | 3 | brisk, flicker at the end |
+| O-62/00002 | 1 | 1.0x | 3 | the clip's fall is too slow |
+| O-62/00000 | 2 | 5.1x | 2 | the rise clip never reaches the apex keyframe |
+
+Up to ~2x reads as real footage; above ~2.5x nothing in post works (dropping frames stutters,
+averaging stacks see-through copies). Trimming every hand-free frame at the joins made hands
+teleport; 3 kept frames fixed it. Multi-step items (4–5 steps in 5–6 s) need Omni to make each move
+in about a second (shorter-move step prompts), not more retiming.

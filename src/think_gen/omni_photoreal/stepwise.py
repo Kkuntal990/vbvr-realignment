@@ -18,7 +18,8 @@ Per item (``runs/<run>/<F>/<S>/``, a copy of the round-11 item without its attem
 * review ``keys-r<k>``: a reviewer approves the keyframe strip (``design/keyframes_preview.jpg``)
   before any Omni spend.
 * ``segments/s<i>_a<n>.mp4``: Omni image-to-video from frame i to frame i+1 with the step prompt.
-* ``attempts/a<n>.mp4``: the steps joined (the shared boundary frame dropped once), reviewed as
+* ``attempts/a<n>.mp4``: the steps joined at the item's original length (``fit_plan``: still
+  openings and endings trimmed, moves played faster, never slower), reviewed as
   one video (``review/a<n>.request.json``, Kind 2 of the rubric) with a grid per step; the verdict
   names ``bad_steps`` and gives ``step_prompts`` for them, and only those steps are made again.
   For an item that round 11 already accepted, the request also carries that video's grid and
@@ -42,6 +43,7 @@ from pathlib import Path
 from typing import Any
 
 import cv2
+import numpy as np
 
 from think_gen.omni_photoreal import client, planned, sources
 from think_gen.omni_photoreal.campaign import (
@@ -84,21 +86,134 @@ def seed_item(run: str, key: str) -> Path:
 
 
 FADE_S = 0.125  # 3 frames of crossfade at each step boundary
+LEAD_IN_S = 0.25  # still frames kept before the first move
+LEAD_OUT_S = 0.5  # still frames kept after the last move (more if the length needs it)
+GAP_FRAMES = 3  # hand-free frames kept on each side of a step boundary
+MAX_SPEEDUP = 4.0  # beyond this a hand move reads as fast-forward; logged, not refused
 
 
-def join(segments: list[Path], out: Path, plays: list[float | None] | None = None) -> None:
+def active_range(video: Path) -> tuple[int, int, int]:
+    """(first moving frame, last moving frame, frame count): frames where a visible patch differs
+    from the clip's own first / last frame. Counted per pixel at 320x180 -- a whole-frame mean
+    missed a thin clock hand and a 40 px ball and trimmed real motion (2026-10-05)."""
+    probe = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(video), "-vf", "scale=320:180,format=gray",
+         "-f", "rawvideo", "-"], capture_output=True, check=True,
+    ).stdout  # fmt: skip
+    frames = np.frombuffer(probe, np.uint8).reshape(-1, 180, 320).astype(np.int16)
+    changed_first = (np.abs(frames - frames[0]) > 18).mean(axis=(1, 2))
+    changed_last = (np.abs(frames - frames[-1]) > 18).mean(axis=(1, 2))
+    moving_a = np.nonzero(changed_first > 0.0008)[0]
+    moving_b = np.nonzero(changed_last > 0.0008)[0]
+    a = int(moving_a[0]) if len(moving_a) else 0
+    b = int(moving_b[-1]) if len(moving_b) else len(frames) - 1
+    if b <= a:
+        a, b = 0, len(frames) - 1
+    return max(0, a - 1), min(len(frames) - 1, b + 1), len(frames)
+
+
+def fit_plan(
+    segments: list[Path], plays: list[float | None], target: float
+) -> list[dict[str, float]]:
+    """How each clip is cut and timed so the joined video lasts ``target`` seconds (the item's
+    original length; owner 2026-10-05: "let's stick to original length of the videos only").
+
+    Each clip keeps its moving part plus ``GAP_FRAMES`` still frames at each step boundary (with
+    none, the hand leaving one step was dissolved into the hand entering the next and seemed to
+    teleport), a short lead-in on the first clip and the rest on the last; still frames play at
+    normal speed. Moving parts are only ever sped up: physics steps (``play_seconds``) to their
+    real timing, the others sharing the remaining time in proportion to how long Omni took; time
+    still left over is the last clip's rest (its last frame held, with fresh grain).
+    Per clip: ``start``, ``head`` / ``moving`` / ``tail`` (frames), ``stretch`` (output/input time
+    of the moving part, <= 1), ``loop_s``, ``out_s``, ``speed``."""
+    fps = 24.0
+    ranges = [active_range(seg) for seg in segments]
+    last_i = len(segments) - 1
+    plan = []
+    for i, (a, b, n) in enumerate(ranges):
+        head = min(a, int(round(LEAD_IN_S * fps)) if i == 0 else GAP_FRAMES)
+        tail = 0 if i == last_i else min(n - 1 - b, GAP_FRAMES)
+        plan.append({"start": a - head, "head": head, "moving": b - a + 1, "tail": tail,
+                     "frames": n, "stretch": 1.0, "loop_s": 0.0})  # fmt: skip
+    overlap = FADE_S * last_i
+    still = sum(c["head"] + c["tail"] for c in plan) / fps
+    fixed = 0.0
+    for c, play in zip(plan, plays):
+        if play:
+            c["stretch"] = min(1.0, play / (c["moving"] / fps))
+            fixed += c["moving"] * c["stretch"] / fps
+    free = [i for i, p in enumerate(plays) if not p]
+    budget = target + overlap - still - LEAD_OUT_S - fixed
+    total_free = sum(plan[j]["moving"] for j in free) / fps
+    if free and budget > 0:
+        stretch = min(1.0, budget / total_free)
+        for j in free:
+            plan[j]["stretch"] = stretch
+
+    def length(c: dict[str, float]) -> float:
+        return (c["head"] + c["moving"] * c["stretch"] + c["tail"]) / fps + c["loop_s"]
+
+    used = sum(length(c) for c in plan) - overlap
+    rest = max(0.0, target - used)
+    last = plan[-1]
+    available = last["frames"] - (last["start"] + last["head"] + last["moving"])
+    last["tail"] = max(0, min(available, int(round(rest * fps))))
+    last["loop_s"] = round(max(0.0, rest - last["tail"] / fps), 3)
+    for c in plan:
+        c["out_s"] = round(length(c), 3)
+        c["speed"] = round(1 / c["stretch"], 2)
+        if c["speed"] > MAX_SPEEDUP:
+            logger.warning("step plays %.1fx faster than Omni made it", c["speed"])
+    return plan
+
+
+def join(
+    segments: list[Path],
+    out: Path,
+    plays: list[float | None] | None = None,
+    target: float | None = None,
+) -> list[dict[str, float]] | None:
     """Join the step clips with a 3-frame crossfade at each boundary (both sides show the same
-    keyframe there; a hard cut showed a one-frame flicker of grain and brightness, O-46/00004
-    2026-10-02). A step with ``play_seconds`` is retimed to that length (Omni clips are at least
-    3 s; O-62's rise to the peak takes 0.6 s)."""
-    inputs, chains, lengths = [], [], []
+    keyframe there; a hard cut flickered, O-46/00004 2026-10-02). With ``target`` the joined video
+    lasts exactly that long (``fit_plan``): a piecewise time map per clip, still frames at normal
+    speed, sped-up moves averaged over the frames they skip (motion blur; dropping frames
+    stuttered, O-46/00004 2026-10-05), and a rest that runs out continued by looping the clip's
+    last frame held with fresh grain (a frozen frame stopped the grain dead; looping the tail
+    replayed a still-settling ball as a tremble, O-62 2026-10-05). Without ``target`` each
+    clip plays whole, a step with ``play_seconds`` retimed to it. Returns the fit plan."""
     plays = plays or [None] * len(segments)
+    plan = fit_plan(segments, plays, target) if target else None
+    inputs, chains, lengths = [], [], []
     for i, (seg, play) in enumerate(zip(segments, plays)):
         inputs += ["-i", str(seg)]
-        length = duration_of(seg)
-        factor = f"{play / length:.5f}*" if play else ""
-        lengths.append(play or length)
-        chains.append(f"[{i}:v]setpts={factor}(PTS-STARTPTS),fps=24,scale=1280:720,setsar=1[v{i}]")
+        if plan:
+            c = plan[i]
+            h, m, f = c["head"], c["moving"], c["stretch"]
+            kept = h + m + c["tail"]
+            # 1.2-2x: average two frames (dropping every 3rd-4th stuttered, O-6/00001); above
+            # 2x averaging stacks see-through copies (O-47, O-46/00003, 2026-10-05), so the
+            # frames stay sharp -- such a step should be made faster by Omni instead
+            mix = "tmix=frames=2," if 1 / f >= 1.2 and 1 / f <= 2.0 else ""
+            loop = ""
+            expr = f"if(lt(N,{h}),N,if(lt(N,{h + m}),{h}+(N-{h})*{f},{h}+{m}*{f}+(N-{h + m})))"
+            chains.append(
+                f"[{i}:v]trim=start_frame={c['start']}:end_frame={c['start'] + kept},{mix}{loop}"
+                f"setpts='({expr})/(24*TB)',fps=24,scale=1280:720,setsar=1"
+                + (
+                    f",tpad=stop_mode=clone:stop_duration={c['loop_s']:.3f},noise=alls=3:allf=t"
+                    if c["loop_s"]
+                    else ""
+                )
+                + f",trim=duration={c['out_s']:.4f}[v{i}]"
+            )
+            lengths.append(c["out_s"])
+        else:
+            length = duration_of(seg)
+            factor = f"{play / length:.5f}*" if play else ""
+            lengths.append(play or length)
+            chains.append(
+                f"[{i}:v]setpts={factor}(PTS-STARTPTS),fps=24,scale=1280:720,setsar=1[v{i}]"
+            )
     last, offset = "v0", 0.0
     for i in range(1, len(segments)):
         offset += lengths[i - 1] - FADE_S
@@ -107,9 +222,11 @@ def join(segments: list[Path], out: Path, plays: list[float | None] | None = Non
         )
         last = f"x{i}"
     graph = ";".join(chains)
+    limit = ["-t", f"{target:.3f}"] if target else []
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", graph,
-                    "-map", f"[{last}]", "-an", "-c:v", "libx264", "-crf", "18",
+                    "-map", f"[{last}]", *limit, "-an", "-c:v", "libx264", "-crf", "18",
                     "-pix_fmt", "yuv420p", str(out)], check=True)  # fmt: skip
+    return plan
 
 
 class Pilot:
@@ -213,8 +330,11 @@ class Pilot:
         segs = [d / "segments" / f"s{i}_a{a}.mp4" for i, a in enumerate(used)]
         out = d / "attempts" / f"a{n}.mp4"
         out.parent.mkdir(exist_ok=True)
-        join(segs, out, [step.get("play_seconds") for step in spec["steps"]])
-        write_json(d / "attempts" / f"a{n}.json", {"attempt": n, "segments": used})
+        # every video keeps the item's original length (owner, 2026-10-05)
+        target = float((read_json(d / "prep.json") or {}).get("duration_s", 0)) or None
+        plan = join(segs, out, [step.get("play_seconds") for step in spec["steps"]], target)
+        record = {"attempt": n, "segments": used, "target_s": target, "fit_plan": plan}
+        write_json(d / "attempts" / f"a{n}.json", record)
         rdir = d / "review"
         times = video_sheet(out, rdir / f"a{n}.grid.jpg")
         step_grids = []
@@ -371,6 +491,51 @@ class Pilot:
             time.sleep(15)
 
 
+def refit(run: str, key: str) -> dict[str, Any]:
+    """The item's final stepwise video rebuilt at its original length (``prep.json``
+    ``duration_s``) from the same clips -- no Omni call -- as ``attempts/fit.mp4``, with a review
+    request ``review/fit.request.json`` (owner 2026-10-05: keep the original length)."""
+    d = RUN_ROOT / run / key
+    final = read_json(d / "final.json")
+    n = final["attempt"]
+    used = read_json(d / "attempts" / f"a{n}.json")["segments"]
+    spec = read_json(d / "design" / "steps.json")
+    target = float(read_json(d / "prep.json")["duration_s"])
+    segs = [d / "segments" / f"s{i}_a{a}.mp4" for i, a in enumerate(used)]
+    plays = [step.get("play_seconds") for step in spec["steps"]]
+    out = d / "attempts" / "fit.mp4"
+    plan = join(segs, out, plays, target)
+    write_json(d / "attempts" / "fit.json", {"from_attempt": n, "segments": used,
+                                             "target_s": target, "plan": plan})  # fmt: skip
+    rdir = d / "review"
+    times = video_sheet(out, rdir / "fit.grid.jpg")
+    last_png = rdir / "fit.last.png"
+    cv2.imwrite(str(last_png), frame_at(out, max(duration_of(out) - 0.1, 0)))
+    frames = [d / "design" / f for f in spec["frames"]]
+    r11 = read_json(d / "round11.json") or {}
+    r11_final = r11.get("final", {})
+    src = Path(r11.get("item_dir", ""))
+    req = {
+        "kind": "video", "mode": "stepwise-fit", "item": key, "attempt": "fit",
+        "video": str(out), "grid": str(rdir / "fit.grid.jpg"), "grid_times": times,
+        "video_last_frame": str(last_png), "natural_first": str(frames[0]),
+        "natural_last": str(frames[-1]), "blender_last": str(d / "design" / "guide_last.png"),
+        "keyframes_strip": str(d / "design" / "keyframes_preview.jpg"),
+        "target_s": target, "fit_plan": plan,
+        "unfitted": {"video": str(d / final["video"]),
+                     "verdict": read_json(rdir / f"a{n}.verdict.json")},
+        "round11": {"video": str(src / r11_final["video"]) if r11_final.get("video") else None,
+                    "grid": str(src / "review" / f"a{r11_final['attempt']}.grid.jpg")
+                    if r11_final.get("attempt") else None,
+                    "score": r11_final.get("score")},
+        "metrics": video_metrics(out, frames[0], frames[-1]),
+        "verdict_path": str(rdir / "fit.verdict.json"),
+    }  # fmt: skip
+    write_json(rdir / "fit.request.json", req)
+    return {"item": key, "seconds": round(duration_of(out), 2), "target": target,
+            "speeds": [c["speed"] for c in plan]}  # fmt: skip
+
+
 def main() -> None:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -380,10 +545,17 @@ def main() -> None:
     parser.add_argument("--omni-workers", type=int, default=3)
     parser.add_argument("--seed-only", action="store_true", help="copy the items, then stop")
     parser.add_argument(
+        "--refit", action="store_true", help="rebuild final videos at their original length"
+    )
+    parser.add_argument(
         "--skip-keys", nargs="*", default=["key-05"], help="key names not to use (key-05: 401)"
     )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    if args.refit:
+        for key in args.items:
+            print(json.dumps(refit(args.run, key)))
+        return
     for key in args.items:
         seed_item(args.run, key)
     if args.seed_only:
