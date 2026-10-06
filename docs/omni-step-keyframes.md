@@ -44,14 +44,21 @@ result is in `round11.json`, and the round-11 folder with its reviews is
               {"prompt": "...", "seconds": 3, "play_seconds": 1.2}]}
    ```
 
-   One step per consecutive pair. `seconds` is the Omni clip length (3–10; 3–4 for one hand move).
+   One step per consecutive pair, plus `"actor"`: one description of the hand used in every step
+   (e.g. "one bare adult right hand and forearm in a plain grey sweatshirt sleeve"; separate clips
+   otherwise changed the sleeve between steps). **The joined video keeps the item's original length**
+   (`prep.json` `duration_s`, owner 2026-10-05): the joiner trims still frames and plays moves at 1x
+   or exactly 2x, so make each step BRISK — `"seconds": 3`, the hand arrives already moving, makes the
+   move in about one second and is gone by about 1.4 s, then everything is still. Never more steps
+   than fit the original length at 2x (about one step per 1.2 s).
    `play_seconds` (optional) retimes that clip in the joined video, for physics whose real duration
    is shorter than 3 s (O-62's rise to the peak). Each prompt describes only that step:
 
-   > In a single continuous shot with no cuts, the static camera of Image1. [0–0.5 s] Everything is
-   > still. [0.5–2.8 s] An empty hand enters from the bottom edge, rests two fingers on the blue box
+   > In a single continuous shot with no cuts, the static camera of Image1. [0–1.4 s] The hand
+   > arrives already moving, makes the whole move briskly in about one second, and is out of the
+   > frame by 1.4 s. An empty hand enters from the bottom edge, rests two fingers on the blue box
    > labelled 5 in the middle-right cell and slides it flat straight down into the empty
-   > bottom-right cell, then leaves the frame. [2.8–4 s] Everything is still. Only box 5 moves; it
+   > bottom-right cell, then leaves the frame. [1.4–3 s] Everything is still. Only box 5 moves; it
    > keeps its size, colour, bow and its printed 5 the whole time; every other box stays exactly
    > where it is. Exactly one of each box in every frame; nothing appears, fades, or changes its
    > number. No captions, no music.
@@ -69,3 +76,13 @@ result is in `round11.json`, and the round-11 folder with its reviews is
 Never print or copy API key values; the CLI reads them. Write only inside your items' folders in
 `steps-pilot` and your own scratchpad subfolder, which you delete when done (the disk is nearly
 full: keep images in memory where you can). Never touch `real20-r11`.
+
+## Lessons from the pilot (2026-10-05)
+
+- Works for discrete steps and rigid turns (relabelling, morphing, duplicating, pushing are gone);
+  not for continuous physics (falls, fluids), so do not use it there.
+- Name the touch point that worked: a clock hand pushed at its OUTER END (on the middle, the
+  fingertip slid onto the pin); a ball LOWERED straight down onto its spot (dropped or rolled, it
+  kept rolling); boxes slid with two fingers; a person must never appear at the frame edge.
+- `suggest --at` fails on rotations and near-identical objects: measure poses yourself.
+- Keep the old step prompts' object names and forbidden defects; only the timing template changes.

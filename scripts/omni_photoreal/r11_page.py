@@ -14,7 +14,33 @@ import json
 import subprocess
 from pathlib import Path
 
-RUN = Path(__file__).resolve().parents[2] / "outputs/omni-photoreal/runs/real20-r11"
+RUNS = Path(__file__).resolve().parents[2] / "outputs/omni-photoreal/runs"
+RUN = RUNS / "real20-r11"
+
+
+def stepwise_pick(item: str, step_runs: list[str]) -> tuple[int, Path, dict] | None:
+    """The best original-length per-step video of ``item`` in the given stepwise runs:
+    (score, video, verdict) -- the final-joiner refit (``attempts/fit.mp4``) when reviewed, else
+    the run's final attempt if it was joined at the original length."""
+    best = None
+    for run in step_runs:
+        d = RUNS / run / item
+        fit_v = d / "review" / "fit.verdict.json"
+        if fit_v.exists() and (d / "attempts" / "fit.mp4").exists():
+            v = json.loads(fit_v.read_text())
+            cand = (v.get("score", 0), d / "attempts" / "fit.mp4", v)
+        elif (d / "final.json").exists():
+            f = json.loads((d / "final.json").read_text())
+            rec = d / "attempts" / f"a{f.get('attempt')}.json"
+            if not (rec.exists() and json.loads(rec.read_text()).get("target_s")):
+                continue
+            v = json.loads((d / "review" / f"a{f['attempt']}.verdict.json").read_text())
+            cand = (f.get("score", 0), d / f["video"], v)
+        else:
+            continue
+        if best is None or cand[0] > best[0]:
+            best = cand
+    return best
 
 
 def sh(cmd: list[str]) -> None:
@@ -43,6 +69,8 @@ def main() -> None:
     """Build the page."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True)
+    parser.add_argument("--steps", nargs="*", default=["steps-pilot", "steps-repair"],
+                        help="stepwise runs whose better original-length videos replace round 11's")
     args = parser.parse_args()
     out = Path(args.out)
     media = out / "media"
@@ -64,14 +92,21 @@ def main() -> None:
             continue
         n = f["attempt"]
         score = f.get("score", 0)
+        video = d / "attempts" / f"a{n}.mp4"
+        verdict = json.loads((d / "review" / f"a{n}.verdict.json").read_text())
+        stepwise = stepwise_pick(item, args.steps)
+        if stepwise and stepwise[0] > score:
+            score, video, verdict = stepwise
+            f = dict(f, score=score)
         tier = "accepted" if score >= 4 else "flawed" if score == 3 else "failed"
         counts[tier] += 1
         slug = item.replace("/", "_")
-        pair_clip(d / "guide" / "guide.mp4", d / "attempts" / f"a{n}.mp4", media / f"{slug}.mp4")
+        pair_clip(d / "guide" / "guide.mp4", video, media / f"{slug}.mp4")
         thumb(d / "design" / "natural_first.png", media / f"{slug}_first.jpg")
         thumb(d / "design" / "natural_last.png", media / f"{slug}_last.jpg")
-        verdict = json.loads((d / "review" / f"a{n}.verdict.json").read_text())
         tags = []
+        if stepwise and video == stepwise[1]:
+            tags.append("per-step keyframes")
         if (d / "design" / "composite.json").exists():
             tags.append("composed frames")
         if (d / "final.r11.json").exists():
@@ -139,7 +174,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 <div class="wrap">
   <header style="display:grid;gap:8px">
     <h1>VBVR Natural Videos</h1>
-    <p class="lede">Round 11: one video per VBVR bench sample, made by Gemini Omni from a natural first photograph and a natural last photograph (real everyday objects, detailed backgrounds) with a planned prompt. Each frame pair and each video was checked by a reviewer; a sample gets up to three Omni attempts and the best-scored one is shown. Scores: 4–5 accepted, 3 right ending with one visible flaw, 1–2 failed. The Blender reference plays on the left. Fixes after the first pass (owner, 2026-10-01): samples with one flaw got up to two more Omni draws with reviewer-written prompts ("extra draws"), and samples whose image-model frames were rejected three times got <em>composed</em> frames — the first photograph's own objects cut out and moved to their end pose, so sizes and the rest of the scene cannot change ("composed frames").</p>
+    <p class="lede">Round 11: one video per VBVR bench sample, made by Gemini Omni from a natural first photograph and a natural last photograph (real everyday objects, detailed backgrounds) with a planned prompt. Each frame pair and each video was checked by a reviewer; a sample gets up to three Omni attempts and the best-scored one is shown. Scores: 4–5 accepted, 3 right ending with one visible flaw, 1–2 failed. The Blender reference plays on the left. Fixes after the first pass (owner, 2026-10-01): samples with one flaw got up to two more Omni draws with reviewer-written prompts ("extra draws"), and samples whose image-model frames were rejected three times got <em>composed</em> frames — the first photograph's own objects cut out and moved to their end pose, so sizes and the rest of the scene cannot change ("composed frames"). Samples whose single take kept faking the middle of a multi-step task (relabelled boxes, bent pipes, stretched clock hands, duplicated toys) were remade with a composed photograph at every step and one short Omni clip per step, joined at the original length ("per-step keyframes").</p>
   </header>
   <div class="stats"><span class="stat"><b>__ACCEPTED__</b>accepted</span><span class="stat"><b>__FLAWED__</b>one flaw</span><span class="stat"><b>__FAILED__</b>failed or no video</span><span class="stat"><b>__OPEN__</b>still in progress</span><span class="stat"><b>__TOTAL__</b>samples</span></div>
   <div class="filters" role="group" aria-label="Filter">
