@@ -1,0 +1,19 @@
+{
+  "family": "G-27_read_the_chart_data_semantic_comprehension_data-generator",
+  "item": "T1-G27",
+  "note": "hygiene; rows without the defect are left untouched",
+  "rules": [
+    {
+      "pattern": "^The scene shows a (?=[aeio])",
+      "replacement": "The scene shows an ",
+      "note": "article stranded by the v5 deletion (\"a inventory\", 373 rows)",
+      "applies_to_all_rows": false
+    }
+  ],
+  "must_be_absent_after": [
+    "\\ba inventory\\b"
+  ],
+  "must_be_present_after": [],
+  "ordinal_fix": false,
+  "allow_unchanged_rows": true
+}

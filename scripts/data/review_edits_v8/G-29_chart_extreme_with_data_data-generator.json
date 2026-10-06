@@ -1,0 +1,19 @@
+{
+  "family": "G-29_chart_extreme_with_data_data-generator",
+  "item": "V8-G29",
+  "note": "false statement (referee, verified on a frame): 128 bar-chart prompts ask for 'the week with the highest/lowest visits' while the bars are days (x-axis 'Day of Week', ticks Mon/Tue/Wed; the authors' original text says so in 128/128). Inherited from the original wording.",
+  "rules": [
+    {
+      "pattern": "Find the week with the (highest|lowest) visits",
+      "replacement": "Find the day with the \\1 visits",
+      "note": "the bars are days of one week",
+      "applies_to_all_rows": false
+    }
+  ],
+  "must_be_absent_after": [
+    "Find the week with the (highest|lowest) visits"
+  ],
+  "must_be_present_after": [],
+  "ordinal_fix": false,
+  "allow_unchanged_rows": true
+}

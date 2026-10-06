@@ -1,0 +1,27 @@
+{
+  "family": "O-7_shape_color_change_data-generator",
+  "item": "V8-O7",
+  "note": "v7 regression (referee, verified): v7's rewrite dropped the authors' 'the answer shape on the right', so the text reads as recolouring the bottom-left shape where it stands. In the ground truth the source shape stays put and the answer is a separate shape to its right (1000/1000). Restores the location clause without the colour. Also replaces T_shape / L_shape (187 rows).",
+  "rules": [
+    {
+      "pattern": "Apply the same color change to the bottom row's shape, keeping its shape, size, and position the same while only the color changes\\.$",
+      "replacement": "Apply the same color change so the answer shape on the right is the bottom row's shape in its new color, keeping its shape, size, and position the same while only the color changes.",
+      "note": "say where the answer goes",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "\\b([LT])_shape\\b",
+      "replacement": "\\1-shape",
+      "note": "generator identifier",
+      "applies_to_all_rows": false
+    }
+  ],
+  "must_be_absent_after": [
+    "_shape",
+    "to the bottom row's shape, keeping"
+  ],
+  "must_be_present_after": [
+    "so the answer shape on the right is the bottom row's shape in its new color"
+  ],
+  "ordinal_fix": false
+}

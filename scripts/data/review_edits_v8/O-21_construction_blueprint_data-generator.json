@@ -1,0 +1,18 @@
+{
+  "family": "O-21_construction_blueprint_data-generator",
+  "item": "V8-O21",
+  "note": "missing rule (referee, verified): the recorded piece is always the one that equals the gap without rotation (1000/1000), but 742 clips also offer the gap shape rotated, and in 383 it stands left of the recorded piece - 'if its shape matches' does not say it must be rejected. NOT fixable by text: in 193 single-cell clips two candidates are identical and in 92 of them the left one is marked wrong.",
+  "rules": [
+    {
+      "pattern": "marking each with ✓ if its shape matches or ✗ if it does not;",
+      "replacement": "marking each with ✓ if its shape matches the gap without being rotated or ✗ if it does not;",
+      "note": "state the orientation rule the ground truth obeys",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [],
+  "must_be_present_after": [
+    "✓ if its shape matches the gap without being rotated or ✗ if it does not; once the matching piece is found"
+  ],
+  "ordinal_fix": false
+}

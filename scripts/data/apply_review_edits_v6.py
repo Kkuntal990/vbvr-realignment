@@ -20,12 +20,17 @@ Rule file schema (``<family>.json``)::
       ],
       "must_be_absent_after": ["regex", ...],
       "must_be_present_after": ["regex", ...],
-      "ordinal_fix": false
-    }
+      "ordinal_fix": false,
+      "allow_unchanged_rows": false,  # true: untouched rows are not a refusal (hygiene)
+      "accept_defects": []            # defect names the scan may newly report for this family
+    }                                 # (O-10: its own "A:B :: C:?" notation trips the scan)
 
 A rule may carry ``"orig_pattern"``: a regex run against the ORIGINAL VBVR prompt of the
 same row; its group 1 is substituted for the literal ``{orig1}`` in ``replacement``
-(how O-3 recovers "letter"/"digit" that v5 had deleted). A rule with
+(how O-3 recovers "letter"/"digit" that v5 had deleted). A rule may carry
+``"only_videos_file"``: a JSON list of video paths next to the rule file; the rule is then
+applied to those rows only (how G-19 corrects the 503 clips whose ground truth is a row,
+not a column - a fact held in the generator parameters, not in the prompt text). A rule with
 ``applies_to_all_rows: true`` must fire on every row of the family or the family is
 refused; one with ``false`` may skip rows, but every row must still be changed by the
 rule set as a whole.
@@ -117,13 +122,16 @@ class FamilyResult:
     examples: list[dict[str, str]] = field(default_factory=list)
 
 
-def apply_rules(prompt: str, orig: str | None, spec: dict) -> tuple[str, list[bool], str | None]:
+def apply_rules(
+    prompt: str, orig: str | None, spec: dict, vid: str | None = None
+) -> tuple[str, list[bool], str | None]:
     """Apply one family's rules to a prompt.
 
     Args:
         prompt: the v5 prompt.
         orig: the original VBVR prompt for the same row (may be None).
         spec: the family rule file.
+        vid: the row's video path, for rules scoped by ``only_videos_file``.
 
     Returns:
         ``(new_text, fired_flags, error)`` where ``error`` names the first hard failure.
@@ -131,6 +139,9 @@ def apply_rules(prompt: str, orig: str | None, spec: dict) -> tuple[str, list[bo
     text = prompt
     fired: list[bool] = []
     for rule in spec["rules"]:
+        if "only_videos" in rule and vid not in rule["only_videos"]:
+            fired.append(False)
+            continue
         repl = rule["replacement"]
         if "orig_pattern" in rule:
             if orig is None:
@@ -163,13 +174,15 @@ def process_family(
     reasons: collections.Counter[str] = collections.Counter()
     for vid, prompt in rows:
         before_t[templ(prompt)] += 1
-        new, fired, err = apply_rules(prompt, orig.get(vid), spec)
+        new, fired, err = apply_rules(prompt, orig.get(vid), spec, vid)
         for i, f in enumerate(fired):
             res.rule_hits[i] += int(f)
         if err:
             reasons[err] += 1
             continue
         if new == prompt:
+            if spec.get("allow_unchanged_rows"):
+                continue  # hygiene rule sets may legitimately leave clean rows alone
             reasons["row unchanged"] += 1
             continue
         for rx in absent:
@@ -178,7 +191,7 @@ def process_family(
         for rx in present:
             if not rx.search(new):
                 reasons[f"must_be_present missing: {rx.pattern!r}"] += 1
-        new_def = scan(new) - scan(prompt)
+        new_def = scan(new) - scan(prompt) - set(spec.get("accept_defects", []))
         for d in new_def:
             res.new_defects[d] = res.new_defects.get(d, 0) + 1
             reasons[f"new defect {d}"] += 1
@@ -251,6 +264,10 @@ def main() -> None:
     new_prompts: dict[str, str] = {}
     for f in files:
         spec = json.loads(f.read_text(encoding="utf-8"))
+        for rule in spec["rules"]:
+            if "only_videos_file" in rule:
+                listed = json.loads((f.parent / rule["only_videos_file"]).read_text())
+                rule["only_videos"] = set(listed)
         fam = spec["family"]
         if fam not in by_fam:
             raise SystemExit(f"{f.name}: family {fam} not in base")

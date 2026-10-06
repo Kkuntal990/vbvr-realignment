@@ -1,0 +1,33 @@
+{
+  "family": "O-13_shape_outline_then_move_data-generator",
+  "item": "V8-O13",
+  "note": "false statement (referee, verified): every prompt says the top shape is 'filled' and the bottom shape 'starts filled', but the starting style is an outline (thick 265, thin 256, plain 222) in 743 clips - seen as outlines in the GT frames. The bottom shape starts in the top shape's style in 1000/1000, which is what the replacement says. Also replaces the generator identifiers L_shape / T_shape (203 rows).",
+  "rules": [
+    {
+      "pattern": "On the top row, an? filled (\\S+) undergoes a two-step transformation\\.",
+      "replacement": "On the top row, the \\1 undergoes a two-step transformation.",
+      "note": "drop the false 'filled'",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "On the bottom row, the (\\S+) starts filled\\.",
+      "replacement": "On the bottom row, the \\1 starts in the same style.",
+      "note": "true in 1000/1000",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "\\b([LT])_shape\\b",
+      "replacement": "\\1-shape",
+      "note": "generator identifier",
+      "applies_to_all_rows": false
+    }
+  ],
+  "must_be_absent_after": [
+    "filled",
+    "_shape"
+  ],
+  "must_be_present_after": [
+    "On the bottom row, the \\S+ starts in the same style\\. Apply the same two-step transformation"
+  ],
+  "ordinal_fix": false
+}

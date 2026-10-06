@@ -1,0 +1,37 @@
+{
+  "family": "O-3_symbol_reordering_data-generator",
+  "item": "V8-O3",
+  "note": "false statement (referee, verified on frames): every clip with 6, 7 or 8 symbols (499) lays them out in TWO rows, numbers the positions top row first (499/499) and moves symbols between rows (485 clips), while the prompt says 'arranged horizontally from left to right' and 'move the symbol horizontally'. The reviewer's A11 text was written from a 4-symbol, one-row sample. The 501 one-row clips are untouched.",
+  "rules": [
+    {
+      "pattern": "arranged horizontally from left to right\\.",
+      "replacement": "arranged in two rows.",
+      "only_videos_file": "lists/O-3_two_row_videos.json",
+      "note": "two-row clips",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "\\(from left to right, starting at position 0\\)",
+      "replacement": "(counting left to right, top row first, starting at position 0)",
+      "only_videos_file": "lists/O-3_two_row_videos.json",
+      "note": "state how positions run across two rows",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "then move the symbol horizontally to that target position\\.",
+      "replacement": "then move the symbol to that target position.",
+      "only_videos_file": "lists/O-3_two_row_videos.json",
+      "note": "moves cross rows",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "horizontally"
+  ],
+  "must_be_present_after": [
+    "arranged in two rows\\. Position labels",
+    "\\(counting left to right, top row first, starting at position 0\\), then read the target position label"
+  ],
+  "ordinal_fix": false,
+  "allow_unchanged_rows": true
+}

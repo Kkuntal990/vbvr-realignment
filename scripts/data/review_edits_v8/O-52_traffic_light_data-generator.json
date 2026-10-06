@@ -1,0 +1,26 @@
+{
+  "family": "O-52_traffic_light_data-generator",
+  "item": "V8-O52",
+  "note": "well-posedness ADD (A4): the cycle has two yellow phases and the prompt never says which one a yellow light is in; the two readings give different final states for 908 of 1,065 initially-yellow lights (650/1000 clips). Generator parameters: an initially-yellow light always turns red next, and a light switches the moment its countdown reaches 0 with a fresh 4s countdown - this reproduces the final colour AND countdown of 3,179/3,179 active lights. Also fixes 'Simulate 1 seconds' (8 rows).",
+  "rules": [
+    {
+      "pattern": "(→ Green \\(4s\\) → Yellow \\(4s\\) → Red\\.) Currently:",
+      "replacement": "\\1 A light that is yellow now turns red next. When a countdown reaches 0, the light switches to the next color in the cycle and a new 4s countdown starts. Currently:",
+      "note": "state the yellow-phase and boundary conventions the ground truth obeys",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "Simulate 1 seconds",
+      "replacement": "Simulate 1 second",
+      "note": "number agreement",
+      "applies_to_all_rows": false
+    }
+  ],
+  "must_be_absent_after": [
+    "Simulate 1 seconds"
+  ],
+  "must_be_present_after": [
+    "A light that is yellow now turns red next\\. When a countdown reaches 0, the light switches to the next color in the cycle and a new 4s countdown starts\\. Currently: "
+  ],
+  "ordinal_fix": false
+}

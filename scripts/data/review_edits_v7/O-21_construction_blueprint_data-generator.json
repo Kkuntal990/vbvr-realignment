@@ -1,0 +1,19 @@
+{
+  "family": "O-21_construction_blueprint_data-generator",
+  "item": "T2-O21",
+  "note": "",
+  "rules": [
+    {
+      "pattern": "Find the candidate piece whose shape matches the missing piece and animate it moving into the gap to complete the structure\\.$",
+      "replacement": "Check the candidates one by one from left to right, marking each with ✓ if its shape matches or ✗ if it does not; once the matching piece is found, animate it moving into the gap to complete the structure.",
+      "note": "restore the sequential-check output format reorg deleted (owner approved 2026-09-10)",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [],
+  "must_be_present_after": [
+    "✓",
+    "✗"
+  ],
+  "ordinal_fix": false
+}

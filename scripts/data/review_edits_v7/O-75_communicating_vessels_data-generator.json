@@ -1,0 +1,20 @@
+{
+  "family": "O-75_communicating_vessels_data-generator",
+  "item": "T4-O75",
+  "note": "",
+  "rules": [
+    {
+      "pattern": "As shown in the initial frame, the liquid levels in the tubes are \\[[^\\]]*\\] cm respectively\\. ",
+      "replacement": "The liquid levels in the tubes are as shown in the initial frame. ",
+      "note": "replace the level list (A3/A6; legibility 0.92-1.0) with a pointer; k stays (owner approved 2026-09-10)",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "\\[\\d"
+  ],
+  "must_be_present_after": [
+    "The liquid levels in the tubes are as shown in the initial frame\\. "
+  ],
+  "ordinal_fix": false
+}

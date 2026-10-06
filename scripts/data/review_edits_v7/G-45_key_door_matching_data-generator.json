@@ -1,0 +1,21 @@
+{
+  "family": "G-45_key_door_matching_data-generator",
+  "item": "T1-G45",
+  "note": "defect repair + principle-2 restoration; bench ID",
+  "rules": [
+    {
+      "pattern": "Find the\\. (\\w+) key and then navigate to the matching\\. (\\w+) door\\.",
+      "replacement": "Find the \\1 key and then navigate to the matching \\2 door, showing the complete movement process step by step.",
+      "note": "repair reorg stray periods (1000/1000 rows) + restore the process clause reorg deleted",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "the\\. ",
+    "matching\\. "
+  ],
+  "must_be_present_after": [
+    "key and then navigate to the matching \\w+ door, showing the complete movement process step by step\\.$"
+  ],
+  "ordinal_fix": false
+}

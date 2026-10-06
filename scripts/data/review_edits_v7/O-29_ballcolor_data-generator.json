@@ -1,0 +1,27 @@
+{
+  "family": "O-29_ballcolor_data-generator",
+  "item": "T2-O29",
+  "note": "",
+  "rules": [
+    {
+      "pattern": "In the scene, there are (\\d+) ball clusters: \\w+ cluster A has \\d+ balls, and there are other clusters with different numbers of balls\\. The global TOTAL label shows the sum \\d+\\.",
+      "replacement": "In the scene, there are \\1 ball clusters with different numbers of balls, and a global TOTAL label.",
+      "note": "drop the drawn-label numbers (owner approved 2026-09-10)",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "absorb all clusters until all balls become",
+      "replacement": "absorb all clusters step by step until all balls become",
+      "note": "restore \"step by step\" reorg deleted",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "has \\d+ balls",
+    "shows the sum \\d+"
+  ],
+  "must_be_present_after": [
+    "absorb all clusters step by step until all balls become"
+  ],
+  "ordinal_fix": false
+}

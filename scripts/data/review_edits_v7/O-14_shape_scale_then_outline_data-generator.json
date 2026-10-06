@@ -1,0 +1,24 @@
+{
+  "family": "O-14_shape_scale_then_outline_data-generator",
+  "item": "T2-O14",
+  "note": "",
+  "rules": [
+    {
+      "pattern": "^Complete the analogy\\.$",
+      "replacement": "Complete the analogy by revealing the shape with the correct scale and outline style.",
+      "note": "restore output contract (variant 1)",
+      "applies_to_all_rows": false
+    },
+    {
+      "pattern": "^(Apply the analogy's (?:two-step )?transformation to the second row)\\.$",
+      "replacement": "\\1, revealing the shape with the correct scale and outline style.",
+      "note": "restore output contract (variants 2-3)",
+      "applies_to_all_rows": false
+    }
+  ],
+  "must_be_absent_after": [],
+  "must_be_present_after": [
+    "revealing the shape with the correct scale and outline style\\.$"
+  ],
+  "ordinal_fix": false
+}

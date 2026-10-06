@@ -1,0 +1,19 @@
+{
+  "family": "G-27_read_the_chart_data_semantic_comprehension_data-generator",
+  "item": "V8-G27",
+  "note": "missing rule (referee, verified on a frame): every table has a Total row. In all 230 'maximum within the column' clips the Total cell is the largest number in the column, yet the recorded answer is the largest other cell; the ground truth never picks Total (1000/1000). Added to the 497 column prompts only - the 503 row prompts have no total column.",
+  "rules": [
+    {
+      "pattern": "(within the column corresponding to .* to highlight it\\.)$",
+      "replacement": "\\1 Ignore the Total row.",
+      "note": "state the exclusion the ground truth obeys",
+      "applies_to_all_rows": false
+    }
+  ],
+  "must_be_absent_after": [
+    "within the row corresponding to .*Ignore the Total row"
+  ],
+  "must_be_present_after": [],
+  "ordinal_fix": false,
+  "allow_unchanged_rows": true
+}

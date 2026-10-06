@@ -1,0 +1,18 @@
+{
+  "family": "G-18_grid_shortest_path_data-generator",
+  "item": "V8-G18",
+  "note": "well-posedness ADD (A4): 826/1000 clips have several equally short routes; the ground truth always moves horizontally first, then vertically (286/286 ambiguous clips tracked in the GT videos, 2026-10-06). Same clause v7 added to G-12.",
+  "rules": [
+    {
+      "pattern": "The goal is to move the agent to the end square along the shortest path\\.$",
+      "replacement": "The goal is to move the agent to the end square along the shortest path, moving horizontally first and then vertically.",
+      "note": "state the leg convention measured in the GT videos",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [],
+  "must_be_present_after": [
+    "along the shortest path, moving horizontally first and then vertically\\.$"
+  ],
+  "ordinal_fix": false
+}

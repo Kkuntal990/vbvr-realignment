@@ -1,0 +1,18 @@
+{
+  "family": "O-24_domino_chain_gap_analysis_data-generator",
+  "item": "T2-O24",
+  "note": "",
+  "rules": [
+    {
+      "pattern": "Push the first domino and watch as each domino falls and turns red\\. The last fallen domino",
+      "replacement": "Push the first domino and watch as each domino falls and turns red. The chain will stop when it reaches a gap that is too wide; that gap will be marked \"TOO FAR!\" in red. The last fallen domino",
+      "note": "restore the stopping rule and the marker contract reorg deleted",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [],
+  "must_be_present_after": [
+    "The chain will stop when it reaches a gap that is too wide; that gap will be marked \"TOO FAR!\" in red\\."
+  ],
+  "ordinal_fix": false
+}

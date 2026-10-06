@@ -1,0 +1,24 @@
+{
+  "family": "O-4_symbol_substitution_data-generator",
+  "item": "T2-O4",
+  "note": "",
+  "rules": [
+    {
+      "pattern": "replace it with a (?=[aeiouAEIOU])",
+      "replacement": "replace it with an ",
+      "note": "article defect (136 rows)",
+      "applies_to_all_rows": false
+    },
+    {
+      "pattern": "(then replace it with an? .+?)\\.\\s*$",
+      "replacement": "\\1 while all other symbols remain unchanged.",
+      "note": "restore the invariant v5 deleted",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [],
+  "must_be_present_after": [
+    "while all other symbols remain unchanged\\.$"
+  ],
+  "ordinal_fix": false
+}
