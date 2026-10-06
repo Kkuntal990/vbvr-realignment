@@ -694,3 +694,44 @@ for items whose single-shot videos fail on relabelling, morphing, duplication or
 a replacement for videos that already pass. It does not help continuous physics (falls). Remaining
 joiner limit: a plain cut shows a one-frame pop wherever a step's clip does not end exactly on its
 keyframe (O-53/00001: 3.5 degrees).
+
+## 2026-10-05 — Repair run: per-step keyframes on 13 more failed step / rigid-turn samples (`steps-repair`)
+
+Owner: "yes do it" — the stepwise repair on the remaining round-11 failures whose single take faked
+discrete steps or rigid turns. Excluded as continuous motion or too many steps for the length:
+O-49 x2 (8 placements in 5 s), O-2, O-75, O-62/00003, O-32/00001, O-19/00001, O-16/00002, O-16/00004.
+Controller `stepwise --run steps-repair --max-attempts 4 --omni-workers 3`, keys key-01..04 (key-05's
+service account was deleted mid-run → 401; the client now parses list-wrapped error bodies, skips to
+the next key, and key-05 was removed from the key file). 62 Omni step clips, 0 failures, 25 video
+reviews + 5 keyframe reviews; only the reviewer-named bad steps were remade.
+
+| item | task | round 11 | repair | attempts | what fixed it / what is left |
+|---|---|---|---|---|---|
+| O-47/00001 | boxes, 5 slides | 2 | **4** | 1 | no relabelling |
+| O-47/00002 | boxes, 5 slides | 2 | **4** | 1 | |
+| O-47/00003 | boxes, 5 slides | 2 | **4** | 2 | step 3 erased box 6 in a1 |
+| O-31/00000 | ball swallows 3 | 2 | **4** | 1 | grown ball = round-11 big ball, scaled |
+| O-31/00003 | ball swallows 6 | 2 | **4** | 3 | a2 step 0 pressed the ball onto the biggest red; "lower straight down, never touch the big ball" |
+| O-31/00004 | ball swallows 4 | 3 | **4** | 1 | |
+| O-6/00004 | plate under the pin | 2 | **4** | 1 | clockwise per the Blender guide |
+| G-194/00002 | two hoops | 3 | **4** | 2 | a1 dragged the small hoop; fingers on the big hoop's far rim |
+| O-16/00003 | coaster colour filter | 2 | **4** | 3 | a person's head at the bottom edge twice; arm in from the bottom-right corner |
+| O-44/00000 | pipe tiles, 4 quarter turns | 3 | **4** | 3 | palm over the coaster flipped the elbow; fingertips on the coaster's bare half |
+| O-44/00002 | pipe tiles, 4 quarter turns | 3 | **4** | 1 | |
+| O-44/00001 | pipe tiles, 3 quarter turns | 3 | 3 (stopped) | 3 | top-right tile drawn as a blank board apart from its elbow in 8/8 draws (5 in round 11) |
+| O-44/00004 | pipe tiles, 2 quarter turns | 3 | 3 (stopped) | 3 | top-right turn: clockwise / hidden swap, then bent pipe, then arm stretched 2x for 5 frames |
+
+**Result: 11 of 13 repaired to accepted; the picks page moves 72 → 83 accepted (11 one flaw, 6 failed)**
+(artifact EKSk1gKhrjWUNxFKZFHYp6 v9). The page now also gives a tie to the per-step video when its
+reviewer judged it better than round 11 (O-44/00001, O-44/00004, O-53/00003).
+
+- **Touch point is the lever, again.** Every remade step that passed changed WHERE the hand touches:
+  a bare rim or the bare half of a coaster (never the pipe), the far rim of the hoop being moved,
+  straight down onto the target. Wording that only forbids the defect never fixed it on its own.
+- **A step Omni fails the same way three times will not be fixed by a fourth prompt** (O-44/00001
+  8/8, O-44/00004 3/3 with three different failures). Next fix if reopened: compose a 45° keyframe
+  (tile lifted just clear, elbow a '>' with both arms at normal length) and split the quarter turn
+  into two 45° steps, so no clip has a free choice of path.
+- People at the frame edge: O-16/00003's step 0 showed the crown of a head in 2 of 3 draws when the
+  arm came from the bottom-left; an arm from the bottom-right corner removed it.
+- Run data: `outputs/omni-photoreal/runs/steps-repair/` (batches/ holds the reviewer claim lists).

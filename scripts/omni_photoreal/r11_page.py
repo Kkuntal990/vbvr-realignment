@@ -95,7 +95,11 @@ def main() -> None:
         video = d / "attempts" / f"a{n}.mp4"
         verdict = json.loads((d / "review" / f"a{n}.verdict.json").read_text())
         stepwise = stepwise_pick(item, args.steps)
-        if stepwise and stepwise[0] > score:
+        # a tie goes to the per-step video only when its reviewer judged it better than round 11
+        if stepwise and (
+            stepwise[0] > score
+            or (stepwise[0] == score and stepwise[2].get("vs_round11") == "better")
+        ):
             score, video, verdict = stepwise
             f = dict(f, score=score)
         tier = "accepted" if score >= 4 else "flawed" if score == 3 else "failed"
