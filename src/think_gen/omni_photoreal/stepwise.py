@@ -150,9 +150,12 @@ def fit_plan(
         # whole-number speed-ups only: 2x drops every other frame evenly (smooth, sharp); 1.6x
         # dropped unevenly (stutter) and 2-frame averaging doubled every carried object
         # (O-46/00003, 2026-10-05); the time a rounded-up speed frees goes to the final rest
-        # a need just over a whole number rounds down (2.01x -> 2x, not 3x): the final rest
-        # absorbs the extra fraction of a second
-        speed = 1.0 if need <= 1.15 else float(np.ceil(need - 0.12))
+        # a need just over a whole number rounds down (2.01x -> 2x, not 3x) only when the
+        # overrun fits in half the final rest: rounding 1.15x down to 1x ran 1.1 s over and the
+        # length cap cut the last step mid-move (O-44/00001, 2026-10-06)
+        low = max(1.0, float(np.floor(need)))
+        fits = total_free / low - budget <= LEAD_OUT_S / 2
+        speed = low if fits else float(np.ceil(need))
         for j in free:
             plan[j]["stretch"] = 1.0 / speed
 
@@ -433,7 +436,9 @@ class Pilot:
         while (rdir / f"a{n}.verdict.json").exists():
             n += 1
         redo = n > 1 and (rdir / f"a{n - 1}.redo").exists()  # coordinator: remake every step
-        if n > 1 and not redo:  # the last attempt was reviewed
+        # coordinator: join the last attempt's clips again (after a joiner fix), no Omni call
+        rejoin = n > 1 and (rdir / f"a{n - 1}.rejoin").exists()
+        if n > 1 and not (redo or rejoin):  # the last attempt was reviewed
             v = read_json(rdir / f"a{n - 1}.verdict.json") or {}
             if v.get("action") == "accept" or n - 1 >= self.args.max_attempts:
                 self.finalize(key, d)
@@ -443,6 +448,8 @@ class Pilot:
         # which clip each step uses in attempt n: the newest, except bad steps get a new clip
         steps = spec["steps"]
         prev = read_json(d / "attempts" / f"a{n - 1}.json") if n > 1 else None
+        if rejoin:
+            return ("video_request", (n, prev["segments"]))
         bad = (
             set(read_json(rdir / f"a{n - 1}.verdict.json").get("bad_steps", [])) if n > 1 else None
         )

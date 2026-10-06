@@ -735,3 +735,29 @@ reviewer judged it better than round 11 (O-44/00001, O-44/00004, O-53/00003).
 - People at the frame edge: O-16/00003's step 0 showed the crown of a head in 2 of 3 draws when the
   arm came from the bottom-left; an arm from the bottom-right corner removed it.
 - Run data: `outputs/omni-photoreal/runs/steps-repair/` (batches/ holds the reviewer claim lists).
+
+### 2026-10-06 — the two O-44 holdouts: lift out, turn on the bench, set back (`steps-repair2`)
+
+Owner: "let's fix the two remaining". Both failed on turning a top-right tile IN PLACE (O-44/00001
+8/8 draws, O-44/00004 3/3). A square tile cannot turn in a tight tray (diagonal 1.41x its side), so
+the turn was re-staged as a person would do it: lift the tile out onto open bench (b1), turn it
+45° (b2) and 45° (b3) there, set it back already turned. Each b-frame is composed from the first
+photograph (new empty-slot plate from Nano Banana, hand-made bench renders matching the unmoved
+tiles to the neighbouring keyframes); the steps that already passed were reused as clips.
+
+| item | before | after | attempts | what it took |
+|---|---|---|---|---|
+| O-44/00001 | 3 | **4** | 5 (4 Omni + 1 re-join) | step 1 turned from the right reached over the tray (3 draws); a hand from the bottom-right hooking the tile's right edge worked; re-join at 2x after the joiner fix |
+| O-44/00004 | 3 | **4** | 3 | bench turns at first pushed the board's bottom-right tile while the bench tile turned by itself; a hand from the right edge lying flat on the tile's right half worked |
+
+15 Omni clips, 0 failures. The lift/carry steps kept tile and elbow one rigid piece every time
+(the in-place turn never did).
+
+**Joiner bug found and fixed.** `fit_plan` rounded a speed-up need of up to 1.15x down to 1x; the
+joined steps then ran 1.1 s over the original 10 s and the length cap cut the last step mid-move
+(O-44/00001 a4, end similarity 0.906). It now rounds down only when the overrun fits in half the
+final rest. A scan of every joined attempt found no accepted pick affected (pilot picks are the
+refits). New `review/a<n>.rejoin` marker: the controller joins the same clips again as the next
+attempt, no Omni call.
+
+**Picks page: 85/100 accepted (9 one flaw, 6 failed)**, artifact EKSk1gKhrjWUNxFKZFHYp6 v10.

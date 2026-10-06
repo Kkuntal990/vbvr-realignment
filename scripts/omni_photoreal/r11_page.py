@@ -69,8 +69,12 @@ def main() -> None:
     """Build the page."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True)
-    parser.add_argument("--steps", nargs="*", default=["steps-pilot", "steps-repair"],
-                        help="stepwise runs whose better original-length videos replace round 11's")
+    parser.add_argument(
+        "--steps",
+        nargs="*",
+        default=["steps-pilot", "steps-repair", "steps-repair2"],
+        help="stepwise runs whose better original-length videos replace round 11's",
+    )
     args = parser.parse_args()
     out = Path(args.out)
     media = out / "media"

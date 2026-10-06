@@ -86,3 +86,19 @@ full: keep images in memory where you can). Never touch `real20-r11`.
   kept rolling); boxes slid with two fingers; a person must never appear at the frame edge.
 - `suggest --at` fails on rotations and near-identical objects: measure poses yourself.
 - Keep the old step prompts' object names and forbidden defects; only the timing template changes.
+
+## Lessons from the repair runs (2026-10-05/06)
+
+- Change WHERE the hand touches, not only what the prompt forbids: every remade step that passed
+  moved the touch point (a bare rim or the bare half of a coaster, never the pipe; the far rim of
+  the hoop being moved; straight down onto the target).
+- A piece that cannot turn where it sits (a square tile in a tight tray or grid: its diagonal is
+  1.41x its side) must not be turned in place. Stage it the way a person would: lift it out onto
+  open bench, turn it there in 45° steps, set it back (four keyframes, each a hand-free rest pose).
+  O-44/00001 and O-44/00004 failed 8/8 and 3/3 turned in place and passed this way.
+- On the bench, keep the hand away from the tray: in one scene a hand from the right reached over
+  the tray, in the other a hand from the bottom-right landed on the nearest board tile. Name the
+  side the hand stays on and forbid any tray tile moving; a tile that turns while no finger is on
+  it is the failure to look for.
+- After a joiner change, re-join instead of re-generating: touch `review/a<n>.rejoin` and the
+  controller joins attempt n's clips again as attempt n+1 (no Omni call).
