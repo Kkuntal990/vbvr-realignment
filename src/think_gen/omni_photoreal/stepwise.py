@@ -135,7 +135,7 @@ def fit_plan(
         tail = 0 if i == last_i else min(n - 1 - b, GAP_FRAMES)
         plan.append({"start": a - head, "head": head, "moving": b - a + 1, "tail": tail,
                      "frames": n, "stretch": 1.0, "loop_s": 0.0})  # fmt: skip
-    overlap = FADE_S * last_i
+    overlap = FADE_S * sum(1 for c in plan[1:] if c["head"] >= 2)
     still = sum(c["head"] + c["tail"] for c in plan) / fps
     fixed = 0.0
     for c, play in zip(plan, plays):
@@ -146,13 +146,37 @@ def fit_plan(
     budget = target + overlap - still - LEAD_OUT_S - fixed
     total_free = sum(plan[j]["moving"] for j in free) / fps
     if free and budget > 0:
-        stretch = min(1.0, budget / total_free)
+        need = max(1.0, total_free / budget)
+        # whole-number speed-ups only: 2x drops every other frame evenly (smooth, sharp); 1.6x
+        # dropped unevenly (stutter) and 2-frame averaging doubled every carried object
+        # (O-46/00003, 2026-10-05); the time a rounded-up speed frees goes to the final rest
+        # a need just over a whole number rounds down (2.01x -> 2x, not 3x): the final rest
+        # absorbs the extra fraction of a second
+        speed = 1.0 if need <= 1.15 else float(np.ceil(need - 0.12))
         for j in free:
-            plan[j]["stretch"] = stretch
+            plan[j]["stretch"] = 1.0 / speed
 
     def length(c: dict[str, float]) -> float:
         return (c["head"] + c["moving"] * c["stretch"] + c["tail"]) / fps + c["loop_s"]
 
+    used = sum(length(c) for c in plan) - overlap
+    rest = max(0.0, target - used)
+    # time freed by rounding the speed-up up goes first to hand-free pauses at the joins (up to
+    # 0.25 s each, from the clips' own still frames): put all at the end, the hand left and
+    # came back within a frame or two (O-47/00000, 2026-10-05)
+    spare = max(0.0, rest - LEAD_OUT_S)
+    for i in range(last_i):
+        for c, side, room in ((plan[i], "tail", plan[i]["frames"] - 1 - (plan[i]["start"]
+                               + plan[i]["head"] + plan[i]["moving"] + plan[i]["tail"] - 1)),
+                              (plan[i + 1], "head", plan[i + 1]["start"])):  # fmt: skip
+            add = int(min(room, 3, round(spare * fps / 2)))
+            if add <= 0:
+                continue
+            c[side] += add
+            if side == "head":
+                c["start"] -= add
+            spare -= add / fps
+    overlap = FADE_S * sum(1 for c in plan[1:] if c["head"] >= 2)  # pauses may add fades
     used = sum(length(c) for c in plan) - overlap
     rest = max(0.0, target - used)
     last = plan[-1]
@@ -193,18 +217,21 @@ def join(
             # 1.2-2x: average two frames (dropping every 3rd-4th stuttered, O-6/00001); above
             # 2x averaging stacks see-through copies (O-47, O-46/00003, 2026-10-05), so the
             # frames stay sharp -- such a step should be made faster by Omni instead
-            mix = "tmix=frames=2," if 1 / f >= 1.2 and 1 / f <= 2.0 else ""
+            mix = ""  # no frame averaging: it stacks see-through copies (see fit_plan)
             loop = ""
             expr = f"if(lt(N,{h}),N,if(lt(N,{h + m}),{h}+(N-{h})*{f},{h}+{m}*{f}+(N-{h + m})))"
             chains.append(
                 f"[{i}:v]trim=start_frame={c['start']}:end_frame={c['start'] + kept},{mix}{loop}"
                 f"setpts='({expr})/(24*TB)',fps=24,scale=1280:720,setsar=1"
                 + (
-                    f",tpad=stop_mode=clone:stop_duration={c['loop_s']:.3f},noise=alls=3:allf=t"
+                    f",tpad=stop_mode=clone:stop_duration={c['loop_s']:.3f}"
+                    # grain only on the held frames (on the whole step it raised the grain at
+                    # the cut, O-53/00003 2026-10-05)
+                    f",noise=alls=3:allf=t:enable='gte(t,{c['out_s'] - c['loop_s']:.3f})'"
                     if c["loop_s"]
                     else ""
                 )
-                + f",trim=duration={c['out_s']:.4f}[v{i}]"
+                + f",trim=duration={c['out_s']:.4f},settb=1/24[v{i}]"
             )
             lengths.append(c["out_s"])
         else:
@@ -214,12 +241,20 @@ def join(
             chains.append(
                 f"[{i}:v]setpts={factor}(PTS-STARTPTS),fps=24,scale=1280:720,setsar=1[v{i}]"
             )
+    # crossfade only where the next clip opens on still frames; a clip that opens mid-move (the
+    # hand already in frame) gets a plain cut -- a fade drew that hand see-through (O-47/00000,
+    # 2026-10-05)
     last, offset = "v0", 0.0
     for i in range(1, len(segments)):
-        offset += lengths[i - 1] - FADE_S
-        chains.append(
-            f"[{last}][v{i}]xfade=transition=fade:duration={FADE_S}:offset={offset:.4f}[x{i}]"
-        )
+        fade = not plan or plan[i]["head"] >= 2
+        if fade:
+            offset += lengths[i - 1] - FADE_S
+            chains.append(
+                f"[{last}][v{i}]xfade=transition=fade:duration={FADE_S}:offset={offset:.4f}[x{i}]"
+            )
+        else:
+            offset += lengths[i - 1]
+            chains.append(f"[{last}][v{i}]concat=n=2:v=1:a=0,settb=1/24[x{i}]")
         last = f"x{i}"
     graph = ";".join(chains)
     limit = ["-t", f"{target:.3f}"] if target else []
@@ -411,13 +446,14 @@ class Pilot:
         bad = (
             set(read_json(rdir / f"a{n - 1}.verdict.json").get("bad_steps", [])) if n > 1 else None
         )
-        if redo:
-            bad = set()
         prompts = (
             (read_json(rdir / f"a{n - 1}.verdict.json") or {}).get("step_prompts", {})
             if n > 1
             else {}
         )
+        if redo:  # every step again, from the steps.json prompts (not the last reviewer's)
+            bad = set()
+            prompts = {}
         used, todo = [], []
         for i, step in enumerate(steps):
             if prev is None:
@@ -441,6 +477,13 @@ class Pilot:
         while (d / "review" / f"a{n}.verdict.json").exists():
             verdicts[n] = read_json(d / "review" / f"a{n}.verdict.json")
             n += 1
+        # only videos at the item's original length count (owner, 2026-10-05); earlier
+        # full-length attempts would otherwise win on score alone
+        fitted = {
+            k: v for k, v in verdicts.items()
+            if (read_json(d / "attempts" / f"a{k}.json") or {}).get("target_s")
+        }  # fmt: skip
+        verdicts = fitted or verdicts
         best = max(verdicts, key=lambda k: (verdicts[k].get("score", 0), k))
         hint = verdicts[max(verdicts)].get("best_attempt")
         if hint in verdicts and verdicts[hint].get("score", 0) == verdicts[best].get("score", 0):

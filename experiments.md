@@ -663,3 +663,34 @@ Up to ~2x reads as real footage; above ~2.5x nothing in post works (dropping fra
 averaging stacks see-through copies). Trimming every hand-free frame at the joins made hands
 teleport; 3 kept frames fixed it. Multi-step items (4–5 steps in 5–6 s) need Omni to make each move
 in about a second (shorter-move step prompts), not more retiming.
+
+### 2026-10-05 — final: stepwise at the ORIGINAL length (brisk step clips, final joiner)
+
+Owner chose "regenerate faster moves" for the 4–5-step items: their step clips were remade as 3 s
+clips with the move timed at about one second (18 clips + bad-step remakes). Final joiner:
+whole-number speed-ups only (2x drops every other frame evenly: no stutter; frame averaging
+stacked see-through copies and was removed), still frames at 1x, ~0.25 s hand-free pauses at the
+joins from the clips' own still frames, a plain cut where the next clip opens mid-move (a fade drew
+the arriving hand see-through), the final rest held with grain on the held frames only. All ten
+re-joined and re-reviewed at their original length:
+
+| item | round 11 | stepwise, original length | pace | vs round 11 |
+|---|---|---|---|---|
+| O-47/00004 boxes (failed) | 2 | **4** | brisk but believable | better |
+| O-44/00003 pipe tiles (failed) | 2 | **4** | natural (1.0x) | better |
+| O-46/00003 toys (failed) | 2 | **4** | brisk but believable | better |
+| O-53/00001 clock (failed) | 3 | **4** | brisk but believable | better |
+| O-62/00000 thrown ball (failed) | 3 | 2 | rise clip overshoots | worse |
+| O-53/00003 clock (control) | 5 | 5 | natural | better (no hand stretch) |
+| O-6/00001 plate (control) | 4 | 4 | brisk (2x flick) | worse |
+| O-46/00004 biscuits (control) | 5 | 4 | brisk (2x hands) | worse |
+| O-47/00000 boxes (control) | 4 | 3 | fast-forward exits | worse |
+| O-62/00002 dropped ball (control) | 4 | 3 | fall too slow (1 step) | worse |
+
+**Conclusion.** At the original length, stepwise fixes 4 of the 5 failed items (all the discrete /
+rigid ones) but makes most accepted controls slightly worse: fitting 3–5 steps into 5–6 s needs a
+2x speed-up, and hands then move 1.5–2x faster than in a natural single take. Use it as a REPAIR
+for items whose single-shot videos fail on relabelling, morphing, duplication or pushing — not as
+a replacement for videos that already pass. It does not help continuous physics (falls). Remaining
+joiner limit: a plain cut shows a one-frame pop wherever a step's clip does not end exactly on its
+keyframe (O-53/00001: 3.5 degrees).
