@@ -63,6 +63,11 @@ PAUSE_AFTER = 4
 PAUSE_MINUTES = (15, 30, 60)
 PREP_WAIT_MIN = 10
 MAX_POOL = 128
+# a person's face and shoulder came into the corner in 2 of the first 4 videos (2026-10-07)
+HANDS_ONLY = (
+    "If a hand appears, only the hand and forearm ever enter the frame: no head, face, shoulder "
+    "or body is visible at any edge at any time."
+)
 
 
 def transient(exc: BaseException) -> bool:
@@ -410,6 +415,7 @@ class Campaign:
         ]
         if notes:
             text = f"{text} Correction, which overrides anything above that disagrees: {notes[-1]}"
+        text = f"{text} {HANDS_ONLY}"
         return f"{text} {planned.LAST_TAIL}"
 
     def call_omni(
