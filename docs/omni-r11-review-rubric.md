@@ -47,6 +47,11 @@ Verdict:
  "problems": [], "summary": "Real craft table, tools fit outlines, last frame matches."}
 ```
 
+If the frames are right but the planner's solution in the request is wrong (a route that
+crosses an obstacle, the wrong piece or the wrong order), approve and add `"prompt_note"`: one
+to three plain sentences that name each move correctly (which object, from where to where, in
+what order). It is added to the first video's prompt. Leave it out when the solution is right.
+
 If not approved, set `redo` to `"first"`, `"last"` or `"both"` and write the note(s) as one or two
 plain instructions to the image model about exactly what to fix (for example "Make the hammer
 the same size as its yellow outline, about a third smaller." / "The pouch must stay a soft orange

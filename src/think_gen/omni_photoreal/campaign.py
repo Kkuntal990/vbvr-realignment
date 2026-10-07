@@ -399,6 +399,17 @@ class Campaign:
         end = read_json(d / "plan" / "end_state.json")
         text = planned.with_end_state(plan["omni_prompt"], end["end_state"])
         text = text.replace("Use this image as the starting frame.", "").rstrip()
+        # the frame reviewer may correct the planner's solution (a route through an obstacle,
+        # the wrong piece): its ``prompt_note`` goes into the first video's prompt, so round one
+        # is not spent on a known-wrong plan (G-15/00000, 2026-10-07)
+        verdicts = [
+            read_json(v) or {} for v in sorted((d / "review").glob("frames-r*.verdict.json"))
+        ]
+        notes = [
+            v["prompt_note"].strip() for v in verdicts if v.get("approve") and v.get("prompt_note")
+        ]
+        if notes:
+            text = f"{text} Correction, which overrides anything above that disagrees: {notes[-1]}"
         return f"{text} {planned.LAST_TAIL}"
 
     def call_omni(
