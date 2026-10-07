@@ -328,9 +328,10 @@ class Campaign:
         except Exception as exc:  # noqa: BLE001 -- a worker must never die silently
             if transient(exc):  # capacity: wait and try again later, never give up on it
                 st = self.state(d)
-                st.update(retry_after=time.time() + 60 * PREP_WAIT_MIN, last_error=repr(exc)[:300])
+                wait = self.args.prep_wait
+                st.update(retry_after=time.time() + 60 * wait, last_error=repr(exc)[:300])
                 write_json(d / "state.json", st)
-                self.events.emit("PREP_WAIT", item=item.key, minutes=PREP_WAIT_MIN)
+                self.events.emit("PREP_WAIT", item=item.key, minutes=wait)
             else:
                 n = self.bump(d, "prep_failures", last_error=repr(exc)[:300])
                 self.events.emit(
@@ -765,8 +766,16 @@ def main() -> None:
         "--max-backoff", type=float, default=client.MAX_BACKOFF_S,
         help="longest wait in seconds between retries of one API call",
     )  # fmt: skip
+    parser.add_argument(
+        "--min-attempts", type=int, default=0, help="least tries of one image or text call"
+    )
+    parser.add_argument(
+        "--prep-wait", type=float, default=PREP_WAIT_MIN,
+        help="minutes a sample waits after its preparation ran out of tries",
+    )  # fmt: skip
     args = parser.parse_args()
     client.MAX_BACKOFF_S = args.max_backoff
+    client.MIN_ATTEMPTS_NON_VIDEO = args.min_attempts
     if args.items_file:
         args.items = args.items + Path(args.items_file).read_text().split()
     root = RUN_ROOT / args.run

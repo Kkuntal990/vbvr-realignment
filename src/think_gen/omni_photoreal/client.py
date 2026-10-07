@@ -43,6 +43,9 @@ RETRYABLE = {408, 429, 500, 502, 503, 504}
 # about 80% of calls as "high demand" (2026-10-07) whatever our rate, so long waits only idle
 # the workers.
 MAX_BACKOFF_S = 900.0
+# Image and text calls are retried at least this many times (video calls keep their own count):
+# with 4 in 5 image calls refused, 3 tries left most samples waiting on one step.
+MIN_ATTEMPTS_NON_VIDEO = 0
 MIME = {".mp4": "video/mp4", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
 
@@ -342,6 +345,8 @@ def interact(
         (response, log) where log records attempts, statuses and elapsed seconds.
     """
     log: dict[str, Any] = {"key": key.name, "attempts": []}
+    if body.get("model") != VIDEO_MODEL:
+        attempts = max(attempts, MIN_ATTEMPTS_NON_VIDEO)
     for attempt in range(1, attempts + 1):
         started = time.monotonic()
         try:
