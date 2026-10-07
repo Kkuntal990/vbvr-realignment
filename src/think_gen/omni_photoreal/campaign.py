@@ -699,13 +699,18 @@ class Campaign:
                         (later if payload[0] > 1 else first).append((item, payload))
                 except Exception as exc:  # noqa: BLE001
                     self.events.emit("ERROR", item=item.key, stage=kind, error=repr(exc)[:150])
-            for item, payload in later + first:  # finish started items first
+            # round by round (owner, 2026-10-07): every sample gets its first video before any
+            # sample gets another; later attempts only use Omni slots no first attempt needs
+            later.sort(key=lambda entry: entry[1][0])
+            for item, payload in first + later:
                 if omni_busy >= self.args.omni_workers:
                     break
                 with self.lock:
                     self.inflight.add(f"omni:{item.key}")
                 self.omni_pool.submit(self.do_attempt, item, *payload)
                 omni_busy += 1
+            with self.lock:  # for a clean restart: stop when this is empty
+                write_json(self.root / "inflight.json", sorted(self.inflight))
             unclaimed, claimed, oldest = self.pending_reviews()
             now = time.time()
             if (
