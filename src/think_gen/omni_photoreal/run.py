@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import logging
+import shutil
 import subprocess
 import time
 from dataclasses import asdict, dataclass
@@ -118,7 +119,16 @@ def first_frame(video: Path, path: Path) -> Path:
 
 
 def probe(video: Path) -> dict[str, Any]:
-    """Width, height, fps, frame count and duration of a video via ffprobe."""
+    """Width, height, fps, frame count and duration of a video via ffprobe (OpenCV where
+    ffprobe is not installed)."""
+    if shutil.which("ffprobe") is None:
+        cap = cv2.VideoCapture(str(video))
+        fps = cap.get(cv2.CAP_PROP_FPS)
+        frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        size = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        cap.release()
+        return {"width": size[0], "height": size[1], "fps": round(fps, 3), "frames": frames,
+                "duration_s": round(frames / fps, 3) if fps else 0.0}  # fmt: skip
     output = subprocess.run(
         ["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
          "stream=width,height,r_frame_rate,nb_read_frames:format=duration", "-of", "json",

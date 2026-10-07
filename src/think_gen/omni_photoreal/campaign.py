@@ -62,6 +62,7 @@ CALL_TIMEOUT_S = 480.0
 PAUSE_AFTER = 4
 PAUSE_MINUTES = (15, 30, 60)
 PREP_WAIT_MIN = 10
+MAX_POOL = 48
 
 
 def transient(exc: BaseException) -> bool:
@@ -164,7 +165,12 @@ def frame_at(video: Path, t: float) -> np.ndarray:
 
 
 def duration_of(video: Path) -> float:
-    """Clip length in seconds."""
+    """Clip length in seconds (ffprobe; frame count / fps where ffprobe is not installed)."""
+    if shutil.which("ffprobe") is None:
+        cap = cv2.VideoCapture(str(video))
+        frames, fps = cap.get(cv2.CAP_PROP_FRAME_COUNT), cap.get(cv2.CAP_PROP_FPS)
+        cap.release()
+        return float(frames / fps) if fps else 0.0
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
          str(video)], capture_output=True, text=True, check=True,
@@ -257,11 +263,12 @@ class Campaign:
         self.root.mkdir(parents=True, exist_ok=True)
         self.events = Events(self.root / "events.log")
         self.health = Health(self.events)
-        self.keys = client.load_keys()
+        self.keys = [k for k in client.load_keys() if k.name not in args.skip_keys]
         self.inflight: set[str] = set()
         self.lock = threading.Lock()
-        self.prep_pool = concurrent.futures.ThreadPoolExecutor(args.prep_workers)
-        self.omni_pool = concurrent.futures.ThreadPoolExecutor(args.omni_workers)
+        # pools are sized for the largest limit ``workers.json`` may set while the run is going
+        self.prep_pool = concurrent.futures.ThreadPoolExecutor(max(args.prep_workers, MAX_POOL))
+        self.omni_pool = concurrent.futures.ThreadPoolExecutor(max(args.omni_workers, MAX_POOL))
         self.last_queue_emit = 0.0
         self.max_attempts = args.max_attempts
         self.max_frame_rounds = args.max_frame_rounds
@@ -654,6 +661,11 @@ class Campaign:
             open_items = 0
             with self.lock:
                 inflight = set(self.inflight)
+            # ``<run>/workers.json`` ({"prep": n, "omni": n}) changes the limits without a restart
+            # (a restart loses the calls in flight)
+            limits = read_json(self.root / "workers.json") or {}
+            self.args.prep_workers = min(MAX_POOL, int(limits.get("prep", self.args.prep_workers)))
+            self.args.omni_workers = min(MAX_POOL, int(limits.get("omni", self.args.omni_workers)))
             prep_busy = sum(1 for i in inflight if i.startswith("prep:"))
             omni_busy = sum(1 for i in inflight if i.startswith("omni:"))
             later, first = [], []
@@ -723,7 +735,13 @@ def main() -> None:
     parser.add_argument("--prep-workers", type=int, default=3)
     parser.add_argument("--omni-workers", type=int, default=3)
     parser.add_argument("--review-batch", type=int, default=6)
+    parser.add_argument(
+        "--skip-keys", nargs="*", default=["key-05"], help="key names not to use (key-05: 401)"
+    )
+    parser.add_argument("--items-file", help="a file of F/S keys, one per line")
     args = parser.parse_args()
+    if args.items_file:
+        args.items = args.items + Path(args.items_file).read_text().split()
     root = RUN_ROOT / args.run
     root.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
