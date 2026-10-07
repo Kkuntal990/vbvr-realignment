@@ -54,9 +54,12 @@ def main(argv: list[str] | None = None) -> int:
         for req in pending(args.run):
             if len(out) >= args.max:
                 break
-            if claim_path(req).exists():
+            try:  # exclusive create: two reviewers started in the same second both passed an
+                # exists() check and reviewed the same request (G-15/00003, 2026-10-07)
+                with claim_path(req).open("x") as fh:
+                    fh.write(json.dumps({"batch": args.batch, "t": time.time()}))
+            except FileExistsError:
                 continue
-            claim_path(req).write_text(json.dumps({"batch": args.batch, "t": time.time()}))
             data = json.loads(req.read_text())
             out.append(
                 {"kind": data["kind"], "request": str(req), "verdict_path": data["verdict_path"]}
