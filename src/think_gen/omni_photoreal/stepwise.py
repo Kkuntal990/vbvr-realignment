@@ -65,7 +65,8 @@ logger = logging.getLogger(__name__)
 SOURCE_RUN = "real20-r11"
 COPY = ("design", "guide", "plan", "abstract-white", "band", "blender_first.png", "prep.json")
 MAX_KEY_ROUNDS = 2
-END_MISS = 0.3  # a clip whose end differs this much from its keyframe is drawn again, once
+END_MISS = 0.3  # a clip whose end differs this much from its keyframe is drawn again
+MAX_REDRAWS = 2  # two draws both missed on the G-45 maze steps (0.5-0.64) and went to review
 
 
 def end_miss(clip: Path, frame_from: Path, frame_to: Path) -> float | None:
@@ -335,7 +336,7 @@ class Pilot:
         )
         seg.with_suffix(".request.json").write_text(json.dumps(client.sanitize(body), indent=1))
         history = []
-        redrawn = False
+        redraws = 0
         try:
             for k in self.rotated(f"{key}{i}{n}"):
                 self.health.wait()
@@ -358,9 +359,9 @@ class Pilot:
                 self.health.record(True)
                 seg.with_suffix(".mp4").write_bytes(video)
                 miss = end_miss(seg.with_suffix(".mp4"), frames[i], frames[i + 1])
-                if miss is not None and miss > END_MISS and not redrawn:
-                    redrawn = True  # the clip did not end on its keyframe: one more draw
-                    seg.with_suffix(".mp4").rename(seg.parent / f"{seg.name}.miss.mp4")
+                if miss is not None and miss > END_MISS and redraws < MAX_REDRAWS:
+                    redraws += 1  # the clip did not end on its keyframe: draw it again
+                    seg.with_suffix(".mp4").rename(seg.parent / f"{seg.name}.miss{redraws}.mp4")
                     history.append({"key": k.name, "end_miss": miss})
                     self.events.emit("SEG_MISS", item=key, step=i, attempt=n, end_miss=miss)
                     continue
