@@ -722,10 +722,12 @@ class Campaign:
                         (later if payload[0] > 1 else first).append((item, payload))
                 except Exception as exc:  # noqa: BLE001
                     self.events.emit("ERROR", item=item.key, stage=kind, error=repr(exc)[:150])
-            # samples that never had a first photograph go before frame redos: in list order the
-            # redos of the early families kept every worker and 51 late samples never started
-            # (2026-10-07)
-            preps.sort(key=lambda it: (self.dir(it) / "design" / "natural_first.png").exists())
+            # samples with fewer frame reviews go first, so one that was never reviewed is
+            # prepared before any redo: in list order the redos of the early families kept every
+            # worker and 51 late samples never started (2026-10-07)
+            preps.sort(
+                key=lambda it: len(list((self.dir(it) / "review").glob("frames-r*.verdict.json")))
+            )
             for item in preps:
                 if prep_busy >= self.args.prep_workers:
                     break
