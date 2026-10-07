@@ -65,6 +65,29 @@ logger = logging.getLogger(__name__)
 SOURCE_RUN = "real20-r11"
 COPY = ("design", "guide", "plan", "abstract-white", "band", "blender_first.png", "prep.json")
 MAX_KEY_ROUNDS = 2
+END_MISS = 0.3  # a clip whose end differs this much from its keyframe is drawn again, once
+
+
+def end_miss(clip: Path, frame_from: Path, frame_to: Path) -> float | None:
+    """How far a step clip's last frame is from the keyframe it had to end on, measured only
+    where the two keyframes of the step differ and relative to that difference: 0 is the end
+    keyframe, about 1 the start keyframe. Omni sometimes ignores the last frame (G-13/00000: the
+    toy stopped on the wrong coaster, 0.73, or a square short, 0.47; good clips 0.06-0.16), and
+    the joined video then jumps at the step boundary. None when the keyframes do not differ."""
+
+    def grey(image: np.ndarray, like: np.ndarray | None = None) -> np.ndarray:
+        if like is not None and image.shape[:2] != like.shape[:2]:
+            image = cv2.resize(image, (like.shape[1], like.shape[0]))
+        return cv2.GaussianBlur(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY), (0, 0), 2).astype(
+            np.float32
+        )
+
+    a, b = grey(cv2.imread(str(frame_from))), grey(cv2.imread(str(frame_to)))
+    last = grey(frame_at(clip, max(duration_of(clip) - 0.06, 0)), like=a)
+    changed = cv2.dilate((np.abs(a - b) > 20).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    if changed.sum() < 50:
+        return None
+    return round(float(np.abs(last - b)[changed].mean() / np.abs(a - b)[changed].mean()), 3)
 
 
 def seed_item(run: str, key: str, source: str = SOURCE_RUN) -> Path:
@@ -310,6 +333,7 @@ class Pilot:
         )
         seg.with_suffix(".request.json").write_text(json.dumps(client.sanitize(body), indent=1))
         history = []
+        redrawn = False
         try:
             for k in self.rotated(f"{key}{i}{n}"):
                 self.health.wait()
@@ -331,10 +355,17 @@ class Pilot:
                     continue
                 self.health.record(True)
                 seg.with_suffix(".mp4").write_bytes(video)
+                miss = end_miss(seg.with_suffix(".mp4"), frames[i], frames[i + 1])
+                if miss is not None and miss > END_MISS and not redrawn:
+                    redrawn = True  # the clip did not end on its keyframe: one more draw
+                    seg.with_suffix(".mp4").rename(seg.parent / f"{seg.name}.miss.mp4")
+                    history.append({"key": k.name, "end_miss": miss})
+                    self.events.emit("SEG_MISS", item=key, step=i, attempt=n, end_miss=miss)
+                    continue
                 write_json(seg.with_suffix(".json"), {
                     "step": i, "attempt": n, "prompt": text, "seconds": seconds, "key": k.name,
                     "elapsed_s": round(time.monotonic() - started, 1), "history": history,
-                    "made": datetime.now().isoformat(timespec="seconds"),
+                    "made": datetime.now().isoformat(timespec="seconds"), "end_miss": miss,
                 })  # fmt: skip
                 self.events.emit("SEG_OK", item=key, step=i, attempt=n)
                 return
