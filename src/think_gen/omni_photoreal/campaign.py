@@ -407,13 +407,12 @@ class Campaign:
         text = text.replace("Use this image as the starting frame.", "").rstrip()
         # the frame reviewer may correct the planner's solution (a route through an obstacle,
         # the wrong piece): its ``prompt_note`` goes into the first video's prompt, so round one
-        # is not spent on a known-wrong plan (G-15/00000, 2026-10-07)
+        # is not spent on a known-wrong plan (G-15/00000, 2026-10-07); a note on a rejected pair
+        # counts too, so the correction survives the redo
         verdicts = [
             read_json(v) or {} for v in sorted((d / "review").glob("frames-r*.verdict.json"))
         ]
-        notes = [
-            v["prompt_note"].strip() for v in verdicts if v.get("approve") and v.get("prompt_note")
-        ]
+        notes = [v["prompt_note"].strip() for v in verdicts if v.get("prompt_note")]
         if notes:
             text = f"{text} Correction, which overrides anything above that disagrees: {notes[-1]}"
         text = f"{text} {HANDS_ONLY}"
