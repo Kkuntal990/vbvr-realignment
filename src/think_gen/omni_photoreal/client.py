@@ -39,6 +39,10 @@ TEXT_MODEL = "gemini-3.1-pro-preview"
 JSON_IMAGE_PX = 768  # longest side of images sent to the text model
 DEFAULT_KEYS_FILE = "~/.config/vbvr/google-keys.json"
 RETRYABLE = {408, 429, 500, 502, 503, 504}
+# Longest wait between retries of one call. The campaign lowers it: gemini-3-pro-image refused
+# about 80% of calls as "high demand" (2026-10-07) whatever our rate, so long waits only idle
+# the workers.
+MAX_BACKOFF_S = 900.0
 MIME = {".mp4": "video/mp4", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
 
@@ -349,7 +353,7 @@ def interact(
             )  # fmt: skip
             if exc.status not in RETRYABLE or attempt == attempts:
                 raise
-            delay = min(900.0, base_delay * 2 ** (attempt - 1)) * random.uniform(0.8, 1.2)
+            delay = min(MAX_BACKOFF_S, base_delay * 2 ** (attempt - 1)) * random.uniform(0.8, 1.2)
             logger.warning("%s; retrying in %.0f s", exc, delay)
             time.sleep(delay)
             continue

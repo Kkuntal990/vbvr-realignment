@@ -62,7 +62,7 @@ CALL_TIMEOUT_S = 480.0
 PAUSE_AFTER = 4
 PAUSE_MINUTES = (15, 30, 60)
 PREP_WAIT_MIN = 10
-MAX_POOL = 48
+MAX_POOL = 128
 
 
 def transient(exc: BaseException) -> bool:
@@ -744,7 +744,12 @@ def main() -> None:
         "--skip-keys", nargs="*", default=["key-05"], help="key names not to use (key-05: 401)"
     )
     parser.add_argument("--items-file", help="a file of F/S keys, one per line")
+    parser.add_argument(
+        "--max-backoff", type=float, default=client.MAX_BACKOFF_S,
+        help="longest wait in seconds between retries of one API call",
+    )  # fmt: skip
     args = parser.parse_args()
+    client.MAX_BACKOFF_S = args.max_backoff
     if args.items_file:
         args.items = args.items + Path(args.items_file).read_text().split()
     root = RUN_ROOT / args.run
