@@ -694,7 +694,7 @@ class Campaign:
             self.args.omni_workers = min(MAX_POOL, int(limits.get("omni", self.args.omni_workers)))
             prep_busy = sum(1 for i in inflight if i.startswith("prep:"))
             omni_busy = sum(1 for i in inflight if i.startswith("omni:"))
-            later, first = [], []
+            later, first, preps = [], [], []
             for item in self.items:
                 if f"prep:{item.key}" in inflight or f"omni:{item.key}" in inflight:
                     open_items += 1
@@ -710,11 +710,8 @@ class Campaign:
                     continue
                 kind, payload = action
                 try:
-                    if kind == "prep" and prep_busy < self.args.prep_workers:
-                        with self.lock:
-                            self.inflight.add(f"prep:{item.key}")
-                        self.prep_pool.submit(self.do_prep, item)
-                        prep_busy += 1
+                    if kind == "prep":
+                        preps.append(item)
                     elif kind == "frames_request":
                         self.frames_request(item, payload)
                     elif kind == "redo_frames":
@@ -725,6 +722,17 @@ class Campaign:
                         (later if payload[0] > 1 else first).append((item, payload))
                 except Exception as exc:  # noqa: BLE001
                     self.events.emit("ERROR", item=item.key, stage=kind, error=repr(exc)[:150])
+            # samples that never had a first photograph go before frame redos: in list order the
+            # redos of the early families kept every worker and 51 late samples never started
+            # (2026-10-07)
+            preps.sort(key=lambda it: (self.dir(it) / "design" / "natural_first.png").exists())
+            for item in preps:
+                if prep_busy >= self.args.prep_workers:
+                    break
+                with self.lock:
+                    self.inflight.add(f"prep:{item.key}")
+                self.prep_pool.submit(self.do_prep, item)
+                prep_busy += 1
             # round by round (owner, 2026-10-07): every sample gets its first video before any
             # sample gets another; later attempts only use Omni slots no first attempt needs
             later.sort(key=lambda entry: entry[1][0])
