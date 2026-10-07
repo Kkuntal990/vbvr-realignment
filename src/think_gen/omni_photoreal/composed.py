@@ -670,6 +670,11 @@ def stage_motion(d: Path, times: list[float]) -> dict[str, Any]:
     return {"seconds": round(len(frames) / prepare.OUT_FPS, 2), "per_quarter_second": profile}
 
 
+def usable_keys(skip: list[str]) -> list[client.Key]:
+    """The API keys without the named ones (a dead key failed every plate hashed to it)."""
+    return [key for key in client.load_keys() if key.name not in skip]
+
+
 def main() -> None:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -681,15 +686,18 @@ def main() -> None:
     parser.add_argument("--note", default="", help="refirst: what the new first frame must fix")
     parser.add_argument("--run", default="real20-r11")
     parser.add_argument("--item", required=True, help="F/S")
+    parser.add_argument(
+        "--skip-keys", nargs="*", default=["key-05"], help="key names not to use (key-05: 401)"
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     d = item_dir(args.run, args.item)
     if args.stage == "refirst":
         if not args.note:
             parser.error("refirst needs --note")
-        print(stage_refirst(d, args.item, args.note, client.load_keys()))
+        print(stage_refirst(d, args.item, args.note, usable_keys(args.skip_keys)))
     elif args.stage == "plates":
-        print(stage_plates(d, client.load_keys()))
+        print(stage_plates(d, usable_keys(args.skip_keys)))
     elif args.stage == "suggest":
         print(json.dumps(stage_suggest(d, args.at), indent=1))
     elif args.stage == "motion":

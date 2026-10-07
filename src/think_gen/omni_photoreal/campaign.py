@@ -20,8 +20,8 @@ stopped and restarted at any time (the WorldReasonBench campaign's design):
    (3 by default), the best-scored is the item's final video.
 
 Reopening (owner, 2026-10-01: more draws for the score-3 items): move an item's ``final.json``
-aside, write the next prompt to ``review/reopen-prompt.txt``, and run with ``--items`` and a
-higher ``--max-attempts``; its frames and earlier attempts are kept.
+aside, write the next prompt to ``review/reopen-prompt.txt`` and its extra draws to
+``review/reopen.json`` (``{"extra_attempts": 2}``); its frames and earlier attempts are kept.
 
 Omni health: each call is cut at ``CALL_TIMEOUT_S`` and moved to the next key; after
 ``PAUSE_AFTER`` failed calls in a row all Omni work pauses (15 -> 30 -> 60 min) and resumes.
@@ -560,7 +560,7 @@ class Campaign:
                 video, d / "design" / "natural_first.png", d / "design" / "natural_last.png"
             ),
             "previous_verdicts": [read_json(rdir / f"a{k}.verdict.json") for k in range(1, n)],
-            "attempts_left": self.max_attempts - n,
+            "attempts_left": self.cap(d) - n,
             "verdict_path": str(rdir / f"a{n}.verdict.json"),
         }
         write_json(rdir / f"a{n}.request.json", request)
@@ -571,7 +571,7 @@ class Campaign:
         d = self.dir(item)
         best = None
         verdicts = {}
-        for n in range(1, self.max_attempts + 1):
+        for n in range(1, self.cap(d) + 1):
             v = read_json(d / "review" / f"a{n}.verdict.json")
             if v:
                 verdicts[n] = v
@@ -595,10 +595,17 @@ class Campaign:
         if done % 5 == 0:
             self.events.emit("PROGRESS", final=done, total=len(self.items))
 
+    def cap(self, d: Path) -> int:
+        """Most videos this item may have: ``--max-attempts`` plus the extra draws a reopened
+        item was given in ``review/reopen.json`` (round two, owner 2026-10-07: only the samples
+        that failed round one get more)."""
+        extra = (read_json(d / "review" / "reopen.json") or {}).get("extra_attempts", 0)
+        return self.max_attempts + int(extra)
+
     def attempts(self, d: Path) -> list[dict[str, Any]]:
         """Attempt records that produced a video, in order."""
         out = []
-        for n in range(1, self.max_attempts + 1):
+        for n in range(1, self.cap(d) + 1):
             rec = read_json(d / "attempts" / f"a{n}.json")
             if rec and rec.get("status") == "ok":
                 out.append(rec)
@@ -621,12 +628,14 @@ class Campaign:
         # decides (the Pro check passed a copy of the first frame and failed good ones, 10-01).
         # frame review rounds
         rdir = d / "review"
+        # composed frames (round two) get the one review round their installer queued
+        composed_round = (read_json(d / "design" / "composite.json") or {}).get("round", 0)
         rnd = 1
         while (rdir / f"frames-r{rnd}.verdict.json").exists():
             verdict = read_json(rdir / f"frames-r{rnd}.verdict.json") or {}
-            if verdict.get("approve"):
-                break
-            if rnd >= self.max_frame_rounds:
+            if verdict.get("approve") and rnd >= composed_round:
+                break  # an approval from before the frames were composed does not cover them
+            if rnd >= max(self.max_frame_rounds, composed_round):
                 self.finalize(item, "frames_rejected")
                 return None
             if not (rdir / f"frames-r{rnd}.applied").exists():
@@ -653,9 +662,14 @@ class Campaign:
         if not verdict:
             return None  # waiting for the video reviewer
         action = verdict.get("action")
-        if action == "accept" or n >= self.max_attempts:
+        if action == "accept" or n >= self.cap(d):
             self.finalize(item, "accepted" if action == "accept" else "max_attempts")
             return None
+        composite = d / "design" / "composite.json"
+        record = d / "attempts" / f"a{n}.json"
+        if composite.exists() and record.stat().st_mtime < composite.stat().st_mtime:
+            # the frames were composed after this video: start again from the composer's prompt
+            return ("attempt", (n + 1, "regenerate", self.omni_prompt(d), None))
         if action == "correct" and verdict.get("correction") and last.get("interaction_id"):
             return ("attempt", (n + 1, "correct", verdict["correction"], last))
         reopen = d / "review" / "reopen-prompt.txt"
