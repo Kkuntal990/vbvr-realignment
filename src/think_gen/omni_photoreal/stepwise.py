@@ -540,6 +540,11 @@ class Pilot:
         self.events.emit("START", items=len(self.args.items))
         while True:
             open_items = 0
+            listed = self.root / "items.txt"  # the coordinator adds seeded items here, live
+            for key in listed.read_text().split() if listed.exists() else []:
+                if key not in self.args.items and (self.root / key).exists():
+                    self.args.items.append(key)
+                    self.events.emit("ADDED", item=key)
             for key in self.args.items:
                 d = self.root / key
                 if not (d / "final.json").exists():
