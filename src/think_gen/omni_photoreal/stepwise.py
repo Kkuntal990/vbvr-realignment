@@ -598,6 +598,10 @@ def main() -> None:
         "--source-run", default=SOURCE_RUN, help="single-take run the items are copied from"
     )
     parser.add_argument(
+        "--pause-minutes", type=float, nargs="+", default=list(Health.minutes),
+        help="Omni pauses after repeated failures, escalating",
+    )  # fmt: skip
+    parser.add_argument(
         "--refit", action="store_true", help="rebuild final videos at their original length"
     )
     parser.add_argument(
@@ -605,6 +609,7 @@ def main() -> None:
     )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    Health.minutes = tuple(args.pause_minutes)
     if args.refit:
         for key in args.items:
             print(json.dumps(refit(args.run, key)))

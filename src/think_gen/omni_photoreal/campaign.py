@@ -120,7 +120,9 @@ class Events:
 
 
 class Health:
-    """Consecutive Omni failures pause every Omni worker (15 -> 30 -> 60 min)."""
+    """Consecutive Omni failures pause every Omni worker (15 -> 30 -> 60 min by default)."""
+
+    minutes: tuple[float, ...] = PAUSE_MINUTES
 
     def __init__(self, events: Events) -> None:
         self.events = events
@@ -137,7 +139,7 @@ class Health:
                 return
             self.fails += 1
             if self.fails >= PAUSE_AFTER:
-                minutes = PAUSE_MINUTES[min(self.level, len(PAUSE_MINUTES) - 1)]
+                minutes = self.minutes[min(self.level, len(self.minutes) - 1)]
                 self.pause_until = time.time() + 60 * minutes
                 self.level += 1
                 self.fails = 0
@@ -816,6 +818,11 @@ def main() -> None:
     )
     parser.add_argument("--items-file", help="a file of F/S keys, one per line")
     parser.add_argument(
+        "--pause-minutes", type=float, nargs="+", default=list(PAUSE_MINUTES),
+        help="Omni pauses after repeated failures, escalating (a 503 'high demand' answer is "
+        "quick and free, so short pauses lose less than long ones when Omni is half up)",
+    )  # fmt: skip
+    parser.add_argument(
         "--max-guide-speed", type=float, default=1.0,
         help="play a native clip over 10 s up to this many times faster instead of refusing it",
     )  # fmt: skip
@@ -839,6 +846,7 @@ def main() -> None:
     client.MIN_ATTEMPTS_NON_VIDEO = args.min_attempts
     client.IMAGE_PRO_ATTEMPTS = args.image_pro_attempts
     prepare.MAX_GUIDE_SPEED = args.max_guide_speed
+    Health.minutes = tuple(args.pause_minutes)
     if args.items_file:
         args.items = args.items + Path(args.items_file).read_text().split()
     root = RUN_ROOT / args.run
