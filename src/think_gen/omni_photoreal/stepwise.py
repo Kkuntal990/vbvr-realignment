@@ -323,8 +323,9 @@ class Pilot:
         # one hand for every step: separate clips gave the arm a white sleeve, then a grey linen
         # one (O-46/00004, 2026-10-02); ``actor`` in steps.json pins it
         actor = spec.get("actor")
-        self_moving = "by itself" in prompt.lower()  # a self-driving toy: no hand to pin
-        if actor and not self_moving and actor.lower() not in prompt.lower():
+        # a self-driving item has no ``actor``; matching words in the prompt instead dropped the
+        # actor from hand prompts that say "never moves by itself" (2026-10-07)
+        if actor and actor.lower() not in prompt.lower():
             prompt = f"{prompt.rstrip()} Whenever a hand appears it is {actor}."
         text = (
             f"{prompt.rstrip()} {planned.LAST_TAIL}" if planned.LAST_TAIL not in prompt else prompt
