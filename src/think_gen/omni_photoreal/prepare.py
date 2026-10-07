@@ -27,6 +27,9 @@ logger = logging.getLogger(__name__)
 
 OUT_W, OUT_H, OUT_FPS = 1280, 720, 24
 MIN_S, MAX_S = 3.0, 10.0
+# A native clip longer than MAX_S is refused unless this is above 1: then it is played up to this
+# many times faster so the guide lasts MAX_S (the nine bench clips of 10.8-15.2 s, 2026-10-07).
+MAX_GUIDE_SPEED = 1.0
 FEATHER_PX = 12
 
 
@@ -93,8 +96,11 @@ def plan_timing(
         ValueError: If the native clip alone is longer than 10 s (it must be segmented).
     """
     native = frames / fps
-    if native > MAX_S:
+    if native > MAX_S * MAX_GUIDE_SPEED:
         raise ValueError(f"native clip is {native:.2f} s; clips over {MAX_S:g} s need segmenting")
+    if native > MAX_S:  # no holds; the whole clip, evenly faster
+        count = int(round(MAX_S * OUT_FPS))
+        return 0.0, 0.0, [min(frames - 1, j * frames // count) for j in range(count)]
     start = 0.0
     end = min(end_hold_s, MAX_S - native)
     if native + end < MIN_S:

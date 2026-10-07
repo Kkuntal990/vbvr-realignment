@@ -62,6 +62,7 @@ CALL_TIMEOUT_S = 480.0
 PAUSE_AFTER = 4
 PAUSE_MINUTES = (15, 30, 60)
 PREP_WAIT_MIN = 10
+REOPEN_FIRST = "reopen-first-prompt.txt"  # a composer's prompt for its composed frames
 MAX_POOL = 128
 # a person's face and shoulder came into the corner in 2 of the first 4 videos (2026-10-07)
 HANDS_ONLY = (
@@ -385,6 +386,11 @@ class Campaign:
             "setting": design_file.get("setting"),
             "auto_check_last_passed": bool(planned.last_frame_passed(d)),
             "composed": read_json(d / "design" / "composite.json"),
+            "composer_first_prompt": (
+                (rdir / REOPEN_FIRST).read_text().strip()
+                if (rdir / REOPEN_FIRST).exists()
+                else None
+            ),
             "auto_checks": {
                 "first": read_json(d / "design" / "natural_first_checks.json"),
                 "last": read_json(d / "design" / "natural_last_checks.json"),
@@ -409,11 +415,26 @@ class Campaign:
         worked where the appended correction left Omni two conflicting routes (G-41/00003)."""
         plan = read_json(d / "plan" / "plan.json")
         end = read_json(d / "plan" / "end_state.json")
-        verdicts = [
-            read_json(v) or {} for v in sorted((d / "review").glob("frames-r*.verdict.json"))
-        ]
+        rounds = sorted(
+            int(v.name.split("-r")[1].split(".")[0])
+            for v in (d / "review").glob("frames-r*.verdict.json")
+        )
+        # Composed frames (round two) come with the composer's own prompt: it replaces what
+        # earlier rounds said, and only a review of the composed frames may override it.
+        reopen = d / "review" / REOPEN_FIRST
+        since = (read_json(d / "design" / "composite.json") or {}).get("round", 0)
+        if reopen.exists():
+            rounds = [r for r in rounds if r >= since]
+        verdicts = [read_json(d / "review" / f"frames-r{r}.verdict.json") or {} for r in rounds]
         rewrites = [v["first_prompt"].strip() for v in verdicts if v.get("first_prompt")]
         notes = [v["prompt_note"].strip() for v in verdicts if v.get("prompt_note")]
+        if reopen.exists() and not rewrites:
+            rewrites = [reopen.read_text().strip()]
+            if notes:
+                rewrites = [
+                    f"{rewrites[0]} Correction, which overrides anything above that "
+                    f"disagrees: {notes[-1]}"
+                ]
         if rewrites:
             text = rewrites[-1].replace(planned.LAST_TAIL, "").rstrip()
         else:
@@ -781,6 +802,10 @@ def main() -> None:
     )
     parser.add_argument("--items-file", help="a file of F/S keys, one per line")
     parser.add_argument(
+        "--max-guide-speed", type=float, default=1.0,
+        help="play a native clip over 10 s up to this many times faster instead of refusing it",
+    )  # fmt: skip
+    parser.add_argument(
         "--max-backoff", type=float, default=client.MAX_BACKOFF_S,
         help="longest wait in seconds between retries of one API call",
     )  # fmt: skip
@@ -799,6 +824,7 @@ def main() -> None:
     client.MAX_BACKOFF_S = args.max_backoff
     client.MIN_ATTEMPTS_NON_VIDEO = args.min_attempts
     client.IMAGE_PRO_ATTEMPTS = args.image_pro_attempts
+    prepare.MAX_GUIDE_SPEED = args.max_guide_speed
     if args.items_file:
         args.items = args.items + Path(args.items_file).read_text().split()
     root = RUN_ROOT / args.run

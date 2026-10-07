@@ -35,6 +35,18 @@ class TestPlanTiming:
         with pytest.raises(ValueError, match="segmenting"):
             prepare.plan_timing(110, 10.0)
 
+    def test_over_ten_seconds_is_sped_up_when_allowed(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(prepare, "MAX_GUIDE_SPEED", 1.6)
+        start, end, timemap = prepare.plan_timing(152, 10.0)  # 15.2 s, the longest bench clip
+        assert (start, end) == (0.0, 0.0)
+        assert len(timemap) == 10 * prepare.OUT_FPS
+        assert timemap[0] == 0 and timemap[-1] >= 150
+        assert timemap == sorted(timemap)
+        with pytest.raises(ValueError, match="segmenting"):
+            prepare.plan_timing(170, 10.0)
+
     @pytest.mark.parametrize("frames,fps", [(50, 10.0), (99, 15.0), (228, 30.0), (11, 12.0)])
     def test_timemap_is_monotone_and_spans_the_clip(self, frames: int, fps: float) -> None:
         _, _, timemap = prepare.plan_timing(frames, fps)

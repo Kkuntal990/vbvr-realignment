@@ -67,9 +67,9 @@ COPY = ("design", "guide", "plan", "abstract-white", "band", "blender_first.png"
 MAX_KEY_ROUNDS = 2
 
 
-def seed_item(run: str, key: str) -> Path:
-    """Copy a round-11 item (frames, guide, plan) into the pilot run, without its attempts."""
-    src = RUN_ROOT / SOURCE_RUN / key
+def seed_item(run: str, key: str, source: str = SOURCE_RUN) -> Path:
+    """Copy a single-take item (frames, guide, plan) into the pilot run, without its attempts."""
+    src = RUN_ROOT / source / key
     dst = RUN_ROOT / run / key
     if dst.exists():
         return dst
@@ -595,6 +595,9 @@ def main() -> None:
     parser.add_argument("--omni-workers", type=int, default=3)
     parser.add_argument("--seed-only", action="store_true", help="copy the items, then stop")
     parser.add_argument(
+        "--source-run", default=SOURCE_RUN, help="single-take run the items are copied from"
+    )
+    parser.add_argument(
         "--refit", action="store_true", help="rebuild final videos at their original length"
     )
     parser.add_argument(
@@ -607,7 +610,7 @@ def main() -> None:
             print(json.dumps(refit(args.run, key)))
         return
     for key in args.items:
-        seed_item(args.run, key)
+        seed_item(args.run, key, args.source_run)
     if args.seed_only:
         return
     Pilot(args).run()
