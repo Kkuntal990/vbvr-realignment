@@ -46,6 +46,7 @@ MAX_BACKOFF_S = 900.0
 # Image and text calls are retried at least this many times (video calls keep their own count):
 # with 4 in 5 image calls refused, 3 tries left most samples waiting on one step.
 MIN_ATTEMPTS_NON_VIDEO = 0
+IMAGE_PRO_ATTEMPTS = 6  # most tries of one Nano Banana Pro call before its caller falls back
 MIME = {".mp4": "video/mp4", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
 
@@ -345,7 +346,11 @@ def interact(
         (response, log) where log records attempts, statuses and elapsed seconds.
     """
     log: dict[str, Any] = {"key": key.name, "attempts": []}
-    if body.get("model") != VIDEO_MODEL:
+    if body.get("model") == IMAGE_MODEL:
+        # Nano Banana Pro has a fallback (Nano Banana 2), so it gets few tries, not many: 12 tries
+        # held every image on the refusing model and 4% of calls got through (2026-10-07)
+        attempts = min(attempts, IMAGE_PRO_ATTEMPTS)
+    elif body.get("model") != VIDEO_MODEL:
         attempts = max(attempts, MIN_ATTEMPTS_NON_VIDEO)
     for attempt in range(1, attempts + 1):
         started = time.monotonic()

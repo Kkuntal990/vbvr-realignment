@@ -770,12 +770,17 @@ def main() -> None:
         "--min-attempts", type=int, default=0, help="least tries of one image or text call"
     )
     parser.add_argument(
+        "--image-pro-attempts", type=int, default=client.IMAGE_PRO_ATTEMPTS,
+        help="tries of a Nano Banana Pro call before the fallback image model is used",
+    )  # fmt: skip
+    parser.add_argument(
         "--prep-wait", type=float, default=PREP_WAIT_MIN,
         help="minutes a sample waits after its preparation ran out of tries",
     )  # fmt: skip
     args = parser.parse_args()
     client.MAX_BACKOFF_S = args.max_backoff
     client.MIN_ATTEMPTS_NON_VIDEO = args.min_attempts
+    client.IMAGE_PRO_ATTEMPTS = args.image_pro_attempts
     if args.items_file:
         args.items = args.items + Path(args.items_file).read_text().split()
     root = RUN_ROOT / args.run
