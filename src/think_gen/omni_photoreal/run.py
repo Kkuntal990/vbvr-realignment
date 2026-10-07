@@ -98,7 +98,17 @@ def outpaint_band(item: sources.Item, item_dir: Path, keys: list[client.Key]) ->
     canvas_path = prepare.outpaint_canvas(item.video, folder / "canvas.png")
     body = client.image_edit_request(canvas_path, OUTPAINT_PROMPT, aspect_ratio="16:9")
     key = keys[int(hashlib.sha256(item.key.encode()).hexdigest(), 16) % len(keys)]
-    response, log = client.interact(body, key, timeout=600, attempts=4, base_delay=20)
+    try:
+        response, log = client.interact(body, key, timeout=600, attempts=4, base_delay=20)
+    except (client.UnknownOutcomeError, client.GoogleApiError) as exc:
+        # Nano Banana Pro refused about 80% of calls as "high demand" (2026-10-07): fall back to
+        # Nano Banana 2 once, as the first and last frames do (an image edit is safe to resend)
+        overloaded = isinstance(exc, client.UnknownOutcomeError) or exc.status in client.RETRYABLE
+        if not overloaded:
+            raise
+        logger.warning("%s: outpaint failed (%s); retrying with Nano Banana 2", item.key, exc)
+        body = dict(body, model=client.FALLBACK_IMAGE_MODEL)
+        response, log = client.interact(body, key, timeout=600, attempts=4, base_delay=20)
     raw = np.frombuffer(client.output_bytes(response, "image", key), np.uint8)
     image = cv2.imdecode(raw, cv2.IMREAD_COLOR)
     aligned, score = align_band(image, cv2.imread(str(canvas_path)))
