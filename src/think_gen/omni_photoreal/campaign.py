@@ -318,6 +318,7 @@ class Campaign:
                 if rounds < MAX_LAST_ROUNDS:
                     self.clear_last(d, keep_notes=True)
                     planned.make_last_frame(d, keys)
+            planned.align_last(d)  # undo the image model's 0.9% vertical stretch
             write_json(
                 d / "prep.json",
                 {

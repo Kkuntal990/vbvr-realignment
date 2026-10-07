@@ -25,6 +25,9 @@ import time
 from pathlib import Path
 from typing import Any
 
+import cv2
+import numpy as np
+
 from think_gen.omni_photoreal import client, design, sources
 from think_gen.omni_photoreal.detailed import abstract_guide, bench_dir
 from think_gen.omni_photoreal.prompt import lint
@@ -469,6 +472,54 @@ def last_frame_passed(item_dir: Path) -> bool | None:
 def composed_last(item_dir: Path) -> bool:
     """Is the natural last frame a composed one (``composed.py``)?"""
     return (item_dir / "design" / "composite.json").exists()
+
+
+def align_last(item_dir: Path) -> dict[str, Any] | None:
+    """Undo the image model's stretch of the natural last frame (idempotent).
+
+    Measured on 27 pairs (2026-10-07): every last frame made by the image model is the first
+    photograph stretched 0.9% vertically about the centre (the model's 16:9 is 1.79:1 and its
+    output is resized to 1280x720), so each video hopped about 3 px when it snapped to the last
+    frame. The last frame is registered onto the first with one affine map (scale and shift only)
+    and the rows this uncovers at the border are taken from the first photograph. Skipped for a
+    composed last frame, for a map that is not a small stretch, and when already done.
+    """
+    des = item_dir / "design"
+    first_png, last_png = des / "natural_first.png", des / "natural_last.png"
+    mark = des / "natural_last.aligned.json"
+    if composed_last(item_dir) or mark.exists() or not (first_png.exists() and last_png.exists()):
+        return None
+    first, last = cv2.imread(str(first_png)), cv2.imread(str(last_png))
+    if first is None or last is None or first.shape != last.shape:
+        return None
+    h, w = first.shape[:2]
+    small = (w // 2, h // 2)
+    a = cv2.cvtColor(cv2.resize(first, small), cv2.COLOR_BGR2GRAY).astype(np.float32)
+    b = cv2.cvtColor(cv2.resize(last, small), cv2.COLOR_BGR2GRAY).astype(np.float32)
+    warp = np.eye(2, 3, dtype=np.float32)
+    criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6)
+    try:
+        score, warp = cv2.findTransformECC(a, b, warp, cv2.MOTION_AFFINE, criteria, None, 5)
+    except cv2.error:
+        return None
+    sx, sy = float(warp[0, 0]), float(warp[1, 1])
+    shear = float(abs(warp[0, 1]) + abs(warp[1, 0]))
+    tx, ty = float(warp[0, 2]) * 2, float(warp[1, 2]) * 2
+    report: dict[str, Any] = {"score": round(float(score), 4), "sx": round(sx, 5)}
+    report.update(sy=round(sy, 5), tx=round(tx, 2), ty=round(ty, 2))
+    stretched = 0.004 < sy - 1 < 0.016 and abs(sx - 1) < 0.003 and shear < 0.003 and score > 0.9
+    report["applied"] = stretched
+    if stretched:
+        full = warp.copy()
+        full[:, 2] *= 2
+        flags = cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP
+        fixed = cv2.warpAffine(last, full, (w, h), flags=flags, borderMode=cv2.BORDER_CONSTANT)
+        inside = cv2.warpAffine(np.full((h, w), 255, np.uint8), full, (w, h), flags=flags)
+        fixed[inside < 250] = first[inside < 250]
+        (des / "natural_last.stretched.png").write_bytes(last_png.read_bytes())
+        cv2.imwrite(str(last_png), fixed)
+    mark.write_text(json.dumps(report, indent=1))
+    return report
 
 
 def make_plan(
