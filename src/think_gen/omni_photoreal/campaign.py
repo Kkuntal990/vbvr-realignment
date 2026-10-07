@@ -400,22 +400,31 @@ class Campaign:
 
     # ---- stage 3: Omni
     def omni_prompt(self, d: Path) -> str:
-        """The planned prompt with the end state and the first/last-frame tail (the both arm)."""
+        """The planned prompt with the end state and the first/last-frame tail (the both arm).
+
+        The frame reviewer may correct the planner (a route through an obstacle, the wrong piece,
+        a mechanism that cannot end in the last photograph), so round one is not spent on a
+        known-wrong plan (G-15/00000, 2026-10-07). Its latest ``first_prompt`` replaces the
+        planned prompt; else its latest ``prompt_note`` is appended. A whole rewritten prompt
+        worked where the appended correction left Omni two conflicting routes (G-41/00003)."""
         plan = read_json(d / "plan" / "plan.json")
         end = read_json(d / "plan" / "end_state.json")
-        text = planned.with_end_state(plan["omni_prompt"], end["end_state"])
-        text = text.replace("Use this image as the starting frame.", "").rstrip()
-        # the frame reviewer may correct the planner's solution (a route through an obstacle,
-        # the wrong piece): its ``prompt_note`` goes into the first video's prompt, so round one
-        # is not spent on a known-wrong plan (G-15/00000, 2026-10-07); a note on a rejected pair
-        # counts too, so the correction survives the redo
         verdicts = [
             read_json(v) or {} for v in sorted((d / "review").glob("frames-r*.verdict.json"))
         ]
+        rewrites = [v["first_prompt"].strip() for v in verdicts if v.get("first_prompt")]
         notes = [v["prompt_note"].strip() for v in verdicts if v.get("prompt_note")]
-        if notes:
-            text = f"{text} Correction, which overrides anything above that disagrees: {notes[-1]}"
-        text = f"{text} {HANDS_ONLY}"
+        if rewrites:
+            text = rewrites[-1].replace(planned.LAST_TAIL, "").rstrip()
+        else:
+            text = planned.with_end_state(plan["omni_prompt"], end["end_state"])
+            text = text.replace("Use this image as the starting frame.", "").rstrip()
+            if notes:
+                text = (
+                    f"{text} Correction, which overrides anything above that disagrees: {notes[-1]}"
+                )
+        if HANDS_ONLY not in text:
+            text = f"{text} {HANDS_ONLY}"
         return f"{text} {planned.LAST_TAIL}"
 
     def call_omni(
