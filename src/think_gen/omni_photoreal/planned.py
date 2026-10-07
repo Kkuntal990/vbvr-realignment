@@ -229,8 +229,15 @@ def prompt_leaks(text: str) -> list[str]:
 
 def mapping_text(plan: dict[str, Any]) -> str:
     """ "the orange triangle -> a mandarin; ..." from the design's movers, changers and markers."""
+    # an object that is not in the first frame has the count "zero": written out, the planner
+    # and the end-state writer copied it ("the zero rubber O-ring", 15 of 207 plans, 2026-10-07)
     return "; ".join(
-        f"the {o['rendered_as']} -> {o['count_in_words']} {o['real_object']}"
+        f"the {o['rendered_as']} -> "
+        + (
+            f"{o['real_object']} (not in the first frame: it is brought in during the video)"
+            if design.absent(o)
+            else f"{o['count_in_words']} {o['real_object']}"
+        )
         for o in plan["objects"]
         if o["role"] in ("moves", "changes", "marker")
     )
