@@ -761,3 +761,51 @@ refits). New `review/a<n>.rejoin` marker: the controller joins the same clips ag
 attempt, no Omni call.
 
 **Picks page: 85/100 accepted (9 one flaw, 6 failed)**, artifact EKSk1gKhrjWUNxFKZFHYp6 v10.
+
+## 2026-10-07 — Round 12: the rest of the 500 (`eval500-r12`, `steps-r12`) and a Gemini reviewer
+
+**Result: 409 of 500 bench samples have an accepted photoreal video** (Claude-reviewed, score 4+):
+round 11 90/100 (was 85; 5 of 8 reopened samples passed extra draws), Codex 23, today's 377 at 296.
+Picks page (all 500, guide beside pick): artifact VUXfNEBZqHZM9Ks5p9qQKA. One sample per open
+family, abstract original beside our best take: artifact 2ujcKaw2ZkJ1CPER5FNwvr (46 families,
+91 samples open).
+
+**Round one (346 new + 31 re-made).** Single take per sample (outpaint, design, first photo, plan,
+last photo, frame review, first+last-frame Omni video, video review, up to 3 videos). 207 accepted,
+115 out of attempts, 46 frame pairs rejected, 9 clips over 10 s. Pass rate by attempt: 38%, 24%,
+20%; reopened draws 32%.
+
+**Round two, by cause** (no global limit raised; `scripts/omni_photoreal/r12_reopen.py`):
+composed last frames for rejected pairs (nearly all approved); a rewritten prompt and two more
+draws for samples stuck at 3; clips over 10 s made at 10 s (`--max-guide-speed 1.6`); and the
+per-step run for ordered multi-step families (114 samples, 30 accepted so far).
+
+**What the per-step run established.** A step that covers a corner comes out as one diagonal
+whatever the wording, so mazes need a keyframe at every corner (10 to 20 steps, played 3 to 5x to
+keep the original length). Wheeled toys drive themselves. A collected piece is lifted in its own
+step, resting in the open for one keyframe when Omni invents a second one. An object that enters
+the frame is pinned at its final size by a keyframe just inside the edge. A step that failed the
+same way twice is never fixed by wording. New gates redraw a clip that misses its start or end
+keyframe (`start_miss`, `end_miss`). Measured: every image-model last frame is the first photo
+stretched 0.92% vertically (`planned.align_last` undoes it); a bare hand reaching more than about
+300 px brings a head or shoulder in.
+
+**Cost, and the change of method (owner, 2026-10-07).** About 2,000 Claude-agent reviews and 85
+authoring agents: by my estimate ~100M tokens for 292 accepted videos, with the per-step run near
+1M per accept. Owner: reviews and generation go through Gemini calls, Claude only for high-level
+work. Frame and keyframe reviews are dropped (40% of review cost; a wrong frame shows in the video
+verdict). One-off per-sample rebuilds stop.
+
+**Gemini 3.1 Pro as the reviewer: measured, negative** (`src/think_gen/omni_photoreal/judge.py`,
+same request and verdict files; stills at 6 fps, guide frames, both photographs, the rubric).
+Against 100 single takes with Claude verdicts (50 accepted, 50 rejected): one read accepts 8/50
+good and 2/50 bad; two agreeing reads 3/50 and 0/50; a lenient wording 14/50 and 7/50. Sending the
+mp4 as well, or re-checking each claimed defect on close frames, did not help (n=40 each). It
+invents defects on good videos (two checked by eye). Per-step: 116 extra flagged steps over 24
+videos, none of 8 accepted videos passed. **It cannot accept videos on its own, and it is too weak
+a filter to save reviews.** Calibration files: scratchpad `cal_{A,B,C,D,E,S}.json` (not kept).
+
+**Open.** 91 samples in 46 families; hard tail O-2 paint mixing, O-15 billiards (five
+route-checked composite+polish videos made with the new `rollpath.py`, unreviewed), O-39 trail
+mazes, G-45 mazes, O-55 camera orbit. Owner decisions pending: per-step speed-up vs longer videos,
+nine clips made at 10 s, the bubble bar on O-75, and how the remaining reviews are done.

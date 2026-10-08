@@ -1,0 +1,146 @@
+<title>VBVR-Natural Open Families</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one card per family that still has an unaccepted sample. Each card is a two-pane clip
+   (abstract original, best Omni take) over the reason it was not accepted. */
+:root {
+  --bg: #eceff2; --panel: #f8f9fb; --ink: #17212b; --muted: #5a6875; --rule: #cfd6dd;
+  --accent: #1f5f8b; --warn: #9a6200; --warn-bg: #f6e8c9; --bad: #a8362f; --bad-bg: #f5dcd9;
+  --film: #10161c;
+  --display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12181e; --panel: #1a222a; --ink: #e4e9ee; --muted: #94a2af; --rule: #2e3944;
+  --accent: #7db8e0; --warn: #e6b450; --warn-bg: #40300f; --bad: #f08a80; --bad-bg: #47201d;
+  --film: #070a0d; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12181e; --panel: #1a222a; --ink: #e4e9ee; --muted: #94a2af; --rule: #2e3944;
+  --accent: #7db8e0; --warn: #e6b450; --warn-bg: #40300f; --bad: #f08a80; --bad-bg: #47201d;
+  --film: #070a0d; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); }
+.wrap { max-width: 1400px; margin-inline: auto; padding-inline: clamp(16px, 3vw, 40px); padding-block: 28px 64px;
+  display: flex; flex-direction: column; gap: 26px; }
+h1 { font: 700 clamp(1.7rem, 3.4vw, 2.4rem)/1.1 var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font: 700 1.3rem/1.1 var(--display); margin: 0; }
+p { margin: 0; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font: 500 0.72rem/1 var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); max-width: 70ch; }
+.spread { display: flex; flex-wrap: wrap; gap: 8px 22px; font: 400 0.82rem/1.3 var(--mono); color: var(--muted); }
+.spread b { color: var(--ink); font-weight: 500; }
+.filters { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(6px); border-block: 1px solid var(--rule); padding-block: 10px;
+  display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 500 0.85rem/1 var(--body); padding: 8px 12px; border: 0; background: var(--panel); color: var(--ink); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.shown { font: 400 0.8rem/1 var(--mono); color: var(--muted); margin-left: auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr)); gap: 18px; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; min-width: 0; display: flex; flex-direction: column;
+  scroll-margin-top: 70px; }
+.clip { background: var(--film); aspect-ratio: 1000 / 360; max-width: 100%; border-radius: 3px 3px 0 0; overflow: hidden; }
+.clip video { width: 100%; height: 100%; display: block; object-fit: contain; }
+.panes { display: grid; grid-template-columns: 36fr 64fr; font: 500 0.66rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); padding: 6px 12px 0; }
+.panes span + span { text-align: right; }
+.body { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 14px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.head a { color: inherit; text-decoration: none; }
+.pill { font: 500 0.72rem/1 var(--mono); padding: 4px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); }
+.pill.low { background: var(--bad-bg); color: var(--bad); }
+.facts { font: 400 0.76rem/1.3 var(--mono); color: var(--muted); }
+.label { font: 500 0.68rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 3px; }
+.body p { font-size: 0.9rem; overflow-wrap: anywhere; }
+.task { color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">VBVR-Natural · Gemini Omni · snapshot __WHEN__</span>
+    <h1>__FAMILIES__ families still have a sample without an accepted video</h1>
+    <p class="lede">One sample from each of those families: the abstract VBVR original on the left and our best
+      photoreal take of the same sample on the right, with the reviewer's reason it was not accepted. Across all
+      100 families, __OPEN__ of the 500 samples are open and __ACCEPTED__ are accepted.</p>
+    <div class="spread" aria-label="Families by number of open samples">__SPREAD__</div>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filter by open samples">
+    <div class="seg" id="open">
+      <button type="button" data-min="1" aria-pressed="true">All __FAMILIES__</button>
+      <button type="button" data-min="3" aria-pressed="false">3 or more open</button>
+      <button type="button" data-min="5" aria-pressed="false">All 5 open</button>
+    </div>
+    <span class="shown" id="shown"></span>
+  </div>
+
+  <main class="grid" id="grid"></main>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function () {
+  var rows = JSON.parse(document.getElementById('data').textContent);
+  var grid = document.getElementById('grid');
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  rows.forEach(function (r) {
+    var card = el('article', 'card'); card.id = r.family; card.dataset.open = r.open;
+    var clip = el('div', 'clip');
+    var v = el('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.controls = true; v.preload = 'none';
+    v.dataset.src = r.media;
+    v.setAttribute('aria-label', r.key + ': abstract original and best Omni take side by side');
+    clip.append(v);
+    var panes = el('div', 'panes');
+    panes.append(el('span', '', 'Abstract original'), el('span', '', 'Best Omni take'));
+    var body = el('div', 'body');
+    var head = el('div', 'head');
+    var h = el('h2'); var a = el('a', '', r.family); a.href = '#' + r.family; h.append(a);
+    var facts = ['sample ' + r.key.split('/')[1], 'best of ' + r.n_candidates + ' reviewed', r.how];
+    head.append(h, el('span', 'pill' + (r.open >= 3 ? ' low' : ''), r.open + ' of 5 open'),
+      el('span', 'pill' + (r.score <= 2 ? ' low' : ''), 'score ' + r.score), el('span', 'facts', facts.join(' · ')));
+    var why = el('p'); why.append(el('span', 'label', 'Why it was not accepted'), document.createTextNode(r.summary || 'No note recorded.'));
+    var task = el('p', 'task'); task.append(el('span', 'label', 'Task'), document.createTextNode(r.task));
+    body.append(head, why, task);
+    card.append(clip, panes, body);
+    grid.append(card);
+  });
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var v = e.target;
+      if (e.isIntersecting) {
+        if (!v.src) { v.src = v.dataset.src; v.preload = 'metadata'; }
+        if (!still) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      } else if (!v.paused) { v.pause(); }
+    });
+  }, { rootMargin: '300px 0px' }) : null;
+  document.querySelectorAll('video').forEach(function (v) {
+    if (io) io.observe(v); else { v.src = v.dataset.src; v.preload = 'metadata'; }
+  });
+  function apply(min) {
+    var n = 0;
+    document.querySelectorAll('.card').forEach(function (c) {
+      var show = Number(c.dataset.open) >= min; c.hidden = !show; if (show) n += 1;
+    });
+    document.getElementById('shown').textContent = n + ' of ' + rows.length + ' families shown';
+  }
+  document.querySelectorAll('#open button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#open button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      apply(Number(b.dataset.min));
+    });
+  });
+  apply(1);
+  var target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) target.scrollIntoView();
+})();
+</script>
