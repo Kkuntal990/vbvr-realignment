@@ -507,7 +507,11 @@ def align_last(item_dir: Path) -> dict[str, Any] | None:
     tx, ty = float(warp[0, 2]) * 2, float(warp[1, 2]) * 2
     report: dict[str, Any] = {"score": round(float(score), 4), "sx": round(sx, 5)}
     report.update(sy=round(sy, 5), tx=round(tx, 2), ty=round(ty, 2))
-    stretched = 0.004 < sy - 1 < 0.016 and abs(sx - 1) < 0.003 and shear < 0.003 and score > 0.9
+    # a pair in which much of the picture moves registers with a lower score; its map is still
+    # trusted when it is the image model's own stretch (1.0092 in height, none in width)
+    typical = score > 0.6 and abs(sy - 1.0092) < 0.0015 and abs(sx - 1) < 0.001
+    stretched = 0.004 < sy - 1 < 0.016 and abs(sx - 1) < 0.003 and shear < 0.003
+    stretched = stretched and (score > 0.9 or typical)
     report["applied"] = stretched
     if stretched:
         full = warp.copy()
