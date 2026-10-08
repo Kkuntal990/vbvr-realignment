@@ -66,7 +66,21 @@ SOURCE_RUN = "real20-r11"
 COPY = ("design", "guide", "plan", "abstract-white", "band", "blender_first.png", "prep.json")
 MAX_KEY_ROUNDS = 2
 END_MISS = 0.3  # a clip whose end differs this much from its keyframe is drawn again
+START_MISS = 0.012  # share of pixels by which a clip's first frame may differ from its keyframe
 MAX_REDRAWS = 2  # two draws both missed on the G-45 maze steps (0.5-0.64) and went to review
+
+
+def start_miss(clip: Path, frame_from: Path) -> float:
+    """Share of pixels in which a step clip's first frame differs from the keyframe it had to
+    start on. Omni sometimes opens on a restaged picture (a closer view, an extra bowl and a
+    second hand: G-174/00000 step 4 differed in 2.4% of pixels, clean clips under 0.33%)."""
+    want = cv2.imread(str(frame_from))
+    got = frame_at(clip, 0.0)
+    if got.shape[:2] != want.shape[:2]:
+        got = cv2.resize(got, (want.shape[1], want.shape[0]))
+    a = cv2.GaussianBlur(cv2.cvtColor(want, cv2.COLOR_BGR2GRAY), (0, 0), 2).astype(np.float32)
+    b = cv2.GaussianBlur(cv2.cvtColor(got, cv2.COLOR_BGR2GRAY), (0, 0), 2).astype(np.float32)
+    return round(float((np.abs(a - b) > 20).mean()), 4)
 
 
 def end_miss(clip: Path, frame_from: Path, frame_to: Path) -> float | None:
@@ -359,16 +373,21 @@ class Pilot:
                 self.health.record(True)
                 seg.with_suffix(".mp4").write_bytes(video)
                 miss = end_miss(seg.with_suffix(".mp4"), frames[i], frames[i + 1])
-                if miss is not None and miss > END_MISS and redraws < MAX_REDRAWS:
-                    redraws += 1  # the clip did not end on its keyframe: draw it again
+                opened = start_miss(seg.with_suffix(".mp4"), frames[i])
+                off = (miss is not None and miss > END_MISS) or opened > START_MISS
+                if off and redraws < MAX_REDRAWS:
+                    redraws += 1  # the clip did not start or end on its keyframes: draw it again
                     seg.with_suffix(".mp4").rename(seg.parent / f"{seg.name}.miss{redraws}.mp4")
-                    history.append({"key": k.name, "end_miss": miss})
-                    self.events.emit("SEG_MISS", item=key, step=i, attempt=n, end_miss=miss)
+                    history.append({"key": k.name, "end_miss": miss, "start_miss": opened})
+                    self.events.emit(
+                        "SEG_MISS", item=key, step=i, attempt=n, end_miss=miss, start_miss=opened
+                    )
                     continue
                 write_json(seg.with_suffix(".json"), {
                     "step": i, "attempt": n, "prompt": text, "seconds": seconds, "key": k.name,
                     "elapsed_s": round(time.monotonic() - started, 1), "history": history,
                     "made": datetime.now().isoformat(timespec="seconds"), "end_miss": miss,
+                    "start_miss": opened,
                 })  # fmt: skip
                 self.events.emit("SEG_OK", item=key, step=i, attempt=n)
                 return
