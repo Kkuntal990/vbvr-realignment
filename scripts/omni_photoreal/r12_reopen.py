@@ -51,11 +51,21 @@ def reopen_draws(d: Path, extra: int) -> str:
     source = "revised_prompt" if last.get("revised_prompt") else "reopen-prompt.txt"
     if source == "reopen-prompt.txt" and not (d / "review" / source).exists():
         return "skipped (no prompt for the next draw)"
-    (d / "review" / "reopen.json").write_text(
-        json.dumps({"extra_attempts": extra, "round_one": final, "prompt": source}, indent=1)
+    record = d / "review" / "reopen.json"
+    before = json.loads(record.read_text()) if record.exists() else {}
+    total = int(before.get("extra_attempts", 0)) + extra  # a second reopening adds to the first
+    record.write_text(
+        json.dumps(
+            {
+                "extra_attempts": total,
+                "round_one": before.get("round_one", final),
+                "prompt": source,
+            },
+            indent=1,
+        )
     )
     aside(d / "final.json", "r1")
-    return f"reopened, +{extra} draws from {source}"
+    return f"reopened, +{extra} draws ({total} extra in all) from {source}"
 
 
 def reopen_composed(run: str, key: str, d: Path) -> str:
