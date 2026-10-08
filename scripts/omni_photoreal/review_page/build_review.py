@@ -925,18 +925,23 @@ if SCOPE == "r10":
     page = page.replace("<title>Omni Photoreal Review</title>", "<title>Omni Real Objects</title>")
     page = page.replace("<h1>Omni Photoreal Review</h1>", "<h1>Omni Real Objects</h1>")
     page = page.replace(
-        "smoke, G-3, G-5 · gemini-omni-1.1-flash", "round 10 · five families · gemini-omni-1.1-flash"
+        "smoke, G-3, G-5 · gemini-omni-1.1-flash",
+        "round 10 · five families · gemini-omni-1.1-flash",
     )
     page = re.sub(
         r'<p class="lede">.*?</p>',
-        lambda _: '<p class="lede">' + (Path(__file__).parent / "r10_lede.html").read_text() + "</p>",
+        lambda _: (
+            '<p class="lede">' + (Path(__file__).parent / "r10_lede.html").read_text() + "</p>"
+        ),
         page,
         count=1,
         flags=re.S,
     )
     page = re.sub(
         r'(<div class="label">What we know so far</div>\s*<ul>).*?(</ul>)',
-        lambda m: m.group(1) + (Path(__file__).parent / "r10_findings.html").read_text() + m.group(2),
+        lambda m: (
+            m.group(1) + (Path(__file__).parent / "r10_findings.html").read_text() + m.group(2)
+        ),
         page,
         count=1,
         flags=re.S,

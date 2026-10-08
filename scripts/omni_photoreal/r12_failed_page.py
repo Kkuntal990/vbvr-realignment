@@ -101,6 +101,11 @@ def build(folder: Path, view: str) -> Path:
     wanted = view == "accepted"
     by_family: dict[str, list[dict[str, Any]]] = {}
     for sample in manifest["samples"]:
+        if sample["status"] == "unconfirmed":
+            sample["summary"] = (
+                f"[Gemini scored this {sample['gemini_score']}; a Claude check is pending] "
+                + sample["summary"]
+            )
         if (sample["status"] == "accepted") == wanted:
             by_family.setdefault(sample["family"], []).append(sample)
     out = folder / view

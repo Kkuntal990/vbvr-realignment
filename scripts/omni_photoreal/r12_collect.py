@@ -82,6 +82,9 @@ class Candidate:
         better: A per-step video whose verdict says ``vs_round11 == "better"``.
         final: 2 if the run's ``final.json`` names this video, 1 if only an older
             ``final.*.json`` does, else 0.
+        unconfirmed: The score came from the Gemini reviewer and no Claude confirmation
+            (``a<N>.confirm.json`` with ``approve``) exists; the score is capped at 3.
+        gemini_score: That Gemini score, when ``unconfirmed``.
     """
 
     score: int
@@ -93,6 +96,8 @@ class Candidate:
     steps: int | None = None
     better: bool = False
     final: int = 0
+    unconfirmed: bool = False
+    gemini_score: int | None = None
 
     def rank(self) -> tuple[int, int, int, int, int]:
         """Sort key; the greatest is the pick (see the module docstring for the tie rules)."""
@@ -170,8 +175,14 @@ def reviewed_attempts(
             video = attempts / f"a{number}.mp4"
             if not video.exists():
                 continue
+            score = verdict["score"]
+            gemini_score = None
+            if str(verdict.get("reviewer", "")).startswith("gemini") and score >= ACCEPT_SCORE:
+                confirm = read_json(folder / f"a{number}.confirm.json") or {}
+                if not confirm.get("approve"):
+                    gemini_score, score = score, ACCEPT_SCORE - 1
             found[video] = Candidate(
-                score=verdict["score"],
+                score=score,
                 source=source,
                 run=run,
                 attempt=number,
@@ -179,6 +190,8 @@ def reviewed_attempts(
                 summary=verdict.get("summary", ""),
                 steps=step_count(attempts / f"a{number}.json") if per_step else None,
                 better=per_step and verdict.get("vs_round11") == "better",
+                unconfirmed=gemini_score is not None,
+                gemini_score=gemini_score,
             )
     return found
 
@@ -222,11 +235,13 @@ def run_candidates(run: str, key: str, source: str, per_step: bool) -> list[Cand
             known.final = 1
             continue
         found[video] = Candidate(
-            score=final["score"],
+            score=known.score if known is not None and known.unconfirmed else final["score"],
             source=source,
             run=run,
             attempt=final.get("attempt"),
             video=video,
+            unconfirmed=bool(known and known.unconfirmed),
+            gemini_score=known.gemini_score if known else None,
             summary=final.get("summary") or (known.summary if known else ""),
             steps=step_count(video.with_suffix(".json")) if per_step else None,
             better=per_step
@@ -399,6 +414,7 @@ def build_rows(elsewhere: dict[str, list[Any]]) -> list[dict[str, Any]]:
             "n_candidates": len(found),
             "duration_s": None,
             "steps": None,
+            "gemini_score": None,
             "summary": "",
             "media": None,
             "video": None,
@@ -411,7 +427,14 @@ def build_rows(elsewhere: dict[str, list[Any]]) -> list[dict[str, Any]]:
             if guide is None:
                 logger.warning("%s: no Blender guide and no bench clip", key)
             row.update(
-                status="accepted" if pick.score >= ACCEPT_SCORE else "best_below_4",
+                status=(
+                    "accepted"
+                    if pick.score >= ACCEPT_SCORE
+                    else "unconfirmed"
+                    if pick.unconfirmed
+                    else "best_below_4"
+                ),
+                gemini_score=pick.gemini_score,
                 score=pick.score,
                 source=pick.source,
                 run=pick.run,
@@ -473,6 +496,7 @@ def count_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "total": len(rows),
         "accepted": status["accepted"],
         "best_below_4": status["best_below_4"],
+        "unconfirmed": status["unconfirmed"],
         "no_video": status["no_video"],
         "accepted_by_source": {name: accepted[name] for name in SOURCE_RANK},
     }
@@ -480,7 +504,7 @@ def count_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def table(rows: list[dict[str, Any]]) -> str:
     """Counts by source (rows) and status (columns), as plain text."""
-    statuses = ("accepted", "best_below_4", "no_video")
+    statuses = ("accepted", "unconfirmed", "best_below_4", "no_video")
     cells = Counter((r["source"] or "-", r["status"]) for r in rows)
     lines = [f"{'source':<14}" + "".join(f"{s:>14}" for s in (*statuses, "total"))]
     for name in (*SOURCE_RANK, "-"):

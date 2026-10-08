@@ -53,6 +53,13 @@ def build(folder: Path) -> Path:
         The path of the page written.
     """
     manifest: dict[str, Any] = json.loads((folder / "manifest.json").read_text())
+    for sample in manifest["samples"]:
+        if sample["status"] == "unconfirmed":
+            sample["summary"] = (
+                f"[Gemini scored this {sample['gemini_score']}; a Claude check is pending] "
+                + sample["summary"]
+            )
+            sample["status"] = "best_below_4"
     samples = [{k: s.get(k) for k in KEEP} for s in manifest["samples"]]
     scores = {n: sum(1 for s in samples if s["score"] == n) for n in (5, 4, 3, 2, 1)}
     low = scores[2] + scores[1]

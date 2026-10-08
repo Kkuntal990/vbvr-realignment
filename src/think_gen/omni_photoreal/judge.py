@@ -64,6 +64,9 @@ STEP_FRAMES = 14
 MAX_WORDS = 230
 VERIFY = False  # second look at each defect: measured worse (accepts 3 more bad, 1 more good of 40)
 CLOSE_PX = 1024
+THINKING = "high"  # "" leaves the model's default
+ANCHORS = True  # show an accepted sibling and the sample's rejected attempts first
+ANCHOR_FRAMES = 12
 WITH_VIDEO = False  # also send the mp4 itself beside the stills
 
 RUBRIC = """\
@@ -116,6 +119,14 @@ you can name the still that shows it and say exactly what is in that still (two 
 head or body at an edge, an object inside a wall, an object left in the wrong place at the end). \
 If the ending is right and you cannot name such a still, the score is 4 or 5. """
 LENIENT = True  # the judge is a pre-filter: keep good videos, a confirm step follows
+
+ANCHOR_INTRO = """\
+Before the video under review, here are reference videos an expert reviewer has already judged. \
+Use them to set your bar: the accepted reference shows how clean a video of this kind of scene \
+has to be, and how much ordinary imperfection (hands, blur, shadows) the expert let pass. The \
+rejected references are earlier attempts at this same sample: the defects named there are the \
+ones a new attempt most often repeats, so check the video under review for each of them \
+specifically, but do not assume it has them."""
 
 VERDICT_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -239,6 +250,8 @@ class Pool:
             "store": False,
             "background": False,
         }
+        if THINKING:
+            body["generation_config"] = {"thinking_level": THINKING}
         with self._lock:
             start = next(self._cycle)
         errors = []
@@ -328,9 +341,9 @@ def task_of(request: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def context(request: dict[str, Any]) -> list[dict[str, Any]]:
+def context(request: dict[str, Any], lenient: bool | None = None) -> list[dict[str, Any]]:
     """The parts every video review starts with: rubric, task, guide and the two photographs."""
-    closing = CLOSING_LENIENT if LENIENT else CLOSING_STRICT
+    closing = CLOSING_LENIENT if (LENIENT if lenient is None else lenient) else CLOSING_STRICT
     parts = [text(RUBRIC.replace("{closing}", closing)), text(task_of(request))]
     guide = item_dir(request) / "guide" / "guide.mp4"
     if guide.exists():
@@ -352,9 +365,67 @@ def words(value: str) -> int:
     return len(value.split())
 
 
-def judge_single(request: dict[str, Any], pool: Pool, passes: int = 2) -> dict[str, Any]:
+def reviewed(folder: Path) -> list[tuple[dict[str, Any], Path]]:
+    """Expert (non-Gemini) video verdicts of an item folder with their videos, by attempt."""
+    found = []
+    for path in sorted(folder.glob("review/a*.verdict.json")):
+        verdict = json.loads(path.read_text())
+        video = folder / "attempts" / f"a{verdict.get('attempt')}.mp4"
+        if verdict.get("score") and video.exists() and "gemini" not in str(verdict.get("reviewer")):
+            found.append((verdict, video))
+    return found
+
+
+def anchors(request: dict[str, Any]) -> list[dict[str, Any]]:
+    """Reference videos with an expert's verdict: an accepted sibling, this sample's rejects.
+
+    The judge scored cold could not find the bar (8/50 good videos accepted). References from the
+    same family show it what an accepted video of this scene looks like, and the earlier attempts
+    of the same sample name the defects that tend to recur in a redraw.
+    """
+    folder = item_dir(request)
+    own = [(v, f) for v, f in reviewed(folder) if v["attempt"] != request["attempt"]]
+    rejected = [(v, f) for v, f in own if v["score"] <= 3][-2:]
+    accepted = []
+    for sibling in sorted(folder.parent.iterdir()):
+        if sibling != folder and sibling.is_dir():
+            accepted += [(v, f) for v, f in reviewed(sibling) if v["score"] >= 4]
+    accepted = sorted(accepted, key=lambda pair: -pair[0]["score"])[:1]
+    if not accepted and not rejected:
+        return []
+    parts = [text(ANCHOR_INTRO)]
+    for verdict, video in accepted:
+        parts.append(
+            text(
+                f"REFERENCE, ACCEPTED (score {verdict['score']}), another sample of this family. "
+                f"The expert's note: {verdict.get('summary', '')[:700]}"
+            )
+        )
+        parts += labelled(sample(video, ANCHOR_FRAMES), "Accepted reference frame", GUIDE_PX)
+    for verdict, video in rejected:
+        defects = "; ".join(
+            f"{i.get('t', '')}: {i.get('detail', '')}"
+            for i in verdict.get("issues", [])
+            if not str(i.get("detail", "")).lower().startswith("minor")
+        )
+        parts.append(
+            text(
+                f"REFERENCE, REJECTED (score {verdict['score']}), an earlier attempt of THIS "
+                f"sample. The defects the expert found: {defects[:900]}"
+            )
+        )
+        parts += labelled(sample(video, ANCHOR_FRAMES), "Rejected reference frame", GUIDE_PX)
+    parts.append(text("End of the references. Everything below is the video under review."))
+    return parts
+
+
+def judge_single(
+    request: dict[str, Any], pool: Pool, passes: int = 2, lenient: bool | None = None
+) -> dict[str, Any]:
     """Verdict fields for a single-take video (the strictest of ``passes`` independent reads)."""
-    parts = context(request)
+    parts = context(request, lenient)
+    if ANCHORS:
+        parts += anchors(request)
     parts.append(text(f"The prompt the video was made from:\n{request.get('prompt_used', '')}"))
     if WITH_VIDEO:
         parts += [
@@ -379,6 +450,21 @@ def judge_single(request: dict[str, Any], pool: Pool, passes: int = 2) -> dict[s
     if VERIFY and first_score < 4:
         worst = confirm(request, worst, pool)
     return {**worst, "first_score": first_score, "pass_scores": [a["score"] for a in answers]}
+
+
+def judge_either(request: dict[str, Any], pool: Pool) -> dict[str, Any]:
+    """The better of a lenient and a strict anchored read (calibration 2026-10-07).
+
+    On 100 Claude-labelled single takes an accept from either wording passed 26/50 of the videos
+    Claude accepted and 6/50 of those it rejected (one wording alone: 19/50 and 6/50). The result
+    is a candidate, not a confirmed accept: it still gets a short look from a Claude reviewer.
+    """
+    first = judge_single(request, pool, 1, lenient=True)
+    reads = [first]
+    if first["score"] < 4:
+        reads.append(judge_single(request, pool, 1, lenient=False))
+    best = max(reads, key=lambda r: r["score"])
+    return {**best, "pass_scores": [r["score"] for r in reads]}
 
 
 def window(video: str | Path, span: str, count: int = 10) -> list[tuple[float, np.ndarray]]:
@@ -459,7 +545,15 @@ def judge_step(
 
 
 def judge_stepwise(request: dict[str, Any], pool: Pool, workers: int = 6) -> dict[str, Any]:
-    """Verdict fields for a joined per-step video: each clip on its own, then the whole."""
+    """Verdict fields for a joined per-step video.
+
+    The score comes from the joined video alone (``judge_either``). The per-step reads flagged
+    every step Claude flagged but also 116 it did not (24 videos, 2026-10-07), so they are not
+    allowed to reject a video; they only name the steps to remake when the video is below 4.
+    """
+    whole = judge_either(request, pool)
+    if whole["score"] >= 4:
+        return {**whole, "bad_steps": [], "step_prompts": {}, "step_reads": []}
     steps, frames = request["steps"], request["keyframes"]
     cache_path = item_dir(request) / "review" / "judge_steps.json"
     cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
@@ -474,25 +568,13 @@ def judge_stepwise(request: dict[str, Any], pool: Pool, workers: int = 6) -> dic
     with ThreadPoolExecutor(max_workers=workers) as executor:
         results = list(executor.map(one, range(len(steps))))
     cache_path.write_text(json.dumps(cache, indent=1, ensure_ascii=False))
-
-    parts = context(request)
-    parts.append(text("The VIDEO under review, as stills in order:"))
-    parts += labelled(sample(request["video"]), "Video frame", FRAME_PX)
-    parts.append(text(f"{JOIN_ASK}\n\n{VERDICT_ASK}\nLeave revised_prompt empty for this video."))
-    whole = pool.ask(parts, VERDICT_SCHEMA)
-
     bad = [r for r in results if not r["ok"]]
-    score = whole["score"] if not bad else min(whole["score"], 3 if len(bad) <= 2 else 2)
     issues = whole["issues"] + [
         {"type": "process", "t": f"step {r['step']}", "detail": r["defect"]} for r in bad
     ]
     return {
-        "walkthrough": whole["walkthrough"],
+        **whole,
         "issues": issues,
-        "score": score,
-        "summary": whole["summary"]
-        + (f" Steps to remake: {[r['step'] for r in bad]}." if bad else ""),
-        "revised_prompt": "",
         "bad_steps": [r["step"] for r in bad],
         "step_prompts": {
             str(r["step"]): r["revised_prompt"] for r in bad if r["revised_prompt"].strip()
@@ -516,7 +598,7 @@ def verdict_for(request: dict[str, Any], pool: Pool) -> dict[str, Any]:
             "reviewer": "auto",
         }
     stepwise = request.get("mode") == "stepwise"
-    read = judge_stepwise(request, pool) if stepwise else judge_single(request, pool)
+    read = judge_stepwise(request, pool) if stepwise else judge_either(request, pool)
     score = max(1, min(5, int(read["score"])))
     revised = read.get("revised_prompt", "").strip()
     if score >= 4 or words(revised) > MAX_WORDS:
@@ -537,6 +619,7 @@ def verdict_for(request: dict[str, Any], pool: Pool) -> dict[str, Any]:
         "summary": read["summary"],
         "walkthrough": read["walkthrough"],
         "reviewer": REVIEWER,
+        "confirmed": False,
     }
     if stepwise:
         verdict.update(
@@ -559,6 +642,70 @@ def pending(runs: list[str]) -> list[Path]:
             if not done.exists() and not claim.exists():
                 found.append(req)
     return sorted(found, key=lambda r: r.stat().st_mtime)
+
+
+TRIAGE_KEEP = 3.0  # mean of the strict and lenient anchored reads; calibration 2026-10-07:
+# keeps 42/50 of the videos Claude accepted and drops 30/50 of the ones it rejected
+
+
+def triage(runs: list[str], workers: int, out: Path) -> None:
+    """Rank the pending video reviews by two Gemini reads and approve the frame reviews.
+
+    Frame and keyframe requests get the auto-approval (policy 2026-10-07). Each video request is
+    read twice with the references (strict and lenient wording) and ranked by the mean; nothing
+    is written into the runs for videos, so a controller keeps waiting on them until a reviewer
+    gives a real verdict. The ranking is written to ``out`` for the reviewer to work from.
+    """
+    pool = Pool()
+    requests = []
+    for req in pending(runs):
+        request = json.loads(req.read_text())
+        if request["kind"] in ("frames", "keyframes"):
+            claim = req.with_name(req.name.replace("request.json", "claim"))
+            if claim.exists():
+                continue
+            Path(request["verdict_path"]).write_text(
+                json.dumps(verdict_for(request, pool), indent=1, ensure_ascii=False)
+            )
+            logger.info("auto-approved %s %s", request["item"], req.name)
+        else:
+            requests.append((req, request))
+
+    def read(pair: tuple[Path, dict[str, Any]]) -> dict[str, Any]:
+        req, request = pair
+        try:
+            strict = judge_single(request, pool, 1, lenient=False)
+            lenient = judge_single(request, pool, 1, lenient=True)
+        except Exception as exc:  # noqa: BLE001
+            return {"item": request["item"], "request": str(req), "error": str(exc)[:200]}
+        return {
+            "item": request["item"],
+            "attempt": request["attempt"],
+            "request": str(req),
+            "grid": request.get("grid"),
+            "verdict_path": request["verdict_path"],
+            "strict": strict["score"],
+            "lenient": lenient["score"],
+            "mean": (strict["score"] + lenient["score"]) / 2,
+            "strict_summary": strict["summary"],
+            "lenient_summary": lenient["summary"],
+            "issues": strict["issues"],
+        }
+
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        rows = list(executor.map(read, requests))
+    rows.sort(key=lambda r: -r.get("mean", -1))
+    out.write_text(json.dumps(rows, indent=1, ensure_ascii=False))
+    keep = [r for r in rows if r.get("mean", 0) >= TRIAGE_KEEP]
+    logger.info(
+        "videos=%d kept=%d dropped=%d errors=%d calls=%d -> %s",
+        len(rows),
+        len(keep),
+        len([r for r in rows if "mean" in r]) - len(keep),
+        len([r for r in rows if "error" in r]),
+        pool.calls,
+        out,
+    )
 
 
 def serve(runs: list[str], workers: int, loop: bool, poll_s: float) -> None:
@@ -709,10 +856,23 @@ def main() -> None:
     c.add_argument("--with-video", action="store_true")
     c.add_argument("--no-verify", action="store_true")
     c.add_argument("--strict", action="store_true")
+    c.add_argument("--no-anchors", action="store_true")
+    c.add_argument("--frame-px", type=int, default=0)
+    c.add_argument("--max-frames", type=int, default=0)
+    t = sub.add_parser("triage", help="rank pending video reviews, approve frame reviews")
+    t.add_argument("--runs", nargs="+", required=True)
+    t.add_argument("--workers", type=int, default=6)
+    t.add_argument("--out", type=Path, required=True)
     r = sub.add_parser("report", help="print the tables of a saved calibration")
     r.add_argument("--file", type=Path, required=True)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
+    if getattr(args, "frame_px", 0):
+        globals()["FRAME_PX"] = args.frame_px
+    if getattr(args, "max_frames", 0):
+        globals()["MAX_VIDEO_FRAMES"] = args.max_frames
+    if getattr(args, "no_anchors", False):
+        globals()["ANCHORS"] = False
     if getattr(args, "strict", False):
         globals()["LENIENT"] = False
     if getattr(args, "no_verify", False):
@@ -721,6 +881,8 @@ def main() -> None:
         globals()["WITH_VIDEO"] = True
     if args.cmd == "serve":
         serve(args.runs, args.workers, args.loop, args.poll_s)
+    elif args.cmd == "triage":
+        triage(args.runs, args.workers, args.out)
     elif args.cmd == "calibrate":
         calibrate(args.run, args.n, args.workers, args.out, args.seed, args.passes)
     else:
