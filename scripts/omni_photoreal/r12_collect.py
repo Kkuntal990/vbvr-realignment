@@ -98,6 +98,7 @@ class Candidate:
     final: int = 0
     unconfirmed: bool = False
     gemini_score: int | None = None
+    gemini_reviewed: bool = False
 
     def rank(self) -> tuple[int, int, int, int, int]:
         """Sort key; the greatest is the pick (see the module docstring for the tie rules)."""
@@ -177,9 +178,16 @@ def reviewed_attempts(
                 continue
             score = verdict["score"]
             gemini_score = None
-            if str(verdict.get("reviewer", "")).startswith("gemini") and score >= ACCEPT_SCORE:
+            summary = verdict.get("summary", "")
+            by_gemini = str(verdict.get("reviewer", "")).startswith("gemini")
+            if by_gemini and score >= ACCEPT_SCORE:
                 confirm = read_json(folder / f"a{number}.confirm.json") or {}
-                if not confirm.get("approve"):
+                summary = confirm.get("summary") or summary
+                if confirm.get("approve"):
+                    pass
+                elif confirm:  # a Claude check overruled it: the check's score stands
+                    score = min(int(confirm.get("score") or ACCEPT_SCORE - 1), ACCEPT_SCORE - 1)
+                else:
                     gemini_score, score = score, ACCEPT_SCORE - 1
             found[video] = Candidate(
                 score=score,
@@ -187,9 +195,10 @@ def reviewed_attempts(
                 run=run,
                 attempt=number,
                 video=video,
-                summary=verdict.get("summary", ""),
+                summary=summary,
                 steps=step_count(attempts / f"a{number}.json") if per_step else None,
                 better=per_step and verdict.get("vs_round11") == "better",
+                gemini_reviewed=by_gemini,
                 unconfirmed=gemini_score is not None,
                 gemini_score=gemini_score,
             )
@@ -235,14 +244,15 @@ def run_candidates(run: str, key: str, source: str, per_step: bool) -> list[Cand
             known.final = 1
             continue
         found[video] = Candidate(
-            score=known.score if known is not None and known.unconfirmed else final["score"],
+            score=known.score if known is not None and known.gemini_reviewed else final["score"],
             source=source,
             run=run,
             attempt=final.get("attempt"),
             video=video,
             unconfirmed=bool(known and known.unconfirmed),
             gemini_score=known.gemini_score if known else None,
-            summary=final.get("summary") or (known.summary if known else ""),
+            summary=(known.summary if known and known.gemini_reviewed else final.get("summary"))
+            or (known.summary if known else ""),
             steps=step_count(video.with_suffix(".json")) if per_step else None,
             better=per_step
             and (final.get("vs_round11") == "better" or bool(known and known.better)),

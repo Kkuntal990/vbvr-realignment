@@ -544,6 +544,48 @@ def judge_step(
     return {"step": index, **pool.ask(parts, STEP_SCHEMA)}
 
 
+def step_windows(request: dict[str, Any]) -> list[tuple[float, float]]:
+    """Where each step's clip sits in the joined video, from the attempt record's fit plan."""
+    record = json.loads(Path(request["video"]).with_suffix(".json").read_text())
+    windows, t = [], 0.0
+    for part in record["fit_plan"]:
+        windows.append((t, t + part["out_s"]))
+        t += part["out_s"]
+    return windows
+
+
+def issue_ranges(issues: list[dict[str, Any]]) -> list[tuple[float, float]]:
+    """Time ranges (seconds) of the issues that are not marked minor."""
+    found = []
+    for issue in issues:
+        if str(issue.get("detail", "")).lower().startswith("minor"):
+            continue
+        numbers = [
+            float(x) for x in re.findall(r"\d+(?:\.\d+)?", str(issue.get("t", "")).split("(")[0])
+        ]
+        if numbers:
+            found.append((min(numbers[:2]), max(numbers[:2])))
+    return found
+
+
+def implicated(
+    flagged: list[int], windows: list[tuple[float, float]], ranges: list[tuple[float, float]]
+) -> list[int]:
+    """The steps to remake: those the whole-video read points at, backed by the step reads.
+
+    The step reads flag most steps (27% of what they flag is real), so they only count where the
+    whole-video read puts a defect in that step's time window; failing that, the first few flagged.
+    """
+    near = [
+        i
+        for i, (lo, hi) in enumerate(windows)
+        if any(a <= hi + 0.3 and b >= lo - 0.3 for a, b in ranges)
+    ]
+    both = [i for i in near if i in flagged]
+    chosen = both or near or flagged[:3]
+    return chosen[: max(3, len(windows) // 3)]
+
+
 def judge_stepwise(request: dict[str, Any], pool: Pool, workers: int = 6) -> dict[str, Any]:
     """Verdict fields for a joined per-step video.
 
@@ -568,14 +610,19 @@ def judge_stepwise(request: dict[str, Any], pool: Pool, workers: int = 6) -> dic
     with ThreadPoolExecutor(max_workers=workers) as executor:
         results = list(executor.map(one, range(len(steps))))
     cache_path.write_text(json.dumps(cache, indent=1, ensure_ascii=False))
-    bad = [r for r in results if not r["ok"]]
+    flagged = [r["step"] for r in results if not r["ok"]]
+    try:
+        chosen = implicated(flagged, step_windows(request), issue_ranges(whole["issues"]))
+    except (OSError, KeyError, ValueError):
+        chosen = flagged[:3]
+    bad = [r for r in results if r["step"] in chosen]
     issues = whole["issues"] + [
         {"type": "process", "t": f"step {r['step']}", "detail": r["defect"]} for r in bad
     ]
     return {
         **whole,
         "issues": issues,
-        "bad_steps": [r["step"] for r in bad],
+        "bad_steps": chosen,
         "step_prompts": {
             str(r["step"]): r["revised_prompt"] for r in bad if r["revised_prompt"].strip()
         },
@@ -603,7 +650,7 @@ def verdict_for(request: dict[str, Any], pool: Pool) -> dict[str, Any]:
     revised = read.get("revised_prompt", "").strip()
     if score >= 4 or words(revised) > MAX_WORDS:
         revised = ""
-    previous = request.get("previous_verdicts") or []
+    previous = [p for p in (request.get("previous_verdicts") or []) if p]
     best = max(
         [(score, request["attempt"])] + [(p.get("score") or 0, p["attempt"]) for p in previous]
     )
@@ -632,15 +679,32 @@ def verdict_for(request: dict[str, Any], pool: Pool) -> dict[str, Any]:
     return verdict
 
 
+def attempt_number(req: Path) -> int | None:
+    """The attempt number of an ``a<N>.request.json``, or None for a frame or keyframe review."""
+    name = req.name.split(".")[0]
+    return int(name[1:]) if name[:1] == "a" and name[1:].isdigit() else None
+
+
 def pending(runs: list[str]) -> list[Path]:
-    """Unclaimed review requests without a verdict, oldest first."""
+    """Unclaimed review requests without a verdict, oldest first.
+
+    A video request is skipped when a later attempt of the same sample already has a request:
+    the controller has moved on, and a verdict on the old attempt would only be noise.
+    """
     found = []
     for run in runs:
         for req in (ROOT / run).glob("*/*/review/*.request.json"):
             done = req.with_name(req.name.replace("request", "verdict"))
             claim = req.with_name(req.name.replace("request.json", "claim"))
-            if not done.exists() and not claim.exists():
-                found.append(req)
+            if done.exists() or claim.exists():
+                continue
+            number = attempt_number(req)
+            if number is not None and any(
+                (attempt_number(other) or 0) > number
+                for other in req.parent.glob("a*.request.json")
+            ):
+                continue
+            found.append(req)
     return sorted(found, key=lambda r: r.stat().st_mtime)
 
 

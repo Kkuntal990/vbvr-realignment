@@ -809,3 +809,35 @@ a filter to save reviews.** Calibration files: scratchpad `cal_{A,B,C,D,E,S}.jso
 route-checked composite+polish videos made with the new `rollpath.py`, unreviewed), O-39 trail
 mazes, G-45 mazes, O-55 camera orbit. Owner decisions pending: per-step speed-up vs longer videos,
 nine clips made at 10 s, the bubble bar on O-75, and how the remaining reviews are done.
+
+### 2026-10-08 — the Omni + Gemini loop to the end (418 of 500)
+
+**418 of 500 accepted, all Claude-confirmed** (round 11 90, Codex 23, today's single takes 268, per-step 37);
+82 open. Pages: picks VUXfNEBZqHZM9Ks5p9qQKA, open families 2ujcKaw2ZkJ1CPER5FNwvr, accepted families
+5RKNnoiY53jSiUY7p81q3E. Commit after 8d506ab.
+
+**How the loop ran.** Omni controllers made the clips and joined videos; `judge.py serve --loop` (Gemini 3.1
+Pro) wrote the review verdicts; Claude only confirmed. Frame and keyframe reviews were auto-approved. Per
+video: the better of a lenient and a strict anchored read (the sample's accepted sibling and its own rejected
+attempts as references, thinking level high). 274+ verdicts in about 8 hours against heavy "high demand"
+503s (about 30 verdicts an hour).
+
+**What went wrong and was fixed.** (1) The per-step reads flagged 13 of 13 steps on one video; remaking all
+of them wastes Omni calls and redraws good clips. Redo lists now keep only the steps the whole-video read
+points at by time (`implicated`, step windows from the attempt's `fit_plan`). (2) A null earlier verdict
+broke the billiard requests. (3) A stopped judge leaves claim files behind; release them.
+
+**Gemini accepts need a Claude look.** A Sonnet check of the 7 samples whose best video was a Gemini accept
+upheld 4 and overruled 3 (both maze accepts, and a billiard with an 8-ball disc painted on the ball). The
+collector therefore counts a Gemini accept only with an `a<N>.confirm.json` approve.
+
+**Claude cost, measured.** Sonnet per-step reviewer: about 24k tokens per video (290k for 12). Sonnet
+confirmer: about 29k per video (200k for 7). Earlier Opus reviewers: about 40k.
+
+**New:** `rollpath.py` (billiard composite + polish + route check; 3 of 5 billiard samples accepted),
+`judge.py`, the three page builders.
+
+**Open (82 samples, 45 families).** Each has failed the same way two or three times and needs a new keyframe
+built by hand: corner steps for the maze and trail families (G-45, G-47, O-39), a middle photograph for the
+O-55 camera orbit, in-between keyframes for the tongs families (G-3, G-136, G-174, G-193), paint-mixing load
+steps for O-2. Not started: that is per-sample Claude authoring (owner stopped it for cost).
