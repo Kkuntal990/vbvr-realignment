@@ -676,9 +676,15 @@ class Campaign:
         if action == "correct" and verdict.get("correction") and last.get("interaction_id"):
             return ("attempt", (n + 1, "correct", verdict["correction"], last))
         reopen = d / "review" / "reopen-prompt.txt"
+        rewrite = reopen.read_text().strip() if reopen.exists() else ""
+        # a prompt written for the reopening after the last review replaces that review's own
+        newer = bool(rewrite) and (
+            reopen.stat().st_mtime > (rdir / f"a{n}.verdict.json").stat().st_mtime
+        )
         prompt = (
-            verdict.get("revised_prompt")
-            or (reopen.read_text().strip() if reopen.exists() else "")
+            (rewrite if newer else "")
+            or verdict.get("revised_prompt")
+            or rewrite
             or self.omni_prompt(d)
         )
         if planned.LAST_TAIL not in prompt:
