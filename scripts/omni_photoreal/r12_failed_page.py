@@ -1,9 +1,10 @@
-"""One clip per family that still has an unaccepted sample: abstract original beside our best take.
+"""One clip per family, abstract original beside our video: the open families or the accepted ones.
 
-Reads an ``r12_collect.py`` folder (``manifest.json``), and for every family with a sample below
-score 4 takes that family's best-scored open sample, writes a side-by-side clip (the bench's
-abstract ``ground_truth.mp4`` on the left, the picked Omni video on the right, as long as the
-longer of the two) to ``<dir>/open/media/`` and the page ``<dir>/open/open-families.html``.
+Reads an ``r12_collect.py`` folder (``manifest.json``). ``--view open`` takes every family with a
+sample below score 4 and shows that family's best-scored open sample; ``--view accepted`` takes
+every family with an accepted sample and shows its best accepted one. Each clip has the bench's
+abstract ``ground_truth.mp4`` on the left and the picked Omni video on the right, as long as the
+longer of the two. Output: ``<dir>/<view>/media/`` and ``<dir>/<view>/<view>-families.html``.
 """
 
 from __future__ import annotations
@@ -28,7 +29,6 @@ from think_gen.omni_photoreal.run import OUTPUTS  # noqa: E402
 logger = logging.getLogger(__name__)
 
 TEMPLATE = Path(__file__).with_name("r12_failed_template.html")
-PAGE_NAME = "open-families.html"
 HEIGHT = 360
 HOW = {
     "round11": "single take",
@@ -37,10 +37,38 @@ HOW = {
     "round11-steps": "made in steps",
     "per-step": "made in steps",
 }
+VIEWS: dict[str, dict[str, Any]] = {
+    "open": {
+        "title": "VBVR-Natural Open Families",
+        "heading": "{n} families still have a sample without an accepted video",
+        "lede": "One sample from each of those families: the abstract VBVR original on the left "
+        "and our best photoreal take of the same sample on the right, with the reviewer's reason "
+        "it was not accepted. Across all 100 families, {open} of the 500 samples are open and "
+        "{accepted} are accepted.",
+        "right": "Best Omni take",
+        "note": "Why it was not accepted",
+        "word": "open",
+        "buttons": [(1, "All {n}"), (3, "3 or more open"), (5, "All 5 open")],
+    },
+    "accepted": {
+        "title": "VBVR-Natural Accepted Families",
+        "heading": "{n} families have at least one accepted photoreal video",
+        "lede": "One accepted sample from each of those families: the abstract VBVR original on "
+        "the left and our photoreal video of the same sample on the right, with the reviewer's "
+        "note. Across all 100 families, {accepted} of the 500 samples are accepted and {open} "
+        "are open.",
+        "right": "Accepted Omni video",
+        "note": "Reviewer",
+        "word": "accepted",
+        "buttons": [(1, "All {n}"), (5, "All 5 accepted"), (-4, "Some samples still open")],
+    },
+}
 
 
 def pair_clip(abstract: Path, omni: Path, out: Path) -> None:
     """Abstract clip (square) and Omni video (16:9) side by side, last frames held to the end."""
+    if out.exists() and out.stat().st_mtime > max(abstract.stat().st_mtime, omni.stat().st_mtime):
+        return
     length = max(duration_of(abstract), duration_of(omni))
     side = (
         f"fps=24,scale={{w}}:{HEIGHT}:force_original_aspect_ratio=decrease,"
@@ -57,33 +85,43 @@ def pair_clip(abstract: Path, omni: Path, out: Path) -> None:
     subprocess.run(command, check=True)
 
 
-def build(folder: Path) -> Path:
-    """Write the clips and the page for the open families of the picks in ``folder``.
+def build(folder: Path, view: str) -> Path:
+    """Write the clips and the page of one view for the picks in ``folder``.
 
     Args:
         folder: An ``r12_collect.py`` output folder.
+        view: ``open`` or ``accepted``.
 
     Returns:
         The path of the page written.
     """
+    spec = VIEWS[view]
     manifest: dict[str, Any] = json.loads((folder / "manifest.json").read_text())
     items = sources.load_items(OUTPUTS)
-    open_by_family: dict[str, list[dict[str, Any]]] = {}
+    wanted = view == "accepted"
+    by_family: dict[str, list[dict[str, Any]]] = {}
     for sample in manifest["samples"]:
-        if sample["status"] != "accepted":
-            open_by_family.setdefault(sample["family"], []).append(sample)
-    out = folder / "open"
+        if (sample["status"] == "accepted") == wanted:
+            by_family.setdefault(sample["family"], []).append(sample)
+    out = folder / view
     (out / "media").mkdir(parents=True, exist_ok=True)
     rows = []
-    for family, samples in open_by_family.items():
+    for family, samples in by_family.items():
         pick = max(samples, key=lambda s: (s["score"], -int(s["sample"])))
         clip = out / "media" / f"{pick['key'].replace('/', '-')}.mp4"
         pair_clip(bench_dir(items[pick["key"]]) / "ground_truth.mp4", OUTPUTS / pick["video"], clip)
+        count = len(samples)
+        if wanted:
+            tone = "ok" if count == 5 else ""
+        else:
+            tone = "low" if count >= 3 else ""
         rows.append(
             {
                 "family": family,
                 "key": pick["key"],
-                "open": len(samples),
+                "count": count,
+                "count_label": f"{count} of 5 {spec['word']}",
+                "tone": tone,
                 "score": pick["score"],
                 "n_candidates": pick["n_candidates"],
                 "how": HOW.get(pick["source"], pick["source"]),
@@ -92,26 +130,40 @@ def build(folder: Path) -> Path:
                 "media": f"media/{clip.name}",
             }
         )
-    rows.sort(key=lambda r: (-r["open"], r["score"]))
-    spread = Counter(r["open"] for r in rows)
+    if not wanted:
+        rows.sort(key=lambda r: (-r["count"], r["score"]))
+    spread = Counter(r["count"] for r in rows)
     counts = manifest["counts"]
+    numbers = {
+        "n": len(rows),
+        "open": counts["total"] - counts["accepted"],
+        "accepted": counts["accepted"],
+    }
+    buttons = "".join(
+        f'<button type="button" data-min="{least}" aria-pressed="{str(i == 0).lower()}">'
+        f"{label.format(**numbers)}</button>"
+        for i, (least, label) in enumerate(spec["buttons"])
+    )
     page = TEMPLATE.read_text()
     for token, value in {
+        "__TITLE__": spec["title"],
+        "__HEADING__": spec["heading"].format(**numbers),
+        "__LEDE__": spec["lede"].format(**numbers),
+        "__RIGHT__": spec["right"],
+        "__NOTE__": spec["note"],
+        "__BUTTONS__": buttons,
         "__WHEN__": manifest["generated"][:16].replace("T", " ") + " UTC",
-        "__FAMILIES__": str(len(rows)),
-        "__OPEN__": str(counts["total"] - counts["accepted"]),
-        "__ACCEPTED__": str(counts["accepted"]),
         "__SPREAD__": "".join(
-            f"<span><b>{spread[n]}</b> famil{'y' if spread[n] == 1 else 'ies'} with {n} of 5 open"
-            "</span>"
+            f"<span><b>{spread[n]}</b> famil{'y' if spread[n] == 1 else 'ies'} with {n} of 5 "
+            f"{spec['word']}</span>"
             for n in sorted(spread, reverse=True)
         ),
         "__DATA__": json.dumps(rows, ensure_ascii=False).replace("</", "<\\/"),
     }.items():
         page = page.replace(token, value)
-    target = out / PAGE_NAME
+    target = out / f"{view}-families.html"
     target.write_text(page)
-    logger.info("wrote %s: %d families, %d clips", target, len(rows), len(rows))
+    logger.info("wrote %s: %d families", target, len(rows))
     return target
 
 
@@ -119,9 +171,10 @@ def main() -> None:
     """Command-line entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dir", type=Path, required=True, help="r12_collect.py output folder")
+    parser.add_argument("--view", choices=sorted(VIEWS), default="open")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    build(args.dir)
+    build(args.dir, args.view)
 
 
 if __name__ == "__main__":

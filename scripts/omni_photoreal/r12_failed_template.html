@@ -1,12 +1,12 @@
-<title>VBVR-Natural Open Families</title>
+<title>__TITLE__</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: one card per family that still has an unaccepted sample. Each card is a two-pane clip
-   (abstract original, best Omni take) over the reason it was not accepted. */
+/* Layout: one card per family. Each card is a two-pane clip (abstract original, our Omni video)
+   over the reviewer's note. */
 :root {
   --bg: #eceff2; --panel: #f8f9fb; --ink: #17212b; --muted: #5a6875; --rule: #cfd6dd;
   --accent: #1f5f8b; --warn: #9a6200; --warn-bg: #f6e8c9; --bad: #a8362f; --bad-bg: #f5dcd9;
-  --film: #10161c;
+  --good: #1d7a55; --good-bg: #dcefe6; --film: #10161c;
   --display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
   --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -14,11 +14,11 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #12181e; --panel: #1a222a; --ink: #e4e9ee; --muted: #94a2af; --rule: #2e3944;
   --accent: #7db8e0; --warn: #e6b450; --warn-bg: #40300f; --bad: #f08a80; --bad-bg: #47201d;
-  --film: #070a0d; color-scheme: dark } }
+  --good: #6fcf9f; --good-bg: #173a2c; --film: #070a0d; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #12181e; --panel: #1a222a; --ink: #e4e9ee; --muted: #94a2af; --rule: #2e3944;
   --accent: #7db8e0; --warn: #e6b450; --warn-bg: #40300f; --bad: #f08a80; --bad-bg: #47201d;
-  --film: #070a0d; color-scheme: dark }
+  --good: #6fcf9f; --good-bg: #173a2c; --film: #070a0d; color-scheme: dark }
 body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); }
 .wrap { max-width: 1400px; margin-inline: auto; padding-inline: clamp(16px, 3vw, 40px); padding-block: 28px 64px;
   display: flex; flex-direction: column; gap: 26px; }
@@ -52,6 +52,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .head a { color: inherit; text-decoration: none; }
 .pill { font: 500 0.72rem/1 var(--mono); padding: 4px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); }
 .pill.low { background: var(--bad-bg); color: var(--bad); }
+.pill.ok { background: var(--good-bg); color: var(--good); }
 .facts { font: 400 0.76rem/1.3 var(--mono); color: var(--muted); }
 .label { font: 500 0.68rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 3px; }
 .body p { font-size: 0.9rem; overflow-wrap: anywhere; }
@@ -61,19 +62,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 <div class="wrap">
   <header>
     <span class="eyebrow">VBVR-Natural · Gemini Omni · snapshot __WHEN__</span>
-    <h1>__FAMILIES__ families still have a sample without an accepted video</h1>
-    <p class="lede">One sample from each of those families: the abstract VBVR original on the left and our best
-      photoreal take of the same sample on the right, with the reviewer's reason it was not accepted. Across all
-      100 families, __OPEN__ of the 500 samples are open and __ACCEPTED__ are accepted.</p>
-    <div class="spread" aria-label="Families by number of open samples">__SPREAD__</div>
+    <h1>__HEADING__</h1>
+    <p class="lede">__LEDE__</p>
+    <div class="spread" aria-label="Families by number of samples">__SPREAD__</div>
   </header>
 
-  <div class="filters" role="group" aria-label="Filter by open samples">
-    <div class="seg" id="open">
-      <button type="button" data-min="1" aria-pressed="true">All __FAMILIES__</button>
-      <button type="button" data-min="3" aria-pressed="false">3 or more open</button>
-      <button type="button" data-min="5" aria-pressed="false">All 5 open</button>
-    </div>
+  <div class="filters" role="group" aria-label="Filter families">
+    <div class="seg" id="open">__BUTTONS__</div>
     <span class="shown" id="shown"></span>
   </div>
 
@@ -93,22 +88,23 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
     return n;
   }
   rows.forEach(function (r) {
-    var card = el('article', 'card'); card.id = r.family; card.dataset.open = r.open;
+    var card = el('article', 'card'); card.id = r.family; card.dataset.open = r.count;
     var clip = el('div', 'clip');
     var v = el('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.controls = true; v.preload = 'none';
     v.dataset.src = r.media;
-    v.setAttribute('aria-label', r.key + ': abstract original and best Omni take side by side');
+    v.setAttribute('aria-label', r.key + ': abstract original and our Omni video side by side');
     clip.append(v);
     var panes = el('div', 'panes');
-    panes.append(el('span', '', 'Abstract original'), el('span', '', 'Best Omni take'));
+    panes.append(el('span', '', 'Abstract original'), el('span', '', '__RIGHT__'));
     var body = el('div', 'body');
     var head = el('div', 'head');
     var h = el('h2'); var a = el('a', '', r.family); a.href = '#' + r.family; h.append(a);
     var facts = ['sample ' + r.key.split('/')[1], 'best of ' + r.n_candidates + ' reviewed', r.how];
-    head.append(h, el('span', 'pill' + (r.open >= 3 ? ' low' : ''), r.open + ' of 5 open'),
-      el('span', 'pill' + (r.score <= 2 ? ' low' : ''), 'score ' + r.score), el('span', 'facts', facts.join(' · ')));
-    var why = el('p'); why.append(el('span', 'label', 'Why it was not accepted'), document.createTextNode(r.summary || 'No note recorded.'));
+    head.append(h, el('span', 'pill ' + r.tone, r.count_label),
+      el('span', 'pill ' + (r.score >= 4 ? 'ok' : (r.score <= 2 ? 'low' : '')), 'score ' + r.score),
+      el('span', 'facts', facts.join(' · ')));
+    var why = el('p'); why.append(el('span', 'label', '__NOTE__'), document.createTextNode(r.summary || 'No note recorded.'));
     var task = el('p', 'task'); task.append(el('span', 'label', 'Task'), document.createTextNode(r.task));
     body.append(head, why, task);
     card.append(clip, panes, body);
@@ -129,7 +125,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   function apply(min) {
     var n = 0;
     document.querySelectorAll('.card').forEach(function (c) {
-      var show = Number(c.dataset.open) >= min; c.hidden = !show; if (show) n += 1;
+      var k = Number(c.dataset.open);
+      var show = min < 0 ? k <= -min : k >= min; c.hidden = !show; if (show) n += 1;
     });
     document.getElementById('shown').textContent = n + ' of ' + rows.length + ' families shown';
   }
