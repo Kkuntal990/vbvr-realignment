@@ -180,15 +180,12 @@ def reviewed_attempts(
             gemini_score = None
             summary = verdict.get("summary", "")
             by_gemini = str(verdict.get("reviewer", "")).startswith("gemini")
-            if by_gemini and score >= ACCEPT_SCORE:
-                confirm = read_json(folder / f"a{number}.confirm.json") or {}
+            confirm = read_json(folder / f"a{number}.confirm.json") or {}
+            if confirm and isinstance(confirm.get("score"), int):
+                score = confirm["score"]
                 summary = confirm.get("summary") or summary
-                if confirm.get("approve"):
-                    pass
-                elif confirm:  # a Claude check overruled it: the check's score stands
-                    score = min(int(confirm.get("score") or ACCEPT_SCORE - 1), ACCEPT_SCORE - 1)
-                else:
-                    gemini_score, score = score, ACCEPT_SCORE - 1
+            elif by_gemini and score >= ACCEPT_SCORE:
+                gemini_score, score = score, ACCEPT_SCORE - 1
             found[video] = Candidate(
                 score=score,
                 source=source,

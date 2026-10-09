@@ -841,3 +841,16 @@ confirmer: about 29k per video (200k for 7). Earlier Opus reviewers: about 40k.
 built by hand: corner steps for the maze and trail families (G-45, G-47, O-39), a middle photograph for the
 O-55 camera orbit, in-between keyframes for the tongs families (G-3, G-136, G-174, G-193), paint-mixing load
 steps for O-2. Not started: that is per-sample Claude authoring (owner stopped it for cost).
+
+### 2026-10-08 — Sonnet keyframe authoring pilot on 8 open samples: 0 of 8 passed
+
+Owner chose to author new keyframe plans for the best candidates (cap 8) with Sonnet agents. Authors:
+G-3/00004 (10 steps, 176k tokens), O-2 paint mixing x5 (4 steps each: new "load the knife" keyframe with dabs
+on the tip and scoop marks in the sources, 211k), G-136/00000 and /00001 (in-between rest keyframes, 224k):
+611k tokens for 8 samples. All eight used their five attempts in about 2.5 hours (Gemini judge loop). Best
+Gemini score: G-136/00000 4, six at 3, two at 2. A Sonnet check of the five best (209k tokens) rejected all
+five (G-136/00000 3: a ghosted ring is re-grasped at 2.5-4 s; G-136/00001 2: bands teleport onto bricks;
+G-3/00004 2: the pan doubles in size and a body fills the right edge; O-2/00001 and /00004 3: a second knife
+and a cut at step 0). **Yield 0/8 for about 820k tokens.** Keyframe rebuilds do not fix these families:
+the faults are in what Omni does inside a step (hand pops in and out, knife moves by itself, a carried object
+grows), not in the keyframes. Authoring stopped here. Final count stays **418 of 500**.
