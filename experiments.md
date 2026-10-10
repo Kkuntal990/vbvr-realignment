@@ -867,3 +867,21 @@ O-16/00002 a5); a Sonnet check (102k tokens) rejected both (G-3: the medium pan 
 Totals for this campaign day: Claude tokens roughly 100M before the owner's change of method, of which the
 last two days of tail work (Sonnet reviewers, confirmers and eight authored plans) were about 1.6M for 14
 accepted videos beyond the 409 freeze (5 from the Sonnet per-step reviewer, 4 from the first confirmer).
+
+### 2026-10-10 — source-clip edit design (option 2) piloted on 10 of the 82 open samples: 0 of 10
+
+Owner asked for a completely new design for the 82. Design tried: keep the motion in a source clip and let
+Omni only restyle it (`detailed.py` edit arms `edit-blender+img` and `edit-vbvr+img`: the Blender guide or
+the abstract clip as Video1, the natural first frame as image reference, a short source-lock prompt; no
+hands). Measured in September on G-5 (layout kept 22/22, outcome right 5/7 from the Blender clip, 12/20 from
+the abstract clip) but never applied to these families. Pilot: 10 samples across mechanisms (G-24, G-174,
+G-13, O-85, O-37, G-221, O-64, O-22, O-16, O-2), 2 draws each = 20 Omni calls (about 40-60 s each),
+installed as campaign attempts with `r13_install.py`, judged with `judge.py`; `r13_judge_missing.py` judges
+attempts the controller skips. Gemini: all eight Blender-clip draws 2; abstract-clip draws 4 (O-37), 3 (G-13,
+O-16), 2 (the rest). Sonnet check of the four best (118k tokens): all four 2. Defects: O-85 the oval spins
+about 180 degrees instead of 77 and the plate is about 2.6x larger than in the photograph; O-37 lamp 8 starts
+lit and the final pattern is wrong; G-13 the robot misses coaster 3 and the view is top-down against an
+oblique photograph; O-16 the pools stay two overlapping discs. Seen in the frames: outline tasks (G-221's
+blue outline drifts off the square; G-24's dashed targets become real yellow tools). **No scale-up.**
+Conclusion: the abstract and Blender clips do not transfer the task's outcome through Omni's restyle either;
+the failure is the model's handling of these tasks, not the choice of route. Final stays **418 of 500**.

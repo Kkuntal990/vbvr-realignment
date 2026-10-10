@@ -545,7 +545,7 @@ def main() -> None:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     items = sources.load_items(OUTPUTS)
-    keys = client.load_keys(args.keys_file)
+    keys = [k for k in client.load_keys(args.keys_file) if k.name != "key-05"]  # 401 since 10-05
     keys = keys[args.key_offset % len(keys) :] + keys[: args.key_offset % len(keys)]
     for key_name in args.items:
         item = items[key_name]
