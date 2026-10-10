@@ -854,3 +854,16 @@ G-3/00004 2: the pan doubles in size and a body fills the right edge; O-2/00001 
 and a cut at step 0). **Yield 0/8 for about 820k tokens.** Keyframe rebuilds do not fix these families:
 the faults are in what Omni does inside a step (hand pops in and out, knife moves by itself, a carried object
 grows), not in the keyframes. Authoring stopped here. Final count stays **418 of 500**.
+
+### 2026-10-09 — final: 418 of 500
+
+One more Omni + Gemini round: one open sample from each of 45 failed families reopened (41 per-step samples
+with attempt cap 7, O-15/00001 a new route-checked billiard draw, O-16/00002 and O-23/00004 already in
+flight; O-75/00004 left for the owner's bubble call). Gemini produced two accept candidates (G-3/00004 a6,
+O-16/00002 a5); a Sonnet check (102k tokens) rejected both (G-3: the medium pan swells about 2.5x at 5.3 to
+6.7 s, then jumps into its slot; O-16: both lamps swing 30 to 40 degrees from 0.8 s to 2.4 s). **Final count
+418 of 500 accepted, all Claude-confirmed; 82 open in 45 families.** Controllers and judge stopped.
+
+Totals for this campaign day: Claude tokens roughly 100M before the owner's change of method, of which the
+last two days of tail work (Sonnet reviewers, confirmers and eight authored plans) were about 1.6M for 14
+accepted videos beyond the 409 freeze (5 from the Sonnet per-step reviewer, 4 from the first confirmer).
