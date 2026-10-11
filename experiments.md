@@ -885,3 +885,64 @@ oblique photograph; O-16 the pools stay two overlapping discs. Seen in the frame
 blue outline drifts off the square; G-24's dashed targets become real yellow tools). **No scale-up.**
 Conclusion: the abstract and Blender clips do not transfer the task's outcome through Omni's restyle either;
 the failure is the model's handling of these tasks, not the choice of route. Final stays **418 of 500**.
+
+### 2026-10-10 — owner-directed re-stagings of four families: 20 of 20, count 436 of 500
+
+The owner replaced the staging of four families, one message each: O-2 as two stage spotlights that merge
+(colours to be right when mixing), O-39 as a toy car driving the maze (no hand), O-33 as round lights to
+count on a Christmas tree or a lit balcony (arrangement free), O-85 as parts or gears turning in a factory.
+Run `restage-r14`. Diff from every earlier route: **the answer is no longer left to Omni.** Each sample is a
+composite built frame by frame on an image-model photograph (`scripts/omni_photoreal/restage/o2_spotlights.py`,
+`o39_car.py`, `o33_lights.py`, `o85_factory.py`; shared code `src/think_gen/omni_photoreal/restage.py`), then
+one Omni edit of the composite (`task=edit`, a short prompt with the source lock), then a check of the Omni
+video against the composite (`o2_check.py`, `o39_check.py`, `o33_check.py`, `o85_check.py`), then Gemini and a
+Claude confirmation (`finish.py`, `confirm.py`).
+
+- **O-2**: one work-lit stage photograph per sample, relit as `plate * (ambient + gain * (c1*pool1 + c2*pool2))`
+  in linear light, so the overlap and the merged pool are the two lights added. **Light adds: the merged pool
+  is not the abstract clip's subtractive answer** (00000 abstract (6,0,72), shown (193,143,244); 00001
+  (146,71,122) / (255,222,239); 00002 black / (156,139,184); 00003 (96,41,0) / (254,204,173); 00004
+  (0,125,126) / (120,254,254)). Owner call open: keep the additive answer, or keep the pigment answer with
+  gels in one beam.
+- **O-39**: the old first photograph without its figure, registered to the abstract 15x15 grid by correlating
+  hedges with walls (cells are 42 x 37 px, not square; agreement 0.93 to 1.00), the abstract solution as a
+  route with rounded corners, a photographed toy car pasted along it. Clip lengths as before (8 to 10 s), so
+  the car runs up to 396 px/s on the three long routes.
+- **O-33**: N bulbs drawn on a bare tree or along a balcony railing, lit one at a time, and a seven-segment
+  count on a photographed LED display. Acceptance is one at a time (no two within 0.25 s, a still start, 0.8 s
+  held), not the composite's timetable.
+- **O-85**: photographed steel parts on rotary tables, turned about their centroids by the sample's angle at a
+  uniform speed; painted arc arrows and an instruction card carry the angle.
+
+Results: 81 Omni edit requests, 75 videos (6 refused, see below), 22 photographs. All 20 samples have a draw
+that passes its check and are confirmed 4 or 5 (O-33/00001 and O-85/00002, already accepted in the old
+staging, were re-staged too so that each family shows one staging). **436 of 500 accepted, 64 open in 41
+families.** Videos made per sample: O-85 1.6, O-2 4, O-33 4.2, O-39 5.2; videos passing their check: O-85 6 of 8, O-2 11 of 20,
+O-33 9 of 21 (several under an earlier, stricter rule), O-39 7 of 26.
+
+What failed, with cause:
+- O-2 draw 1 (no image reference): Omni lit the whole backdrop and paled the pools (pool colour 18 to 58 CIE
+  units off). Fixed by the first frame as Image1 plus "keep its exposure" sentences (2 to 11 units). Drawn
+  beams in the air (0.04 of the pools) came back as grey wedges and read as a fade-in; removed.
+- O-39: 19 of 26 videos failed the route check, by a second car or a car 2 to 6 times too large (worst on the
+  plastic-brick maze
+  00001: 0 of 7 until its composite car was made a quarter longer and the first frame given as Image1). A
+  half-speed build (14 to 18 s) cannot be polished: **Omni refuses an edit source longer than 10 s (HTTP 400)**.
+  Removing the figure from 00003's photograph turned its green start flag red; recoloured on load.
+- O-33: warm-white bulbs vanished before the lit door (made coloured); a loop bug dropped every unlit bulb but
+  the last from the string scenes (Gemini caught it: "bulbs materialise"); Omni redrew a display's 18 as 19
+  and lit bulbs a few frames late, so the display's digits are put back from the composite and timed by the
+  bulbs the video itself lights; a bulb on a tree tip before a bright gap led both draws to light a seventh.
+- O-85 draw 1: a part swapped for a copy of another in 2 of 4 (pentagon to flange, black plate to gusset).
+  Fixed by the first frame as Image1 and "no part is swapped" (0 of 4 after).
+
+Gemini as reviewer of these videos: unreliable in the same direction as before. It called three correctly
+turning O-85 videos "static" or "90 degrees" (measured 78, 114, 120 for 77, 113, 121), read the quick car as
+passing through walls its track never touches, and a fast slide as a jump; given the measured facts it still
+scored 10 of the 20 below 4. Those 10 were confirmed 4 on the checks and on reading the frames, by the same
+session that built them (O-39/00000, 00001, 00004; O-85 all five; O-2/00001; O-33/00001): worth an owner look.
+
+Artifacts: run `outputs/omni-photoreal/runs/restage-r14/<F>/<S>/{design,draws,attempts,review}`; pages
+(private) re-staged families https://claude.ai/artifact/1qideYEMi9fLauqnMZMgHV, open samples by family
+https://claude.ai/artifact/TbMpYPbGvUZU3LzDHMnYJv, picks of all 500 (v8). Collector: source `restaged`,
+ranked above the others at equal score and shown beside the bench clip.

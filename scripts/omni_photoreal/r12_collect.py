@@ -56,7 +56,12 @@ SINGLE_RUN = "eval500-r12"
 STEP_RUN = "steps-r12"
 # Where to look for a sample's Blender guide after the picked video's own run.
 GUIDE_RUNS = (STEP_RUN, SINGLE_RUN, R11_RUN, *reversed(R11_STEP_RUNS))
-SOURCE_RANK = {"round11": 1, "round11-steps": 1, "codex": 2, "single-take": 3, "per-step": 4}
+# Owner-directed re-stagings (restage.py): a composite on a photograph, polished by Omni. They
+# replace the old staging of their families, so at equal score they are the pick, and they are
+# shown beside the bench clip (the Blender guide still shows the old staging).
+RESTAGE_RUN = "restage-r14"
+SOURCE_RANK = {"round11": 1, "round11-steps": 1, "codex": 2, "single-take": 3, "per-step": 4,
+               "restaged": 5}  # fmt: skip
 STEP_SOURCES = ("round11-steps", "per-step")
 ATTEMPT_VERDICT = re.compile(r"a(\d+)\.verdict\.json")
 ACCEPT_SCORE = 4
@@ -342,6 +347,7 @@ def candidates_for(key: str, elsewhere: dict[str, list[Any]]) -> list[Candidate]
         found += codex_candidate(key, entry)
     found += run_candidates(SINGLE_RUN, key, "single-take", per_step=False)
     found += run_candidates(STEP_RUN, key, "per-step", per_step=True)
+    found += run_candidates(RESTAGE_RUN, key, "restaged", per_step=False)
     return found
 
 
@@ -351,11 +357,11 @@ def reference_for(key: str, run: str, item: sources.Item) -> tuple[Path | None, 
     The Blender guide of the pick's own run, else of another run that prepared the sample, else
     the bench's ground-truth clip.
     """
-    for name in dict.fromkeys((run, *GUIDE_RUNS)):
+    for name in () if run == RESTAGE_RUN else dict.fromkeys((run, *GUIDE_RUNS)):
         guide = RUN_ROOT / name / key / "guide" / "guide.mp4"
         if guide.exists():
             return guide, "blender-guide"
-    for guide in sorted(RUN_ROOT.glob(f"*/{key}/guide/guide.mp4")):
+    for guide in () if run == RESTAGE_RUN else sorted(RUN_ROOT.glob(f"*/{key}/guide/guide.mp4")):
         return guide, "blender-guide"
     truth = bench_dir(item) / "ground_truth.mp4"
     return (truth, "bench-gt") if truth.exists() else (None, "")

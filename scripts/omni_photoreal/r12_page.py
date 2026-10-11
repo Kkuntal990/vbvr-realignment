@@ -40,6 +40,7 @@ SOURCE_LABELS = {
     "codex": "Codex run",
     "single-take": "Round 12, single take",
     "per-step": "Round 12, per-step",
+    "restaged": "Re-staged (composite, Omni polish)",
 }
 
 

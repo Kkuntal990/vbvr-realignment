@@ -1,8 +1,8 @@
 <title>__TITLE__</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: one section per family (heading, shared task, accepted siblings), holding one card per
-   open sample. Each card is a two-pane clip (abstract original, our Omni video) over the
+/* Layout: one section per family (heading, shared task, sibling samples), holding one card per
+   sample shown (the open ones, or the re-staged ones). Each card is a two-pane clip (abstract original, our Omni video) over the
    reviewer's note. */
 :root {
   --bg: #eceff2; --panel: #f8f9fb; --ink: #17212b; --muted: #5a6875; --rule: #cfd6dd;
@@ -65,6 +65,7 @@ main { display: flex; flex-direction: column; gap: 34px; }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .pill { font: 500 0.72rem/1 var(--mono); padding: 4px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); }
 .pill.low { background: var(--bad-bg); color: var(--bad); }
+.pill.ok { background: var(--good-bg); color: var(--good); }
 .label { font: 500 0.68rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 3px; }
 .body p, .ftask { font-size: 0.9rem; overflow-wrap: anywhere; }
 .task, .ftask { color: var(--muted); }
@@ -76,7 +77,7 @@ main { display: flex; flex-direction: column; gap: 34px; }
     <span class="eyebrow">VBVR-Natural · Gemini Omni · snapshot __WHEN__</span>
     <h1>__HEADING__</h1>
     <p class="lede">__LEDE__</p>
-    <div class="spread" aria-label="Families by number of open samples">__SPREAD__</div>
+    <div class="spread" aria-label="Families by number of samples shown">__SPREAD__</div>
   </header>
 
   <nav class="index" id="index" aria-label="Jump to a family"></nav>
@@ -106,16 +107,16 @@ main { display: flex; flex-direction: column; gap: 34px; }
     var p = el('p', cls); p.append(el('span', 'label', label), document.createTextNode(text)); return p;
   }
   families.forEach(function (f) {
-    var chip = el('a', f.count >= 3 ? 'many' : '', f.family); chip.href = '#' + f.family; chip.dataset.open = f.count;
+    var chip = el('a', f.tone === 'low' ? 'many' : '', f.family); chip.href = '#' + f.family; chip.dataset.open = f.count;
     chip.append(el('span', '', String(f.count)));
-    chip.setAttribute('aria-label', f.family + ', ' + f.count + ' open');
+    chip.setAttribute('aria-label', f.family + ', ' + f.count_label);
     index.append(chip);
 
     var section = el('section', 'family'); section.id = f.family; section.dataset.open = f.count;
     var fhead = el('div', 'fhead');
     var h = el('h2'); var a = el('a', '', f.family); a.href = '#' + f.family; h.append(a);
-    fhead.append(h, el('span', 'fname', f.name), el('span', 'pill ' + (f.count >= 3 ? 'low' : ''), f.count + ' of 5 open'),
-      el('span', 'facts', f.split + ' · ' + (f.accepted.length ? 'accepted: ' + f.accepted.join(', ') : 'none accepted')));
+    fhead.append(h, el('span', 'fname', f.name), el('span', 'pill ' + f.tone, f.count_label),
+      el('span', 'facts', f.split + ' · ' + f.siblings));
     section.append(fhead);
     if (f.task) section.append(labelled('ftask', 'Task', f.task));
     var grid = el('div', 'grid');
@@ -128,12 +129,12 @@ main { display: flex; flex-direction: column; gap: 34px; }
       v.setAttribute('aria-label', r.key + ': abstract original and our Omni video side by side');
       clip.append(v);
       var panes = el('div', 'panes');
-      panes.append(el('span', '', 'Abstract original'), el('span', '', 'Best Omni take'));
+      panes.append(el('span', '', 'Abstract original'), el('span', '', '__RIGHT__'));
       var body = el('div', 'body');
       var head = el('div', 'head');
-      head.append(el('h3', '', 'sample ' + r.sample), el('span', 'pill ' + (r.score <= 2 ? 'low' : ''), 'score ' + r.score),
+      head.append(el('h3', '', 'sample ' + r.sample), el('span', 'pill ' + (r.score >= 4 ? 'ok' : (r.score <= 2 ? 'low' : '')), 'score ' + r.score),
         el('span', 'facts', 'best of ' + r.n_candidates + ' reviewed · ' + r.how));
-      body.append(head, labelled('', 'Why it was not accepted', r.summary || 'No note recorded.'));
+      body.append(head, labelled('', '__NOTE__', r.summary || 'No note recorded.'));
       if (r.task) body.append(labelled('task', 'Task', r.task));
       card.append(clip, panes, body);
       grid.append(card);
