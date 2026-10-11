@@ -1,10 +1,12 @@
-"""One clip per family, abstract original beside our video: the open families or the accepted ones.
+"""Family pages, abstract original beside our video: open families, accepted ones, open samples.
 
 Reads an ``r12_collect.py`` folder (``manifest.json``). ``--view open`` takes every family with a
 sample below score 4 and shows that family's best-scored open sample; ``--view accepted`` takes
-every family with an accepted sample and shows its best accepted one. Each clip has the bench's
-abstract ``ground_truth.mp4`` on the left and the picked Omni video on the right, as long as the
-longer of the two. Output: ``<dir>/<view>/media/`` and ``<dir>/<view>/<view>-families.html``.
+every family with an accepted sample and shows its best accepted one; ``--view samples`` shows
+every open sample, grouped by family. Each clip has the bench's abstract ``ground_truth.mp4`` on
+the left and the picked Omni video on the right, as long as the longer of the two. Output:
+``<dir>/<view>/media/`` and ``<dir>/<view>/<view>-families.html`` (``open-samples.html`` for
+``samples``).
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ from think_gen.omni_photoreal.run import OUTPUTS  # noqa: E402
 logger = logging.getLogger(__name__)
 
 TEMPLATE = Path(__file__).with_name("r12_failed_template.html")
+SAMPLES_TEMPLATE = Path(__file__).with_name("r12_open_samples_template.html")
 HEIGHT = 360
 HOW = {
     "round11": "single take",
@@ -172,14 +175,117 @@ def build(folder: Path, view: str) -> Path:
     return target
 
 
+def family_order(family: str) -> tuple[str, int]:
+    """Sort key that puts ``G-3`` before ``G-13`` and the G block before the O block."""
+    letter, _, number = family.partition("-")
+    return letter, int(number)
+
+
+def build_samples(folder: Path) -> Path:
+    """Write the clips and the page of every open sample, grouped by family.
+
+    Args:
+        folder: An ``r12_collect.py`` output folder.
+
+    Returns:
+        The path of the page written.
+    """
+    manifest: dict[str, Any] = json.loads((folder / "manifest.json").read_text())
+    items = sources.load_items(OUTPUTS)
+    opened: dict[str, list[dict[str, Any]]] = {}
+    accepted: dict[str, list[str]] = {}
+    for sample in manifest["samples"]:
+        if sample["status"] == "accepted":
+            accepted.setdefault(sample["family"], []).append(sample["sample"])
+        else:
+            opened.setdefault(sample["family"], []).append(sample)
+    out = folder / "samples"
+    (out / "media").mkdir(parents=True, exist_ok=True)
+    families = []
+    for family in sorted(opened, key=lambda f: (-len(opened[f]), family_order(f))):
+        samples = sorted(opened[family], key=lambda s: s["sample"])
+        shared = len({s["task"] for s in samples}) == 1
+        source = bench_dir(items[samples[0]["key"]])
+        cards = []
+        for pick in samples:
+            clip = out / "media" / f"{pick['key'].replace('/', '-')}.mp4"
+            abstract = bench_dir(items[pick["key"]]) / "ground_truth.mp4"
+            pair_clip(abstract, OUTPUTS / pick["video"], clip)
+            cards.append(
+                {
+                    "key": pick["key"],
+                    "sample": pick["sample"],
+                    "score": pick["score"],
+                    "n_candidates": pick["n_candidates"],
+                    "how": HOW.get(pick["source"], pick["source"]),
+                    "summary": pick["summary"],
+                    "task": None if shared else pick["task"],
+                    "media": f"media/{clip.name}",
+                }
+            )
+        families.append(
+            {
+                "family": family,
+                "name": source.parent.name.removeprefix(f"{family}_")
+                .removesuffix("_data-generator")
+                .replace("_", " "),
+                "split": source.parent.parent.name.rsplit("_", 1)[0],
+                "count": len(samples),
+                "accepted": sorted(accepted.get(family, [])),
+                "task": samples[0]["task"] if shared else None,
+                "samples": cards,
+            }
+        )
+    spread = Counter(f["count"] for f in families)
+    counts = manifest["counts"]
+    numbers = {
+        "n": len(families),
+        "open": counts["total"] - counts["accepted"],
+        "accepted": counts["accepted"],
+        "three": sum(1 for f in families if f["count"] >= 3),
+        "five": spread[5],
+    }
+    labels = [(1, "All {n} families"), (3, "3 or more open ({three})"), (5, "All 5 open ({five})")]
+    buttons = "".join(
+        f'<button type="button" data-min="{least}" aria-pressed="{str(i == 0).lower()}">'
+        f"{label.format(**numbers)}</button>"
+        for i, (least, label) in enumerate(labels)
+    )
+    page = SAMPLES_TEMPLATE.read_text()
+    for token, value in {
+        "__TITLE__": "VBVR-Natural Open Samples",
+        "__HEADING__": "{open} samples in {n} families have no accepted video".format(**numbers),
+        "__LEDE__": "Every sample still open, grouped by family, most open samples first. Each "
+        "clip plays the abstract VBVR original on the left and our best photoreal take of the "
+        "same sample on the right, with the reviewer's reason it was not accepted. The other "
+        "{accepted} of the 500 samples are accepted.".format(**numbers),
+        "__BUTTONS__": buttons,
+        "__WHEN__": manifest["generated"][:16].replace("T", " ") + " UTC",
+        "__SPREAD__": "".join(
+            f"<span><b>{spread[n]}</b> famil{'y' if spread[n] == 1 else 'ies'} with {n} of 5 "
+            "open</span>"
+            for n in sorted(spread, reverse=True)
+        ),
+        "__DATA__": json.dumps(families, ensure_ascii=False).replace("</", "<\\/"),
+    }.items():
+        page = page.replace(token, value)
+    target = out / "open-samples.html"
+    target.write_text(page)
+    logger.info("wrote %s: %d samples in %d families", target, numbers["open"], len(families))
+    return target
+
+
 def main() -> None:
     """Command-line entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dir", type=Path, required=True, help="r12_collect.py output folder")
-    parser.add_argument("--view", choices=sorted(VIEWS), default="open")
+    parser.add_argument("--view", choices=[*sorted(VIEWS), "samples"], default="open")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    build(args.dir, args.view)
+    if args.view == "samples":
+        build_samples(args.dir)
+    else:
+        build(args.dir, args.view)
 
 
 if __name__ == "__main__":
