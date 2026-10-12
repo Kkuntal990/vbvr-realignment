@@ -111,18 +111,21 @@ def stage_photos(jobs_file: Path, workers: int) -> None:
 
 
 # ---- cut-outs on a chroma-green ground
-def cutouts(sheet: np.ndarray, min_area: int = 4000) -> list[dict[str, Any]]:
-    """Objects photographed on a pure green ground: pixels, alpha and box, row by row.
+def cutouts(sheet: np.ndarray, min_area: int = 4000, ground: str = "green") -> list[dict[str, Any]]:
+    """Objects photographed on a pure green (or blue) ground: pixels, alpha and box, row by row.
 
-    The ground is where green clearly beats red and blue. Green fringes are removed from the kept
-    pixels (green limited to the larger of red and blue) and the alpha is drawn in a pixel.
+    The ground is where its colour clearly beats the other two channels. Its fringes are removed
+    from the kept pixels (that channel limited to the larger of the other two) and the alpha is
+    drawn in a pixel. ``ground="blue"`` is for objects that are themselves green (apples, plants).
     """
     b, g, r = (sheet[..., k].astype(np.int16) for k in range(3))
-    ground = (g - np.maximum(r, b) > 40) & (g > 90)
-    solid = cv2.morphologyEx((~ground).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    key, others = (g, np.maximum(r, b)) if ground == "green" else (b, np.maximum(r, g))
+    ground_mask = (key - others > 40) & (key > 90)
+    solid = cv2.morphologyEx((~ground_mask).astype(np.uint8), cv2.MORPH_OPEN,
+                             np.ones((5, 5), np.uint8))  # fmt: skip
     count, labels, stats, _ = cv2.connectedComponentsWithStats(solid, 8)
     clean = sheet.copy()
-    clean[..., 1] = np.minimum(g, np.maximum(r, b)).astype(np.uint8)
+    clean[..., 1 if ground == "green" else 0] = np.minimum(key, others).astype(np.uint8)
     found = []
     for k in range(1, count):
         x, y, w, h, area = stats[k]
@@ -170,27 +173,16 @@ def shadow(canvas: np.ndarray, alpha: np.ndarray, offset: tuple[int, int], blur:
 
 
 # ---- Omni polish
-def polish(item: str, draw: int) -> dict[str, Any]:
-    """One Omni edit of ``design/composite.mp4`` into ``draws/draw<k>.mp4`` (+ ``.json``)."""
-    folder = item_dir(item)
-    out = folder / "draws"
-    if (out / f"draw{draw}.json").exists():
-        return json.loads((out / f"draw{draw}.json").read_text())
-    spec = json.loads((folder / "design" / "polish.json").read_text())
-    references = [folder / "design" / name for name in spec.get("references", [])]
-    body = client.video_edit_request(
-        folder / "design" / "composite.mp4", spec["prompt"], reference=references or None,
-        task="edit",
-    )  # fmt: skip
+def edit(video: Path, prompt: str, references: list[Path], tag: str) -> tuple[bytes | None, dict]:
+    """One Omni edit of ``video``: the returned video's bytes (or None) and the call's record.
+
+    ``tag`` picks the key. A request that times out is never sent again on its key: the next
+    key is tried once, and a second timeout is the result.
+    """
+    body = client.video_edit_request(video, prompt, reference=references or None, task="edit")
     pool = keys()
-    first = int(hashlib.sha256(f"{item}|restage|{draw}".encode()).hexdigest(), 16) % len(pool)
-    out.mkdir(parents=True, exist_ok=True)
+    first = int(hashlib.sha256(tag.encode()).hexdigest(), 16) % len(pool)
     record: dict[str, Any] = {
-        "item": item,
-        "draw": draw,
-        "kind": "restage:composite-edit",
-        "text": spec["prompt"],
-        "references": spec.get("references", []),
         "started": datetime.datetime.now().isoformat(timespec="seconds"),
         "status": "error",
         "key": None,
@@ -205,19 +197,229 @@ def polish(item: str, draw: int) -> dict[str, Any]:
             response, _ = client.interact(body, key, attempts=3)
         except client.UnknownOutcomeError as exc:
             record["errors"].append(str(exc))
-            logger.error("%s draw %d: %s", item, draw, exc)
+            logger.error("%s: %s", tag, exc)
             continue  # unknown outcome: one more key, never the same request on the same key
         except client.GoogleApiError as exc:
             record["errors"].append(str(exc)[:300])
-            logger.error("%s draw %d: %s", item, draw, exc)
+            logger.error("%s: %s", tag, exc)
             break
-        raw = out / f"draw{draw}.raw.mp4"
-        raw.write_bytes(client.output_bytes(response, "video", key))
-        trim(raw, out / f"draw{draw}.mp4", float(spec["duration_s"]))
+        record.update(status="ok", interaction_id=response.get("id"),
+                      elapsed_s=round(time.time() - started, 1))  # fmt: skip
+        return client.output_bytes(response, "video", key), record
+    return None, record
+
+
+def polish(item: str, draw: int) -> dict[str, Any]:
+    """One Omni edit of ``design/composite.mp4`` into ``draws/draw<k>.mp4`` (+ ``.json``).
+
+    When ``design/polish.json`` names ``cuts`` (frames at which nothing moves), the composite is
+    polished in the parts between them, each part its own request, and the parts are joined: a
+    crane clip of five or six moves polished whole came back with invented containers (0 of 10).
+    """
+    folder = item_dir(item)
+    out = folder / "draws"
+    if (out / f"draw{draw}.json").exists():
+        return json.loads((out / f"draw{draw}.json").read_text())
+    spec = json.loads((folder / "design" / "polish.json").read_text())
+    references = [folder / "design" / name for name in spec.get("references", [])]
+    out.mkdir(parents=True, exist_ok=True)
+    record: dict[str, Any] = {"item": item, "draw": draw, "kind": "restage:composite-edit"}
+    record.update(text=spec["prompt"], references=spec.get("references", []))
+    if spec.get("cuts"):
+        record.update(polish_parts(folder, draw, spec))
+    else:
+        data, call = edit(folder / "design" / "composite.mp4", spec["prompt"], references,
+                          f"{item}|restage|{draw}")  # fmt: skip
+        record.update(call)
+        if data is not None:
+            raw = out / f"draw{draw}.raw.mp4"
+            raw.write_bytes(data)
+            trim(raw, out / f"draw{draw}.mp4", float(spec["duration_s"]))
+    (out / f"draw{draw}.json").write_text(json.dumps(record, indent=1))
+    return record
+
+
+PART_MIN_FRAMES = 72  # a part shorter than three seconds is padded by holding its last frame
+PART_SPARE = 4  # frames held at the end of every part, and the most a returned part may lack
+SEAM_TONE = 12  # frames on each side of a cut over which the parts' tone is matched
+
+
+def read_frames(video: Path) -> list[np.ndarray]:
+    """Every frame of a video, at the run's size."""
+    capture = cv2.VideoCapture(str(video))
+    frames = []
+    while True:
+        ok, frame = capture.read()
+        if not ok:
+            break
+        frames.append(frame if frame.shape[1] == SIZE[0] else cv2.resize(frame, SIZE))
+    capture.release()
+    return frames
+
+
+def fitted(clip: list[np.ndarray], count: int) -> list[np.ndarray]:
+    """``count`` frames of a returned part; up to ``PART_SPARE`` missing ones repeat its last."""
+    if clip and 0 < count - len(clip) <= PART_SPARE:
+        clip = clip + [clip[-1]] * (count - len(clip))
+    return clip[:count]
+
+
+def join_parts(clips: list[list[np.ndarray]], cuts: list[int]) -> list[np.ndarray]:
+    """Polished parts joined in hard cuts, their tone matched across each cut.
+
+    Around each cut the composite stands still, so only the tone has to meet: each part is
+    shifted, fading over ``SEAM_TONE`` frames, to the mean colour the two parts have at the cut.
+    (A cross-fade showed ghosts when a part ran a few frames late and a hand or a carried thing
+    was still in the picture at its end.)
+    """
+    joined: list[np.ndarray] = [f for clip in clips for f in clip]
+    for cut in cuts:
+        before = joined[cut - 1].astype(np.float32)
+        after = joined[cut].astype(np.float32)
+        middle = (before.mean(axis=(0, 1)) + after.mean(axis=(0, 1))) / 2
+        for side, own in ((-1, before), (1, after)):
+            shift = middle - own.mean(axis=(0, 1))
+            for step in range(SEAM_TONE):
+                k = cut - 1 - step if side < 0 else cut + step
+                if 0 <= k < len(joined):
+                    weight = 1 - step / SEAM_TONE
+                    joined[k] = np.clip(joined[k] + shift * weight, 0, 255).astype(np.uint8)
+    return joined
+
+
+def best_parts(folder: Path, draws: list[int], number: int) -> dict[str, Any]:
+    """Assemble ``draws/draw<number>.mp4`` from the best-kept part of each segment over ``draws``.
+
+    Every part of a part-by-part draw is its own Omni request, so parts of different draws can
+    be combined. A part is scored by how far it is from the composite's own part (the 90th
+    percentile over its frames of the mean absolute difference, each frame's overall tone shift
+    taken out): a part in which Omni recoloured the carried thing, drew an oversize hand or
+    added an object scores worse than one that only re-rendered the scene.
+    """
+    spec = json.loads((folder / "design" / "polish.json").read_text())
+    composite = read_frames(folder / "design" / "composite.mp4")
+    bounds = [0, *spec["cuts"], len(composite)]
+    chosen, clips = [], []
+    for k in range(len(bounds) - 1):
+        wanted = [f.astype(np.float32) for f in composite[bounds[k] : bounds[k + 1]]]
+        scores = {}
+        for draw in draws:
+            raw = folder / "draws" / f"draw{draw}.part{k}.raw.mp4"
+            clip = fitted(read_frames(raw), len(wanted)) if raw.exists() else []
+            if len(clip) != len(wanted):
+                continue
+            apart = []
+            for mine, theirs in zip(clip, wanted):
+                difference = mine.astype(np.float32) - theirs
+                difference -= difference.mean(axis=(0, 1))
+                apart.append(float(np.abs(difference).mean()))
+            # at its first and last frame a part is still: nothing there may differ in a patch
+            # (an object Omni added, removed or recoloured shows as a few strongly changed blocks)
+            ends = []
+            for mine, theirs in ((clip[0], wanted[0]), (clip[-1], wanted[-1])):
+                difference = mine.astype(np.float32) - theirs
+                difference -= cv2.GaussianBlur(difference, (0, 0), 40)
+                blocks = cv2.resize(np.abs(difference).mean(axis=2), (SIZE[0] // 24, SIZE[1] // 24),
+                                    interpolation=cv2.INTER_AREA)  # fmt: skip
+                ends.append(float(np.sort(blocks.ravel())[-8:].mean()))
+            scores[draw] = (float(np.percentile(apart, 90)) + max(0.0, max(ends) - 12.0), clip)
+        best = min(scores, key=lambda d: scores[d][0])
+        chosen.append({"part": k, "draw": best,
+                       "scores": {str(d): round(v[0], 2) for d, v in scores.items()}})  # fmt: skip
+        clips.append(scores[best][1])
+    prepare.write_video(
+        join_parts(clips, spec["cuts"]), folder / "draws" / f"draw{number}.mp4", FPS
+    )
+    first = json.loads((folder / "draws" / f"draw{chosen[0]['draw']}.json").read_text())
+    record = {"item": first["item"], "draw": number, "kind": "restage:composite-edit, best parts",
+              "text": first["text"], "started": first["started"], "status": "ok",
+              "key": first["key"], "interaction_id": first.get("interaction_id"),
+              "elapsed_s": first.get("elapsed_s"), "parts_from": chosen, "errors": []}  # fmt: skip
+    (folder / "draws" / f"draw{number}.json").write_text(json.dumps(record, indent=1))
+    return record
+
+
+def polish_parts(folder: Path, draw: int, spec: dict[str, Any]) -> dict[str, Any]:
+    """Polish the composite part by part (between ``spec["cuts"]``) and join into one draw."""
+    frames = read_frames(folder / "design" / "composite.mp4")
+    bounds = [0, *spec["cuts"], len(frames)]
+    parts_dir = folder / "design" / "parts"
+    parts_dir.mkdir(exist_ok=True)
+    out = folder / "draws"
+    item = f"{folder.parent.name}/{folder.name}"
+
+    def one(index: int) -> tuple[list[np.ndarray] | None, dict]:
+        start, stop = bounds[index], bounds[index + 1]
+        clip = frames[start:stop]
+        # Omni returns a frame more or less than it was given: always hold a few frames extra
+        clip = clip + [clip[-1]] * max(PART_SPARE, PART_MIN_FRAMES - len(clip))
+        source = parts_dir / f"part{index}.mp4"
+        prepare.write_video(clip, source, FPS)
+        first = parts_dir / f"part{index}_first.png"
+        cv2.imwrite(str(first), clip[0])
+        data, call = edit(source, spec["prompt"], [first], f"{item}|restage|{draw}|part{index}")
+        call.update(part=index, frames=[start, stop])
+        if data is None:
+            return None, call
+        raw = out / f"draw{draw}.part{index}.raw.mp4"
+        raw.write_bytes(data)
+        return fitted(read_frames(raw), stop - start), call
+
+    with ThreadPoolExecutor(4) as pool:
+        results = list(pool.map(one, range(len(bounds) - 1)))
+    calls = [call for _, call in results]
+    record = {"parts": calls, "cuts": spec["cuts"], "status": "ok", "errors": [],
+              "started": calls[0]["started"], "key": ",".join(str(c["key"]) for c in calls),
+              "interaction_id": [c["interaction_id"] for c in calls],
+              "elapsed_s": max((c["elapsed_s"] or 0) for c in calls)}  # fmt: skip
+    if any(clip is None or len(clip) < bounds[k + 1] - bounds[k]
+           for k, (clip, _) in enumerate(results)):  # fmt: skip
+        record.update(
+            status="error", errors=[e for c in calls for e in c["errors"]] or ["short part"]
+        )
+        return record
+    joined = join_parts([clip for clip, _ in results], spec["cuts"])
+    prepare.write_video(joined, out / f"draw{draw}.mp4", FPS)
+    return record
+
+
+def generate(item: str, draw: int) -> dict[str, Any]:
+    """One Omni generation from ``design/first.png`` to ``design/last.png`` (``draws/gen<k>.mp4``).
+
+    For a staging that needs a hand, which a composite cannot give: the two frames are still
+    built exactly, and Omni makes the motion between them from ``generate.json``'s prompt.
+    """
+    folder = item_dir(item)
+    out = folder / "draws"
+    if (out / f"gen{draw}.json").exists():
+        return json.loads((out / f"gen{draw}.json").read_text())
+    spec = json.loads((folder / "design" / "generate.json").read_text())
+    body = client.video_generate_request(folder / "design" / "first.png", spec["prompt"],
+                                         last=folder / "design" / "last.png",
+                                         duration_s=int(spec["duration_s"]))  # fmt: skip
+    pool = keys()
+    first = int(hashlib.sha256(f"{item}|generate|{draw}".encode()).hexdigest(), 16) % len(pool)
+    out.mkdir(parents=True, exist_ok=True)
+    now = datetime.datetime.now().isoformat(timespec="seconds")
+    record: dict[str, Any] = {"item": item, "draw": draw, "kind": "restage:first+last",
+                              "text": spec["prompt"], "status": "error", "errors": [],
+                              "started": now}  # fmt: skip
+    for key in (pool[first], pool[(first + 1) % len(pool)]):
+        record["key"] = key.name
+        started = time.time()
+        try:
+            response, _ = client.interact(body, key, attempts=3)
+        except client.UnknownOutcomeError as exc:
+            record["errors"].append(str(exc))
+            continue  # unknown outcome: one more key, never the same request on the same key
+        except client.GoogleApiError as exc:
+            record["errors"].append(str(exc)[:300])
+            break
+        (out / f"gen{draw}.mp4").write_bytes(client.output_bytes(response, "video", key))
         record.update(status="ok", interaction_id=response.get("id"),
                       elapsed_s=round(time.time() - started, 1))  # fmt: skip
         break
-    (out / f"draw{draw}.json").write_text(json.dumps(record, indent=1))
+    (out / f"gen{draw}.json").write_text(json.dumps(record, indent=1))
     return record
 
 
@@ -234,7 +436,7 @@ def stage_polish(items: list[str], draws: list[int], workers: int) -> None:
     with ThreadPoolExecutor(workers) as pool:
         for record in pool.map(lambda pair: polish(*pair), work):
             logger.info("%s draw %d: %s %s", record["item"], record["draw"], record["status"],
-                        record.get("elapsed_s") or record["errors"][-1:])  # fmt: skip
+                        record.get("elapsed_s") or record.get("errors", [])[-1:])  # fmt: skip
 
 
 # ---- looking
@@ -299,6 +501,64 @@ def restored(video: Path, composite: Path, corners: list, out: Path, grow: int =
     return out
 
 
+def keep_still(video: Path, composite: Path, out: Path, reach: int = 36, window: int = 10,
+               sigma: float = 48.0, hold: bool = True) -> dict[str, Any]:  # fmt: skip
+    """``video`` with everything that is still in its composite taken from the composite.
+
+    Omni keeps what moves (a hand, a car, an arm) close to the composite but takes liberties
+    with what stands still around it: a waiting book turns another colour for a second, a
+    parcel vanishes, a container appears. So only the moving part of each frame stays Omni's:
+    where the composite itself changes within ``window`` frames of this one, grown by ``reach``
+    pixels (when nothing moves, the last such region is kept if ``hold``, which keeps a parked
+    car Omni's; without it a still moment is the composite's alone, which keeps a parked machine
+    whole). The rest is the composite's own pixels in Omni's tone (the smooth difference between
+    the two videos, measured outside the moving region, is added back).
+
+    Returns how far Omni strayed outside its region: the largest and the mean share of the
+    still area in which it differed strongly from the composite (a hand or an object that Omni
+    drew somewhere the composite has none; such a draw should not be used).
+    """
+    mine, theirs = read_frames(video), read_frames(composite)
+    count = min(len(mine), len(theirs))
+    half = (SIZE[0] // 2, SIZE[1] // 2)
+    small = [cv2.resize(f, half, interpolation=cv2.INTER_AREA).astype(np.int16)
+             for f in theirs[:count]]  # fmt: skip
+    moving = np.zeros((count, half[1], half[0]), np.uint8)
+    for k in range(count - 1):
+        moving[k] = (np.abs(small[k + 1] - small[k]).max(axis=2) > 14).astype(np.uint8)
+    total = np.concatenate([np.zeros((1, half[1], half[0]), np.int32),
+                            np.cumsum(moving, axis=0, dtype=np.int32)])  # fmt: skip
+    regions: list[np.ndarray | None] = []
+    for k in range(count):
+        lo, hi = max(k - window, 0), min(k + window + 1, count)
+        region = (total[hi] - total[lo]) > 0
+        regions.append(region if region.any() else None)
+    held = next((r for r in regions if r is not None), np.zeros((half[1], half[0]), bool))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (reach + 1, reach + 1))  # half size
+    frames, strayed = [], []
+    for k in range(count):
+        if regions[k] is not None:
+            held = regions[k]
+        elif not hold:
+            held = np.zeros((half[1], half[0]), bool)
+        grown = cv2.dilate(held.astype(np.uint8), kernel)
+        alpha = cv2.GaussianBlur(cv2.resize(grown, SIZE).astype(np.float32), (0, 0), 7)[..., None]
+        a, b = mine[k].astype(np.float32), theirs[k].astype(np.float32)
+        quarter = (SIZE[0] // 4, SIZE[1] // 4)
+        weight = cv2.resize(1 - alpha[..., 0], quarter, interpolation=cv2.INTER_AREA) + 1e-3
+        apart = cv2.resize(a - b, quarter, interpolation=cv2.INTER_AREA)
+        tone = cv2.GaussianBlur(apart * weight[..., None], (0, 0), sigma / 4)
+        tone /= cv2.GaussianBlur(weight, (0, 0), sigma / 4)[..., None]
+        still = b + cv2.resize(tone, SIZE, interpolation=cv2.INTER_LINEAR)
+        outside = alpha[..., 0] < 0.05
+        strayed.append(float((np.abs(a - still).sum(axis=2)[outside] > 110).mean()))
+        frames.append(np.clip(a * alpha + still * (1 - alpha), 0, 255).astype(np.uint8))
+    prepare.write_video(frames, out, FPS)
+    return {"frames": count, "strayed_share_max": round(max(strayed), 4),
+            "strayed_share_mean": round(float(np.mean(strayed)), 4),
+            "strayed_frames": int(sum(v > 0.004 for v in strayed))}  # fmt: skip
+
+
 def write_design(item: str, frames: list[np.ndarray], spec: dict[str, Any]) -> Path:
     """Save a sample's composite, its end frames and its polish request."""
     folder = item_dir(item) / "design"
@@ -317,10 +577,18 @@ def main() -> None:
     photos = commands.add_parser("photos", help="make the photographs of a jobs file")
     photos.add_argument("--jobs", type=Path, required=True)
     photos.add_argument("--workers", type=int, default=4)
+    make = commands.add_parser("generate", help="Omni generation between built end frames")
+    make.add_argument("--items", nargs="+", required=True)
+    make.add_argument("--draws", nargs="+", type=int, default=[1])
+    make.add_argument("--workers", type=int, default=4)
     edit = commands.add_parser("polish", help="Omni edit of composites")
     edit.add_argument("--items", nargs="+", required=True)
     edit.add_argument("--draws", nargs="+", type=int, default=[1])
     edit.add_argument("--workers", type=int, default=4)
+    pick = commands.add_parser("best-parts", help="assemble a draw from the best part of each")
+    pick.add_argument("--item", required=True)
+    pick.add_argument("--draws", nargs="+", type=int, required=True)
+    pick.add_argument("--number", type=int, default=20)
     look = commands.add_parser("sheet", help="contact sheet: composite above its draws")
     look.add_argument("--item", required=True)
     look.add_argument("--count", type=int, default=6)
@@ -330,6 +598,17 @@ def main() -> None:
         stage_photos(args.jobs, args.workers)
     elif args.command == "polish":
         stage_polish(args.items, args.draws, args.workers)
+    elif args.command == "best-parts":
+        record = best_parts(item_dir(args.item), args.draws, args.number)
+        for part in record["parts_from"]:
+            logger.info("%s part %d: draw %d of %s", args.item, part["part"], part["draw"],
+                        part["scores"])  # fmt: skip
+    elif args.command == "generate":
+        work = [(item, draw) for draw in args.draws for item in args.items]
+        with ThreadPoolExecutor(args.workers) as pool:
+            for record in pool.map(lambda pair: generate(*pair), work):
+                logger.info("%s gen %d: %s %s", record["item"], record["draw"], record["status"],
+                            record.get("elapsed_s") or record["errors"][-1:])  # fmt: skip
     else:
         folder = item_dir(args.item)
         videos = [folder / "design" / "composite.mp4", *sorted(folder.glob("draws/draw?.mp4"))]

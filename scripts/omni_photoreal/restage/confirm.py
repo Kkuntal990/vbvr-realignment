@@ -20,12 +20,26 @@ from think_gen.omni_photoreal import restage
 # two samples that already had an accepted video in the old staging, re-staged so that each
 # family shows one staging
 EXTRA: dict[str, int] = {"O-33/00001": 4, "O-85/00002": 4}
+# 2026-10-12: more families re-staged at the owner's direction
+SECOND_DAY: dict[str, int] = {
+    "O-15/00000": 4, "O-15/00001": 4, "O-15/00002": 4, "O-15/00003": 4, "O-15/00004": 4,
+    "O-61/00000": 4, "O-61/00001": 4, "O-61/00002": 4, "O-61/00003": 4, "O-61/00004": 4,
+    "O-64/00001": 4, "O-64/00003": 4, "O-64/00004": 4,
+    "O-55/00002": 3, "O-55/00003": 3,  # a1: a dissolve into the second photograph near the end
+    "O-30/00000": 4, "O-30/00001": 4, "O-30/00002": 4,
+    "O-52/00000": 4, "O-52/00003": 4,
+    "G-45/00004": 4,
+    "G-54/00000": 4, "G-54/00001": 4, "G-54/00002": 4, "G-54/00003": 4, "G-54/00004": 4,
+    "O-49/00000": 4, "O-49/00001": 4, "O-49/00002": 4, "O-49/00003": 4, "O-49/00004": 4,
+    "O-22/00000": 4, "O-22/00001": 4, "O-22/00002": 4, "O-22/00003": 4, "O-22/00004": 4,
+}  # fmt: skip
 SCORES = {
     "O-2/00000": 4, "O-2/00001": 4, "O-2/00002": 4, "O-2/00003": 4, "O-2/00004": 4,
     "O-39/00000": 4, "O-39/00001": 4, "O-39/00002": 4, "O-39/00003": 4, "O-39/00004": 4,
     "O-33/00000": 5, "O-33/00003": 5, "O-33/00002": 4, "O-33/00004": 4,
     "O-85/00000": 4, "O-85/00001": 4, "O-85/00003": 4, "O-85/00004": 4,
     **EXTRA,
+    **SECOND_DAY,
 }  # fmt: skip
 NOTES = {
     "O-2": "The fixtures on the bar do not visibly swivel (minor).",
@@ -35,6 +49,21 @@ NOTES = {
     "O-33/00004": "The bulbs are small in the frame (minor).",
     "O-33/00001": "One bulb hangs at the very tip of a branch (minor).",
     "O-85": "The highlights on the parts turn with them (minor).",
+    "O-15": "The ball sets off on its own from the first frame, as in the abstract clip.",
+    "O-30": "The machine is plain and works briskly (minor).",
+    "O-52": "The waiting cars set off but do not clear the junction before the clip ends "
+            "(minor).",
+    "G-45": "The car is small and dark on grey streets (minor).",
+    "O-55": "Some small things on the bench differ a little between the first and the far view "
+            "(minor).",
+    "G-54": "The scene is clean and pale, closer to a tidy render than to a busy lab (minor); "
+            "the tubes arch over the vessels and do not trace the abstract curves.",
+    "O-49": "The lit windows look a little flat (minor); the staging is new, chosen because "
+            "laying 20-odd chips by hand in five seconds was what failed.",
+    "O-64": "The arm is drawn flat and plain, and it works fast (minor).",
+    "O-22": "The crane works fast, because the clip keeps the abstract clip's length (minor).",
+    "O-61": "Growth is shown as a time-lapse while the leaves stay still (minor); the abstract "
+            "task's insert positions are not kept, only the count.",
 }  # fmt: skip
 
 
@@ -51,6 +80,95 @@ def summary(item: str, report: dict, check: dict) -> str:
             f"of the plan in 95% of frames). Light adds, so this is not the abstract clip's "
             f"pigment answer (RGB {report['abstract_subtractive_rgb']}). One shot, no second "
             f"pool left behind."
+        )
+    elif family == "O-15":
+        text = (
+            f"Re-staged with a plain black ball and no arrow on the cloth. One ball rolls the "
+            f"planned route (cushions: {', '.join(report['rails'])}; rest on the "
+            f"{report['ends_on'][0]} cushion), slowing to rest: tracked in every frame, 95% within "
+            f"{check['miss_radii_p95']} ball radii of the plan, one ball throughout and no light "
+            f"patch on it in any frame."
+        )
+    elif family == "O-22":
+        text = (
+            f"Re-staged as a container terminal, no hand. A gantry crane restacks "
+            f"{sum(len(st) for st in report['start'])} containers in {len(report['moves'])} moves, "
+            f"the abstract clip's own, to the plan on the sign board: at every still moment "
+            f"between two moves and at the end every container stands where the plan has it, and "
+            f"resting containers match the build in {check['frames_right_share']:.0%} of frames. "
+            f"Polished one move per Omni pass and joined; the plan board is the build's own."
+        )
+    elif family == "O-30":
+        text = (
+            f"Re-staged with real books on a bookcase shelf and a small shelving machine instead "
+            f"of a hand (a hand did not survive Omni in 24 draws). A clamp on a rail takes the "
+            f"{len(report['loose'])} loose books one at a time and stands each in its gap among "
+            f"the {len(report['row'])} books of the row: at every still moment between two books "
+            f"and at the end every book stands where the plan has it. Each book move is the best "
+            f"of several Omni passes; whatever stands still is the build's own picture."
+        )
+    elif family == "O-52":
+        shown = [v for v in report["count_shown"]["A"] if v is not None]
+        text = (
+            f"Re-staged as a real city crossroad with {len(report['cars'])} cars. Light A is red "
+            f"with a countdown from {max(shown)} to {min(shown)}, light B green; cars wait on A "
+            f"and drive through on B; at {report['swap_s']} s the lights swap and the waiting "
+            f"cars set off. Checked eight times a second: every lamp as planned, one swap, every "
+            f"car in its place, no extra car and none in the junction on red. The countdown "
+            f"digits are the build's own."
+        )
+    elif family == "G-45":
+        text = (
+            f"Re-staged as an aerial view of a city district whose streets are the maze. One car "
+            f"drives the route ({len(report['route_cells'])} cells) to the {report['named']} "
+            f"parcel, picks it up (present before, gone after) and parks in the {report['named']} "
+            f"bay: tracked in every frame, 95% within {check['miss_px_p95']} px of the plan, "
+            f"which stays on the streets; the other parcels and all bays stay."
+        )
+    elif family == "O-55":
+        text = (
+            f"Same staging, the orbit made a new way. The camera travels half a circle round the "
+            f"block sculpture and ends opposite its start, the bench, tools and sculpture turning "
+            f"together; nothing on the bench moves. The camera moves in {check['moving_steps']} of "
+            f"{check['frames'] - 1} frame steps and the largest step is "
+            f"{check['step_max'] / check['step_median']:.1f} times the usual one (no cut, no "
+            f"dissolve). The orbit is an Omni edit of the Blender orbit with both photographs "
+            f"pinned, so its direction and path are the guide's."
+        )
+    elif family == "G-54":
+        text = (
+            f"Re-staged as a chemistry lab wall, no hand. {len(report['vessels'])} glass vessels "
+            f"on small shelves are joined in {len(report['tubes'])} pairs by clear tubes; in each "
+            f"pair the coloured water runs from the higher vessel through the tube into the "
+            f"lower one, the upper level sinking and the lower rising. The tubes' colour matches "
+            f"the build at {check['tube_agree']:.1%} of sampled points and moments, each pair "
+            f"keeps its own colour, and no water appears elsewhere."
+        )
+    elif family == "O-49":
+        text = (
+            f"Re-staged as the front of a building at dusk, no hands. Of its {report['columns']} "
+            f"by {report['rows']} windows, {len(report['lit_at_start'])} are lit at the start; "
+            f"{len(report['come_on'])} more on the right half come on one at a time (never two "
+            f"within {check['closest_two_s']} s) and stay lit, ending on the mirror-symmetric "
+            f"pattern, held {check['hold_s']} s. No other window changes."
+        )
+    elif family == "O-64":
+        kinds = ", ".join(c["container"] for c in check["containers"])
+        text = (
+            f"Re-staged as a factory work table seen from above, no hand. A white SCARA robot arm "
+            f"carries four storage containers ({kinds}) one at a time into the yellow outline of "
+            f"each one's own shape: every container is where the plan has it in at least "
+            f"{min(c['share_ok'] for c in check['containers']):.0%} of frames and at the end, "
+            f"none is swapped, and nothing appears elsewhere on the table."
+        )
+    elif family == "O-61":
+        text = (
+            f"Re-staged as an apple tree in time-lapse. It starts with one red apple among "
+            f"{report['start_total'] - 1} green and yellow ones; {report['grown']} more red apples "
+            f"grow one at a time (never two within {check['closest_two_s']} s) and stay, so the "
+            f"tree ends with {check['reds_at_end']} red apples, held for {check['hold_s']} s. "
+            f"Every apple that was there at the start keeps its place and colour, and none is "
+            f"added elsewhere."
         )
     elif family == "O-39":
         text = (
@@ -95,6 +213,7 @@ def main() -> None:
         confirm = {"item": item, "attempt": number, "score": score, "approve": score >= 4,
                    "summary": summary(item, report, check), "reviewer": "claude-opus-5.5",
                    "date": "2026-10-10"}  # fmt: skip
+        (folder / "review").mkdir(exist_ok=True)
         (folder / "review" / f"a{number}.confirm.json").write_text(json.dumps(confirm, indent=1))
         print(item, f"a{number}", score, "|", confirm["summary"][:150])
 

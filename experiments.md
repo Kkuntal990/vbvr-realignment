@@ -946,3 +946,69 @@ Artifacts: run `outputs/omni-photoreal/runs/restage-r14/<F>/<S>/{design,draws,at
 (private) re-staged families https://claude.ai/artifact/1qideYEMi9fLauqnMZMgHV, open samples by family
 https://claude.ai/artifact/TbMpYPbGvUZU3LzDHMnYJv, picks of all 500 (v8). Collector: source `restaged`,
 ranked above the others at equal score and shown beside the bench clip.
+
+### 2026-10-12 — ten more families re-staged at the owner's direction: 457 of 500
+
+The owner named ten families, a line each (O-15 plain black ball, no arrow; O-22 a real crane and
+containers, no arm; O-30 a real bookshelf; O-61 something natural such as fruit on a tree; O-64 a
+mechanical arm moving boxes and tins into marked areas in a factory; G-45 a real city road maze with a
+real car collecting something; G-54 lab flasks joined by tubes, water running from the higher to the
+lower; O-49 "should be fixable"; O-52 real city traffic and several cars; O-55 "fix the error, the design
+is good"). Same run (`restage-r14`) and recipe as 10-10: composite on a photograph, Omni polish, a
+deterministic check per family, Gemini, a Claude confirmation. Six of the builders were written by Sonnet
+agents from a written spec (O-61, O-64, G-45, O-49, G-54, O-52; about 1.9M Sonnet tokens in all).
+
+| family | staging | accepted today | open | Omni requests |
+|---|---|---|---|---|
+| O-15 | plain matte black ball, arrow filled out of the cloth, the route `rollpath.py` solved | 5 | 0 | 22 |
+| O-22 | gantry crane restacking container door-ends to a plan board | 4 (+1 old) | 0 | 187 |
+| O-30 | real book spines on a bookcase shelf, a rail-mounted gripper | 3 (+2 old) | 0 | 140 |
+| O-61 | apple tree in time-lapse: red apples grow until the count is reached | 5 | 0 | 30 |
+| O-64 | SCARA arm carrying storage containers into painted outlines | 3 (+1 old) | 1 | 52 |
+| G-45 | aerial city district as the maze, a car that collects a parcel and parks | 1 (+3 old) | 1 | 35 |
+| G-54 | lab vessels on wall shelves joined by tubes, coloured water running down | 5 | 0 | 15 |
+| O-49 | a building front at dusk whose windows light up to the mirror pattern | 5 | 0 | 27 |
+| O-52 | city crossroad, two signal heads with countdowns, six or seven cars | 2 (+3 old) | 0 | 6 |
+| O-55 | same staging; orbit as an Omni edit of the Blender orbit | 0 (+3 old) | 2 | 30 |
+
+**457 of 500 accepted (was 436), 43 open in 34 families.** 544 Omni requests, of which 327 for O-22 and O-30.
+
+New in the shared code (`src/think_gen/omni_photoreal/restage.py`), each from a measured failure:
+- **Polish in parts** (`polish.json` `cuts`): a clip of several pick-and-place moves polished whole came
+  back with invented or vanished objects (O-22 0 of 10); cut at still moments between moves and polished
+  one move per request it passes (O-22 5 of 5). A part may be longer than Omni's 10 s source limit in
+  total, so O-22/00001 runs its abstract clip's own 15 s. Parts are joined in hard cuts with their tone
+  matched (a cross-fade ghosted).
+- **`best_parts`**: parts of different draws combine; a part is scored against the composite, with a
+  penalty when its still first or last frame differs in a patch (an added, removed or recoloured object).
+- **`keep_still`**: only what moves in the composite stays Omni's; everything still is the composite's own
+  picture in Omni's tone. Used for O-30. It fails where Omni re-lights the whole scene (G-45: made worse).
+- **`generate`**: Omni's own motion between two built frames; tried for O-30 with a hand, 0 of 12.
+
+What failed, with cause:
+- **A hand does not survive Omni** (O-30): 0 of 12 with Omni's own motion, 0 of 12 polishing a composite
+  with a photographed hand (carried book recoloured or resized, duplicate book, second hand, hand vanishing
+  mid-carry). A machine does: the same shelf with a rail-mounted gripper passed. The owner asked for a
+  bookshelf, not for a machine: flagged.
+- **O-55 is not fixed.** An Omni edit of the Blender orbit turns only the sculpture when given one
+  photograph, and dissolves into the second photograph when given both (the two photographs are different
+  benches); interpolating the guide to a steady 24 fps removed the ten-steps-a-second stutter but not
+  this. Omni does not hold a scene rigid through half a circle. Both samples stay at 3.
+- **O-15**: with the photographed ball's highlight, 8 of 10 draws grew white pool-ball patches again; drawn
+  dull and called matte rubber, 5 of 12.
+- **G-45**: the car keeps its route to 1 or 2 px, but the painted parcels and bays come and go (the
+  collected parcel returned in 4 of 4 draws when Image1 showed it); 00000 has no passing draw in 8.
+  **Bench defect found:** G-45/00001's prompt says Red, its ground-truth clip is byte-identical to
+  00002's (Yellow).
+- **O-64**: 00000 and 00002 fail whole-clip and part-by-part draws (the arm lags late in the clip).
+- **O-61**: at 0.9 s eased growth the apples read as popping in; 1.5 s at a steady rate reads as growth.
+
+Reviewer: Gemini scored 30 of the 39 videos accepted or kept today below 4. Checked against frames, its
+reasons were mostly false (an unfilled gap that is filled, a parcel "still visible" that is gone, cars
+"entering on red" that drive on the green street) or the speed of a machine read as teleporting; where it
+was right (O-30 hand draws, O-61 pop-in, the O-33 loop bug two days earlier) the video was rebuilt. All 37
+acceptances are this session's own confirmations on the checks and the frames: an owner look is due.
+
+Artifacts: `outputs/omni-photoreal/runs/restage-r14/<F>/<S>`; builders and checks under
+`scripts/omni_photoreal/restage/`; re-staged page (14 families) https://claude.ai/artifact/1qideYEMi9fLauqnMZMgHV,
+open samples https://claude.ai/artifact/TbMpYPbGvUZU3LzDHMnYJv, picks v9.

@@ -25,7 +25,13 @@ import numpy as np
 
 from think_gen.omni_photoreal import judge, restage
 
-KEPT = {"O-2": "colours_kept", "O-39": "route_kept", "O-33": "count_kept", "O-85": "angles_kept"}
+KEPT = {"O-2": "colours_kept", "O-39": "route_kept", "O-33": "count_kept", "O-85": "angles_kept",
+        "O-15": "kept", "O-22": "stacks_kept", "O-61": "count_kept", "O-64": "places_kept",
+        "O-30": "books_kept", "O-49": "pattern_kept", "G-54": "flow_kept", "O-55": "orbit_kept",
+        "O-52": "lights_kept", "G-45": "route_kept"}  # fmt: skip
+# Families whose installed video keeps only the moving part of the Omni draw (the hand and what
+# it carries); everything that stands still is the composite's, in the draw's tone.
+SETTLE = ("O-30",)
 BRIEF = {
     "O-2": (
         "Two stage spotlights each throw one round pool of coloured light on a white backdrop, "
@@ -39,6 +45,78 @@ BRIEF = {
         "walls, from where it starts to the red marker, always on the open ground between the "
         "walls, and stops on the red marker. It is a toy with wheels, so driving by itself is "
         "fine. The car is small in the picture and quick; that is intended."
+    ),
+    "O-15": (
+        "One plain black ball rolls on the green cloth of a billiard table without pockets: it "
+        "sets off on its own from the first frame, rebounds off the cushions, slows and comes to "
+        "rest against a cushion. There is no arrow and nothing else on the cloth. Only the "
+        "motion is judged, and that the ball stays one plain black ball."
+    ),
+    "O-22": (
+        "In a container terminal a gantry crane restacks {count} shipping containers so that "
+        "they match the plan on the sign board: its trolley runs along the girder, lowers a "
+        "spreader on cables, lifts the top container of a stack and sets it on another, {moves} "
+        "moves in all. A container moves only while the spreader holds it. The crane works "
+        "fast because the clip keeps the task's length; that is intended."
+    ),
+    "O-52": (
+        "A city crossroad seen from a high corner, with two traffic lights that are always "
+        "opposite: light A (left pole) starts red with a countdown, light B (right pole) starts "
+        "green. Cars wait at the red light while other cars drive through on green. The "
+        "countdown runs down {counts}; when it runs out the two lights swap (A green, B red) and "
+        "the waiting cars set off. No car enters the junction against a red light."
+    ),
+    "G-45": (
+        "An aerial view straight down on a city district whose streets form a maze. One car "
+        "drives through the streets on its own: first to the {colour} parcel, which it picks up "
+        "(the parcel is gone when the car drives on), then to the parking bay outlined in "
+        "{colour}, where it stops. It stays on the streets and never crosses a building. The "
+        "car is small in the picture; that is intended."
+    ),
+    "O-55": (
+        "A sculpture of glued wooden cubes stands on a workbench among tools. Nothing on the "
+        "bench moves. The camera travels half a circle around the sculpture at a steady height "
+        "and tilt and ends on the view from the opposite side, then holds. Check that it is a "
+        "real orbit: the bench, the tools and the sculpture turn in the picture together, every "
+        "frame is a real in-between view (no fade, blend or jump), and the sculpture and tools "
+        "keep their shape and place on the bench."
+    ),
+    "G-54": (
+        "A chemistry lab wall, seen straight on: {count} glass vessels (beakers, conical flasks, "
+        "round flasks) on small shelves, joined in {pairs} pairs by clear tubes. In each pair "
+        "the higher vessel holds coloured water, and the lower one a little of the same colour. "
+        "The water runs through each tube from the higher vessel to the lower: the colour "
+        "advances along the tube, the higher level sinks and the lower rises. Each pair keeps "
+        "its own colour."
+    ),
+    "O-49": (
+        "The front of a building at dusk, seen straight on, with a {columns} by {rows} grid of "
+        "windows. Some windows are lit at the start. Then {count} more windows on the right half "
+        "light up one at a time and stay lit, until the pattern of lit windows is the mirror "
+        "image, left to right, about the building's vertical centre line. Nothing else changes."
+    ),
+    "O-30": (
+        "One shelf of a bookcase, seen straight on. A row of {row_colour} books stands on "
+        "it with {loose} one-book gaps, and {loose} loose {loose_colour} books stand at the right "
+        "end. A small shelving machine (a carriage on a rail under the upper shelf, a rod and a "
+        "clamp) takes the loose books one at a time by the head, carries each in front of the "
+        "row and stands it in a gap, drawing the rod up between books. A carried book passes in "
+        "front of the standing ones; that is intended. At the end the row is unbroken, with the "
+        "{loose_colour} books in the gaps. Check hard for the faults these videos usually have: "
+        "a book that vanishes or appears, a book that changes size, shape or colour or bends, a "
+        "book left floating, or a person."
+    ),
+    "O-64": (
+        "Seen from straight above, a factory work table. A white SCARA robot arm (two flat links "
+        "on a round base) picks up four different storage containers one at a time and sets "
+        "each down inside the yellow painted outline of its own shape. A container moves only "
+        "while the gripper holds it. The arm is fast; that is intended."
+    ),
+    "O-61": (
+        "An apple tree filmed as a time-lapse. At the start it carries one red apple and some "
+        "green and yellow apples. Then {grown} more red apples grow on it, one at a time, each "
+        "swelling from a small green bud and ripening to red, and stay. At the end there are "
+        "exactly {count} red apples; the green and yellow apples never change."
     ),
     "O-33": (
         "{count} round light bulbs ({where}) are unlit at the start. They switch on one at a "
@@ -70,6 +148,58 @@ MEASURED = {
         "The car moves several car lengths between two stills, so never infer a jump from two "
         "consecutive stills: read the path from TRACK, and use the stills for how the car and "
         "the scene look."
+    ),
+    "O-15": (
+        " Measured on this video: a tracker found one ball in every frame, within {miss} ball "
+        "radii of the planned path in 95% of frames, and no light patch on it. The image "
+        "labelled TRACK shows where the ball was in every frame, joined in time order: read the "
+        "path from it, and use the stills for how the ball and the table look."
+    ),
+    "O-22": (
+        " Measured on this video: every container is where the plan has it, in its own colour, "
+        "in {share} of the sampled frames and at the end. Do not re-derive the moves from the "
+        "stills; judge how the crane, the cables and the containers look and whether anything "
+        "appears, vanishes or changes."
+    ),
+    "O-52": (
+        " Measured on this video, eight times a second: every lamp is lit or dark as planned, "
+        "the swap happens once, every car is where the plan has it, no extra car appears and no "
+        "car is in the junction on red. The countdown digits are the plan's own."
+    ),
+    "G-45": (
+        " Measured on this video: a tracker found one car in every frame, within {miss} pixels "
+        "of the planned route in 95% of frames; the parcel is there before the pick-up and gone "
+        "after it, and the other parcels and all bays stay. The image labelled TRACK shows where "
+        "the car was in every frame: read the path from it."
+    ),
+    "O-55": (
+        " Measured on this video: the camera moves in {moving} of {frames} frame steps and no "
+        "step is larger than {ratio} times the usual one (no cut)."
+    ),
+    "G-54": (
+        " Measured on this video: along every tube the colour matches the planned one in "
+        "{agree} of the sampled points and moments, the levels end where planned, and no "
+        "coloured water appears anywhere else."
+    ),
+    "O-49": (
+        " Measured on this video: all {count} windows come on, one at a time (never two within "
+        "{apart} s), none goes off again, no other window lights, and the final pattern is the "
+        "planned mirror-symmetric one. Do not re-count the windows; judge how it looks."
+    ),
+    "O-30": (
+        " Measured on this video: at every still moment between two books and at the end, every "
+        "book stands where the plan has it, and the standing row matches the plan in {row} of "
+        "sampled frames. How the machine and the carried book look has NOT been measured: judge it."
+    ),
+    "O-64": (
+        " Measured on this video: every container is where the plan has it in at least {share} "
+        "of the sampled frames and at the end, each is the same container as in the first "
+        "frame, and nothing container-sized appears elsewhere on the table."
+    ),
+    "O-61": (
+        " Measured on this video: {count} red apples at the end, the new ones grown one at a "
+        "time (never two within {apart} s), every apple that was there at the start still there "
+        "in its own colour, and no apple added elsewhere."
     ),
     "O-33": (
         " Measured on this video: all {count} bulbs light, each once and one at a time (no two "
@@ -121,6 +251,37 @@ def brief_for(item: str) -> str:
                   "de": check["pool_de_p95"]}  # fmt: skip
     elif family == "O-39":
         values = {"miss": check["miss_px_p95"]}
+    elif family == "O-15":
+        values = {"miss": check["miss_radii_p95"]}
+    elif family == "O-52":
+        shown = report["count_shown"]["A"]
+        values = {"counts": f"from {max(v for v in shown if v is not None)}"}
+    elif family == "G-45":
+        values = {"colour": report["named"],
+                  "miss": check["miss_px_p95"]}  # fmt: skip
+    elif family == "O-55":
+        values = {"moving": check["moving_steps"], "frames": check["frames"] - 1,
+                  "ratio": round(check["step_max"] / check["step_median"], 1)}  # fmt: skip
+    elif family == "G-54":
+        values = {"count": len(report["vessels"]), "pairs": len(report["tubes"]),
+                  "agree": f"{check['tube_agree']:.1%}"}  # fmt: skip
+    elif family == "O-49":
+        values = {"columns": report["columns"], "rows": report["rows"],
+                  "count": len(report["come_on"]), "apart": check["closest_two_s"]}  # fmt: skip
+    elif family == "O-30":
+        words = json.loads((folder / "design" / "generate.json").read_text())["prompt"]
+        colours = (words.split("A row of ")[1].split(" books stands")[0],
+                   words.split(" loose ")[1].split(" books stand")[0])  # fmt: skip
+        values = {"loose": len(report["loose"]), "row_colour": colours[0],
+                  "loose_colour": colours[1], "row": f"{check['row_right_share']:.0%}"}  # fmt: skip
+    elif family == "O-64":
+        values = {"share": f"{min(c['share_ok'] for c in check['containers']):.0%}"}
+    elif family == "O-61":
+        values = {"count": report["count"], "grown": report["grown"],
+                  "apart": check["closest_two_s"]}  # fmt: skip
+    elif family == "O-22":
+        values = {"count": sum(len(s) for s in report["start"]), "moves": len(report["moves"]),
+                  "share": f"{check['frames_right_share']:.0%}"}  # fmt: skip
     elif family == "O-33":
         values = {"count": report["count"], "apart": check["closest_two_s"],
                   "where": "on a Christmas tree" if report["scene"] == "tree"
@@ -181,6 +342,27 @@ def install(item: str, draw: int) -> int:
         restage.restored(source, folder / "design" / "composite.mp4", report["screen"], target,
                          pick=pick)  # fmt: skip
         restored = "display, timed by the video's own bulbs"
+    elif family == "O-52":
+        # Omni redraws the countdown digits (a 5 for a 3): both displays are the composite's own
+        report = json.loads((folder / "design" / "composite.json").read_text())
+        first = folder / "draws" / f"draw{draw}.display-a.mp4"
+        composite = folder / "design" / "composite.mp4"
+        restage.restored(source, composite, report["display"]["A"], first)
+        restage.restored(first, composite, report["display"]["B"], target)
+        first.unlink()
+        restored = "both countdown displays"
+    elif family in SETTLE:
+        # what stands still in the composite is taken from the composite (restage.keep_still)
+        composite = folder / "design" / "composite.mp4"
+        check["settled"] = restage.keep_still(source, composite, target, hold=False)
+        restored = "everything that is still in the composite"
+    elif family == "O-22":
+        # each part's Omni pass may redraw the plan board (bars, arrows): the composite's goes back
+        report = json.loads((folder / "design" / "composite.json").read_text())
+        x0, y0, x1, y1 = report["sign_box"]
+        restage.restored(source, folder / "design" / "composite.mp4",
+                         [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], target)  # fmt: skip
+        restored = "plan board"
     else:
         shutil.copyfile(source, target)
     installed = {
@@ -198,12 +380,15 @@ def review(item: str, pool: judge.Pool) -> dict:
     """Gemini's verdict on the latest attempt of ``item``."""
     folder = restage.item_dir(item)
     number = numbers(folder)[-1]
+    first_photo = folder / "design" / "first.png"
+    if not first_photo.exists():
+        first_photo = folder / "design" / "natural_first.png"
     parts = [judge.text(RUBRIC.format(brief=brief_for(item))),
              judge.text("The planned first frame:"),
-             judge.photo(folder / "design" / "first.png"),
+             judge.photo(first_photo),
              judge.text("The video under review:")]  # fmt: skip
-    if item.startswith("O-39"):
-        parts += [judge.text("TRACK (the car's position in every frame, yellow, a red dot every "
+    if item.startswith(("O-39", "O-15", "G-45")):
+        parts += [judge.text("TRACK (the position in every frame, yellow, a red dot every "
                              "half second):"),
                   judge.still(track_image(folder, number), 1024)]  # fmt: skip
     parts += judge.labelled(judge.sample(folder / "attempts" / f"a{number}.mp4"), "video",

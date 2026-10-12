@@ -203,17 +203,17 @@ SAMPLE_VIEWS: dict[str, dict[str, Any]] = {
         "file": "restaged-samples.html",
         "title": "VBVR-Natural Re-staged Families",
         "heading": "{shown} re-staged videos in {n} families",
-        "lede": "Four families were given a new staging on 2026-10-10: two stage spotlights "
-        "that merge (O-2), a toy car driving the maze (O-39), round lights to count on a "
-        "Christmas tree or a balcony (O-33) and machine parts turning in a factory (O-85). Each "
-        "clip plays the abstract VBVR original on the left and the re-staged video on the "
-        "right. Every one is built frame by frame on a photograph, so the route, the colours, "
-        "the count and the angle hold by construction, then given one Omni pass and checked "
-        "against the build. Across the bench, {accepted} of the 500 samples are now accepted.",
+        "lede": "Families given a new staging at the owner's direction: a real setting in place "
+        "of the earlier table-top one, and where possible a machine, a vehicle or light in "
+        "place of a hand. Each clip plays the abstract VBVR original on the left and the "
+        "re-staged video on the right. Every one is built frame by frame on a photograph, so "
+        "the route, the colours, the count and the positions hold by construction, then given "
+        "an Omni pass and checked against the build. Across the bench, {accepted} of the 500 "
+        "samples are now accepted.",
         "right": "Re-staged Omni video",
         "note": "Reviewer",
         "word": "re-staged",
-        "buttons": [(1, "All {n} families")],
+        "buttons": [(1, "All {n} families"), (5, "All 5 re-staged ({five})")],
     },
 }  # fmt: skip
 
