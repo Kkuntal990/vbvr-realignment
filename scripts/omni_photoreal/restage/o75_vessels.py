@@ -1,7 +1,7 @@
 """O-75/00004 fixed: the levelling is built from the sample's own two photographs.
 
 The owner kept this family's staging (five glass tubes on a common pipe, blue liquid finding its
-level) and asked for the one open sample's error to go (2026-10-13): in every Omni take a few
+level) and asked for the one open sample's error to go (2026-10-12): in every Omni take a few
 bubble clusters rose through the liquid, which a sealed rig cannot show. Here Omni does not move
 the liquid. The natural first and last photographs of the sample are the same rig at the start
 levels and at rest, so every in-between frame is cut from the two: inside each tube, a row under

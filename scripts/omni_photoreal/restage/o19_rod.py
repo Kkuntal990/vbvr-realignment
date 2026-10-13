@@ -2,7 +2,7 @@
 
 The owner kept this family's staging (a mirror on a bench, a blue incident ray, a pin on the
 normal; a red rod is brought in as the reflected ray) and asked for the one open sample's error
-to go (2026-10-13). In the best Omni take the rod came in level and too low, swung up through 15
+to go (2026-10-12). In the best Omni take the rod came in level and too low, swung up through 15
 degrees across the duck and the vase, showed a reflection in the mirror and cross-faded into its
 place. Here the rod is the last photograph's own, cut out along its line and translated along
 that line: it enters at the right edge, tip first, already at the reflection angle, and stops
@@ -112,6 +112,7 @@ def build() -> dict:
 
 
 BAND = 11  # px either side of the rod that stay Omni's
+NEAR = 5  # px on the mirror side near the tip
 
 
 def settle(number: int) -> dict:
@@ -126,11 +127,20 @@ def settle(number: int) -> dict:
     for k in range(min(len(mine), len(built))):
         tip = np.array(report["tips"][k], np.float32)
         axis = end - tip
-        t = np.clip(((xx - tip[0]) * axis[0] + (yy - tip[1]) * axis[1]) / (axis @ axis), 0, 1)
+        length = float(np.hypot(*axis))
+        along = ((xx - tip[0]) * axis[0] + (yy - tip[1]) * axis[1]) / length  # px from the tip
+        below = (
+            (xx - tip[0]) * -axis[1] + (yy - tip[1]) * axis[0]
+        ) / length  # px to the mirror side
+        t = np.clip(along / length, 0, 1)
         distance = np.hypot(xx - (tip[0] + t * axis[0]), yy - (tip[1] + t * axis[1]))
         # the band stays Omni's after the rod stops too: handing the resting rod back to the
-        # photograph made it turn thinner and paler in one frame
-        band = np.clip((BAND + 3 - distance) / 6, 0, 1)
+        # photograph made it turn thinner and paler in one frame. Near the tip it is narrow on
+        # the mirror side and round the tip itself: that is where Omni's reflection of the rod
+        # begins, and a wedge of it showed inside a full-width band
+        narrow = NEAR + (BAND - NEAR) * np.clip((along - 120) / 80, 0, 1)
+        limit = np.where(along < 0, NEAR + 1, np.where(below > 0, narrow, BAND))
+        band = np.clip((limit + 1.5 - distance) / 3, 0, 1)
         a, b = mine[k].astype(np.float32), built[k].astype(np.float32)
         weight = (1 - band) + 1e-3
         tone = cv2.GaussianBlur((a - b) * weight[..., None], (0, 0), 30)

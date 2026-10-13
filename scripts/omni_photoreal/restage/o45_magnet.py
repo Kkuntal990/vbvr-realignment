@@ -3,7 +3,7 @@
 The owner kept this family's staging (a table seen from above, a white tray with seven shallow
 round pans in a row reading 13, 11, 9, 7, 5, 3 and a pale disc with a question mark in the last
 one; a stick with a magnet tip lifts the disc off and the pan floor underneath reads 1) and asked
-for the one open sample's error to go (2026-10-13): in every Omni take the lifted disc grew
+for the one open sample's error to go (2026-10-12): in every Omni take the lifted disc grew
 (about 60 px wide against a 44 px pan) or melted back. Here Omni does not make the disc. The disc
 is the last pan's floor as the FIRST photograph shows it (cut out as a round sprite); under it
 is the LAST photograph's floor, which reads 1 (tone-matched to the first until the clip's

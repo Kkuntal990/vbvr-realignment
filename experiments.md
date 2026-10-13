@@ -1012,3 +1012,43 @@ acceptances are this session's own confirmations on the checks and the frames: a
 Artifacts: `outputs/omni-photoreal/runs/restage-r14/<F>/<S>`; builders and checks under
 `scripts/omni_photoreal/restage/`; re-staged page (14 families) https://claude.ai/artifact/1qideYEMi9fLauqnMZMgHV,
 open samples https://claude.ai/artifact/TbMpYPbGvUZU3LzDHMnYJv, picks v9.
+
+### 2026-10-12 (evening) — single-sample repairs at the owner's direction: 466 of 500
+
+The owner named single open samples whose four siblings are fine ("fix the error"): O-75, O-64, O-45, O-38,
+O-37, O-34, O-23, O-19, G-24, G-45; accepted O-16/00002 as it stands; and asked for five more families to be
+re-staged (O-65 walking animals, G-3 real plates, G-13 forklift in a factory, G-15 and G-16 off-road car,
+G-21 a train passing a station platform). The re-stagings, O-38 and G-24 are still being built.
+
+| sample | fault | repair | how it is checked |
+|---|---|---|---|
+| O-75/00004 | bubbles rising in a sealed rig | every frame cut from the sample's own two photographs, each tube's level on the abstract clip's curve; one Omni pass | levels within 1.0 px (p95), no specks beyond the composite's own |
+| O-64/00000 | no whole draw passed | best Omni part per pick-and-place over 8 draws; the one move with no clean take is the composite's frames | check overruled on install with the reason recorded (can's place 0.85 against 0.90) |
+| O-37/00000 | lamps 8 and 9 blink for 0.25 s | the transient patched between two clean frames (`repair.py blink`) | every lamp switches at most once |
+| O-23/00004 | an extra yellow book for 0.75 s | its colour painted out with a later clean frame (`repair.py colour`) | under 20 yellow px left in any frame |
+| O-19/00001 | rod swung in, crossed objects, reflection, cross-fade | the last photograph's own rod slid along its final line; Omni kept only in a band along the rod | tilt 0.3 deg, tip within 8 px, 0 px stray red |
+| O-45/00004 | lifted disc grew to about 1.9x | disc and pan floor cut from the two photographs, a drawn magnet stick from the bottom edge; settled draw | disc area 1.04 to 1.17 by circle fit |
+| O-34/00004 | string started from stake 4 | string revealed from the last photograph behind a spool on a cane; best parts, settled | string right at all five still moments, 0 px stray |
+| G-45/00000 | car jumped back 53 px and raced; key left lying | the last second re-timed from the video's own pixels; key painted out once the tongs cover it | no jump in the rebuilt stretch |
+
+**466 of 500 accepted, 34 open in 25 families.**
+
+Findings:
+- **An Omni edit of the previous video with a corrective prompt changes nothing** (G-45/00000, 3 of 3: the car's
+  motion came back frame for frame). The owner had asked for "prompts and previous video"; the repair that worked
+  is deterministic, from that video's pixels.
+- **Omni adds what a real scene would have and the sample does not**: the rod's reflection in the mirror
+  (O-19, 3 of 3), the cane coming back into the empty lawn (O-34, every take). Keep Omni's picture only where
+  the moving thing is (`keep_still`, or a band along it) and say so in the note.
+- **A patch beats a redraw when the take is right but for a transient** (O-37, O-23): no Omni call at all.
+- `best-parts` scores are not usable where Omni re-renders a texture everywhere (the lawn: floor of 22 for good
+  takes); the O-34 builder picks parts with its own check.
+- Two draws of one item running at once wrote the same part files (HTTP 400 on five requests): part files are
+  now named by draw.
+- Gemini scored 7 of these 8 below 4. Checked against frames and measurements: an unlit lamp fault that is
+  gone (it agreed, 4), a "vanished" book that lies where it fell, a "black hole" that is a shadow, a rod that
+  "swings" at 0.3 degrees, a disc that "shrinks" at constant size, a spool that "vanishes" while it leaves by
+  the bottom edge. It was right once: a wedge of reflection at the rod's tip, which was then removed.
+
+Artifacts: `scripts/omni_photoreal/restage/{o75_vessels,o75_check,o19_rod,o45_magnet,o45_check,o34_string,
+o34_check,g45_retime,repair}.py`; pages as above (re-staged page now 63 videos in 20 families).

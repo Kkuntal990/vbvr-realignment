@@ -202,10 +202,11 @@ SAMPLE_VIEWS: dict[str, dict[str, Any]] = {
     "restaged": {
         "file": "restaged-samples.html",
         "title": "VBVR-Natural Re-staged Families",
-        "heading": "{shown} re-staged videos in {n} families",
-        "lede": "Families given a new staging at the owner's direction: a real setting in place "
+        "heading": "{shown} re-staged or repaired videos in {n} families",
+        "lede": "Families given a new staging at the owner's direction (a real setting in place "
         "of the earlier table-top one, and where possible a machine, a vehicle or light in "
-        "place of a hand. Each clip plays the abstract VBVR original on the left and the "
+        "place of a hand), and single samples of other families rebuilt or patched in their "
+        "old staging. Each clip plays the abstract VBVR original on the left and the "
         "re-staged video on the right. Every one is built frame by frame on a photograph, so "
         "the route, the colours, the count and the positions hold by construction, then given "
         "an Omni pass and checked against the build. Across the bench, {accepted} of the 500 "
