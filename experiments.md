@@ -1052,3 +1052,21 @@ Findings:
 
 Artifacts: `scripts/omni_photoreal/restage/{o75_vessels,o75_check,o19_rod,o45_magnet,o45_check,o34_string,
 o34_check,g45_retime,repair}.py`; pages as above (re-staged page now 63 videos in 20 families).
+
+**Later the same evening: 469 of 500, 31 open in 22 families.**
+- **G-13 (forklift in a factory, 5 of 5).** Aerial factory floor, slab joints as the grid, painted bays, a
+  photographed forklift on the abstract route. Raw Omni passes keep the route to 3 to 5 px (p95) but warp the
+  truck while it pivots; `g13_turns.py` takes a small patch about the truck from the build in pivot frames only.
+  00004 needed part-by-part polish: whole-clip draws drew a larger forklift 4 of 4.
+- **G-21 (train passing a station, 5 of 5).** Far platform with three or four real objects, a train of
+  photographed vehicles passing between camera and platform. Raw Omni passes; `keep_still` is not usable here
+  (its tone matching reads as change after the train). A prompt that states when the front enters fixed a
+  late start (9 of 10 draws began 9 frames late with the first prompt). 38 Omni calls, 24 of them on 00001.
+- **G-24/00003 (tool drag, fixed).** Rebuilt from its two photographs with a photographed hand; three drags
+  are Omni takes, the cream hammer's is the build's frames and now curves below the screwdriver (gap 18 px).
+- **G-3 (plates on a kitchen table) built, held at 3.** Real crockery and tables read well; the arm reaches up
+  to 550 px as one thin forearm for pieces at the far side. Being rebuilt with the hand coming from the nearer
+  long edge.
+- Gemini: 4 on G-24 and on one train video; 2 or 3 on the other fourteen. Its forklift "teleports" and wrong
+  bay order contradict a tracker that finds one truck within half a cell in every frame; of its train findings
+  none held on the frames (a "missing" clock half hidden by the tail, a "vanished" bench that is unchanged).
