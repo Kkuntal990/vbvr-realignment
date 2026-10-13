@@ -1088,3 +1088,9 @@ o34_check,g45_retime,repair}.py`; pages as above (re-staged page now 63 videos i
   Checked: the rabbit it called sliding hops; the plates it called jumping match the plan in every frame
   measured; its objection to the hand entering from the top edge is the design.
 - Sonnet agents on 2026-10-12: about 5.2M tokens over 15 agents (1.9M for the six afternoon builds, 3.3M for the nine evening builds and repairs; the O-38 repair was still running).
+
+**2026-10-13, 01:50: 475 of 500, 25 open in 17 families.** O-38/00002 (sweets taken off the table by a scoop): the
+agent building it stalled waiting on a scratch run and never reported; finished from its composite and three
+draws with `best-parts --fallback 20` and `keep_still`. Six of seven removals are the build's own frames (no
+clean Omni take in three), one is an Omni pass; all fifteen sweets are right at every still moment. Its check
+fails on the scoop leaving three frames late in the Omni part; installed with that recorded. Gemini 4. 14.5 s.
