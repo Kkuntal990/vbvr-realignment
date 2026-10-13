@@ -1070,3 +1070,21 @@ o34_check,g45_retime,repair}.py`; pages as above (re-staged page now 63 videos i
 - Gemini: 4 on G-24 and on one train video; 2 or 3 on the other fourteen. Its forklift "teleports" and wrong
   bay order contradict a tracker that finds one truck within half a cell in every frame; of its train findings
   none held on the frames (a "missing" clock half hidden by the tail, a "vanished" bench that is unchanged).
+
+**Night, same day: 474 of 500, 26 open in 18 families.**
+- **G-3 (plates, 5 of 5).** Rebuilt with the hand coming from the nearer long edge (longest reach 346 px, was
+  about 550). 10 of 30 moves are Omni takes, 20 the build's own frames: no Omni take of a hand move was clean
+  in three for those. Clips 10.4 to 11.0 s.
+- **G-15 and G-16 (off-road 4x4, 10 of 10).** Aerial dirt ground, photographed rocks, logs and tyres, drawn
+  mats, a photographed 4x4 on the abstract route. Raw Omni passes; about 35 draws. An image-model "settle"
+  edit of each empty scene was accepted for 9 of 10 scenes. **Bench defect:** the G-15 `prompt.txt` files
+  begin with an unrelated "hollow points" sentence.
+- **O-65 (animals walking into size order, 5 of 5).** Real species on a landscape, one walker per Omni part,
+  best part per walk by the family's own check, settled. Omni lags a fast plan (elephants 100 to 210 px late
+  in 14 of 15 draws at 210 to 400 px/s), so walks are paced at 210 px/s or slower and the clips run 11.4 to
+  20.8 s. About 205 Omni requests. A walker passing another animal is drawn in front of it on the same
+  ground line.
+- Gemini: 4 on five of the ten off-road videos, 2 or 3 on all five animal videos and all five plate videos.
+  Checked: the rabbit it called sliding hops; the plates it called jumping match the plan in every frame
+  measured; its objection to the hand entering from the top edge is the design.
+- Sonnet agents today for these builds and repairs: about 4.6M tokens over 13 agents.
