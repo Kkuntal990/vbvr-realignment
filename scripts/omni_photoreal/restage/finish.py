@@ -28,7 +28,7 @@ from think_gen.omni_photoreal import judge, restage
 KEPT = {"O-2": "colours_kept", "O-39": "route_kept", "O-33": "count_kept", "O-85": "angles_kept",
         "O-15": "kept", "O-22": "stacks_kept", "O-61": "count_kept", "O-64": "places_kept",
         "O-30": "books_kept", "O-49": "pattern_kept", "G-54": "flow_kept", "O-55": "orbit_kept",
-        "O-52": "lights_kept", "G-45": "route_kept"}  # fmt: skip
+        "O-52": "lights_kept", "G-45": "route_kept", "O-75": "levels_kept"}  # fmt: skip
 # Families whose installed video keeps only the moving part of the Omni draw (the hand and what
 # it carries); everything that stands still is the composite's, in the draw's tone.
 SETTLE = ("O-30",)
@@ -58,6 +58,12 @@ BRIEF = {
         "spreader on cables, lifts the top container of a stack and sets it on another, {moves} "
         "moves in all. A container moves only while the spreader holds it. The crane works "
         "fast because the clip keeps the task's length; that is intended."
+    ),
+    "O-75": (
+        "A laboratory rig: five glass tubes joined at the bottom by one pipe and filled with "
+        "blue liquid, standing at different levels. The liquid runs through the pipe until all "
+        "five stand at the same level, each surface moving one way only, and then rests. The "
+        "liquid must stay clear: no bubbles, foam, air pockets or splashes anywhere."
     ),
     "O-52": (
         "A city crossroad seen from a high corner, with two traffic lights that are always "
@@ -161,6 +167,11 @@ MEASURED = {
         "stills; judge how the crane, the cables and the containers look and whether anything "
         "appears, vanishes or changes."
     ),
+    "O-75": (
+        " Measured on this video: each tube's surface is within {off} pixels of the planned "
+        "level in 95% of frames, and nothing stands out inside the liquid columns beyond the "
+        "photograph's own grain (no bubbles)."
+    ),
     "O-52": (
         " Measured on this video, eight times a second: every lamp is lit or dark as planned, "
         "the swap happens once, every car is where the plan has it, no extra car appears and no "
@@ -253,6 +264,8 @@ def brief_for(item: str) -> str:
         values = {"miss": check["miss_px_p95"]}
     elif family == "O-15":
         values = {"miss": check["miss_radii_p95"]}
+    elif family == "O-75":
+        values = {"off": check["level_off_px_p95"]}
     elif family == "O-52":
         shown = report["count_shown"]["A"]
         values = {"counts": f"from {max(v for v in shown if v is not None)}"}
@@ -316,12 +329,16 @@ def numbers(folder: Path) -> list[int]:
     return sorted(int(p.stem[1:]) for p in (folder / "attempts").glob("a*.mp4"))
 
 
-def install(item: str, draw: int) -> int:
-    """Copy a checked draw into ``attempts/`` as the next attempt; returns its number."""
+def install(item: str, draw: int, why: str = "") -> int:
+    """Copy a checked draw into ``attempts/`` as the next attempt; returns its number.
+
+    A draw whose check did not pass is installed only with ``why``: the reason a person who
+    looked at the frames gives for overruling the check; it is kept in the attempt's record.
+    """
     folder = restage.item_dir(item)
     family = item.split("/")[0]
     check = json.loads((folder / "draws" / f"draw{draw}.check.json").read_text())
-    if not check[KEPT[family]]:
+    if not check[KEPT[family]] and not why:
         raise RuntimeError(f"{item} draw {draw} did not pass its check")
     record = json.loads((folder / "draws" / f"draw{draw}.json").read_text())
     (folder / "attempts").mkdir(exist_ok=True)
@@ -370,7 +387,7 @@ def install(item: str, draw: int) -> int:
         "started": record["started"], "status": "ok", "key": record["key"],
         "interaction_id": record["interaction_id"], "elapsed_s": record["elapsed_s"],
         "history": [], "derived_from": "design/composite.mp4", "draw": draw,
-        "restored_from_composite": restored, "check": check,
+        "restored_from_composite": restored, "check": check, "check_overruled": why or None,
     }  # fmt: skip
     (folder / "attempts" / f"a{number}.json").write_text(json.dumps(installed, indent=1))
     return number
@@ -406,13 +423,15 @@ def main() -> None:
     """Command-line entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("install").add_argument("picks", nargs="+", help="F/S:draw")
+    put = commands.add_parser("install")
+    put.add_argument("picks", nargs="+", help="F/S:draw")
+    put.add_argument("--why", default="", help="reason for installing a draw its check failed")
     commands.add_parser("review").add_argument("items", nargs="+")
     args = parser.parse_args()
     if args.command == "install":
         for pick in args.picks:
             item, draw = pick.split(":")
-            print(item, "draw", draw, "-> attempt", install(item, int(draw)))
+            print(item, "draw", draw, "-> attempt", install(item, int(draw), args.why))
         return
     pool = judge.Pool()
     with ThreadPoolExecutor(6) as workers:

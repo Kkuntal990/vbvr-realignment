@@ -24,11 +24,12 @@ EXTRA: dict[str, int] = {"O-33/00001": 4, "O-85/00002": 4}
 SECOND_DAY: dict[str, int] = {
     "O-15/00000": 4, "O-15/00001": 4, "O-15/00002": 4, "O-15/00003": 4, "O-15/00004": 4,
     "O-61/00000": 4, "O-61/00001": 4, "O-61/00002": 4, "O-61/00003": 4, "O-61/00004": 4,
-    "O-64/00001": 4, "O-64/00003": 4, "O-64/00004": 4,
+    "O-64/00000": 4, "O-64/00001": 4, "O-64/00003": 4, "O-64/00004": 4,
     "O-55/00002": 3, "O-55/00003": 3,  # a1: a dissolve into the second photograph near the end
     "O-30/00000": 4, "O-30/00001": 4, "O-30/00002": 4,
     "O-52/00000": 4, "O-52/00003": 4,
     "G-45/00004": 4,
+    "O-75/00004": 4,
     "G-54/00000": 4, "G-54/00001": 4, "G-54/00002": 4, "G-54/00003": 4, "G-54/00004": 4,
     "O-49/00000": 4, "O-49/00001": 4, "O-49/00002": 4, "O-49/00003": 4, "O-49/00004": 4,
     "O-22/00000": 4, "O-22/00001": 4, "O-22/00002": 4, "O-22/00003": 4, "O-22/00004": 4,
@@ -48,9 +49,14 @@ NOTES = {
     "O-33/00002": "The bulbs are small in the frame (minor).",
     "O-33/00004": "The bulbs are small in the frame (minor).",
     "O-33/00001": "One bulb hangs at the very tip of a branch (minor).",
+    "O-64/00000": "Assembled from the best Omni pass of each pick-and-place over eight draws; the "
+                  "third (the hexagonal tin) had no clean pass and is the build's own frames. In a "
+                  "few frames of the first carry the arm's elbow sits elsewhere than planned "
+                  "(minor), which is why the place check reads 85% for the can.",
     "O-85": "The highlights on the parts turn with them (minor).",
     "O-15": "The ball sets off on its own from the first frame, as in the abstract clip.",
     "O-30": "The machine is plain and works briskly (minor).",
+    "O-75": "The surfaces move without any slosh (minor).",
     "O-52": "The waiting cars set off but do not clear the junction before the clip ends "
             "(minor).",
     "G-45": "The car is small and dark on grey streets (minor).",
@@ -106,6 +112,15 @@ def summary(item: str, report: dict, check: dict) -> str:
             f"the {len(report['row'])} books of the row: at every still moment between two books "
             f"and at the end every book stands where the plan has it. Each book move is the best "
             f"of several Omni passes; whatever stands still is the build's own picture."
+        )
+    elif family == "O-75":
+        text = (
+            f"Same staging, the levelling built from the sample's own two photographs. The five "
+            f"columns move one way each to the common level and rest there from "
+            f"{report['moves_until_s']} s; every surface is within {check['level_off_px_p95']} px "
+            f"of the plan in 95% of frames, and the liquid is clear in every frame: no bubbles, "
+            f"froth or air (nothing stands out in the columns beyond the photograph's grain). The "
+            f"small bubbles the two photographs had inside the tubes were retouched out first."
         )
     elif family == "O-52":
         shown = [v for v in report["count_shown"]["A"] if v is not None]

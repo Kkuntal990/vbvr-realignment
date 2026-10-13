@@ -287,14 +287,17 @@ def join_parts(clips: list[list[np.ndarray]], cuts: list[int]) -> list[np.ndarra
     return joined
 
 
-def best_parts(folder: Path, draws: list[int], number: int) -> dict[str, Any]:
+def best_parts(folder: Path, draws: list[int], number: int,
+               fallback: float | None = None) -> dict[str, Any]:  # fmt: skip
     """Assemble ``draws/draw<number>.mp4`` from the best-kept part of each segment over ``draws``.
 
     Every part of a part-by-part draw is its own Omni request, so parts of different draws can
     be combined. A part is scored by how far it is from the composite's own part (the 90th
     percentile over its frames of the mean absolute difference, each frame's overall tone shift
     taken out): a part in which Omni recoloured the carried thing, drew an oversize hand or
-    added an object scores worse than one that only re-rendered the scene.
+    added an object scores worse than one that only re-rendered the scene. With ``fallback``, a
+    segment whose best part still scores above it is taken from the composite itself (Omni has
+    no clean take of that move; the record says so).
     """
     spec = json.loads((folder / "design" / "polish.json").read_text())
     composite = read_frames(folder / "design" / "composite.mp4")
@@ -324,13 +327,19 @@ def best_parts(folder: Path, draws: list[int], number: int) -> dict[str, Any]:
                 ends.append(float(np.sort(blocks.ravel())[-8:].mean()))
             scores[draw] = (float(np.percentile(apart, 90)) + max(0.0, max(ends) - 12.0), clip)
         best = min(scores, key=lambda d: scores[d][0])
-        chosen.append({"part": k, "draw": best,
-                       "scores": {str(d): round(v[0], 2) for d, v in scores.items()}})  # fmt: skip
-        clips.append(scores[best][1])
+        entry = {"part": k, "draw": best,
+                 "scores": {str(d): round(v[0], 2) for d, v in scores.items()}}  # fmt: skip
+        if fallback is not None and scores[best][0] > fallback:
+            entry["draw"] = "composite"
+            clips.append(composite[bounds[k] : bounds[k + 1]])
+        else:
+            clips.append(scores[best][1])
+        chosen.append(entry)
     prepare.write_video(
         join_parts(clips, spec["cuts"]), folder / "draws" / f"draw{number}.mp4", FPS
     )
-    first = json.loads((folder / "draws" / f"draw{chosen[0]['draw']}.json").read_text())
+    used = next(c["draw"] for c in chosen if c["draw"] != "composite")
+    first = json.loads((folder / "draws" / f"draw{used}.json").read_text())
     record = {"item": first["item"], "draw": number, "kind": "restage:composite-edit, best parts",
               "text": first["text"], "started": first["started"], "status": "ok",
               "key": first["key"], "interaction_id": first.get("interaction_id"),
@@ -353,9 +362,10 @@ def polish_parts(folder: Path, draw: int, spec: dict[str, Any]) -> dict[str, Any
         clip = frames[start:stop]
         # Omni returns a frame more or less than it was given: always hold a few frames extra
         clip = clip + [clip[-1]] * max(PART_SPARE, PART_MIN_FRAMES - len(clip))
-        source = parts_dir / f"part{index}.mp4"
+        # named by draw: two draws of one item run at once and must not write the same file
+        source = parts_dir / f"draw{draw}.part{index}.mp4"
         prepare.write_video(clip, source, FPS)
-        first = parts_dir / f"part{index}_first.png"
+        first = parts_dir / f"draw{draw}.part{index}_first.png"
         cv2.imwrite(str(first), clip[0])
         data, call = edit(source, spec["prompt"], [first], f"{item}|restage|{draw}|part{index}")
         call.update(part=index, frames=[start, stop])
@@ -589,6 +599,12 @@ def main() -> None:
     pick.add_argument("--item", required=True)
     pick.add_argument("--draws", nargs="+", type=int, required=True)
     pick.add_argument("--number", type=int, default=20)
+    pick.add_argument(
+        "--fallback",
+        type=float,
+        default=None,
+        help="take a segment from the composite when its best part scores above this",
+    )
     look = commands.add_parser("sheet", help="contact sheet: composite above its draws")
     look.add_argument("--item", required=True)
     look.add_argument("--count", type=int, default=6)
@@ -599,9 +615,9 @@ def main() -> None:
     elif args.command == "polish":
         stage_polish(args.items, args.draws, args.workers)
     elif args.command == "best-parts":
-        record = best_parts(item_dir(args.item), args.draws, args.number)
+        record = best_parts(item_dir(args.item), args.draws, args.number, args.fallback)
         for part in record["parts_from"]:
-            logger.info("%s part %d: draw %d of %s", args.item, part["part"], part["draw"],
+            logger.info("%s part %d: draw %s of %s", args.item, part["part"], part["draw"],
                         part["scores"])  # fmt: skip
     elif args.command == "generate":
         work = [(item, draw) for draw in args.draws for item in args.items]
