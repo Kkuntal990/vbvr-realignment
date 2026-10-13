@@ -1087,4 +1087,4 @@ o34_check,g45_retime,repair}.py`; pages as above (re-staged page now 63 videos i
 - Gemini: 4 on five of the ten off-road videos, 2 or 3 on all five animal videos and all five plate videos.
   Checked: the rabbit it called sliding hops; the plates it called jumping match the plan in every frame
   measured; its objection to the hand entering from the top edge is the design.
-- Sonnet agents today for these builds and repairs: about 4.6M tokens over 13 agents.
+- Sonnet agents on 2026-10-12: about 5.2M tokens over 15 agents (1.9M for the six afternoon builds, 3.3M for the nine evening builds and repairs; the O-38 repair was still running).
