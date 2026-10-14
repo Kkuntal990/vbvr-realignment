@@ -98,6 +98,7 @@ def build() -> dict:
     # the copy's width once it has faded in fully (a half-faded shape measures narrow)
     begin = int(FADE[1] * 4) + 1
     copy = [w[1] for w in track[begin:] if len(w) > 1]
+    left = [w[0] for w in track]
     report = {"item": "O-9/00000", "frames": len(seen), "left_width_px": source["box"][2],
               "copy_width_first_seen_px": copy[0], "copy_width_max_px": max(copy),
               "copy_width_end_px": copy[-1], "final_width_wanted_px": wanted,
