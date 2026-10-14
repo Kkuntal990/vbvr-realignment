@@ -1126,3 +1126,11 @@ Findings:
   (teleports from sparse sampling of fast clips, a rubber ring "turning into a border", a knot read as a second
   spool, lamps "switching off" that never dim).
 - Sonnet agents today: about 3.9M tokens over nine agents.
+
+**Later 2026-10-13: 493 of 500, 7 open in 4 families (G-136 3, O-55 2, G-135 1, O-5 1).** O-29/00001, 00003, 00004
+rebuilt on each sample's first photograph: every ball its own cut-out (colour never changes), exact count in
+every frame, the gathered group within 6 px of the last photograph's place; six of nine pushes Omni takes,
+three the build's own frames (Omni ran a second late, which `best-parts` cannot see, so `o29_assemble.py`
+takes a part only if it lags at most 3 frames). 00003 and 00004 built at 29 s and 25 s, played faster to 15 s.
+G-174/00004 redone so that every bowl stays the first photograph's own (the landing cross-fade had given the
+pink bowl a blue rim).
