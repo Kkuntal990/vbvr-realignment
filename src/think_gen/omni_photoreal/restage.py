@@ -338,7 +338,7 @@ def best_parts(folder: Path, draws: list[int], number: int,
     prepare.write_video(
         join_parts(clips, spec["cuts"]), folder / "draws" / f"draw{number}.mp4", FPS
     )
-    used = next(c["draw"] for c in chosen if c["draw"] != "composite")
+    used = next((c["draw"] for c in chosen if c["draw"] != "composite"), draws[0])
     first = json.loads((folder / "draws" / f"draw{used}.json").read_text())
     record = {"item": first["item"], "draw": number, "kind": "restage:composite-edit, best parts",
               "text": first["text"], "started": first["started"], "status": "ok",

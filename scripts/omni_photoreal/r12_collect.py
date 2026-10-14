@@ -90,6 +90,7 @@ class Candidate:
         unconfirmed: The score came from the Gemini reviewer and no Claude confirmation
             (``a<N>.confirm.json`` with ``approve``) exists; the score is capped at 3.
         gemini_score: That Gemini score, when ``unconfirmed``.
+        confirmed: A confirmation file set the score; it outranks the run's own ``final.json``.
     """
 
     score: int
@@ -102,13 +103,20 @@ class Candidate:
     better: bool = False
     final: int = 0
     unconfirmed: bool = False
+    confirmed: bool = False
     gemini_score: int | None = None
     gemini_reviewed: bool = False
 
-    def rank(self) -> tuple[int, int, int, int, int]:
-        """Sort key; the greatest is the pick (see the module docstring for the tie rules)."""
+    def rank(self) -> tuple[int, int, int, int, int, int]:
+        """Sort key; the greatest is the pick (see the module docstring for the tie rules).
+
+        An accepted re-staged video outranks every other: it exists only because the owner asked
+        for that family or sample to be redone, so an earlier staging's higher score must not
+        bring the old video back.
+        """
         lean = 0 if self.source not in STEP_SOURCES else 1 if self.better else -1
-        return (self.score, lean, SOURCE_RANK[self.source], self.final, self.attempt or 0)
+        redone = int(self.source == "restaged" and self.score >= ACCEPT_SCORE)
+        return (redone, self.score, lean, SOURCE_RANK[self.source], self.final, self.attempt or 0)
 
     def to_dict(self) -> dict[str, Any]:
         """JSON-serialisable view."""
@@ -186,7 +194,8 @@ def reviewed_attempts(
             summary = verdict.get("summary", "")
             by_gemini = str(verdict.get("reviewer", "")).startswith("gemini")
             confirm = read_json(folder / f"a{number}.confirm.json") or {}
-            if confirm and isinstance(confirm.get("score"), int):
+            confirmed = bool(confirm) and isinstance(confirm.get("score"), int)
+            if confirmed:
                 score = confirm["score"]
                 summary = confirm.get("summary") or summary
             elif by_gemini and score >= ACCEPT_SCORE:
@@ -203,6 +212,7 @@ def reviewed_attempts(
                 gemini_reviewed=by_gemini,
                 unconfirmed=gemini_score is not None,
                 gemini_score=gemini_score,
+                confirmed=confirmed,
             )
     return found
 
@@ -245,15 +255,17 @@ def run_candidates(run: str, key: str, source: str, per_step: bool) -> list[Cand
         if known is not None and level == 1:
             known.final = 1
             continue
+        # a later confirmation (an owner's acceptance, a Claude check) outranks the run's own final
+        reviewed = known is not None and (known.gemini_reviewed or known.confirmed)
         found[video] = Candidate(
-            score=known.score if known is not None and known.gemini_reviewed else final["score"],
+            score=known.score if reviewed else final["score"],
             source=source,
             run=run,
             attempt=final.get("attempt"),
             video=video,
             unconfirmed=bool(known and known.unconfirmed),
             gemini_score=known.gemini_score if known else None,
-            summary=(known.summary if known and known.gemini_reviewed else final.get("summary"))
+            summary=(known.summary if reviewed else final.get("summary"))
             or (known.summary if known else ""),
             steps=step_count(video.with_suffix(".json")) if per_step else None,
             better=per_step

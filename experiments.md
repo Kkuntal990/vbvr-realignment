@@ -1094,3 +1094,35 @@ agent building it stalled waiting on a scratch run and never reported; finished 
 draws with `best-parts --fallback 20` and `keep_still`. Six of seven removals are the build's own frames (no
 clean Omni take in three), one is an Omni pass; all fifteen sweets are right at every still moment. Its check
 fails on the scoop leaving three frames late in the Omni part; installed with that recorded. Gemini 4. 14.5 s.
+
+### 2026-10-13 — owner's second day of family re-stagings and solo fixes: 490 of 500
+
+The owner named families one message at a time. Re-staged, all five samples each (Sonnet agents from written
+specs, one family per agent): **G-193** car park filmed from a drone, big car / small car / motorbike / big car /
+small car in marked bays, the motorbike rides into the yellow sixth bay (scene relit as one photograph by an
+image-model edit, 4 of 5 used); **G-47** corn maze cut into a cornfield, a farm UTV collects two things and parks
+on a red tarpaulin (builds of 23 to 34 s played faster to 15 s); **G-158** tyre-shop wall, bare tyres vs complete
+wheels, red ring lamps light round the bare ones (four clips padded to 5 s); **G-222** real pumpkins photographed
+from above at a farm, market or garden, a drawn ring round the point where two touch. Solo fixes: G-174, G-189,
+G-206, G-221, G-240, O-13, O-9 (and O-75, O-45, O-38, O-37, O-34, O-23, O-19, G-24, G-45 the night before).
+Accepted on the owner's word: O-16/00002, G-168/00004.
+
+**490 of 500 accepted; 10 open in 5 families: G-136 (3, owner choosing a setting), O-29 (3, being rebuilt),
+O-55 (2), G-135 (1), O-5 (1).**
+
+Findings:
+- **Previous-turn corrections repeat the fault.** Two follow-up turns each on G-240, O-9 and O-13 (six in all)
+  came back with the same fault every time (O-9's rhombus 146 px against 112). A follow-up turn does not fix
+  geometry; all three were then rebuilt (O-9 deterministically: it is a screen animation).
+- **Omni redraws a mover larger on a relit scene** (G-193/00003, 10 of 10) and lags a fast plan; state timing and
+  size in the prompt and keep a pasted fallback.
+- **An Omni pass of a still scene comes back still** (G-222): no breeze appears from a locked still source.
+- **Several moves in a clip often end as the build's own frames** where a hand carries a thin thing (G-240: all
+  six takes had a fault). Those clips are recorded as such in their notes.
+- **Collector fixes:** an owner or Claude confirmation now outranks a run's own `final.json` (G-168 had stayed
+  open after the owner accepted it), and an accepted re-staged video outranks earlier stagings' higher scores
+  (G-222/00003-4 and O-22/00004 had kept their old videos).
+- Gemini: 4 on 14 of 31 checked today; its 2s and 3s were checked against frames and measurements and none held
+  (teleports from sparse sampling of fast clips, a rubber ring "turning into a border", a knot read as a second
+  spool, lamps "switching off" that never dim).
+- Sonnet agents today: about 3.9M tokens over nine agents.
