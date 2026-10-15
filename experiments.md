@@ -1167,3 +1167,38 @@ pink bowl a blue rim).
   slides the ladybug; installed. The "one at a time" takes turned the border pale for 0.2 s while lifting.
 - Gemini 3.1 Pro returned 503 (high demand) on every review today; the installs carry Claude confirmations, and
   Gemini verdicts are still to be run.
+
+## 2026-10-15 — Task prompts for the 500 accepted photoreal videos (`prompts-r15`) and the family page
+
+The `prompts-r1` natural prompts were written for the Blender twins; the accepted photoreal videos often show other
+objects or a whole new staging (137 re-staged), so their prompts named things the videos do not show.
+**390 of 500 prompts revised, 110 unchanged.** Output: `outputs/omni-photoreal/prompts-r15/prompts.jsonl` (per
+sample: `prompt`, `natural_r1`, `abstract_revised`, `source_prompt`, origin, mismatches, review issues, override
+note) and `designs.json` (the family's samples grouped by staging design). Code: `scripts/omni_photoreal/r15_prompts.py`
+(packets / draft / review / compile), `r15_family_page.py` + `r15_family_template.html`.
+
+- **Method.** Per family, one Gemini 3.1 Pro call reads each sample's revised abstract prompt (the information
+  spec), the bench prompt, the `prompts-r1` natural prompt, the staging notes (`design.json` or the re-staging
+  confirmation) and 6 frames of the accepted video plus the abstract first/last frames; it keeps a prompt that
+  fits, otherwise edits only the contradicted words, and groups the samples by staging design. A second,
+  independent Gemini call reviews every changed prompt against the same frames. I read every diff and every
+  review failure and decided each: origins 217 draft, 93 review correction, 81 mine (`overrides.json`, each with a
+  note), 109 kept.
+- **The reviewer was right mostly about object identity** (pie not cake, binders not books, rubber band not
+  plastic ring, sticks not ropes, timers not phones) **and wrong where it argued from the abstract wording**
+  ("on the screen" in a pumpkin field, restoring steps the video does not show, adding frame-visible grid labels)
+  **or misread the build** (G-136 conkers/olives as beans, G-189 yarn as a drawn line). Both passes misnamed
+  G-138's climbing holds; `prompts-r1` had them right.
+- **Written by me:** G-15/G-16 (no drawn grid on the off-road ground: "an unmarked 10x10 grid of equal squares"),
+  O-39 (the car drives the route: no trail of discs), O-61 (owner's apple tree keeps the count, not positions),
+  O-2 (the spotlights ADD: "using additive light mixing"), G-47 (name the two things to collect), G-45/00000,
+  G-135 (top row, red ring).
+- **Open staging issues a prompt cannot fix** (on the page): O-2 additive answer; O-15 has no direction cue
+  (no arrow); G-54's tubes show the routes in the first frame; G-147/00003 has two odd items; O-36 moves boxes one
+  at a time or pulls the mat; O-6/00000 and 00002 turn anticlockwise (same end); O-61 positions dropped.
+- **Gemini load:** 503 "high demand" and 420 s timeouts all morning; 20 draft and 6 review families needed a
+  second run (the cache skips finished families). About 125 draft + 100 review calls.
+- **Family page** (artifact KxUk6HooEbSyDCYtFyJL8U): 100 families, 204 design cards (50 families have more than
+  one design), each with that sample's prompt and the old wording, plus all five prompts per family.
+- The Gemini verdicts on the 10-15 installs (previous entry) were run later the same day: 4 on most, the 3s and 2s
+  checked and overruled from the frames and the Blender guide; still 500 of 500.
