@@ -1134,3 +1134,36 @@ three the build's own frames (Omni ran a second late, which `best-parts` cannot 
 takes a part only if it lags at most 3 frames). 00003 and 00004 built at 29 s and 25 s, played faster to 15 s.
 G-174/00004 redone so that every bowl stays the first photograph's own (the landing cross-fade had given the
 pink bowl a blue rim).
+
+## 2026-10-15 — last four families: G-136 and G-135 re-staged, O-55 and O-5 fixed: 500 of 500
+
+**500 of 500 accepted** (collector re-run, all five pages republished). 137 of the picks are re-stagings.
+
+- **G-136, all five re-staged** (owner: "a realistic intersection of two areas, select the objects in the
+  intersection"; toy bricks, Lego and the hand laying rings rejected). Sunlight through two coloured glass panes
+  of a glass roof makes two coloured light patches on a floor with the abstract's exact shapes (overlap = the
+  product of the two tints); one real object at every abstract dot (grapes, conkers, olives, basalt pebbles,
+  blackberries) plus matching scatter in the side bands; digital red rings one at a time round the overlap
+  objects. Answers derived from the first frame and verified against the abstract's last frame (3, 2, 2, 2, 2).
+  Omni polish of a still scene comes back still (00000-00003); 00004 is the composite (Omni recoloured it or
+  added a stain). `g136_light.py`, `g136_check.py` (7f3f9f0). A post-process that added pane-frame and
+  roof-beam shadows was tried and dropped: the outlines read as pen strokes round a diagram.
+- **G-135, all five re-staged as a car park** (owner's message was labelled O-55 but describes G-135: "a parking
+  lot of different sizes of vehicle and then highlight the appropriate one"). Shape kind = vehicle kind (square
+  car, circle van, triangle motorbike), size = a real model's length (58 px/m), parallel bays, G-193's car-park
+  plates; one rounded red ring round the candidate of the row's kind at the row's big size. `g135_lot.py`,
+  `g135_check.py` (96201fd).
+- **O-55/00002-00003** (owner: "try again with previous turn"). Five follow-up turns written against each source's
+  measured faults all came back with the source's fault (00002's t1 differed from its source by grain only).
+  Fresh single takes with the side view at 2 s named from the photographs' geometry: 00003 st3 is one clean half
+  orbit (installed). 00002 broke in every take between 2.5 and 3.4 s, and every take asked to land on the last
+  photograph bridged to it with a blend or cut: **the last photograph is framed closer and lower than where an
+  orbit from the first photograph ends.** Installed: take a3 to 2.42 s + an Omni middle from that frame + an
+  optical-flow ease-out of its own frames 104-120 to the opposite view (6.2 s, framed a little wider than the
+  last photograph). Scratch scripts: `o55_prev_turn.py`, `o55_takes.py`, `o55_finish.py`, `o55_land.py`,
+  `o55_stop.py` (a first-frame-only stop take overshot or reversed).
+- **O-5/00004**: new prompt (the frame described as a loose hollow border, not a picture frame; each object moves
+  only while held; carry above the chain). Take tog1: the palm carries monkey and border out together, then
+  slides the ladybug; installed. The "one at a time" takes turned the border pale for 0.2 s while lifting.
+- Gemini 3.1 Pro returned 503 (high demand) on every review today; the installs carry Claude confirmations, and
+  Gemini verdicts are still to be run.
