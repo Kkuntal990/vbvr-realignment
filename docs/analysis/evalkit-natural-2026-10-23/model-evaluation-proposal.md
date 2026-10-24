@@ -6,7 +6,13 @@ broad API-model shopping list for this campaign. No paid API lane is proposed.
 The current evaluator supports diagnostic results; semantic qualification remains pending.
 **Latest owner sequencing:** finish adapting the evaluator and its smoke/control
 tests before investigating training configurations or starting real model evaluation.
-This document is a deferred proposal, not a current request to launch the model smoke.
+The [CPU semantic implementation/smokes](semantic-pilots/results.md) now completed
+181 tests (one skipped) and 150 actual video/control attempts without runtime
+errors. Human semantic qualification remains open. The subsequent
+[training-provenance investigation](checkpoint-forensics.md) recovered rank 32
+for every available adapter but not the exact base revisions, DiffSynth commit,
+alpha/scaling or FPS. This remains a deferred proposal, not a request to launch
+with guessed settings.
 
 ## Frozen checkpoint inventory
 
@@ -14,7 +20,9 @@ Authenticated metadata was checked on 2026-10-23 against
 [`xvreason/video-reasoning-generalization-diffsyn@1899fc75d6a5c6649a156d1d7da8edfa9be3c890`](https://huggingface.co/xvreason/video-reasoning-generalization-diffsyn/tree/1899fc75d6a5c6649a156d1d7da8edfa9be3c890).
 The exact paths, sizes and LFS SHA-256 values are in
 [`checkpoint-campaign-20261023.json`](../../../configs/natural_evalkit/checkpoint-campaign-20261023.json).
-No weight was downloaded during this audit.
+No weight tensor payload was downloaded. A later header-only audit inspected
+all 21 files needed by the 14 available configurations; its
+[shape/provenance receipts](checkpoint-header-audit.json) complement this inventory.
 
 | Architecture | Variant | 50K step | 200K step |
 |---|---|---:|---:|
@@ -33,15 +41,20 @@ sampler, epochs, gradient accumulation or unique-example count. Both revised run
 start at available step 3125 (100,000 examples); **do not relabel it as 50K**.
 **Owner decision received:** keep both revised 50K cells pending and evaluate the
 14 available configurations. No 100K substitution is included. This resolves campaign
-membership; training-config investigation and any later smoke-budget decision are deferred
-until the evaluator adaptation and its smoke/control tests are complete.
+membership. Training-config investigation followed the evaluator engineering
+smokes; the later model-smoke budget decision remains pending.
 
 Wan requires matching **high_noise and low_noise** adapters for every cell.
 LTX requires the corresponding **train** adapter. The checkpoint repository has
-no training configuration or model card. Base-weight revisions, exact DiffSynth
-commit, LoRA rank/alpha/scaling and the training FPS must be recovered from the
-training configs before execution. The owner does not know their location; investigate
-them after the evaluator adaptation/smoke gate, rather than treating this as an owner lookup.
+no training configuration or model card. Header inspection established LoRA factor
+dimension **32**, BF16, 400 A/B pairs per Wan expert and 1,152 pairs per LTX adapter.
+LTX includes audio and cross-modal attention factors; a video-only target-module
+filter would silently omit saved tensors. Base-weight revisions, exact DiffSynth
+commit, alpha/scaling and training FPS still need original run provenance.
+Reachable model-repository history was squashed; inspected older local Wan recipes
+are not evidence for these four-variant batch-32 runs. The owner does not know the
+config location; the completed investigation and precise missing fields are
+recorded for follow-up with the training-run maintainer.
 Selecting current upstream defaults cannot establish compatibility with these runs.
 
 ## Inputs and comparison

@@ -1,6 +1,13 @@
 # Natural EvalKit integration verification — 2026-10-23
 
 **Diagnostic integration; no semantic benchmark or model ranking claim.**
+
+Subsequent work is recorded in [the native semantic pilot continuation](semantic-pilots/results.md):
+five video extractors, 181 passing tests, 150 control/reference attempts, blinded
+human review packets and explicit remaining support/G3 gaps. The results below
+remain the earlier diagnostic snapshot. The later
+[checkpoint investigation](checkpoint-forensics.md) recovered factor dimension 32
+but not the original training configuration.
 Four 500-record manifests passed complete reference decoding. All 2,000 natural
 self/frozen result rows retain the fixed inventory, including unmeasurable cases.
 No release edit, model generation, push or upload was performed.

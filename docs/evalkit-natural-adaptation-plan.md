@@ -10,6 +10,10 @@ Date: **2026-10-23**. Status: **research and execution plan; integration not imp
 > The owner selected 14 available checkpoint configurations, with both revised
 > 50K cells pending, and directed us to finish adaptation and evaluator smoke tests
 > before investigating training configurations or starting real model evaluation.
+> [Native semantic pilot continuation](analysis/evalkit-natural-2026-10-23/semantic-pilots/results.md)
+> records the later five extractors and 150 CPU smoke attempts; G3 remains open.
+> [Checkpoint forensics](analysis/evalkit-natural-2026-10-23/checkpoint-forensics.md)
+> records the subsequent rank recovery and unresolved training provenance.
 > This addendum does not replace the plan or waive semantic qualification gates.
 
 Adapt `Zane-ZYQiu/VBVR-EvalKit` at `merge-pro-eval` to evaluate predictions for our
