@@ -1,0 +1,614 @@
+{
+  "revision": "r16-candidate",
+  "date": "2026-10-23",
+  "edits": [
+    {
+      "domain": "photoreal",
+      "family": "G-131",
+      "sample": "00004",
+      "prompt": "The back row of baking tins forms a sequence. Circle the next tin in the front candidate area that continues the pattern, using a red hoop.",
+      "reason": "Verified on the sheet and full-size frames: f0 back row = small red / medium green / large blue (~95 px) triangular dishes; front = red square dish, small blue triangular dish, large red triangular dish (~115 px, larger than the blue back-row one, so the size-continuation answer is the same as the abstract GT). f24 the red hoop enters from the right, f48 a hand carries it, f71-f119 it rests around the large red triangular dish = GT twin. The mark is the same flat plastic hoop as in 00000-00003, all of which say 'hoop'; only 00004 says 'ring', so the QUALITY check (same noun for the same thing across the five items) is clearly violated by the packet text itself, not by taste. The proposed text changes exactly one word, keeps the 'using a red ...' process clause (R4), adds no hint, and every noun/colour is true on screen (hoop measured hue +4.4 / RGB 186,95,80 = red). 'baking tins' is loose for glazed ceramic/enamel dishes but not false and matches the Blender twin; not edited. Family: the five Blender prompts are one text, true in every f0 (back row of three tins growing, front row of 3-4 candidates), ring drawn around the GT twin by f12 in all five, pale red (hue +3.3 to +4.4) so 'red circle' holds; the four other photoreal prompts are OK as they stand. Parity: setup + referential handles ('back row' / 'front candidate area') + instruction + mark are carried in every twin; 'smallest to largest' is removed in all three domains (R2). Answer preserved in all ten natural videos.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "The back row of baking tins forms a sequence. Circle the next tin in the front candidate area that continues the pattern, using a red ring.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-131/00004/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-138",
+      "sample": "00001",
+      "prompt": "The initial state displays multiple objects of different colors and shapes in the middle of the mat. Exactly one color is unique (appears only once), while other colors appear at least twice. The animation shows the process of identifying and marking the object with the unique color with a red coaster.",
+      "reason": "Verified at full resolution (photoreal f0, 1280x720): besides the three green holds and the lilac chalk bag, the same grey floor mat carries an olive chalk bag (px ~120-190, 220-290), a patterned water bottle (~230-265, 195-280), black/teal/coral climbing shoes (~1010-1100, 260-310) and a beige towel (~1120-1280, 250-320). Each is a one-off colour, so 'Exactly one color is unique ... other colors appear at least twice' is false over 'objects ... on the mat', and a model reading the prompt literally could mark the towel or olive bag. The noun cannot be narrowed to 'climbing holds' because the unique item is a chalk bag. R7 ('fix statements that are false for this clip') and Ruling 2 ('truth beats precedent; the add-nothing limit never limits truth') make this an edit rather than a taste call, so I move the verdict from OWNER_CALL to EDIT. The proposed text is right: 'in the middle of the mat' is true on screen (the four task items span x ~445-845 of 1280 at frame centre; the props hug the far left/right along the crash-pad base), it is referential scope (which objects play the role) not a solving hint (nothing about which of the four is unique), it restores the same candidate set the abstract/blender twins present, and it keeps every process/output clause. Ruling 10: a handle needed in one domain only is normal R8, no flag. Answer preserved: f24-f71 a hand lifts the lilac bag, lays a red disc, sets the bag on it; f119 lilac bag on the red coaster, three green holds untouched = GT's black-bordered pink triangle. If the owner prefers to restage without the props, the edited prompt stays true of that frame too, so the edit is safe under either choice.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "The initial state displays multiple objects of different colors and shapes on the mat. Exactly one color is unique (appears only once), while other colors appear at least twice. The animation shows the process of identifying and marking the object with the unique color with a red coaster.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-138/00001/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-140",
+      "sample": "00003",
+      "prompt": "Multiple objects partially overlap. Outline the topmost (unobscured) object with red yarn.",
+      "reason": "Need demonstrated: full-size f48 shows two hands holding a floppy round loop of smooth 3-ply twisted red cord; f71 it is stretched into a triangle around the cheese wedge; f119 the finished outline has a twisted-rope texture with no chenille fuzz and no stiff wire form. Compare 00002 f48, where the real pipe cleaner holds a rigid triangle in mid-air with fuzzy chenille texture. So 'a red pipe cleaner' is false (M1/R7). Proposed noun is right: 00004 f48/f119 shows the same smooth twisted red cord and its shipped prompt calls it 'red yarn'; 00000 (chunky fuzzy yarn, f48/f119) also says 'red yarn', so 'red yarn' is the family's established noun for this tool (R8 same word for the same thing). 'Cord' would be equally true but would then require changing 00004 for consistency, which is editing for taste. Scene f0: blue book at back, cheese wedge on the book, model sailboat whose foresail runs partly behind the cheese; cheese is the only uncovered object and f119 outlines it = abstract GT target. Every process clause kept; no hint added; minimal change.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Multiple objects partially overlap. Outline the topmost (unobscured) object with a red pipe cleaner.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-140/00003/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-160",
+      "sample": "00002",
+      "prompt": "There are multiple numbers on the scale displays. Circle the one with the largest value, using a red hoop.",
+      "reason": "Need is demonstrated by the frame, not taste. Photoreal f0 at full size (1280x720) shows the four white platform scales of the blender twin composited onto a concrete floor, with 96 / 62 / 12 / 89 printed in each scale's recessed front display window; there is no sticker, tag or card anywhere in the frame that a reader could call a 'label' (contrast 00000, where the numbers really are on label cards, and 00001, where they are paper tags). R8 says the natural noun is taken from the previous natural prompt and the same word is used for the same thing across the family: blender_prompt_original and all five blender prompts call this exact object 'scale displays', and photoreal 00004 (digital scales) also says 'scale displays'. The proposed text changes only that noun, keeps the instruction and the mark clause, adds no hint. Mark verified: a thin red hoop enters from the top right at f24, a hand lays it around the 96 scale by f71, hand withdraws at f95, hoop alone around 96 at f119 = abstract GT (96). 'red hoop' is true.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "There are multiple numbers on the labels. Circle the one with the largest value, using a red hoop.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-160/00002/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-161",
+      "sample": "00001",
+      "prompt": "Three square cake tins are shown. Mark the second largest square cake tin with a red outline.",
+      "reason": "Need demonstrated by the frames and the rules: the photoreal f0 objects are three square, flat-bottomed, straight-walled metal tins (gold, peach, blue with a grey interior) - physically the same kind of object that 00004's photoreal prompt calls 'square cake tins', and this clip's own earlier natural prompt (blender_prompt_original) called them 'square cake tins'. R8 says to take the noun from the previous natural prompt and use the same word for the same thing across the family; 'cake pans' here vs 'cake tins' in 00000/00003/00004 is the QUALITY noun-drift the check names, not taste. The proposed text is the current prompt with pans->tins only: the count, the instruction, 'second largest', and the process clause 'with a red outline' are all kept verbatim; nothing is added; no hint. Video check: f48 a hand holds a dark-red rounded-square frame, f71 it is set around the peach middle tin, f119 the frame sits around that tin with the hand gone (mark core RGB 80,26,20, hue 8, sat 0.76 = dark red, so 'red' holds). Same answer as the abstract GT (middle square outlined).",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Three square cake pans are shown. Mark the second largest square cake pan with a red outline.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-161/00001/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-161",
+      "sample": "00002",
+      "prompt": "Observe the three triangular cake tins on the table. Which is the second largest triangular cake tin? Please outline it in red.",
+      "reason": "Need demonstrated: at photoreal f0 the three objects (purple, orange-red, teal) are shallow, flat-bottomed, straight-walled triangular dishes with vertical rims - triangular baking tins, not bowls (no rounded or deep profile); this clip's earlier natural prompt called them 'triangular cake tins', and every other prompt in the family uses 'cake tins'. 'bowls' is both the odd noun out (R8 same word across the family) and the less accurate one. The proposed text changes only bowls->cake tins / bowl->cake tin; 'Observe ... on the table' (the wooden work table is on screen), the question form and the process clause 'Please outline it in red' are kept verbatim; nothing added. Video check: f48 the dark-red triangular frame floats in the air at the back of the room with no hand (reviewer already recorded this as a staging oddity; the prompt makes no claim about how the outline appears, so nothing is false); f71-f119 it sits around the orange-red middle tin (mark core RGB 62,12,0, hue 12, sat 1.0 = very dark red, 'red' holds). Same answer as the abstract GT (middle triangle outlined).",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Observe the three triangular bowls on the table. Which is the second largest triangular bowl? Please outline it in red.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-161/00002/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-18",
+      "sample": "00001",
+      "prompt": "The scene shows a grid with a purple coaster (containing a pink toy wagon) and a red coaster. Starting from the purple coaster, the wagon can move to adjacent cells (up, down, left, right) each step. The goal is to move the wagon to the red coaster along the shortest path, moving horizontally first and then vertically.",
+      "reason": "Confirmed on the full-size f0: white grid lines at a regular 87-88 px pitch run from x=73 to x=1209 (14 lines = 13 full columns plus partial cells cut at both frame edges), and about 9 rows run past top and bottom. The reviewer's '~16 columns' overcounts, but any count above 10 makes '10x10' false (R7, truth beats precedent), and the true size cannot be stated because the grid is cropped on every side, so 'a grid' is the only truthful minimal edit. Everything else holds: purple square pad with a pink wagon at right, red pad at left in the same row (4 cells apart, matching the abstract's 4-cell offset); f24-f95 the hand slides the wagon left along that row; f119 wagon on the red pad = abstract GT answer. The tie-break is vacuous (single-axis) and true. Flag twin_differs.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "The scene shows a 10x10 grid with a purple coaster (containing a pink toy wagon) and a red coaster. Starting from the purple coaster, the wagon can move to adjacent cells (up, down, left, right) each step. The goal is to move the wagon to the red coaster along the shortest path, moving horizontally first and then vertically.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-18/00001/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-18",
+      "sample": "00002",
+      "prompt": "The scene shows a grid with a purple coaster (containing an orange toy wagon) and a blue coaster. Starting from the purple coaster, the wagon can move to adjacent cells (up, down, left, right) each step. The goal is to move the wagon to the blue coaster along the shortest path, moving horizontally first and then vertically.",
+      "reason": "Confirmed on the full-size f0: the grid's left border is visible (x=56 at y=230, slanting to the frame edge lower down) and 12 lines at a 105-107 px pitch run to x=1224 with a partial cell beyond, so at least 11-12 columns are on screen with the right side cropped; the top border is visible at y~95 and 6+ rows are cut at the bottom. '10x10' is contradicted (R7); the full size is not visible, so 'a grid' is the minimal truthful edit. Purple pad with an orange wagon directly above the blue pad (same relative placement as the abstract, start above end); f24-f71 the hand moves the wagon straight down; f119 wagon on the blue pad = abstract GT answer. Tie-break vacuous and true. Flag twin_differs.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "The scene shows a 10x10 grid with a purple coaster (containing an orange toy wagon) and a blue coaster. Starting from the purple coaster, the wagon can move to adjacent cells (up, down, left, right) each step. The goal is to move the wagon to the blue coaster along the shortest path, moving horizontally first and then vertically.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-18/00002/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-202",
+      "sample": "00001",
+      "prompt": "Mark each maximum point of the rope wave. The animation should clearly show the wave's oscillation and highlight all local maxima using round red buttons.",
+      "reason": "Verified in 5x crops of photoreal f167 at the crest button (400,260) and the trough buttons (457,497) and (685,492): every marker is a solid red four-hole button; nothing in the video is a hollow circle, so 'red hollow circles with solid red center dots' fails M1/M4 (R7). The answer is preserved: f0 crops show small kinks at troughs 1-3 and a smooth trough 4, and f167 has 5 crest buttons + 3 trough buttons = 8, matching the abstract GT (5 crests + 3 trough maxima) and Blender f59 (5 crest rings + 3 trough rings, trough 4 unmarked). The proposed text changes only the mark-form clause to the form the video uses (R6 'name the form the GT draws'), keeps every process clause verbatim, adds no hint, and matches 00002's 'round red button' noun. twin_differs on mark form only.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Mark each maximum point of the rope wave. The animation should clearly show the wave's oscillation and highlight all local maxima using red hollow circles with solid red center dots.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-202/00001/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-206",
+      "sample": "00004",
+      "prompt": "Locate the birdhouse with a 5-sided front panel and highlight it using a red hoop that is placed by tongs to surround the pentagonal birdhouse.",
+      "reason": "Confirmed. The object lying on the bench in f0 is the same kind of red circular quoit that 00000-00003 call 'hoop' (00002's is the same thick rubber type and says 'hoop'); R8 and the family-consistency check require one noun for the same thing, so 'ring' -> 'hoop' is rule-based, not taste. The rest is true on screen and kept verbatim: f0 shows blue triangle (left), pink hexagon/heptagon (lower middle), green pentagon (right); tongs enter from the right at f24, lift the hoop (f48), lower it (f71) and leave it around the base of the right birdhouse's stand at f95-f119 = abstract GT (right pentagon). 'placed by tongs' names the visible tool once (R8). Twin parity: the placement clause replaces the abstract's 'grows outward' animation, forced by the staging (twin_differs), as in the other photoreal items.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Locate the birdhouse with a 5-sided front panel and highlight it using a red ring that is placed by tongs to surround the pentagonal birdhouse.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-206/00004/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-217",
+      "sample": "00002",
+      "prompt": "Buttons are arranged in a column. A red hoop appears around the button in the middle of the image. Circle that button.",
+      "reason": "8x zoom of the centre (zoom_00000_00002_photoreal.jpg): the ringed silver 3rd button spans y 340-352, centroid ~(644,346), 14 px above centre, and the centre point is 8 px outside its lower edge; the white 4th button spans y 372-386, centroid ~(633,379), 20 px away, 12 px outside its upper edge. The silver button is the nearest by both centroid and edge, so 'in the middle of the image' holds, but 'exactly' is false (R7) and the Blender twin dropped it at 20 px for the same reason (R9). Hoop lands around the silver button by f71 and holds to f119 = abstract GT (3rd of 6). Note for the owner: the margin is slim (8 vs 12 px edge); the edit is correct as wording, but a re-composite with the button on the centre would make the item robust.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Buttons are arranged in a column. A red hoop appears around the button exactly in the middle of the image. Circle that button.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-217/00002/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-217",
+      "sample": "00003",
+      "prompt": "A column of coasters is shown. A red ring appears around the coaster at the exact center of the image. Circle that central coaster.",
+      "reason": "f0: six brown cork coasters in a column; the ringed 3rd coaster's centroid is ~(641,356), 4-7 px from centre, and the centre point lies on/at its edge; the next coaster is ~26 px away, so 'exact center' is defensible and the reference is unambiguous. Hoop on a plank enters f48, settles on the 3rd coaster by f71, holds to f119 = abstract GT (3rd of 6). 'appears to mark' parses as 'seems to mark'; 'appears around' is the minimal fix and keeps the ring-encircles-coaster substance of the process clause. No other change needed.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "A column of coasters is shown. A red ring appears to mark the coaster at the exact center of the image. Circle that central coaster.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-217/00003/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-217",
+      "sample": "00004",
+      "prompt": "Buttons form a column. The red rubber band appears around the button positioned at the center of the image. Circle that button.",
+      "reason": "f0: six large black 4-hole buttons; the ringed 3rd button's centroid is (640.5,358.6), 1.5 px from the image centre, next button 38 px away. A hand (f24-f71) places a thin red elastic around it; band holds to f119 = abstract GT (3rd of 6). Staging is exact. 'appears to highlight' is the 'seems to' idiom after the forced fade drop; 'appears around' is the minimal unambiguous replacement, consistent with 00002. 'Rubber band' is true (thin red elastic, not a rigid hoop).",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Buttons form a column. The red rubber band appears to highlight the button positioned at the center of the image. Circle that button.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-217/00004/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-223",
+      "sample": "00002",
+      "prompt": "A set of random boards is displayed. Please find and circle all horizontal boards, those running left to right, using pink rings.",
+      "reason": "Confirmed on the full-size frames. f0 shows four thin painted boards standing on edge (red edge-on x 460-505, blue edge-on x 570-605, pink face-on x 690-800, purple edge-on x 715-735), the same staging and the same objects the blender twin and all five blender prompts call 'boards'. R8 lists 'object' as an abstract word to replace with the plain noun when one exists, and the family quality rule (same noun for the same thing) points to 'boards'; 00004 keeps 'objects' only because its items are heterogeneous, which is not the case here. The edit changes only the noun (twice); instruction, gloss and mark clause are verbatim, no hint is added, and f119 shows one pink ring around the pink face-on board = GT (one circle). One correction to the reviewer's evidence: there is no red pencil at x 1110-1250 in 00002 f0 (that position holds the yellow tape measure; the pencil belongs to 00001) - the red screwdriver at lower-left does exist but lies diagonally, so the 'prop also qualifies' argument is weak; the verdict rests on R8 and family consistency alone, which is sufficient.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "A set of random objects is displayed. Please find and circle all horizontal objects, those running left to right, using pink rings.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-223/00002/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-223",
+      "sample": "00003",
+      "prompt": "Observe these books standing on edge and circle all horizontal ones, those running left to right, using red bracelets.",
+      "reason": "Confirmed on the full-size frames. f0 shows the five task books standing on edge (salmon face-on x 540-650, purple face-on x 665-780, green x 490-535, lavender x 630-665 and red x 765-790 edge-on) plus a sixth, large salmon hardcover lying flat at x 300-500, y 240-400, the same colour as the salmon task book and adjacent to the group; the blender twin has no such object. Under the current prompt that book is a 'book' and is horizontal in the plain sense (it lies flat, and its longer side runs left to right in the image), so the prompt admits a three-ring answer while f119 rings only the two standing face-on books (= abstract GT, two circles). A truthful prompt still poses the task, so this is EDIT rather than STAGING_ISSUE. 'standing on edge' is referential (R3 exception, Ruling 11): it is true of all five task books, false of the flat prop, and does not say which of the five are horizontal, so it adds no solving hint; every process/output clause is kept verbatim. The extra three words are a demonstrated need, so the length rule is not breached. The blender twin does not need the clause (no prop there): a handle difference under Ruling 10, no flag. Re-staging without the flat book remains an acceptable alternative for the owner, but the edit is the cheaper fix. Mark noun 'bracelets' left as the reviewer left it; f119 rings look rigid enough that the word is defensible.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Observe these books and circle all horizontal ones, those running left to right, using red bracelets.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-223/00003/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-248",
+      "sample": "00003",
+      "prompt": "Identify and circle the asymmetrical object among the displayed objects, using a red hoop. Only one object lacks symmetry.",
+      "reason": "Need is demonstrated by the frames: full-res f0 shows a terracotta saucer (top), a pink set square (bottom-left) and a green felt ball (bottom-right) on a foam play mat; none is a 'shape' piece, unlike 00001 (toy shapes) and 00002 (wooden shape pieces) where 'shape' is true. No single plain noun covers a saucer, a ball and a set square, so the generic 'object' is the R8 noun here. Video is correct: the hoop enters at f33 and at f167 encloses the set square only, the ball lies outside, matching the abstract GT (circle on the pink scalene triangle). The proposal changes only the noun (three occurrences), keeps the identify-and-circle instruction, the red-hoop mark and the uniqueness clause verbatim, and adds no hint. I checked the one risk of the wider noun: a marker jar sits cropped at the top-left of the mat and red-handled scissors are cropped at the right edge on the table; 'displayed objects' bounds the candidate set to the items laid out on the mat exactly as 'displayed shapes' does in 00001/00002 (which also have a sock, book, rolling pin, spoons on screen), so I did not amend to 'laid out on the mat' - it is an addition beyond the minimal change and the jar is on the mat anyway.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Identify and circle the asymmetrical shape among the displayed shapes, using a red hoop. Only one shape lacks symmetry.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-248/00003/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-250",
+      "sample": "00003",
+      "prompt": "Find the intersection of all three sets in this Venn diagram of plastic circles and mark it with a red felt patch.",
+      "reason": "Confirmed on the frames. Full-res photoreal f0 and a 2x crop of the disc edges show three thin, flat, tinted translucent discs: the wood grain runs straight through them undistorted, there is no edge thickness and no refraction, only a faint rim highlight, i.e. nothing glass-specific. Sibling 00001's f0 crop shows the same kind of plain tinted disc, and the family already calls those 'plastic circles', so R8 ('use the same word for the same thing across the family') is the rule the current text breaks, not taste; 'glass' is an unverified material claim (R7) with no precedent, while the family's own earlier natural prompt used 'clear acrylic', i.e. plastic. 'Plates' also misreads in a craft-bench scene. The proposal changes only the noun phrase; instruction, triple-intersection criterion and 'red felt patch' are untouched, no hint is added, no process clause removed. Video is correct: f24-f95 a hand places the patch, f119 (full-res checked) the red felt patch sits exactly in the three-way overlap, matching the abstract GT final frame.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Find the intersection of all three sets in this Venn diagram of glass plates and mark it with a red felt patch.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-250/00003/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-39",
+      "sample": "00002",
+      "prompt": "The scene shows two soaps, one on the left and one on the right, with a green coaster under one of the soaps. The soaps remain stationary and unchanged throughout. Move the green coaster from its current soap to the other soap.",
+      "reason": "Five sheets checked. In 00002 photoreal f0/f48/f119, the right bar is embossed SOAP and the left piece is a matching blue soap sliver; siblings 00001/00003/00004 also use soaps. Replacing generic objects with soaps consistently identifies the actual objects without adding a rule or outcome. Preserve the stationary constraint, and separately record the lifting conflict; this noun edit does not certify reference validity.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "The scene shows two objects, one on the left and one on the right, with a green coaster under one of the objects. The objects remain stationary and unchanged throughout. Move the green coaster from its current object to the other object.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-39/00002/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-43",
+      "sample": "00002",
+      "prompt": "The scene shows an apartment model with multiple rooms. Identify the bathroom and place a green rectangular frame around it to highlight it.",
+      "reason": "Full-size photoreal f0 (1280x720) shows a 3-D model on a children's play table: walls with height casting shadows, 3-D furniture (dining table and chairs, sofa, bed, toilet, two basins, bathtub), toy car, Lego bricks and a teddy bear beside it. 'Floorplan' names a 2-D drawing, i.e. the abstract domain's object, so it is an abstract leftover and the family's only noun inconsistency: the other four photoreal prompts and all five blender prompts say 'apartment model'. Video is correct: f24 the hand brings the green frame in over the lower-left room, f48-f119 it rests around the bottom-left bathroom (verified at full-size f119: toilet, two basins, bathtub, tiled floor) = abstract GT bottom-left. The bathroom is unique (top-left dining, top-right kitchen, middle-left living, middle-right bedroom, bottom-right office/bedroom). The proposal changes exactly one word, keeps every process/output clause, adds no hint, and restores twin parity with the blender prompt; R7/R8 and the same-noun quality rule support it.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "The scene shows an apartment floorplan with multiple rooms. Identify the bathroom and place a green rectangular frame around it to highlight it.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-43/00002/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "G-9",
+      "sample": "00002",
+      "prompt": "Outline all square objects on the square tray with a green border. Only outline objects on that tray.",
+      "reason": "Verified at full resolution (first_frame.png crop): the square tray holds a blue square bar embossed SOAP; the round tray holds a yellow wrapped gift box with a ribbon bow and a hang tag, not a soap bar. f119 crop: a green marker square around the blue bar only, so the twin answer is preserved and the current text states nothing false. The need is nevertheless demonstrated by the frame, not taste: the abstract twin (original and r1 revision byte-identical) selects by shape + region with a same-class yellow square as the competitor; with 'soap bars' the photoreal prompt selects by shape + class, and since the only soap bar on screen is the target, the 'Only outline ... on that tray' clause does no work -- the natural prompt discloses more than the abstract (a restrictive attribute that uniquely picks the target, the same mechanism as adding the target's colour). R8 asks for the plain noun covering what the video shows; 'objects' is the abstract's own generic noun and is the wording 00003's accepted photoreal prompt already uses for the same staging situation (puck + triangular gift box). The proposed text is minimal: only the two nouns change, 'with a green border' and the only-that-tray clause stay verbatim (R4/R6), no hint is added, and every noun is true on screen -- the blue bar is a square object on the square tray and the gift box becomes a square object on the round tray, restoring the competitor. Blender twin needs no change (both items there are embossed soap bars). Family noun consistency: 'objects' in 00002 and 00003 reflects what those two photoreal stagings show; 00000/00001/00004 keep 'soap bars' because both items there are soap bars (verified 00000 f0 crop: two SOAP-embossed trapezoids; 00001 f0 crop: two SOAP-embossed squares; 00004 f167: two plain trapezoid bars).",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Outline all square soap bars on the square tray with a green border. Only outline soap bars on that tray.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/G-9/00002/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-13",
+      "sample": "00002",
+      "prompt": "Show the cutting die first changing style and then moving up or down. Both transformations should match the example pattern.",
+      "reason": "Confirmed from the full-size photoreal frames (first_frame.png and video frames 96, 143, 239). The bottom-row piece at f0 is a hollow, thick-walled heart-shaped cutter form on a cork board with a scrap of orange leather inside it, sitting on the same mat as three steel dies; at f96 the piece that appears in slot 2 is a steel heart cutting die, and at f239 the third piece, on a board placed higher on the mat, is a steel heart cutting die. 'Cutting die' is therefore true of what the instruction refers to, and the bottom row holds only that one piece, so the referent is unambiguous with either noun. R8 names 'object' explicitly as an abstract word to replace with the family noun, and the other nine natural prompts (Blender 00000-00002, photoreal 00000-00001; 00003/00004 name no object in either domain, matching the abstract) all use 'cutting die', so the current text is the only noun break in the family. The proposed text changes one word, keeps every process/output clause ('first ... and then', 'Both transformations should match the example pattern'), states no direction and no style, and adds no hint. Video is correct for M2/M3: example row at f0 is a wood-filled steel collar -> hollow steel double ring -> hollow steel double ring on a higher board; bottom row f0 cream heart form with slots 2-3 empty; f96 steel heart die in slot 2 (style change before any placement); f143 the third board is carried in; f239 steel heart die on a higher board = abstract GT (thin heart, moved up). Staging observations that need no action: the painted white up-arrow under the example's third board (f0) restates the example's visible placement, not the task row; the photoreal 'style change' is a material change (filled wood / cream form -> hollow steel) rather than rim thickness, which still poses 'match the example pattern'.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Show the object first changing style and then moving up or down. Both transformations should match the example pattern.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-13/00002/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-23",
+      "sample": "00003",
+      "prompt": "Books stand on end like dominos. Start the chain reaction. Show the final state with fallen and standing books clearly marked.",
+      "reason": "Photoreal f0-119 shows books and final fallen/standing books. The original and revised abstract and Blender retain clearly marked; current photoreal alone drops that output instruction. R4/R9 require restoring the exact clause. This restores the requested output, not proof that this reference implements additional explicit marks; retain a separate reference-format review.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Books stand on end like dominos. Start the chain reaction. Show the final state with fallen and standing books.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-23/00003/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-23",
+      "sample": "00004",
+      "prompt": "Books stand on end like dominos. Start the chain reaction. Show the final state with fallen and standing books clearly marked.",
+      "reason": "Photoreal f0-119 shows the book-chain final arrangement with the isolated front column standing. The abstract and Blender prompts require clearly marked but photoreal drops it. Restore this output clause under R4/R9 without adding a color, rule, or answer. Reference marking sufficiency remains separate from the justified text restoration.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Books stand on end like dominos. Start the chain reaction. Show the final state with fallen and standing books.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-23/00004/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "blender",
+      "family": "O-25",
+      "sample": "00000",
+      "prompt": "Add another red LEGO brick to continue the wall construction. Follow the outline to see where it connects to the existing structure.",
+      "reason": "All five sheets inspected, plus full-size 00000 f0: the destination is a green rectangular footprint contiguous with the red brick, not an arrow. f31-51 places the new brick in that outline. Arrow to outline is a minimal true cue substitution preserving the task.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Add another red LEGO brick to continue the wall construction. Follow the arrow to see where it connects to the existing structure.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-25/00000/sheet.jpg",
+        "outputs/evalkit-natural-20261023/review-scratch/codex_O-25_00000_blender_0.png"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-27",
+      "sample": "00001",
+      "prompt": "Move both pushers to their matching target coasters. Each pusher should slide smoothly in a straight line until it reaches its corresponding coaster.",
+      "reason": "Confirmed from the full-size first frame (3x crop of f0 at ~(745,440) and ~(762,550)): both movers have a central knob, i.e. they are the same knobbed striker that 00000 f0 (575,395)/(548,540) and 00002 f0 (448,445)/(876,500) call 'pushers', whereas 00004 f0 (735,400)/(848,360) shows flat rimmed discs with no knob that are genuinely 'pucks'. As written, 'puck' names two different objects across the family and the striker gets two names, which breaks R8's same-word rule and M1 (a knobbed striker is not a puck). The reviewer's text changes only that noun; 'coasters' is kept because the 3x crop shows 00001's targets are rimless flat discs, unlike the rimmed plates of 00000/00003, so the target noun difference is real. Every process clause (smooth, straight line, until it reaches its corresponding coaster) is kept verbatim and no hint or outcome is added. Video is correct: f119 shows the pink pusher on the pink coaster (~(560,276)) and the blue pusher on the blue coaster (~(578,450)), matching the abstract GT (pink into the upper target, blue into the lower).",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Move both pucks to their matching target coasters. Each puck should slide smoothly in a straight line until it reaches its corresponding coaster.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-27/00001/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-31",
+      "sample": "00002",
+      "prompt": "Show the black putty ball eating all red putty balls in a greedy largest-first sequence. At each step, select the largest available red ball that is smaller than or equal to the current black ball size. Animate the black ball moving to each target, the red ball vanishing when eaten, and the black ball increasing in size (1.4x). Continue until all red balls are consumed using this optimal strategy.",
+      "reason": "The sheets show the same matte, deformable-looking putty balls across the family; both flagged clips use the same workshop objects as the other three. Restoring putty in the first sentence is a consistent R8 noun substitution and preserves every strategy, size-threshold, growth and stopping clause. This confirms the wording only; it does not certify exact 1.4x growth or the size-threshold/order equivalence.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Show the black ball eating all red balls in a greedy largest-first sequence. At each step, select the largest available red ball that is smaller than or equal to the current black ball size. Animate the black ball moving to each target, the red ball vanishing when eaten, and the black ball increasing in size (1.4x). Continue until all red balls are consumed using this optimal strategy.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-31/00002/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-31",
+      "sample": "00004",
+      "prompt": "Show the black putty ball eating all red putty balls in a greedy largest-first sequence. At each step, select the largest available red ball that is smaller than or equal to the current black ball size. Animate the black ball moving to each target, the red ball vanishing when eaten, and the black ball increasing in size (1.4x). Continue until all red balls are consumed using this optimal strategy.",
+      "reason": "The sheets show the same matte, deformable-looking putty balls across the family; both flagged clips use the same workshop objects as the other three. Restoring putty in the first sentence is a consistent R8 noun substitution and preserves every strategy, size-threshold, growth and stopping clause. This confirms the wording only; it does not certify exact 1.4x growth or the size-threshold/order equivalence.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Show the black ball eating all red balls in a greedy largest-first sequence. At each step, select the largest available red ball that is smaller than or equal to the current black ball size. Animate the black ball moving to each target, the red ball vanishing when eaten, and the black ball increasing in size (1.4x). Continue until all red balls are consumed using this optimal strategy.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-31/00004/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-32",
+      "sample": "00000",
+      "prompt": "Animate the ball rolling along its continuous trajectory path, smoothly transitioning from one board to the next. The ball should follow the curved path through 3D space, ending at rest on the final pad.",
+      "reason": "The first and final sheet frames show light timber boards and a distinct gray endpoint pad, matching the Blender nouns and the other four photoreal prompts. The proposed board/pad replacements retain the entire trajectory and rest instruction.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Animate the ball rolling along its continuous trajectory path, smoothly transitioning from one platform to the next. The ball should follow the curved path through 3D space, ending at rest on the final platform.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-32/00000/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-34",
+      "sample": "00002",
+      "prompt": "The scene shows coasters scattered across the image. Each coaster is labeled with a number. Starting from coaster 1, lay straight lines connecting the coasters in strict numerical order, continuing sequentially until you reach the last coaster. Each line should be laid as a straight piece of red string connecting the centers of the two consecutive numbered coasters. Continue this process until all the coasters are connected in numerical sequence, forming a continuous path from coaster 1 to the last coaster.",
+      "reason": "All five photoreal sheets show thin red cord laid from a spool between numbered endpoints. String is an accurate common noun for both flagged clips and the other three; replacing yarn with string changes no order, endpoint, color, or straight-line constraint. The different endpoint nouns (coasters, bowls, cans, stakes) describe visibly different props and should remain distinct.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "The scene shows coasters scattered across the image. Each coaster is labeled with a number. Starting from coaster 1, lay straight lines connecting the coasters in strict numerical order, continuing sequentially until you reach the last coaster. Each line should be laid as a straight piece of red yarn connecting the centers of the two consecutive numbered coasters. Continue this process until all the coasters are connected in numerical sequence, forming a continuous path from coaster 1 to the last coaster.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-34/00002/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-34",
+      "sample": "00003",
+      "prompt": "The scene shows bowls scattered across the image. Each bowl is labeled with a number. Starting from bowl 1, lay straight lines connecting the bowls in strict numerical order, continuing sequentially until you reach the last bowl. Each line should be laid as a straight piece of red string connecting the centers of the two consecutive numbered bowls. Continue this process until all the bowls are connected in numerical sequence, forming a continuous path from bowl 1 to the last bowl.",
+      "reason": "All five photoreal sheets show thin red cord laid from a spool between numbered endpoints. String is an accurate common noun for both flagged clips and the other three; replacing yarn with string changes no order, endpoint, color, or straight-line constraint. The different endpoint nouns (coasters, bowls, cans, stakes) describe visibly different props and should remain distinct.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "The scene shows bowls scattered across the image. Each bowl is labeled with a number. Starting from bowl 1, lay straight lines connecting the bowls in strict numerical order, continuing sequentially until you reach the last bowl. Each line should be laid as a straight piece of red yarn connecting the centers of the two consecutive numbered bowls. Continue this process until all the bowls are connected in numerical sequence, forming a continuous path from bowl 1 to the last bowl.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-34/00003/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-39",
+      "sample": "00001",
+      "prompt": "The scene contains a 15x15 cell Lego maze. A blue car shows the start position, and a red disc inside the maze shows the end position. From the start, navigate through the maze by traversing adjacent dirt-path cells in four directions (up, down, left, right), keeping clear of Lego-wall cells. Discover the full route from the start to the red disc end and drive the blue car along it, one cell at a time.",
+      "reason": "Full-size frame 0 shows both a large red lid outside the maze and a small red end disc inside it. The three-word referential qualifier identifies the task marker without revealing a route or changing the answer.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "The scene contains a 15x15 cell Lego maze. A blue car shows the start position, and a red disc shows the end position. From the start, navigate through the maze by traversing adjacent dirt-path cells in four directions (up, down, left, right), keeping clear of Lego-wall cells. Discover the full route from the start to the red disc end and drive the blue car along it, one cell at a time.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-39/00001/sheet.jpg",
+        "outputs/evalkit-natural-20261023/review-scratch/codex_O-39_00001_photoreal_0.png"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-39",
+      "sample": "00002",
+      "prompt": "The scene contains a 15x15 cell plant maze. A green disc shows the start position, where a blue car sits, and a red flag shows the end position. From the green start, navigate through the maze by traversing adjacent wooden-path cells in four directions (up, down, left, right), keeping clear of plant-wall cells. Discover the full route from the green start to the red flag end and drive the blue car along it, one cell at a time.",
+      "reason": "Full-size frame 0 shows rows of leafy miniature plants, not fence panels. Plant maze/plant-wall is a verified noun correction consistent with 00000. It leaves movement and endpoint instructions intact.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "The scene contains a 15x15 cell plastic fence maze. A green disc shows the start position, where a blue car sits, and a red flag shows the end position. From the green start, navigate through the maze by traversing adjacent wooden-path cells in four directions (up, down, left, right), keeping clear of plastic fence-wall cells. Discover the full route from the green start to the red flag end and drive the blue car along it, one cell at a time.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-39/00002/sheet.jpg",
+        "outputs/evalkit-natural-20261023/review-scratch/codex_O-39_00002_photoreal_0.png"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-39",
+      "sample": "00003",
+      "prompt": "The scene contains a 15x15 cell corn maze. A blue car sits at the start position, beside a green ring, and a red flag shows the end position. From the start, navigate through the maze by traversing adjacent dirt-path cells in four directions (up, down, left, right), keeping clear of corn-wall cells. Discover the full route from the start to the red flag end and drive the blue car along it, one cell at a time.",
+      "reason": "Full-size frame 0 clearly places the blue car to the right of the green ring rather than on it. Anchoring the start on the car and saying beside the ring accurately describes the observed starting state without specifying a solution path. Retain the separate pair-equivalence caveat concerning the shifted marker and the absent trail.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "The scene contains a 15x15 cell corn maze. A green ring shows the start position, where a blue car sits, and a red flag shows the end position. From the green start, navigate through the maze by traversing adjacent dirt-path cells in four directions (up, down, left, right), keeping clear of corn-wall cells. Discover the full route from the green start to the red flag end and drive the blue car along it, one cell at a time.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-39/00003/sheet.jpg",
+        "outputs/evalkit-natural-20261023/review-scratch/codex_O-39_00003_photoreal_0.png"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-43",
+      "sample": "00000",
+      "prompt": "Among the gift boxes, folded napkins and balls, identify the item that looks different from the rest based on its visual attributes. Remove this distinct item from the table by making it disappear completely. All other items must remain stationary and unchanged in their exact original positions, colors, and shapes. Do not modify, move, or alter any items other than the one that appears different.",
+      "reason": "The sheet shows ribboned gift boxes, triangular folded napkins and a ball among unrelated unique props including a pot and mallet. Naming the complete candidate categories matches the Blender referential scope, excludes incidental props, and does not identify which candidate is the odd one.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Identify the item that looks different from the rest based on its visual attributes. Remove this distinct item from the table by making it disappear completely. All other items must remain stationary and unchanged in their exact original positions, colors, and shapes. Do not modify, move, or alter any items other than the one that appears different.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-43/00000/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-43",
+      "sample": "00001",
+      "prompt": "Identify the rightmost of the gift box, balls, felt disc and pouch based on spatial position relative to all the others. Remove the rightmost item from the table by making it disappear completely. All other items must remain stationary and unchanged in their exact original positions, colors, and shapes. Do not modify, move, or alter any items that are not at the specified rightmost location.",
+      "reason": "The candidate objects are a gift box, balls, a purple disc and a green pouch; pencils and a cup farther right would otherwise satisfy the unrestricted rightmost-item wording. The proposed complete candidate list resolves that actual scope ambiguity without naming the selected item. All other instructions remain unchanged.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Identify the rightmost item based on spatial position relative to all other items. Remove the rightmost item from the table by making it disappear completely. All other items must remain stationary and unchanged in their exact original positions, colors, and shapes. Do not modify, move, or alter any items that are not at the specified rightmost location.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-43/00001/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-45",
+      "sample": "00001",
+      "prompt": "The scene shows a sequence of watercolor pans. The last pan is empty, indicating the missing color. Determine which color should come next. Replace the empty pan with a pan of the correct paint color that completes the pattern.",
+      "reason": "Verified on the full-size first_frame.png and a 2x crop of f0: the eighth position in the palette tray is a plain white ceramic dish with nothing printed on it, so 'contains a question mark (?)' is false (R7/M1/M4). Verified the event on f24/f48/f71/f119 crops: a grabber tool carries an orange rimmed pan in, the white dish is pushed off the tray at f48 and is gone by f71, and f119 ends red, orange, green, red, orange, green, red, orange = the abstract GT final frame (M2/M3). The pan is swapped, not filled, so 'Replace the empty pan with a pan of the correct paint color' is the truthful verb; 'fill' would be wrong. The edit changes only the two false spans, keeps every process/output clause, adds no hint, and mirrors the 'blank pan' construction already used in photoreal 00003. The '?'-to-empty difference is a staging-forced twin_differs fact, not a parity deficit: the information units (sequence, marked missing slot, determine next colour, replace with the correct colour) are all still carried. Family check of the other nine item-domains (blender 00000-00004 f0/f24, photoreal 00000/00002/00003/00004 f0/f119, all at 2x crop): every noun, '?'/blank/key statement and final answer is true on screen and matches the abstract GT, so they stay OK; the 'watercolor pans' vs 'paint pans' noun split in blender follows each item's own staging (coloured paint vs printed batch numbers) and is not worth an edit; the 'REPEATING COLOR STUDY' table label in blender 00000/00001 and photoreal 00000 and the weak triangle reading of the sharpener in photoreal 00002 are staging observations the reviewer already recorded, not prompt faults.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "The scene shows a sequence of watercolor pans. The last pan contains a question mark (?) indicating the missing color. Determine which color should come next. Replace the question mark with a pan of the correct paint color that completes the pattern.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-45/00001/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-46",
+      "sample": "00001",
+      "prompt": "Solve the flat shape sorter puzzle exactly as shown. Starting from the unsolved first frame, drag the toys across the tabletop and place them into the matching silhouettes. Match the purple hippo, red fire engine, blue whale, orange cat, and finally the yellow school bus toy. Keep the tabletop orientation unchanged and end once all silhouettes are packed tightly.",
+      "reason": "Re-read every 7th frame of outputs/vbvr-domain-transfer/photoreal/Instruction_Following/O-46_shape_sorter_data-generator/00001/video.mp4: hippo lifted f14, seated f28; fire engine lifted f35, seated f56; whale lifted f63, in transit f70-77, seated f84; cat lifted f91, in transit f98, seated f105-112; bus lifted f119, in transit f126, seated f133-140; f143 all five seated = abstract GT final frame. The current prompt ('orange cat, yellow school bus, and finally the blue whale') is false on three positions (whale is 3rd, not last), so R7 forces the edit. The proposed text changes only the order clause; nouns (toys, silhouettes = the dark cut-out recesses, tabletop) and colours (purple hippo, red fire engine, blue whale, orange cat, yellow school bus) are true of f0; every process/output clause is kept verbatim; no hint added. The reviewer's twin_differs note is correct: by colour the abstract order is hippo, fire engine, whale, bus (yellow star), cat (orange square), and the video swaps the last two. The final state is preserved, and the EvalKit O-46 criteria (specs.py: shapes_moved_to_right 0.5 F, left_side_cleared 0.3 F, no_new_shapes 0.2 X) contain no process criterion, so move order is not scored and a re-stage is not required for the score; flag twin_differs (order) for the owner.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Solve the flat shape sorter puzzle exactly as shown. Starting from the unsolved first frame, drag the toys across the tabletop and place them into the matching silhouettes. Match the purple hippo, red fire engine, orange cat, yellow school bus, and finally the blue whale toy. Keep the tabletop orientation unchanged and end once all silhouettes are packed tightly.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-46/00001/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-46",
+      "sample": "00003",
+      "prompt": "Move each toy into its matching silhouette. Keep the camera fixed in the top-down view, move only one toy at a time, and slide the toys smoothly without teleportation. Match the purple book, orange duck, green car, and finally the blue ball. Stop the video when every silhouette is filled exactly.",
+      "reason": "Re-read every 7th frame of .../photoreal/.../00003/video.mp4: book lifted f7, in transit f14-21, seated f28; duck lifted f35, in transit f42, seated f49-56; car lifted f70, in transit f77, seated on the car silhouette f84 while the blue ball is still at its left start position (f84, f91); ball lifted f98, placed f105, seated f112; f119-143 all four seated = abstract GT final frame. The current prompt's 'blue ball, and finally the green car' is false (car is 3rd, ball last), so R7 applies. The proposed order (book, duck, car, ball) is the video's order and also the abstract order (purple square, orange hexagon, green star, blue circle), so twin parity is restored rather than broken. Nouns true of first_frame.png (purple book, orange rubber duck, green car, blue ball; four flat black printed silhouettes to the right; fixed top-down camera). Only the order clause changed; camera, one-at-a-time, no-teleportation and stop clauses kept verbatim; no hint added.",
+      "provenance": "review+skeptic workflow 2026-10-23 (Claude Fable 5.1)",
+      "before": "Move each toy into its matching silhouette. Keep the camera fixed in the top-down view, move only one toy at a time, and slide the toys smoothly without teleportation. Match the purple book, orange duck, blue ball, and finally the green car. Stop the video when every silhouette is filled exactly.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-46/00003/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-5",
+      "sample": "00000",
+      "prompt": "Perform a deletion operation on the marked target piece. The scene contains a row of shape-sorter pieces. One specific piece in this row is uniquely identified as the target for deletion by a red frame placed around it. Execute the deletion by removing the marked target piece from the row. After deletion, the remaining pieces must maintain their original order and spacing.",
+      "reason": "Full-size frame 150 shows the hand carrying a physical red rectangular frame above the table, independently establishing that placed is accurate and drawn is misleading here. The one-word change preserves the target, deletion, order and spacing instructions; siblings already use placed.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Perform a deletion operation on the marked target piece. The scene contains a row of shape-sorter pieces. One specific piece in this row is uniquely identified as the target for deletion by a red frame drawn around it. Execute the deletion by removing the marked target piece from the row. After deletion, the remaining pieces must maintain their original order and spacing.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-5/00000/sheet.jpg",
+        "outputs/evalkit-natural-20261023/review-scratch/codex_O-5_00000_photoreal_150.png"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-58",
+      "sample": "00003",
+      "prompt": "Delete the pink donut at position 6 from the sequence. First, remove the object at position 6. Then, smoothly shift all the objects that were originally to the right of position 6 left to close the gap.",
+      "reason": "The visible mixed row contains fruit, a bowl and a pink donut at the sixth position. Changing item/items to object/objects matches the other mixed-object prompts without adding content or changing the operation. This noun-only approval does not validate the already-omitted fade/reappearance clauses against abstract task parity.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Delete the pink donut at position 6 from the sequence. First, remove the item at position 6. Then, smoothly shift all the items that were originally to the right of position 6 left to close the gap.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-58/00003/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-60",
+      "sample": "00003",
+      "prompt": "Substitute the triangular biscuit at position 5 with a hollow square biscuit. The substitution is shown by removing the original biscuit and placing the replacement biscuit at the same location.",
+      "reason": "Full-size first frame shows the fifth pink biscuit with its triangular apex toward the upper/far side of the counter, not screen-right. Removing right-pointing corrects a false description of the existing referent; position 5 still identifies it uniquely, and the requested replacement and process are unchanged. This does not approve the separate r15 cross-fade-to-physical-removal difference.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Substitute the right-pointing triangular biscuit at position 5 with a hollow square biscuit. The substitution is shown by removing the original biscuit and placing the replacement biscuit at the same location.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-60/00003/sheet.jpg",
+        "outputs/evalkit-natural-20261023/review-scratch/codex_O-60_00003_photoreal_0.png"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-64",
+      "sample": "00000",
+      "prompt": "Move each storage container into its corresponding outline.",
+      "reason": "The sheets show one unambiguous set of four matching target outlines. Yellow is merely their visible color, not a needed disambiguator or requested mark to create. Removing it follows R3 and matches the abstract/Blender wording while preserving the shape-matching instruction. Different container shapes versus animal identities still require an explicit cross-domain mapping contract.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Move each storage container into its corresponding yellow outline.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-64/00000/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-64",
+      "sample": "00001",
+      "prompt": "Move each storage container into its corresponding outline.",
+      "reason": "The sheets show one unambiguous set of four matching target outlines. Yellow is merely their visible color, not a needed disambiguator or requested mark to create. Removing it follows R3 and matches the abstract/Blender wording while preserving the shape-matching instruction. Different container shapes versus animal identities still require an explicit cross-domain mapping contract.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Move each storage container into its corresponding yellow outline.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-64/00001/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-64",
+      "sample": "00003",
+      "prompt": "Move each storage container into its corresponding outline.",
+      "reason": "The sheets show one unambiguous set of four matching target outlines. Yellow is merely their visible color, not a needed disambiguator or requested mark to create. Removing it follows R3 and matches the abstract/Blender wording while preserving the shape-matching instruction. Different container shapes versus animal identities still require an explicit cross-domain mapping contract.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Move each storage container into its corresponding yellow outline.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-64/00003/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-64",
+      "sample": "00004",
+      "prompt": "Move each storage container into its corresponding outline.",
+      "reason": "The sheets show one unambiguous set of four matching target outlines. Yellow is merely their visible color, not a needed disambiguator or requested mark to create. Removing it follows R3 and matches the abstract/Blender wording while preserving the shape-matching instruction. Different container shapes versus animal identities still require an explicit cross-domain mapping contract.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Move each storage container into its corresponding yellow outline.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-64/00004/sheet.jpg"
+      ],
+      "approval_status": "pending_owner"
+    },
+    {
+      "domain": "photoreal",
+      "family": "O-9",
+      "sample": "00000",
+      "prompt": "Animate the scaling transformation where the cookie changes size according to the established pattern.",
+      "reason": "Full-size frame 0 explicitly titles the tablet COOKIE PHOTO SIZING and shows tan-rimmed iced cookie images. Cookie therefore accurately replaces the generic shape and matches the Blender noun. The edit names no scale factor or answer and preserves the complete transformation instruction.",
+      "provenance": "reviewer (Claude Fable 5.1) + independent visual skeptic (Codex), 2026-10-23",
+      "before": "Animate the scaling transformation where the shape changes size according to the established pattern.",
+      "evidence": [
+        "outputs/evalkit-natural-20261023/review-packets/O-9/00000/sheet.jpg",
+        "outputs/evalkit-natural-20261023/review-scratch/codex_O-9_00000_photoreal_0.png"
+      ],
+      "approval_status": "pending_owner"
+    }
+  ],
+  "status": "NOT applied; 24 skeptic-verified edits; 81 proposals in 27 families unverified (see unverified_proposals.json); owner approval required",
+  "applied": false,
+  "domain_revision_note": "r16-candidate is a proposal envelope, not a published revision. The Blender candidate requires a separately approved Blender revision; never write it into released r1."
+}
