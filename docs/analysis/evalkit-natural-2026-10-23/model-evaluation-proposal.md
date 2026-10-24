@@ -4,6 +4,9 @@
 50K and 200K examples for **Wan2.2-I2V-A14B and LTX-2.3 I2V**. This replaces the earlier
 broad API-model shopping list for this campaign. No paid API lane is proposed.
 The current evaluator supports diagnostic results; semantic qualification remains pending.
+**Latest owner sequencing:** finish adapting the evaluator and its smoke/control
+tests before investigating training configurations or starting real model evaluation.
+This document is a deferred proposal, not a current request to launch the model smoke.
 
 ## Frozen checkpoint inventory
 
@@ -30,13 +33,15 @@ sampler, epochs, gradient accumulation or unique-example count. Both revised run
 start at available step 3125 (100,000 examples); **do not relabel it as 50K**.
 **Owner decision received:** keep both revised 50K cells pending and evaluate the
 14 available configurations. No 100K substitution is included. This resolves campaign
-membership; the separate training-config and smoke-budget decisions remain pending.
+membership; training-config investigation and any later smoke-budget decision are deferred
+until the evaluator adaptation and its smoke/control tests are complete.
 
 Wan requires matching **high_noise and low_noise** adapters for every cell.
 LTX requires the corresponding **train** adapter. The checkpoint repository has
 no training configuration or model card. Base-weight revisions, exact DiffSynth
 commit, LoRA rank/alpha/scaling and the training FPS must be recovered from the
-training configs before execution. The owner has been asked for their location.
+training configs before execution. The owner does not know their location; investigate
+them after the evaluator adaptation/smoke gate, rather than treating this as an owner lookup.
 Selecting current upstream defaults cannot establish compatibility with these runs.
 
 ## Inputs and comparison
@@ -143,8 +148,9 @@ not counted as GPU time. At 5–20 MB per encoded clip, 21,000 outputs would occ
 approximately 105–420 GB before receipts and caches; this is also an assumption to
 replace with the pilot's observed bitrate.
 
-**Approval requested only for the ten-clip smoke and its six-GPU-hour cap after the
-training configuration is pinned.** Full generation, prompt edits, video repairs,
+**Deferred approval scope:** the ten-clip model smoke and its six-GPU-hour cap, after
+the evaluator adaptation/smoke gate and training-configuration investigation.
+Full generation, prompt edits, video repairs,
 publishing and uploads remain separate decisions. The start prompt explicitly
 requires approval before generating anything; this is why the work stops at a
 reviewable proposal rather than launching the requested checkpoints now.

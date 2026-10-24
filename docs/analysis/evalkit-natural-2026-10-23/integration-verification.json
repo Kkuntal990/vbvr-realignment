@@ -1,0 +1,707 @@
+{
+  "schema_version": "vbvr-integration-verification/1",
+  "source_revision": "8cc7fba02ab8a61d14b1a831e2d788a3d6231d24",
+  "imports": {
+    "abstract-original": {
+      "manifest_sha256": "638fdad7da5be34926d30c8ddd88584720617be68af1e1ab7ef4cd31bbf340aa",
+      "items": 500,
+      "families": 100,
+      "fully_decoded": 500,
+      "source_metadata_unchanged": true
+    },
+    "abstract-r1": {
+      "manifest_sha256": "87ea4afa719a7decc1ef7ce210e496edd16b81f5f59dde6d9d606dc4f067b755",
+      "items": 500,
+      "families": 100,
+      "fully_decoded": 500,
+      "source_metadata_unchanged": true
+    },
+    "blender-r1": {
+      "manifest_sha256": "4f26e9a6c94b2347501e8ce84a1b3c82f5855c5e5f3b359fa2bea060d6f28508",
+      "items": 500,
+      "families": 100,
+      "fully_decoded": 500,
+      "source_metadata_unchanged": true
+    },
+    "photoreal-r15": {
+      "manifest_sha256": "0705174d6e1a76626efc096a6d3bd53f61109529645820c45491ac6ec25d0123",
+      "items": 500,
+      "families": 100,
+      "fully_decoded": 500,
+      "source_metadata_unchanged": true
+    }
+  },
+  "runs": {
+    "blender-self": {
+      "path": "outputs/evalkit-natural-20261023/session-20261023/runs/blender-self/results.json",
+      "sha256": "b7c529ab31f06d844030a44689769efa6745dbe41c50c9e67ec50370bdcb2ece",
+      "elapsed_seconds": 546.4918205889408,
+      "source_sha256": "334070f418ec2d6b2153a95f06e5ba48e683436614f7333d09f613f791b5ef0c",
+      "summary": {
+        "bootstrap": {
+          "confidence_level": 0.95,
+          "draws": 2000,
+          "intervals": {
+            "family_macro_mean": [
+              0.9942767750773623,
+              0.9981376753197722
+            ],
+            "observed_mean": [
+              0.9942653056965405,
+              0.9981340360496072
+            ],
+            "operational_lower": [
+              0.9895943314322251,
+              0.9978181402327488
+            ],
+            "operational_upper": [
+              0.9942767750851473,
+              0.9981376753273624
+            ]
+          },
+          "method": "family_cluster_percentile",
+          "n_families": 100,
+          "seed": 0,
+          "status": "computed",
+          "valid_draws": {
+            "family_macro_mean": 2000,
+            "observed_mean": 2000,
+            "operational_lower": 2000,
+            "operational_upper": 2000
+          }
+        },
+        "coverage": {
+          "scored_fraction": 0.998,
+          "submission_count_source": "explicit",
+          "submitted_fraction": 1.0
+        },
+        "eligible_status_counts": {
+          "evaluator_error": 0,
+          "generation_failed": 0,
+          "generation_unsupported": 0,
+          "invalid_video": 0,
+          "missing_prediction": 0,
+          "reference_invalid": 0,
+          "refused": 0,
+          "scored": 499,
+          "scorer_unsupported": 0,
+          "unmeasurable": 1
+        },
+        "family_macro_mean": 0.9964408646930475,
+        "invalid_reasons": [
+          "semantic_validation_not_established_for_all_eligible_items",
+          "unresolved_measurements"
+        ],
+        "item_micro_mean": 0.9964337321651627,
+        "mean_score": null,
+        "n_eligible": 500,
+        "n_excluded": 0,
+        "n_families": 100,
+        "n_generation_failures": 0,
+        "n_inventory": 500,
+        "n_observed_families": 100,
+        "n_scored": 499,
+        "n_submitted": 500,
+        "n_unresolved": 1,
+        "observed_mean": 0.9964337321651627,
+        "observed_score_use": "diagnostic_only",
+        "operational_bounds": {
+          "denominator": 500,
+          "lower": 0.9944408647008325,
+          "policy": "generation_failure_zero_measurement_failure_unresolved_v1",
+          "unresolved_count": 1,
+          "upper": 0.9964408647008325
+        },
+        "score_use": "diagnostic_only",
+        "semantic_valid": false,
+        "semantic_validation": "not_established",
+        "status_counts": {
+          "evaluator_error": 0,
+          "generation_failed": 0,
+          "generation_unsupported": 0,
+          "invalid_video": 0,
+          "missing_prediction": 0,
+          "reference_invalid": 0,
+          "refused": 0,
+          "scored": 499,
+          "scorer_unsupported": 0,
+          "unmeasurable": 1
+        },
+        "valid": false
+      }
+    },
+    "blender-frozen": {
+      "path": "outputs/evalkit-natural-20261023/session-20261023/runs/blender-frozen/results.json",
+      "sha256": "a5a75364b94ae31831d57259567fb3e8f8c731b1ae507f145be5bfba4eff8fb1",
+      "elapsed_seconds": 630.1114314338192,
+      "source_sha256": "334070f418ec2d6b2153a95f06e5ba48e683436614f7333d09f613f791b5ef0c",
+      "summary": {
+        "bootstrap": {
+          "confidence_level": 0.95,
+          "draws": 2000,
+          "intervals": {
+            "family_macro_mean": [
+              0.20290534897618753,
+              0.2649029966000098
+            ],
+            "observed_mean": [
+              0.20286017097647782,
+              0.26490387800780685
+            ],
+            "operational_lower": [
+              0.20267425839248357,
+              0.26466077712463815
+            ],
+            "operational_upper": [
+              0.20450693175008378,
+              0.2666606142510678
+            ]
+          },
+          "method": "family_cluster_percentile",
+          "n_families": 100,
+          "seed": 0,
+          "status": "computed",
+          "valid_draws": {
+            "family_macro_mean": 2000,
+            "observed_mean": 2000,
+            "operational_lower": 2000,
+            "operational_upper": 2000
+          }
+        },
+        "coverage": {
+          "scored_fraction": 0.998,
+          "submission_count_source": "explicit",
+          "submitted_fraction": 1.0
+        },
+        "eligible_status_counts": {
+          "evaluator_error": 0,
+          "generation_failed": 0,
+          "generation_unsupported": 0,
+          "invalid_video": 0,
+          "missing_prediction": 0,
+          "reference_invalid": 0,
+          "refused": 0,
+          "scored": 499,
+          "scorer_unsupported": 0,
+          "unmeasurable": 1
+        },
+        "family_macro_mean": 0.23331074806397056,
+        "invalid_reasons": [
+          "semantic_validation_not_established_for_all_eligible_items",
+          "unresolved_measurements"
+        ],
+        "item_micro_mean": 0.2332821883232975,
+        "mean_score": null,
+        "n_eligible": 500,
+        "n_excluded": 0,
+        "n_families": 100,
+        "n_generation_failures": 0,
+        "n_inventory": 500,
+        "n_observed_families": 100,
+        "n_scored": 499,
+        "n_submitted": 500,
+        "n_unresolved": 1,
+        "observed_mean": 0.2332821883232975,
+        "observed_score_use": "diagnostic_only",
+        "operational_bounds": {
+          "denominator": 500,
+          "lower": 0.2328156239466509,
+          "policy": "generation_failure_zero_measurement_failure_unresolved_v1",
+          "unresolved_count": 1,
+          "upper": 0.2348156239466509
+        },
+        "score_use": "diagnostic_only",
+        "semantic_valid": false,
+        "semantic_validation": "not_established",
+        "status_counts": {
+          "evaluator_error": 0,
+          "generation_failed": 0,
+          "generation_unsupported": 0,
+          "invalid_video": 0,
+          "missing_prediction": 0,
+          "reference_invalid": 0,
+          "refused": 0,
+          "scored": 499,
+          "scorer_unsupported": 0,
+          "unmeasurable": 1
+        },
+        "valid": false
+      }
+    },
+    "photoreal-self": {
+      "path": "outputs/evalkit-natural-20261023/session-20261023/runs/photoreal-self/results.json",
+      "sha256": "836b01e7ad9ac787801d67e3d1cd3a3e8c9b2a74fd718f34212c99b0a536f0e5",
+      "elapsed_seconds": 1134.9823538227938,
+      "source_sha256": "334070f418ec2d6b2153a95f06e5ba48e683436614f7333d09f613f791b5ef0c",
+      "summary": {
+        "bootstrap": {
+          "confidence_level": 0.95,
+          "draws": 2000,
+          "intervals": {
+            "family_macro_mean": [
+              0.8716837076641024,
+              0.9139463755677578
+            ],
+            "observed_mean": [
+              0.8706315164876635,
+              0.913064677758241
+            ],
+            "operational_lower": [
+              0.8592404709462493,
+              0.9079124192507413
+            ],
+            "operational_upper": [
+              0.8716837076758391,
+              0.913946376494962
+            ]
+          },
+          "method": "family_cluster_percentile",
+          "n_families": 100,
+          "seed": 0,
+          "status": "computed",
+          "valid_draws": {
+            "family_macro_mean": 2000,
+            "observed_mean": 2000,
+            "operational_lower": 2000,
+            "operational_upper": 2000
+          }
+        },
+        "coverage": {
+          "scored_fraction": 0.992,
+          "submission_count_source": "explicit",
+          "submitted_fraction": 1.0
+        },
+        "eligible_status_counts": {
+          "evaluator_error": 0,
+          "generation_failed": 0,
+          "generation_unsupported": 0,
+          "invalid_video": 0,
+          "missing_prediction": 0,
+          "reference_invalid": 0,
+          "refused": 0,
+          "scored": 496,
+          "scorer_unsupported": 0,
+          "unmeasurable": 4
+        },
+        "family_macro_mean": 0.8937417872434849,
+        "invalid_reasons": [
+          "semantic_validation_not_established_for_all_eligible_items",
+          "unresolved_measurements"
+        ],
+        "item_micro_mean": 0.8928848666461243,
+        "mean_score": null,
+        "n_eligible": 500,
+        "n_excluded": 0,
+        "n_families": 100,
+        "n_generation_failures": 0,
+        "n_inventory": 500,
+        "n_observed_families": 100,
+        "n_scored": 496,
+        "n_submitted": 500,
+        "n_unresolved": 4,
+        "observed_mean": 0.8928848666461243,
+        "observed_score_use": "diagnostic_only",
+        "operational_bounds": {
+          "denominator": 500,
+          "lower": 0.8857417877129553,
+          "policy": "generation_failure_zero_measurement_failure_unresolved_v1",
+          "unresolved_count": 4,
+          "upper": 0.8937417877129553
+        },
+        "score_use": "diagnostic_only",
+        "semantic_valid": false,
+        "semantic_validation": "not_established",
+        "status_counts": {
+          "evaluator_error": 0,
+          "generation_failed": 0,
+          "generation_unsupported": 0,
+          "invalid_video": 0,
+          "missing_prediction": 0,
+          "reference_invalid": 0,
+          "refused": 0,
+          "scored": 496,
+          "scorer_unsupported": 0,
+          "unmeasurable": 4
+        },
+        "valid": false
+      }
+    },
+    "photoreal-frozen": {
+      "path": "outputs/evalkit-natural-20261023/session-20261023/runs/photoreal-frozen/results.json",
+      "sha256": "ca90c89769743b9fc9c23be9414562f6206362e29ba885a57170dc6f20919892",
+      "elapsed_seconds": 966.6094412649982,
+      "source_sha256": "334070f418ec2d6b2153a95f06e5ba48e683436614f7333d09f613f791b5ef0c",
+      "summary": {
+        "bootstrap": {
+          "confidence_level": 0.95,
+          "draws": 2000,
+          "intervals": {
+            "family_macro_mean": [
+              0.22301556761094424,
+              0.2847713087272203
+            ],
+            "observed_mean": [
+              0.22278966378982148,
+              0.285095692138415
+            ],
+            "operational_lower": [
+              0.22060218666949313,
+              0.2832597047936742
+            ],
+            "operational_upper": [
+              0.22731814194524347,
+              0.293050729474232
+            ]
+          },
+          "method": "family_cluster_percentile",
+          "n_families": 100,
+          "seed": 0,
+          "status": "computed",
+          "valid_draws": {
+            "family_macro_mean": 2000,
+            "observed_mean": 2000,
+            "operational_lower": 2000,
+            "operational_upper": 2000
+          }
+        },
+        "coverage": {
+          "scored_fraction": 0.992,
+          "submission_count_source": "explicit",
+          "submitted_fraction": 1.0
+        },
+        "eligible_status_counts": {
+          "evaluator_error": 0,
+          "generation_failed": 0,
+          "generation_unsupported": 0,
+          "invalid_video": 0,
+          "missing_prediction": 0,
+          "reference_invalid": 0,
+          "refused": 0,
+          "scored": 496,
+          "scorer_unsupported": 0,
+          "unmeasurable": 4
+        },
+        "family_macro_mean": 0.25453179347791915,
+        "invalid_reasons": [
+          "semantic_validation_not_established_for_all_eligible_items",
+          "unresolved_measurements"
+        ],
+        "item_micro_mean": 0.25461500459335745,
+        "mean_score": null,
+        "n_eligible": 500,
+        "n_excluded": 0,
+        "n_families": 100,
+        "n_generation_failures": 0,
+        "n_inventory": 500,
+        "n_observed_families": 100,
+        "n_scored": 496,
+        "n_submitted": 500,
+        "n_unresolved": 4,
+        "observed_mean": 0.25461500459335745,
+        "observed_score_use": "diagnostic_only",
+        "operational_bounds": {
+          "denominator": 500,
+          "lower": 0.2525780845566106,
+          "policy": "generation_failure_zero_measurement_failure_unresolved_v1",
+          "unresolved_count": 4,
+          "upper": 0.26057808455661063
+        },
+        "score_use": "diagnostic_only",
+        "semantic_valid": false,
+        "semantic_validation": "not_established",
+        "status_counts": {
+          "evaluator_error": 0,
+          "generation_failed": 0,
+          "generation_unsupported": 0,
+          "invalid_video": 0,
+          "missing_prediction": 0,
+          "reference_invalid": 0,
+          "refused": 0,
+          "scored": 496,
+          "scorer_unsupported": 0,
+          "unmeasurable": 4
+        },
+        "valid": false
+      }
+    }
+  },
+  "self_raw_parity": {
+    "blender": {
+      "expected": 500,
+      "exact": 500,
+      "mismatches": [],
+      "previous_result_sha256": "908afcd47c21d9e108a26bd70ed535c835bac5e1c0d1bf63fabfc0822a5edf8f"
+    },
+    "photoreal": {
+      "expected": 500,
+      "exact": 500,
+      "mismatches": [],
+      "previous_result_sha256": "945f02fee32d9caaa045ffed02da2245942cd7a5084e40dccbbae78bdc7f409a"
+    }
+  },
+  "legacy_raw_parity": {
+    "expected": 100,
+    "passed": 100,
+    "failed": 0,
+    "all_exact": true
+  },
+  "cpu_validation": {
+    "tests": {
+      "passed": 126,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 39.191,
+      "skip_reason": "Older private dataset snapshot not present; current release tested separately",
+      "junit_sha256": "413373c2f84cb7f71578898d24de8ad2b7d55e0d136a68f76528ece4416b724d",
+      "log_sha256": "d6498f3725462a18a37db4f65015dc2a0fcec03ba13ddfc0bd39a173b5ae29d2"
+    },
+    "lint": {
+      "status": "passed",
+      "scope": "new domain adapter/scripts/tests and three realignment helper scripts"
+    },
+    "package_smoke": {
+      "blender": {
+        "status": "passed",
+        "command": [
+          "/mnt/win2/kkokate/svcl-projects/vbvr-realignment/../VBVR-EvalKit-natural/.venv-natural/bin/python",
+          "run_domain_evaluation.py",
+          "--manifest",
+          "/mnt/win2/kkokate/svcl-projects/vbvr-realignment/outputs/evalkit-natural-adaptation-20261023/manifests/blender-r1/manifest.json",
+          "--predictions",
+          "/mnt/win2/kkokate/svcl-projects/vbvr-realignment/outputs/evalkit-natural-20261023/session-20261023/packaged-smoke/blender/predictions.jsonl",
+          "--output",
+          "/mnt/win2/kkokate/svcl-projects/vbvr-realignment/outputs/evalkit-natural-20261023/session-20261023/packaged-smoke/blender/run",
+          "--backend",
+          "natural",
+          "--workers",
+          "2"
+        ],
+        "manifest_sha256": "4f26e9a6c94b2347501e8ce84a1b3c82f5855c5e5f3b359fa2bea060d6f28508",
+        "predictions_sha256": "90f2b26e870c5608172d44f8d14ac7cd149b813941baaf8b5a233d875d991b27",
+        "result_sha256": "72ce77165a9319abed62ea8ecf843b4a40921fb9b69271948c9010c853425a54",
+        "baseline_sha256": "b7c529ab31f06d844030a44689769efa6745dbe41c50c9e67ec50370bdcb2ece",
+        "inventory": 500,
+        "status_counts": {
+          "scored": 5,
+          "missing_prediction": 493,
+          "invalid_video": 1,
+          "generation_failed": 1
+        },
+        "exact_self_matches": 5,
+        "families": [
+          "G-131",
+          "O-39",
+          "O-15",
+          "O-58",
+          "O-31"
+        ],
+        "model_generation_attempted": false
+      },
+      "photoreal": {
+        "status": "passed",
+        "command": [
+          "/mnt/win2/kkokate/svcl-projects/vbvr-realignment/../VBVR-EvalKit-natural/.venv-natural/bin/python",
+          "run_domain_evaluation.py",
+          "--manifest",
+          "/mnt/win2/kkokate/svcl-projects/vbvr-realignment/outputs/evalkit-natural-adaptation-20261023/manifests/photoreal-r15/manifest.json",
+          "--predictions",
+          "/mnt/win2/kkokate/svcl-projects/vbvr-realignment/outputs/evalkit-natural-20261023/session-20261023/packaged-smoke/photoreal/predictions.jsonl",
+          "--output",
+          "/mnt/win2/kkokate/svcl-projects/vbvr-realignment/outputs/evalkit-natural-20261023/session-20261023/packaged-smoke/photoreal/run",
+          "--backend",
+          "natural",
+          "--workers",
+          "2"
+        ],
+        "manifest_sha256": "0705174d6e1a76626efc096a6d3bd53f61109529645820c45491ac6ec25d0123",
+        "predictions_sha256": "c2588375ab538200db04312d5784060578e953b3d1239d57f1ea9faa48cee593",
+        "result_sha256": "b9f94d02997d946a03e831661d4a116415fc38d9198c653ae8db035bd7023e39",
+        "baseline_sha256": "836b01e7ad9ac787801d67e3d1cd3a3e8c9b2a74fd718f34212c99b0a536f0e5",
+        "inventory": 500,
+        "status_counts": {
+          "scored": 5,
+          "missing_prediction": 493,
+          "invalid_video": 1,
+          "generation_failed": 1
+        },
+        "exact_self_matches": 5,
+        "families": [
+          "G-131",
+          "O-39",
+          "O-15",
+          "O-58",
+          "O-31"
+        ],
+        "model_generation_attempted": false
+      }
+    },
+    "prior_smoke_harness_failure": {
+      "artifact": "packaged-smoke-system-python-failed",
+      "cause": "Harness resolved virtualenv Python symlink to system Python, which lacks NumPy",
+      "fix": "Preserve the absolute virtualenv entry point; both smokes rerun successfully"
+    },
+    "source_integrity": {
+      "files": 61,
+      "changed": [],
+      "all_run_sources_preserved": true
+    },
+    "final_source_delta": {
+      "changed_since_controls": [
+        "vbvr_domains/paired.py",
+        "vbvr_domains/predicates.py",
+        "vbvr_domains/streaming.py"
+      ],
+      "unchanged_evaluation_path": true,
+      "paired_and_streaming": "formatting_and_independent_import_order_only",
+      "predicates": "unqualified_unused_pilot: abstain_when_camera_uncalibrated"
+    },
+    "release_checksums": {
+      "command": "sha256sum --check --quiet SHA256SUMS",
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "preexisting_tracked_patch_preserved": true,
+    "model_generation_attempted": false,
+    "uploaded": false
+  },
+  "package": {
+    "schema_version": "vbvr-domain-worker-package/1",
+    "commit": "a80f12e240817677b12b3942052ed92cdf98e575",
+    "archive": "vbvr-domain-workers-a80f12e24081.tar.gz",
+    "archive_sha256": "7ae20e5c72df4befea7fbc2ee6ec0e2a493ad643491fac1436bfae047b77ec96",
+    "archive_bytes": 937876,
+    "scope": "Committed source and CPU package-version locks; no dataset or model weights",
+    "dependencies_bundled": false,
+    "container_built": false,
+    "uploaded": false,
+    "notes": [
+      "Install each backend's environment separately; locks are observed version pins.",
+      "This is not an offline wheelhouse or a claim of historical OCR/GPU parity.",
+      "Run CPU tests and worker --describe after unpacking before scoring."
+    ]
+  },
+  "paired_controls": {
+    "blender": {
+      "bootstrap": {
+        "confidence_level": 0.95,
+        "draws": 2000,
+        "intervals": {
+          "lower": [
+            -0.7934299000225623,
+            -0.7312775736017454
+          ],
+          "observed_family_macro": [
+            -0.7929856438010123,
+            -0.7310287116113569
+          ],
+          "observed_paired_mean": [
+            -0.7930669017295761,
+            -0.7309027373530275
+          ],
+          "upper": [
+            -0.7904025877371379,
+            -0.7270518800027335
+          ]
+        },
+        "method": "paired_family_cluster_percentile",
+        "seed": 0
+      },
+      "direction": "right_minus_left",
+      "inputs": {
+        "left": {
+          "path": "/mnt/win2/kkokate/svcl-projects/vbvr-realignment/outputs/evalkit-natural-20261023/session-20261023/runs/blender-self/results.json",
+          "sha256": "b7c529ab31f06d844030a44689769efa6745dbe41c50c9e67ec50370bdcb2ece"
+        },
+        "right": {
+          "path": "/mnt/win2/kkokate/svcl-projects/vbvr-realignment/outputs/evalkit-natural-20261023/session-20261023/runs/blender-frozen/results.json",
+          "sha256": "a5a75364b94ae31831d57259567fb3e8f8c731b1ae507f145be5bfba4eff8fb1"
+        }
+      },
+      "limitations": [
+        "No automatic causal or semantic cross-domain interpretation.",
+        "Observed means condition on resolved pairs; bounds retain all eligible pairs.",
+        "Family sampling uncertainty excludes annotation and measurement bias."
+      ],
+      "n_eligible_pairs": 500,
+      "n_excluded_pairs": 0,
+      "n_families": 100,
+      "n_inventory_pairs": 500,
+      "n_resolved_pairs": 499,
+      "point": {
+        "lower": -0.7636252407541815,
+        "observed_family_macro": -0.7631301166290769,
+        "observed_paired_mean": -0.7631515438418652,
+        "upper": -0.7596252407541815
+      },
+      "schema_version": "vbvr-paired-diagnostic/1",
+      "score_use": "diagnostic_only",
+      "semantic_contrast": null
+    },
+    "photoreal": {
+      "bootstrap": {
+        "confidence_level": 0.95,
+        "draws": 2000,
+        "intervals": {
+          "lower": [
+            -0.6757906932440192,
+            -0.6066701967821388
+          ],
+          "observed_family_macro": [
+            -0.6728158763688482,
+            -0.6049387193444883
+          ],
+          "observed_paired_mean": [
+            -0.6723986799069032,
+            -0.6036142630521976
+          ],
+          "upper": [
+            -0.6675050046836897,
+            -0.5806642127196427
+          ]
+        },
+        "method": "paired_family_cluster_percentile",
+        "seed": 0
+      },
+      "direction": "right_minus_left",
+      "inputs": {
+        "left": {
+          "path": "/mnt/win2/kkokate/svcl-projects/vbvr-realignment/outputs/evalkit-natural-20261023/session-20261023/runs/photoreal-self/results.json",
+          "sha256": "836b01e7ad9ac787801d67e3d1cd3a3e8c9b2a74fd718f34212c99b0a536f0e5"
+        },
+        "right": {
+          "path": "/mnt/win2/kkokate/svcl-projects/vbvr-realignment/outputs/evalkit-natural-20261023/session-20261023/runs/photoreal-frozen/results.json",
+          "sha256": "ca90c89769743b9fc9c23be9414562f6206362e29ba885a57170dc6f20919892"
+        }
+      },
+      "limitations": [
+        "No automatic causal or semantic cross-domain interpretation.",
+        "Observed means condition on resolved pairs; bounds retain all eligible pairs.",
+        "Family sampling uncertainty excludes annotation and measurement bias."
+      ],
+      "n_eligible_pairs": 500,
+      "n_excluded_pairs": 0,
+      "n_families": 100,
+      "n_inventory_pairs": 500,
+      "n_resolved_pairs": 496,
+      "point": {
+        "lower": -0.6411637031563449,
+        "observed_family_macro": -0.6392099937655658,
+        "observed_paired_mean": -0.6382698620527669,
+        "upper": -0.6251637031563448
+      },
+      "schema_version": "vbvr-paired-diagnostic/1",
+      "score_use": "diagnostic_only",
+      "semantic_contrast": null
+    }
+  },
+  "G0": true,
+  "G1_adapter_parity_in_recorded_environment": true,
+  "G2": true,
+  "semantic_validation": "not_established",
+  "G3": false,
+  "G4": false,
+  "model_generation_launched": false,
+  "release_changed": false,
+  "scoring_archive_sha256": "ac26917e6e6c034302b0d6a858e95abb8a4562a93ce83a15389926f5c6d96ac4"
+}

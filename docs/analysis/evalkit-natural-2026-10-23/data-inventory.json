@@ -1,0 +1,408 @@
+{
+  "schema": "vbvr-evalkit-adaptation-data-inventory/1",
+  "audit_date": "2026-10-23",
+  "status": "read_only_verified_inventory",
+  "source_release": {
+    "local_root": "outputs/vbvr-domain-transfer",
+    "hf_repo": "xvreason/VBVR-domain-transfer",
+    "requested_revision": "r1",
+    "resolved_commit": "8cc7fba02ab8a61d14b1a831e2d788a3d6231d24",
+    "private": true,
+    "hf_last_modified": "2026-10-16T07:30:26.000Z",
+    "url": "https://huggingface.co/datasets/xvreason/VBVR-domain-transfer/tree/8cc7fba02ab8a61d14b1a831e2d788a3d6231d24"
+  },
+  "source_provenance": {
+    "abstract": {
+      "repo": "Video-Reason/VBVR-Bench-Data",
+      "exact_source_commit": "not_resolved_in_this_audit",
+      "local_builder_input": "outputs/bench500/vbvr-bench",
+      "provenance_claim": "Release README states original video bytes are unchanged; not independently rehashed in this audit."
+    },
+    "blender": {
+      "repo": "xvreason/vbvr-natural-thinkgen",
+      "requested_revision": "prompts-r1",
+      "resolved_commit": "29325eacf0b10b821b638e69f71246e7e140b3b9",
+      "private": true,
+      "hf_last_modified": "2026-10-07T10:03:19.000Z",
+      "local_builder_input": "outputs/natural-reasoning-20261007/repo",
+      "earlier_media_source": "XVReason-VisualShift/vbvr_bench_visual_shift"
+    },
+    "photoreal": {
+      "prompt_source": "outputs/omni-photoreal/prompts-r15/prompts.jsonl",
+      "collector_source_counts": {
+        "restaged": 137,
+        "single-take": 238,
+        "codex": 18,
+        "per-step": 19,
+        "round11": 70,
+        "round11-steps": 18
+      },
+      "supersedes": "409-item xvreason/vbvr-natural-omni snapshot and omni-reasoning-r1 prompts",
+      "production_acceptance_is_semantic_eval_validation": false
+    },
+    "builder": "scripts/data/build_vbvr_domain_transfer.py",
+    "release_readme": "outputs/vbvr-domain-transfer/README.md"
+  },
+  "verified_metadata_files": {
+    "index.csv": {
+      "local_path": "outputs/vbvr-domain-transfer/index.csv",
+      "sha256": "660df2cafd50f86ea6743e705f5240971681ecf55dc5b64a8a399e66164ebade",
+      "bytes": 1084951,
+      "pinned_remote_bytes_match_local": true
+    },
+    "release.json": {
+      "local_path": "outputs/vbvr-domain-transfer/release.json",
+      "sha256": "6dcf26eb6367ecc06ef4d796948098c1934370b8f047e538945f6eecbd159e3b",
+      "bytes": 505,
+      "pinned_remote_bytes_match_local": true
+    },
+    "SHA256SUMS": {
+      "local_path": "outputs/vbvr-domain-transfer/SHA256SUMS",
+      "sha256": "28c7e97556e8b0e3a768ec82281392084e07c8eeb038e15fd7a79ec289a08b95",
+      "bytes": 1172081,
+      "pinned_remote_bytes_match_local": true
+    }
+  },
+  "inventory": {
+    "items": 500,
+    "unique_bench_ids": 500,
+    "families": 100,
+    "samples_per_family": {
+      "5": 100
+    },
+    "split_counts": {
+      "In-Domain_50": 250,
+      "Out-of-Domain_50": 250
+    },
+    "class_counts": {
+      "Pure_Reasoning": 220,
+      "Instruction_Following": 280
+    },
+    "split_class_counts": {
+      "In-Domain_50/Pure_Reasoning": 155,
+      "In-Domain_50/Instruction_Following": 95,
+      "Out-of-Domain_50/Pure_Reasoning": 65,
+      "Out-of-Domain_50/Instruction_Following": 185
+    },
+    "total_domain_video_paths": 1500,
+    "total_domain_first_frame_paths": 1500,
+    "local_regular_files": 7513,
+    "index_columns": [
+      "bench_id",
+      "split",
+      "class",
+      "family",
+      "task",
+      "sample",
+      "abstract_video",
+      "abstract_first_frame",
+      "abstract_final_frame",
+      "abstract_prompt",
+      "abstract_prompt_original",
+      "blender_video",
+      "blender_first_frame",
+      "blender_prompt",
+      "blender_prompt_original",
+      "blender_video_sha256",
+      "photoreal_video",
+      "photoreal_first_frame",
+      "photoreal_prompt",
+      "photoreal_video_sha256",
+      "photoreal_open_issue"
+    ],
+    "canonical_id_example": "In-Domain_50/G-131_select_next_figure_increasing_size_sequence_data-generator/00000",
+    "domain_path_layout": "<domain>/<class>/<task>/<sample>/",
+    "evalkit_path_layout_requires_split_mapping": true
+  },
+  "domains": {
+    "abstract": {
+      "items": 500,
+      "prompt_revisions": {
+        "prompts-r1": 500
+      },
+      "prompt_jsonl_rows": 500,
+      "videos_present": 500,
+      "first_frames_present": 500,
+      "final_frames_present": 500,
+      "upstream_metadata_json_present": 0,
+      "meta_json_present": 0,
+      "input_json_present": 0,
+      "prompt_file_csv_mismatches_after_strip": 0,
+      "multiline_prompt_cells": 10,
+      "prompt_manifest": "outputs/vbvr-domain-transfer/prompts/abstract.jsonl",
+      "media_metadata": {
+        "measurement_source": "Not remeasured in this audit; use source video inspection during implementation preflight."
+      }
+    },
+    "blender": {
+      "items": 500,
+      "prompt_revisions": {
+        "prompts-r1": 500
+      },
+      "prompt_jsonl_rows": 500,
+      "videos_present": 500,
+      "first_frames_present": 500,
+      "final_frames_present": 0,
+      "upstream_metadata_json_present": 0,
+      "meta_json_present": 500,
+      "input_json_present": 500,
+      "prompt_file_csv_mismatches_after_strip": 0,
+      "multiline_prompt_cells": 10,
+      "prompt_manifest": "outputs/vbvr-domain-transfer/prompts/blender.jsonl",
+      "media_metadata": {
+        "measurement_source": "Stored per-item meta.json properties; this audit did not re-decode videos.",
+        "dimensions": [
+          {
+            "width": 1024,
+            "height": 1024,
+            "items": 500
+          }
+        ],
+        "fps": [
+          {
+            "fps": 2.0,
+            "items": 5
+          },
+          {
+            "fps": 5.0,
+            "items": 5
+          },
+          {
+            "fps": 10.0,
+            "items": 299
+          },
+          {
+            "fps": 12.0,
+            "items": 5
+          },
+          {
+            "fps": 15.0,
+            "items": 45
+          },
+          {
+            "fps": 16.0,
+            "items": 11
+          },
+          {
+            "fps": 20.0,
+            "items": 10
+          },
+          {
+            "fps": 30.0,
+            "items": 120
+          }
+        ],
+        "frames": {
+          "min": 11,
+          "median": 50.0,
+          "max": 228
+        },
+        "duration_seconds": {
+          "min": 0.8333333333333334,
+          "median": 3.5,
+          "max": 15.2
+        },
+        "items_duration_above_seconds": {
+          "5": 123,
+          "8": 52,
+          "10": 10
+        }
+      }
+    },
+    "photoreal": {
+      "items": 500,
+      "prompt_revisions": {
+        "prompts-r15": 500
+      },
+      "prompt_jsonl_rows": 500,
+      "videos_present": 500,
+      "first_frames_present": 500,
+      "final_frames_present": 0,
+      "upstream_metadata_json_present": 0,
+      "meta_json_present": 500,
+      "input_json_present": 0,
+      "prompt_file_csv_mismatches_after_strip": 0,
+      "multiline_prompt_cells": 10,
+      "prompt_manifest": "outputs/vbvr-domain-transfer/prompts/photoreal.jsonl",
+      "media_metadata": {
+        "measurement_source": "Stored per-item meta.json properties; this audit did not re-decode videos.",
+        "dimensions": [
+          {
+            "width": 1280,
+            "height": 720,
+            "items": 500
+          }
+        ],
+        "fps": [
+          {
+            "fps": 24.0,
+            "items": 500
+          }
+        ],
+        "frames": {
+          "min": 96,
+          "median": 120.0,
+          "max": 654
+        },
+        "duration_seconds": {
+          "min": 4.0,
+          "median": 5.0,
+          "max": 27.25
+        },
+        "items_duration_above_seconds": {
+          "5": 199,
+          "8": 86,
+          "10": 24
+        }
+      }
+    }
+  },
+  "prompt_changes": {
+    "abstract_vs_original": 349,
+    "blender_vs_original": 500,
+    "photoreal_vs_blender_r1": 390
+  },
+  "r16": {
+    "present_in_staged_release": false,
+    "applied_edit_layers": [],
+    "expected_edit_layer_path": "outputs/vbvr-domain-transfer/prompts/revision-r16/edits.json",
+    "expected_edit_layer_exists": false,
+    "note": "r16 references in the earlier design draft are prospective; current verified prompt revisions are r1/r1/r15."
+  },
+  "photoreal_open_issues": {
+    "source": "outputs/vbvr-domain-transfer/prompts/revision-r15/open_issues.json",
+    "flagged_items": 27,
+    "family_count": 7,
+    "families": {
+      "O-2": {
+        "items": 5,
+        "kind": "changed_task_semantics",
+        "description": "Photoreal additive spotlight mixing replaces subtractive pigment mixing; rule and answer differ."
+      },
+      "O-15": {
+        "items": 5,
+        "kind": "missing_initial_condition",
+        "description": "Photoreal first frame has no initial-direction cue; revised prompt omits direction."
+      },
+      "G-54": {
+        "items": 5,
+        "kind": "solution_visible_in_input",
+        "description": "Clear tubes show the route before liquid flow."
+      },
+      "G-147": {
+        "items": 1,
+        "samples": [
+          "00003"
+        ],
+        "kind": "ambiguous_target",
+        "description": "Two items differ from the rest."
+      },
+      "O-36": {
+        "items": 4,
+        "samples": [
+          "00000",
+          "00001",
+          "00002",
+          "00003"
+        ],
+        "kind": "reference_process_conflict",
+        "description": "00000/00003 move boxes sequentially by hand; 00001/00002 pull the mat; prompt retains move-together requirement."
+      },
+      "O-6": {
+        "items": 2,
+        "samples": [
+          "00000",
+          "00002"
+        ],
+        "kind": "reference_process_conflict",
+        "description": "Reference rotates anticlockwise while prompt requires clockwise."
+      },
+      "O-61": {
+        "items": 5,
+        "kind": "changed_task_semantics",
+        "description": "Position-constrained sequence insertion becomes count-only apple growth."
+      }
+    },
+    "interpretation": "Flags remain visible; they do not automatically remove items or establish a valid matched-twin comparison."
+  },
+  "blender_prompt_review_flags": {
+    "source": "outputs/vbvr-domain-transfer/blender/**/meta.json -> prompt_revision.flags",
+    "flag_occurrences": {
+      "ambiguous_unfixed": 84,
+      "twin_differs": 39,
+      "render_issue": 114,
+      "kept_when_unsure": 75,
+      "source_false": 45,
+      "gt_extra_marks": 26,
+      "packet_flag_doubt": 6
+    },
+    "items_with_each_flag": {
+      "ambiguous_unfixed": 84,
+      "twin_differs": 39,
+      "render_issue": 107,
+      "kept_when_unsure": 65,
+      "source_false": 44,
+      "gt_extra_marks": 25,
+      "packet_flag_doubt": 6
+    },
+    "overlap_allowed": true
+  },
+  "recovered_state": {
+    "coordinate_space_field_counts": {
+      "normalized1024": 120,
+      "None": 380
+    },
+    "note": "None means missing/JSON-null field. Recovered Blender/abstract coordinates must not be assumed valid photoreal image coordinates; photoreal has no input.json."
+  },
+  "implementation_reuse": {
+    "safe_generation_manifest_and_receipts": "scripts/eval/omni_evalkit_wan_smoke.py",
+    "existing_dataset_loader": "src/think_gen/natural_evalkit/dataset.py",
+    "loader_gaps": [
+      "No direct domain-transfer index.csv support.",
+      "Manifest loader hardcodes domain=omni and does not load state_path/camera.",
+      "Old Omni contracts bind 409 items/97 families and old prompt revisions."
+    ],
+    "prompt_edit_layer_tool": "scripts/data/apply_domain_transfer_prompt_edits.py",
+    "historical_blender_battery": "docs/natural-evalkit.md (v12a: 83 VALIDATED / 17 WEAK / 0 BROKEN on Blender controls; not photoreal semantic validation)"
+  },
+  "verification_scope": {
+    "performed": [
+      "Resolved the two private Hugging Face revision tags read-only.",
+      "Downloaded pinned release.json, index.csv and SHA256SUMS and compared their complete bytes to the local bundle.",
+      "Counted all index rows/identities/families/splits and checked existence of all indexed video and first-frame paths.",
+      "Counted final-frame/state/metadata files.",
+      "Compared all 1500 prompt.txt files with corresponding CSV cells after stripping terminal whitespace.",
+      "Read per-item natural media metadata and derived dimensions, FPS, frame-count and duration summaries.",
+      "Read all prompt revision records, photoreal issue flags and Blender prompt-review flag metadata."
+    ],
+    "not_performed": [
+      "No full video SHA256 revalidation against SHA256SUMS.",
+      "No full video decode, visual task review or media-property reprobe.",
+      "No first-frame pixel comparison against decoded videos.",
+      "No regenerated prompts or dataset mutations.",
+      "No new semantic evaluator validation.",
+      "No exact original abstract source commit resolution."
+    ],
+    "remote_writes": false,
+    "dataset_writes": false
+  },
+  "prompt_byte_audit": {
+    "canonical_conditioning_source": "exact CSV field string encoded as UTF-8; preserve internal newlines",
+    "per_domain": {
+      "abstract": {
+        "exact_file_text_equals_csv": 0,
+        "terminal_newline_equivalent": 500
+      },
+      "blender": {
+        "exact_file_text_equals_csv": 0,
+        "terminal_newline_equivalent": 500
+      },
+      "photoreal": {
+        "exact_file_text_equals_csv": 0,
+        "terminal_newline_equivalent": 500
+      }
+    },
+    "method": "Read prompt.txt for every index row; compare text directly and after rstrip(chr(10)); all files differ from CSV only in terminal newlines.",
+    "hash_policy": "Keep source prompt file SHA-256 separate from canonical conditioning-string SHA-256."
+  }
+}
