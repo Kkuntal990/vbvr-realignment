@@ -511,6 +511,38 @@ cross-domain score is not evidence of unchanged semantics.
 
 ## Maintenance and verification record
 
+### October 23 executable semantic-pilot continuation
+
+For native-coordinate CPU extraction and abstention, a targeted Paper Lantern
+survey explored **156 unique papers** (discovery count, not full-paper reviews).
+Three primary abstracts were checked on October 23; no published gain was locally
+reproduced:
+
+- [From Reasoning Failures to Composable Video Spatial Intelligence,
+  arXiv:2610.01999v1](https://arxiv.org/abs/2610.01999v1), submitted October 1, 2026:
+  separates perception, missing context, measurement choice and coordinate-frame
+  failures under typed spatial contracts. This supports recording native geometry
+  and observation provenance separately from predicates. Paper Lantern discovery.
+- [Confidence-Aware Tool Orchestration for Robust Video Understanding,
+  arXiv:2606.26904v1](https://arxiv.org/abs/2606.26904v1), submitted June 25, 2026:
+  combines temporally grounded tool evidence with calibrated reliability and a
+  training objective. Its gains do not establish that our HSV/template margins
+  are calibrated probabilities. Paper Lantern discovery; abstract-level evidence.
+- [Learning Conformal Abstention Policies for Adaptive Risk Management in Large
+  Language and Vision-Language Models, arXiv:2502.06884v1](https://arxiv.org/abs/2502.06884v1),
+  submitted February 8, 2025: learns adaptive abstention policies with reinforcement
+  learning and conformal prediction. Three development clips per family do not
+  reproduce its statistical guarantees. Paper Lantern discovery; abstract checked.
+
+Local decision: use explicit native first-frame annotations, bounded dense CPU
+tracking and narrow task predicates as experimental pilots. Record heuristic
+thresholds, camera/identity/occlusion failures and unsupported obligations. Heavy
+segmentation/reconstruction tools and conformal guarantees are not assumed CPU-cheap
+or adopted without measurements. Reference similarity remains the unchanged
+diagnostic baseline. Independent AI reviews are candidate judgments; the owner is
+arranging two human reviewers. Preserve original development/held-out receipts and
+label any post-test repair as development-exposed, requiring new qualification data.
+
 ### October 23 continuation: event evidence and recovered topic reports
 
 The complete saved judge/perception/model/domain-shift reports and their skeptical
