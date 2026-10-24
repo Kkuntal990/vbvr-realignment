@@ -28,8 +28,9 @@ At the owner-reported global batch size 32, these steps represent 50,016, 200,06
 and 200,000 examples respectively. This arithmetic does not verify the training
 sampler, epochs, gradient accumulation or unique-example count. Both revised runs
 start at available step 3125 (100,000 examples); **do not relabel it as 50K**.
-Keep those two requested cells pending unless the owner provides their 50K paths
-or explicitly chooses a separately labeled 100K condition.
+**Owner decision received:** keep both revised 50K cells pending and evaluate the
+14 available configurations. No 100K substitution is included. This resolves campaign
+membership; the separate training-config and smoke-budget decisions remain pending.
 
 Wan requires matching **high_noise and low_noise** adapters for every cell.
 LTX requires the corresponding **train** adapter. The checkpoint repository has
@@ -63,6 +64,14 @@ inside that canvas. This is a declared resolution-limited diagnostic condition;
 small labels may become unreadable and must be inspected in the pilot. Do not crop
 the first frame or distort its aspect. Native-aspect or higher-resolution runs are
 separate conditions if the pilot exposes unreadable cues.
+
+Keep the raw model video. For diagnostic scoring, a separately hashed evaluation
+view removes **only the declared padding** and restores the original content aspect;
+record the inverse transform and inspect first-frame alignment. Otherwise the old
+square-resizing scorer would compare a letterboxed prediction with a differently
+distorted reference. Preserve raw and derived hashes and report content generated in
+the padding separately. This view preparation must be tested during the smoke before
+using its scores; it is not a change to the frozen legacy scoring formula.
 
 **Duration policy:** propose a reference-duration-matched run at an explicitly fixed,
 training-compatible FPS, rounding upward to each adapter's verified temporal quantum.

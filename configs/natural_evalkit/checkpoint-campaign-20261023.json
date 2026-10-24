@@ -47,7 +47,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "Wan2.2-I2V-A14B",
@@ -79,7 +80,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "Wan2.2-I2V-A14B",
@@ -93,7 +95,8 @@
       "missing_paths": [
         "Wan2.2-I2V-A14B/vbvr-revised/209f_384x384_multinode/lora/high_noise/step-1563.safetensors",
         "Wan2.2-I2V-A14B/vbvr-revised/209f_384x384_multinode/lora/low_noise/step-1563.safetensors"
-      ]
+      ],
+      "included_in_active_campaign": false
     },
     {
       "model": "Wan2.2-I2V-A14B",
@@ -125,7 +128,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "Wan2.2-I2V-A14B",
@@ -157,7 +161,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "Wan2.2-I2V-A14B",
@@ -189,7 +194,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "Wan2.2-I2V-A14B",
@@ -221,7 +227,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "Wan2.2-I2V-A14B",
@@ -253,7 +260,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "LTX2.3-I2V",
@@ -275,7 +283,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "LTX2.3-I2V",
@@ -297,7 +306,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "LTX2.3-I2V",
@@ -310,7 +320,8 @@
       "artifacts": [],
       "missing_paths": [
         "LTX2.3-I2V/vbvr-revised/209f_384x384_multinode/lora/train/step-1563.safetensors"
-      ]
+      ],
+      "included_in_active_campaign": false
     },
     {
       "model": "LTX2.3-I2V",
@@ -332,7 +343,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "LTX2.3-I2V",
@@ -354,7 +366,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "LTX2.3-I2V",
@@ -376,7 +389,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "LTX2.3-I2V",
@@ -398,7 +412,8 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     },
     {
       "model": "LTX2.3-I2V",
@@ -420,15 +435,23 @@
           }
         }
       ],
-      "missing_paths": []
+      "missing_paths": [],
+      "included_in_active_campaign": true
     }
   ],
   "available_configurations": 14,
   "requested_configurations": 16,
   "planned_videos_available": 21000,
   "planned_videos_requested": 24000,
-  "missing_policy": "pending owner response; no substitution",
+  "missing_policy": "owner confirmed: leave the two revised 50K cells pending; run the 14 available configurations",
   "base_model_revision": null,
   "diffsynth_revision": null,
-  "generation_status": "not launched"
+  "generation_status": "not launched",
+  "owner_selection": {
+    "decision": "Evaluate the 14 available configurations; keep both revised 50K cells pending",
+    "generation_budget_approval": "not_yet_given",
+    "active_configurations": 14,
+    "pending_configurations": 2,
+    "active_outputs_per_draw": 21000
+  }
 }
