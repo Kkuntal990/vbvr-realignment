@@ -1,0 +1,434 @@
+{
+  "schema_version": 1,
+  "repository": "xvreason/video-reasoning-generalization-diffsyn",
+  "revision": "1899fc75d6a5c6649a156d1d7da8edfa9be3c890",
+  "checked_at": "2026-10-23",
+  "scope": "Owner-selected checkpoint campaign; not permission to launch generation",
+  "domains": [
+    "abstract",
+    "blender",
+    "photoreal"
+  ],
+  "items_per_domain": 500,
+  "draws_per_item": 1,
+  "prompt_revisions": {
+    "abstract": "prompts-r1",
+    "blender": "prompts-r1",
+    "photoreal": "prompts-r15"
+  },
+  "configurations": [
+    {
+      "model": "Wan2.2-I2V-A14B",
+      "variant": "vbvr",
+      "target_training_examples": 50000,
+      "global_batch_size_owner_reported": 32,
+      "step": 1563,
+      "computed_examples": 50016,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr/209f_384x384_multinode/lora/high_noise/step-1563.safetensors",
+          "size": 306801576,
+          "blob_id": "0f541f549fe2e311517822994ad61d996e1e564f",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "5be15c1139fecbc4d22a30974aee116a9fb8bc89058cc74336a6557c30a433ae",
+            "pointer_size": 134
+          }
+        },
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr/209f_384x384_multinode/lora/low_noise/step-1563.safetensors",
+          "size": 306801576,
+          "blob_id": "a19a3afa82e9bf5821f75a1bf195a5b8bb62d6e4",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "4667a929efd12a5299e02ecc4deeba6fb2204dec4d214b7d30904a63d3622b51",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "Wan2.2-I2V-A14B",
+      "variant": "vbvr",
+      "target_training_examples": 200000,
+      "global_batch_size_owner_reported": 32,
+      "step": 6252,
+      "computed_examples": 200064,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr/209f_384x384_multinode/lora/high_noise/step-6252.safetensors",
+          "size": 306801576,
+          "blob_id": "ac3a438fb8efe4d9017e6d550b6ea36b7f439069",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "334cbf883a9b09eb41f9c319aa6c4effea160c12c286ec51e58e0133b4c6791d",
+            "pointer_size": 134
+          }
+        },
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr/209f_384x384_multinode/lora/low_noise/step-6252.safetensors",
+          "size": 306801576,
+          "blob_id": "cc116dfde63b7debed27fbd7ec591efbfec41aca",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "724a32269824d7e0dc1619080029c0faa8fe349a7454dbb09db1e819c1af5bd1",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "Wan2.2-I2V-A14B",
+      "variant": "vbvr-revised",
+      "target_training_examples": 50000,
+      "global_batch_size_owner_reported": 32,
+      "step": 1563,
+      "computed_examples": 50016,
+      "status": "missing_checkpoint",
+      "artifacts": [],
+      "missing_paths": [
+        "Wan2.2-I2V-A14B/vbvr-revised/209f_384x384_multinode/lora/high_noise/step-1563.safetensors",
+        "Wan2.2-I2V-A14B/vbvr-revised/209f_384x384_multinode/lora/low_noise/step-1563.safetensors"
+      ]
+    },
+    {
+      "model": "Wan2.2-I2V-A14B",
+      "variant": "vbvr-revised",
+      "target_training_examples": 200000,
+      "global_batch_size_owner_reported": 32,
+      "step": 6250,
+      "computed_examples": 200000,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr-revised/209f_384x384_multinode/lora/high_noise/step-6250.safetensors",
+          "size": 306801576,
+          "blob_id": "9154c011b5ae677ff9cbbc51e7eaabf712279028",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "abda3ddffc74720c5ef12e4b8fa2018109e263bbb1cc9c1e925dfe2a34bb58ff",
+            "pointer_size": 134
+          }
+        },
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr-revised/209f_384x384_multinode/lora/low_noise/step-6250.safetensors",
+          "size": 306801576,
+          "blob_id": "b85ab494eaa715b00b1e7849474d6eff983ff54d",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "65239d935877c285cc50763f9fc7d7e05701873925a2d05834be8c2f8e263398",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "Wan2.2-I2V-A14B",
+      "variant": "vbvr-inst",
+      "target_training_examples": 50000,
+      "global_batch_size_owner_reported": 32,
+      "step": 1563,
+      "computed_examples": 50016,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr-inst/209f_384x384_multinode/lora/high_noise/step-1563.safetensors",
+          "size": 306801576,
+          "blob_id": "51da6127fe2cc2db338ed05976ad7ebe076746d8",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "fe40c89d7691616d02b98ef714c2c47cd0b6981f8d6b7383091999217754cc89",
+            "pointer_size": 134
+          }
+        },
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr-inst/209f_384x384_multinode/lora/low_noise/step-1563.safetensors",
+          "size": 306801576,
+          "blob_id": "92f988ef8922ad111e677f343b752fc8fab73ca4",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "bd1ac7ba7dd8d7802b3203f8a6d105aa96005d914f3e1fe2200cc148e0c251e3",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "Wan2.2-I2V-A14B",
+      "variant": "vbvr-inst",
+      "target_training_examples": 200000,
+      "global_batch_size_owner_reported": 32,
+      "step": 6252,
+      "computed_examples": 200064,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr-inst/209f_384x384_multinode/lora/high_noise/step-6252.safetensors",
+          "size": 306801576,
+          "blob_id": "d400f8f0af4d430404592111fda2ee41e204a4f8",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "ff2992342497fb87a64a84d9e477b021058d213b54483a72d4cb0d67d028fd7b",
+            "pointer_size": 134
+          }
+        },
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr-inst/209f_384x384_multinode/lora/low_noise/step-6252.safetensors",
+          "size": 306801576,
+          "blob_id": "066def1d6c2382142c7b4a4d2d892e2c4dbc0db6",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "fd01aa0734097080f35f789c6dc22bdf668ea85378bf7cfd78fa530fee187016",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "Wan2.2-I2V-A14B",
+      "variant": "vbvr-reason-only",
+      "target_training_examples": 50000,
+      "global_batch_size_owner_reported": 32,
+      "step": 1563,
+      "computed_examples": 50016,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr-reason-only/209f_384x384_multinode/lora/high_noise/step-1563.safetensors",
+          "size": 306801576,
+          "blob_id": "419be29276d0362ba75f245ce77026bfd3a30fd6",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "ee0ca1bc1c54340e5fa41e859ac2d55daf5c63c3900c63ed3925b3e05bb3c677",
+            "pointer_size": 134
+          }
+        },
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr-reason-only/209f_384x384_multinode/lora/low_noise/step-1563.safetensors",
+          "size": 306801576,
+          "blob_id": "cdf254a247aa4a2c6b985e9c0fa9e4fa3495e670",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "789439de12c0b0174a4df18e6135ef41d9c6221c0c18c7d76a870b378b2ac1de",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "Wan2.2-I2V-A14B",
+      "variant": "vbvr-reason-only",
+      "target_training_examples": 200000,
+      "global_batch_size_owner_reported": 32,
+      "step": 6252,
+      "computed_examples": 200064,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr-reason-only/209f_384x384_multinode/lora/high_noise/step-6252.safetensors",
+          "size": 306801576,
+          "blob_id": "486542161914372b2b1e2be1dcd69a8c5ee7fb9a",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "4a4c2f40deb78ca519d9369309637551aa117804a479919f3c59da3037c211ab",
+            "pointer_size": 134
+          }
+        },
+        {
+          "path": "Wan2.2-I2V-A14B/vbvr-reason-only/209f_384x384_multinode/lora/low_noise/step-6252.safetensors",
+          "size": 306801576,
+          "blob_id": "da8122adfc3c44baca49cc67c816b27a0e36873f",
+          "lfs": {
+            "size": 306801576,
+            "sha256": "156a7acbc67057de012b5942b284cca301b28ba37b48c6dfc55216b264cc3585",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "LTX2.3-I2V",
+      "variant": "vbvr",
+      "target_training_examples": 50000,
+      "global_batch_size_owner_reported": 32,
+      "step": 1563,
+      "computed_examples": 50016,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "LTX2.3-I2V/vbvr/209f_384x384_multinode/lora/train/step-1563.safetensors",
+          "size": 428132264,
+          "blob_id": "44728439509da5ca30c5983836b12152f18f2478",
+          "lfs": {
+            "size": 428132264,
+            "sha256": "04c192aabbbc91072ceb8ee00186b3806921d04ffea8092b682fd916d6efdd58",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "LTX2.3-I2V",
+      "variant": "vbvr",
+      "target_training_examples": 200000,
+      "global_batch_size_owner_reported": 32,
+      "step": 6252,
+      "computed_examples": 200064,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "LTX2.3-I2V/vbvr/209f_384x384_multinode/lora/train/step-6252.safetensors",
+          "size": 428132264,
+          "blob_id": "94acdca172c0d58a5d476a7b8f781f2d545a3730",
+          "lfs": {
+            "size": 428132264,
+            "sha256": "07be25d03584a53cfeeabd0dd29fd53c443976f8946bfa3f3049ba52008b59aa",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "LTX2.3-I2V",
+      "variant": "vbvr-revised",
+      "target_training_examples": 50000,
+      "global_batch_size_owner_reported": 32,
+      "step": 1563,
+      "computed_examples": 50016,
+      "status": "missing_checkpoint",
+      "artifacts": [],
+      "missing_paths": [
+        "LTX2.3-I2V/vbvr-revised/209f_384x384_multinode/lora/train/step-1563.safetensors"
+      ]
+    },
+    {
+      "model": "LTX2.3-I2V",
+      "variant": "vbvr-revised",
+      "target_training_examples": 200000,
+      "global_batch_size_owner_reported": 32,
+      "step": 6250,
+      "computed_examples": 200000,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "LTX2.3-I2V/vbvr-revised/209f_384x384_multinode/lora/train/step-6250.safetensors",
+          "size": 428132264,
+          "blob_id": "9366bb2baf5651cd512e25f889413f435c627c92",
+          "lfs": {
+            "size": 428132264,
+            "sha256": "8abacfe97a0adb97d97b998549206fa259e580d3298acfaae1bf83636b0253d7",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "LTX2.3-I2V",
+      "variant": "vbvr-inst",
+      "target_training_examples": 50000,
+      "global_batch_size_owner_reported": 32,
+      "step": 1563,
+      "computed_examples": 50016,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "LTX2.3-I2V/vbvr-inst/209f_384x384_multinode/lora/train/step-1563.safetensors",
+          "size": 428132264,
+          "blob_id": "671181530884dc022eafdec9d2be03fca94b4a25",
+          "lfs": {
+            "size": 428132264,
+            "sha256": "8464c182ccfa80882ed08ef6df5553181ca6444cbea3b27d754badd19e639219",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "LTX2.3-I2V",
+      "variant": "vbvr-inst",
+      "target_training_examples": 200000,
+      "global_batch_size_owner_reported": 32,
+      "step": 6252,
+      "computed_examples": 200064,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "LTX2.3-I2V/vbvr-inst/209f_384x384_multinode/lora/train/step-6252.safetensors",
+          "size": 428132264,
+          "blob_id": "08be00a433f5a6c7b9c6f695003c03b31be8f30d",
+          "lfs": {
+            "size": 428132264,
+            "sha256": "50bee6f12bf26f4c6c14a33969eed436785f7763e8461a560e51fa4e336a28e1",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "LTX2.3-I2V",
+      "variant": "vbvr-reason-only",
+      "target_training_examples": 50000,
+      "global_batch_size_owner_reported": 32,
+      "step": 1563,
+      "computed_examples": 50016,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "LTX2.3-I2V/vbvr-reason-only/209f_384x384_multinode/lora/train/step-1563.safetensors",
+          "size": 428132264,
+          "blob_id": "707f1efbf2ae8c2c68977c52f0f1c2131ffbf502",
+          "lfs": {
+            "size": 428132264,
+            "sha256": "6876b2d205dc6208f0c786d4f020a5d5350a03071a7e433ef3a58b72f509c00d",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    },
+    {
+      "model": "LTX2.3-I2V",
+      "variant": "vbvr-reason-only",
+      "target_training_examples": 200000,
+      "global_batch_size_owner_reported": 32,
+      "step": 6252,
+      "computed_examples": 200064,
+      "status": "available",
+      "artifacts": [
+        {
+          "path": "LTX2.3-I2V/vbvr-reason-only/209f_384x384_multinode/lora/train/step-6252.safetensors",
+          "size": 428132264,
+          "blob_id": "be9f307f727763bc15c5f65b2b5951103a7e5b65",
+          "lfs": {
+            "size": 428132264,
+            "sha256": "08d1484d528166097fe63780366f141e6eb7aa2c9483ce685d0c6090392869fc",
+            "pointer_size": 134
+          }
+        }
+      ],
+      "missing_paths": []
+    }
+  ],
+  "available_configurations": 14,
+  "requested_configurations": 16,
+  "planned_videos_available": 21000,
+  "planned_videos_requested": 24000,
+  "missing_policy": "pending owner response; no substitution",
+  "base_model_revision": null,
+  "diffsynth_revision": null,
+  "generation_status": "not launched"
+}
