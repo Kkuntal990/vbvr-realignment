@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "illustrative_not_observed_benchmark_results": true,
+  "zero_error_binomial": {
+    "formula": "one_sided_upper = 1 - alpha ** (1 / n)",
+    "alpha": 0.05,
+    "confidence": 0.95,
+    "assumptions": [
+      "independent Bernoulli draws",
+      "zero observed errors",
+      "fixed n",
+      "single bound, not simultaneous across strata"
+    ],
+    "examples": [
+      {
+        "n_independent_negatives": 2,
+        "errors": 0,
+        "upper_false_pass_probability": 0.7763932022500211
+      },
+      {
+        "n_independent_negatives": 5,
+        "errors": 0,
+        "upper_false_pass_probability": 0.4507197283469412
+      },
+      {
+        "n_independent_negatives": 10,
+        "errors": 0,
+        "upper_false_pass_probability": 0.2588655508930523
+      },
+      {
+        "n_independent_negatives": 25,
+        "errors": 0,
+        "upper_false_pass_probability": 0.11292814500684323
+      },
+      {
+        "n_independent_negatives": 50,
+        "errors": 0,
+        "upper_false_pass_probability": 0.058155079116972264
+      },
+      {
+        "n_independent_negatives": 59,
+        "errors": 0,
+        "upper_false_pass_probability": 0.049507609888227
+      }
+    ],
+    "minimum_zero_error_n_for_upper_below_0_05": 59
+  },
+  "fixed_denominator_uncertainty": {
+    "formula": "mean_width = unresolved_count / eligible_count",
+    "eligible_count": 500,
+    "unresolved_count": 10,
+    "single_model_mean_width": 0.02,
+    "two_model_difference_width_if_unconstrained": 0.04,
+    "assumptions": [
+      "scores between zero and one",
+      "every other score fixed",
+      "same frozen eligible population and weights",
+      "independent extrema give a conservative difference range",
+      "not a bound for changes to shared scoring rules"
+    ]
+  }
+}

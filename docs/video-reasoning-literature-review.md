@@ -588,3 +588,52 @@ relevance. State whether any local experiment reproduced the claim. Keep new
 leaderboard numbers out unless their dataset, metric, split, and protocol are
 explicit. If an existing link now serves a revised paper, verify the relevant
 claim in the new version before treating the old summary as current.
+
+
+## Targeted update — reviewer and evaluator bias, 2026-10-26
+
+The [bias audit](analysis/evalkit-natural-2026-10-26/reviewer-bias-audit.md)
+rechecks the human-validation design without replacing WP0–WP7. It adds §5.1 to
+[the plan](evalkit-natural-adaptation-plan.md). This is methodology research and
+source inspection, not a new evaluator-accuracy experiment. No human labels or
+model ranking were available; local bias magnitude remains unknown.
+
+Primary evidence checked:
+
+- [Plank, EMNLP 2022](https://aclanthology.org/2022.emnlp-main.731/) distinguishes
+  mistakes from plausible label variation. Keep individual judgments and explicit
+  ambiguity; an NLP position paper does not quantify video-review error.
+- [T2VHE, arXiv:2406.08845v3](https://arxiv.org/html/2406.08845v3) supplies explicit
+  criteria, reviewer training and agreement measurement. Its quality/preference
+  endpoint does not replace procedural task correctness.
+- [GenEval 2, arXiv:2512.16853v1](https://arxiv.org/html/2512.16853v1) reports
+  generator-dependent drift in an automatic image evaluator. Audit natural-domain
+  perception across the actual generated-output scope instead of assuming one
+  successful calibration covers new models.
+- [Stutz et al., arXiv:2307.02191v2](https://arxiv.org/abs/2307.02191v2) explicitly
+  propagates uncertain expert labels into evaluation. Adopt the uncertainty
+  principle; do not transfer dermatology effect sizes or fit a latent label model
+  to two sparse reviewers. **Paper Lantern discovery; primary abstract verified.**
+- [Sparse overlap, arXiv:2609.31857v2](https://arxiv.org/abs/2609.31857v2) and
+  [correlated judge panels, arXiv:2605.29800](https://arxiv.org/abs/2605.29800)
+  motivate deliberate overlapping audits and caution about AI consensus. Their
+  quantitative requirements are not universal or validated for our videos.
+  **Paper Lantern discovery; primary abstracts verified.**
+- [Agreement Without Alignment, arXiv:2610.13303v1](https://arxiv.org/html/2610.13303v1),
+  a recent preprint, separates improved judge consensus from human alignment.
+  Do not optimize rubric agreement and call that correctness validation.
+
+Inspected pinned sources from VBVR-EvalKit, GenEval, GenEval2, VBench and
+T2V-CompBench. The latter explicitly drops missing generations from averages;
+retain our stronger fixed-inventory policy. Predicates, detector thresholds and
+atomic questions are useful engineering patterns, not certificates of unbiased
+measurement. The audit records source paths, revisions, SHA-256 hashes and transfer
+limitations in its adjacent `source-audit.json`; no external scorer was executed.
+
+Paper Lantern reported 113 papers explored for the approach survey and 246 for the
+comparison; these are discovery counts, not individually read papers or a combined
+unique count. Its suggestions of zero-label qualification, universal sample counts,
+or automatic bias correction were not adopted. Raw responses are preserved in
+`outputs/evalkit-natural-bias-audit-20261026/`. Remaining work is implementation of
+raw-label/agreement reporting, fresh validation sampling, and common-profile score
+sensitivity. The ten-item quick review remains development triage only.

@@ -16,3 +16,17 @@ Give reviewer A only [packet A](reviewer-A.md) and [form A](reviewer-A.json). Gi
 Label choices: problem `valid / invalid / ambiguous / unobservable`; reference `correct / incorrect / unobservable / invalid_problem`; equivalence `equivalent / changed_contract / changed_instance / ambiguous / unobservable`; criteria `satisfied / violated / unobservable / not_applicable`. Use the exact prompt to decide applicability. Source geometry, object size and event timing must be measured in each natural domain rather than imported from abstract or Blender coordinates.
 
 These forms assess references and task equivalence. They do not replace independent labels for generated/counterfactual controls, perception-trace validation, development/held-out separation, or later semantic qualification. Completing the reference forms alone does not certify G3.
+
+## Protocol clarification — 2026-10-26
+
+The [reviewer-bias audit](../../../evalkit-natural-2026-10-26/reviewer-bias-audit.md)
+adds disagreement and score-sensitivity requirements to the plan. All current pilot
+references are development-exposed. Their review can improve the task contract and
+identify problems, but cannot establish held-out extractor accuracy.
+
+The local browser's ten-item quick pass is a convenience sample for initial triage.
+It is not a completed 50-item packet or a representative accuracy/agreement study.
+The same person completing both packets does not supply two independent reviewers.
+Preserve independent first-pass labels, prior exposure, uncertainties and evidence;
+third-person adjudication need not force a binary answer. Fresh validation and a
+separate probability-sampling design remain to be prepared before G3 claims.

@@ -416,6 +416,63 @@ predeclared after the calibration pilot and before testing; five clips cannot ju
 precise family-level accuracy claims. A VLM judge must pass the same independent test,
 with model/rubric/frame-policy versions and repeated-call variability recorded.
 
+### 5.1 Reviewer and measurement bias amendment — 2026-10-26
+
+The [reviewer-bias audit](analysis/evalkit-natural-2026-10-26/reviewer-bias-audit.md)
+adds validation requirements within WP4, WP5 and WP7. It does not replace this
+plan, change score weights, or qualify the current pilots. Implementation of these
+additions is pending. Human reference votes are not inputs to current diagnostic
+scores; their main influence is through future contracts, eligibility and validation.
+
+1. **Freeze observable criteria.** Bind each supported family/domain to exact task
+   instructions, allowed alternatives, applicability, measurement tolerances and
+   evidence requirements before viewing confirmatory model results. Reference
+   correctness and input validity remain separate. A bad reference is not grounds
+   to remove a valid task when correctness can be established independently of it.
+2. **Preserve independent judgments.** Train reviewers on development examples;
+   freeze instructions before independent validation. Hide model identity, scorer
+   output and other reviews; record exposure where blinding is imperfect. Assess
+   the natural case before the abstract comparator. Keep raw labels and evidence
+   after adjudication. Distinguish factual corrections, measurement disagreement,
+   ambiguous rules and unobservability; do not force consensus on unresolved cases.
+3. **Measure agreement without treating it as truth.** Report paired label tables,
+   raw agreement, category frequencies, unobservable rates and nominal Krippendorff
+   alpha, with counts and uncertainty where support permits. Separate correctness
+   from applicability/observability and report sparse strata honestly. No universal
+   agreement cutoff replaces independent instrument validation.
+4. **Use fresh, appropriately sampled evidence.** Current pilot references and their
+   transformations are development-exposed. Hold out independent source items,
+   keeping paired domains and derived controls in the same partition. The browser's
+   ten-item convenience quick pass is triage only. Keep a stratified probability
+   audit separate from the targeted debugging queue; retain sampling probabilities
+   and weights. Synthetic challenge accuracy is not real-output error prevalence.
+5. **Qualify uncertainty and coverage, not just point accuracy.** Before testing,
+   declare acceptable errors, independent sample sizes, confidence criteria, coverage
+   and claimed family/domain/model scope. The current `.95` screen thresholds and
+   descriptive Wilson intervals do not establish G3. Zero errors in five independent
+   negatives permits a 45.1% one-sided 95% binomial upper error bound. Use fixed-size
+   testing or a prespecified sequential rule; narrow claims when evidence is sparse.
+   After model generation is separately authorized, check differential instrument
+   errors and abstentions across the claimed model/checkpoint scope without tuning
+   on the confirmatory comparison. A failed audit requires an unsupported verdict
+   or a new scorer version and new held-out validation.
+6. **Report sensitivity alongside scores.** Preserve the frozen inventory, eligibility
+   and weighting. Apply each prespecified defensible label/specification profile to
+   every model; shared rules must remain coherent across items. Report paired score
+   ranges and any ranking reversals, retaining unresolved items in bounds. A changed
+   family rule requires rescoring that scope. Keep judgment/measurement sensitivity
+   distinct from family-bootstrap sampling intervals. Withhold definitive ordering
+   when plausible profiles reverse it; predeclare multiplicity handling for winner
+   claims. Post-test ambiguity cannot justify choosing a favorable profile.
+
+These requirements are informed by explicit video annotation protocols
+([T2VHE](https://arxiv.org/html/2406.08845v3)), evidence of generator-dependent
+evaluator drift ([GenEval 2](https://arxiv.org/html/2512.16853v1)), and uncertainty
+propagation under disputed labels
+([arXiv:2307.02191v2](https://arxiv.org/abs/2307.02191v2) — Paper Lantern).
+The linked audit distinguishes direct evidence from cross-domain inference. Neither
+latent reviewer weighting nor an AI majority is adopted as a substitute for validation.
+
 ## 6. Detailed execution todos
 
 ### WP0 Freeze scope and source snapshots
@@ -492,6 +549,8 @@ Depends on WP2. This is the first useful integration milestone.
 
 ### WP4 Freeze semantic and prompt contracts
 
+- [ ] Apply §5.1: version criterion cards, reviewer exposure/independence records and
+  raw/adjudicated label provenance; retain uncertainty and alternative interpretations.
 - [ ] Audit all family prompts against source task and first-frame information; prioritize
   the 27 recorded issue items. Record exact instructions, required cues and goal.
 - [ ] Create family semantic specs and domain mappings; distinguish endpoint-only from
@@ -508,6 +567,9 @@ Depends on WP1; can run alongside WP2–WP3.
 
 ### WP5 Validate and improve semantic scorers
 
+- [ ] Apply §5.1: prepare fresh source-item-disjoint validation, separate probability
+  audits from targeted debugging, and predeclare risk/sample/coverage requirements.
+  Add agreement and human-versus-instrument reports by the supported scope.
 - [ ] Pilot one or more families from each priority group with explicit perception and
   predicate interfaces; reuse verification helpers only within their supported scope.
 - [ ] Add bounded-memory decode and aspect-preserving geometry as a new preprocessing
@@ -542,6 +604,8 @@ Depends on WP1–WP3; benchmark claims also depend on WP5.
 
 ### WP7 Reproducible execution and final review
 
+- [ ] Apply §5.1: report common-profile score sensitivity and paired ranking stability
+  separately from sampling intervals, with fixed eligibility and model-specific coverage.
 - [ ] Package pinned CPU scoring workers; stage into a new versioned PVC directory,
   never overwrite another session's source. Keep separate per-backend environments.
 - [ ] If cluster execution is used, follow namespace `svcl-self-improve`, no tolerations,

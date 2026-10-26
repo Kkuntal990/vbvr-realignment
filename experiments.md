@@ -287,3 +287,26 @@ Validation: 181 CPU tests passed, one unavailable dataset-snapshot test skipped;
 After these engineering smokes, inspected all 21 requested adapter headers across 14 available configurations: factor dimension 32/BF16, 400 A/B pairs per Wan expert and 1,152 per LTX adapter. LTX includes audio and cross-modal factors. Only 3,496,136 header bytes read; zero tensor payload. Squashed HF history and bounded local searches did not recover exact base revisions, trainer commit, alpha/scaling or training FPS. Older local batch-4 A14B recipes are different runs and were not substituted. Both missing revised 50K configurations remain pending; the ten-clip/six-GPU-hour proposal is not launched or approved.
 
 Results: `docs/analysis/evalkit-natural-2026-10-23/semantic-pilots/results.md`; human packets in its `human-review/` directory; forensics in `checkpoint-forensics.md` beside the model proposal. Artifacts: `outputs/evalkit-natural-20261023/semantic-continuation/`. No push, upload, release edit or model generation occurred.
+
+
+## 2026-10-26 — Reviewer and evaluator bias methodology audit
+
+Re-read the retained WP0–WP7 plan, human reference workflow, native semantic pilot
+results and `semantic_validation.py`. Researched primary annotation/uncertainty
+literature with Paper Lantern and inspected five pinned evaluation repositories.
+Saved the findings and provenance in
+`docs/analysis/evalkit-natural-2026-10-26/reviewer-bias-audit.md` and adjacent JSONs.
+
+Added plan §5.1 and targeted WP4/WP5/WP7 requirements: preserve independent labels
+and defensible disagreement, measure agreement separately from correctness, use
+fresh source-item-disjoint validation and probability audits, predeclare risk and
+coverage criteria, audit model-dependent perception errors, and report common-rule
+score/ranking sensitivity separately from sampling intervals. Clarified that the
+browser quick pass is triage and current references are development-exposed.
+
+Verified downloaded source hashes and illustrative uncertainty arithmetic; checked
+changed documentation links and whitespace. No accuracy estimate or new human
+labels were produced. These are documented requirements, not implemented reporting
+tools or passed qualification gates. No scorer code, released data, generation,
+paid judge call, push or upload was changed or performed by this audit. Raw research
+artifacts are in `outputs/evalkit-natural-bias-audit-20261026/`.
