@@ -637,3 +637,22 @@ or automatic bias correction were not adopted. Raw responses are preserved in
 `outputs/evalkit-natural-bias-audit-20261026/`. Remaining work is implementation of
 raw-label/agreement reporting, fresh validation sampling, and common-profile score
 sensitivity. The ten-item quick review remains development triage only.
+
+
+## Owner-directed scope correction — upstream EvalKit, 2026-10-26
+
+The owner directed us to adapt the existing `merge-pro-eval` approach rather than
+continue a separate semantic scoring system. The
+[upstream alignment record](analysis/evalkit-natural-2026-10-26/upstream-alignment.md)
+now governs implementation; the preceding bias-study recommendations are optional
+research for stronger claims and do not block core adaptation or smoke tests.
+
+This was a source audit, not another literature survey or a new algorithm choice.
+Reused the saved research and checked the owner's selected implementation. Git
+remote verification confirmed `2377db486e66873d6baf7898b70a87e7198b3885`; all 100
+hybrid class bindings were inspected against the saved comparison. Preserve actual
+executed task formulas and adapt perception/data access. G-131's declared weights
+and O-39's docstring differ from their returned calculations, so executable parity
+is the authority. Current old-natural diagnostics and independent Boolean semantic
+pilots are not implementations of those upstream formulas. No new paper findings
+or natural-domain validity claims are added by this correction.

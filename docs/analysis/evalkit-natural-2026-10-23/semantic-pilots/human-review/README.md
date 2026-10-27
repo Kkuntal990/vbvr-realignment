@@ -1,5 +1,11 @@
 # Blinded human reference review
 
+> **Owner direction, 2026-10-26:** the
+> [upstream adaptation](../../../evalkit-natural-2026-10-26/upstream-alignment.md)
+> is the core task. Completing these full packets is not a prerequisite for its
+> implementation or smoke tests. Retain the packets for optional validation and
+> use targeted review where a concrete reference/mapping ambiguity remains.
+
 The owner confirmed that they will arrange two human reviewers. The packets are
 prepared; no completed human labels have been received.
 

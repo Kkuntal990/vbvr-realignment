@@ -310,3 +310,26 @@ labels were produced. These are documented requirements, not implemented reporti
 tools or passed qualification gates. No scorer code, released data, generation,
 paid judge call, push or upload was changed or performed by this audit. Raw research
 artifacts are in `outputs/evalkit-natural-bias-audit-20261026/`.
+
+
+## 2026-10-26 — Realign natural adaptation with upstream merge-pro-eval
+
+Owner clarified that the target is the existing VBVR-Pro/EvalKit approach, not a
+separate evaluation method. Verified remote `merge-pro-eval` still resolves to
+`2377db486e66873d6baf7898b70a87e7198b3885`; checked all 100 hybrid class bindings
+(73 Pro, 27 legacy) against the pinned source and confirmed upstream Python source
+identity in the evaluator fork. Inspected executed formulas for G-131, O-15, O-31,
+O-39 and O-58; declarations/docstrings are not always the actual formula.
+
+Corrected the plan and execution/start handoffs: preserve upstream task formulas,
+weights and score thresholds, adapt natural perception/metadata, and validate with
+upstream-style controls and targeted failure checks. Reuse existing infrastructure;
+keep the old natural scorer historical and defer independent semantic predicates
+and the broad human-label study. Full human reference packets do not block core
+adaptation/smokes. Existing scores and validation flags remain unchanged.
+
+Evidence: `docs/analysis/evalkit-natural-2026-10-26/upstream-alignment.md` and
+`alignment-verification.json`. Checked source bindings, documentation links and
+whitespace; no scorer execution or model generation was performed in this audit.
+Natural adapters for the actual hybrid scorers remain to be implemented; merely
+changing the current CLI backend cannot supply them. No push or upload occurred.

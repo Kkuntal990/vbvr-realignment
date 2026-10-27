@@ -1,5 +1,11 @@
 # Reviewer and evaluator bias audit — 2026-10-26
 
+> **Subsequent owner correction:** the [upstream alignment record](upstream-alignment.md)
+> governs implementation. This audit remains research for stronger validity claims;
+> its expanded human study and reporting tools are deferred, not prerequisites for
+> adapting and smoke-testing the existing upstream task evaluators. It does not
+> authorize a replacement scoring system.
+
 **Two independent reviewers plus adjudication are useful, but insufficient to establish an unbiased score.** We must preserve disagreement, quantify how it affects conclusions, and independently validate the automatic measurements. Agreement can coexist with a shared mistake. The magnitude of bias in VBVR-Natural is currently unknown: no completed human labels or target-model comparison was available to this audit.
 
 This is a targeted amendment to the [WP0–WP7 plan of record](../../evalkit-natural-adaptation-plan.md), not a replacement plan. It changes validation requirements, not released prompts, videos, score weights, or implemented scorers. The requirements below still need implementation and evidence before qualification.

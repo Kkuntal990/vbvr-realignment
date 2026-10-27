@@ -13,6 +13,14 @@ Paste everything below the line.
 
 Continue the natural-domain VBVR-EvalKit adaptation in this repository.
 
+**Owner correction, 2026-10-26:** use the existing `merge-pro-eval` approach:
+upstream task formulas, criteria and weights, with natural-domain perception/data
+adapters. Read `docs/analysis/evalkit-natural-2026-10-26/upstream-alignment.md`
+and the updated plan/brief before continuing. The older natural diagnostic and
+independent semantic predicates are not the target metric. The broad two-reviewer
+study is not a prerequisite for core adaptation or smoke tests. Preserve completed
+work and use the execution records to avoid repeating the historical steps below.
+
 Read first, in this order:
 1. `AGENTS.md` and `CLAUDE.md` (repo rules, cluster rules).
 2. `docs/codex-handoff-evalkit-natural-2026-10-23.md` (state at hand-off, unfinished work, verified facts).

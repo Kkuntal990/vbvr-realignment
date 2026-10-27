@@ -1,5 +1,15 @@
 # Execution brief for natural domain EvalKit adaptation
 
+> **Owner correction, 2026-10-26:** follow `merge-pro-eval`'s existing per-task
+> evaluators. Preserve actual formulas/criteria/weights and adapt natural perception,
+> data access and metadata. See the
+> [upstream alignment record](analysis/evalkit-natural-2026-10-26/upstream-alignment.md).
+> This takes precedence over earlier instructions to build new semantic predicates
+> or complete a broad human-label study before core adaptation. The old natural
+> backend is a historical diagnostic; the separate semantic pilots are deferred.
+> The actual upstream hybrid adapter currently accepts abstract inputs only, so
+> implementing its natural-domain adaptation remains outstanding.
+
 Updated **2026-10-23** to match the researched
 [design and detailed todos](evalkit-natural-adaptation-plan.md). This is an
 implementation handoff; the design session has not implemented the integration.
@@ -45,19 +55,20 @@ Natural/Omni evaluation records before implementation.
 2. **WP1 data adapter:** implement canonical manifests, exact prompt handling, hashes,
    media checks, derived final-frame cache and optional folder views. Test malformed
    joins, duplicate IDs, missing files and nonexistent prompt revisions.
-3. **WP2 backend adapters:** vendor the minimal natural package; add task-only legacy
-   and natural subprocess adapters; preserve details and raw error envelopes. Keep
-   the old metric lineage explicit and validate deterministic status translation.
+3. **WP2 backend adapters:** preserve the completed legacy/natural diagnostic bridge,
+   then implement natural adapters around the pinned hybrid-selected classes. Keep
+   their executed formulas, weights, score thresholds and raw details. Refactor
+   intertwined detection only with unchanged abstract fixture parity.
 4. **WP3 complete accounting:** evaluate every expected ID; validate prediction
    receipts; add cache fingerprints, statuses, coverage, bounds, anchors and family
    bootstrap. Run a longest-clip RAM preflight before full diagnostic self-scoring.
-5. **WP4 semantic contracts:** review prompt/reference/problem validity and twin
-   equivalence, starting with known issues. Version family predicates and domain
-   mappings. Propose prompt edits separately from the existing release.
-6. **WP5 scorer qualification:** add validated perception/predicate groups, stream
-   decoded frames with versioned geometry, test applicable controls and valid
-   alternatives, and independently adjudicate held-out outputs. A judge remains
-   optional and must pass calibration against human labels.
+5. **WP4 upstream contracts:** map each natural task to the upstream class, required
+   observations and actual formula; record prompt/reference/mapping conflicts.
+   Preserve criteria and propose prompt edits separately from the existing release.
+6. **WP5 scorer validation:** adapt perception, beginning with G-131 and O-15; retain
+   versioned geometry. Run upstream-style reference/static/next-instance controls
+   and targeted failure probes. Inspect concrete ambiguities and record support by
+   family/domain. The extended human study and new semantic metrics are deferred.
 7. **WP6 prediction integration:** connect existing WAN/API results through manifests
    and receipts. Any necessary generation smoke has a declared duration/aspect
    policy; unsupported generation differs from unsupported scoring.

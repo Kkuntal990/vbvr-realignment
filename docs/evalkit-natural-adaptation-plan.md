@@ -2,6 +2,18 @@
 
 Date: **2026-10-23**. Status: **research and execution plan; integration not implemented**.
 
+> **Owner direction, 2026-10-26 — upstream approach takes priority.** Adapt the
+> existing `merge-pro-eval` task evaluators to natural inputs. Preserve their actual
+> scoring formulas, criteria, weights and per-task hybrid selection; concentrate
+> changes on data access, domain-native perception and required metadata. The older
+> natural scorer remains a historical diagnostic, and the independent semantic
+> predicate pilots are deferred research. The expanded human-review study in §5.1
+> is not a prerequisite for this core adaptation or its smoke tests. Targeted review
+> remains useful for ambiguous mappings and failed controls. The
+> [upstream alignment record](analysis/evalkit-natural-2026-10-26/upstream-alignment.md)
+> identifies the implementation gap and governs conflicting earlier recommendations.
+> WP0–WP7 remain the work packages; their scope corrections below take precedence.
+
 > Execution addendum, 2026-10-23: this document remains the design of record; the
 > status above and unchecked todos describe its original planning baseline.
 > [Integration results](analysis/evalkit-natural-2026-10-23/integration-results.md)
@@ -18,10 +30,11 @@ Date: **2026-10-23**. Status: **research and execution plan; integration not imp
 
 Adapt `Zane-ZYQiu/VBVR-EvalKit` at `merge-pro-eval` to evaluate predictions for our
 **500 Blender and 500 Omni photoreal items with their corresponding released prompts**.
-Retain the 500 abstract twins as the compatibility and paired-analysis arm. Build a
-manifest-driven data layer and runner, reuse the existing natural evaluator as a
-versioned diagnostic baseline, and promote semantic scores only after validation on
-the relevant domain and prompt revision.
+Retain the 500 abstract twins as the compatibility and paired-analysis arm. Use the
+manifest-driven data layer and runner to adapt the **upstream hybrid task scorers**.
+The older natural evaluator is a separately versioned diagnostic comparator, not
+the target implementation. Report natural support from per-family/domain control
+evidence; make broader semantic-validity claims only with additional validation.
 
 This revision completes the earlier partial draft and replaces its work packages.
 It corrects the assumed r16 release, automatic photoreal scorer validity, inherited
@@ -293,8 +306,12 @@ validation report. Reject incompatible overrides.
 - `blender-r1-natural-diagnostic`: vendored natural code with explicit legacy weights.
 - `photoreal-r15-natural-diagnostic`: same implementation, independently labeled
   unvalidated for semantic claims until domain evidence exists.
-- Future `*-semantic-v1`: only declared family/domain implementations with a frozen
-  validation scope. Unsupported families remain explicit diagnostic rows.
+- **Next: `*-hybrid-natural-adapted`** (proposed, not an implemented CLI option):
+  reuse the pinned hybrid-selected task formulas with versioned natural perception
+  and data/metadata adapters. Record the upstream class and every adaptation.
+  Keep unsupported families explicit; do not select a different scorer by model.
+- Deferred `*-semantic-v1`: independent predicate research, outside the core
+  adaptation. It cannot silently replace the upstream metric.
 
 The natural adapter passes `gt_video_path`, first/final frames, `dynamic`, and
 validated state metadata, then translates returned `error` fields and unmeasurable
@@ -378,6 +395,15 @@ claiming their numeric difference measures a causal appearance effect.
 Use separate engineering and scientific gates so data support can ship with honest
 diagnostic scores while semantic scoring develops.
 
+For the owner-directed upstream adaptation, extend G2 evidence with exact upstream
+formula preservation, natural-domain reference/static/wrong-instance controls and
+targeted failure checks. Record support and known limitations per family/domain.
+The current old-natural G2 results do not establish this new adapter's behavior.
+G3 remains a stronger scientific qualification claim; its human-label study is not
+a dependency for implementing, smoke-testing or reporting the adapted upstream
+metric with its measured scope. Never promote a control pass into universal
+semantic validity or silently turn unmeasurable inputs into task failures.
+
 | Gate | Required evidence |
 |---|---|
 | G0 data support | 500 exact IDs per domain; prompt/video/frame joins and hashes valid; all missing/corrupt assets explicit |
@@ -416,7 +442,15 @@ predeclared after the calibration pilot and before testing; five clips cannot ju
 precise family-level accuracy claims. A VLM judge must pass the same independent test,
 with model/rubric/frame-policy versions and repeated-call variability recorded.
 
-### 5.1 Reviewer and measurement bias amendment — 2026-10-26
+### 5.1 Deferred validation research — 2026-10-26
+
+**Scope correction after owner feedback:** the study below is retained as optional
+research for stronger validity/ranking claims. It does not define a replacement
+metric or impose a two-reviewer/full-packet gate on the upstream adaptation.
+Core work follows the executable upstream criteria and its per-task control method;
+review only concrete ambiguities or suspicious measurements as needed. Preserve
+honest uncertainty and fixed-inventory reporting without building the entire study
+before evaluator adaptation can proceed.
 
 The [reviewer-bias audit](analysis/evalkit-natural-2026-10-26/reviewer-bias-audit.md)
 adds validation requirements within WP4, WP5 and WP7. It does not replace this
@@ -507,7 +541,13 @@ inside repository setup. Dependency: none.
 
 Done: G0, reproducible manifest hash and inventory report. Depends on WP0.
 
-### WP2 Bridge the existing evaluators
+### WP2 Bridge and adapt the upstream evaluators
+
+- [ ] **Current priority:** add natural-domain adapters for the pinned hybrid-selected
+  classes. Preserve executed task formulas and thresholds; separate data/perception
+  changes from metric changes. Refactor only with upstream parity fixtures. The
+  existing `hybrid` adapter currently accepts abstract inputs only; simply changing
+  a CLI default does not implement natural support.
 
 - [ ] Vendor the minimal natural package and port its tests; label weights as the
   `275472f` lineage. Add legacy and natural subprocess adapters.
@@ -526,7 +566,9 @@ Done: G0, reproducible manifest hash and inventory report. Depends on WP0.
 - [ ] Optionally investigate one common environment, accepting it only on per-item
   parity/control evidence. Do not make consolidation a prerequisite.
 
-Done: G1 and diagnostic adapter parity. Depends on WP0–WP1.
+Done: G1 and diagnostic adapter parity, plus the declared natural-domain upstream
+adapters and their per-task mapping. The earlier old-natural bridge alone is not
+completion of the corrected target. Depends on WP0–WP1.
 
 ### WP3 Account for every prediction and publish diagnostic results
 
@@ -549,12 +591,14 @@ Depends on WP2. This is the first useful integration milestone.
 
 ### WP4 Freeze semantic and prompt contracts
 
-- [ ] Apply §5.1: version criterion cards, reviewer exposure/independence records and
-  raw/adjudicated label provenance; retain uncertainty and alternative interpretations.
+- [ ] Map each natural item to the selected upstream class, executed criteria,
+  required detections/metadata and prompt assumptions. Record mismatches explicitly;
+  do not invent stricter predicates or repair released prompts inside scoring.
 - [ ] Audit all family prompts against source task and first-frame information; prioritize
   the 27 recorded issue items. Record exact instructions, required cues and goal.
-- [ ] Create family semantic specs and domain mappings; distinguish endpoint-only from
-  trajectory tasks and list allowed alternatives. Version any changed rule or weight.
+- [ ] Document existing upstream task contracts and domain mappings, including
+  endpoint/trajectory assumptions. Preserve formulas/weights; any proposed metric
+  change is separate work, not an implicit natural-domain adaptation.
 - [ ] Adjudicate problem validity, reference validity and pair equivalence separately.
   Keep all 500 inventory records; freeze eligible IDs before model scoring.
 - [ ] Specify Blender coordinate transforms where available and photoreal annotation
@@ -565,26 +609,29 @@ Depends on WP2. This is the first useful integration milestone.
 Done: reviewable semantic contract and issue-resolution table; no assumed r16.
 Depends on WP1; can run alongside WP2–WP3.
 
-### WP5 Validate and improve semantic scorers
+### WP5 Validate natural perception with the upstream control approach
 
-- [ ] Apply §5.1: prepare fresh source-item-disjoint validation, separate probability
-  audits from targeted debugging, and predeclare risk/sample/coverage requirements.
-  Add agreement and human-versus-instrument reports by the supported scope.
-- [ ] Pilot one or more families from each priority group with explicit perception and
-  predicate interfaces; reuse verification helpers only within their supported scope.
+- [ ] Run the upstream-style reference, static and next-instance controls per
+  family/domain; mismatched instances are negatives only where task semantics
+  justify it. Add targeted wrong-object, missing-event and detector-failure probes.
+- [ ] Start with G-131 and O-15, then the remaining existing pilot families. Reuse
+  proven perception helpers where they supply the upstream observations; keep the
+  separate Boolean semantic predicates out of the adapted task score.
 - [ ] Add bounded-memory decode and aspect-preserving geometry as a new preprocessing
   version. Measure runtime/RAM on shortest, longest and difficult event clips.
 - [ ] Build family-applicable positive/negative/ambiguous controls with independent
   labels and valid alternative trajectories; retain the old battery as regression data.
-- [ ] Split calibration/test data, predeclare thresholds, and run human-reviewed tests;
-  report extraction errors separately from predicate errors and abstentions.
-- [ ] Run full-domain diagnostic controls, then semantic tests only within declared
-  support. Produce per-family/domain verdicts tied to exact release/spec/scorer hashes.
-- [ ] Add an optional VLM judge only if deterministic perception leaves a measured gap;
-  pin rubric/model, bound cost, cache by all inputs, and validate against human labels.
+- [ ] Preserve upstream scoring thresholds; document and test detector/coordinate
+  adaptations separately. Use targeted visual inspection for unclear mappings and
+  failures. Do not tune to target-model scores. Broader held-out human validation
+  remains available for stronger claims under G3, outside core adapter completion.
+- [ ] Produce per-family/domain support verdicts tied to exact release, upstream class,
+  adapter and environment hashes. Preserve all 500 rows and unresolved measurements.
 
-Done: G3 for named supported families; unsupported families remain diagnostic.
-Depends on WP3–WP4. Expanding to all 100 families is a separate, evidence-gated task.
+Done: upstream-derived natural scorers with reproduced formulas and documented
+control evidence for the named supported scope. This does not automatically pass
+the stronger G3 semantic qualification. Depends on WP2–WP4; extend through the
+100-family inventory without claiming support for unmeasurable families.
 
 ### WP6 Connect existing generation outputs
 
@@ -604,8 +651,8 @@ Depends on WP1–WP3; benchmark claims also depend on WP5.
 
 ### WP7 Reproducible execution and final review
 
-- [ ] Apply §5.1: report common-profile score sensitivity and paired ranking stability
-  separately from sampling intervals, with fixed eligibility and model-specific coverage.
+- [ ] Report upstream source/formula identity, natural adapter changes, control
+  evidence and coverage. Keep extended §5.1 research outside core completion.
 - [ ] Package pinned CPU scoring workers; stage into a new versioned PVC directory,
   never overwrite another session's source. Keep separate per-backend environments.
 - [ ] If cluster execution is used, follow namespace `svcl-self-improve`, no tolerations,
