@@ -1,6 +1,17 @@
 # VBVR EvalKit adaptation design for Blender and Omni evaluation
 
-Date: **2026-10-23**. Status: **research and execution plan; integration not implemented**.
+Date: **2026-10-23**. Current status, **2026-11-02**: **upstream natural adaptation
+in progress; first two task families implemented and smoke-tested**.
+
+> Execution update, 2026-11-02: the `hybrid-natural` backend now adapts upstream
+> G-131 and O-15, covering 20 of the target 1,000 natural references. Six control
+> runs retain all inventory rows; 100/100 abstract parity comparisons and 190
+> tests pass (one skipped). Selection rejects every frozen control; bounce still
+> has tracking/counting failures. These are development diagnostics, not model
+> accuracy or completed natural qualification. See
+> [first upstream natural results](analysis/evalkit-natural-2026-11-02/results.md).
+> Imports use local Blender `blender-closure-r2` and unchanged photoreal
+> `prompts-r15`; the original release pins below remain historical provenance.
 
 > **Owner direction, 2026-10-26 — upstream approach takes priority.** Adapt the
 > existing `merge-pro-eval` task evaluators to natural inputs. Preserve their actual

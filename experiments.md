@@ -333,3 +333,36 @@ Evidence: `docs/analysis/evalkit-natural-2026-10-26/upstream-alignment.md` and
 whitespace; no scorer execution or model generation was performed in this audit.
 Natural adapters for the actual hybrid scorers remain to be implemented; merely
 changing the current CLI backend cannot supply them. No push or upload occurred.
+
+
+## 2026-11-02 — First actual upstream natural adapters and controls
+
+Implemented G-131 selection and O-15 bounce in sibling VBVR-EvalKit-natural,
+commit 18d0e31163f73a1e34fca21c576f337b5849d640. The hybrid-natural backend
+inherits pinned upstream task calculations and adapts native observations.
+Target inventory remains 500 Blender + 500 photoreal = 1,000 natural references,
+plus 500 abstract compatibility twins. This milestone covers 20 natural videos;
+98 families remain unsupported. Imports use separately pinned Blender r2 and
+unchanged photoreal r15; original releases were preserved.
+
+Six full-inventory development control runs produced 60 supported attempts:
+50 numeric, ten unmeasurable. Selection reference means are 1.000 Blender and
+0.951 photoreal (5/5 each); all ten frozen selection controls score zero.
+Bounce reference means are 1.000 Blender and 0.865 photoreal, with 4/5 measurable
+in each domain. Two missing tracks and three photoreal extra-component counts
+remain visible. Frozen bounce scores remain nonzero under inherited formulas.
+These are development controls, not model accuracy or broad semantic validation.
+
+Exact same-environment abstract parity: 100/100 task families. Test suite:
+190 passed, one skipped under upstream-compatible Python 3.12.3, NumPy 1.26.4,
+OpenCV 4.11.0; Ruff and whitespace checks pass. All six final worker fingerprints
+match current source/runtime bytes. No human score labels were imported; prior
+native image regions were reused with strict prompt/video/first-frame hashes.
+The targeted Paper Lantern query returned no matching evidence; no paper claim
+was invented. Continue O-15 perception fixes, then O-31/O-39/O-58 and remaining
+family groups before real model evaluation. No GPU generation, push or upload.
+
+Report: docs/analysis/evalkit-natural-2026-11-02/results.md. Tracked numerical
+receipt: results.json and control-summary.csv in the same directory. Full raw
+runs, earlier development failures, environment receipt and evaluator archive:
+outputs/evalkit-natural-upstream-20261102/.
