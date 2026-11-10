@@ -1,0 +1,94 @@
+# Check the "horizontally first and then vertically" clause (G-18 v8, G-12 v7) on every one of
+# the 10,000 ground-truth clips per family, split 100k / 900k.
+#   kubectl apply -f k8s/job-route-check-1m.yaml
+#
+# Inputs staged on the PVC at /outputs/vbvr-1m-v8/route-check/ (route_check_1m.py,
+# track_grid_agent.py, params/<F>.jsonl). Each family tar is downloaded from
+# Video-Reason/VBVR-Dataset to node-local scratch, only ground_truth.mp4 is extracted, and the
+# scratch is deleted after the family; nothing is written to the PVC except the reports.
+# CPU-only; no tolerations.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: route-check-1m
+  namespace: svcl-self-improve
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: think-gen
+        task: route-check-1m
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["alveo.sdsu.edu", "k8s-haosu-09.sdsc.optiputer.net"]
+      containers:
+      - name: check
+        image: python:3.11-slim
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          pip install -q opencv-python-headless numpy huggingface_hub 2>&1 | tail -1
+          W=/outputs/vbvr-1m-v8/route-check
+          for F in ${FAMILIES:-G-18 G-12}; do
+            if [ -f "$W/${F}_routes.json" ]; then echo "skip $F"; continue; fi
+            GEN=$(head -1 "$W/params/$F.jsonl" | python -c 'import json,sys;print(json.loads(sys.stdin.read())["video"].split("/")[0])')
+            echo "== $F ($GEN)"
+            python - "$GEN" <<'PYEOF'
+          import sys, time
+          from huggingface_hub import hf_hub_download
+          t = time.time()
+          p = hf_hub_download("Video-Reason/VBVR-Dataset", f"tars/{sys.argv[1]}.tar",
+                              repo_type="dataset", local_dir="/scratch/dl")
+          print("downloaded", p, round(time.time() - t), "s", flush=True)
+          PYEOF
+            mkdir -p /scratch/clips
+            tar -xf "/scratch/dl/tars/$GEN.tar" -C /scratch/clips --wildcards '*ground_truth.mp4'
+            rm -f "/scratch/dl/tars/$GEN.tar"
+            # the tar may carry a leading directory; point clips-root at the level holding $GEN
+            ROOT=$(dirname "$(find /scratch/clips -maxdepth 3 -type d -name "$GEN" | head -1)")
+            echo "clips root $ROOT: $(find "$ROOT/$GEN" -name ground_truth.mp4 | wc -l) videos"
+            cd "$W" && python route_check_1m.py --family "$F" --clips-root "$ROOT" \
+              --params "params/$F.jsonl" --out "$W/${F}_routes.json.tmp" --workers 8 2>&1 | tee "$W/$F.log"
+            mv "$W/${F}_routes.json.tmp" "$W/${F}_routes.json"
+            rm -rf /scratch/clips
+          done
+          echo DONE
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: hf-token
+              key: token
+        - name: HF_HUB_ENABLE_HF_TRANSFER
+          value: "0"
+        resources:
+          requests:
+            cpu: "8"
+            memory: "16Gi"
+            ephemeral-storage: "40Gi"
+          limits:
+            cpu: "8"
+            memory: "16Gi"
+            ephemeral-storage: "40Gi"
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: scratch
+          mountPath: /scratch
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: scratch
+        emptyDir:
+          sizeLimit: 40Gi
