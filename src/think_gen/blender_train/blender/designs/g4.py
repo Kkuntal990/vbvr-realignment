@@ -49,6 +49,10 @@ Deviations from the source, each for a stated reason:
 * **Standard view, -1 EV, one softbox centred over the tray**, no side lights (lessons of the
   G-5 / G-131 ports); colour identity is sampled on frame 0, when every ring is unlit, on the
   matte table facets (g4-probe1: coated tables mirrored the softbox, 0.07-0.32 chroma apart).
+* **The table facet has no specular layer** (g4-v2): g4-v1's residual 0.4 % reflection of
+  the softbox lit front tables only and put same-paint red / green pairs 0.035-0.060 apart
+  in chroma (89 % pilot pass); v2 holds them at 0.016 or less (24/24 probe clips); see
+  :func:`table_material`. Crown and girdle keep the coat, so the stones still glint.
 """
 
 from __future__ import annotations
@@ -78,7 +82,7 @@ def _task_module():
 task = _task_module()
 
 FAMILY = "G-4"
-VERSION = "g4-v1"
+VERSION = "g4-v2"
 S = 12 / 1024  # world units per canvas px (1 unit ~ 2 cm: stones 1.9-2.8 cm across)
 STONE_SCALE = 1.2  # stone outline over the source footprint (24 px floor at 512^2)
 PAD_GAP = 3.0  # canvas px of velvet between a stone and its ring
@@ -323,15 +327,29 @@ def gem_material(name: str, rgb: tuple[int, int, int]):  # noqa: ANN201
 
 
 def table_material(name: str, rgb: tuple[int, int, int]):  # noqa: ANN201
-    """The table facet: the same body colour without the mirror coat.
+    """The table facet: the same body colour, purely diffuse (no specular layer at all).
 
     g4-probe1 gave the table the crown's coated material; the flat tables of stones in the
     front half mirrored the overhead softbox and read whitish, so one paint read 0.07-0.32
     apart in chromaticity. The table is the colour-identity part, so it is kept matte.
+
+    g4-v1 kept a weak specular (``Specular IOR Level`` 0.05, F0 ~0.4 %) and still failed 33
+    same-paint pairs of the 200-clip pilot (bulk3), all red or green, every one a front/back
+    pair (none of 495 pairs under 80 px of image-y separation failed; 30 of 284 over 120 px
+    did, up to 0.060). A front stone's mirror direction lands on the softbox, a back stone's
+    misses it, so front tables gain a near-neutral ~0.004-0.005 linear in every channel;
+    that is small next to the dominant channel but doubles the weak one (red's G and B,
+    orange's B, green's R: lin/albedo 0.70 back vs 1.37 front on orange B), and rg
+    chromaticity follows the weak channels. Level 0 removes all reflection, so the table
+    reads albedo x irradiance wherever it sits. Same 12 worst-layout clips, max same-paint
+    chroma per clip: 0.030-0.060 (g4-probe3, v1, 1/12 pass) -> 0.004-0.013 (g4-probe4, v2,
+    12/12); 12 more (g4-probe5) 0.001-0.016. What is left is the softbox falloff seen through
+    the sRGB curve (brightness alone moves a saturated paint's rg chromaticity); a smooth
+    fit of the 168 stones bounds any two same-paint positions on the tray at 0.018 (red).
     """
     m = b.mat(f"Gem table {name} {rgb}", rgb, 0.5)
     bs = m.node_tree.nodes.get("Principled BSDF")
-    bs.inputs["Specular IOR Level"].default_value = 0.05
+    bs.inputs["Specular IOR Level"].default_value = 0.0
     bs.inputs["Subsurface Weight"].default_value = 0.25
     bs.inputs["Subsurface Radius"].default_value = (0.05, 0.05, 0.05)
     return m

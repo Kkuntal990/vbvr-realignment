@@ -42,8 +42,60 @@ carrying the candles, the slider rail (aluminium extrusion, belt, carriage, end 
 the table in front of the riser with the flag on a grip stud; beyond the backboard the
 studio: a softbox on a light stand, a foam-board V-flat, a C-stand, a paper-roll rack on the
 wall and a cart with a closed laptop; a gaffer-tape roll and the slider controller on the
-table in front. One softbox over the candles, art-studio HDRI at low strength, matte wax
-paints, Standard view at ``EXPOSURE_EV``.
+table in front. One softbox over the set, a large key softbox behind the camera for the
+candles (g36-v2, below), art-studio HDRI at low strength, matte wax paints, Standard view
+at ``EXPOSURE_EV``.
+
+Candle key and identity faces (g36-v2). Bulk pilot ``bulk3`` (200 clips) passed 94.5 %:
+all 11 failures were the identity check, different wax colours rendering 12-25 RGB apart
+although the record puts them 27-94 apart (clip 175: 94.4 -> 14.7). Cause: the candles'
+only direct light was the overhead softbox, whose centre (y 0.08) is behind the candles'
+camera-facing faces (y -0.03 to -0.06), so the vertical fronts of cubes and stars got almost
+no direct light while a pyramid's faces, tilted 26.6 deg up, faced it. Measured on the
+pilot's audit frames (31 candles), rendered / record colour was 0.97 for pyramids, 0.82
+spheres, 0.77 stars, 0.72 cubes (a 2x scene-linear spread), so a bright cube next to a
+darker pyramid rendered nearly the same colour; a Lambertian model of the set fitted to
+those 31 medians (mean error 5 RGB) reproduces the failures. Fix, the G-21 v2 pattern:
+
+- *Light.* The candles no longer receive the overhead softbox or the wall wash (light
+  linking; they still cast their shadows on the riser). Their direct light is one square
+  softbox (``KEY_SIZE``) ``KEY_DIST`` from the row, ``KEY_ELEV_DEG`` above the camera axis,
+  over and behind the camera, out of the frame. The key is diffuse only (``visible_glossy``
+  off): from above the camera it sits near the mirror direction of a pyramid's front, and
+  its sheen lifted dark pyramid channels by up to 19 RGB in the model. Only candle parts
+  block the key (shadow linking): from over the camera the flag's shadow would land almost
+  entirely behind the flag in the image, and without the link the box's soft fringe would
+  darken a candle before the flag covers it (and, on the last frame, the rightmost candle
+  from the flag parked past the frame edge), a cue the record does not have (G-21: the
+  occluder never changes how the props look).
+- *No riser bounce.* Probe ``g36-probe4`` (key at 45 deg, 16 clips, 15 pass) showed the
+  next term: identity gain fell 0.025 (scene-linear) per cm of candle size, because the
+  white riser top, lit hard by the overhead box, bounced light onto the candle fronts and a
+  small candle's front has more riser in front of it and sits lower (fitted riser share
+  0.10-0.42 of the light; stars, whose fronts sit furthest back, 0.09 above the rest). The
+  riser is therefore invisible to diffuse rays (``visible_diffuse`` off: camera, shadows
+  and its own shading unchanged; nothing receives its bounce), and the key comes down to
+  20 deg, because that bounce had been what offset the 45 deg key's 1.3x bias toward the
+  pyramid's 26.6 deg faces. Probe ``g36-probe5`` (same 16 clips) confirmed it: the size term
+  vanished (0.000 per cm), the gain spread fell from sd 0.056 to 0.032, and every pair 30+
+  RGB apart in the record rendered 30.3+ apart (probe4: 27.1). What was left was distance:
+  cube and sphere fronts stand 3-4 cm nearer a key 1.3 m away than a star's front, 5 %
+  more light. The key is now 2.6 m away at twice the size (same angular size and softness,
+  half that gap) and bright enough that an identity face renders at about the record
+  colour, so pairs just over 25 RGB apart in the record do not drop under the bound.
+  ``g36-probe6`` (16 clips, 15 shared with probe4/5): 16/16, linear identity gain
+  0.95-0.99 by shape with no size term, every pair 30+ RGB apart in the record rendered
+  32.4+ apart (rendered / record 0.87-1.0, median 0.97); pairs 27-29 apart rendered
+  26-27.
+- *Identity face.* Identity is read on one orientation: a same-wax skin ``SKIN_OFFSET`` in
+  front of every face whose normal is within ``IDENTITY_CONE_DEG`` of ``IDENTITY_ELEV_DEG``
+  above the camera axis (the fronts of cube, pyramid and star, the sphere's front cap), not
+  on tops and sides that see other light. It does not show as a separate part. Its wax has
+  no subsurface lobe (an open sheet cannot hold a random walk; the body's 2-4 mm radius
+  makes the two look alike).
+
+The record, timing, flag track, candle layout and occlusion geometry are unchanged; G1
+does not read the design.
 
 Geometry. The camera is level (no pitch) with a vertical lens shift, so vertical edges
 stay vertical and a world point's image column depends only on its x and depth: canvas
@@ -94,7 +146,7 @@ def _load_adapter() -> ModuleType:
 
 rec_g36 = _load_adapter()
 FAMILY = "G-36"
-VERSION = "g36-v1"
+VERSION = "g36-v2"
 
 RES = 1024
 SENSOR = 36.0
@@ -119,6 +171,18 @@ SOFTBOX_W, SOFTBOX_SIZE = 26.0, 0.6
 SOFTBOX_AT = (0.1, 0.08, 0.85)
 BACK_WASH_W = 120.0
 WAX_SPECULAR = 0.2
+# The candles' only direct light (g36-v2, module docstring): a square softbox KEY_DIST from
+# KEY_AIM (the row's middle), KEY_ELEV_DEG above the camera axis (centre y -2.44, z 0.99:
+# wholly behind the camera). Energy: an identity face renders at about the record colour
+# under EXPOSURE_EV (g36-probe5: 0.75-0.80 scene-linear at 0.9 m / 1.3 m / 26 W, scaled).
+KEY_AIM = (0.12, 0.0, 0.10)
+KEY_ELEV_DEG = 20.0
+KEY_DIST = 2.6
+KEY_SIZE = 1.8
+KEY_W = 136.0
+IDENTITY_ELEV_DEG = 12.0  # between a vertical front (0 deg) and a pyramid face (26.6 deg)
+IDENTITY_CONE_DEG = 25.0
+SKIN_OFFSET = 0.0002  # m (0.33 px at the candles at 1024 px)
 PROMPT_RULES = [
     ("stationary objects arranged horizontally on the right side of the frame",
      "stationary candles standing in a row on a riser on the right side of a product-photo "
@@ -147,6 +211,19 @@ def project(p) -> tuple[float, float]:
 def x_at(u: float, y: float) -> float:
     """World x on depth plane ``y`` that projects to canvas column ``u``."""
     return (u - RES / 2) * (y - CAM_Y) / K
+
+
+def key_location() -> tuple[float, float, float]:
+    """Candle key centre: ``KEY_DIST`` from ``KEY_AIM``, ``KEY_ELEV_DEG`` up, toward the camera."""
+    e = math.radians(KEY_ELEV_DEG)
+    ax, ay, az = KEY_AIM
+    return ax, ay - KEY_DIST * math.cos(e), az + KEY_DIST * math.sin(e)
+
+
+def identity_direction() -> tuple[float, float, float]:
+    """World direction the identity faces turn toward: the camera axis, ``IDENTITY_ELEV_DEG`` up."""
+    e = math.radians(IDENTITY_ELEV_DEG)
+    return 0.0, -math.cos(e), math.sin(e)
 
 
 # ------------------------------------------------------------------------------ candles
@@ -390,15 +467,62 @@ def visible_run(p: dict, left: float) -> tuple[float, float] | None:
 
 
 # ------------------------------------------------------------------------------- Blender
-def _wax(rgb):
+def _wax(rgb, subsurface: bool = True):
+    """Candle wax of one record colour; ``subsurface=False`` for the identity skin."""
     import render_designs as b
 
-    m = b.mat(f"Candle wax {tuple(int(v) for v in rgb)}", tuple(int(v) for v in rgb), 0.5)
+    c = tuple(int(v) for v in rgb)
+    m = b.mat(f"Candle wax {c}" if subsurface else f"Candle wax face {c}", c, 0.5)
     bs = m.node_tree.nodes["Principled BSDF"]
     bs.inputs["Specular IOR Level"].default_value = WAX_SPECULAR
-    bs.inputs["Subsurface Weight"].default_value = 0.08
+    bs.inputs["Subsurface Weight"].default_value = 0.08 if subsurface else 0.0
     bs.inputs["Subsurface Radius"].default_value = (0.004, 0.003, 0.002)
     return m
+
+
+def _identity_skin(name: str, body, material):
+    """Same-wax skin over the faces of ``body`` that face the identity direction.
+
+    Built in world space from the evaluated mesh (bevel applied), every vertex pushed
+    ``SKIN_OFFSET`` out along its normal so the skin sits just in front of the body (the
+    G-21 construction).
+    """
+    import bpy
+    from mathutils import Vector
+
+    d = Vector(identity_direction())
+    cos_min = math.cos(math.radians(IDENTITY_CONE_DEG))
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = body.evaluated_get(dg)
+    me = ev.to_mesh()
+    mw = ev.matrix_world.copy()
+    nm = mw.to_3x3().inverted().transposed()
+    verts, faces, smooth, index = [], [], [], {}
+    for poly in me.polygons:
+        if (nm @ poly.normal).normalized().dot(d) < cos_min:
+            continue
+        face = []
+        for vi in poly.vertices:
+            if vi not in index:
+                v = me.vertices[vi]
+                n = (nm @ v.normal).normalized()
+                index[vi] = len(verts)
+                verts.append(tuple(mw @ v.co + n * SKIN_OFFSET))
+            face.append(index[vi])
+        faces.append(face)
+        smooth.append(poly.use_smooth)
+    ev.to_mesh_clear()
+    if not faces:
+        raise RuntimeError(f"{name}: no face within {IDENTITY_CONE_DEG} deg of the camera axis")
+    skin = bpy.data.meshes.new(name)
+    skin.from_pydata(verts, [], faces)
+    skin.update()
+    for poly, s in zip(skin.polygons, smooth):
+        poly.use_smooth = s
+    skin.materials.append(material)
+    ob = bpy.data.objects.new(name, skin)
+    bpy.context.collection.objects.link(ob)
+    return ob
 
 
 def _candle(eid: str, p: dict, rgb, m: dict):
@@ -439,11 +563,12 @@ def _candle(eid: str, p: dict, rgb, m: dict):
              flame, root, scale=(1.0, 1.0, 2.6))  # fmt: skip
     b.sphere("Candle flame root", (wx + 0.0018, wy, wz + WICK_H + 0.003), 0.0022, core, root,
              scale=(1.0, 1.0, 1.4))  # fmt: skip
-    pool = b.mat("Melted wax pool", tuple(max(0, int(v * 0.72)) for v in rgb), 0.12)
+    # Named per colour: ``b.mat`` caches by name, so one name gave every pool the first
+    # candle's colour (g36-v1).
+    pc = tuple(max(0, int(v * 0.72)) for v in rgb)
+    pool = b.mat(f"Melted wax pool {pc}", pc, 0.12)
     if p["kind"] in ("circle", "square"):  # a glossy melt pool round the wick
         b.cyl("Candle melt pool", (wx, wy, wz - 0.0006), 0.17 * s, 0.0014, pool, root, vertices=24)
-    return root, body
-
     return root, body
 
 
@@ -478,8 +603,10 @@ def _studio(m: dict, rng) -> list[str]:
           b.mat("Backboard ply", (180, 150, 110), 0.7), bevel=0.003)  # fmt: skip
     # Riser.
     x0, x1, y0, y1 = RISER
-    b.box("Product riser", ((x0 + x1) / 2, (y0 + y1) / 2, Z_RISE / 2), (x1 - x0, y1 - y0, Z_RISE),
-          b.mat("White riser", (232, 232, 228), 0.6), bevel=0.003)  # fmt: skip
+    riser = b.box("Product riser", ((x0 + x1) / 2, (y0 + y1) / 2, Z_RISE / 2),
+                  (x1 - x0, y1 - y0, Z_RISE), b.mat("White riser", (232, 232, 228), 0.6),
+                  bevel=0.003)  # fmt: skip
+    riser.visible_diffuse = False  # no bounce onto the candle fronts (module docstring)
     names.append("riser")
     # Slider rail on the table in front of the riser.
     alu = b.mat("Slider aluminium", (168, 172, 176), 0.35, 0.8)
@@ -593,6 +720,7 @@ def build(rec: TaskRecord, ctx):  # noqa: C901 - one scene, built in order
     import bpy
     import render_designs as b
     import stage as st
+    from mathutils import Vector
 
     from think_gen.blender_train.blender.common import Built, phrase_map
 
@@ -614,6 +742,12 @@ def build(rec: TaskRecord, ctx):  # noqa: C901 - one scene, built in order
     candles, bodies = {}, {}
     for eid, p in lay.items():
         candles[eid], bodies[eid] = _candle(eid, p, rec.entity(eid).color, m)
+    bpy.context.view_layer.update()
+    skins = {
+        eid: _identity_skin(f"Candle {eid} camera-facing wax", bd,
+                            _wax(rec.entity(eid).color, subsurface=False))
+        for eid, bd in bodies.items()
+    }  # fmt: skip
     flag, flag_w = _flag(m)
     for f in range(rec.frames):
         a, _ = flag_columns(flag_left(rec, f))
@@ -648,6 +782,30 @@ def build(rec: TaskRecord, ctx):  # noqa: C901 - one scene, built in order
     bpy.context.collection.objects.link(wob)
     wob.location = (0.0, 1.6, 1.4)
     wob.rotation_euler = (math.radians(70), 0.0, 0.0)  # local -Z -> (0, 0.94, -0.34)
+    # Candle key (module docstring): the candles' only direct light, diffuse only, blocked
+    # only by candle parts; the set lights above no longer reach the candles.
+    kbox = bpy.data.lights.new("Candle key softbox", "AREA")
+    kbox.shape, kbox.size = "SQUARE", KEY_SIZE
+    kbox.energy = KEY_W * (1 + rng.uniform(-0.05, 0.05))
+    kbox.color = (1.0, 0.98, 0.95)
+    kob = bpy.data.objects.new("Candle key softbox", kbox)
+    bpy.context.collection.objects.link(kob)
+    kob.location = key_location()
+    aim = Vector(KEY_AIM) - Vector(kob.location)
+    kob.rotation_euler = aim.to_track_quat("-Z", "Y").to_euler()
+    kob.visible_camera = False
+    kob.visible_glossy = False
+    candle_parts = {ob for r in candles.values() for ob in (r, *r.children_recursive)}
+    candle_parts |= set(skins.values())
+    candle_set = bpy.data.collections.new("Candle key receivers and blockers")
+    set_set = bpy.data.collections.new("Studio light receivers")  # everything but candles
+    for ob in bpy.data.objects:
+        if ob.type in ("MESH", "CURVE", "SURFACE", "META"):
+            (candle_set if ob in candle_parts else set_set).objects.link(ob)
+    kob.light_linking.receiver_collection = candle_set
+    kob.light_linking.blocker_collection = candle_set
+    for ob in (lob, wob):
+        ob.light_linking.receiver_collection = set_set
     view = bpy.context.scene.view_settings
     view.view_transform, view.look, view.exposure = "Standard", "None", EXPOSURE_EV
 
@@ -695,13 +853,25 @@ def build(rec: TaskRecord, ctx):  # noqa: C901 - one scene, built in order
         entity_objects={**{eid: [r] for eid, r in candles.items()}, "mask": [flag]},
         anchors=anchors,
         prompt=phrase_map(rec.prompt, PROMPT_RULES),
-        identity_objects={eid: [bd] for eid, bd in bodies.items()},
+        identity_objects={eid: [sk] for eid, sk in skins.items()},
         audit={
             "identity_entities": sorted(lay),
             "identity_record_sep": True,
             # Relabel the pair farthest apart (verify opt-in): neighbouring wax colours can be
             # 40 RGB apart, which the same-paint tolerance cannot resolve.
             "identity_control_farthest": True,
+            "identity_part": (
+                f"camera-facing skin, normals within {IDENTITY_CONE_DEG} deg of "
+                f"{IDENTITY_ELEV_DEG} deg above the camera axis"
+            ),
+            "candle_key": {
+                "location": [round(v, 3) for v in key_location()],
+                "aim": list(KEY_AIM),
+                "size": KEY_SIZE,
+                "energy": round(kbox.energy, 2),
+                "glossy": False,
+                "receivers_blockers": "candle parts only",
+            },  # fmt: skip
             "view_transform": "Standard",
             "exposure_ev": EXPOSURE_EV,
             "camera_spec": {"location": [0.0, CAM_Y, CAM_Z], "lens": LENS, "shift_y": shift_y()},

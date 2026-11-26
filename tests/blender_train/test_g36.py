@@ -107,6 +107,31 @@ def test_projection_columns_depend_on_x_and_depth_only() -> None:
     assert math.isclose(v, 512.0)
 
 
+def test_candle_key_is_out_of_frame() -> None:
+    """Every edge point of the key softbox is behind the camera or above the frame."""
+    e = math.radians(design.KEY_ELEV_DEG)
+    cx, cy, cz = design.key_location()
+    ax, ay, az = design.KEY_AIM
+    assert math.isclose(math.dist((cx, cy, cz), (ax, ay, az)), design.KEY_DIST)
+    up = (0.0, math.sin(e), math.cos(e))  # local +Y of to_track_quat("-Z", "Y")
+    h = design.KEY_SIZE / 2
+    for i in range(-4, 5):
+        for j in range(-4, 5):
+            q = (cx + h * i / 4, cy + h * j / 4 * up[1], cz + h * j / 4 * up[2])
+            assert q[1] <= design.CAM_Y or design.project(q)[1] < 0
+
+
+def test_identity_cone_holds_the_front_faces_only() -> None:
+    d = design.identity_direction()
+    cos_min = math.cos(math.radians(design.IDENTITY_CONE_DEG))
+    tilt = math.atan(0.5)  # square pyramid, base 1, height 1: faces 26.6 deg off vertical
+    fronts = [(0.0, -1.0, 0.0), (0.0, -math.cos(tilt), math.sin(tilt))]
+    others = [(0.0, 0.0, 1.0), (1.0, 0.0, 0.0), (-1.0, 0.0, 0.0),
+              (math.cos(tilt), 0.0, math.sin(tilt)), (0.0, 1.0, 0.0)]  # fmt: skip
+    assert all(sum(a * b for a, b in zip(n, d)) >= cos_min + 0.03 for n in fronts)
+    assert all(sum(a * b for a, b in zip(n, d)) < cos_min for n in others)
+
+
 def test_prompt_rules_match() -> None:
     for n in (3, 4):
         text = phrase_map(V8.format(n=n), design.PROMPT_RULES)

@@ -206,3 +206,23 @@ def test_framing_keeps_every_stone_above_the_span_floor() -> None:
     assert np.abs(d.project(np.array(pts), fit)).max() <= 0.5 - d.MARGIN + 1e-6
     spans = [np.ptp(d.project(w, fit) * 512, axis=0).max() for w in stones]
     assert min(spans) >= 28  # verifier floor 24 px
+
+
+def test_table_facet_has_no_specular_layer() -> None:
+    """The colour-identity part must not reflect the softbox (g4-v1 failed 11 % of the pilot).
+
+    A front table mirrors the overhead softbox and a back one does not, so any specular on
+    the table adds a near-neutral term to front stones only, which moves the chromaticity
+    of saturated paints (red, green) by 0.035-0.06 between same-paint stones.
+    """
+    from types import SimpleNamespace
+
+    d = design_module()
+    names = ("Specular IOR Level", "Coat Weight", "Subsurface Weight", "Subsurface Radius")
+    inputs = {k: SimpleNamespace(default_value=None) for k in names}
+    bsdf = SimpleNamespace(inputs=inputs)
+    mat = SimpleNamespace(node_tree=SimpleNamespace(nodes={"Principled BSDF": bsdf}))
+    d.b = SimpleNamespace(mat=lambda *a, **k: mat)
+    assert d.table_material("red", d.PAINT["red"]) is mat
+    assert inputs["Specular IOR Level"].default_value == 0.0
+    assert inputs["Coat Weight"].default_value is None  # no coat on the table either

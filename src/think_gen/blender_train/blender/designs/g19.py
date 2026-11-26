@@ -63,6 +63,18 @@ Construction:
   cocoa-butter top at ``PAINT_GAIN`` albedo (Standard view, ``EXPOSURE_EV``; G-5 / O-12
   lessons: AgX and bright paints merged colours). One softbox centred over the slab,
   straight down. The top is the declared colour-carrying part.
+* **The coloured top has no specular layer** (``PAINT_SPEC = 0``: a satin, velvet-sprayed
+  cocoa-butter finish; the dark-chocolate shell keeps its gloss). In g19-v2 (specular 0.2)
+  the flat top mirrored the area lights (overhead softbox, studio window and fill), which
+  sit at finite distance, so the white a top picked up depended on WHERE it stood: 26-67
+  sRGB levels in the zero channels over the slab, rising to the front and right. A paint
+  with a zero channel (12 of the 16) then changed hue with position, and 14 of the 200
+  pilot clips (bulk3) failed the same-paint check (gaps to 0.108), one more with maroon
+  pulled to within 18.7 RGB of brown. Size was not the cause: one position-only field
+  explains 90 % of the white over 70k top pixels (g19-probe4, 16 clips); per-top sd
+  11.3 -> 2.5 levels after it. A diffuse-only top keeps the albedo's chromaticity under
+  any white light: same 16 clips, same-paint gap 0.151 max -> 0.020 max (g19-probe5),
+  the residual being one 8-bit level in maroon's zero channels on a small top's rim.
 * Props, all outside the chocolates' area (canvas square), low and neutral: offset spatula
   and thermometer on the slab's margin; polycarbonate bonbon mould, tempering bowl, empty
   praline box and a dish of cocoa beans on the steel bench.
@@ -94,12 +106,13 @@ def _adapter(name: str):
 
 A = _adapter("g19")
 FAMILY = "G-19"
-VERSION = "g19-v2"
+VERSION = "g19-v3"
 EL = math.radians(60.0)
 MIN_SPAN_PX = 27.0
 MARGIN = 0.04  # of the frame, each side, around the content box
 EXPOSURE_EV = -1.0
 PAINT_GAIN = 0.88
+PAINT_SPEC = 0.0  # no specular on the coloured top (module docstring, "no specular layer")
 SLAB = 6.8  # half-size of the marble slab (canvas is +-6)
 SLAB_T = 0.35
 CUP_H = 0.35
@@ -115,9 +128,10 @@ def matte(name: str, rgb, rough: float, spec: float, metal: float = 0.0, noise: 
 
 
 def paint(rgb: tuple[int, int, int]):
-    """Coloured cocoa butter for one colour (unique name per colour)."""
+    """Satin coloured cocoa butter for one colour (unique name per colour), diffuse only so
+    its hue does not depend on where the chocolate stands under the lights."""
     c = tuple(round(v * PAINT_GAIN) for v in rgb)
-    return matte(f"Coloured cocoa butter {tuple(rgb)}", c, 0.42, 0.2)
+    return matte(f"Coloured cocoa butter {tuple(rgb)}", c, 0.42, PAINT_SPEC)
 
 
 # --------------------------------------------------------------------------- chocolates
