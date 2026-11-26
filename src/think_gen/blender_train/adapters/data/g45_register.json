@@ -1,0 +1,13 @@
+{
+ "family": "G-45",
+ "defect": "source video shows another instance of the same 10-clip generation batch",
+ "method": "wall grid recovered from first_frame.png (median of each cell interior < 60) matched against all 10,000 parameter grids; route, frame count and key pickup of the matched instance then reproduce the video (scripts/blender_train/g45_measure.py)",
+ "scope": "200 staged clips (outputs/omni-train/train-r1/source/G-45); 4 found",
+ "policy": "D6: the clip's parameters and prompt agree, so the shipped record follows them and is flagged source_video_other_instance; G1 draws the clip as the matched instance (g1_record)",
+ "video_shows_instance": {
+  "00000170": "00000177",
+  "00002060": "00002067",
+  "00006033": "00006039",
+  "00008091": "00008097"
+ }
+}

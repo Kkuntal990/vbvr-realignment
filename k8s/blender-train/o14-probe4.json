@@ -1,0 +1,184 @@
+{
+ "apiVersion": "batch/v1",
+ "kind": "Job",
+ "metadata": {
+  "name": "bt-o14-probe4",
+  "namespace": "svcl-self-improve",
+  "labels": {
+   "app": "blender-train",
+   "run": "o14-probe4"
+  }
+ },
+ "spec": {
+  "completionMode": "Indexed",
+  "completions": 1,
+  "parallelism": 1,
+  "backoffLimit": 2,
+  "activeDeadlineSeconds": 21600,
+  "ttlSecondsAfterFinished": 259200,
+  "template": {
+   "metadata": {
+    "labels": {
+     "app": "blender-train",
+     "run": "o14-probe4"
+    }
+   },
+   "spec": {
+    "restartPolicy": "Never",
+    "affinity": {
+     "nodeAffinity": {
+      "requiredDuringSchedulingIgnoredDuringExecution": {
+       "nodeSelectorTerms": [
+        {
+         "matchExpressions": [
+          {
+           "key": "nvidia.com/gpu.product",
+           "operator": "In",
+           "values": [
+            "NVIDIA-GeForce-RTX-4090",
+            "NVIDIA-GeForce-RTX-3090",
+            "NVIDIA-RTX-A6000",
+            "NVIDIA-L40S",
+            "NVIDIA-L40",
+            "NVIDIA-A40",
+            "NVIDIA-RTX-A5000",
+            "NVIDIA-RTX-5000-Ada-Generation",
+            "NVIDIA-A10",
+            "NVIDIA-L4",
+            "NVIDIA-GeForce-RTX-2080-Ti",
+            "NVIDIA-RTX-A4000",
+            "NVIDIA-RTX-4000-Ada-Generation",
+            "Quadro-RTX-6000",
+            "Quadro-RTX-8000",
+            "NVIDIA-TITAN-RTX",
+            "Tesla-V100-SXM2-32GB",
+            "Tesla-V100-SXM2-16GB",
+            "Tesla-T4",
+            "Tesla-V100-PCIE-16GB"
+           ]
+          },
+          {
+           "key": "nvidia.com/gpu.memory",
+           "operator": "Lt",
+           "values": [
+            "49153"
+           ]
+          },
+          {
+           "key": "kubernetes.io/hostname",
+           "operator": "NotIn",
+           "values": [
+            "uicnrp-fiona2.evl.uic.edu",
+            "nautilus-ext-gpu01.fullerton.edu",
+            "gpu-18.nrp.mghpcc.org",
+            "hcc-nrp-shor-c6017.unl.edu",
+            "k8s-haosu-20.sdsc.optiputer.net"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "containers": [
+     {
+      "name": "render",
+      "image": "pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel",
+      "command": [
+       "bash",
+       "-lc",
+       "set -euo pipefail\nexport DEBIAN_FRONTEND=noninteractive OMP_NUM_THREADS=1\nW=/tmp/bt; mkdir -p $W/blender $W/src $W/assets $W/out\necho \"$BUNDLE_SHA  $REMOTE/bundle/$BUNDLE_SHA/src.tar.gz\" | sha256sum -c - >/dev/null\ntar -xzf $REMOTE/bundle/$BUNDLE_SHA/src.tar.gz -C $W/src\npython3 $W/src/src/think_gen/blender_train/pod_worker.py --check-gpu\necho \"$LIBS_SHA  $LIBS_TAR\" | sha256sum -c - >/dev/null\ntar -xzf $LIBS_TAR -C / && ldconfig\n/usr/bin/ffmpeg -hide_banner -version >/dev/null  # fail fast if the libs snapshot is incomplete\ntar -xJf $BLENDER_TAR -C $W/blender --strip-components=1\necho \"$ASSETS_SHA  $ASSETS_TAR\" | sha256sum -c - >/dev/null\ntar -xzf $ASSETS_TAR -C $W/assets\npython3 -u $W/src/src/think_gen/blender_train/pod_worker.py\n"
+      ],
+      "env": [
+       {
+        "name": "RUN_NAME",
+        "value": "o14-probe4"
+       },
+       {
+        "name": "REMOTE",
+        "value": "/outputs/blender-train-1m"
+       },
+       {
+        "name": "BUNDLE_SHA",
+        "value": "43be772270fb5a4680ec031015231a9f4b3a006f1455a108b1c81ec3dc797196"
+       },
+       {
+        "name": "BLENDER_TAR",
+        "value": "/outputs/bench500-blender/tools/blender-4.3.2-linux-x64.tar.xz"
+       },
+       {
+        "name": "ASSETS_TAR",
+        "value": "/outputs/design-previews-v2-20260917/source/design-assets.tar.gz"
+       },
+       {
+        "name": "ASSETS_SHA",
+        "value": "edc74f2d0173c960ac3b20e695e523cf0b0fab6d33e4829f1d5a60d64216ecfa"
+       },
+       {
+        "name": "LIBS_TAR",
+        "value": "/outputs/blender-train-1m/tools/runtime-libs.tar.gz"
+       },
+       {
+        "name": "LIBS_SHA",
+        "value": "f3743ba598e08bf82cbabf8120aad6119ef91def0e0b2258a869f73bcab4f9c6"
+       },
+       {
+        "name": "SIZE",
+        "value": "512"
+       },
+       {
+        "name": "SPP",
+        "value": "32"
+       },
+       {
+        "name": "PROBE",
+        "value": "0"
+       },
+       {
+        "name": "SHARD_STRIDE",
+        "value": "1"
+       },
+       {
+        "name": "BLENDER_THREADS",
+        "value": "2"
+       },
+       {
+        "name": "NVIDIA_DRIVER_CAPABILITIES",
+        "value": "compute,utility,graphics"
+       }
+      ],
+      "resources": {
+       "requests": {
+        "cpu": "2",
+        "memory": "6Gi",
+        "nvidia.com/gpu": "1",
+        "ephemeral-storage": "20Gi"
+       },
+       "limits": {
+        "cpu": "2",
+        "memory": "6Gi",
+        "nvidia.com/gpu": "1",
+        "ephemeral-storage": "24Gi"
+       }
+      },
+      "volumeMounts": [
+       {
+        "name": "outputs",
+        "mountPath": "/outputs"
+       }
+      ]
+     }
+    ],
+    "volumes": [
+     {
+      "name": "outputs",
+      "persistentVolumeClaim": {
+       "claimName": "think-gen-outputs-pvc"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

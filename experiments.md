@@ -366,3 +366,39 @@ Report: docs/analysis/evalkit-natural-2026-11-02/results.md. Tracked numerical
 receipt: results.json and control-summary.csv in the same directory. Full raw
 runs, earlier development failures, environment receipt and evaluator archive:
 outputs/evalkit-natural-upstream-20261102/.
+
+## 2026-11-16 — Blender 1M training set: phases 0–2, four pathfinder families (worktree `../vbvr-blender-train`)
+
+- **Goal:** build the framework of `docs/blender-train-1m-plan.md` end to end on four
+  pathfinder families (O-53 parametric-ready, G-15 card path + route, O-23 physics, O-12
+  sample-specific) before any family is scaled. Owner decisions D1–D8 not yet answered; the
+  plan's recommended defaults were used (512², Cycles 32 spp, one natural clip per VBVR clip).
+- **Config:** Blender 4.3.2 Cycles 32 spp + OptiX denoise, 512², native frame count / 16 fps;
+  eval scene code vendored from closure bundle `b463e186…`; generic GPUs ≤ 48 GiB, 2 CPU /
+  8 Gi per pod; runtime libs from `/outputs/blender-train-1m/tools/runtime-libs.tar.gz`
+  (`f3743ba5…`).
+- **Artifacts:** code `src/think_gen/blender_train/`, `scripts/blender_train/`, tests
+  `tests/blender_train/` (14 pass); G1 reports `outputs/blender-train-1m/g1/<F>.json`; probe
+  runs `/outputs/blender-train-1m/runs/{pf-probe1,pf-probe2,o23-probe3,o12-probe5}` (final versions)
+  with local copies, `verify.json` and `sheet.jpg`; Job manifests `k8s/blender-train/`.
+  Nothing committed.
+- **G1 (task record vs 200 staged source clips, 4 negative controls on 20):** O-53 200/200,
+  G-15 200/200, O-23 200/200, O-12 198/200 (two small T-shapes just under the agreement bar);
+  all controls rejected. O-12 needed three library fixes found by G1: crescents are drawn by
+  over-painting (outline by fill colour), the reference must come from the largest scale,
+  and compound symbols carry internal outline seams.
+- **Render probes (8 clips each, verifier + controls):** O-53 8/8, G-15 8/8, O-23 8/8,
+  O-12 8/8 on the final design versions; 0 blind controls.
+- **Cost:** 0.24–0.48 s/frame including build, Bullet bake and mask pass (V100, 2080 Ti, A10);
+  GPU utilisation 36–72 % with one Blender process per pod (O-23's CPU physics is lowest).
+- **Worked:** state from parameters reproduced the source exactly once each family's
+  conventions were measured (G-15 BFS order L,U,D,R matched 200/200 tracked routes; frame
+  counts are exact formulas). The G1 controls caught two blind spots in the gate itself.
+- **Failed, root cause, fix (all before scale):** mask colours written linear → 0 px masks
+  (sRGB→linear); conda ffmpeg without libx264 and an apt snapshot missing `/etc/alternatives`;
+  O-23 branch yaw sign mirrored → every clip refused by the outcome check (none shipped); long
+  O-23 chains still moving at the clip end (time scale 1.8); fallen phone hidden behind the
+  next one at a one-height gap (gap 1.75 heights); G-15 robot 20–23 px at 512² (0.78 cell);
+  O-12 colour identity sampled steel parts and clipped highlights (declared paint parts,
+  −0.8 EV, centred softbox, chromaticity test with a relabel control); exposure leaking into
+  the mask pass; O-53 design re-adding the time v8 removed (v8 prompts + must-match rules).

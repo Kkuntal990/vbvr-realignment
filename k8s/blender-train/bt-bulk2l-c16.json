@@ -1,0 +1,225 @@
+{
+ "apiVersion": "batch/v1",
+ "kind": "Job",
+ "metadata": {
+  "name": "bt-bulk2l-c16",
+  "namespace": "svcl-self-improve",
+  "labels": {
+   "app": "blender-train",
+   "run": "bulk2l"
+  }
+ },
+ "spec": {
+  "completionMode": "Indexed",
+  "completions": 2,
+  "parallelism": 2,
+  "backoffLimit": 1000,
+  "activeDeadlineSeconds": 864000,
+  "ttlSecondsAfterFinished": 604800,
+  "template": {
+   "metadata": {
+    "labels": {
+     "app": "blender-train",
+     "run": "bulk2l"
+    }
+   },
+   "spec": {
+    "restartPolicy": "Never",
+    "affinity": {
+     "nodeAffinity": {
+      "requiredDuringSchedulingIgnoredDuringExecution": {
+       "nodeSelectorTerms": [
+        {
+         "matchExpressions": [
+          {
+           "key": "nvidia.com/gpu.product",
+           "operator": "In",
+           "values": [
+            "NVIDIA-GeForce-RTX-4090",
+            "NVIDIA-GeForce-RTX-3090",
+            "NVIDIA-RTX-A6000",
+            "NVIDIA-L40S",
+            "NVIDIA-L40",
+            "NVIDIA-A40",
+            "NVIDIA-RTX-A5000",
+            "NVIDIA-RTX-5000-Ada-Generation",
+            "NVIDIA-A10",
+            "NVIDIA-L4",
+            "NVIDIA-GeForce-RTX-2080-Ti",
+            "NVIDIA-RTX-A4000",
+            "NVIDIA-RTX-4000-Ada-Generation",
+            "Quadro-RTX-6000",
+            "Quadro-RTX-8000",
+            "NVIDIA-TITAN-RTX",
+            "Tesla-V100-SXM2-32GB",
+            "Tesla-V100-SXM2-16GB",
+            "Tesla-T4",
+            "Tesla-V100-PCIE-16GB"
+           ]
+          },
+          {
+           "key": "nvidia.com/gpu.memory",
+           "operator": "Lt",
+           "values": [
+            "49153"
+           ]
+          },
+          {
+           "key": "kubernetes.io/hostname",
+           "operator": "NotIn",
+           "values": [
+            "uicnrp-fiona2.evl.uic.edu",
+            "nautilus-ext-gpu01.fullerton.edu",
+            "gpu-18.nrp.mghpcc.org",
+            "hcc-nrp-shor-c6017.unl.edu",
+            "ry-gpu-08.sdsc.optiputer.net",
+            "hcc-chase-shor-c4715.unl.edu",
+            "k8s-haosu-20.sdsc.optiputer.net"
+           ]
+          },
+          {
+           "key": "nvidia.com/gpu.memory",
+           "operator": "Gt",
+           "values": [
+            "22000"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "containers": [
+     {
+      "name": "render",
+      "image": "pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel",
+      "command": [
+       "bash",
+       "-lc",
+       "set -euo pipefail\nexport POD_T0=$(date +%s)  # the worker counts start-up as GPU-idle time in its podstats\nexport DEBIAN_FRONTEND=noninteractive OMP_NUM_THREADS=1 OPENCV_NUM_THREADS=1\nexport MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1  # node core counts far exceed the pod's quota\nW=/tmp/bt; mkdir -p $W/blender $W/src $W/assets $W/pylib\necho \"$BUNDLE_SHA  $REMOTE/bundle/$BUNDLE_SHA/src.tar.gz\" | sha256sum -c - >/dev/null\ntar -xzf $REMOTE/bundle/$BUNDLE_SHA/src.tar.gz -C $W/src\npython3 $W/src/src/think_gen/blender_train/pod_worker.py --check-gpu\necho \"$LIBS_SHA  $LIBS_TAR\" | sha256sum -c - >/dev/null\ntar -xzf $LIBS_TAR -C / && ldconfig\n/usr/bin/ffmpeg -hide_banner -version >/dev/null\npython3 -m pip install -q --no-index --find-links $WHEELS_DIR --target $W/pylib \\\n    opencv-python-headless pillow numpy\nPYTHONPATH=$W/pylib python3 -c \"import cv2, numpy, PIL\"\ntar -xJf $BLENDER_TAR -C $W/blender --strip-components=1\necho \"$ASSETS_SHA  $ASSETS_TAR\" | sha256sum -c - >/dev/null\ntar -xzf $ASSETS_TAR -C $W/assets\npython3 -u $W/src/src/think_gen/blender_train/bulk_worker.py\n"
+      ],
+      "env": [
+       {
+        "name": "RUN_NAME",
+        "value": "bulk2l"
+       },
+       {
+        "name": "REMOTE",
+        "value": "/outputs/blender-train-1m"
+       },
+       {
+        "name": "BUNDLE_SHA",
+        "value": "4d2dec6628841f69a31568ed178cd381ad968c4ee2fe582b89ab03b48f0b3446"
+       },
+       {
+        "name": "BLENDER_TAR",
+        "value": "/outputs/bench500-blender/tools/blender-4.3.2-linux-x64.tar.xz"
+       },
+       {
+        "name": "ASSETS_TAR",
+        "value": "/outputs/design-previews-v2-20260917/source/design-assets.tar.gz"
+       },
+       {
+        "name": "ASSETS_SHA",
+        "value": "edc74f2d0173c960ac3b20e695e523cf0b0fab6d33e4829f1d5a60d64216ecfa"
+       },
+       {
+        "name": "LIBS_TAR",
+        "value": "/outputs/blender-train-1m/tools/runtime-libs.tar.gz"
+       },
+       {
+        "name": "LIBS_SHA",
+        "value": "f3743ba598e08bf82cbabf8120aad6119ef91def0e0b2258a869f73bcab4f9c6"
+       },
+       {
+        "name": "SIZE",
+        "value": "512"
+       },
+       {
+        "name": "SPP",
+        "value": "32"
+       },
+       {
+        "name": "BLENDER_THREADS",
+        "value": "2"
+       },
+       {
+        "name": "NVIDIA_DRIVER_CAPABILITIES",
+        "value": "compute,utility,graphics"
+       },
+       {
+        "name": "LANES",
+        "value": "10"
+       },
+       {
+        "name": "MAX_LANES",
+        "value": "10"
+       },
+       {
+        "name": "REQ_CPU",
+        "value": "16.0"
+       },
+       {
+        "name": "REQ_MEM_GIB",
+        "value": "20.0"
+       },
+       {
+        "name": "WHEELS_DIR",
+        "value": "/outputs/blender-train-1m/tools/wheels"
+       },
+       {
+        "name": "STALE_S",
+        "value": "2700"
+       },
+       {
+        "name": "VERIFY_WORKERS",
+        "value": "2"
+       },
+       {
+        "name": "DESIGN_BUNDLE",
+        "value": "2d1488b6e6b7a7f2d4368d15a76d424755be1179f9fc874e5ebcb5a5ac075980"
+       },
+       {
+        "name": "NODE_NAME",
+        "valueFrom": {
+         "fieldRef": {
+          "fieldPath": "spec.nodeName"
+         }
+        }
+       }
+      ],
+      "resources": {
+       "requests": {
+        "cpu": "16",
+        "memory": "20Gi",
+        "nvidia.com/gpu": "1",
+        "ephemeral-storage": "56Gi"
+       },
+       "limits": {
+        "cpu": "16",
+        "memory": "20Gi",
+        "nvidia.com/gpu": "1",
+        "ephemeral-storage": "56Gi"
+       }
+      },
+      "volumeMounts": [
+       {
+        "name": "outputs",
+        "mountPath": "/outputs"
+       }
+      ]
+     }
+    ],
+    "volumes": [
+     {
+      "name": "outputs",
+      "persistentVolumeClaim": {
+       "claimName": "think-gen-outputs-pvc"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

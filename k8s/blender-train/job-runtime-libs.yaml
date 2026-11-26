@@ -1,0 +1,60 @@
+# One-time CPU Job: snapshot the files that `apt-get install <render deps>` adds to the
+# pytorch base image, so render pods unpack a tarball instead of running apt (6+ min per
+# pod on some nodes, measured 2026-11-16). Output:
+#   /outputs/blender-train-1m/tools/runtime-libs.tar.gz (+ .sha256, files.txt)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bt-runtime-libs
+  namespace: svcl-self-improve
+  labels: {app: blender-train}
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 3600
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: blender-train}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: ["alveo.sdsu.edu", "k8s-haosu-09.sdsc.optiputer.net"]
+      containers:
+      - name: libs
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive
+          snap() { find /usr /lib /etc -xdev \( -type f -o -type l \) 2>/dev/null | sort; }
+          snap > /tmp/before.txt
+          apt-get update -qq >/dev/null
+          apt-get install -y -qq ffmpeg libx11-6 libxi6 libxrender1 libxfixes3 libxxf86vm1 \
+            libgl1 libegl1 libsm6 libxkbcommon0 >/dev/null
+          snap > /tmp/after.txt
+          comm -13 /tmp/before.txt /tmp/after.txt | grep -v '^/usr/share/doc\|^/usr/share/man' > /tmp/files.txt
+          wc -l /tmp/files.txt
+          D=/outputs/blender-train-1m/tools; mkdir -p $D
+          # /etc/alternatives holds the libblas/liblapack symlinks ffmpeg resolves through.
+          tar -czf $D/runtime-libs.tar.gz.tmp -T /tmp/files.txt
+          mv $D/runtime-libs.tar.gz.tmp $D/runtime-libs.tar.gz
+          sha256sum $D/runtime-libs.tar.gz | tee $D/runtime-libs.tar.gz.sha256
+          cp /tmp/files.txt $D/runtime-libs.files.txt
+          ls -la $D
+          # Count of alternatives links captured (must be > 0; render pods run ffmpeg -version).
+          grep -c '^/etc/alternatives' /tmp/files.txt
+        resources:
+          requests: {cpu: "1", memory: "2Gi", ephemeral-storage: "8Gi"}
+          limits: {cpu: "1", memory: "2Gi", ephemeral-storage: "8Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
