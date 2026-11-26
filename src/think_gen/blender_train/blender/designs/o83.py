@@ -53,6 +53,17 @@ Deviations from the source, each for a stated reason:
 * The projector term is the Lambertian reflection of the projector's irradiance
   (albedo x slide colour x gain), evaluated in each wall-mounted material from the same
   pinhole that drew the slide; nothing stands between the projector and the wall.
+* **Felt panels are thin sheets under everything stuck on the wall** (v2). The source's
+  patches are translucent: its outline, corner discs, dots and grid show through them
+  (clips 00000104, 00001002). Each panel is a felt sheet whose face is ``FELT_FRONT`` =
+  0.15 mm proud of the wall (its body is modelled inside the wall), so the tape, the corner
+  and dot stickers (0.2-1.0 mm, unchanged) lie over it, the projector lights its face
+  0.15 mm off the record's wall plane, and the grid's mask proxies (2-3 mm, unchanged)
+  stand in front of it. v1's 8 mm panel hid the tape under it (a target corner invisible in
+  5.1 % of the 10,000 clips, an outline edge cut in 22 %) and hid the grid's mask proxies
+  although the beauty pass shows the grid lit on the panel's face: the bulk3 pilot's 11
+  anchor failures, every failing anchor inside a panel box. Clips without a panel (61 %)
+  build exactly as in v1.
 """
 
 from __future__ import annotations
@@ -66,7 +77,7 @@ import numpy as np
 from think_gen.blender_train.record import TaskRecord
 
 FAMILY = "O-83"
-VERSION = "o83-v1"
+VERSION = "o83-v2"
 SCALE = 2.40 / 1024  # metres of wall per canvas px
 CANVAS_Z0 = 1.80  # wall height (m) of the canvas centre
 WALL_H, WALL_W = 3.7, 9.0
@@ -86,6 +97,10 @@ ROOM_SOFTBOX_W = 9.0
 WORLD_STRENGTH = 0.03
 WORK_LIGHT_W = 18.0
 TAPE_W, TAPE_T = 0.030, 0.0004
+# Face of a felt panel (m in front of the wall): behind every sticker and tape strip (their
+# faces are 0.4-1.0 mm proud) and the grid's mask proxies (2-3 mm), so none is hidden by it.
+FELT_FRONT = 0.00015
+FELT_BODY = 0.002  # the rest of the sheet lies inside the wall box
 CORNER_R = 0.018
 DOT_GAIN, DOT_MIN = 2.6, 0.012
 PROXY_W = 0.022
@@ -576,8 +591,11 @@ def build(rec: TaskRecord, ctx) -> object:  # noqa: C901 - one scene
             felt = tuple(int(round(c * a + g * (1 - a))) for c, g in zip(e.color, FELT_GROUND))
             mat = lit_material(f"Grey felt panel {e.id}", felt, 0.95, slide_seq, pin, frames,
                                bump=0.3)  # fmt: skip
-            b.box(f"Felt panel {e.id}", ((p0[0] + p1[0]) / 2, -0.004, (p0[2] + p1[2]) / 2),
-                  (p1[0] - p0[0], 0.008, p1[2] - p0[2]), mat, bevel=0.002)  # fmt: skip
+            # a thin sheet: its face sits FELT_FRONT proud, under the tape and stickers
+            b.box(f"Felt panel {e.id}",
+                  ((p0[0] + p1[0]) / 2, (FELT_BODY - FELT_FRONT) / 2, (p0[2] + p1[2]) / 2),
+                  (p1[0] - p0[0], FELT_BODY + FELT_FRONT, p1[2] - p0[2]), mat,
+                  bevel=0)  # fmt: skip
 
     _props(m)
 

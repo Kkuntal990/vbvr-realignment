@@ -113,3 +113,15 @@ def test_prompt_rules_and_projector_slide() -> None:
     # the warped border's corner 0 is lit in the slide
     sx, sy = pin.slide(np.asarray(design.wall_point(*TARGET[0])))
     assert slide[int(sy), int(sx)].sum() > 0.5
+
+
+def test_felt_panel_face_lies_behind_everything_on_the_wall() -> None:
+    """bulk3 pilot: an 8 mm felt panel hid the tape, the stickers and the grid's mask proxies.
+
+    Visible faces in front of the wall (m): tape strips ``TAPE_T + 0.0002 * i``, corner
+    stickers 0.0010, dot stickers 0.0008 (backs 0.0002), grid mask proxies 0.002 / 0.003.
+    """
+    faces = [design.TAPE_T + 0.0002 * i for i in range(4)] + [0.0010, 0.0008, 0.0002]
+    assert 0 < design.FELT_FRONT < min(faces + [0.002, 0.003])
+    # the sheet's body is inside the wall box (front face at y = 0, wall towards +y)
+    assert design.FELT_BODY < 0.1

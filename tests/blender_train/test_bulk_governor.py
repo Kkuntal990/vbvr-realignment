@@ -222,3 +222,51 @@ def test_fill_lane_takes_the_fill_run_first(
         DESIGN_BUNDLE="d" * 64,
     )  # fmt: skip
     assert w2.fill_run(run) is None
+
+
+def _start_failure_setup(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, log_text: str):
+    """One shard whose Blender exits 1 before any clip, writing ``log_text`` to its log."""
+    import gzip
+    import types
+
+    run = tmp_path / "runs" / "r"
+    (run / "jobs").mkdir(parents=True)
+    stem = "00000_G-1_000"
+    rec = {"design": "G-1", "record": {"family": "G-1", "clip_id": "00000001"}, "seed": 1}
+    with gzip.open(run / "jobs" / f"{stem}.jsonl.gz", "wt") as f:
+        f.write(json.dumps(rec) + "\n")
+    (run / "claims" / stem).mkdir(parents=True)
+    w = _worker(monkeypatch, REMOTE=str(tmp_path), RUN_NAME="r", NODE_NAME="n1",
+                BLENDER_THREADS="1", SIZE="64", SPP="1")  # fmt: skip
+    monkeypatch.setattr(w, "W", tmp_path / "bt")
+
+    def fake_blender(cmd: list, blog: Path, out: Path) -> int:
+        blog.write_text(log_text)
+        return 1
+
+    monkeypatch.setattr(w, "run_blender", fake_blender)
+    return w, run, stem, types.SimpleNamespace(samples=[], gpu_name="X")
+
+
+def test_broken_driver_is_a_node_fault_not_an_empty_done(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    w, run, stem, gpu = _start_failure_setup(
+        monkeypatch, tmp_path, "CUDA cuInit: Driver not initialized\nError: no device\n"
+    )
+    with pytest.raises(w.GpuFault):
+        w.render(run, stem, 0, gpu)
+    assert (run / "badnodes" / "n1").exists()
+    assert not (run / "claims" / stem).exists()  # released for another node
+    assert not (run / "done").exists()
+
+
+def test_blender_start_failure_releases_shard_without_node_mark(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    w, run, stem, gpu = _start_failure_setup(monkeypatch, tmp_path, "Segmentation fault\n")
+    with pytest.raises(w.StartFailure):
+        w.render(run, stem, 0, gpu)
+    assert not (run / "badnodes").exists()
+    assert not (run / "claims" / stem).exists()
+    assert not (run / "done").exists()

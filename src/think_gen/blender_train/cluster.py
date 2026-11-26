@@ -60,6 +60,7 @@ BAD_HOSTS = [
     "ry-gpu-08.sdsc.optiputer.net",  # OPTIX_ERROR_LAUNCH_FAILURE in bulk2, 2026-11-24
     "hcc-chase-shor-c4715.unl.edu",  # OPTIX_ERROR_UNKNOWN in bulk2, 2026-11-24
     "k8s-haosu-20.sdsc.optiputer.net",  # "GPU is lost" admission errors (o66-probe2), 2026-11-23
+    "k8s-chase-ci-07.calit2.optiputer.net",  # "CUDA cuInit: Driver not initialized", 2026-11-26
 ]
 
 

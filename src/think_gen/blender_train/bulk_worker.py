@@ -47,6 +47,11 @@ GPU_FAULTS = (
     "out of memory",
     "Failed to create CUDA context",
     "System is out of GPU memory",
+    # A node whose driver is broken fails at device init, before any clip (k8s-chase-ci-07,
+    # 2026-11-26: "CUDA cuInit: Driver not initialized" marked 115 bulk3f shards done empty).
+    "cuInit",
+    "Driver not initialized",
+    "no CUDA-capable device",
 )
 
 # Nautilus utilisation policy (owner, 2026-11-24, after several warning emails): a pod must keep
@@ -80,6 +85,12 @@ class GpuFault(RuntimeError):
 
 class Aborted(RuntimeError):
     """A render stopped because the pod is draining or faulted; its shard was released."""
+
+
+class StartFailure(RuntimeError):
+    """Blender exited non-zero before any clip left a manifest or error (an environment fault,
+    not a design one: the runtime writes ``error.txt`` for every clip it fails). The shard was
+    released, never published as done."""
 
 
 def log(*a: object) -> None:
@@ -383,6 +394,18 @@ def render(run: Path, stem: str, lane: int, gpu: GpuSampler) -> dict:
         tail = blog.read_text(errors="replace")[-1200:] if blog.exists() else ""
         raise fault(f"{e}\n{tail}") from e
     t_render = time.time() - t0
+    started = any(
+        (out / f"{j['record']['family']}_{j['record']['clip_id']}" / f).exists()
+        for j in records
+        for f in ("manifest.json", "error.txt")
+    )
+    if rc != 0 and not started:
+        tail = blog.read_text(errors="replace")[-1500:] if blog.exists() else ""
+        if any(s in tail for s in GPU_FAULTS):
+            raise fault(f"Blender exited {rc} before any clip\n{tail}")
+        hb.stop.set()
+        shutil.rmtree(run / "claims" / stem, ignore_errors=True)  # never publish an empty shard
+        raise StartFailure(f"Blender exited {rc} before any clip: {tail[-300:]}")
     for j in records:
         err = out / f"{j['record']['family']}_{j['record']['clip_id']}" / "error.txt"
         if err.exists() and any(s in err.read_text() for s in GPU_FAULTS):
@@ -579,6 +602,11 @@ def lane_loop(runs: list[Path], lane: int, gpu: GpuSampler) -> None:
             break
         except GpuFault as e:
             log("GPU_FAULT", str(e)[:300])
+            FAULTED.set()
+            STOP.set()
+            break
+        except StartFailure as e:  # stop the pod (exit 3) rather than spin on every shard
+            log("START_FAILURE", stem, str(e)[:300])
             FAULTED.set()
             STOP.set()
             break
