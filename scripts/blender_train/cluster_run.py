@@ -125,6 +125,13 @@ def manifest(name: str, run_dir: str, cmd: str, cpu: str, memory: str, deadline:
                                                 "operator": "NotIn",
                                                 "values": cluster.BAD_HOSTS,
                                             },
+                                            # cephfs reads from other regions ran ~3x
+                                            # slower with the CPU idle (measured 11-25).
+                                            {
+                                                "key": "topology.kubernetes.io/region",
+                                                "operator": "In",
+                                                "values": ["us-west"],
+                                            },
                                         ]
                                     }
                                 ]
