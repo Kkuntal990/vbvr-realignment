@@ -270,3 +270,43 @@ def test_blender_start_failure_releases_shard_without_node_mark(
     assert not (run / "badnodes").exists()
     assert not (run / "claims" / stem).exists()
     assert not (run / "done").exists()
+
+
+def test_shard_renders_in_fresh_blender_chunks(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """CLIPS_PER_BLENDER=2 over 5 clips runs Blender 3 times (2, 2, 1 clips), one shard log."""
+    import gzip
+    import types
+
+    run = tmp_path / "runs" / "r"
+    (run / "jobs").mkdir(parents=True)
+    stem = "00000_G-1_000"
+    with gzip.open(run / "jobs" / f"{stem}.jsonl.gz", "wt") as f:
+        for i in range(5):
+            rec = {"design": "G-1", "record": {"family": "G-1", "clip_id": f"{i:08d}"}, "seed": i}
+            f.write(json.dumps(rec) + "\n")
+    (run / "claims" / stem).mkdir(parents=True)
+    w = _worker(monkeypatch, REMOTE=str(tmp_path), RUN_NAME="r", NODE_NAME="n1",
+                BLENDER_THREADS="1", SIZE="64", SPP="1", CLIPS_PER_BLENDER="2")  # fmt: skip
+    monkeypatch.setattr(w, "W", tmp_path / "bt")
+    calls: list[list[str]] = []
+
+    def fake_blender(cmd: list, blog: Path, out: Path) -> int:
+        part = Path(cmd[cmd.index("--jobs") + 1])
+        ids = [json.loads(x)["record"]["clip_id"] for x in part.read_text().splitlines()]
+        calls.append(ids)
+        for c in ids:
+            (out / f"G-1_{c}").mkdir(parents=True, exist_ok=True)
+            (out / f"G-1_{c}" / "manifest.json").write_text("{}")
+        blog.write_text(f"part {len(calls)}\n")
+        return 0
+
+    monkeypatch.setattr(w, "run_blender", fake_blender)
+    ctx = w.render(run, stem, 0, types.SimpleNamespace(samples=[], gpu_name="X"))
+    ctx["hb"].stop.set()
+    assert [len(c) for c in calls] == [2, 2, 1]
+    assert sum(calls, []) == [f"{i:08d}" for i in range(5)]
+    assert ctx["rc"] == 0 and len(ctx["records"]) == 5
+    assert ctx["blog"].read_text() == "part 1\npart 2\npart 3\n"
+    assert [json.loads(x)["seed"] for x in ctx["jobs"].read_text().splitlines()] == list(range(5))

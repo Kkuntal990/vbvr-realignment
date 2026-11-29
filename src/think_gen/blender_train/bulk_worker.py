@@ -35,6 +35,9 @@ FFMPEG = "/usr/bin/ffmpeg"
 STALE_S = int(os.environ.get("STALE_S", "2700"))
 AUDIT_PER_SHARD = 1
 AUDIT_PER_PILOT_SHARD = 4  # shards 0-1 of a family are its pilot (gate G4 sheet)
+# Fresh Blender every N clips of a shard (0 = one Blender per shard). A persistent Blender grows
+# ~80-100 MB per O-87 clip (dye sim), so a 100-clip shard OOMed 4-lane pods at 10 and 16 GiB.
+CLIPS_PER_BLENDER = int(os.environ.get("CLIPS_PER_BLENDER", "0"))
 POD = socket.gethostname()
 NODE = os.environ.get("NODE_NAME", "?")
 # A Blender error containing one of these is a GPU/driver fault of the node, not a clip
@@ -363,17 +366,30 @@ def render(run: Path, stem: str, lane: int, gpu: GpuSampler) -> dict:
     jobs = work / f"{stem}.jsonl"
     with gzip.open(run / "jobs" / f"{stem}.jsonl.gz", "rb") as src, jobs.open("wb") as dst:
         shutil.copyfileobj(src, dst)
-    records = [json.loads(x) for x in jobs.read_text().splitlines() if x.strip()]
+    lines = [x for x in jobs.read_text().splitlines() if x.strip()]
+    records = [json.loads(x) for x in lines]
     out = work / "out"
     threads = os.environ["BLENDER_THREADS"]
-    cmd = [
-        str(W / "blender/blender"), "-b", "-t", threads, "--python-exit-code", "1",
-        "--python", str(W / "src/src/think_gen/blender_train/blender/runtime.py"), "--",
-        "--jobs", str(jobs), "--out", str(out), "--assets", str(W / "assets"),
-        "--size", os.environ["SIZE"], "--samples", os.environ["SPP"], "--device", "gpu",
-        "--threads", threads,
-    ]  # fmt: skip
+
+    def blender_cmd(part: Path) -> list[str]:
+        return [
+            str(W / "blender/blender"), "-b", "-t", threads, "--python-exit-code", "1",
+            "--python", str(W / "src/src/think_gen/blender_train/blender/runtime.py"), "--",
+            "--jobs", str(part), "--out", str(out), "--assets", str(W / "assets"),
+            "--size", os.environ["SIZE"], "--samples", os.environ["SPP"], "--device", "gpu",
+            "--threads", threads,
+        ]  # fmt: skip
+
     blog = work / "blender.log"
+    step = CLIPS_PER_BLENDER if 0 < CLIPS_PER_BLENDER < len(lines) else max(len(lines), 1)
+    parts: list[tuple[Path, list[dict], Path]] = []  # (jobs file, its records, its log)
+    for k, i in enumerate(range(0, max(len(lines), 1), step)):
+        if step >= len(lines):
+            parts.append((jobs, records, blog))
+            break
+        part = work / f"{stem}.part{k:02d}.jsonl"
+        part.write_text("".join(x + "\n" for x in lines[i : i + step]))
+        parts.append((part, records[i : i + step], work / f"blender.part{k:02d}.log"))
 
     def fault(detail: str) -> GpuFault:
         hb.stop.set()
@@ -383,29 +399,35 @@ def render(run: Path, stem: str, lane: int, gpu: GpuSampler) -> dict:
         shutil.rmtree(run / "claims" / stem, ignore_errors=True)  # release the shard
         return GpuFault(f"{NODE}: GPU fault in {stem}")
 
-    try:
-        rc = run_blender(cmd, blog, out)
-    except Aborted:
-        hb.stop.set()
-        shutil.rmtree(run / "claims" / stem, ignore_errors=True)  # another pod takes it now
-        shutil.rmtree(work, ignore_errors=True)
-        raise
-    except GpuFault as e:
-        tail = blog.read_text(errors="replace")[-1200:] if blog.exists() else ""
-        raise fault(f"{e}\n{tail}") from e
+    rc = 0
+    for pjobs, precs, plog in parts:
+        try:
+            prc = run_blender(blender_cmd(pjobs), plog, out)
+        except Aborted:
+            hb.stop.set()
+            shutil.rmtree(run / "claims" / stem, ignore_errors=True)  # another pod takes it now
+            shutil.rmtree(work, ignore_errors=True)
+            raise
+        except GpuFault as e:
+            tail = plog.read_text(errors="replace")[-1200:] if plog.exists() else ""
+            raise fault(f"{e}\n{tail}") from e
+        if plog != blog:  # one shard log, as without chunking
+            with blog.open("a") as fh:
+                fh.write(plog.read_text(errors="replace") if plog.exists() else "")
+        started = any(
+            (out / f"{j['record']['family']}_{j['record']['clip_id']}" / f).exists()
+            for j in precs
+            for f in ("manifest.json", "error.txt")
+        )
+        if prc != 0 and not started:
+            tail = plog.read_text(errors="replace")[-1500:] if plog.exists() else ""
+            if any(s in tail for s in GPU_FAULTS):
+                raise fault(f"Blender exited {prc} before any clip\n{tail}")
+            hb.stop.set()
+            shutil.rmtree(run / "claims" / stem, ignore_errors=True)  # never publish an empty shard
+            raise StartFailure(f"Blender exited {prc} before any clip: {tail[-300:]}")
+        rc = rc or prc
     t_render = time.time() - t0
-    started = any(
-        (out / f"{j['record']['family']}_{j['record']['clip_id']}" / f).exists()
-        for j in records
-        for f in ("manifest.json", "error.txt")
-    )
-    if rc != 0 and not started:
-        tail = blog.read_text(errors="replace")[-1500:] if blog.exists() else ""
-        if any(s in tail for s in GPU_FAULTS):
-            raise fault(f"Blender exited {rc} before any clip\n{tail}")
-        hb.stop.set()
-        shutil.rmtree(run / "claims" / stem, ignore_errors=True)  # never publish an empty shard
-        raise StartFailure(f"Blender exited {rc} before any clip: {tail[-300:]}")
     for j in records:
         err = out / f"{j['record']['family']}_{j['record']['clip_id']}" / "error.txt"
         if err.exists() and any(s in err.read_text() for s in GPU_FAULTS):
