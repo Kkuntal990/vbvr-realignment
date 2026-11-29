@@ -1,0 +1,79 @@
+# Release r1 upload of the Blender 1M training set -> HF dataset xvreason/vbvr-blender-1m
+# (created private; made PUBLIC by the owner on 11-27, so every commit is visible on push).
+#
+# Uploads every family with an approval file (/outputs/blender-train-1m/release/r1/approvals/
+# <F>.json, written after the family's audit and visual review), one commit per family, then
+# verifies the commit on the Hub and exits. It never idles: when more families are approved,
+# delete and re-apply this Job. State: release/r1/state.json (keyed by family). On a 401/403
+# or a quota/storage error it writes release/r1/STOP and exits 3; it refuses to start again
+# until a person removes STOP.
+#
+# CPU-only: no GPU, no tolerations, no priority class, requests == limits, us-west.
+#
+#   kubectl -n svcl-self-improve create configmap vbm-rel-scripts \
+#     --from-file=scripts/blender_train/release_select.py \
+#     --from-file=scripts/blender_train/release_audit.py \
+#     --from-file=scripts/blender_train/release_upload.py \
+#     --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl -n svcl-self-improve delete job vbm-rel-upload --ignore-not-found
+#   kubectl apply -f k8s/blender-train/release-upload.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vbm-rel-upload
+  namespace: svcl-self-improve
+  labels: {app: vbm-release, role: upload}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 86400
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: {app: vbm-release, role: upload}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: script
+          configMap: {name: vbm-rel-scripts}
+      containers:
+        - name: upload
+          image: python:3.11-slim-bookworm
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              pip install --disable-pip-version-check -q 'huggingface_hub==1.19.0'
+              mkdir -p "$OUT/logs"
+              python3 -u /script/release_upload.py upload --repo "$HF_REPO" --out "$OUT" \
+                --families "$FAMILIES" $EXTRA 2>&1 | tee "$OUT/logs/upload-$(date -u +%Y%m%dT%H%M%SZ).log"
+          env:
+            - {name: OUT, value: /outputs/blender-train-1m/release/r1}
+            - {name: HF_REPO, value: xvreason/vbvr-blender-1m}
+            - {name: FAMILIES, value: ""}
+            # The owner made the repo public on 11-27; the uploader refuses a public repo
+            # without this flag, so every push to a public repo is a deliberate choice.
+            - {name: EXTRA, value: "--allow-public"}
+            - {name: TMPDIR, value: /tmp}
+            - {name: HF_HOME, value: /tmp/hf}
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef: {name: hf-token-xvreason, key: token}
+          resources:
+            # Measured 11-27 with parallel tar extraction: 0.2-0.4 CPU, 0.1-0.3 GiB working set,
+            # 0.6 GiB peak with an in-memory metadata.csv, now streamed to disk (an earlier 2 CPU /
+            # 4 GiB pod idled at 0.05 CPU). Sized so
+            # usage stays above the 20 % Nautilus floor with headroom for the commit peak.
+            requests: {cpu: "1", memory: 1536Mi, ephemeral-storage: 16Gi}
+            limits: {cpu: "1", memory: 1536Mi, ephemeral-storage: 16Gi}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: script, mountPath: /script, readOnly: true}

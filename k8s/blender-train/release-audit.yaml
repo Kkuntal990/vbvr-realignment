@@ -1,0 +1,79 @@
+# Release r1 audit of the Blender 1M training set (xvreason/vbvr-blender-1m).
+#
+# CPU-only Job: no GPU, no tolerations, no priority class, requests == limits, pinned to
+# us-west (PVC reads from other regions ran ~3x slower). Reads runs/ read-only and writes
+# /outputs/blender-train-1m/release/r1/audit/<F>/{audit.json,rows.jsonl,excluded.jsonl,
+# sample.json,ffprobe.json,sheet-<k>.jpg} plus audit/summary.json.
+#
+# The scripts ship as a ConfigMap; a running pod does not pick up edits, so recreate the
+# ConfigMap and the Job after any change:
+#
+#   kubectl -n svcl-self-improve create configmap vbm-rel-scripts \
+#     --from-file=scripts/blender_train/release_select.py \
+#     --from-file=scripts/blender_train/release_audit.py \
+#     --from-file=scripts/blender_train/release_upload.py \
+#     --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl -n svcl-self-improve delete job vbm-rel-audit --ignore-not-found
+#   kubectl apply -f k8s/blender-train/release-audit.yaml
+#
+# FAMILIES=all audits every planned family; unfinished ones only get counts. ffmpeg/ffprobe
+# come from the runtime-libs snapshot the render pods use (same encoder build).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vbm-rel-audit
+  namespace: svcl-self-improve
+  labels: {app: vbm-release, role: audit}
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 21600
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: {app: vbm-release, role: audit}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: script
+          configMap: {name: vbm-rel-scripts}
+      containers:
+        - name: audit
+          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+          command:
+            - bash
+            - -c
+            - |
+              set -euo pipefail
+              LIBS_TAR=/outputs/blender-train-1m/tools/runtime-libs.tar.gz
+              echo "$LIBS_SHA  $LIBS_TAR" | sha256sum -c - >/dev/null
+              tar -xzf $LIBS_TAR -C / && ldconfig
+              /usr/bin/ffmpeg -hide_banner -version | head -1
+              /usr/bin/ffprobe -hide_banner -version | head -1
+              python3 -m pip install -q --no-index \
+                --find-links /outputs/blender-train-1m/tools/wheels --target /work/pylib pillow
+              export PYTHONPATH=/work/pylib OMP_NUM_THREADS=1
+              mkdir -p "$OUT/logs"
+              python3 -u /script/release_audit.py --out "$OUT" --families "$FAMILIES" \
+                --workers "$WORKERS" $EXTRA 2>&1 | tee "$OUT/logs/audit-$(date -u +%Y%m%dT%H%M%SZ).log"
+          env:
+            - {name: OUT, value: /outputs/blender-train-1m/release/r1}
+            - {name: FAMILIES, value: all}
+            - {name: WORKERS, value: "6"}
+            - {name: EXTRA, value: ""}
+            - {name: IO_THREADS, value: "8"}
+            - {name: TMPDIR, value: /tmp}
+            - {name: LIBS_SHA, value: f3743ba598e08bf82cbabf8120aad6119ef91def0e0b2258a869f73bcab4f9c6}
+          resources:
+            requests: {cpu: "3", memory: 4Gi, ephemeral-storage: 4Gi}
+            limits: {cpu: "3", memory: 4Gi, ephemeral-storage: 4Gi}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: script, mountPath: /script, readOnly: true}
