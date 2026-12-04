@@ -1,0 +1,71 @@
+{
+  "apiVersion": "v1",
+  "kind": "Pod",
+  "metadata": {
+    "name": "wan5b-natural-collect-20261107",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "wan5b-natural-20261107"
+    }
+  },
+  "spec": {
+    "restartPolicy": "Never",
+    "activeDeadlineSeconds": 1800,
+    "containers": [
+      {
+        "name": "stage",
+        "image": "python:3.11-slim",
+        "command": [
+          "sleep",
+          "1800"
+        ],
+        "resources": {
+          "requests": {
+            "cpu": "200m",
+            "memory": "256Mi",
+            "ephemeral-storage": "1Gi"
+          },
+          "limits": {
+            "cpu": "200m",
+            "memory": "256Mi",
+            "ephemeral-storage": "1Gi"
+          }
+        },
+        "volumeMounts": [
+          {
+            "name": "outputs",
+            "mountPath": "/outputs"
+          }
+        ]
+      }
+    ],
+    "volumes": [
+      {
+        "name": "outputs",
+        "persistentVolumeClaim": {
+          "claimName": "think-gen-outputs-pvc"
+        }
+      }
+    ],
+    "affinity": {
+      "nodeAffinity": {
+        "preferredDuringSchedulingIgnoredDuringExecution": [
+          {
+            "weight": 100,
+            "preference": {
+              "matchExpressions": [
+                {
+                  "key": "topology.kubernetes.io/region",
+                  "operator": "In",
+                  "values": [
+                    "us-west"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: wan5b-domain-smoke-20261026
+  namespace: svcl-self-improve
+  labels: {app: wan5b-domain-smoke, phase: generation}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 10800
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: wan5b-domain-smoke, phase: generation}
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        nvidia.com/gpu.product: NVIDIA-A100-SXM4-80GB
+      containers:
+        - name: generation
+          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel@sha256:e96c6896ecfbb50d89c87bf94110206ef444f27268c5f72201eb29fba9c90331
+          command: [bash, -c]
+          args:
+            - |
+              set -euo pipefail
+              TASK_ROOT=/outputs/wan5b-domain-smoke-20261026
+              test -f "$TASK_ROOT/PREFLIGHT_OK"
+              sha256sum -c "$TASK_ROOT/environment.sha256"
+              tar -xzf "$TASK_ROOT/environment.tar.gz" -C /tmp
+              mkdir -p "$TASK_ROOT/generation"
+              nvidia-smi --query-gpu=timestamp,name,utilization.gpu,memory.used,memory.total,power.draw --format=csv -l 15 > "$TASK_ROOT/generation/gpu-utilization.csv" &
+              MONITOR_PID=$!
+              trap 'kill "$MONITOR_PID" 2>/dev/null || true' EXIT
+              /tmp/wan5b-env/bin/python -u "$TASK_ROOT/src/wan_domain_smoke.py" generate \
+                --inputs "$TASK_ROOT/inputs" --out "$TASK_ROOT/generation" \
+                --model-dir /outputs/models/Wan2.2-TI2V-5B \
+                --model-identity "$TASK_ROOT/model-identity.json" \
+                2>&1 | tee "$TASK_ROOT/generation/run.log"
+          env:
+            - {name: PYTHONUNBUFFERED, value: '1'}
+            - {name: DIFFSYNTH_COMMIT, value: a205acb1f907cf49e1065f90cde372260a06ed5a}
+            - {name: CONTAINER_IMAGE, value: 'pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel@sha256:e96c6896ecfbb50d89c87bf94110206ef444f27268c5f72201eb29fba9c90331'}
+            - {name: HF_HUB_OFFLINE, value: '1'}
+            - {name: TRANSFORMERS_OFFLINE, value: '1'}
+            - {name: TOKENIZERS_PARALLELISM, value: 'false'}
+            - {name: OMP_NUM_THREADS, value: '1'}
+            - {name: OPENBLAS_NUM_THREADS, value: '1'}
+          resources:
+            requests: {nvidia.com/a100: '1', cpu: '1', memory: 48Gi}
+            limits: {nvidia.com/a100: '1', cpu: '1', memory: 48Gi}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 2Gi}

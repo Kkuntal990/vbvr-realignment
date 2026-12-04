@@ -1,0 +1,147 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "wan5b-natural-generation-20261107",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "wan5b-natural-20261107"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "activeDeadlineSeconds": 14400,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "wan5b-natural-20261107"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "generation",
+            "image": "pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel@sha256:e96c6896ecfbb50d89c87bf94110206ef444f27268c5f72201eb29fba9c90331",
+            "command": [
+              "bash",
+              "-c",
+              "set -euo pipefail\nTASK_ROOT=/outputs/wan5b-natural-20261107\ntest -f \"$TASK_ROOT/PREFLIGHT_OK.json\"\ncd \"$TASK_ROOT\"\nsha256sum -c source-768.sha256\ntar -xzf /outputs/wan5b-domain-smoke-20261026/environment.tar.gz -C /tmp\nmkdir -p generation\nnvidia-smi --query-gpu=timestamp,name,utilization.gpu,memory.used,memory.total,power.draw --format=csv -l 10 > generation/gpu-utilization.csv &\nMONITOR_PID=$!\ntrap 'kill \"$MONITOR_PID\" 2>/dev/null || true' EXIT\n/tmp/wan5b-env/bin/python -u src-768/wan5b_natural_eval.py generate --inputs \"$TASK_ROOT/inputs-768\" --out \"$TASK_ROOT/generation\" --model-dir /outputs/models/Wan2.2-TI2V-5B --model-identity \"$TASK_ROOT/model-identity.json\" 2>&1 | tee generation/run.log\n"
+            ],
+            "env": [
+              {
+                "name": "OMP_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "OPENBLAS_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "HF_HUB_OFFLINE",
+                "value": "1"
+              },
+              {
+                "name": "DIFFSYNTH_COMMIT",
+                "value": "a205acb1f907cf49e1065f90cde372260a06ed5a"
+              },
+              {
+                "name": "CONTAINER_IMAGE",
+                "value": "pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel@sha256:e96c6896ecfbb50d89c87bf94110206ef444f27268c5f72201eb29fba9c90331"
+              },
+              {
+                "name": "TOKENIZERS_PARALLELISM",
+                "value": "false"
+              },
+              {
+                "name": "TRANSFORMERS_OFFLINE",
+                "value": "1"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "1",
+                "memory": "40Gi",
+                "nvidia.com/gpu": "1",
+                "ephemeral-storage": "4Gi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "40Gi",
+                "nvidia.com/gpu": "1",
+                "ephemeral-storage": "4Gi"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "outputs",
+                "mountPath": "/outputs"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "outputs",
+            "persistentVolumeClaim": {
+              "claimName": "think-gen-outputs-pvc"
+            }
+          }
+        ],
+        "affinity": {
+          "nodeAffinity": {
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+              "nodeSelectorTerms": [
+                {
+                  "matchExpressions": [
+                    {
+                      "key": "nvidia.com/gpu.product",
+                      "operator": "In",
+                      "values": [
+                        "NVIDIA-L40S",
+                        "NVIDIA-L40",
+                        "NVIDIA-RTX-A6000",
+                        "NVIDIA-A40"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "preferredDuringSchedulingIgnoredDuringExecution": [
+              {
+                "weight": 50,
+                "preference": {
+                  "matchExpressions": [
+                    {
+                      "key": "nvidia.com/gpu.product",
+                      "operator": "In",
+                      "values": [
+                        "NVIDIA-L40S"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "weight": 30,
+                "preference": {
+                  "matchExpressions": [
+                    {
+                      "key": "topology.kubernetes.io/region",
+                      "operator": "In",
+                      "values": [
+                        "us-west"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

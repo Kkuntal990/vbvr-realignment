@@ -1,0 +1,100 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "natural-assets-wan-parallel-20261102",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "natural-campaign-20261102",
+      "phase": "assets"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "activeDeadlineSeconds": 7200,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "natural-campaign-20261102",
+          "phase": "assets"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "prepare",
+            "image": "python:3.11-slim",
+            "command": [
+              "bash",
+              "-c"
+            ],
+            "args": [
+              "set -euo pipefail\npip install --no-cache-dir huggingface-hub==0.36.2\npython -u /scripts/prepare_natural_campaign_assets.py --root /outputs/natural-model-campaign-20261102 --arch wan 2>&1 | tee /outputs/natural-model-campaign-20261102/assets-wan.log"
+            ],
+            "env": [
+              {
+                "name": "HF_TOKEN",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "hf-token",
+                    "key": "token"
+                  }
+                }
+              },
+              {
+                "name": "HF_HUB_DISABLE_XET",
+                "value": "1"
+              },
+              {
+                "name": "HF_HUB_DISABLE_PROGRESS_BARS",
+                "value": "1"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "1",
+                "memory": "2Gi",
+                "ephemeral-storage": "2Gi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "2Gi",
+                "ephemeral-storage": "2Gi"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "outputs",
+                "mountPath": "/outputs"
+              },
+              {
+                "name": "scripts",
+                "mountPath": "/scripts",
+                "readOnly": true
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "outputs",
+            "persistentVolumeClaim": {
+              "claimName": "think-gen-outputs-pvc"
+            }
+          },
+          {
+            "name": "scripts",
+            "configMap": {
+              "name": "natural-campaign-assets-parallel-20261102"
+            }
+          }
+        ],
+        "nodeSelector": {
+          "topology.kubernetes.io/region": "us-west"
+        }
+      }
+    }
+  }
+}

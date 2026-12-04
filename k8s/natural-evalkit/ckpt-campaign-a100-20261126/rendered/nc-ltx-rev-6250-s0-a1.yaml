@@ -1,0 +1,87 @@
+# One (checkpoint, shard) of the 14-checkpoint A100 campaign: Wan2.2-I2V-A14B and LTX-2.3 LoRAs from
+# xvreason/video-reasoning-generalization-diffsyn (vbvr / vbvr-revised / vbvr-inst / vbvr-reason-only,
+# 50K step-1563 and 200K step-6250/6252) over the 1,500 abstract/blender/photoreal items.
+# Rendered by render.sh, submitted and watched by controller.py (never by hand while it runs).
+# One GPU product for the whole campaign: NVIDIA-A100-SXM4-80GB, priority 0, no priorityClassName,
+# no tolerations. us-west only: the PVC reads at ~100 MB/s there and <7 MB/s from us-central.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nc-ltx-rev-6250-s0-a1
+  namespace: svcl-self-improve
+  labels: {app: natural-ckpt-campaign-a100-20261126, ckpt: ltx-vbvr-revised-step6250, shard: "0"}
+spec:
+  # Preemption/eviction (DisruptionTarget) re-runs the pod without spending the backoff budget;
+  # the worker resumes and retries only the interrupted attempt. A non-zero exit fails the Job.
+  backoffLimit: 3
+  podFailurePolicy:
+    rules:
+      - action: Ignore
+        onPodConditions: [{type: DisruptionTarget}]
+      - action: FailJob
+        onExitCodes: {containerName: generation, operator: NotIn, values: [0]}
+  activeDeadlineSeconds: 518400
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels: {app: natural-ckpt-campaign-a100-20261126, ckpt: ltx-vbvr-revised-step6250, shard: "0"}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: nvidia.com/gpu.product, operator: In, values: [NVIDIA-A100-SXM4-80GB]}
+                  - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
+                  - {key: kubernetes.io/hostname, operator: NotIn, values: [node-1-4.sdsc.optiputer.net]}
+      containers:
+        - name: generation
+          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel@sha256:e96c6896ecfbb50d89c87bf94110206ef444f27268c5f72201eb29fba9c90331
+          command: [bash, -c]
+          args:
+            - |
+              set -euo pipefail
+              ASSETS=/outputs/natural-model-campaign-20261102
+              RUN=/outputs/natural-ckpt-campaign-a100-20261126
+              cd "$ASSETS"
+              sha256sum -c environment.sha256
+              printf '%s  %s\n' 0cef9e0e2b49f03787dd25070fe12c768975efc5272fddea4da30a14344e7d95 diffsynth-a205acb.tar.gz | sha256sum -c -
+              printf '%s  %s\n' 1009d3af09debe948604cc141ea540b00eb66f65fd730349348b53c16b014182 "$RUN/inputs/inputs.json" | sha256sum -c -
+              printf '%s  %s\n' b4192e3e1a3b5f9f982e7ab9e8b1b27c19080b79d95591ea015c9375727c97fd "$RUN/src-ltx.sha256" | sha256sum -c -
+              tar -xzf environment.tar.gz -C /tmp
+              tar -xzf diffsynth-a205acb.tar.gz -C /tmp
+              mkdir -p /tmp/src && cp "$RUN"/src-ltx/*.py /tmp/src/
+              (cd /tmp/src && sha256sum -c "$RUN/src-ltx.sha256")
+              mkdir -p "$RUN/generation/monitoring"
+              nvidia-smi --query-gpu=timestamp,name,utilization.gpu,memory.used,memory.total,power.draw --format=csv -l 30 >> "$RUN/generation/monitoring/nc-ltx-rev-6250-s0-a1.csv" &
+              MONITOR_PID=$!
+              trap 'kill "$MONITOR_PID" 2>/dev/null || true' EXIT
+              /tmp/wan5b-env/bin/python -u /tmp/src/natural_checkpoint_full.py generate \
+                --inputs "$RUN/inputs" --identity "/outputs/natural-model-campaign-20261102/model-identity-ltx.json" \
+                --assets "$ASSETS" --out "$RUN/generation" --arch ltx \
+                --configuration ltx-vbvr-revised-step6250 --shard 0 --shards 8  \
+                2>&1 | tee -a "$RUN/generation/monitoring/nc-ltx-rev-6250-s0-a1.log"
+          env:
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: PYTHONPATH, value: /tmp/DiffSynth-Studio-a205acb1f907cf49e1065f90cde372260a06ed5a}
+            - {name: DIFFSYNTH_COMMIT, value: a205acb1f907cf49e1065f90cde372260a06ed5a}
+            - {name: HF_HUB_OFFLINE, value: "1"}
+            - {name: TRANSFORMERS_OFFLINE, value: "1"}
+            - {name: TOKENIZERS_PARALLELISM, value: "false"}
+            - {name: OMP_NUM_THREADS, value: "2"}
+            - {name: JOB_NAME, value: nc-ltx-rev-6250-s0-a1}
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            - {name: TZ, value: UTC}
+          resources:
+            requests: {cpu: "2", memory: 88Gi, ephemeral-storage: 16Gi, nvidia.com/a100: "1"}
+            limits: {cpu: "2", memory: 88Gi, ephemeral-storage: 16Gi, nvidia.com/a100: "1"}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 2Gi}

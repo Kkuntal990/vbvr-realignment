@@ -1,0 +1,101 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "natural-adapters-prefetch-20261102",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "natural-campaign-20261102",
+      "phase": "adapter-prefetch"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "activeDeadlineSeconds": 7200,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "natural-campaign-20261102",
+          "phase": "assets"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "prepare",
+            "image": "python:3.11-slim",
+            "command": [
+              "bash",
+              "-c"
+            ],
+            "args": [
+              "set -euo pipefail\npip install --no-cache-dir huggingface-hub==0.36.2 >/tmp/install.log\npython -u - <<'PYCODE'\nimport json,os,hashlib\nfrom pathlib import Path\nfrom concurrent.futures import ThreadPoolExecutor\nfrom huggingface_hub import hf_hub_download\nroot=Path('/outputs/natural-model-campaign-20261102')\nc=json.loads((root/'checkpoint-campaign.json').read_text())\nartifacts=[a for config in c['configurations'] if config['status']=='available' for a in config['artifacts']]\ndef fetch(a):\n p=Path(hf_hub_download(c['repository'],a['path'],revision=c['revision'],local_dir=root/'adapters',token=os.environ.get('HF_TOKEN')))\n with p.open('rb') as f: actual=hashlib.file_digest(f,'sha256').hexdigest()\n if actual!=a['lfs']['sha256']:raise ValueError('adapter hash mismatch')\n print(json.dumps({'event':'prefetched_adapter','path':a['path'],'sha256':actual}),flush=True)\nwith ThreadPoolExecutor(max_workers=4) as pool:list(pool.map(fetch,artifacts))\nprint('all 21 adapters prefetched and verified',flush=True)\nPYCODE\n"
+            ],
+            "env": [
+              {
+                "name": "HF_TOKEN",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "hf-token",
+                    "key": "token"
+                  }
+                }
+              },
+              {
+                "name": "HF_HUB_DISABLE_XET",
+                "value": "1"
+              },
+              {
+                "name": "HF_HUB_DISABLE_PROGRESS_BARS",
+                "value": "1"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "1",
+                "memory": "2Gi",
+                "ephemeral-storage": "2Gi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "2Gi",
+                "ephemeral-storage": "2Gi"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "outputs",
+                "mountPath": "/outputs"
+              },
+              {
+                "name": "scripts",
+                "mountPath": "/scripts",
+                "readOnly": true
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "outputs",
+            "persistentVolumeClaim": {
+              "claimName": "think-gen-outputs-pvc"
+            }
+          },
+          {
+            "name": "scripts",
+            "configMap": {
+              "name": "natural-campaign-assets-parallel-20261102"
+            }
+          }
+        ],
+        "nodeSelector": {
+          "topology.kubernetes.io/region": "us-west",
+          "kubernetes.io/hostname": "node-2-1.sdsc.optiputer.net"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+# GPU: one product for every full-run shard (GPU_PRODUCTS); A100s were full 11-23, 0/8 used 11-25. Wan2.2-I2V-A14B + xvreason vbvr LoRA step-6252 (200K) over 1,500 items (abstract/blender/photoreal).
+# Render with render.sh: NAME, SHARD, SHARDS, SMOKE ("--smoke" or ""), DEADLINE; env SRCDIR, IDENTITY, EXTRA.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ckpt-a14b-bf16-a100-smoke-20261125
+  namespace: svcl-self-improve
+  labels: {app: natural-ckpt-a14b-vbvr200k-20261123}
+spec:
+  # Preemption/eviction (DisruptionTarget) re-runs the pod without spending the backoff budget;
+  # the worker resumes and retries only the interrupted attempt. A non-zero exit fails the Job.
+  backoffLimit: 3
+  podFailurePolicy:
+    rules:
+      - action: Ignore
+        onPodConditions: [{type: DisruptionTarget}]
+      - action: FailJob
+        onExitCodes: {containerName: generation, operator: NotIn, values: [0]}
+  activeDeadlineSeconds: 14400
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {app: natural-ckpt-a14b-vbvr200k-20261123}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: nvidia.com/gpu.product, operator: In, values: [NVIDIA-A100-SXM4-80GB]}
+                  # Same region as the PVC: weights stream at ~95 MB/s there, 17 MB/s from South Dakota.
+                  - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
+      containers:
+        - name: generation
+          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel@sha256:e96c6896ecfbb50d89c87bf94110206ef444f27268c5f72201eb29fba9c90331
+          command: [bash, -c]
+          args:
+            - |
+              set -euo pipefail
+              ASSETS=/outputs/natural-model-campaign-20261102
+              RUN=/outputs/natural-ckpt-a14b-vbvr200k-20261123
+              cd "$ASSETS"
+              sha256sum -c environment.sha256
+              printf '%s  %s\n' 0cef9e0e2b49f03787dd25070fe12c768975efc5272fddea4da30a14344e7d95 diffsynth-a205acb.tar.gz | sha256sum -c -
+              tar -xzf environment.tar.gz -C /tmp
+              tar -xzf diffsynth-a205acb.tar.gz -C /tmp
+              mkdir -p /tmp/src && cp "$RUN"/src-bf16/*.py /tmp/src/
+              (cd /tmp/src && sha256sum -c "$RUN/src-bf16.sha256")
+              mkdir -p "$RUN/generation-bf16-a100-smoke/monitoring"
+              nvidia-smi --query-gpu=timestamp,name,utilization.gpu,memory.used,memory.total,power.draw --format=csv -l 30 >> "$RUN/generation-bf16-a100-smoke/monitoring/ckpt-a14b-bf16-a100-smoke-20261125.csv" &
+              MONITOR_PID=$!
+              trap 'kill "$MONITOR_PID" 2>/dev/null || true' EXIT
+              /tmp/wan5b-env/bin/python -u /tmp/src/natural_checkpoint_full.py generate \
+                --inputs "$RUN/inputs" --identity "/outputs/natural-ckpt-a14b-vbvr200k-20261123/bf16-precast/model-identity-wan-bf16.json" \
+                --assets "$ASSETS" --out "$RUN/generation-bf16-a100-smoke" --arch wan \
+                --shard 0 --shards 1 --smoke --key abstract/G-131/00000 --key blender/G-131/00000 \
+                2>&1 | tee -a "$RUN/generation-bf16-a100-smoke/monitoring/ckpt-a14b-bf16-a100-smoke-20261125.log"
+          env:
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: PYTHONPATH, value: /tmp/DiffSynth-Studio-a205acb1f907cf49e1065f90cde372260a06ed5a}
+            - {name: DIFFSYNTH_COMMIT, value: a205acb1f907cf49e1065f90cde372260a06ed5a}
+            - {name: HF_HUB_OFFLINE, value: "1"}
+            - {name: TRANSFORMERS_OFFLINE, value: "1"}
+            - {name: TOKENIZERS_PARALLELISM, value: "false"}
+            - {name: OMP_NUM_THREADS, value: "2"}
+            - {name: JOB_NAME, value: ckpt-a14b-bf16-a100-smoke-20261125}
+            - {name: TZ, value: UTC}
+          resources:
+            requests: {cpu: "2", memory: 96Gi, ephemeral-storage: 16Gi, nvidia.com/a100: "1"}
+            limits: {cpu: "2", memory: 96Gi, ephemeral-storage: 16Gi, nvidia.com/a100: "1"}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 2Gi}

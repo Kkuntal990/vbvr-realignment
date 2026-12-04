@@ -1,0 +1,80 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "wan5b-natural-preflight-west-20261107",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "wan5b-natural-20261107"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "activeDeadlineSeconds": 1800,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "wan5b-natural-20261107"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "preflight",
+            "image": "pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel@sha256:e96c6896ecfbb50d89c87bf94110206ef444f27268c5f72201eb29fba9c90331",
+            "command": [
+              "bash",
+              "-c",
+              "set -euo pipefail\ncd /outputs/wan5b-natural-20261107\nsha256sum -c source.sha256\ntar -xzf source-inputs.tar.gz\nsha256sum -c /outputs/wan5b-domain-smoke-20261026/environment.sha256\ntar -xzf /outputs/wan5b-domain-smoke-20261026/environment.tar.gz -C /tmp\nexport PYTHONPATH=/outputs/wan5b-natural-20261107/src\n/tmp/wan5b-env/bin/python -u - <<'PYCODE'\nimport json,hashlib,pathlib,sys\nfrom concurrent.futures import ThreadPoolExecutor\nfrom wan5b_natural_eval import validate\nfrom diffsynth.pipelines.wan_video import WanVideoPipeline\nfrom transformers import AutoTokenizer\np=pathlib.Path('/outputs/wan5b-natural-20261107')\nidentity=json.loads((p/'model-identity.json').read_text()); model=pathlib.Path('/outputs/models/Wan2.2-TI2V-5B')\ndef check(record):\n f=model/record['path']; s=f.stat(); h=hashlib.sha256()\n with f.open('rb') as stream:\n  for chunk in iter(lambda:stream.read(8*1024*1024),b''): h.update(chunk)\n assert (h.hexdigest(),s.st_size,s.st_mtime_ns)==(record['sha256'],record['bytes'],record['mtime_ns']),f\n print('HASH_OK',record['path'],flush=True)\nwith ThreadPoolExecutor(max_workers=2) as ex:list(ex.map(check,identity['files']))\na=validate(p/'inputs'); t=AutoTokenizer.from_pretrained(str(model/'google/umt5-xxl'),local_files_only=True)\ncounts=[len(t(i['prompt_text'],truncation=False,add_special_tokens=True)['input_ids']) for i in a['items']]\nassert max(counts)<=512\n(p/'PREFLIGHT_OK.json').write_text(json.dumps(dict(items=len(a['items']),max_prompt_tokens=max(counts),model_files_verified=len(identity['files']),source_archive_sha256=hashlib.sha256((p/'source-inputs.tar.gz').read_bytes()).hexdigest(),python=sys.version),indent=2))\nprint('PREFLIGHT_OK',flush=True)\nPYCODE\n"
+            ],
+            "env": [
+              {
+                "name": "OMP_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "OPENBLAS_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "HF_HUB_OFFLINE",
+                "value": "1"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "1",
+                "memory": "4Gi",
+                "ephemeral-storage": "3Gi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "4Gi",
+                "ephemeral-storage": "3Gi"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "outputs",
+                "mountPath": "/outputs"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "outputs",
+            "persistentVolumeClaim": {
+              "claimName": "think-gen-outputs-pvc"
+            }
+          }
+        ],
+        "nodeSelector": {
+          "kubernetes.io/hostname": "k8s-haosu-10.sdsc.optiputer.net"
+        }
+      }
+    }
+  }
+}

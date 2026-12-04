@@ -1,0 +1,83 @@
+# CPU-only (no GPU): precast the Wan2.2-I2V-A14B fp32 experts to bf16 on the PVC, bit-exact with
+# DiffSynth's load-time cast (scripts/eval/precast_a14b_bf16.py, shipped as a ConfigMap and pinned by
+# sha256). Halves the bytes each GPU shard reads at startup (115 GB -> 57 GB) and measures the cold
+# read paths. Sized for Nautilus utilisation: requests == limits, 1 CPU (single-threaded sha256 +
+# cast + one tar extract), 8Gi (~1 GB anon + one 5 GB bf16 shard of page cache for the loader check).
+#   kubectl create configmap a14b-bf16-precast-src -n svcl-self-improve \
+#     --from-file=precast_a14b_bf16.py=scripts/eval/precast_a14b_bf16.py
+#   kubectl apply -f k8s/natural-evalkit/ckpt-a14b-vbvr200k-20261123/job-bf16-precast.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: a14b-bf16-precast-20261124
+  namespace: svcl-self-improve
+  labels: {app: natural-ckpt-a14b-vbvr200k-20261123}
+spec:
+  backoffLimit: 1
+  podFailurePolicy:
+    rules:
+      - action: Ignore
+        onPodConditions: [{type: DisruptionTarget}]
+      - action: FailJob
+        onExitCodes: {containerName: precast, operator: NotIn, values: [0]}
+  activeDeadlineSeconds: 10800
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: natural-ckpt-a14b-vbvr200k-20261123}
+    spec:
+      restartPolicy: Never
+      # Same region as the rook-cephfs PVC: on sdsmt-fiona (South Dakota) the stream read ran at
+      # 17 MB/s and a cold mmap read stalled for >35 min with the CPU at 16m (11-25, job deleted).
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: topology.kubernetes.io/region, operator: In, values: [us-west]}
+      containers:
+        - name: precast
+          image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel@sha256:e96c6896ecfbb50d89c87bf94110206ef444f27268c5f72201eb29fba9c90331
+          command: [bash, -c]
+          args:
+            - |
+              set -euo pipefail
+              ASSETS=/outputs/natural-model-campaign-20261102
+              RUN=/outputs/natural-ckpt-a14b-vbvr200k-20261123
+              OUT=$RUN/bf16-precast
+              DST=/outputs/models/Wan2.2-I2V-A14B-bf16
+              # A run killed before its first verified shard leaves only .staging/ (unverified, rewritten).
+              if [ -e "$DST" ] && [ ! -d "$OUT/shards" ] && [ -n "$(ls -A "$DST" | grep -v -x .staging || true)" ]; then
+                echo "refusing: $DST exists but has no records of ours in $OUT/shards"; exit 1
+              fi
+              mkdir -p "$OUT" /tmp/precast
+              printf '%s  %s\n' aa3d24af504d226e8c8c6b9d6f4751036311aa7632a968acc49a13714cf12b94 /src/precast_a14b_bf16.py | sha256sum -c -
+              cp /src/precast_a14b_bf16.py /tmp/precast/
+              cd "$ASSETS"
+              sha256sum -c environment.sha256
+              printf '%s  %s\n' 0cef9e0e2b49f03787dd25070fe12c768975efc5272fddea4da30a14344e7d95 diffsynth-a205acb.tar.gz | sha256sum -c -
+              echo "$(date -u +%FT%TZ) extracting env"
+              tar -xzf environment.tar.gz -C /tmp
+              tar -xzf diffsynth-a205acb.tar.gz -C /tmp
+              echo "$(date -u +%FT%TZ) precast"
+              /tmp/wan5b-env/bin/python -u /tmp/precast/precast_a14b_bf16.py \
+                --identity "$ASSETS/model-identity-wan.json" \
+                --diffsynth /tmp/DiffSynth-Studio-a205acb1f907cf49e1065f90cde372260a06ed5a \
+                --dst "$DST" --report "$OUT" \
+                2>&1 | tee -a "$OUT/precast.log"
+          env:
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: DIFFSYNTH_COMMIT, value: a205acb1f907cf49e1065f90cde372260a06ed5a}
+            - {name: OMP_NUM_THREADS, value: "1"}
+            - {name: TZ, value: UTC}
+          resources:
+            requests: {cpu: "1", memory: 8Gi, ephemeral-storage: 16Gi}
+            limits: {cpu: "1", memory: 8Gi, ephemeral-storage: 16Gi}
+          volumeMounts:
+            - {name: outputs, mountPath: /outputs}
+            - {name: src, mountPath: /src, readOnly: true}
+      volumes:
+        - name: outputs
+          persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+        - name: src
+          configMap: {name: a14b-bf16-precast-src}

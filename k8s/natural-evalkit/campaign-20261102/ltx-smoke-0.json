@@ -1,0 +1,177 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "natural-ltx-smoke-0-20261102",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "natural-campaign-20261102",
+      "phase": "smoke",
+      "architecture": "ltx"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "activeDeadlineSeconds": 14400,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "natural-campaign-20261102",
+          "phase": "smoke",
+          "architecture": "ltx"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "nodeSelector": {
+          "nvidia.com/gpu.product": "NVIDIA-A100-SXM4-80GB"
+        },
+        "containers": [
+          {
+            "name": "generation",
+            "image": "pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel@sha256:e96c6896ecfbb50d89c87bf94110206ef444f27268c5f72201eb29fba9c90331",
+            "command": [
+              "bash",
+              "-c"
+            ],
+            "args": [
+              "set -euo pipefail\nTASK_ROOT=/outputs/natural-model-campaign-20261102\ntest -f \"$TASK_ROOT/model-identity-ltx.json\"\ncd \"$TASK_ROOT\"\nsha256sum -c environment.sha256\nprintf '%s  %s\\n' '0cef9e0e2b49f03787dd25070fe12c768975efc5272fddea4da30a14344e7d95' diffsynth-a205acb.tar.gz | sha256sum -c -\nprintf '%s  %s\\n' '211666f4cab46798b928e30d04e31e030a98024d2b202d5396e135cfcdca863f' generation-source-inputs.tar.gz | sha256sum -c -\ntar -xzf environment.tar.gz -C /tmp\ntar -xzf diffsynth-a205acb.tar.gz -C /tmp\nmkdir -p /tmp/natural-campaign\ntar -xzf generation-source-inputs.tar.gz -C /tmp/natural-campaign\nprintf '%s  %s\\n' '3e1827ad7d8b6022c8e99630a871c9d4363375af06c6dc1fae1af46693d08048' generation-runner-prefetch-v1.tar.gz | sha256sum -c -\ntar -xzf generation-runner-prefetch-v1.tar.gz -C /tmp/natural-campaign/src\nmkdir -p \"$TASK_ROOT/generation/monitoring\"\nnvidia-smi --query-gpu=timestamp,name,utilization.gpu,memory.used,memory.total,power.draw --format=csv -l 15 > \"$TASK_ROOT/generation/monitoring/natural-ltx-smoke-0-20261102.csv\" &\nMONITOR_PID=$!\ntrap 'kill \"$MONITOR_PID\" 2>/dev/null || true' EXIT\n/tmp/wan5b-env/bin/python -u /tmp/natural-campaign/src/natural_checkpoint_campaign.py generate \\\n --inputs /tmp/natural-campaign/inputs --identity \"$TASK_ROOT/model-identity-ltx.json\" \\\n --assets \"$TASK_ROOT\" --out \"$TASK_ROOT/generation\" --arch ltx \\\n --shard 0 --shards 1 --smoke \\\n 2>&1 | tee \"$TASK_ROOT/generation/monitoring/natural-ltx-smoke-0-20261102.log\"\n"
+            ],
+            "env": [
+              {
+                "name": "PYTHONUNBUFFERED",
+                "value": "1"
+              },
+              {
+                "name": "PYTHONPATH",
+                "value": "/tmp/DiffSynth-Studio-a205acb1f907cf49e1065f90cde372260a06ed5a"
+              },
+              {
+                "name": "DIFFSYNTH_COMMIT",
+                "value": "a205acb1f907cf49e1065f90cde372260a06ed5a"
+              },
+              {
+                "name": "HF_HUB_OFFLINE",
+                "value": "1"
+              },
+              {
+                "name": "TRANSFORMERS_OFFLINE",
+                "value": "1"
+              },
+              {
+                "name": "TOKENIZERS_PARALLELISM",
+                "value": "false"
+              },
+              {
+                "name": "OMP_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "OPENBLAS_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "JOB_NAME",
+                "value": "natural-ltx-smoke-0-20261102"
+              },
+              {
+                "name": "TZ",
+                "value": "UTC"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "1",
+                "memory": "160Gi",
+                "ephemeral-storage": "8Gi",
+                "nvidia.com/a100": "1"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "160Gi",
+                "ephemeral-storage": "8Gi",
+                "nvidia.com/a100": "1"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "outputs",
+                "mountPath": "/outputs"
+              },
+              {
+                "name": "shm",
+                "mountPath": "/dev/shm"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "outputs",
+            "persistentVolumeClaim": {
+              "claimName": "think-gen-outputs-pvc"
+            }
+          },
+          {
+            "name": "shm",
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "2Gi"
+            }
+          }
+        ],
+        "affinity": {
+          "nodeAffinity": {
+            "preferredDuringSchedulingIgnoredDuringExecution": [
+              {
+                "weight": 100,
+                "preference": {
+                  "matchExpressions": [
+                    {
+                      "key": "kubernetes.io/hostname",
+                      "operator": "In",
+                      "values": [
+                        "node-2-3.sdsc.optiputer.net"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "weight": 80,
+                "preference": {
+                  "matchExpressions": [
+                    {
+                      "key": "topology.kubernetes.io/region",
+                      "operator": "In",
+                      "values": [
+                        "us-west"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+              "nodeSelectorTerms": [
+                {
+                  "matchExpressions": [
+                    {
+                      "key": "topology.kubernetes.io/region",
+                      "operator": "In",
+                      "values": [
+                        "us-west",
+                        "us-central"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "natural-prefetch-probe-20261102",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "natural-campaign-20261102",
+      "phase": "runtime"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "activeDeadlineSeconds": 900,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "natural-campaign-20261102",
+          "phase": "runtime"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "prepare",
+            "image": "pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel@sha256:e96c6896ecfbb50d89c87bf94110206ef444f27268c5f72201eb29fba9c90331",
+            "command": [
+              "bash",
+              "-c"
+            ],
+            "args": [
+              "set -euo pipefail\npip install --no-cache-dir safetensors==0.6.2 >/tmp/install.log\npython -u - <<'PYCODE'\nimport time,json,torch,os\nfrom concurrent.futures import ThreadPoolExecutor\nfrom safetensors.torch import load_file\np='/outputs/models/Wan2.2-I2V-A14B/low_noise_model/diffusion_pytorch_model-00004-of-00006.safetensors'\nt=time.monotonic()\nwith open(p,'rb') as f:\n size=os.fstat(f.fileno()).st_size; chunk=16*1024**2\n def touch(offset):\n  data=os.pread(f.fileno(),min(chunk,size-offset),offset)\n  if len(data)!=min(chunk,size-offset):raise ValueError('short read')\n  return len(data)\n with ThreadPoolExecutor(max_workers=16) as pool:\n  total=sum(pool.map(touch,range(0,size,chunk)))\nprint(json.dumps({'event':'prefetch_done','bytes':total,'seconds':time.monotonic()-t}),flush=True)\nt=time.monotonic();s=load_file(p);print(json.dumps({'event':'mmap_ready','seconds':time.monotonic()-t}),flush=True)\nt=time.monotonic();converted={k:v.to(dtype=torch.bfloat16) for k,v in s.items()}\nprint(json.dumps({'event':'cast_ready','seconds':time.monotonic()-t,'tensors':len(converted)}),flush=True)\nPYCODE\n"
+            ],
+            "env": [
+              {
+                "name": "OMP_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "OPENBLAS_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "PYTHONPATH",
+                "value": "/outputs/natural-model-campaign-20261102/DiffSynth-Studio-a205acb1f907cf49e1065f90cde372260a06ed5a"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "1",
+                "memory": "32Gi",
+                "ephemeral-storage": "8Gi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "32Gi",
+                "ephemeral-storage": "8Gi"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "outputs",
+                "mountPath": "/outputs"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "outputs",
+            "persistentVolumeClaim": {
+              "claimName": "think-gen-outputs-pvc"
+            }
+          }
+        ],
+        "nodeSelector": {
+          "topology.kubernetes.io/region": "us-west",
+          "kubernetes.io/hostname": "node-2-1.sdsc.optiputer.net"
+        }
+      }
+    }
+  }
+}
