@@ -1,0 +1,18 @@
+{
+  "family": "G-41_grid_highest_cost_data-generator",
+  "item": "V8-G41",
+  "note": "well-posedness ADD (A4/A5): with revisits allowed 'highest total cost' is unbounded. Generator parameters: the GT path never repeats a cell (1000/1000) and attains the maximum over non-repeating paths (1000/1000). Route ties among maximum-cost paths (4-24 per clip) follow the generator's search order and are not stated.",
+  "rules": [
+    {
+      "pattern": "the agent can move to adjacent cells \\(up, down, left, right\\) one step at a time\\.",
+      "replacement": "the agent can move to adjacent cells (up, down, left, right) one step at a time, without visiting any cell more than once.",
+      "note": "state the constraint the ground truth obeys",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [],
+  "must_be_present_after": [
+    "one step at a time, without visiting any cell more than once\\. Move the agent"
+  ],
+  "ordinal_fix": false
+}

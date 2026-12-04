@@ -1,0 +1,795 @@
+{
+  "family": "G-41",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g41_control",
+      "title": "Bench control-panel calibration",
+      "subject_category": "electronic control-panel modules",
+      "environment": "electronics",
+      "task_fit": "Demonstrate weighted grid routing on an actual service or teaching board with all costs legible. This sibling uses electronic control-panel modules. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: On a 4x4 grid whose cells are printed with costs 10-50, move the yellow agent one orthogonal step at a time from the green top-left start cell to the red bottom-right goal cell along the simple path whose visited-cell costs sum to the maximum; since start and goal share a chessboard parity the best path covers 15 of the 16 cells, and in all five samples it skips the cheapest cell of the opposite parity.",
+      "object_details": [
+        "Soldermask face and fibreglass edge",
+        "Small contained metal pads",
+        "Machined or printed exact task legends",
+        "Perimeter connector details kept outside diagnostic regions",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "On a 4x4 grid whose cells are printed with costs 10-50, move the yellow agent one orthogonal step at a time from the green top-left start cell to the red bottom-right goal cell along the simple path whose visited-cell costs sum to the maximum; since start and goal share a chessboard parity the best path covers 15 of the 16 cells, and in all five samples it skips the cheapest cell of the opposite parity.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 180 frames at 30 fps, 1024x1024, identical timing in all five samples. The agent sits on the green start cell for frames 0-24, then at frames 25, 35, 45, ..., 155 (every 10 frames = 1/3 s) it jumps exactly one cell (256 px) up, down, left or right in a SINGLE frame, with no in-between positions, and holds there until the next jump; 14 jumps, ending on the red goal cell for frames 155-179. The white arrow never rotates. Whichever cell the agent occupies has its digit hidden; the digit reappears unchanged the frame the agent leaves. Nothing else changes: no trail, no recolouring of visited cells, the tiles, digits and grid are static. Paths (row,col): 00000 (0,0)(1,0)(2,0)(3,0)(3,1)(2,1)(1,1)(1,2)(0,2)(0,3)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (0,1)=10; 00001 ...(1,1)(0,1)(0,2)(1,2)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (0,3)=20; 00002 and 00003 ...(0,1)(0,2)(0,3)(1,3)(1,2)(2,2)(2,3)(3,3) skipping (3,2)=10; 00004 ...(0,1)(0,2)(0,3)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (1,2)=10. All five open with the same serpentine down column 0 and up column 1."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_agent",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: yellow (252,252,12) disc, 125 px diameter at 1024 native (48% of a 256 px cell), 1-2 px black rim, centred 20 px BELOW its cell centre; fully covers that cell's digit (digit bbox lies inside r<=59 of the disc centre)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_agent_mark",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white (252,252,252) left-pointing isosceles triangle printed on the agent face: apex at +2 px, base at +44 px right of the disc centre, height 37 px (y -18..+19), ~800 px area; rigidly attached to the agent, orientation never changes (always points left); same RGB as the background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_cost_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black (12,12,12) two-digit sans-serif numeral, 54 px tall x 72-78 px wide, centred on its cell (4 px below centre); values from {10,20,30,40,50}; one per cell including the green start and red goal cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_start_tile",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: muted green (84,180,84) full-cell square at the top-left (x,y 2-254), carries its own black cost digit",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_goal_tile",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red (252,60,60) full-cell square at the bottom-right (x,y 770-1022), carries its own black cost digit",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_grid_line",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: light grey (196-204) lattice, ~3 px lines: 3 interior lines each way plus the outer border, dividing the 1024 px square into 16 equal 256 px cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white (252,252,252) cell faces of the 14 uncoloured cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "archival printed cards",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 2,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-41.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "temporal_union_static_layers: the digit under the agent is occluded (start digit hidden frames 0-24, goal digit hidden from frame 155, each path digit for 10 frames), so the 16 digit masks must come from a per-pixel union/median over the clip (first frame + final frame together already give all 16), never from frame 0 alone",
+          "discrete_hop_track: the agent track is 15 dwell positions joined by one-frame 256 px jumps; no interpolation, smoothing or motion-blur synthesis between positions",
+          "compound_mover: yellow disc + black rim + white arrow move as one rigid sprite; the arrow shares the background RGB and must bind to the agent face, not be read as a hole to the ground or as a static background patch",
+          "z_order: the agent face renders above the text_label decals, so the occupied cell's digit stays fully hidden, as in the abstract"
+        ],
+        "notes": "Measured over all 180 frames of all 5 samples: agent diameter 125 px, centre (cell_x+128, cell_y+148), black rim at r 63-64 with no black inside the disc, arrow bbox x +2..+44 / y -18..+19 from the disc centre; hops at frames 25+10k (k=0..13), max per-frame displacement exactly 256 px, first vs last frame differ only in the start and goal cells. Digit bbox in an interior cell: x 88-166, y 105-159; grid lines ~3 px at value 196-204. Palette extras (228,60,60) and (60,180,84) under 0.4% are anti-aliased tile edges, not layers. The agent must be placed on its recovered footprint (20 px below cell centre), not snapped to the cell centre. Evaluation gate: agent centroid must equal one of the 16 anchors (cell_x+128, cell_y+148) in every frame, and the dwell sequence must equal the recovered 15-cell path."
+      },
+      "requires_recovery": [
+        "temporal_union_static_layers: the digit under the agent is occluded (start digit hidden frames 0-24, goal digit hidden from frame 155, each path digit for 10 frames), so the 16 digit masks must come from a per-pixel union/median over the clip (first frame + final frame together already give all 16), never from frame 0 alone",
+        "discrete_hop_track: the agent track is 15 dwell positions joined by one-frame 256 px jumps; no interpolation, smoothing or motion-blur synthesis between positions",
+        "compound_mover: yellow disc + black rim + white arrow move as one rigid sprite; the arrow shares the background RGB and must bind to the agent face, not be read as a hole to the ground or as a static background patch",
+        "z_order: the agent face renders above the text_label decals, so the occupied cell's digit stays fully hidden, as in the abstract"
+      ],
+      "task_carrier": {
+        "actor": "circuit_plate",
+        "material_category": "electronic control-panel modules",
+        "construction": [
+          "Soldermask face and fibreglass edge",
+          "Small contained metal pads",
+          "Machined or printed exact task legends",
+          "Perimeter connector details kept outside diagnostic regions"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 1,
+      "key": "g41_postcards",
+      "title": "Museum catalogue-card review",
+      "subject_category": "archival printed cards",
+      "environment": "museum_archive",
+      "task_fit": "Demonstrate weighted grid routing on an actual service or teaching board with all costs legible. This sibling uses archival printed cards. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: On a 4x4 grid whose cells are printed with costs 10-50, move the yellow agent one orthogonal step at a time from the green top-left start cell to the red bottom-right goal cell along the simple path whose visited-cell costs sum to the maximum; since start and goal share a chessboard parity the best path covers 15 of the 16 cells, and in all five samples it skips the cheapest cell of the opposite parity.",
+      "object_details": [
+        "Uncoated archival card",
+        "Fine paper fibres below the line-width scale",
+        "A clean cut edge and restrained age tone",
+        "Exact task glyphs and chart marks printed on the shared card surface",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "On a 4x4 grid whose cells are printed with costs 10-50, move the yellow agent one orthogonal step at a time from the green top-left start cell to the red bottom-right goal cell along the simple path whose visited-cell costs sum to the maximum; since start and goal share a chessboard parity the best path covers 15 of the 16 cells, and in all five samples it skips the cheapest cell of the opposite parity.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 180 frames at 30 fps, 1024x1024, identical timing in all five samples. The agent sits on the green start cell for frames 0-24, then at frames 25, 35, 45, ..., 155 (every 10 frames = 1/3 s) it jumps exactly one cell (256 px) up, down, left or right in a SINGLE frame, with no in-between positions, and holds there until the next jump; 14 jumps, ending on the red goal cell for frames 155-179. The white arrow never rotates. Whichever cell the agent occupies has its digit hidden; the digit reappears unchanged the frame the agent leaves. Nothing else changes: no trail, no recolouring of visited cells, the tiles, digits and grid are static. Paths (row,col): 00000 (0,0)(1,0)(2,0)(3,0)(3,1)(2,1)(1,1)(1,2)(0,2)(0,3)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (0,1)=10; 00001 ...(1,1)(0,1)(0,2)(1,2)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (0,3)=20; 00002 and 00003 ...(0,1)(0,2)(0,3)(1,3)(1,2)(2,2)(2,3)(3,3) skipping (3,2)=10; 00004 ...(0,1)(0,2)(0,3)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (1,2)=10. All five open with the same serpentine down column 0 and up column 1."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_agent",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: yellow (252,252,12) disc, 125 px diameter at 1024 native (48% of a 256 px cell), 1-2 px black rim, centred 20 px BELOW its cell centre; fully covers that cell's digit (digit bbox lies inside r<=59 of the disc centre)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_agent_mark",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white (252,252,252) left-pointing isosceles triangle printed on the agent face: apex at +2 px, base at +44 px right of the disc centre, height 37 px (y -18..+19), ~800 px area; rigidly attached to the agent, orientation never changes (always points left); same RGB as the background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_cost_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black (12,12,12) two-digit sans-serif numeral, 54 px tall x 72-78 px wide, centred on its cell (4 px below centre); values from {10,20,30,40,50}; one per cell including the green start and red goal cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_start_tile",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: muted green (84,180,84) full-cell square at the top-left (x,y 2-254), carries its own black cost digit",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_goal_tile",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red (252,60,60) full-cell square at the bottom-right (x,y 770-1022), carries its own black cost digit",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_grid_line",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: light grey (196-204) lattice, ~3 px lines: 3 interior lines each way plus the outer border, dividing the 1024 px square into 16 equal 256 px cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white (252,252,252) cell faces of the 14 uncoloured cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        },
+        {
+          "index": 2,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-41.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "temporal_union_static_layers: the digit under the agent is occluded (start digit hidden frames 0-24, goal digit hidden from frame 155, each path digit for 10 frames), so the 16 digit masks must come from a per-pixel union/median over the clip (first frame + final frame together already give all 16), never from frame 0 alone",
+          "discrete_hop_track: the agent track is 15 dwell positions joined by one-frame 256 px jumps; no interpolation, smoothing or motion-blur synthesis between positions",
+          "compound_mover: yellow disc + black rim + white arrow move as one rigid sprite; the arrow shares the background RGB and must bind to the agent face, not be read as a hole to the ground or as a static background patch",
+          "z_order: the agent face renders above the text_label decals, so the occupied cell's digit stays fully hidden, as in the abstract"
+        ],
+        "notes": "Measured over all 180 frames of all 5 samples: agent diameter 125 px, centre (cell_x+128, cell_y+148), black rim at r 63-64 with no black inside the disc, arrow bbox x +2..+44 / y -18..+19 from the disc centre; hops at frames 25+10k (k=0..13), max per-frame displacement exactly 256 px, first vs last frame differ only in the start and goal cells. Digit bbox in an interior cell: x 88-166, y 105-159; grid lines ~3 px at value 196-204. Palette extras (228,60,60) and (60,180,84) under 0.4% are anti-aliased tile edges, not layers. The agent must be placed on its recovered footprint (20 px below cell centre), not snapped to the cell centre. Evaluation gate: agent centroid must equal one of the 16 anchors (cell_x+128, cell_y+148) in every frame, and the dwell sequence must equal the recovered 15-cell path."
+      },
+      "requires_recovery": [
+        "temporal_union_static_layers: the digit under the agent is occluded (start digit hidden frames 0-24, goal digit hidden from frame 155, each path digit for 10 frames), so the 16 digit masks must come from a per-pixel union/median over the clip (first frame + final frame together already give all 16), never from frame 0 alone",
+        "discrete_hop_track: the agent track is 15 dwell positions joined by one-frame 256 px jumps; no interpolation, smoothing or motion-blur synthesis between positions",
+        "compound_mover: yellow disc + black rim + white arrow move as one rigid sprite; the arrow shares the background RGB and must bind to the agent face, not be read as a hole to the ground or as a static background patch",
+        "z_order: the agent face renders above the text_label decals, so the occupied cell's digit stays fully hidden, as in the abstract"
+      ],
+      "task_carrier": {
+        "actor": "label_card",
+        "material_category": "archival printed cards",
+        "construction": [
+          "Uncoated archival card",
+          "Fine paper fibres below the line-width scale",
+          "A clean cut edge and restrained age tone",
+          "Exact task glyphs and chart marks printed on the shared card surface"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 2,
+      "key": "g41_leather_stamp",
+      "title": "Book-cover embossing proof",
+      "subject_category": "embossed leather samples",
+      "environment": "bookshop",
+      "task_fit": "Demonstrate weighted grid routing on an actual service or teaching board with all costs legible. This sibling uses embossed leather samples. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: On a 4x4 grid whose cells are printed with costs 10-50, move the yellow agent one orthogonal step at a time from the green top-left start cell to the red bottom-right goal cell along the simple path whose visited-cell costs sum to the maximum; since start and goal share a chessboard parity the best path covers 15 of the 16 cells, and in all five samples it skips the cheapest cell of the opposite parity.",
+      "object_details": [
+        "Grained leather panel",
+        "Shallow debossed source symbols",
+        "Coloured infill only when the source uses colour",
+        "Burnished edge and flat pressed backing",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "On a 4x4 grid whose cells are printed with costs 10-50, move the yellow agent one orthogonal step at a time from the green top-left start cell to the red bottom-right goal cell along the simple path whose visited-cell costs sum to the maximum; since start and goal share a chessboard parity the best path covers 15 of the 16 cells, and in all five samples it skips the cheapest cell of the opposite parity.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 180 frames at 30 fps, 1024x1024, identical timing in all five samples. The agent sits on the green start cell for frames 0-24, then at frames 25, 35, 45, ..., 155 (every 10 frames = 1/3 s) it jumps exactly one cell (256 px) up, down, left or right in a SINGLE frame, with no in-between positions, and holds there until the next jump; 14 jumps, ending on the red goal cell for frames 155-179. The white arrow never rotates. Whichever cell the agent occupies has its digit hidden; the digit reappears unchanged the frame the agent leaves. Nothing else changes: no trail, no recolouring of visited cells, the tiles, digits and grid are static. Paths (row,col): 00000 (0,0)(1,0)(2,0)(3,0)(3,1)(2,1)(1,1)(1,2)(0,2)(0,3)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (0,1)=10; 00001 ...(1,1)(0,1)(0,2)(1,2)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (0,3)=20; 00002 and 00003 ...(0,1)(0,2)(0,3)(1,3)(1,2)(2,2)(2,3)(3,3) skipping (3,2)=10; 00004 ...(0,1)(0,2)(0,3)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (1,2)=10. All five open with the same serpentine down column 0 and up column 1."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_agent",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: yellow (252,252,12) disc, 125 px diameter at 1024 native (48% of a 256 px cell), 1-2 px black rim, centred 20 px BELOW its cell centre; fully covers that cell's digit (digit bbox lies inside r<=59 of the disc centre)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_agent_mark",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white (252,252,252) left-pointing isosceles triangle printed on the agent face: apex at +2 px, base at +44 px right of the disc centre, height 37 px (y -18..+19), ~800 px area; rigidly attached to the agent, orientation never changes (always points left); same RGB as the background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_cost_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black (12,12,12) two-digit sans-serif numeral, 54 px tall x 72-78 px wide, centred on its cell (4 px below centre); values from {10,20,30,40,50}; one per cell including the green start and red goal cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_start_tile",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: muted green (84,180,84) full-cell square at the top-left (x,y 2-254), carries its own black cost digit",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_goal_tile",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red (252,60,60) full-cell square at the bottom-right (x,y 770-1022), carries its own black cost digit",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_grid_line",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: light grey (196-204) lattice, ~3 px lines: 3 interior lines each way plus the outer border, dividing the 1024 px square into 16 equal 256 px cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white (252,252,252) cell faces of the 14 uncoloured cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        },
+        {
+          "index": 1,
+          "category": "archival printed cards",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 3,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-41.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "temporal_union_static_layers: the digit under the agent is occluded (start digit hidden frames 0-24, goal digit hidden from frame 155, each path digit for 10 frames), so the 16 digit masks must come from a per-pixel union/median over the clip (first frame + final frame together already give all 16), never from frame 0 alone",
+          "discrete_hop_track: the agent track is 15 dwell positions joined by one-frame 256 px jumps; no interpolation, smoothing or motion-blur synthesis between positions",
+          "compound_mover: yellow disc + black rim + white arrow move as one rigid sprite; the arrow shares the background RGB and must bind to the agent face, not be read as a hole to the ground or as a static background patch",
+          "z_order: the agent face renders above the text_label decals, so the occupied cell's digit stays fully hidden, as in the abstract"
+        ],
+        "notes": "Measured over all 180 frames of all 5 samples: agent diameter 125 px, centre (cell_x+128, cell_y+148), black rim at r 63-64 with no black inside the disc, arrow bbox x +2..+44 / y -18..+19 from the disc centre; hops at frames 25+10k (k=0..13), max per-frame displacement exactly 256 px, first vs last frame differ only in the start and goal cells. Digit bbox in an interior cell: x 88-166, y 105-159; grid lines ~3 px at value 196-204. Palette extras (228,60,60) and (60,180,84) under 0.4% are anti-aliased tile edges, not layers. The agent must be placed on its recovered footprint (20 px below cell centre), not snapped to the cell centre. Evaluation gate: agent centroid must equal one of the 16 anchors (cell_x+128, cell_y+148) in every frame, and the dwell sequence must equal the recovered 15-cell path."
+      },
+      "requires_recovery": [
+        "temporal_union_static_layers: the digit under the agent is occluded (start digit hidden frames 0-24, goal digit hidden from frame 155, each path digit for 10 frames), so the 16 digit masks must come from a per-pixel union/median over the clip (first frame + final frame together already give all 16), never from frame 0 alone",
+        "discrete_hop_track: the agent track is 15 dwell positions joined by one-frame 256 px jumps; no interpolation, smoothing or motion-blur synthesis between positions",
+        "compound_mover: yellow disc + black rim + white arrow move as one rigid sprite; the arrow shares the background RGB and must bind to the agent face, not be read as a hole to the ground or as a static background patch",
+        "z_order: the agent face renders above the text_label decals, so the occupied cell's digit stays fully hidden, as in the abstract"
+      ],
+      "task_carrier": {
+        "actor": "leather_patch",
+        "material_category": "embossed leather samples",
+        "construction": [
+          "Grained leather panel",
+          "Shallow debossed source symbols",
+          "Coloured infill only when the source uses colour",
+          "Burnished edge and flat pressed backing"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 3,
+      "key": "g41_ceramic_transfer",
+      "title": "Ceramic transfer proofing",
+      "subject_category": "ceramic transfer plaques",
+      "environment": "ceramic_workshop",
+      "task_fit": "Demonstrate weighted grid routing on an actual service or teaching board with all costs legible. This sibling uses ceramic transfer plaques. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: On a 4x4 grid whose cells are printed with costs 10-50, move the yellow agent one orthogonal step at a time from the green top-left start cell to the red bottom-right goal cell along the simple path whose visited-cell costs sum to the maximum; since start and goal share a chessboard parity the best path covers 15 of the 16 cells, and in all five samples it skips the cheapest cell of the opposite parity.",
+      "object_details": [
+        "Fired ceramic body",
+        "Flat glazed face",
+        "Crisp transfer-printed task symbols",
+        "Unglazed foot rim and controlled glaze reflections",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "tile_stack",
+        "sponge",
+        "glaze_jar",
+        "bucket"
+      ],
+      "protected_state": [
+        "On a 4x4 grid whose cells are printed with costs 10-50, move the yellow agent one orthogonal step at a time from the green top-left start cell to the red bottom-right goal cell along the simple path whose visited-cell costs sum to the maximum; since start and goal share a chessboard parity the best path covers 15 of the 16 cells, and in all five samples it skips the cheapest cell of the opposite parity.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 180 frames at 30 fps, 1024x1024, identical timing in all five samples. The agent sits on the green start cell for frames 0-24, then at frames 25, 35, 45, ..., 155 (every 10 frames = 1/3 s) it jumps exactly one cell (256 px) up, down, left or right in a SINGLE frame, with no in-between positions, and holds there until the next jump; 14 jumps, ending on the red goal cell for frames 155-179. The white arrow never rotates. Whichever cell the agent occupies has its digit hidden; the digit reappears unchanged the frame the agent leaves. Nothing else changes: no trail, no recolouring of visited cells, the tiles, digits and grid are static. Paths (row,col): 00000 (0,0)(1,0)(2,0)(3,0)(3,1)(2,1)(1,1)(1,2)(0,2)(0,3)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (0,1)=10; 00001 ...(1,1)(0,1)(0,2)(1,2)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (0,3)=20; 00002 and 00003 ...(0,1)(0,2)(0,3)(1,3)(1,2)(2,2)(2,3)(3,3) skipping (3,2)=10; 00004 ...(0,1)(0,2)(0,3)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (1,2)=10. All five open with the same serpentine down column 0 and up column 1."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_agent",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: yellow (252,252,12) disc, 125 px diameter at 1024 native (48% of a 256 px cell), 1-2 px black rim, centred 20 px BELOW its cell centre; fully covers that cell's digit (digit bbox lies inside r<=59 of the disc centre)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_agent_mark",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white (252,252,252) left-pointing isosceles triangle printed on the agent face: apex at +2 px, base at +44 px right of the disc centre, height 37 px (y -18..+19), ~800 px area; rigidly attached to the agent, orientation never changes (always points left); same RGB as the background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_cost_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black (12,12,12) two-digit sans-serif numeral, 54 px tall x 72-78 px wide, centred on its cell (4 px below centre); values from {10,20,30,40,50}; one per cell including the green start and red goal cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_start_tile",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: muted green (84,180,84) full-cell square at the top-left (x,y 2-254), carries its own black cost digit",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_goal_tile",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red (252,60,60) full-cell square at the bottom-right (x,y 770-1022), carries its own black cost digit",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_grid_line",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: light grey (196-204) lattice, ~3 px lines: 3 interior lines each way plus the outer border, dividing the 1024 px square into 16 equal 256 px cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white (252,252,252) cell faces of the 14 uncoloured cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        },
+        {
+          "index": 1,
+          "category": "archival printed cards",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 2,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-41.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "temporal_union_static_layers: the digit under the agent is occluded (start digit hidden frames 0-24, goal digit hidden from frame 155, each path digit for 10 frames), so the 16 digit masks must come from a per-pixel union/median over the clip (first frame + final frame together already give all 16), never from frame 0 alone",
+          "discrete_hop_track: the agent track is 15 dwell positions joined by one-frame 256 px jumps; no interpolation, smoothing or motion-blur synthesis between positions",
+          "compound_mover: yellow disc + black rim + white arrow move as one rigid sprite; the arrow shares the background RGB and must bind to the agent face, not be read as a hole to the ground or as a static background patch",
+          "z_order: the agent face renders above the text_label decals, so the occupied cell's digit stays fully hidden, as in the abstract"
+        ],
+        "notes": "Measured over all 180 frames of all 5 samples: agent diameter 125 px, centre (cell_x+128, cell_y+148), black rim at r 63-64 with no black inside the disc, arrow bbox x +2..+44 / y -18..+19 from the disc centre; hops at frames 25+10k (k=0..13), max per-frame displacement exactly 256 px, first vs last frame differ only in the start and goal cells. Digit bbox in an interior cell: x 88-166, y 105-159; grid lines ~3 px at value 196-204. Palette extras (228,60,60) and (60,180,84) under 0.4% are anti-aliased tile edges, not layers. The agent must be placed on its recovered footprint (20 px below cell centre), not snapped to the cell centre. Evaluation gate: agent centroid must equal one of the 16 anchors (cell_x+128, cell_y+148) in every frame, and the dwell sequence must equal the recovered 15-cell path."
+      },
+      "requires_recovery": [
+        "temporal_union_static_layers: the digit under the agent is occluded (start digit hidden frames 0-24, goal digit hidden from frame 155, each path digit for 10 frames), so the 16 digit masks must come from a per-pixel union/median over the clip (first frame + final frame together already give all 16), never from frame 0 alone",
+        "discrete_hop_track: the agent track is 15 dwell positions joined by one-frame 256 px jumps; no interpolation, smoothing or motion-blur synthesis between positions",
+        "compound_mover: yellow disc + black rim + white arrow move as one rigid sprite; the arrow shares the background RGB and must bind to the agent face, not be read as a hole to the ground or as a static background patch",
+        "z_order: the agent face renders above the text_label decals, so the occupied cell's digit stays fully hidden, as in the abstract"
+      ],
+      "task_carrier": {
+        "actor": "ceramic_cutout",
+        "material_category": "ceramic transfer plaques",
+        "construction": [
+          "Fired ceramic body",
+          "Flat glazed face",
+          "Crisp transfer-printed task symbols",
+          "Unglazed foot rim and controlled glaze reflections"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 4,
+      "key": "g41_proofs",
+      "title": "Printmaker's registration proof",
+      "subject_category": "ink proofs on printmaking paper",
+      "environment": "printmaking",
+      "task_fit": "Demonstrate weighted grid routing on an actual service or teaching board with all costs legible. This sibling uses ink proofs on printmaking paper. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: On a 4x4 grid whose cells are printed with costs 10-50, move the yellow agent one orthogonal step at a time from the green top-left start cell to the red bottom-right goal cell along the simple path whose visited-cell costs sum to the maximum; since start and goal share a chessboard parity the best path covers 15 of the 16 cells, and in all five samples it skips the cheapest cell of the opposite parity.",
+      "object_details": [
+        "Real cotton paper supported on the proofing bed",
+        "Separate saturated ink impressions",
+        "Fine dry ink grain away from diagnostic strokes",
+        "All edges and text retain their exact source mask",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "squeegee",
+        "ink_tin",
+        "cloth",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "On a 4x4 grid whose cells are printed with costs 10-50, move the yellow agent one orthogonal step at a time from the green top-left start cell to the red bottom-right goal cell along the simple path whose visited-cell costs sum to the maximum; since start and goal share a chessboard parity the best path covers 15 of the 16 cells, and in all five samples it skips the cheapest cell of the opposite parity.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 180 frames at 30 fps, 1024x1024, identical timing in all five samples. The agent sits on the green start cell for frames 0-24, then at frames 25, 35, 45, ..., 155 (every 10 frames = 1/3 s) it jumps exactly one cell (256 px) up, down, left or right in a SINGLE frame, with no in-between positions, and holds there until the next jump; 14 jumps, ending on the red goal cell for frames 155-179. The white arrow never rotates. Whichever cell the agent occupies has its digit hidden; the digit reappears unchanged the frame the agent leaves. Nothing else changes: no trail, no recolouring of visited cells, the tiles, digits and grid are static. Paths (row,col): 00000 (0,0)(1,0)(2,0)(3,0)(3,1)(2,1)(1,1)(1,2)(0,2)(0,3)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (0,1)=10; 00001 ...(1,1)(0,1)(0,2)(1,2)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (0,3)=20; 00002 and 00003 ...(0,1)(0,2)(0,3)(1,3)(1,2)(2,2)(2,3)(3,3) skipping (3,2)=10; 00004 ...(0,1)(0,2)(0,3)(1,3)(2,3)(2,2)(3,2)(3,3) skipping (1,2)=10. All five open with the same serpentine down column 0 and up column 1."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_agent",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: yellow (252,252,12) disc, 125 px diameter at 1024 native (48% of a 256 px cell), 1-2 px black rim, centred 20 px BELOW its cell centre; fully covers that cell's digit (digit bbox lies inside r<=59 of the disc centre)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_agent_mark",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white (252,252,252) left-pointing isosceles triangle printed on the agent face: apex at +2 px, base at +44 px right of the disc centre, height 37 px (y -18..+19), ~800 px area; rigidly attached to the agent, orientation never changes (always points left); same RGB as the background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_cost_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black (12,12,12) two-digit sans-serif numeral, 54 px tall x 72-78 px wide, centred on its cell (4 px below centre); values from {10,20,30,40,50}; one per cell including the green start and red goal cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_start_tile",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: muted green (84,180,84) full-cell square at the top-left (x,y 2-254), carries its own black cost digit",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_goal_tile",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red (252,60,60) full-cell square at the bottom-right (x,y 770-1022), carries its own black cost digit",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_grid_line",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: light grey (196-204) lattice, ~3 px lines: 3 interior lines each way plus the outer border, dividing the 1024 px square into 16 equal 256 px cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white (252,252,252) cell faces of the 14 uncoloured cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        },
+        {
+          "index": 1,
+          "category": "archival printed cards",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 2,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-41.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "temporal_union_static_layers: the digit under the agent is occluded (start digit hidden frames 0-24, goal digit hidden from frame 155, each path digit for 10 frames), so the 16 digit masks must come from a per-pixel union/median over the clip (first frame + final frame together already give all 16), never from frame 0 alone",
+          "discrete_hop_track: the agent track is 15 dwell positions joined by one-frame 256 px jumps; no interpolation, smoothing or motion-blur synthesis between positions",
+          "compound_mover: yellow disc + black rim + white arrow move as one rigid sprite; the arrow shares the background RGB and must bind to the agent face, not be read as a hole to the ground or as a static background patch",
+          "z_order: the agent face renders above the text_label decals, so the occupied cell's digit stays fully hidden, as in the abstract"
+        ],
+        "notes": "Measured over all 180 frames of all 5 samples: agent diameter 125 px, centre (cell_x+128, cell_y+148), black rim at r 63-64 with no black inside the disc, arrow bbox x +2..+44 / y -18..+19 from the disc centre; hops at frames 25+10k (k=0..13), max per-frame displacement exactly 256 px, first vs last frame differ only in the start and goal cells. Digit bbox in an interior cell: x 88-166, y 105-159; grid lines ~3 px at value 196-204. Palette extras (228,60,60) and (60,180,84) under 0.4% are anti-aliased tile edges, not layers. The agent must be placed on its recovered footprint (20 px below cell centre), not snapped to the cell centre. Evaluation gate: agent centroid must equal one of the 16 anchors (cell_x+128, cell_y+148) in every frame, and the dwell sequence must equal the recovered 15-cell path."
+      },
+      "requires_recovery": [
+        "temporal_union_static_layers: the digit under the agent is occluded (start digit hidden frames 0-24, goal digit hidden from frame 155, each path digit for 10 frames), so the 16 digit masks must come from a per-pixel union/median over the clip (first frame + final frame together already give all 16), never from frame 0 alone",
+        "discrete_hop_track: the agent track is 15 dwell positions joined by one-frame 256 px jumps; no interpolation, smoothing or motion-blur synthesis between positions",
+        "compound_mover: yellow disc + black rim + white arrow move as one rigid sprite; the arrow shares the background RGB and must bind to the agent face, not be read as a hole to the ground or as a static background patch",
+        "z_order: the agent face renders above the text_label decals, so the occupied cell's digit stays fully hidden, as in the abstract"
+      ],
+      "task_carrier": {
+        "actor": "label_card",
+        "material_category": "ink proofs on printmaking paper",
+        "construction": [
+          "Real cotton paper supported on the proofing bed",
+          "Separate saturated ink impressions",
+          "Fine dry ink grain away from diagnostic strokes",
+          "All edges and text retain their exact source mask"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    }
+  ]
+}

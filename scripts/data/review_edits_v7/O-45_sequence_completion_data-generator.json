@@ -1,0 +1,24 @@
+{
+  "family": "O-45_sequence_completion_data-generator",
+  "item": "T4-O45",
+  "note": "",
+  "rules": [
+    {
+      "pattern": "^The scene shows an? \\w+ sequence\\.",
+      "replacement": "The scene shows a sequence.",
+      "note": "drop the rule-type name (D4; principle 1 says the rule of a sequence must not be in the prompt) — owner approved 2026-09-10; n=1 prior that this costs In-Domain score",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "color_cycle",
+    "shape_cycle",
+    "fibonacci",
+    "arithmetic sequence",
+    "mixed sequence"
+  ],
+  "must_be_present_after": [
+    "^The scene shows a sequence\\."
+  ],
+  "ordinal_fix": false
+}

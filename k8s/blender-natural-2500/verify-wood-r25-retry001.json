@@ -1,0 +1,126 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "bn2500-verify-wood-r25-retry001",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "blender-natural-2500",
+      "bn2500-role": "verify",
+      "bn2500-phase": "full",
+      "bn2500-bundle": "c6520b9b682f"
+    }
+  },
+  "spec": {
+    "completions": 1,
+    "parallelism": 1,
+    "completionMode": "Indexed",
+    "backoffLimitPerIndex": 1,
+    "maxFailedIndexes": 1,
+    "activeDeadlineSeconds": 21600,
+    "ttlSecondsAfterFinished": 172800,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "blender-natural-2500",
+          "bn2500-role": "verify",
+          "bn2500-phase": "full"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "verify",
+            "image": "python:3.11-slim-bookworm",
+            "command": [
+              "bash",
+              "-c",
+              "set -euo pipefail\npython -m pip install --disable-pip-version-check -q \\\n  numpy==1.26.4 opencv-python-headless==4.10.0.84 Pillow==11.0.0 scipy==1.14.1 PyYAML==6.0.2\npython - <<'UNPACK'\nimport hashlib, os, pathlib, tarfile\nsource = pathlib.Path(os.environ['BN2500_BUNDLE'])\nexpected = os.environ['BN2500_BUNDLE_SHA256']\ncontent = source.read_bytes()\nassert hashlib.sha256(content).hexdigest() == expected, 'Source bundle hash mismatch'\nwith tarfile.open(source) as archive:\n    for member in archive.getmembers():\n        path = pathlib.PurePosixPath(member.name)\n        assert not path.is_absolute() and '..' not in path.parts\n        assert member.isfile() or member.isdir()\n    archive.extractall('/tmp/source')\nUNPACK\nexec python -u /tmp/source/scripts/blender_natural_2500/finalize.py \\\n  --campaign-root \"$BN2500_ROOT\" --bundle-id \"$BN2500_BUNDLE_SHA256\" \\\n  --scratch /tmp/verify --shard-index \"$JOB_COMPLETION_INDEX\" --shards \"$BN2500_SHARDS\"\n"
+            ],
+            "env": [
+              {
+                "name": "BN2500_ROOT",
+                "value": "/outputs/blender-natural-2500-20260917"
+              },
+              {
+                "name": "BN2500_BUNDLE",
+                "value": "/outputs/blender-natural-2500-20260917/source/c6520b9b682f05221dae5b76d6dc606d04a01f500efb483fdfa951e9bebeccef/bundle.tar.gz"
+              },
+              {
+                "name": "BN2500_BUNDLE_SHA256",
+                "value": "c6520b9b682f05221dae5b76d6dc606d04a01f500efb483fdfa951e9bebeccef"
+              },
+              {
+                "name": "BN2500_SHARDS",
+                "value": "1"
+              },
+              {
+                "name": "PYTHONUNBUFFERED",
+                "value": "1"
+              },
+              {
+                "name": "OMP_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "OPENBLAS_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "MKL_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "POD_NAME",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.name"
+                  }
+                }
+              },
+              {
+                "name": "JOB_COMPLETION_INDEX",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.annotations['batch.kubernetes.io/job-completion-index']"
+                  }
+                }
+              },
+              {
+                "name": "BN2500_SELECT_UNITS",
+                "value": "O-21/00002/0"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "500m",
+                "memory": "2Gi",
+                "ephemeral-storage": "4Gi"
+              },
+              "limits": {
+                "cpu": "500m",
+                "memory": "2Gi",
+                "ephemeral-storage": "4Gi"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "outputs",
+                "mountPath": "/outputs"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "outputs",
+            "persistentVolumeClaim": {
+              "claimName": "think-gen-outputs-pvc"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

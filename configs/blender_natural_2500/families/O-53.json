@@ -1,0 +1,610 @@
+{
+  "family": "O-53",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o53_clock",
+      "title": "Clockmaker's dial-setting demonstration",
+      "subject_category": "mechanical clock dials",
+      "environment": "instrument_repair",
+      "task_fit": "Set a real dial forward by the requested time while preserving its sparse source markings. This sibling uses mechanical clock dials. Required source relation: Read the hour shown by a single hour hand on a 12-hour dial and rotate the hand clockwise by the stated number of hours (4 to 16) to show the later time.",
+      "object_details": [
+        "Real shared dial substrate",
+        "Crisp original hour ticks",
+        "Separate hand pivot and hand edge when recovered",
+        "No added second hand or minute ticks that change the task",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "loupe",
+        "parts_tray",
+        "clock_movement",
+        "manual"
+      ],
+      "protected_state": [
+        "Read the hour shown by a single hour hand on a 12-hour dial and rotate the hand clockwise by the stated number of hours (4 to 16) to show the later time.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the hour hand moves, sweeping clockwise about the fixed centre at a steady rate over 40 frames, possibly more than one full turn, and stops at the later hour."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_hour_hand",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black straight hour hand from the dial centre, rotating clockwise",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_pivot",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small black centre dot at the hand pivot",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_dial_rim",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin black circular dial outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_numerals",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black numerals 1-12 around the inside of the rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ticks",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: short black hour tick marks just inside the rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white background inside and outside the dial",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "ceramic wall-clock dials",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 2,
+          "category": "studio timing dials",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 3,
+          "category": "greenhouse timer dials",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "bookshop mantel-clock dials",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-53.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The hand shares colour with the static marks, so the moving track must be separated from static layers by motion; its angle per frame is the answer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "o53_ceramic_clock",
+      "title": "Ceramic clock-face studio",
+      "subject_category": "ceramic wall-clock dials",
+      "environment": "ceramic_workshop",
+      "task_fit": "Set a real dial forward by the requested time while preserving its sparse source markings. This sibling uses ceramic wall-clock dials. Required source relation: Read the hour shown by a single hour hand on a 12-hour dial and rotate the hand clockwise by the stated number of hours (4 to 16) to show the later time.",
+      "object_details": [
+        "Fired ceramic face",
+        "Transfer-printed exact tick marks",
+        "A contained brass pivot",
+        "Shallow glaze reflection kept off the moving hand",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "tile_stack",
+        "sponge",
+        "glaze_jar",
+        "bucket"
+      ],
+      "protected_state": [
+        "Read the hour shown by a single hour hand on a 12-hour dial and rotate the hand clockwise by the stated number of hours (4 to 16) to show the later time.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the hour hand moves, sweeping clockwise about the fixed centre at a steady rate over 40 frames, possibly more than one full turn, and stops at the later hour."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_hour_hand",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black straight hour hand from the dial centre, rotating clockwise",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_pivot",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small black centre dot at the hand pivot",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_dial_rim",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin black circular dial outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_numerals",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black numerals 1-12 around the inside of the rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ticks",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: short black hour tick marks just inside the rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white background inside and outside the dial",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "mechanical clock dials",
+          "environment": "instrument_repair"
+        },
+        {
+          "index": 2,
+          "category": "studio timing dials",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 3,
+          "category": "greenhouse timer dials",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "bookshop mantel-clock dials",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-53.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The hand shares colour with the static marks, so the moving track must be separated from static layers by motion; its angle per frame is the answer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "o53_studio_clock",
+      "title": "Studio timing-instrument service",
+      "subject_category": "studio timing dials",
+      "environment": "recording_studio",
+      "task_fit": "Set a real dial forward by the requested time while preserving its sparse source markings. This sibling uses studio timing dials. Required source relation: Read the hour shown by a single hour hand on a 12-hour dial and rotate the hand clockwise by the stated number of hours (4 to 16) to show the later time.",
+      "object_details": [
+        "Brushed instrument dial carrier",
+        "Exact source numerals",
+        "Dark hand and small contained pivot",
+        "No extra timing scale or digital answer readout",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "headphones",
+        "meter_rack",
+        "cable_coil",
+        "manual"
+      ],
+      "protected_state": [
+        "Read the hour shown by a single hour hand on a 12-hour dial and rotate the hand clockwise by the stated number of hours (4 to 16) to show the later time.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the hour hand moves, sweeping clockwise about the fixed centre at a steady rate over 40 frames, possibly more than one full turn, and stops at the later hour."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_hour_hand",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black straight hour hand from the dial centre, rotating clockwise",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_pivot",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small black centre dot at the hand pivot",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_dial_rim",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin black circular dial outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_numerals",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black numerals 1-12 around the inside of the rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ticks",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: short black hour tick marks just inside the rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white background inside and outside the dial",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "mechanical clock dials",
+          "environment": "instrument_repair"
+        },
+        {
+          "index": 1,
+          "category": "ceramic wall-clock dials",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 3,
+          "category": "greenhouse timer dials",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "bookshop mantel-clock dials",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-53.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The hand shares colour with the static marks, so the moving track must be separated from static layers by motion; its angle per frame is the answer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "o53_garden_clock",
+      "title": "Greenhouse timer calibration",
+      "subject_category": "greenhouse timer dials",
+      "environment": "greenhouse",
+      "task_fit": "Set a real dial forward by the requested time while preserving its sparse source markings. This sibling uses greenhouse timer dials. Required source relation: Read the hour shown by a single hour hand on a 12-hour dial and rotate the hand clockwise by the stated number of hours (4 to 16) to show the later time.",
+      "object_details": [
+        "Sealed cream control face",
+        "Original hour scale printed clearly",
+        "Simple pivot cap",
+        "Weathered casing beyond the task region without fake extra hands",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "watering_can",
+        "seed_packets",
+        "trowel",
+        "plant_pot"
+      ],
+      "protected_state": [
+        "Read the hour shown by a single hour hand on a 12-hour dial and rotate the hand clockwise by the stated number of hours (4 to 16) to show the later time.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the hour hand moves, sweeping clockwise about the fixed centre at a steady rate over 40 frames, possibly more than one full turn, and stops at the later hour."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_hour_hand",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black straight hour hand from the dial centre, rotating clockwise",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_pivot",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small black centre dot at the hand pivot",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_dial_rim",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin black circular dial outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_numerals",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black numerals 1-12 around the inside of the rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ticks",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: short black hour tick marks just inside the rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white background inside and outside the dial",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "mechanical clock dials",
+          "environment": "instrument_repair"
+        },
+        {
+          "index": 1,
+          "category": "ceramic wall-clock dials",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 2,
+          "category": "studio timing dials",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 4,
+          "category": "bookshop mantel-clock dials",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-53.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The hand shares colour with the static marks, so the moving track must be separated from static layers by motion; its angle per frame is the answer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "o53_shop_clock",
+      "title": "Bookshop mantel-clock repair",
+      "subject_category": "bookshop mantel-clock dials",
+      "environment": "bookshop",
+      "task_fit": "Set a real dial forward by the requested time while preserving its sparse source markings. This sibling uses bookshop mantel-clock dials. Required source relation: Read the hour shown by a single hour hand on a 12-hour dial and rotate the hand clockwise by the stated number of hours (4 to 16) to show the later time.",
+      "object_details": [
+        "Painted enamel dial",
+        "Original sparse hour markings",
+        "Dark moving hand",
+        "A contained brass centre and wooden case outside the dial",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Read the hour shown by a single hour hand on a 12-hour dial and rotate the hand clockwise by the stated number of hours (4 to 16) to show the later time.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the hour hand moves, sweeping clockwise about the fixed centre at a steady rate over 40 frames, possibly more than one full turn, and stops at the later hour."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_hour_hand",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black straight hour hand from the dial centre, rotating clockwise",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_pivot",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small black centre dot at the hand pivot",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_dial_rim",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin black circular dial outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_numerals",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black numerals 1-12 around the inside of the rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ticks",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: short black hour tick marks just inside the rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white background inside and outside the dial",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "mechanical clock dials",
+          "environment": "instrument_repair"
+        },
+        {
+          "index": 1,
+          "category": "ceramic wall-clock dials",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 2,
+          "category": "studio timing dials",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 3,
+          "category": "greenhouse timer dials",
+          "environment": "greenhouse"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-53.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The hand shares colour with the static marks, so the moving track must be separated from static layers by motion; its angle per frame is the answer."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

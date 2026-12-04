@@ -1,0 +1,155 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "g45-rerender-20260924-videos",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "g45-rerender"
+    }
+  },
+  "spec": {
+    "completionMode": "Indexed",
+    "completions": 4,
+    "parallelism": 4,
+    "backoffLimitPerIndex": 1,
+    "maxFailedIndexes": 4,
+    "activeDeadlineSeconds": 7200,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "g45-rerender"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "affinity": {
+          "nodeAffinity": {
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+              "nodeSelectorTerms": [
+                {
+                  "matchExpressions": [
+                    {
+                      "key": "nvidia.com/gpu.product",
+                      "operator": "In",
+                      "values": [
+                        "NVIDIA-GeForce-RTX-4090",
+                        "NVIDIA-GeForce-RTX-3090",
+                        "NVIDIA-RTX-A6000",
+                        "NVIDIA-L40S",
+                        "NVIDIA-L40",
+                        "NVIDIA-A40",
+                        "NVIDIA-RTX-A5000",
+                        "NVIDIA-RTX-5000-Ada-Generation",
+                        "NVIDIA-A10",
+                        "NVIDIA-L4",
+                        "NVIDIA-GeForce-RTX-2080-Ti",
+                        "NVIDIA-RTX-A4000",
+                        "NVIDIA-RTX-4000-Ada-Generation",
+                        "Quadro-RTX-6000",
+                        "Quadro-RTX-8000",
+                        "NVIDIA-TITAN-RTX",
+                        "Tesla-V100-SXM2-32GB",
+                        "Tesla-V100-SXM2-16GB"
+                      ]
+                    },
+                    {
+                      "key": "nvidia.com/gpu.memory",
+                      "operator": "Lt",
+                      "values": [
+                        "49153"
+                      ]
+                    },
+                    {
+                      "key": "kubernetes.io/hostname",
+                      "operator": "NotIn",
+                      "values": [
+                        "uicnrp-fiona2.evl.uic.edu",
+                        "nautilus-ext-gpu01.fullerton.edu",
+                        "gpu-18.nrp.mghpcc.org"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "containers": [
+          {
+            "name": "render",
+            "image": "pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel",
+            "command": [
+              "bash",
+              "-lc",
+              "set -euo pipefail\nexport DEBIAN_FRONTEND=noninteractive\nnvidia-smi --query-gpu=name,memory.total --format=csv,noheader\nS=$(python -c \"import json,os;print(json.loads(os.environ['SAMPLES'])[int(os.environ.get('JOB_COMPLETION_INDEX','0'))])\")\nOUT=/outputs/g45-rerender-20260924/cluster${PROBE:+-probe}/$S\nmkdir -p /tmp/g45/{src,blender,frames} $OUT\napt-get update -qq\napt-get install -y -qq ffmpeg xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/g45/apt.log\npython - <<'UNPACK'\nimport os,hashlib,tarfile,pathlib\np=pathlib.Path(os.environ['BUNDLE']);assert hashlib.sha256(p.read_bytes()).hexdigest()==os.environ['BUNDLE_SHA']\nwith tarfile.open(p) as t:t.extractall('/tmp/g45/src',filter='data')\nb=pathlib.Path('/outputs/bench500-blender/tools/blender-4.3.2-linux-x64.tar.xz')\nassert hashlib.sha256(b.read_bytes()).hexdigest()==b.with_name(b.name+'.sha256').read_text().split()[0]\nUNPACK\ntar -xJf /outputs/bench500-blender/tools/blender-4.3.2-linux-x64.tar.xz -C /tmp/g45/blender --strip-components=1\nPROBE_ARGS=\"\"\nif [ -n \"${PROBE:-}\" ]; then PROBE_ARGS=\"--probe $PROBE\"; fi\n/tmp/g45/blender/blender -b --factory-startup --python-exit-code 1 -P /tmp/g45/src/scene.py -- \\\n  --scene /tmp/g45/src/work/$S/scene.json --out /tmp/g45/frames --samples $SAMPLES_SPP \\\n  --device CUDA --assets /tmp/g45/src/assets $PROBE_ARGS > /tmp/g45/render.log 2>&1 || { tail -80 /tmp/g45/render.log; exit 1; }\ngrep -E \"G45_DONE\" /tmp/g45/render.log\ncp /tmp/g45/render.log $OUT/render.log\ncp /tmp/g45/frames/render_report.json $OUT/render_report.json\nif [ -z \"${PROBE:-}\" ]; then\n  FPS=$(python -c \"import json;d=json.load(open('/tmp/g45/src/work/$S/scene.json'));f=d['fps'];print(int(f) if float(f).is_integer() else f)\")\n  ffmpeg -nostdin -v error -y -framerate $FPS -start_number 0 -i /tmp/g45/frames/frame_%04d.png \\\n    -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -r $FPS -movflags +faststart /tmp/g45/video.mp4\n  cp /tmp/g45/video.mp4 $OUT/video.mp4\nfi\nmkdir -p $OUT/frames\ncp /tmp/g45/frames/frame_*.png $OUT/frames/\npython -c \"import json,hashlib,os;print(json.dumps({'sample':'$S','bundle_sha256':os.environ['BUNDLE_SHA'],'node':os.environ.get('NODE_NAME')}))\" > $OUT/complete.json\necho G45_COMPLETE $S\n"
+            ],
+            "env": [
+              {
+                "name": "BUNDLE",
+                "value": "/outputs/g45-rerender-20260924/source/d154f37a67c80ba3e2093bea30ef7b58dd44f3287ac4e786a0cd3c64f7b20a13/bundle.tar.gz"
+              },
+              {
+                "name": "BUNDLE_SHA",
+                "value": "d154f37a67c80ba3e2093bea30ef7b58dd44f3287ac4e786a0cd3c64f7b20a13"
+              },
+              {
+                "name": "SAMPLES",
+                "value": "[\"00001\", \"00002\", \"00003\", \"00004\"]"
+              },
+              {
+                "name": "SAMPLES_SPP",
+                "value": "32"
+              },
+              {
+                "name": "PROBE",
+                "value": ""
+              },
+              {
+                "name": "NVIDIA_DRIVER_CAPABILITIES",
+                "value": "compute,utility,graphics"
+              },
+              {
+                "name": "NODE_NAME",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "spec.nodeName"
+                  }
+                }
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "2",
+                "memory": "6Gi",
+                "nvidia.com/gpu": "1",
+                "ephemeral-storage": "8Gi"
+              },
+              "limits": {
+                "cpu": "2",
+                "memory": "6Gi",
+                "nvidia.com/gpu": "1",
+                "ephemeral-storage": "8Gi"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "outputs",
+                "mountPath": "/outputs"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "outputs",
+            "persistentVolumeClaim": {
+              "claimName": "think-gen-outputs-pvc"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

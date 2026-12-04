@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: design-v2-stage-20260917
+  namespace: svcl-self-improve
+  labels:
+    app: design-v2-stage-20260917
+spec:
+  restartPolicy: Never
+  containers:
+  - name: stage
+    image: python:3.11-slim
+    command: [python, -u, -c, "import time; print('Design v2 staging ready', flush=True); time.sleep(21600)"]
+    resources:
+      requests:
+        cpu: "2"
+        memory: 4Gi
+      limits:
+        cpu: "2"
+        memory: 4Gi
+    volumeMounts:
+    - name: outputs
+      mountPath: /outputs
+  volumes:
+  - name: outputs
+    persistentVolumeClaim:
+      claimName: think-gen-outputs-pvc

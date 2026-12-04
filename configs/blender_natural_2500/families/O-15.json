@@ -1,0 +1,580 @@
+{
+  "family": "O-15",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o15_billiards",
+      "title": "Neighbourhood billiards practice",
+      "subject_category": "billiard balls",
+      "environment": "billiards_room",
+      "task_fit": "Replay a measured enclosed rebound trajectory using an object whose planar collision envelope fits it. This sibling uses billiard balls. Required source relation: Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+      "object_details": [
+        "Spherical resin shell",
+        "Separate inset number spot only when nonsemantic",
+        "Fine satin contact highlights",
+        "Cloth and rubber cushion support with no invented pockets",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "cue_rack",
+        "chalk",
+        "scoreboard",
+        "cloth"
+      ],
+      "protected_state": [
+        "Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The ball moves at constant speed in straight lines, reflects off the walls with equal angles, leaves a growing orange trail and stops at the 2nd, 3rd or 5th bounce."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Choose rolling versus sliding according to this object. Replayed trajectories are task animation, not automatically a friction, inertia or restitution simulation."
+      ],
+      "element_map": [
+        {
+          "element": "e_ball",
+          "actor": "proc:billiard_ball",
+          "role": "solid",
+          "details": [
+            "Source element: small black ball",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Spherical resin shell",
+            "Separate inset number spot only when nonsemantic"
+          ]
+        },
+        {
+          "element": "e_trail",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin orange path drawn behind the ball",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_velocity_arrow",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: short orange arrow from the ball showing launch direction, first frame only",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "An instruction or inspection overlay carried by a real sign/proof panel, with the original show/hide timing."
+          ]
+        },
+        {
+          "element": "e_box_wall",
+          "actor": "wall_strip",
+          "role": "structure",
+          "details": [
+            "Source element: thin grey rectangular boundary",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_stop_marker",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small red-yellow dot on the ball at the final bounce",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "air-hockey pucks",
+          "environment": "air_hockey"
+        },
+        {
+          "index": 2,
+          "category": "precision calibration balls",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 3,
+          "category": "bowling balls",
+          "environment": "bowling_lane"
+        },
+        {
+          "index": 4,
+          "category": "practice sports balls",
+          "environment": "sports_equipment"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-15.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The trail and ball track are the answer; the arrow shares the trail hue, so bind it by shape and first-frame-only life."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "o15_hockey",
+      "title": "Air-hockey rebound test",
+      "subject_category": "air-hockey pucks",
+      "environment": "air_hockey",
+      "task_fit": "Replay a measured enclosed rebound trajectory using an object whose planar collision envelope fits it. This sibling uses air-hockey pucks. Required source relation: Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+      "object_details": [
+        "Low rigid puck with a flat base",
+        "Moulded concentric sidewall",
+        "Smooth coloured face",
+        "A continuous contact shadow over the perforated bed",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "hockey_mallet",
+        "scoreboard",
+        "sports_ball",
+        "cloth"
+      ],
+      "protected_state": [
+        "Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The ball moves at constant speed in straight lines, reflects off the walls with equal angles, leaves a growing orange trail and stops at the 2nd, 3rd or 5th bounce."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Choose rolling versus sliding according to this object. Replayed trajectories are task animation, not automatically a friction, inertia or restitution simulation."
+      ],
+      "element_map": [
+        {
+          "element": "e_ball",
+          "actor": "proc:hockey_puck",
+          "role": "solid",
+          "details": [
+            "Source element: small black ball",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Low rigid puck with a flat base",
+            "Moulded concentric sidewall"
+          ]
+        },
+        {
+          "element": "e_trail",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin orange path drawn behind the ball",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_velocity_arrow",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: short orange arrow from the ball showing launch direction, first frame only",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "An instruction or inspection overlay carried by a real sign/proof panel, with the original show/hide timing."
+          ]
+        },
+        {
+          "element": "e_box_wall",
+          "actor": "wall_strip",
+          "role": "structure",
+          "details": [
+            "Source element: thin grey rectangular boundary",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_stop_marker",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small red-yellow dot on the ball at the final bounce",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "billiard balls",
+          "environment": "billiards_room"
+        },
+        {
+          "index": 2,
+          "category": "precision calibration balls",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 3,
+          "category": "bowling balls",
+          "environment": "bowling_lane"
+        },
+        {
+          "index": 4,
+          "category": "practice sports balls",
+          "environment": "sports_equipment"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-15.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The trail and ball track are the answer; the arrow shares the trail hue, so bind it by shape and first-frame-only life."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "o15_steel_ball",
+      "title": "Bearing-motion inspection",
+      "subject_category": "precision calibration balls",
+      "environment": "bearing_inspection",
+      "task_fit": "Replay a measured enclosed rebound trajectory using an object whose planar collision envelope fits it. This sibling uses precision calibration balls. Required source relation: Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+      "object_details": [
+        "Continuous spherical silhouette",
+        "Hard polished body with satin identity coating if required",
+        "A readable contact highlight and shadow",
+        "No axis-dependent decoration that invents rotation evidence",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "bearing_cage",
+        "parts_tray",
+        "cloth"
+      ],
+      "protected_state": [
+        "Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The ball moves at constant speed in straight lines, reflects off the walls with equal angles, leaves a growing orange trail and stops at the 2nd, 3rd or 5th bounce."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Choose rolling versus sliding according to this object. Replayed trajectories are task animation, not automatically a friction, inertia or restitution simulation."
+      ],
+      "element_map": [
+        {
+          "element": "e_ball",
+          "actor": "proc:plain_ball",
+          "role": "solid",
+          "details": [
+            "Source element: small black ball",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Continuous spherical silhouette",
+            "Hard polished body with satin identity coating if required"
+          ]
+        },
+        {
+          "element": "e_trail",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin orange path drawn behind the ball",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_velocity_arrow",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: short orange arrow from the ball showing launch direction, first frame only",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "An instruction or inspection overlay carried by a real sign/proof panel, with the original show/hide timing."
+          ]
+        },
+        {
+          "element": "e_box_wall",
+          "actor": "wall_strip",
+          "role": "structure",
+          "details": [
+            "Source element: thin grey rectangular boundary",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_stop_marker",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small red-yellow dot on the ball at the final bounce",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "billiard balls",
+          "environment": "billiards_room"
+        },
+        {
+          "index": 1,
+          "category": "air-hockey pucks",
+          "environment": "air_hockey"
+        },
+        {
+          "index": 3,
+          "category": "bowling balls",
+          "environment": "bowling_lane"
+        },
+        {
+          "index": 4,
+          "category": "practice sports balls",
+          "environment": "sports_equipment"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-15.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The trail and ball track are the answer; the arrow shares the trail hue, so bind it by shape and first-frame-only life."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "o15_bowling",
+      "title": "Bowling-equipment test lane",
+      "subject_category": "bowling balls",
+      "environment": "bowling_lane",
+      "task_fit": "Replay a measured enclosed rebound trajectory using an object whose planar collision envelope fits it. This sibling uses bowling balls. Required source relation: Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+      "object_details": [
+        "Three recessed finger holes",
+        "Solid resin sphere",
+        "Distinct rim finish around the holes",
+        "Wooden lane contact and visible stationary ball rack outside play",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "ball_rack",
+        "bowling_pin",
+        "scoreboard",
+        "towel"
+      ],
+      "protected_state": [
+        "Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The ball moves at constant speed in straight lines, reflects off the walls with equal angles, leaves a growing orange trail and stops at the 2nd, 3rd or 5th bounce."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Choose rolling versus sliding according to this object. Replayed trajectories are task animation, not automatically a friction, inertia or restitution simulation."
+      ],
+      "element_map": [
+        {
+          "element": "e_ball",
+          "actor": "proc:bowling_ball",
+          "role": "solid",
+          "details": [
+            "Source element: small black ball",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Three recessed finger holes",
+            "Solid resin sphere"
+          ]
+        },
+        {
+          "element": "e_trail",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin orange path drawn behind the ball",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_velocity_arrow",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: short orange arrow from the ball showing launch direction, first frame only",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "An instruction or inspection overlay carried by a real sign/proof panel, with the original show/hide timing."
+          ]
+        },
+        {
+          "element": "e_box_wall",
+          "actor": "wall_strip",
+          "role": "structure",
+          "details": [
+            "Source element: thin grey rectangular boundary",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_stop_marker",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small red-yellow dot on the ball at the final bounce",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "billiard balls",
+          "environment": "billiards_room"
+        },
+        {
+          "index": 1,
+          "category": "air-hockey pucks",
+          "environment": "air_hockey"
+        },
+        {
+          "index": 2,
+          "category": "precision calibration balls",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 4,
+          "category": "practice sports balls",
+          "environment": "sports_equipment"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-15.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The trail and ball track are the answer; the arrow shares the trail hue, so bind it by shape and first-frame-only life."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "o15_practice_ball",
+      "title": "Sports-equipment motion test",
+      "subject_category": "practice sports balls",
+      "environment": "sports_equipment",
+      "task_fit": "Replay a measured enclosed rebound trajectory using an object whose planar collision envelope fits it. This sibling uses practice sports balls. Required source relation: Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+      "object_details": [
+        "Moulded spherical shell",
+        "Fine material seam if compatible with source silhouette",
+        "Satin coloured body",
+        "Rubber test floor and scale cues outside the travel envelope",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "sports_ball",
+        "basket",
+        "towel",
+        "bench"
+      ],
+      "protected_state": [
+        "Predict where a ball launched along the velocity arrow travels inside a rectangular box, reflecting off the walls, and stop it after the stated number of bounces.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The ball moves at constant speed in straight lines, reflects off the walls with equal angles, leaves a growing orange trail and stops at the 2nd, 3rd or 5th bounce."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Choose rolling versus sliding according to this object. Replayed trajectories are task animation, not automatically a friction, inertia or restitution simulation."
+      ],
+      "element_map": [
+        {
+          "element": "e_ball",
+          "actor": "proc:plain_ball",
+          "role": "solid",
+          "details": [
+            "Source element: small black ball",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Moulded spherical shell",
+            "Fine material seam if compatible with source silhouette"
+          ]
+        },
+        {
+          "element": "e_trail",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin orange path drawn behind the ball",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_velocity_arrow",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: short orange arrow from the ball showing launch direction, first frame only",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "An instruction or inspection overlay carried by a real sign/proof panel, with the original show/hide timing."
+          ]
+        },
+        {
+          "element": "e_box_wall",
+          "actor": "wall_strip",
+          "role": "structure",
+          "details": [
+            "Source element: thin grey rectangular boundary",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_stop_marker",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small red-yellow dot on the ball at the final bounce",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "billiard balls",
+          "environment": "billiards_room"
+        },
+        {
+          "index": 1,
+          "category": "air-hockey pucks",
+          "environment": "air_hockey"
+        },
+        {
+          "index": 2,
+          "category": "precision calibration balls",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 3,
+          "category": "bowling balls",
+          "environment": "bowling_lane"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-15.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The trail and ball track are the answer; the arrow shares the trail hue, so bind it by shape and first-frame-only life."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

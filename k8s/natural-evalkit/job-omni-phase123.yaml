@@ -1,0 +1,72 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: omni-evalkit-phase123
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: omni-evalkit-phase123}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 14400
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: think-gen, task: omni-evalkit-phase123}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [jamming, amusing, alveo.sdsu.edu]
+      containers:
+      - name: diagnostics
+        image: python:3.11-slim-bookworm@sha256:0bee7276f83efd4a1ee05bbbf4281d95ed28e079220a9457f25a93e3f1e3c31b
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token-xvreason, key: token}
+        - {name: PYTHONUNBUFFERED, value: '1'}
+        - {name: HF_HUB_DISABLE_PROGRESS_BARS, value: '1'}
+        - {name: OMP_NUM_THREADS, value: '1'}
+        - {name: OPENBLAS_NUM_THREADS, value: '1'}
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef: {fieldPath: spec.nodeName}
+        command: [bash, -c]
+        args:
+        - |
+          set -euo pipefail
+          export RUN_ROOT=/outputs/omni-evalkit-phase123-20261008
+          mkdir -p "$RUN_ROOT/baseline"
+          exec > >(tee -a "$RUN_ROOT/baseline/job.log") 2>&1
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends ffmpeg libglib2.0-0 >/dev/null
+          pip install -q --no-cache-dir numpy==2.4.6 opencv-python-headless==5.0.0.93 \
+            Pillow==12.2.0 scikit-image==0.26.0 huggingface-hub==1.19.0 tqdm
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from huggingface_hub import snapshot_download
+          root=Path(os.environ['RUN_ROOT'])
+          snapshot_download('xvreason/vbvr-natural-omni', repo_type='dataset',
+              revision='f88e419bd1f763c980519a41c96e182a948c5916',
+              local_dir=root/'dataset', max_workers=8,
+              allow_patterns=['data.jsonl','metadata.csv','eval_items.jsonl','model_inputs.jsonl',
+                              'release.json','revision/*.json','revision/*.jsonl',
+                              'videos/*/*.mp4','first_frames/*/*.png'])
+          PY
+          cd "$RUN_ROOT/src"
+          export PYTHONPATH="$RUN_ROOT/src/src"
+          python scripts/eval/omni_evalkit_diagnostics.py \
+            --bench "$RUN_ROOT/dataset" --out "$RUN_ROOT/baseline" --workers 6
+        resources:
+          requests: {cpu: '8', memory: 48Gi, ephemeral-storage: 6Gi}
+          limits: {cpu: '12', memory: 64Gi, ephemeral-storage: 8Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

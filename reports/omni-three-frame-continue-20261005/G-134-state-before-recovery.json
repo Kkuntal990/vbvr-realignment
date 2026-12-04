@@ -1,0 +1,185 @@
+{
+  "stage": "hold",
+  "first_n": 1,
+  "middle_n": 2,
+  "last_n": 1,
+  "video_n": 0,
+  "quality_profile": "o37_physical_v1",
+  "updated_at": 1790986096.547872,
+  "first": "G-134/00000/calls/first-01/image.png",
+  "first_feedback": "",
+  "last_feedback": "",
+  "endpoint": {
+    "first_suitable": true,
+    "problems": [],
+    "first_repair": "",
+    "duration_s": 6,
+    "physical_actions": [
+      "A hand enters holding a red silicone pastry ring.",
+      "The hand positions the ring over the bottom-left small square ramekin.",
+      "The hand lowers the ring to encircle the ramekin.",
+      "The hand withdraws, leaving the ring flat on the table."
+    ],
+    "identity_ledger": [
+      {
+        "id": "top_left_dish",
+        "appearance": "large square blue baking dish",
+        "first_location": "top left of grid",
+        "last_location": "top left of grid",
+        "size_invariant": "rigid 8x8 inches",
+        "operation": "none"
+      },
+      {
+        "id": "top_mid_dish",
+        "appearance": "small square blue ramekin",
+        "first_location": "top middle of grid",
+        "last_location": "top middle of grid",
+        "size_invariant": "rigid 4x4 inches",
+        "operation": "none"
+      },
+      {
+        "id": "top_right_dish",
+        "appearance": "large square blue baking dish",
+        "first_location": "top right of grid",
+        "last_location": "top right of grid",
+        "size_invariant": "rigid 8x8 inches",
+        "operation": "none"
+      },
+      {
+        "id": "bot_left_dish",
+        "appearance": "small square blue ramekin",
+        "first_location": "bottom left of grid",
+        "last_location": "bottom left of grid",
+        "size_invariant": "rigid 4x4 inches",
+        "operation": "remains entirely fixed; receives ring"
+      },
+      {
+        "id": "bot_mid_dish",
+        "appearance": "large square blue baking dish",
+        "first_location": "bottom middle of grid",
+        "last_location": "bottom middle of grid",
+        "size_invariant": "rigid 8x8 inches",
+        "operation": "none"
+      },
+      {
+        "id": "bot_right_dish",
+        "appearance": "large round blue pie dish",
+        "first_location": "bottom right of grid",
+        "last_location": "bottom right of grid",
+        "size_invariant": "rigid 9-inch diameter",
+        "operation": "none"
+      },
+      {
+        "id": "red_ring",
+        "appearance": "thin, matte red silicone ring",
+        "first_location": "off-screen",
+        "last_location": "flat on table, surrounding bottom-left ramekin",
+        "size_invariant": "flexible, sized to clear the ramekin",
+        "operation": "lowered by hand"
+      }
+    ],
+    "last_photo_prompt": "Edit Image1 into the final moment of this photograph. Keep all six blue ceramic dishes, the wooden table, and peripheral props exactly in their original positions and sizes. Add a thin, matte red silicone pastry ring resting flat on the table, neatly encircling the small square blue ramekin on the bottom left. The bottom-left ramekin must remain strictly anchored to its original wood-grain landmarks without shifting. The scene lighting, shadows, and perspective are unchanged. No hands visible."
+  },
+  "duration_s": 6,
+  "last": "G-134/00000/calls/last-01/image.png",
+  "last_based_on_first": 1,
+  "frame_gate": {
+    "review": "G-134/00000/calls/pair-01-01",
+    "first_sha256": "0c5b52b0984d7f9454f3a794ae8667eed6db915d0c01e5444e8abcbf421beab7",
+    "last_sha256": "c73412b67cf6dfe031796930a954fd3b242b6d206cb7051b2992cf24d1cca313",
+    "size_review": "G-134/00000/calls/size-01-01",
+    "middle_sha256": "15c70d48dc583b85b2c40c0054b63f5bdbb859b45fc0fdd9ecff597329e0a07f",
+    "triplet_review": "G-134/00000/calls/triplet-01-01-02-review"
+  },
+  "middle_plan": {
+    "midpoint_time_ms": 3000,
+    "source_time_ms": 500,
+    "checkpoint": "One red pastry ring is gripped/lowered above the original lower-left small dish. Every dish remains exactly where it was in the first photo.",
+    "source_evidence": "In the schematic animations, the red outline appears concentrically around the bottom-left square mid-way through the sequence. For a 6-second physical video, this translates to the ~3-second mark where a hand is actively holding the red ring in mid-air directly above the target ramekin, preparing to place it down.",
+    "before_checkpoint": [
+      "A hand enters the frame holding the red silicone pastry ring.",
+      "The hand navigates the ring across the table towards the bottom-left candidate area."
+    ],
+    "after_checkpoint": [
+      "The hand gently lowers the ring entirely to the table surface.",
+      "The ring sits flat, neatly encircling the bottom-left ramekin.",
+      "The hand withdraws completely from the scene."
+    ],
+    "static_landmarks": [
+      "Textured wooden table surface and its specific grain patterns",
+      "Wooden rolling pin in the top right corner",
+      "Metal flour sieve on the right side",
+      "Roll of parchment paper in the bottom right corner"
+    ],
+    "objects": [
+      {
+        "id": "top_left_dish",
+        "appearance": "large square blue baking dish",
+        "first_state": "resting flat on the top left of the wooden table",
+        "middle_state": "identical to first state",
+        "last_state": "identical to first state",
+        "size_invariant": "rigid 8x8 inches",
+        "support_at_middle": "resting flat on table"
+      },
+      {
+        "id": "top_mid_dish",
+        "appearance": "small square blue ramekin",
+        "first_state": "resting flat on the top middle of the wooden table",
+        "middle_state": "identical to first state",
+        "last_state": "identical to first state",
+        "size_invariant": "rigid 4x4 inches",
+        "support_at_middle": "resting flat on table"
+      },
+      {
+        "id": "top_right_dish",
+        "appearance": "large square blue baking dish",
+        "first_state": "resting flat on the top right of the wooden table",
+        "middle_state": "identical to first state",
+        "last_state": "identical to first state",
+        "size_invariant": "rigid 8x8 inches",
+        "support_at_middle": "resting flat on table"
+      },
+      {
+        "id": "bot_left_dish",
+        "appearance": "small square blue ramekin",
+        "first_state": "resting flat on the bottom left of the wooden table",
+        "middle_state": "resting flat on the table, directly beneath the hovering red ring",
+        "last_state": "resting flat on the table, entirely encircled by the red ring",
+        "size_invariant": "rigid 4x4 inches",
+        "support_at_middle": "resting flat on table"
+      },
+      {
+        "id": "bot_mid_dish",
+        "appearance": "large square blue baking dish",
+        "first_state": "resting flat on the bottom middle of the wooden table",
+        "middle_state": "identical to first state",
+        "last_state": "identical to first state",
+        "size_invariant": "rigid 8x8 inches",
+        "support_at_middle": "resting flat on table"
+      },
+      {
+        "id": "bot_right_dish",
+        "appearance": "large round blue pie dish",
+        "first_state": "resting flat on the bottom right of the wooden table",
+        "middle_state": "identical to first state",
+        "last_state": "identical to first state",
+        "size_invariant": "rigid 9-inch diameter",
+        "support_at_middle": "resting flat on table"
+      },
+      {
+        "id": "red_ring",
+        "appearance": "thin, matte red silicone pastry ring",
+        "first_state": "off-screen",
+        "middle_state": "held horizontally by a hand in mid-air, hovering directly above the bottom-left ramekin",
+        "last_state": "resting flat on the table, cleanly surrounding the bottom-left ramekin",
+        "size_invariant": "flexible, sized to clear the ramekin",
+        "support_at_middle": "firmly gripped by a visible hand"
+      }
+    ],
+    "middle_photo_prompt": "Edit Image1 into an intermediate moment of the same continuous photographic scene. A person's hand is visible, securely holding a thin, matte red silicone pastry ring horizontally in mid-air. The hand is actively lowering the ring directly over the small square blue ramekin on the bottom left of the grid. The ring is suspended just a few inches above the table, casting a soft shadow, with the bottom-left ramekin clearly visible directly beneath it. All six blue ceramic dishes, the wooden rolling pin, the metal flour sieve, and the roll of parchment paper remain completely untouched and exactly in their original positions and sizes. The bottom-left ramekin stays strictly anchored to its original wood-grain landmarks without shifting. The scene maintains the original camera angle, realistic lighting, and real textured wood working surface without adding any synthetic diagram overlays."
+  },
+  "middle_feedback": "Ensure the bottom-left small square blue ramekin retains the exact same size, shape, and position as seen in Image 1. Do not let it shrink. The hand and red ring should hover above or around the original, invariant dish. The bottom-left small square blue ramekin shrinks significantly in size in the middle and last images compared to the first image.",
+  "middle": "G-134/00000/calls/middle-02/image.png",
+  "held_stage": "independent_frame_review",
+  "reason": "Runner error; inspect runner.log"
+}

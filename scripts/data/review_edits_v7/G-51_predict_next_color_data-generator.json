@@ -1,0 +1,18 @@
+{
+  "family": "G-51_predict_next_color_data-generator",
+  "item": "T3-G51",
+  "note": "",
+  "rules": [
+    {
+      "pattern": "^Predict the next color in the sequence\\.$",
+      "replacement": "The colors repeat in a fixed cycle. Predict the next color in the sequence.",
+      "note": "A4/A5: AABB/ABBA runs were ambiguous (~10% of clips); states the rule class, not the instance rule (owner approved 2026-09-10)",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [],
+  "must_be_present_after": [
+    "^The colors repeat in a fixed cycle\\. Predict the next color in the sequence\\.$"
+  ],
+  "ordinal_fix": false
+}

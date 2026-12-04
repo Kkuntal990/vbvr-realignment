@@ -1,0 +1,15 @@
+{
+  "physical_constraints": [
+    "Use exactly the5 legal moves: red middle->left; yellow middle->left on red; green right->middle; yellow left->middle on green; red left->middle on yellow.",
+    "Only a topmost block moves; count3 and dimensions constant through all anchors.",
+    "The midpoint must show yellow above red at left, not reverse them.",
+    "No transient unsupported stacks or blocks passing through one another.",
+    "Required semantic checkpoint: After the third legal move: left red bottom/yellow top; middle green; right empty. All blocks are resting, so no ambiguous suspended intermediate state."
+  ],
+  "reviewer_guidance_source": "reports/omni-three-frame-20261002/midpoint-review-guidance.json",
+  "proposed_checkpoints": {
+    "first": "Three positions: left empty; middle yellow bottom/red top; right green. Three same-size real blocks.",
+    "middle": "After the third legal move: left red bottom/yellow top; middle green; right empty. All blocks are resting, so no ambiguous suspended intermediate state.",
+    "last": "Left/right empty; middle green bottom/yellow middle/red top."
+  }
+}

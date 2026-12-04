@@ -1,0 +1,585 @@
+{
+  "family": "O-45",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o45_leather_stamp",
+      "title": "Book-cover embossing proof",
+      "subject_category": "embossed leather samples",
+      "environment": "bookshop",
+      "task_fit": "Complete a real serial proof of colours, shapes or printed numbers with its rule unchanged. This sibling uses embossed leather samples. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Read a left-to-right row of items (a colour cycle of circles, a shape cycle, or an arithmetic run of numbers) and replace the final question mark with the item that continues the pattern.",
+      "object_details": [
+        "Grained leather panel",
+        "Shallow debossed source symbols",
+        "Coloured infill only when the source uses colour",
+        "Burnished edge and flat pressed backing",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Read a left-to-right row of items (a colour cycle of circles, a shape cycle, or an arithmetic run of numbers) and replace the final question mark with the item that continues the pattern.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; the question mark cross-fades over about a second into the missing item at the same spot while the given items stay unchanged."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_item",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: given sequence item: coloured circle (red, orange, green, blue), light-blue square, triangle or diamond with a thin dark outline, or black printed number",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_question",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black question mark in the last position that fades out",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_answer_item",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: the missing item (coloured circle, light-blue shape or black number) fading in at the question mark position",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        },
+        {
+          "index": 2,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-45.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Question mark and answer item overlap in one position, so recover them as one vanish track and one appear track sharing a footprint."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "leather_patch",
+        "material_category": "embossed leather samples",
+        "construction": [
+          "Grained leather panel",
+          "Shallow debossed source symbols",
+          "Coloured infill only when the source uses colour",
+          "Burnished edge and flat pressed backing"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 1,
+      "key": "o45_proofs",
+      "title": "Printmaker's registration proof",
+      "subject_category": "ink proofs on printmaking paper",
+      "environment": "printmaking",
+      "task_fit": "Complete a real serial proof of colours, shapes or printed numbers with its rule unchanged. This sibling uses ink proofs on printmaking paper. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Read a left-to-right row of items (a colour cycle of circles, a shape cycle, or an arithmetic run of numbers) and replace the final question mark with the item that continues the pattern.",
+      "object_details": [
+        "Real cotton paper supported on the proofing bed",
+        "Separate saturated ink impressions",
+        "Fine dry ink grain away from diagnostic strokes",
+        "All edges and text retain their exact source mask",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "squeegee",
+        "ink_tin",
+        "cloth",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "Read a left-to-right row of items (a colour cycle of circles, a shape cycle, or an arithmetic run of numbers) and replace the final question mark with the item that continues the pattern.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; the question mark cross-fades over about a second into the missing item at the same spot while the given items stay unchanged."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_item",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: given sequence item: coloured circle (red, orange, green, blue), light-blue square, triangle or diamond with a thin dark outline, or black printed number",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_question",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black question mark in the last position that fades out",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_answer_item",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: the missing item (coloured circle, light-blue shape or black number) fading in at the question mark position",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        },
+        {
+          "index": 2,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-45.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Question mark and answer item overlap in one position, so recover them as one vanish track and one appear track sharing a footprint."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "label_card",
+        "material_category": "ink proofs on printmaking paper",
+        "construction": [
+          "Real cotton paper supported on the proofing bed",
+          "Separate saturated ink impressions",
+          "Fine dry ink grain away from diagnostic strokes",
+          "All edges and text retain their exact source mask"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 2,
+      "key": "o45_swatches",
+      "title": "Textile repeat proofing",
+      "subject_category": "printed textile swatches",
+      "environment": "tailoring",
+      "task_fit": "Complete a real serial proof of colours, shapes or printed numbers with its rule unchanged. This sibling uses printed textile swatches. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Read a left-to-right row of items (a colour cycle of circles, a shape cycle, or an arithmetic run of numbers) and replace the final question mark with the item that continues the pattern.",
+      "object_details": [
+        "Flat cotton swatch support",
+        "Pigment-printed figures with exact outlines",
+        "Fine weave visible between symbols",
+        "A narrow selvedge and fold-free task region",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches"
+      ],
+      "protected_state": [
+        "Read a left-to-right row of items (a colour cycle of circles, a shape cycle, or an arithmetic run of numbers) and replace the final question mark with the item that continues the pattern.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; the question mark cross-fades over about a second into the missing item at the same spot while the given items stay unchanged."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_item",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: given sequence item: coloured circle (red, orange, green, blue), light-blue square, triangle or diamond with a thin dark outline, or black printed number",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_question",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black question mark in the last position that fades out",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_answer_item",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: the missing item (coloured circle, light-blue shape or black number) fading in at the question mark position",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        },
+        {
+          "index": 1,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        },
+        {
+          "index": 3,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-45.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Question mark and answer item overlap in one position, so recover them as one vanish track and one appear track sharing a footprint."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "fabric_patch",
+        "material_category": "printed textile swatches",
+        "construction": [
+          "Flat cotton swatch support",
+          "Pigment-printed figures with exact outlines",
+          "Fine weave visible between symbols",
+          "A narrow selvedge and fold-free task region"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 3,
+      "key": "o45_ceramic_transfer",
+      "title": "Ceramic transfer proofing",
+      "subject_category": "ceramic transfer plaques",
+      "environment": "ceramic_workshop",
+      "task_fit": "Complete a real serial proof of colours, shapes or printed numbers with its rule unchanged. This sibling uses ceramic transfer plaques. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Read a left-to-right row of items (a colour cycle of circles, a shape cycle, or an arithmetic run of numbers) and replace the final question mark with the item that continues the pattern.",
+      "object_details": [
+        "Fired ceramic body",
+        "Flat glazed face",
+        "Crisp transfer-printed task symbols",
+        "Unglazed foot rim and controlled glaze reflections",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "tile_stack",
+        "sponge",
+        "glaze_jar",
+        "bucket"
+      ],
+      "protected_state": [
+        "Read a left-to-right row of items (a colour cycle of circles, a shape cycle, or an arithmetic run of numbers) and replace the final question mark with the item that continues the pattern.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; the question mark cross-fades over about a second into the missing item at the same spot while the given items stay unchanged."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_item",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: given sequence item: coloured circle (red, orange, green, blue), light-blue square, triangle or diamond with a thin dark outline, or black printed number",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_question",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black question mark in the last position that fades out",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_answer_item",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: the missing item (coloured circle, light-blue shape or black number) fading in at the question mark position",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        },
+        {
+          "index": 1,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        },
+        {
+          "index": 2,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 4,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-45.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Question mark and answer item overlap in one position, so recover them as one vanish track and one appear track sharing a footprint."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "ceramic_cutout",
+        "material_category": "ceramic transfer plaques",
+        "construction": [
+          "Fired ceramic body",
+          "Flat glazed face",
+          "Crisp transfer-printed task symbols",
+          "Unglazed foot rim and controlled glaze reflections"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 4,
+      "key": "o45_control",
+      "title": "Bench control-panel calibration",
+      "subject_category": "electronic control-panel modules",
+      "environment": "electronics",
+      "task_fit": "Complete a real serial proof of colours, shapes or printed numbers with its rule unchanged. This sibling uses electronic control-panel modules. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Read a left-to-right row of items (a colour cycle of circles, a shape cycle, or an arithmetic run of numbers) and replace the final question mark with the item that continues the pattern.",
+      "object_details": [
+        "Soldermask face and fibreglass edge",
+        "Small contained metal pads",
+        "Machined or printed exact task legends",
+        "Perimeter connector details kept outside diagnostic regions",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "Read a left-to-right row of items (a colour cycle of circles, a shape cycle, or an arithmetic run of numbers) and replace the final question mark with the item that continues the pattern.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; the question mark cross-fades over about a second into the missing item at the same spot while the given items stay unchanged."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_item",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: given sequence item: coloured circle (red, orange, green, blue), light-blue square, triangle or diamond with a thin dark outline, or black printed number",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_question",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black question mark in the last position that fades out",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_answer_item",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: the missing item (coloured circle, light-blue shape or black number) fading in at the question mark position",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        },
+        {
+          "index": 1,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        },
+        {
+          "index": 2,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-45.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Question mark and answer item overlap in one position, so recover them as one vanish track and one appear track sharing a footprint."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "circuit_plate",
+        "material_category": "electronic control-panel modules",
+        "construction": [
+          "Soldermask face and fibreglass edge",
+          "Small contained metal pads",
+          "Machined or printed exact task legends",
+          "Perimeter connector details kept outside diagnostic regions"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    }
+  ]
+}

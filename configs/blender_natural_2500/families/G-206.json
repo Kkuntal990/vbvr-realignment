@@ -1,0 +1,530 @@
+{
+  "family": "G-206",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g206_gasket",
+      "title": "Pump-seal inspection bench",
+      "subject_category": "die-cut industrial seals",
+      "environment": "gasket_inspection",
+      "task_fit": "Identify the single five-sided manufactured component in a mixed-profile batch. This sibling uses die-cut industrial seals. Required source relation: Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+      "object_details": [
+        "Dense matte elastomer cut face",
+        "Fine parallel cutter striations on the sidewall",
+        "Shallow compression polish around the existing perimeter",
+        "No added hole or locating tab that changes the source topology",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "parts_tray",
+        "gloves",
+        "manual"
+      ],
+      "protected_state": [
+        "Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All polygons stay still; a thin red ring appears at the pentagon's centre and expands smoothly over about half the clip until it encloses the pentagon, then holds."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_pentagon",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: the single filled five-sided polygon, colour varies by sample",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_distractor",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: filled non-pentagon polygons (triangle, diamond, hexagon, heptagon, near-circle) in pastel to mid-grey colours",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red outline circle centred on the pentagon, growing from a tiny ring to just enclose the pentagon and then holding",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 2,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 3,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-206.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The red ring is one track with a growing radius; while small it overlaps the pentagon fill and must not be absorbed into that layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g206_glass",
+      "title": "Stained-glass fitting session",
+      "subject_category": "foiled glass inlays",
+      "environment": "stained_glass",
+      "task_fit": "Identify the single five-sided manufactured component in a mixed-profile batch. This sibling uses foiled glass inlays. Required source relation: Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+      "object_details": [
+        "Solid glass thickness with softly transmitted window light",
+        "Narrow copper foil side edge contained within the footprint",
+        "Sparse internal bubbles away from the task boundary",
+        "Coloured body matching required identity hue",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All polygons stay still; a thin red ring appears at the pentagon's centre and expands smoothly over about half the clip until it encloses the pentagon, then holds."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_pentagon",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: the single filled five-sided polygon, colour varies by sample",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_distractor",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: filled non-pentagon polygons (triangle, diamond, hexagon, heptagon, near-circle) in pastel to mid-grey colours",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red outline circle centred on the pentagon, growing from a tiny ring to just enclose the pentagon and then holding",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 2,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 3,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-206.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The red ring is one track with a growing radius; while small it overlaps the pentagon fill and must not be absorbed into that layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g206_pastry",
+      "title": "Pastry cutter quality check",
+      "subject_category": "iced biscuit cutouts",
+      "environment": "pastry",
+      "task_fit": "Identify the single five-sided manufactured component in a mixed-profile batch. This sibling uses iced biscuit cutouts. Required source relation: Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+      "object_details": [
+        "Distinct baked crumb sidewall",
+        "Thin coloured icing where source hue identifies the piece",
+        "Crisp cutter profile at the protected outline",
+        "A faint browned lower rim and restrained crumb texture",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "rolling_pin",
+        "cutter",
+        "cooling_rack",
+        "ingredient_jar"
+      ],
+      "protected_state": [
+        "Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All polygons stay still; a thin red ring appears at the pentagon's centre and expands smoothly over about half the clip until it encloses the pentagon, then holds."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_pentagon",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: the single filled five-sided polygon, colour varies by sample",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_distractor",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: filled non-pentagon polygons (triangle, diamond, hexagon, heptagon, near-circle) in pastel to mid-grey colours",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red outline circle centred on the pentagon, growing from a tiny ring to just enclose the pentagon and then holding",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-206.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The red ring is one track with a growing radius; while small it overlaps the pentagon fill and must not be absorbed into that layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g206_leather",
+      "title": "Bookbinder's leather inlay layout",
+      "subject_category": "leather cover inlays",
+      "environment": "bookshop",
+      "task_fit": "Identify the single five-sided manufactured component in a mixed-profile batch. This sibling uses leather cover inlays. Required source relation: Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+      "object_details": [
+        "Fine leather grain scaled to the piece",
+        "Burnished cut sidewall",
+        "An inset crease following the original silhouette",
+        "Flat suede underside visible at the contact edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All polygons stay still; a thin red ring appears at the pentagon's centre and expands smoothly over about half the clip until it encloses the pentagon, then holds."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_pentagon",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: the single filled five-sided polygon, colour varies by sample",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_distractor",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: filled non-pentagon polygons (triangle, diamond, hexagon, heptagon, near-circle) in pastel to mid-grey colours",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red outline circle centred on the pentagon, growing from a tiny ring to just enclose the pentagon and then holding",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 2,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 4,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-206.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The red ring is one track with a growing radius; while small it overlaps the pentagon fill and must not be absorbed into that layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g206_metal",
+      "title": "Instrument-panel metal blanks",
+      "subject_category": "stamped metal components",
+      "environment": "bearing_inspection",
+      "task_fit": "Identify the single five-sided manufactured component in a mixed-profile batch. This sibling uses stamped metal components. Required source relation: Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+      "object_details": [
+        "Brushed metal face with protected identity enamel",
+        "Narrow rolled or deburred edge inside the measured outline",
+        "Fine tool marks concentrated on the sidewall",
+        "Manufacturing witness marks confined to noncritical faces",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "bearing_cage",
+        "parts_tray",
+        "cloth"
+      ],
+      "protected_state": [
+        "Among a few differently coloured filled polygons, find the only pentagon and surround it with a red circle that expands outward from its centre.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All polygons stay still; a thin red ring appears at the pentagon's centre and expands smoothly over about half the clip until it encloses the pentagon, then holds."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_pentagon",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: the single filled five-sided polygon, colour varies by sample",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_distractor",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: filled non-pentagon polygons (triangle, diamond, hexagon, heptagon, near-circle) in pastel to mid-grey colours",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red outline circle centred on the pentagon, growing from a tiny ring to just enclose the pentagon and then holding",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 2,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 3,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-206.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The red ring is one track with a growing radius; while small it overlaps the pentagon fill and must not be absorbed into that layer."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

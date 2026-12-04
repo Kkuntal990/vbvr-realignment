@@ -1,0 +1,765 @@
+{
+  "family": "G-25",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g25_metal",
+      "title": "Instrument-panel metal blanks",
+      "subject_category": "stamped metal components",
+      "environment": "bearing_inspection",
+      "task_fit": "Rotate each component to its template orientation and then slide it into its matching seat. This sibling uses stamped metal components. Required source relation: For each coloured flat piece on the left, find the dashed outline on the right with the same shape and size (it sits at the same height), rotate the piece in place to that outline's orientation, then slide it straight right until it fits exactly inside the outline.",
+      "object_details": [
+        "Brushed metal face with protected identity enamel",
+        "Narrow rolled or deburred edge inside the measured outline",
+        "Fine tool marks concentrated on the sidewall",
+        "Manufacturing witness marks confined to noncritical faces",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "bearing_cage",
+        "parts_tray",
+        "cloth"
+      ],
+      "protected_state": [
+        "For each coloured flat piece on the left, find the dashed outline on the right with the same shape and size (it sits at the same height), rotate the piece in place to that outline's orientation, then slide it straight right until it fits exactly inside the outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 17 frames at 10 fps, 1024x1024, top-down. Frames 0-2 hold. Frames 3-6: every piece rotates in place about its own centre, all at once, to its outline's angle (discs show no change). Frame 7 holds. Frames 8-14: every piece translates purely in +x at constant y, all at once (~60-90 px per frame), to its outline; pieces that must cross paths pass over one another (00001, 00003, 00004: visible piece area drops to 55% / 64% / 78% of frame 0 mid-slide, the piece drawn on top is consistent through the crossing). Frames 14-16: each piece sits exactly on its dashed outline, hiding it except for dash ends at the rim; frames 15-16 hold. Nothing appears, vanishes or changes colour; the outlines never move."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_piece_square",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: filled square piece (solid colour, grey rim) that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_piece_triangle",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: filled triangle piece that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_piece_disc",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: filled disc piece; its rotation is invisible, so only the slide shows",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_piece_hexagon",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: filled regular hexagon piece that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_piece_rim",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: ~3 px mid-grey stroke drawn around every piece, moving rigidly with it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_target_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: dark-grey dashed outline of each piece's target pose on the right half; stationary, covered by the arriving piece at the end",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white canvas (252,252,252), 92-97% of the frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 3,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 4,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-25.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "rotation",
+          "stroke_merge",
+          "occlusion_z_order",
+          "dashed_outline_grouping",
+          "occluded_static_layer"
+        ],
+        "notes": "rotation: pieces are rigid; fit cx, cy, angle per frame by registering the frame-0 polygon (minAreaRect is mod-90 ambiguous for squares, so register against the previous frame); disc angle is undefined, keep 0. stroke_merge: the ~3 px grey rim (~116 grey) must be fused into its piece's fill track, otherwise every piece spawns a moving grey ring track (distance 55 from the dash grey, so it will not bind to the outline element). occlusion_z_order: in 3 of 5 samples pieces overlap during frames 9-13; colour+connectivity tracking shrinks the lower piece's footprint and emits merge/split events, which would make the engine shrink a tile mid-slide. Propagate the full frame-0 template rigidly through occlusion and record per-frame paint order so flat pieces stack (upper piece lifted by one piece thickness). dashed_outline_grouping: dashes are 25-94 separate connected components per sample; group them into one closed outline per piece (a morphological close is not enough at 25 px). A robust construction: the outline pose equals the piece's frame-16 pose, so take the frame-16 piece polygon and keep the frame-0 dark-grey dash pixels within ~8 px of its boundary as that outline's decal mask. occluded_static_layer: outline pixels are hidden under the pieces in frames 13-16, so they are not pixel-static; recover them from frame 0 as static layers and do not emit vanish events. Correspondence is guaranteed by construction (same y, same shape and size), not by colour: two hues repeat across shape classes between samples ((252,19,143) is a disc in 00001 and a square in 00003; (171,215,224) is a triangle in 00003 and a hexagon in 00004), so bind by shape class first."
+      },
+      "requires_recovery": [
+        "rotation",
+        "stroke_merge",
+        "occlusion_z_order",
+        "dashed_outline_grouping",
+        "occluded_static_layer"
+      ]
+    },
+    {
+      "index": 1,
+      "key": "g25_tailor",
+      "title": "Tailor's wool pattern layout",
+      "subject_category": "woven garment pattern pieces",
+      "environment": "tailoring",
+      "task_fit": "Rotate each component to its template orientation and then slide it into its matching seat. This sibling uses woven garment pattern pieces. Required source relation: For each coloured flat piece on the left, find the dashed outline on the right with the same shape and size (it sits at the same height), rotate the piece in place to that outline's orientation, then slide it straight right until it fits exactly inside the outline.",
+      "object_details": [
+        "A visible woven face and thinner backing",
+        "Bound cut edges following the measured silhouette",
+        "Separate fine seam line inset from the task boundary",
+        "Pressed flat without folds through diagnostic corners",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches"
+      ],
+      "protected_state": [
+        "For each coloured flat piece on the left, find the dashed outline on the right with the same shape and size (it sits at the same height), rotate the piece in place to that outline's orientation, then slide it straight right until it fits exactly inside the outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 17 frames at 10 fps, 1024x1024, top-down. Frames 0-2 hold. Frames 3-6: every piece rotates in place about its own centre, all at once, to its outline's angle (discs show no change). Frame 7 holds. Frames 8-14: every piece translates purely in +x at constant y, all at once (~60-90 px per frame), to its outline; pieces that must cross paths pass over one another (00001, 00003, 00004: visible piece area drops to 55% / 64% / 78% of frame 0 mid-slide, the piece drawn on top is consistent through the crossing). Frames 14-16: each piece sits exactly on its dashed outline, hiding it except for dash ends at the rim; frames 15-16 hold. Nothing appears, vanishes or changes colour; the outlines never move."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_piece_square",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: filled square piece (solid colour, grey rim) that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A visible woven face and thinner backing",
+            "Bound cut edges following the measured silhouette"
+          ]
+        },
+        {
+          "element": "e_piece_triangle",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: filled triangle piece that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A visible woven face and thinner backing",
+            "Bound cut edges following the measured silhouette"
+          ]
+        },
+        {
+          "element": "e_piece_disc",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: filled disc piece; its rotation is invisible, so only the slide shows",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A visible woven face and thinner backing",
+            "Bound cut edges following the measured silhouette"
+          ]
+        },
+        {
+          "element": "e_piece_hexagon",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: filled regular hexagon piece that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A visible woven face and thinner backing",
+            "Bound cut edges following the measured silhouette"
+          ]
+        },
+        {
+          "element": "e_piece_rim",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: ~3 px mid-grey stroke drawn around every piece, moving rigidly with it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A visible woven face and thinner backing",
+            "Bound cut edges following the measured silhouette"
+          ]
+        },
+        {
+          "element": "e_target_outline",
+          "actor": "proc:chalk_trail",
+          "role": "mark",
+          "details": [
+            "Source element: dark-grey dashed outline of each piece's target pose on the right half; stationary, covered by the arriving piece at the end",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white canvas (252,252,252), 92-97% of the frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 2,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 3,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 4,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-25.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "rotation",
+          "stroke_merge",
+          "occlusion_z_order",
+          "dashed_outline_grouping",
+          "occluded_static_layer"
+        ],
+        "notes": "rotation: pieces are rigid; fit cx, cy, angle per frame by registering the frame-0 polygon (minAreaRect is mod-90 ambiguous for squares, so register against the previous frame); disc angle is undefined, keep 0. stroke_merge: the ~3 px grey rim (~116 grey) must be fused into its piece's fill track, otherwise every piece spawns a moving grey ring track (distance 55 from the dash grey, so it will not bind to the outline element). occlusion_z_order: in 3 of 5 samples pieces overlap during frames 9-13; colour+connectivity tracking shrinks the lower piece's footprint and emits merge/split events, which would make the engine shrink a tile mid-slide. Propagate the full frame-0 template rigidly through occlusion and record per-frame paint order so flat pieces stack (upper piece lifted by one piece thickness). dashed_outline_grouping: dashes are 25-94 separate connected components per sample; group them into one closed outline per piece (a morphological close is not enough at 25 px). A robust construction: the outline pose equals the piece's frame-16 pose, so take the frame-16 piece polygon and keep the frame-0 dark-grey dash pixels within ~8 px of its boundary as that outline's decal mask. occluded_static_layer: outline pixels are hidden under the pieces in frames 13-16, so they are not pixel-static; recover them from frame 0 as static layers and do not emit vanish events. Correspondence is guaranteed by construction (same y, same shape and size), not by colour: two hues repeat across shape classes between samples ((252,19,143) is a disc in 00001 and a square in 00003; (171,215,224) is a triangle in 00003 and a hexagon in 00004), so bind by shape class first."
+      },
+      "requires_recovery": [
+        "rotation",
+        "stroke_merge",
+        "occlusion_z_order",
+        "dashed_outline_grouping",
+        "occluded_static_layer"
+      ]
+    },
+    {
+      "index": 2,
+      "key": "g25_ceramic",
+      "title": "Conservator's mosaic inserts",
+      "subject_category": "glazed restoration inserts",
+      "environment": "mosaic_restoration",
+      "task_fit": "Rotate each component to its template orientation and then slide it into its matching seat. This sibling uses glazed restoration inserts. Required source relation: For each coloured flat piece on the left, find the dashed outline on the right with the same shape and size (it sits at the same height), rotate the piece in place to that outline's orientation, then slide it straight right until it fits exactly inside the outline.",
+      "object_details": [
+        "Coloured glazed face over a separate clay core",
+        "Unglazed sidewall with fine pores",
+        "Small bevel that leaves the top silhouette intact",
+        "Restrained glaze pooling confined to the inside edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "brush",
+        "mortar_bowl",
+        "scraper",
+        "chart_clipboard"
+      ],
+      "protected_state": [
+        "For each coloured flat piece on the left, find the dashed outline on the right with the same shape and size (it sits at the same height), rotate the piece in place to that outline's orientation, then slide it straight right until it fits exactly inside the outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 17 frames at 10 fps, 1024x1024, top-down. Frames 0-2 hold. Frames 3-6: every piece rotates in place about its own centre, all at once, to its outline's angle (discs show no change). Frame 7 holds. Frames 8-14: every piece translates purely in +x at constant y, all at once (~60-90 px per frame), to its outline; pieces that must cross paths pass over one another (00001, 00003, 00004: visible piece area drops to 55% / 64% / 78% of frame 0 mid-slide, the piece drawn on top is consistent through the crossing). Frames 14-16: each piece sits exactly on its dashed outline, hiding it except for dash ends at the rim; frames 15-16 hold. Nothing appears, vanishes or changes colour; the outlines never move."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_piece_square",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: filled square piece (solid colour, grey rim) that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_piece_triangle",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: filled triangle piece that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_piece_disc",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: filled disc piece; its rotation is invisible, so only the slide shows",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_piece_hexagon",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: filled regular hexagon piece that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_piece_rim",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: ~3 px mid-grey stroke drawn around every piece, moving rigidly with it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_target_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: dark-grey dashed outline of each piece's target pose on the right half; stationary, covered by the arriving piece at the end",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white canvas (252,252,252), 92-97% of the frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 1,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 4,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-25.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "rotation",
+          "stroke_merge",
+          "occlusion_z_order",
+          "dashed_outline_grouping",
+          "occluded_static_layer"
+        ],
+        "notes": "rotation: pieces are rigid; fit cx, cy, angle per frame by registering the frame-0 polygon (minAreaRect is mod-90 ambiguous for squares, so register against the previous frame); disc angle is undefined, keep 0. stroke_merge: the ~3 px grey rim (~116 grey) must be fused into its piece's fill track, otherwise every piece spawns a moving grey ring track (distance 55 from the dash grey, so it will not bind to the outline element). occlusion_z_order: in 3 of 5 samples pieces overlap during frames 9-13; colour+connectivity tracking shrinks the lower piece's footprint and emits merge/split events, which would make the engine shrink a tile mid-slide. Propagate the full frame-0 template rigidly through occlusion and record per-frame paint order so flat pieces stack (upper piece lifted by one piece thickness). dashed_outline_grouping: dashes are 25-94 separate connected components per sample; group them into one closed outline per piece (a morphological close is not enough at 25 px). A robust construction: the outline pose equals the piece's frame-16 pose, so take the frame-16 piece polygon and keep the frame-0 dark-grey dash pixels within ~8 px of its boundary as that outline's decal mask. occluded_static_layer: outline pixels are hidden under the pieces in frames 13-16, so they are not pixel-static; recover them from frame 0 as static layers and do not emit vanish events. Correspondence is guaranteed by construction (same y, same shape and size), not by colour: two hues repeat across shape classes between samples ((252,19,143) is a disc in 00001 and a square in 00003; (171,215,224) is a triangle in 00003 and a hexagon in 00004), so bind by shape class first."
+      },
+      "requires_recovery": [
+        "rotation",
+        "stroke_merge",
+        "occlusion_z_order",
+        "dashed_outline_grouping",
+        "occluded_static_layer"
+      ]
+    },
+    {
+      "index": 3,
+      "key": "g25_soap",
+      "title": "Soapmaker's pattern packing",
+      "subject_category": "cut soap pieces",
+      "environment": "soap_packing",
+      "task_fit": "Rotate each component to its template orientation and then slide it into its matching seat. This sibling uses cut soap pieces. Required source relation: For each coloured flat piece on the left, find the dashed outline on the right with the same shape and size (it sits at the same height), rotate the piece in place to that outline's orientation, then slide it straight right until it fits exactly inside the outline.",
+      "object_details": [
+        "Satin waxy face with shallow cut striations",
+        "Fine mould seam along the sidewall",
+        "Rounded internal bevel below the protected top boundary",
+        "Paper wrapping offcuts kept outside the task layout",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "wrapping_roll",
+        "stamp",
+        "twine",
+        "scale"
+      ],
+      "protected_state": [
+        "For each coloured flat piece on the left, find the dashed outline on the right with the same shape and size (it sits at the same height), rotate the piece in place to that outline's orientation, then slide it straight right until it fits exactly inside the outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 17 frames at 10 fps, 1024x1024, top-down. Frames 0-2 hold. Frames 3-6: every piece rotates in place about its own centre, all at once, to its outline's angle (discs show no change). Frame 7 holds. Frames 8-14: every piece translates purely in +x at constant y, all at once (~60-90 px per frame), to its outline; pieces that must cross paths pass over one another (00001, 00003, 00004: visible piece area drops to 55% / 64% / 78% of frame 0 mid-slide, the piece drawn on top is consistent through the crossing). Frames 14-16: each piece sits exactly on its dashed outline, hiding it except for dash ends at the rim; frames 15-16 hold. Nothing appears, vanishes or changes colour; the outlines never move."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_piece_square",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: filled square piece (solid colour, grey rim) that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_piece_triangle",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: filled triangle piece that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_piece_disc",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: filled disc piece; its rotation is invisible, so only the slide shows",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_piece_hexagon",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: filled regular hexagon piece that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_piece_rim",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: ~3 px mid-grey stroke drawn around every piece, moving rigidly with it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_target_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: dark-grey dashed outline of each piece's target pose on the right half; stationary, covered by the arriving piece at the end",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white canvas (252,252,252), 92-97% of the frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 1,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 4,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-25.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "rotation",
+          "stroke_merge",
+          "occlusion_z_order",
+          "dashed_outline_grouping",
+          "occluded_static_layer"
+        ],
+        "notes": "rotation: pieces are rigid; fit cx, cy, angle per frame by registering the frame-0 polygon (minAreaRect is mod-90 ambiguous for squares, so register against the previous frame); disc angle is undefined, keep 0. stroke_merge: the ~3 px grey rim (~116 grey) must be fused into its piece's fill track, otherwise every piece spawns a moving grey ring track (distance 55 from the dash grey, so it will not bind to the outline element). occlusion_z_order: in 3 of 5 samples pieces overlap during frames 9-13; colour+connectivity tracking shrinks the lower piece's footprint and emits merge/split events, which would make the engine shrink a tile mid-slide. Propagate the full frame-0 template rigidly through occlusion and record per-frame paint order so flat pieces stack (upper piece lifted by one piece thickness). dashed_outline_grouping: dashes are 25-94 separate connected components per sample; group them into one closed outline per piece (a morphological close is not enough at 25 px). A robust construction: the outline pose equals the piece's frame-16 pose, so take the frame-16 piece polygon and keep the frame-0 dark-grey dash pixels within ~8 px of its boundary as that outline's decal mask. occluded_static_layer: outline pixels are hidden under the pieces in frames 13-16, so they are not pixel-static; recover them from frame 0 as static layers and do not emit vanish events. Correspondence is guaranteed by construction (same y, same shape and size), not by colour: two hues repeat across shape classes between samples ((252,19,143) is a disc in 00001 and a square in 00003; (171,215,224) is a triangle in 00003 and a hexagon in 00004), so bind by shape class first."
+      },
+      "requires_recovery": [
+        "rotation",
+        "stroke_merge",
+        "occlusion_z_order",
+        "dashed_outline_grouping",
+        "occluded_static_layer"
+      ]
+    },
+    {
+      "index": 4,
+      "key": "g25_glass",
+      "title": "Stained-glass fitting session",
+      "subject_category": "foiled glass inlays",
+      "environment": "stained_glass",
+      "task_fit": "Rotate each component to its template orientation and then slide it into its matching seat. This sibling uses foiled glass inlays. Required source relation: For each coloured flat piece on the left, find the dashed outline on the right with the same shape and size (it sits at the same height), rotate the piece in place to that outline's orientation, then slide it straight right until it fits exactly inside the outline.",
+      "object_details": [
+        "Solid glass thickness with softly transmitted window light",
+        "Narrow copper foil side edge contained within the footprint",
+        "Sparse internal bubbles away from the task boundary",
+        "Coloured body matching required identity hue",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "For each coloured flat piece on the left, find the dashed outline on the right with the same shape and size (it sits at the same height), rotate the piece in place to that outline's orientation, then slide it straight right until it fits exactly inside the outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 17 frames at 10 fps, 1024x1024, top-down. Frames 0-2 hold. Frames 3-6: every piece rotates in place about its own centre, all at once, to its outline's angle (discs show no change). Frame 7 holds. Frames 8-14: every piece translates purely in +x at constant y, all at once (~60-90 px per frame), to its outline; pieces that must cross paths pass over one another (00001, 00003, 00004: visible piece area drops to 55% / 64% / 78% of frame 0 mid-slide, the piece drawn on top is consistent through the crossing). Frames 14-16: each piece sits exactly on its dashed outline, hiding it except for dash ends at the rim; frames 15-16 hold. Nothing appears, vanishes or changes colour; the outlines never move."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_piece_square",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: filled square piece (solid colour, grey rim) that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_piece_triangle",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: filled triangle piece that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_piece_disc",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: filled disc piece; its rotation is invisible, so only the slide shows",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_piece_hexagon",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: filled regular hexagon piece that rotates in place then slides right into its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_piece_rim",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: ~3 px mid-grey stroke drawn around every piece, moving rigidly with it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_target_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: dark-grey dashed outline of each piece's target pose on the right half; stationary, covered by the arriving piece at the end",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white canvas (252,252,252), 92-97% of the frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 1,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 3,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-25.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "rotation",
+          "stroke_merge",
+          "occlusion_z_order",
+          "dashed_outline_grouping",
+          "occluded_static_layer"
+        ],
+        "notes": "rotation: pieces are rigid; fit cx, cy, angle per frame by registering the frame-0 polygon (minAreaRect is mod-90 ambiguous for squares, so register against the previous frame); disc angle is undefined, keep 0. stroke_merge: the ~3 px grey rim (~116 grey) must be fused into its piece's fill track, otherwise every piece spawns a moving grey ring track (distance 55 from the dash grey, so it will not bind to the outline element). occlusion_z_order: in 3 of 5 samples pieces overlap during frames 9-13; colour+connectivity tracking shrinks the lower piece's footprint and emits merge/split events, which would make the engine shrink a tile mid-slide. Propagate the full frame-0 template rigidly through occlusion and record per-frame paint order so flat pieces stack (upper piece lifted by one piece thickness). dashed_outline_grouping: dashes are 25-94 separate connected components per sample; group them into one closed outline per piece (a morphological close is not enough at 25 px). A robust construction: the outline pose equals the piece's frame-16 pose, so take the frame-16 piece polygon and keep the frame-0 dark-grey dash pixels within ~8 px of its boundary as that outline's decal mask. occluded_static_layer: outline pixels are hidden under the pieces in frames 13-16, so they are not pixel-static; recover them from frame 0 as static layers and do not emit vanish events. Correspondence is guaranteed by construction (same y, same shape and size), not by colour: two hues repeat across shape classes between samples ((252,19,143) is a disc in 00001 and a square in 00003; (171,215,224) is a triangle in 00003 and a hexagon in 00004), so bind by shape class first."
+      },
+      "requires_recovery": [
+        "rotation",
+        "stroke_merge",
+        "occlusion_z_order",
+        "dashed_outline_grouping",
+        "occluded_static_layer"
+      ]
+    }
+  ]
+}

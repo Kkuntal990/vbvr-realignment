@@ -15,6 +15,11 @@ from review_new_scenes import animated_color, show
 
 
 def optics(P, m, api):
+    if P["family"] == "O-19":
+        # Owner review 2026-09-25: the mirror must read as a mirror (side-view bench mirror).
+        from review_mirror_o19 import mirror_bench
+
+        return mirror_bench(P, m, api)
     table(m, "Aquarium optics demonstration bench")
     # The tank is contextual. The indexed specimen is separate glass, not water.
     aqua = (1.0, 6.7)

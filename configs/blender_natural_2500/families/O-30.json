@@ -1,0 +1,530 @@
+{
+  "family": "O-30",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o30_book",
+      "title": "Bookshop display cascade",
+      "subject_category": "closed hardback books",
+      "environment": "bookshop",
+      "task_fit": "Insert new pieces into the nearest-height grouping on a purposeful stock-display surface. This sibling uses closed hardback books. Required source relation: Cluster the standing row of existing items by adjacent height, then insert each new item at the end of the cluster whose mean height is closest, ties in ascending height.",
+      "object_details": [
+        "Separate page block and covers",
+        "A recessed spine hinge",
+        "Jacket edge and shallow spine bands",
+        "A flat lower edge that can stand without invisible support",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Cluster the standing row of existing items by adjacent height, then insert each new item at the end of the cluster whose mean height is closest, ties in ascending height.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Existing items right of each insertion point slide right to open a gap while the new items slide left along the baseline into their slots, ending as one contiguous row."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_existing_item",
+          "actor": "book",
+          "role": "solid",
+          "details": [
+            "Source element: upright rectangle of one sample colour standing on the shelf line, heights forming adjacent clusters",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate page block and covers",
+            "A recessed spine hinge"
+          ]
+        },
+        {
+          "element": "e_insert_item",
+          "actor": "book",
+          "role": "solid",
+          "details": [
+            "Source element: upright rectangle of a second colour that slides left from the right end into its insertion slot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate page block and covers",
+            "A recessed spine hinge"
+          ]
+        },
+        {
+          "element": "e_shelf",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin brown horizontal baseline under all rectangles",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white ground above and below the shelf",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "standing soap bars",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 2,
+          "category": "standing timber offcuts",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 3,
+          "category": "standing ceramic sample tiles",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "chocolate-coated wafer fingers",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-30.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Adjacent rectangles touch and carry thin dark outlines, so the extractor must split them by colour and outline rather than merge a cluster into one polygon."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "o30_soap_bar",
+      "title": "Soapmaker's arranged cascade",
+      "subject_category": "standing soap bars",
+      "environment": "soap_packing",
+      "task_fit": "Insert new pieces into the nearest-height grouping on a purposeful stock-display surface. This sibling uses standing soap bars. Required source relation: Cluster the standing row of existing items by adjacent height, then insert each new item at the end of the cluster whose mean height is closest, ties in ascending height.",
+      "object_details": [
+        "Fine cut striations",
+        "Satin waxy skin and separate edge finish",
+        "Small mould seam below the top face",
+        "Flat standing base and dimensions appropriate to the recovered gaps",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "wrapping_roll",
+        "stamp",
+        "twine",
+        "scale"
+      ],
+      "protected_state": [
+        "Cluster the standing row of existing items by adjacent height, then insert each new item at the end of the cluster whose mean height is closest, ties in ascending height.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Existing items right of each insertion point slide right to open a gap while the new items slide left along the baseline into their slots, ending as one contiguous row."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_existing_item",
+          "actor": "soap_bar",
+          "role": "solid",
+          "details": [
+            "Source element: upright rectangle of one sample colour standing on the shelf line, heights forming adjacent clusters",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine cut striations",
+            "Satin waxy skin and separate edge finish"
+          ]
+        },
+        {
+          "element": "e_insert_item",
+          "actor": "soap_bar",
+          "role": "solid",
+          "details": [
+            "Source element: upright rectangle of a second colour that slides left from the right end into its insertion slot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine cut striations",
+            "Satin waxy skin and separate edge finish"
+          ]
+        },
+        {
+          "element": "e_shelf",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin brown horizontal baseline under all rectangles",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white ground above and below the shelf",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "closed hardback books",
+          "environment": "bookshop"
+        },
+        {
+          "index": 2,
+          "category": "standing timber offcuts",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 3,
+          "category": "standing ceramic sample tiles",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "chocolate-coated wafer fingers",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-30.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Adjacent rectangles touch and carry thin dark outlines, so the extractor must split them by colour and outline rather than merge a cluster into one polygon."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "o30_timber",
+      "title": "Carpenter's toppling demonstration",
+      "subject_category": "standing timber offcuts",
+      "environment": "renovation_floor",
+      "task_fit": "Insert new pieces into the nearest-height grouping on a purposeful stock-display surface. This sibling uses standing timber offcuts. Required source relation: Cluster the standing row of existing items by adjacent height, then insert each new item at the end of the cluster whose mean height is closest, ties in ascending height.",
+      "object_details": [
+        "End grain on the upper cut",
+        "Longitudinal face grain",
+        "Fine saw kerf texture on the side",
+        "Flat supporting end without pegs or hidden braces",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "timber_stack",
+        "ruler",
+        "gloves",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Cluster the standing row of existing items by adjacent height, then insert each new item at the end of the cluster whose mean height is closest, ties in ascending height.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Existing items right of each insertion point slide right to open a gap while the new items slide left along the baseline into their slots, ending as one contiguous row."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_existing_item",
+          "actor": "timber_offcut",
+          "role": "solid",
+          "details": [
+            "Source element: upright rectangle of one sample colour standing on the shelf line, heights forming adjacent clusters",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "End grain on the upper cut",
+            "Longitudinal face grain"
+          ]
+        },
+        {
+          "element": "e_insert_item",
+          "actor": "timber_offcut",
+          "role": "solid",
+          "details": [
+            "Source element: upright rectangle of a second colour that slides left from the right end into its insertion slot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "End grain on the upper cut",
+            "Longitudinal face grain"
+          ]
+        },
+        {
+          "element": "e_shelf",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin brown horizontal baseline under all rectangles",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white ground above and below the shelf",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "closed hardback books",
+          "environment": "bookshop"
+        },
+        {
+          "index": 1,
+          "category": "standing soap bars",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 3,
+          "category": "standing ceramic sample tiles",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "chocolate-coated wafer fingers",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-30.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Adjacent rectangles touch and carry thin dark outlines, so the extractor must split them by colour and outline rather than merge a cluster into one polygon."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "o30_standing_tile",
+      "title": "Tile-maker's cascade trial",
+      "subject_category": "standing ceramic sample tiles",
+      "environment": "ceramic_workshop",
+      "task_fit": "Insert new pieces into the nearest-height grouping on a purposeful stock-display surface. This sibling uses standing ceramic sample tiles. Required source relation: Cluster the standing row of existing items by adjacent height, then insert each new item at the end of the cluster whose mean height is closest, ties in ascending height.",
+      "object_details": [
+        "Coloured fired glaze over clay",
+        "Unglazed supporting edge",
+        "Real tile thickness and moulding line",
+        "Small bevel below the protected silhouette",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "tile_stack",
+        "sponge",
+        "glaze_jar",
+        "bucket"
+      ],
+      "protected_state": [
+        "Cluster the standing row of existing items by adjacent height, then insert each new item at the end of the cluster whose mean height is closest, ties in ascending height.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Existing items right of each insertion point slide right to open a gap while the new items slide left along the baseline into their slots, ending as one contiguous row."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_existing_item",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: upright rectangle of one sample colour standing on the shelf line, heights forming adjacent clusters",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured fired glaze over clay",
+            "Unglazed supporting edge"
+          ]
+        },
+        {
+          "element": "e_insert_item",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: upright rectangle of a second colour that slides left from the right end into its insertion slot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured fired glaze over clay",
+            "Unglazed supporting edge"
+          ]
+        },
+        {
+          "element": "e_shelf",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin brown horizontal baseline under all rectangles",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white ground above and below the shelf",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "closed hardback books",
+          "environment": "bookshop"
+        },
+        {
+          "index": 1,
+          "category": "standing soap bars",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 2,
+          "category": "standing timber offcuts",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 4,
+          "category": "chocolate-coated wafer fingers",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-30.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Adjacent rectangles touch and carry thin dark outlines, so the extractor must split them by colour and outline rather than merge a cluster into one polygon."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "o30_wafer",
+      "title": "Confectioner's wafer cascade",
+      "subject_category": "chocolate-coated wafer fingers",
+      "environment": "confectionery",
+      "task_fit": "Insert new pieces into the nearest-height grouping on a purposeful stock-display surface. This sibling uses chocolate-coated wafer fingers. Required source relation: Cluster the standing row of existing items by adjacent height, then insert each new item at the end of the cluster whose mean height is closest, ties in ascending height.",
+      "object_details": [
+        "Separate chocolate shell",
+        "Visible wafer and cream layers at an end",
+        "Fine moulded shell seam",
+        "A flat support face and shell highlights distinct from wood or plastic",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "mould",
+        "scraper",
+        "ingredient_jar",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "Cluster the standing row of existing items by adjacent height, then insert each new item at the end of the cluster whose mean height is closest, ties in ascending height.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Existing items right of each insertion point slide right to open a gap while the new items slide left along the baseline into their slots, ending as one contiguous row."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_existing_item",
+          "actor": "wafer",
+          "role": "solid",
+          "details": [
+            "Source element: upright rectangle of one sample colour standing on the shelf line, heights forming adjacent clusters",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate chocolate shell",
+            "Visible wafer and cream layers at an end"
+          ]
+        },
+        {
+          "element": "e_insert_item",
+          "actor": "wafer",
+          "role": "solid",
+          "details": [
+            "Source element: upright rectangle of a second colour that slides left from the right end into its insertion slot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate chocolate shell",
+            "Visible wafer and cream layers at an end"
+          ]
+        },
+        {
+          "element": "e_shelf",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin brown horizontal baseline under all rectangles",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white ground above and below the shelf",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "closed hardback books",
+          "environment": "bookshop"
+        },
+        {
+          "index": 1,
+          "category": "standing soap bars",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 2,
+          "category": "standing timber offcuts",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 3,
+          "category": "standing ceramic sample tiles",
+          "environment": "ceramic_workshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-30.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Adjacent rectangles touch and carry thin dark outlines, so the extractor must split them by colour and outline rather than merge a cluster into one polygon."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

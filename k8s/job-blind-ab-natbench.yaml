@@ -1,0 +1,100 @@
+# Paired blind A/B over the VBVR-Natural bench (500 clips, 100 families x 5): arm A = the
+# current natural prompts (tag natural-prompts-v2 lineage, Hub 44dc965), arm B = the revised
+# prompts (outputs/natural-reasoning-20261007). Index 0 = natural clips with natural prompts,
+# index 1 = the abstract twins with the abstract bench prompts and their revised form.
+#
+# scripts/probe/blind_ab_bench.py: every item is a 4-way choice among final frames of the same
+# family (own + 3 of the other 4), 3 candidate sets per item. Six arms: blind/sighted x
+# (before, before AGAIN, after) - the repeated "before" arm is the control, since the rewrite
+# changes nearly every prompt and leaves no byte-identical rows.
+#
+# 48GB generic lane (L40/L40S/RTX-A6000/A40). NO tolerations (admin policy), NO priorityClassName.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: blind-ab-natbench
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: blind-ab-natbench}
+spec:
+  completionMode: Indexed
+  completions: 2
+  parallelism: 2
+  backoffLimit: 12
+  template:
+    metadata:
+      labels: {app: think-gen, task: blind-ab-natbench}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: probe
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -e; set -o pipefail
+          SRC="${SRC_DIR}"
+          IDX="${JOB_COMPLETION_INDEX}"
+          if [ "$IDX" -lt 1 ]; then DOMAIN=natural; else DOMAIN=abstract; fi
+          OUT_JSON="${OUT_PREFIX}_${DOMAIN}.json"
+          OUT_LOG="${OUT_PREFIX}_${DOMAIN}.log"
+          if [ -s "$OUT_JSON" ]; then echo "[skip] $OUT_JSON exists"; exit 0; fi
+          export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+          export VLLM_WORKER_MULTIPROC_METHOD=spawn
+          echo "=== blind-ab-natbench idx=$IDX domain=$DOMAIN on $(hostname) ==="
+          nvidia-smi -L || true
+          apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 2>&1 | tail -1
+          pip install -U pip 2>&1 | tail -1
+          # vLLM pulls a torch new enough for recent transformers; a transformers-only
+          # install on this image's torch 2.4.0 dies with "cannot import name 'DTensor'".
+          pip install --no-cache-dir "vllm==0.23.0" "transformers>=4.57.1" \
+            "qwen-vl-utils>=0.0.14" opencv-python-headless pillow 2>&1 | tail -3
+          ls -d "$HF_HOME"/hub/models--*Qwen3-VL-8B* >/dev/null 2>&1 \
+            && echo "[preflight] Qwen3-VL-8B cached" \
+            || echo "!!! [preflight WARN] Qwen3-VL-8B NOT under $HF_HOME"
+          export PYTHONPATH="$SRC/scripts/probe"
+          python "${BENCH_SRC}/blind_ab_bench.py" \
+            --model "${MODEL}" \
+            --manifest "${MANIFEST}" \
+            --frames-root "${FRAMES_ROOT}" \
+            --domain "${DOMAIN}" \
+            --draws "${DRAWS}" \
+            --image-px "${IMAGE_PX}" \
+            --max-tokens "${MAX_TOKENS}" \
+            --seed "${SEED_1}" --out "${OUT_JSON}" 2>&1 | tee "${OUT_LOG}"
+          echo "=== BLIND_AB_DONE ==="
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        - {name: HF_HOME, value: "/outputs/cache/hf"}
+        - {name: SRC_DIR, value: "/outputs/think-gen-src-v5"}
+        - {name: MODEL, value: "Qwen/Qwen3-VL-8B-Thinking"}
+        - {name: BENCH_SRC, value: "/outputs/natural-reasoning/src"}
+        - {name: MANIFEST, value: "/outputs/natural-reasoning/items.jsonl"}
+        - {name: FRAMES_ROOT, value: "/outputs/natural-reasoning/frames"}
+        - {name: DRAWS, value: "3"}
+        - {name: IMAGE_PX, value: "336"}
+        - {name: MAX_TOKENS, value: "2048"}
+        - {name: SEED_1, value: "20260817"}
+        - {name: OUT_PREFIX, value: "/outputs/natural-reasoning/blind_ab_natbench"}
+        - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+        resources:
+          # The probe is GPU-bound; the L40/A6000 nodes with a free GPU had too little spare CPU
+          # for the old 5-core ask, so the pods sat Pending.
+          limits: {nvidia.com/gpu: "1", cpu: "2400m", memory: "24Gi", ephemeral-storage: "36Gi"}
+          requests: {nvidia.com/gpu: "1", cpu: "2", memory: "20Gi", ephemeral-storage: "30Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: kubernetes.io/hostname, operator: NotIn, values: ["alveo.sdsu.edu"]}
+              - {key: nvidia.com/gpu.product, operator: In, values: ["NVIDIA-L40", "NVIDIA-L40S", "NVIDIA-RTX-A6000", "NVIDIA-A40"]}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

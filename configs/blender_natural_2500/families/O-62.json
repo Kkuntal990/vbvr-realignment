@@ -1,0 +1,645 @@
+{
+  "family": "O-62",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o62_practice_ball",
+      "title": "Sports-equipment motion test",
+      "subject_category": "practice sports balls",
+      "environment": "sports_equipment",
+      "task_fit": "Show a measured vertical motion experiment with gravity and initial conditions kept explicit. This sibling uses practice sports balls. Required source relation: Given start height, initial vertical velocity and g, simulate the ball's vertical motion for 3 s and show where it ends up.",
+      "object_details": [
+        "Moulded spherical shell",
+        "Fine material seam if compatible with source silhouette",
+        "Satin coloured body",
+        "Rubber test floor and scale cues outside the travel envelope",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "sports_ball",
+        "basket",
+        "towel",
+        "bench"
+      ],
+      "protected_state": [
+        "Given start height, initial vertical velocity and g, simulate the ball's vertical motion for 3 s and show where it ends up.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The ball rises briefly if launched upward, then falls with constant acceleration and vanishes into the ground strip on reaching it."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Choose rolling versus sliding according to this object. Replayed trajectories are task animation, not automatically a friction, inertia or restitution simulation."
+      ],
+      "element_map": [
+        {
+          "element": "e_ball",
+          "actor": "proc:plain_ball",
+          "role": "solid",
+          "details": [
+            "Source element: red disc with a thin dark outline, moving only vertically",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Moulded spherical shell",
+            "Fine material seam if compatible with source silhouette"
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "decal_paint",
+          "role": "mark",
+          "details": [
+            "Source element: dark grey horizontal strip along the bottom edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_tick",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: short light-grey height tick lines at the left edge every 5 m",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_tick_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small dark text height labels such as 5m 10m 15m beside the ticks",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_g_arrow",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: blue downward arrow at top right indicating gravity",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_g_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue text g=value under the arrow",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "precision calibration balls",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 2,
+          "category": "billiard balls",
+          "environment": "billiards_room"
+        },
+        {
+          "index": 3,
+          "category": "inflatable training balls",
+          "environment": "beach_sports"
+        },
+        {
+          "index": 4,
+          "category": "bowling balls",
+          "environment": "bowling_lane"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-62.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One vertical mover track plus static marks."
+      },
+      "requires_recovery": [],
+      "required_actor_counts": {
+        "e_ball": 1
+      }
+    },
+    {
+      "index": 1,
+      "key": "o62_steel_ball",
+      "title": "Bearing-motion inspection",
+      "subject_category": "precision calibration balls",
+      "environment": "bearing_inspection",
+      "task_fit": "Show a measured vertical motion experiment with gravity and initial conditions kept explicit. This sibling uses precision calibration balls. Required source relation: Given start height, initial vertical velocity and g, simulate the ball's vertical motion for 3 s and show where it ends up.",
+      "object_details": [
+        "Continuous spherical silhouette",
+        "Hard polished body with satin identity coating if required",
+        "A readable contact highlight and shadow",
+        "No axis-dependent decoration that invents rotation evidence",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "bearing_cage",
+        "parts_tray",
+        "cloth"
+      ],
+      "protected_state": [
+        "Given start height, initial vertical velocity and g, simulate the ball's vertical motion for 3 s and show where it ends up.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The ball rises briefly if launched upward, then falls with constant acceleration and vanishes into the ground strip on reaching it."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Choose rolling versus sliding according to this object. Replayed trajectories are task animation, not automatically a friction, inertia or restitution simulation."
+      ],
+      "element_map": [
+        {
+          "element": "e_ball",
+          "actor": "proc:plain_ball",
+          "role": "solid",
+          "details": [
+            "Source element: red disc with a thin dark outline, moving only vertically",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Continuous spherical silhouette",
+            "Hard polished body with satin identity coating if required"
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "decal_paint",
+          "role": "mark",
+          "details": [
+            "Source element: dark grey horizontal strip along the bottom edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_tick",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: short light-grey height tick lines at the left edge every 5 m",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_tick_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small dark text height labels such as 5m 10m 15m beside the ticks",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_g_arrow",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: blue downward arrow at top right indicating gravity",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_g_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue text g=value under the arrow",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "practice sports balls",
+          "environment": "sports_equipment"
+        },
+        {
+          "index": 2,
+          "category": "billiard balls",
+          "environment": "billiards_room"
+        },
+        {
+          "index": 3,
+          "category": "inflatable training balls",
+          "environment": "beach_sports"
+        },
+        {
+          "index": 4,
+          "category": "bowling balls",
+          "environment": "bowling_lane"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-62.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One vertical mover track plus static marks."
+      },
+      "requires_recovery": [],
+      "required_actor_counts": {
+        "e_ball": 1
+      }
+    },
+    {
+      "index": 2,
+      "key": "o62_billiards",
+      "title": "Neighbourhood billiards practice",
+      "subject_category": "billiard balls",
+      "environment": "billiards_room",
+      "task_fit": "Show a measured vertical motion experiment with gravity and initial conditions kept explicit. This sibling uses billiard balls. Required source relation: Given start height, initial vertical velocity and g, simulate the ball's vertical motion for 3 s and show where it ends up.",
+      "object_details": [
+        "Spherical resin shell",
+        "Separate inset number spot only when nonsemantic",
+        "Fine satin contact highlights",
+        "Cloth and rubber cushion support with no invented pockets",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "cue_rack",
+        "chalk",
+        "scoreboard",
+        "cloth"
+      ],
+      "protected_state": [
+        "Given start height, initial vertical velocity and g, simulate the ball's vertical motion for 3 s and show where it ends up.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The ball rises briefly if launched upward, then falls with constant acceleration and vanishes into the ground strip on reaching it."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Choose rolling versus sliding according to this object. Replayed trajectories are task animation, not automatically a friction, inertia or restitution simulation."
+      ],
+      "element_map": [
+        {
+          "element": "e_ball",
+          "actor": "proc:billiard_ball",
+          "role": "solid",
+          "details": [
+            "Source element: red disc with a thin dark outline, moving only vertically",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Spherical resin shell",
+            "Separate inset number spot only when nonsemantic"
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "decal_paint",
+          "role": "mark",
+          "details": [
+            "Source element: dark grey horizontal strip along the bottom edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_tick",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: short light-grey height tick lines at the left edge every 5 m",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_tick_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small dark text height labels such as 5m 10m 15m beside the ticks",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_g_arrow",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: blue downward arrow at top right indicating gravity",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_g_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue text g=value under the arrow",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "practice sports balls",
+          "environment": "sports_equipment"
+        },
+        {
+          "index": 1,
+          "category": "precision calibration balls",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 3,
+          "category": "inflatable training balls",
+          "environment": "beach_sports"
+        },
+        {
+          "index": 4,
+          "category": "bowling balls",
+          "environment": "bowling_lane"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-62.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One vertical mover track plus static marks."
+      },
+      "requires_recovery": [],
+      "required_actor_counts": {
+        "e_ball": 1
+      }
+    },
+    {
+      "index": 3,
+      "key": "o62_beach_ball",
+      "title": "Beach-club ball practice",
+      "subject_category": "inflatable training balls",
+      "environment": "beach_sports",
+      "task_fit": "Show a measured vertical motion experiment with gravity and initial conditions kept explicit. This sibling uses inflatable training balls. Required source relation: Given start height, initial vertical velocity and g, simulate the ball's vertical motion for 3 s and show where it ends up.",
+      "object_details": [
+        "Spherical inflated shell",
+        "Subtle welded seam",
+        "Soft vinyl response with no simulated deformation claim",
+        "Clean hard court patch surrounded by sand in the context band",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "net_post",
+        "sports_ball",
+        "deck_chair",
+        "towel"
+      ],
+      "protected_state": [
+        "Given start height, initial vertical velocity and g, simulate the ball's vertical motion for 3 s and show where it ends up.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The ball rises briefly if launched upward, then falls with constant acceleration and vanishes into the ground strip on reaching it."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Choose rolling versus sliding according to this object. Replayed trajectories are task animation, not automatically a friction, inertia or restitution simulation."
+      ],
+      "element_map": [
+        {
+          "element": "e_ball",
+          "actor": "proc:plain_ball",
+          "role": "solid",
+          "details": [
+            "Source element: red disc with a thin dark outline, moving only vertically",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Spherical inflated shell",
+            "Subtle welded seam"
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "decal_paint",
+          "role": "mark",
+          "details": [
+            "Source element: dark grey horizontal strip along the bottom edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_tick",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: short light-grey height tick lines at the left edge every 5 m",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_tick_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small dark text height labels such as 5m 10m 15m beside the ticks",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_g_arrow",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: blue downward arrow at top right indicating gravity",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_g_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue text g=value under the arrow",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "practice sports balls",
+          "environment": "sports_equipment"
+        },
+        {
+          "index": 1,
+          "category": "precision calibration balls",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 2,
+          "category": "billiard balls",
+          "environment": "billiards_room"
+        },
+        {
+          "index": 4,
+          "category": "bowling balls",
+          "environment": "bowling_lane"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-62.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One vertical mover track plus static marks."
+      },
+      "requires_recovery": [],
+      "required_actor_counts": {
+        "e_ball": 1
+      }
+    },
+    {
+      "index": 4,
+      "key": "o62_bowling",
+      "title": "Bowling-equipment test lane",
+      "subject_category": "bowling balls",
+      "environment": "bowling_lane",
+      "task_fit": "Show a measured vertical motion experiment with gravity and initial conditions kept explicit. This sibling uses bowling balls. Required source relation: Given start height, initial vertical velocity and g, simulate the ball's vertical motion for 3 s and show where it ends up.",
+      "object_details": [
+        "Three recessed finger holes",
+        "Solid resin sphere",
+        "Distinct rim finish around the holes",
+        "Wooden lane contact and visible stationary ball rack outside play",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "ball_rack",
+        "bowling_pin",
+        "scoreboard",
+        "towel"
+      ],
+      "protected_state": [
+        "Given start height, initial vertical velocity and g, simulate the ball's vertical motion for 3 s and show where it ends up.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The ball rises briefly if launched upward, then falls with constant acceleration and vanishes into the ground strip on reaching it."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Choose rolling versus sliding according to this object. Replayed trajectories are task animation, not automatically a friction, inertia or restitution simulation."
+      ],
+      "element_map": [
+        {
+          "element": "e_ball",
+          "actor": "proc:bowling_ball",
+          "role": "solid",
+          "details": [
+            "Source element: red disc with a thin dark outline, moving only vertically",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Three recessed finger holes",
+            "Solid resin sphere"
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "decal_paint",
+          "role": "mark",
+          "details": [
+            "Source element: dark grey horizontal strip along the bottom edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_tick",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: short light-grey height tick lines at the left edge every 5 m",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_tick_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small dark text height labels such as 5m 10m 15m beside the ticks",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_g_arrow",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: blue downward arrow at top right indicating gravity",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_g_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue text g=value under the arrow",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "practice sports balls",
+          "environment": "sports_equipment"
+        },
+        {
+          "index": 1,
+          "category": "precision calibration balls",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 2,
+          "category": "billiard balls",
+          "environment": "billiards_room"
+        },
+        {
+          "index": 3,
+          "category": "inflatable training balls",
+          "environment": "beach_sports"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-62.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One vertical mover track plus static marks."
+      },
+      "requires_recovery": [],
+      "required_actor_counts": {
+        "e_ball": 1
+      }
+    }
+  ]
+}

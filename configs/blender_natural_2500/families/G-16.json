@@ -1,0 +1,675 @@
+{
+  "family": "G-16",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g16_gantry",
+      "title": "Greenhouse carrier route",
+      "subject_category": "round pot-spacing carriers",
+      "environment": "greenhouse",
+      "task_fit": "Visit every service checkpoint before parking at the marked output station. This sibling uses round pot-spacing carriers. Required source relation: On a 10x10 four-connected grid, move the orange agent from the green start cell to the red end cell along the shortest route that visits all three blue cells before arriving at the red cell (the solver must choose the visiting order and the cell-by-cell path).",
+      "object_details": [
+        "Low circular carrier body",
+        "Separate bumper and load deck",
+        "Small protected status lens",
+        "No leaves or carried load masking cell occupancy",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "watering_can",
+        "seed_packets",
+        "trowel",
+        "plant_pot"
+      ],
+      "protected_state": [
+        "On a 10x10 four-connected grid, move the orange agent from the green start cell to the red end cell along the shortest route that visits all three blue cells before arriving at the red cell (the solver must choose the visiting order and the cell-by-cell path).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the orange agent changes. It starts centred in the green start cell, holds there for a few frames, then hops exactly one cell per frame to a 4-neighbour cell (no diagonal moves, no in-between positions: every frame it is centred in a cell), following a shortest route that passes over all three blue cells in the solver-chosen order, and finally stops centred on the red end cell and holds until the last frame. Shortest route lengths are 19/19/19/16/22 steps over 25/25/25/24/24 frames (5 fps, 1024x1024), so the remaining frames are start and end holds. Pads never change colour when visited, the green pad stays after the agent leaves, the agent leaves no trail, and the grid is static. No appear/vanish/recolour events."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white field filling every grid cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_grid",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: grey 10x10 lattice of thin lines (11 horizontal + 11 vertical, pitch ~102.2 px, ~3 px thick, border lines at x/y = 0 and 1021), edge to edge across the 1024x1024 frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_start_green",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: green filled square occupying one cell (inset ~2 px inside the grid lines; ~95x95 px)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_block_blue",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue filled squares, each occupying one cell (the 'blocks' the agent must pass through; they are waypoints, not obstacles)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_end_red",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red filled square occupying one cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_agent_orange",
+          "actor": "proc:robot_vacuum",
+          "role": "solid",
+          "details": [
+            "Source element: orange filled disc, diameter ~50 px (about half a cell), always centred in a cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Low circular carrier body",
+            "Separate bumper and load deck"
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 2,
+          "category": "robot vacuum cleaners",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 3,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "wooden service tokens",
+          "environment": "coin_service"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-16.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "grid_lattice",
+          "occlusion_fill_static_under_mover",
+          "discrete_cell_track"
+        ],
+        "notes": "(1) grid_lattice: fit the 10x10 lattice (pitch ~102.2 px, ~3 px lines, origin 0,0) so the structure is built as clean lines and every pad and agent position is indexed to a (col,row) cell; the gate should compare cell-index sequences, not raw pixels. (2) occlusion_fill_static_under_mover: the agent disc covers the centre of the green pad (first frames), each visited blue pad (one frame each), the red pad (final frames) and many background cells; a strict 'identical in every frame' static test would punch disc-shaped holes into those pads and emit spurious disc-shaped appear/vanish tracks in green, blue and red. Static layers must be the per-pixel temporal mode with the orange track masked out, so each pad is one full square layer under the mover. (3) discrete_cell_track: the orange track is a rigid disc whose per-frame centre snaps to a cell centre; record hold frames and the visit order of blue cells. Also: keep same-colour neighbouring pads as separate connected components (the 3 px grey line separates them) and fold the 1-2 px antialias fringes ((228,60,60), (228,228,252)) into their neighbours."
+      },
+      "requires_recovery": [
+        "grid_lattice",
+        "occlusion_fill_static_under_mover",
+        "discrete_cell_track"
+      ]
+    },
+    {
+      "index": 1,
+      "key": "g16_pawn",
+      "title": "Bookshop game-table demonstration",
+      "subject_category": "magnetic tabletop game pieces",
+      "environment": "bookshop",
+      "task_fit": "Visit every service checkpoint before parking at the marked output station. This sibling uses magnetic tabletop game pieces. Required source relation: On a 10x10 four-connected grid, move the orange agent from the green start cell to the red end cell along the shortest route that visits all three blue cells before arriving at the red cell (the solver must choose the visiting order and the cell-by-cell path).",
+      "object_details": [
+        "Turned wooden playing disc",
+        "Flat felt contact face",
+        "Shallow inset colour-bearing top",
+        "Movement presented as a magnetically actuated tabletop demonstration",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "On a 10x10 four-connected grid, move the orange agent from the green start cell to the red end cell along the shortest route that visits all three blue cells before arriving at the red cell (the solver must choose the visiting order and the cell-by-cell path).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the orange agent changes. It starts centred in the green start cell, holds there for a few frames, then hops exactly one cell per frame to a 4-neighbour cell (no diagonal moves, no in-between positions: every frame it is centred in a cell), following a shortest route that passes over all three blue cells in the solver-chosen order, and finally stops centred on the red end cell and holds until the last frame. Shortest route lengths are 19/19/19/16/22 steps over 25/25/25/24/24 frames (5 fps, 1024x1024), so the remaining frames are start and end holds. Pads never change colour when visited, the green pad stays after the agent leaves, the agent leaves no trail, and the grid is static. No appear/vanish/recolour events."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white field filling every grid cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_grid",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: grey 10x10 lattice of thin lines (11 horizontal + 11 vertical, pitch ~102.2 px, ~3 px thick, border lines at x/y = 0 and 1021), edge to edge across the 1024x1024 frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_start_green",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: green filled square occupying one cell (inset ~2 px inside the grid lines; ~95x95 px)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_block_blue",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue filled squares, each occupying one cell (the 'blocks' the agent must pass through; they are waypoints, not obstacles)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_end_red",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red filled square occupying one cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_agent_orange",
+          "actor": "proc:wooden_disc",
+          "role": "solid",
+          "details": [
+            "Source element: orange filled disc, diameter ~50 px (about half a cell), always centred in a cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Turned wooden playing disc",
+            "Flat felt contact face"
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 2,
+          "category": "robot vacuum cleaners",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 3,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "wooden service tokens",
+          "environment": "coin_service"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-16.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "grid_lattice",
+          "occlusion_fill_static_under_mover",
+          "discrete_cell_track"
+        ],
+        "notes": "(1) grid_lattice: fit the 10x10 lattice (pitch ~102.2 px, ~3 px lines, origin 0,0) so the structure is built as clean lines and every pad and agent position is indexed to a (col,row) cell; the gate should compare cell-index sequences, not raw pixels. (2) occlusion_fill_static_under_mover: the agent disc covers the centre of the green pad (first frames), each visited blue pad (one frame each), the red pad (final frames) and many background cells; a strict 'identical in every frame' static test would punch disc-shaped holes into those pads and emit spurious disc-shaped appear/vanish tracks in green, blue and red. Static layers must be the per-pixel temporal mode with the orange track masked out, so each pad is one full square layer under the mover. (3) discrete_cell_track: the orange track is a rigid disc whose per-frame centre snaps to a cell centre; record hold frames and the visit order of blue cells. Also: keep same-colour neighbouring pads as separate connected components (the 3 px grey line separates them) and fold the 1-2 px antialias fringes ((228,60,60), (228,228,252)) into their neighbours."
+      },
+      "requires_recovery": [
+        "grid_lattice",
+        "occlusion_fill_static_under_mover",
+        "discrete_cell_track"
+      ]
+    },
+    {
+      "index": 2,
+      "key": "g16_vacuum",
+      "title": "Museum after-hours floor pass",
+      "subject_category": "robot vacuum cleaners",
+      "environment": "museum_archive",
+      "task_fit": "Visit every service checkpoint before parking at the marked output station. This sibling uses robot vacuum cleaners. Required source relation: On a 10x10 four-connected grid, move the orange agent from the green start cell to the red end cell along the shortest route that visits all three blue cells before arriving at the red cell (the solver must choose the visiting order and the cell-by-cell path).",
+      "object_details": [
+        "Distinct bumper ring",
+        "Low domed housing",
+        "Recessed lid and sensor puck",
+        "Wheels and contact plane kept below the protected top silhouette",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "On a 10x10 four-connected grid, move the orange agent from the green start cell to the red end cell along the shortest route that visits all three blue cells before arriving at the red cell (the solver must choose the visiting order and the cell-by-cell path).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the orange agent changes. It starts centred in the green start cell, holds there for a few frames, then hops exactly one cell per frame to a 4-neighbour cell (no diagonal moves, no in-between positions: every frame it is centred in a cell), following a shortest route that passes over all three blue cells in the solver-chosen order, and finally stops centred on the red end cell and holds until the last frame. Shortest route lengths are 19/19/19/16/22 steps over 25/25/25/24/24 frames (5 fps, 1024x1024), so the remaining frames are start and end holds. Pads never change colour when visited, the green pad stays after the agent leaves, the agent leaves no trail, and the grid is static. No appear/vanish/recolour events."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white field filling every grid cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_grid",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: grey 10x10 lattice of thin lines (11 horizontal + 11 vertical, pitch ~102.2 px, ~3 px thick, border lines at x/y = 0 and 1021), edge to edge across the 1024x1024 frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_start_green",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: green filled square occupying one cell (inset ~2 px inside the grid lines; ~95x95 px)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_block_blue",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue filled squares, each occupying one cell (the 'blocks' the agent must pass through; they are waypoints, not obstacles)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_end_red",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red filled square occupying one cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_agent_orange",
+          "actor": "proc:robot_vacuum",
+          "role": "solid",
+          "details": [
+            "Source element: orange filled disc, diameter ~50 px (about half a cell), always centred in a cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct bumper ring",
+            "Low domed housing"
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 1,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "wooden service tokens",
+          "environment": "coin_service"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-16.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "grid_lattice",
+          "occlusion_fill_static_under_mover",
+          "discrete_cell_track"
+        ],
+        "notes": "(1) grid_lattice: fit the 10x10 lattice (pitch ~102.2 px, ~3 px lines, origin 0,0) so the structure is built as clean lines and every pad and agent position is indexed to a (col,row) cell; the gate should compare cell-index sequences, not raw pixels. (2) occlusion_fill_static_under_mover: the agent disc covers the centre of the green pad (first frames), each visited blue pad (one frame each), the red pad (final frames) and many background cells; a strict 'identical in every frame' static test would punch disc-shaped holes into those pads and emit spurious disc-shaped appear/vanish tracks in green, blue and red. Static layers must be the per-pixel temporal mode with the orange track masked out, so each pad is one full square layer under the mover. (3) discrete_cell_track: the orange track is a rigid disc whose per-frame centre snaps to a cell centre; record hold frames and the visit order of blue cells. Also: keep same-colour neighbouring pads as separate connected components (the 3 px grey line separates them) and fold the 1-2 px antialias fringes ((228,60,60), (228,228,252)) into their neighbours."
+      },
+      "requires_recovery": [
+        "grid_lattice",
+        "occlusion_fill_static_under_mover",
+        "discrete_cell_track"
+      ]
+    },
+    {
+      "index": 3,
+      "key": "g16_terminal",
+      "title": "Electronics continuity layout",
+      "subject_category": "electrical terminal posts",
+      "environment": "electronics",
+      "task_fit": "Visit every service checkpoint before parking at the marked output station. This sibling uses electrical terminal posts. Required source relation: On a 10x10 four-connected grid, move the orange agent from the green start cell to the red end cell along the shortest route that visits all three blue cells before arriving at the red cell (the solver must choose the visiting order and the cell-by-cell path).",
+      "object_details": [
+        "Contained terminal cap",
+        "Separate collar and socket",
+        "Small metal contact surface",
+        "Only task-prescribed edges may connect the terminals",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "On a 10x10 four-connected grid, move the orange agent from the green start cell to the red end cell along the shortest route that visits all three blue cells before arriving at the red cell (the solver must choose the visiting order and the cell-by-cell path).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the orange agent changes. It starts centred in the green start cell, holds there for a few frames, then hops exactly one cell per frame to a 4-neighbour cell (no diagonal moves, no in-between positions: every frame it is centred in a cell), following a shortest route that passes over all three blue cells in the solver-chosen order, and finally stops centred on the red end cell and holds until the last frame. Shortest route lengths are 19/19/19/16/22 steps over 25/25/25/24/24 frames (5 fps, 1024x1024), so the remaining frames are start and end holds. Pads never change colour when visited, the green pad stays after the agent leaves, the agent leaves no trail, and the grid is static. No appear/vanish/recolour events."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white field filling every grid cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_grid",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: grey 10x10 lattice of thin lines (11 horizontal + 11 vertical, pitch ~102.2 px, ~3 px thick, border lines at x/y = 0 and 1021), edge to edge across the 1024x1024 frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_start_green",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: green filled square occupying one cell (inset ~2 px inside the grid lines; ~95x95 px)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_block_blue",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue filled squares, each occupying one cell (the 'blocks' the agent must pass through; they are waypoints, not obstacles)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_end_red",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red filled square occupying one cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_agent_orange",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: orange filled disc, diameter ~50 px (about half a cell), always centred in a cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Contained terminal cap",
+            "Separate collar and socket"
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 1,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 2,
+          "category": "robot vacuum cleaners",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 4,
+          "category": "wooden service tokens",
+          "environment": "coin_service"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-16.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "grid_lattice",
+          "occlusion_fill_static_under_mover",
+          "discrete_cell_track"
+        ],
+        "notes": "(1) grid_lattice: fit the 10x10 lattice (pitch ~102.2 px, ~3 px lines, origin 0,0) so the structure is built as clean lines and every pad and agent position is indexed to a (col,row) cell; the gate should compare cell-index sequences, not raw pixels. (2) occlusion_fill_static_under_mover: the agent disc covers the centre of the green pad (first frames), each visited blue pad (one frame each), the red pad (final frames) and many background cells; a strict 'identical in every frame' static test would punch disc-shaped holes into those pads and emit spurious disc-shaped appear/vanish tracks in green, blue and red. Static layers must be the per-pixel temporal mode with the orange track masked out, so each pad is one full square layer under the mover. (3) discrete_cell_track: the orange track is a rigid disc whose per-frame centre snaps to a cell centre; record hold frames and the visit order of blue cells. Also: keep same-colour neighbouring pads as separate connected components (the 3 px grey line separates them) and fold the 1-2 px antialias fringes ((228,60,60), (228,228,252)) into their neighbours."
+      },
+      "requires_recovery": [
+        "grid_lattice",
+        "occlusion_fill_static_under_mover",
+        "discrete_cell_track"
+      ]
+    },
+    {
+      "index": 4,
+      "key": "g16_coin",
+      "title": "Coin-mechanism test tokens",
+      "subject_category": "wooden service tokens",
+      "environment": "coin_service",
+      "task_fit": "Visit every service checkpoint before parking at the marked output station. This sibling uses wooden service tokens. Required source relation: On a 10x10 four-connected grid, move the orange agent from the green start cell to the red end cell along the shortest route that visits all three blue cells before arriving at the red cell (the solver must choose the visiting order and the cell-by-cell path).",
+      "object_details": [
+        "Turned disc with visible shallow chamfers",
+        "Fine face grain",
+        "Flat contact face",
+        "Crisp cylindrical edge and no non-source numerical legend",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "screwdriver",
+        "spring",
+        "parts_tray",
+        "manual"
+      ],
+      "protected_state": [
+        "On a 10x10 four-connected grid, move the orange agent from the green start cell to the red end cell along the shortest route that visits all three blue cells before arriving at the red cell (the solver must choose the visiting order and the cell-by-cell path).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the orange agent changes. It starts centred in the green start cell, holds there for a few frames, then hops exactly one cell per frame to a 4-neighbour cell (no diagonal moves, no in-between positions: every frame it is centred in a cell), following a shortest route that passes over all three blue cells in the solver-chosen order, and finally stops centred on the red end cell and holds until the last frame. Shortest route lengths are 19/19/19/16/22 steps over 25/25/25/24/24 frames (5 fps, 1024x1024), so the remaining frames are start and end holds. Pads never change colour when visited, the green pad stays after the agent leaves, the agent leaves no trail, and the grid is static. No appear/vanish/recolour events."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white field filling every grid cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_grid",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: grey 10x10 lattice of thin lines (11 horizontal + 11 vertical, pitch ~102.2 px, ~3 px thick, border lines at x/y = 0 and 1021), edge to edge across the 1024x1024 frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_start_green",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: green filled square occupying one cell (inset ~2 px inside the grid lines; ~95x95 px)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_block_blue",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue filled squares, each occupying one cell (the 'blocks' the agent must pass through; they are waypoints, not obstacles)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_end_red",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red filled square occupying one cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_agent_orange",
+          "actor": "proc:wooden_disc",
+          "role": "solid",
+          "details": [
+            "Source element: orange filled disc, diameter ~50 px (about half a cell), always centred in a cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Turned disc with visible shallow chamfers",
+            "Fine face grain"
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 1,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 2,
+          "category": "robot vacuum cleaners",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 3,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-16.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "grid_lattice",
+          "occlusion_fill_static_under_mover",
+          "discrete_cell_track"
+        ],
+        "notes": "(1) grid_lattice: fit the 10x10 lattice (pitch ~102.2 px, ~3 px lines, origin 0,0) so the structure is built as clean lines and every pad and agent position is indexed to a (col,row) cell; the gate should compare cell-index sequences, not raw pixels. (2) occlusion_fill_static_under_mover: the agent disc covers the centre of the green pad (first frames), each visited blue pad (one frame each), the red pad (final frames) and many background cells; a strict 'identical in every frame' static test would punch disc-shaped holes into those pads and emit spurious disc-shaped appear/vanish tracks in green, blue and red. Static layers must be the per-pixel temporal mode with the orange track masked out, so each pad is one full square layer under the mover. (3) discrete_cell_track: the orange track is a rigid disc whose per-frame centre snaps to a cell centre; record hold frames and the visit order of blue cells. Also: keep same-colour neighbouring pads as separate connected components (the 3 px grey line separates them) and fold the 1-2 px antialias fringes ((228,60,60), (228,228,252)) into their neighbours."
+      },
+      "requires_recovery": [
+        "grid_lattice",
+        "occlusion_fill_static_under_mover",
+        "discrete_cell_track"
+      ]
+    }
+  ]
+}

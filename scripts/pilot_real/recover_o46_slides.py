@@ -11,10 +11,10 @@ spot to its outline, and every card has a unique flat colour. So each card is tr
 its own colour mask, and its path is rebuilt as:
 
 * at its start position until the frame it starts to slide;
-* along the straight start-to-end line in between, parameterised by the tracked centroid
-  on the frames where the card is fully visible (area >= 90 % of its unoccluded area) and
-  interpolated in time where it is partly covered; progress is kept monotone and lightly
-  smoothed;
+* along the straight start-to-end line at CONSTANT speed in between (measured: every
+  abstract slide is linear over a whole number of frames), the speed and start frame fitted
+  to the tracked centroid on the frames where the card is fully visible (area >= 90 % of its
+  unoccluded area), so frames where it is covered follow the same line;
 * at its end position from the first frame it arrives.
 
 Silhouettes are re-extracted from the first frame, where no cards overlap, and regularised
@@ -108,41 +108,42 @@ def silhouette(mask: np.ndarray) -> Tuple[List[List[float]], str]:
 
 
 def rebuild(track: List[Tuple[float, float, int]], start, end, full_area: float) -> Tuple[List[List[float]], Dict]:
+    """Constant-velocity straight slide fitted to the fully visible frames of the abstract.
+
+    The generator moves each card linearly from its start to its outline over a fixed number
+    of frames. Progress along the start-end line is fitted as a straight line in time on the
+    frames where the card is fully visible and strictly between its start and end; frames
+    where it is covered are then filled by the same line instead of by a stalled tracker.
+    """
     n = len(track)
     s = np.asarray(start, float)
     e = np.asarray(end, float)
     seg = e - s
     length = float(np.linalg.norm(seg))
-    unit = seg / length if length > 0 else np.array([1.0, 0.0])
+    if length < AT_TOL:
+        return [[round(float(v), 2) for v in s]] * n, dict(moves=False)
+    unit = seg / length
     visible = [a >= VISIBLE_FRAC * full_area and not math.isnan(x) for x, y, a in track]
-    pos = [np.asarray((x, y)) for x, y, a in track]
-    # progress along the slide (0 at start, 1 at end) on fully visible frames
-    prog = [float(np.dot(p - s, unit) / length) if (v and length > 0) else math.nan for p, v in zip(pos, visible)]
+    pos = [np.asarray((x, y), float) for x, y, a in track]
+    prog = [float(np.dot(p - s, unit) / length) if v else math.nan for p, v in zip(pos, visible)]
     perp = [abs(float(np.cross(unit, p - s))) for p, v in zip(pos, visible) if v]
-    away = [i for i in range(n) if visible[i] and np.linalg.norm(pos[i] - s) > AT_TOL]
-    if not away or length < AT_TOL:
-        return [list(map(float, s))] * n, dict(moves=False, max_perpendicular=max(perp or [0.0]))
-    t0 = away[0] - 1  # last frame at the start
-    arrived = [i for i in range(t0 + 1, n) if visible[i] and np.linalg.norm(pos[i] - e) < AT_TOL]
-    t1 = arrived[0] if arrived else n - 1
-    known_t = [t0] + [i for i in range(t0 + 1, t1) if visible[i] and not math.isnan(prog[i])] + [t1]
-    known_p = [0.0] + [min(max(prog[i], 0.0), 1.0) for i in known_t[1:-1]] + [1.0]
-    known_p = list(np.maximum.accumulate(known_p))  # never slides backwards
-    progress = np.interp(np.arange(n), known_t, known_p)
-    progress[: t0 + 1] = 0.0
-    progress[t1:] = 1.0
-    inner = progress[t0 : t1 + 1].copy()
-    if len(inner) > 4:  # light smoothing inside the slide, endpoints pinned
-        sm = np.convolve(np.pad(inner, 1, mode="edge"), np.ones(3) / 3, mode="valid")
-        sm[0], sm[-1] = 0.0, 1.0
-        progress[t0 : t1 + 1] = np.maximum.accumulate(sm)
+    inner = [i for i in range(n) if visible[i] and AT_TOL / length < prog[i] < 1 - AT_TOL / length]
+    assert len(inner) >= 3, "too few clean in-slide frames to fit the slide"
+    rate, offset = np.polyfit(inner, [prog[i] for i in inner], 1)
+    t0, t1 = -offset / rate, (1.0 - offset) / rate
+    # the generator starts and stops on whole frames; snap when the fit agrees
+    t0 = round(t0) if abs(t0 - round(t0)) < 0.2 else t0
+    t1 = round(t1) if abs(t1 - round(t1)) < 0.2 else t1
+    progress = np.clip((np.arange(n) - t0) / (t1 - t0), 0.0, 1.0)
     path = [[round(float(v), 2) for v in s + p * seg] for p in progress]
+    fit = np.asarray(path)
+    resid = [float(np.linalg.norm(fit[i] - pos[i])) for i in range(n) if visible[i]]
     info = dict(
         moves=True,
-        start_frame=int(t0),
-        arrive_frame=int(t1),
-        visible_frames_in_slide=int(sum(visible[t0 : t1 + 1])),
-        slide_frames=int(t1 - t0),
+        start_frame=float(t0),
+        arrive_frame=float(t1),
+        fit_frames=len(inner),
+        max_fit_residual=round(max(resid), 2),
         max_perpendicular=round(max(perp or [0.0]), 2),
     )
     return path, info
@@ -191,8 +192,8 @@ def main() -> None:
             state["path_recovery"] = dict(
                 script="scripts/pilot_real/recover_o46_slides.py",
                 date="2026-09-24",
-                method="per-card colour tracking on the abstract clip; straight slide with monotone "
-                "progress from fully visible frames, interpolated where covered; first-frame "
+                method="per-card colour tracking on the abstract clip; constant-velocity straight "
+                "slide fitted on fully visible frames (covered frames follow the fit); first-frame "
                 "silhouettes regularised (hull corners / 48-gon circle / 10-point star)",
                 checks=report[sample],
             )

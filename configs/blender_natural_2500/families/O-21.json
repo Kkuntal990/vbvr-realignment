@@ -1,0 +1,870 @@
+{
+  "family": "O-21",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o21_wood",
+      "title": "Carpenter's dry-fit layout",
+      "subject_category": "wooden joinery pieces",
+      "environment": "renovation_floor",
+      "task_fit": "Fit the matching precision-cut insert into a real structure's measured missing patch. This sibling uses wooden joinery pieces. Required source relation: Choose which of four numbered candidate polyominoes exactly matches the dashed gap in a blue square-cell structure, then move it into the gap.",
+      "object_details": [
+        "Longitudinal grain on faces and end grain on cuts",
+        "A real chamfer below the measured outline",
+        "Sanded contact faces",
+        "Small saw marks placed on noncritical sides",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "timber_stack",
+        "ruler",
+        "gloves",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Choose which of four numbered candidate polyominoes exactly matches the dashed gap in a blue square-cell structure, then move it into the gap.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Panels are tested in turn (orange frame, lavender overlay) and marked pink X or green check; a copy of the chosen piece then slides into the gap, turns green and the dashed outline vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_structure",
+          "actor": "wooden_block_kit",
+          "role": "structure",
+          "details": [
+            "Source element: blue square cells forming the structure",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_gap_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red dashed outlines of the gap cells, gone once filled",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_trial_overlay",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: translucent lavender cells briefly over the gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_candidate_panel",
+          "actor": "wooden_block_kit",
+          "role": "solid",
+          "details": [
+            "Source element: grey square panel turning pink (rejected) or green (chosen)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Longitudinal grain on faces and end grain on cuts",
+            "A real chamfer below the measured outline"
+          ]
+        },
+        {
+          "element": "e_panel_number",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey digit 1-4 in each panel corner",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_candidate_piece",
+          "actor": "wooden_block_kit",
+          "role": "solid",
+          "details": [
+            "Source element: blue 2-4 cell polyomino in each panel",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Longitudinal grain on faces and end grain on cuts",
+            "A real chamfer below the measured outline"
+          ]
+        },
+        {
+          "element": "e_test_frame",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: orange outline on the panel under test",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_verdict_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red X or green check in a panel corner",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_moving_piece",
+          "actor": "wooden_block_kit",
+          "role": "solid",
+          "details": [
+            "Source element: blue copy of the chosen piece that slides into the gap and turns green",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Longitudinal grain on faces and end grain on cuts",
+            "A real chamfer below the measured outline"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white field with a pale grey strip",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 2,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 4,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-21.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "same-colour split of structure, pieces and mover",
+          "mover recolour kept on one track"
+        ],
+        "notes": "Split the moving copy from same-blue pieces by motion."
+      },
+      "requires_recovery": [
+        "same-colour split of structure, pieces and mover",
+        "mover recolour kept on one track"
+      ]
+    },
+    {
+      "index": 1,
+      "key": "o21_ceramic",
+      "title": "Conservator's mosaic inserts",
+      "subject_category": "glazed restoration inserts",
+      "environment": "mosaic_restoration",
+      "task_fit": "Fit the matching precision-cut insert into a real structure's measured missing patch. This sibling uses glazed restoration inserts. Required source relation: Choose which of four numbered candidate polyominoes exactly matches the dashed gap in a blue square-cell structure, then move it into the gap.",
+      "object_details": [
+        "Coloured glazed face over a separate clay core",
+        "Unglazed sidewall with fine pores",
+        "Small bevel that leaves the top silhouette intact",
+        "Restrained glaze pooling confined to the inside edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "brush",
+        "mortar_bowl",
+        "scraper",
+        "chart_clipboard"
+      ],
+      "protected_state": [
+        "Choose which of four numbered candidate polyominoes exactly matches the dashed gap in a blue square-cell structure, then move it into the gap.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Panels are tested in turn (orange frame, lavender overlay) and marked pink X or green check; a copy of the chosen piece then slides into the gap, turns green and the dashed outline vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_structure",
+          "actor": "ceramic_cutout",
+          "role": "structure",
+          "details": [
+            "Source element: blue square cells forming the structure",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_gap_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red dashed outlines of the gap cells, gone once filled",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_trial_overlay",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: translucent lavender cells briefly over the gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_candidate_panel",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: grey square panel turning pink (rejected) or green (chosen)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_panel_number",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey digit 1-4 in each panel corner",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_candidate_piece",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: blue 2-4 cell polyomino in each panel",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_test_frame",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: orange outline on the panel under test",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_verdict_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red X or green check in a panel corner",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_moving_piece",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: blue copy of the chosen piece that slides into the gap and turns green",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white field with a pale grey strip",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 2,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 4,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-21.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "same-colour split of structure, pieces and mover",
+          "mover recolour kept on one track"
+        ],
+        "notes": "Split the moving copy from same-blue pieces by motion."
+      },
+      "requires_recovery": [
+        "same-colour split of structure, pieces and mover",
+        "mover recolour kept on one track"
+      ]
+    },
+    {
+      "index": 2,
+      "key": "o21_glass",
+      "title": "Stained-glass fitting session",
+      "subject_category": "foiled glass inlays",
+      "environment": "stained_glass",
+      "task_fit": "Fit the matching precision-cut insert into a real structure's measured missing patch. This sibling uses foiled glass inlays. Required source relation: Choose which of four numbered candidate polyominoes exactly matches the dashed gap in a blue square-cell structure, then move it into the gap.",
+      "object_details": [
+        "Solid glass thickness with softly transmitted window light",
+        "Narrow copper foil side edge contained within the footprint",
+        "Sparse internal bubbles away from the task boundary",
+        "Coloured body matching required identity hue",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Choose which of four numbered candidate polyominoes exactly matches the dashed gap in a blue square-cell structure, then move it into the gap.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Panels are tested in turn (orange frame, lavender overlay) and marked pink X or green check; a copy of the chosen piece then slides into the gap, turns green and the dashed outline vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_structure",
+          "actor": "glass_piece",
+          "role": "structure",
+          "details": [
+            "Source element: blue square cells forming the structure",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_gap_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red dashed outlines of the gap cells, gone once filled",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_trial_overlay",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: translucent lavender cells briefly over the gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_candidate_panel",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: grey square panel turning pink (rejected) or green (chosen)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_panel_number",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey digit 1-4 in each panel corner",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_candidate_piece",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: blue 2-4 cell polyomino in each panel",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_test_frame",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: orange outline on the panel under test",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_verdict_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red X or green check in a panel corner",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_moving_piece",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: blue copy of the chosen piece that slides into the gap and turns green",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white field with a pale grey strip",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 1,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 4,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-21.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "same-colour split of structure, pieces and mover",
+          "mover recolour kept on one track"
+        ],
+        "notes": "Split the moving copy from same-blue pieces by motion."
+      },
+      "requires_recovery": [
+        "same-colour split of structure, pieces and mover",
+        "mover recolour kept on one track"
+      ]
+    },
+    {
+      "index": 3,
+      "key": "o21_gasket",
+      "title": "Pump-seal inspection bench",
+      "subject_category": "die-cut industrial seals",
+      "environment": "gasket_inspection",
+      "task_fit": "Fit the matching precision-cut insert into a real structure's measured missing patch. This sibling uses die-cut industrial seals. Required source relation: Choose which of four numbered candidate polyominoes exactly matches the dashed gap in a blue square-cell structure, then move it into the gap.",
+      "object_details": [
+        "Dense matte elastomer cut face",
+        "Fine parallel cutter striations on the sidewall",
+        "Shallow compression polish around the existing perimeter",
+        "No added hole or locating tab that changes the source topology",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "parts_tray",
+        "gloves",
+        "manual"
+      ],
+      "protected_state": [
+        "Choose which of four numbered candidate polyominoes exactly matches the dashed gap in a blue square-cell structure, then move it into the gap.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Panels are tested in turn (orange frame, lavender overlay) and marked pink X or green check; a copy of the chosen piece then slides into the gap, turns green and the dashed outline vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_structure",
+          "actor": "rubber_gasket",
+          "role": "structure",
+          "details": [
+            "Source element: blue square cells forming the structure",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_gap_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red dashed outlines of the gap cells, gone once filled",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_trial_overlay",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: translucent lavender cells briefly over the gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_candidate_panel",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: grey square panel turning pink (rejected) or green (chosen)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_panel_number",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey digit 1-4 in each panel corner",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_candidate_piece",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: blue 2-4 cell polyomino in each panel",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_test_frame",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: orange outline on the panel under test",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_verdict_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red X or green check in a panel corner",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_moving_piece",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: blue copy of the chosen piece that slides into the gap and turns green",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white field with a pale grey strip",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 1,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 2,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 4,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-21.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "same-colour split of structure, pieces and mover",
+          "mover recolour kept on one track"
+        ],
+        "notes": "Split the moving copy from same-blue pieces by motion."
+      },
+      "requires_recovery": [
+        "same-colour split of structure, pieces and mover",
+        "mover recolour kept on one track"
+      ]
+    },
+    {
+      "index": 4,
+      "key": "o21_pcb",
+      "title": "Circuit-board shape inspection",
+      "subject_category": "routed circuit-board coupons",
+      "environment": "electronics",
+      "task_fit": "Fit the matching precision-cut insert into a real structure's measured missing patch. This sibling uses routed circuit-board coupons. Required source relation: Choose which of four numbered candidate polyominoes exactly matches the dashed gap in a blue square-cell structure, then move it into the gap.",
+      "object_details": [
+        "Coloured soldermask over a fibreglass edge",
+        "Copper rim visible only on the sidewall",
+        "Sparse nonconnecting surface pads away from task marks",
+        "Tiny corner milling finish that preserves all diagnostic vertices",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "Choose which of four numbered candidate polyominoes exactly matches the dashed gap in a blue square-cell structure, then move it into the gap.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Panels are tested in turn (orange frame, lavender overlay) and marked pink X or green check; a copy of the chosen piece then slides into the gap, turns green and the dashed outline vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_structure",
+          "actor": "circuit_plate",
+          "role": "structure",
+          "details": [
+            "Source element: blue square cells forming the structure",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_gap_outline",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: red dashed outlines of the gap cells, gone once filled",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_trial_overlay",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: translucent lavender cells briefly over the gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_candidate_panel",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: grey square panel turning pink (rejected) or green (chosen)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_panel_number",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey digit 1-4 in each panel corner",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_candidate_piece",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: blue 2-4 cell polyomino in each panel",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_test_frame",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: orange outline on the panel under test",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_verdict_mark",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: red X or green check in a panel corner",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_moving_piece",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: blue copy of the chosen piece that slides into the gap and turns green",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white field with a pale grey strip",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 1,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 2,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-21.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "same-colour split of structure, pieces and mover",
+          "mover recolour kept on one track"
+        ],
+        "notes": "Split the moving copy from same-blue pieces by motion."
+      },
+      "requires_recovery": [
+        "same-colour split of structure, pieces and mover",
+        "mover recolour kept on one track"
+      ]
+    }
+  ]
+}

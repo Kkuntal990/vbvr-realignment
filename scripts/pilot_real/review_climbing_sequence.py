@@ -6,8 +6,20 @@ import render_designs as b
 from review_objects import surface
 from review_props import cutout
 
+# Owner review 2026-09-24, O-61 00000 ONLY (flags source_inconsistent + render_attribute_mismatch).
+# The recovered holes wind opposite to the outline, so the cutout cutter is inside-out and the
+# EXACT boolean removes nothing: the hollow diamonds/triangle rendered solid. Their `rgb` is also
+# the stroke averaged with the white ground (pink); these are the abstract's measured stroke cores.
+# Every other sample keeps the published path byte-for-byte.
+OUTLINE_FIX={'00000':{'0':(66,60,215),'1':(218,62,66),'4':(218,62,66),'5':(218,62,66)}}
+
+
+def _area(p):
+    return sum(p[i][0]*p[(i+1)%len(p)][1]-p[(i+1)%len(p)][0]*p[i][1] for i in range(len(p)))/2
+
 
 def scene(P,m,api):
+    fix=OUTLINE_FIX.get(P.get('sample')) if P.get('family')=='O-61' else None
     scale=.021;coords=[((q[0]-512)*scale,(512-q[1])*scale) for o in P['objects'] for q in o['path']]
     xs,zs=zip(*coords);cx=(min(xs)+max(xs))/2;cz=3.7+(min(zs)+max(zs))/2;width=max(xs)-min(xs)+1.7
     wall=surface('Textured birch climbing wall',(166,159,139),.88,90,.014)
@@ -39,7 +51,8 @@ def scene(P,m,api):
         root=b.root('Rigid climbing hold '+o['id']);root.rotation_euler.x=math.pi/2
         poly=[(x*scale,-y*scale) for x,y in o['review_local_polygon']]
         holes=[[(x*scale,-y*scale) for x,y in h] for h in o['review_holes']]
-        resin=surface('Sand-textured polyurethane hold '+o['id'],o['rgb'],.77,140,.009)
+        if fix:holes=[h if _area(h)*_area(poly)>0 else h[::-1] for h in holes]
+        resin=surface('Sand-textured polyurethane hold '+o['id'],fix.get(o['id'],o['rgb']) if fix else o['rgb'],.77,140,.009)
         grip=cutout('Shaped polyurethane climbing grip',poly,holes,.015,.23,resin,root)
         bevel=grip.modifiers.new('Rounded climbing grip edges','BEVEL');bevel.width=.014;bevel.segments=4
         # Recessed mounting hardware sits on solid grip material, not inside a hole.
@@ -52,12 +65,14 @@ def scene(P,m,api):
         b.cyl('Hex bolt socket',(*bolt,.246),r*.50,.002,m['black'],root,vertices=6)
         # Chalk at the upper grip edge is subtle, and never replaces source color.
         lip=sorted(poly,key=lambda q:-q[1])[:max(2,len(poly)//5)]
-        if len(lip)>2:b.tube('Chalk rub on grip lip',[(x,y,.232) for x,y in lip],.006,m['paperwhite'],root)
+        # (00000 fix: the y-sorted lip zigzags across an open frame's hole as a floating bar.)
+        if len(lip)>2 and not (fix and holes):b.tube('Chalk rub on grip lip',[(x,y,.232) for x,y in lip],.006,m['paperwhite'],root)
         for f,q in enumerate(o['path'],1):
             root.location=((q[0]-512)*scale,-.064,3.7+(512-q[1])*scale);root.keyframe_insert('location',frame=f)
         dissolves.append(dict(root=root.name,alpha=o['review_alpha']))
         records.append(dict(id=o['id'],source_polygon=o['review_local_polygon'],holes=o['review_holes'],path=o['path'],rgb=o['rgb'],
                             alpha=o['review_alpha'],geometry_scale=scale,constant_geometry=True))
+        if fix and o['id'] in fix:records[-1].update(render_rgb=list(fix[o['id']]),rgb_note='abstract stroke core; source rgb is stroke+ground average')
     # Shallow oblique perspective reveals polyurethane depth and bolt recesses.
     distance=max(12,width*1.40)
     return ((min(xs)-.8,-3,max(xs)+.8,2,6.1),dict(camera_spec=dict(location=[cx+.45,-distance,6.3],target=[cx,0,3.5],projection='PERSP',lens=50),

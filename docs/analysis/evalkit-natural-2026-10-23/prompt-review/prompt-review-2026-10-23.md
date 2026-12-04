@@ -1,5 +1,10 @@
 # Prompt review of VBVR Domain Transfer — 2026-10-23
 
+> Update 2026-10-26: the 36 outstanding **Blender** cases below are now closed in
+> the local `blender-closure-r2` revision (33 reference repairs, 13 prompt edits).
+> See the [closure report](../../blender-closure-2026-10-26.md).
+> The October 23 findings below remain historical; photoreal decisions are unchanged.
+
 **Prompt-proposal second check complete; release changes pending owner approval.** All 100 families / 500 items were first-reviewed in both natural domains. The prior run checked 50 flagged item-domains in 25 families. Codex now independently inspected all five paired sheets for each of the remaining 27 families and adjudicated all 81 remaining proposals; full-size frames were pulled where sheets were insufficient. No edit, video repair, upload or release change was applied.
 
 | Domain | Final OK | Verified edit candidates | Staging issues | Owner calls | Unverified proposals |

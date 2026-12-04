@@ -1,0 +1,54 @@
+{
+  "apiVersion": "v1",
+  "kind": "Pod",
+  "metadata": {
+    "name": "bn2500-preflight-20260917",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "blender-natural-2500",
+      "bn2500-role": "cpu-preflight"
+    }
+  },
+  "spec": {
+    "restartPolicy": "Never",
+    "activeDeadlineSeconds": 86400,
+    "containers": [
+      {
+        "name": "preflight",
+        "image": "python:3.11-slim-bookworm",
+        "command": [
+          "python3",
+          "-u",
+          "-c",
+          "import time; time.sleep(172800)"
+        ],
+        "resources": {
+          "requests": {
+            "cpu": "8",
+            "memory": "16Gi",
+            "ephemeral-storage": "20Gi"
+          },
+          "limits": {
+            "cpu": "8",
+            "memory": "16Gi",
+            "ephemeral-storage": "40Gi"
+          }
+        },
+        "volumeMounts": [
+          {
+            "name": "outputs",
+            "mountPath": "/outputs"
+          }
+        ]
+      }
+    ],
+    "volumes": [
+      {
+        "name": "outputs",
+        "persistentVolumeClaim": {
+          "claimName": "think-gen-outputs-pvc"
+        }
+      }
+    ]
+  }
+}

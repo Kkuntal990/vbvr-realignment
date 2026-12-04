@@ -1,0 +1,22 @@
+{
+  "family": "G-19_sort_objects_by_rule_data-generator",
+  "item": "V8-G19",
+  "note": "false instruction (referee, verified): every prompt says 'vertical column from top to bottom', but in 503 clips the generator's arrange field is 'left-right' and the recorded targets share one y (a horizontal row); the other 497 are 'top-down' and share one x. Seen in the GT video of 00000021. The dataset authors' original prompt has the same error. The arrangement is the instruction and is not visible in the first frame, so the corrected sentence follows the clip.",
+  "rules": [
+    {
+      "pattern": "in a vertical column from top to bottom",
+      "replacement": "in a horizontal row from left to right",
+      "only_videos_file": "lists/G-19_left_right_videos.json",
+      "note": "the 503 clips whose ground truth is a row",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "vertical column"
+  ],
+  "must_be_present_after": [
+    "Arrange the objects in a horizontal row from left to right, (largest to smallest|smallest to largest)\\.$"
+  ],
+  "ordinal_fix": false,
+  "allow_unchanged_rows": true
+}

@@ -1,0 +1,57 @@
+{
+  "captured_at": 1790973117.888855,
+  "scope": "Recorded Gemini full-video reviews of both Codex campaigns; independent sampled-frame inspection by root and quality_review agent. No new generation or acceptance-state changes.",
+  "counts": {
+    "generated": 65,
+    "reviewed": 64,
+    "accepted": 5,
+    "rejected": 59,
+    "unreviewed": 1,
+    "rejected_with_task_pass": 40,
+    "rejected_with_appearance_pass": 39
+  },
+  "count_caveat": "These are automated labels, not a verified ground-truth failure rate. Repeated draws of the same source are not independent samples.",
+  "recurring_problems": [
+    "Hand/object contact and grasp-release continuity",
+    "Object duplication, disappearance, morphing and unsupported motion",
+    "Ink not following the nib and final marks snapping into place",
+    "Intermediate action/order failures despite correct final state",
+    "Inconsistent endpoint object positions and insufficient first-photo realism",
+    "Reviewer false positives and wrong corrective feedback"
+  ],
+  "independent_findings": [
+    {
+      "clip": "O-56/00000/video-03",
+      "finding": "Canister about2x its neighbor at6.5-7.1s, collapses to small size around7.2s during release; reviewer focused only on hand/lid merging.",
+      "evidence": "24sampled frames plus8dense crops at0.1s intervals inspected by quality_review agent."
+    },
+    {
+      "clip": "G-134/00000/video-03",
+      "finding": "Fixed target dish shifts left; approved last photo already moves it roughly48px. Phantom duplication claim unsupported by sampled frames; existing dish is visible through ring.",
+      "evidence": "Endpoint pair inspected by root and agent;24video samples inspected by agent."
+    },
+    {
+      "clip": "O-38/00000/video-02",
+      "finding": "Blue and purple candies both visibly held at2.125s and2.583s, contradicting sole disappearance criticism. Requires full-motion adjudication before changing status.",
+      "evidence": "24sampled video frames inspected by agent."
+    },
+    {
+      "clip": "O-58/00000/video-03",
+      "finding": "Purple triangle remains during prescribed temporary clearing; sequence failure. Grey sidebars already in approved source photo.",
+      "evidence": "24sampled frames and endpoints inspected by agent."
+    },
+    {
+      "clip": "O-43/00003/videos",
+      "finding": "Reviewer applies rigid-body rules to fabric pouch. Material-aware reassessment needed; folding is not by itself morphing.",
+      "evidence": "Prior independent audit and current root sampled-image inspection."
+    }
+  ],
+  "alternatives_untested": {
+    "pick_place_remove": "Long rigid tongs/tweezers or simple parallel gripper with visible support; operator can remain offscreen.",
+    "drawing": "Uncapped pen in real simpleXY plotter; pen may remain at finished stroke instead of resetting.",
+    "occlusion": "Screen on visible linear guides.",
+    "rotation_roll_drop": "Turntable, ramp or visible release mechanism when consistent with task.",
+    "lights_levels": "Genuine electronic control, visible pump/inlet and sensors when consistent with task."
+  },
+  "next_test": "Compare hands with a simple physical mechanism on matched tasks. Fix inconsistent endpoints first. Keep task, object identities, background, camera, duration and review standard controlled; regenerate anchors to represent the chosen mechanism. No tests started."
+}

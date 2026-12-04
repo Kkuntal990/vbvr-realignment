@@ -1,0 +1,630 @@
+{
+  "family": "G-273",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g273_buoyancy_lab",
+      "title": "Liquid-density cube comparison",
+      "subject_category": "coated test cubes",
+      "environment": "dye_lab",
+      "task_fit": "Compare equal-volume test bodies in two liquid baths without changing the density relation. This sibling uses coated test cubes. Required source relation: Two identical yellow cubes drop into two side-by-side tanks of liquid, and the solver must let each settle at its buoyant depth and outline in red the cube that floats higher (the denser liquid).",
+      "object_details": [
+        "Identical sealed cube bodies",
+        "Matching coloured top coat",
+        "Sharp calibrated faces",
+        "A shallow contact line at the liquid surface without changing cube volume",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pipette_stand",
+        "bottle",
+        "beaker",
+        "cloth"
+      ],
+      "protected_state": [
+        "Two identical yellow cubes drop into two side-by-side tanks of liquid, and the solver must let each settle at its buoyant depth and outline in red the cube that floats higher (the denser liquid).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Both cubes fall together from above the rims, enter the liquid, sink to different equilibrium depths and stop; in the last frames a red outline appears around the cube resting higher and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Preserve connected volume, liquid boundaries and relative buoyant depths. A mask replay is not a Navier–Stokes or fluid-rigid-body simulation; record that distinction."
+      ],
+      "element_map": [
+        {
+          "element": "e_tank",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: tall rectangular container drawn as a thin dark-grey outline, left and right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_liquid",
+          "actor": "liquid_fill",
+          "role": "fluid",
+          "details": [
+            "Source element: blue or teal-green liquid filling the lower ~55-60% of each tank",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate liquid body from the two matched test objects; retain their buoyant-depth ordering."
+          ]
+        },
+        {
+          "element": "e_headspace",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: empty upper part of each tank, near-white or light grey (00003)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_cube",
+          "actor": "proc:wood_block",
+          "role": "solid",
+          "details": [
+            "Source element: identical yellow square, one per tank, starting above the tank rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Identical sealed cube bodies",
+            "Matching coloured top coat"
+          ]
+        },
+        {
+          "element": "e_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red rectangular outline around the higher-floating cube",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "closed-cell flotation blocks",
+          "environment": "residential_pool"
+        },
+        {
+          "index": 2,
+          "category": "propagation flotation plugs",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 3,
+          "category": "sealed hollow test blocks",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 4,
+          "category": "moulded wax demonstration blocks",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-273.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Two same-colour cube tracks must stay separated by tank x-position, and the red outline must bind to whichever cube track it encloses."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g273_buoyancy_pool",
+      "title": "Pool flotation-material test",
+      "subject_category": "closed-cell flotation blocks",
+      "environment": "residential_pool",
+      "task_fit": "Compare equal-volume test bodies in two liquid baths without changing the density relation. This sibling uses closed-cell flotation blocks. Required source relation: Two identical yellow cubes drop into two side-by-side tanks of liquid, and the solver must let each settle at its buoyant depth and outline in red the cube that floats higher (the denser liquid).",
+      "object_details": [
+        "Identical closed-cell foam blocks",
+        "Fine moulded skin",
+        "Flat test faces",
+        "A clean wet contact line and no deformation during the measurement",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "skimmer",
+        "towel",
+        "deck_chair",
+        "bucket"
+      ],
+      "protected_state": [
+        "Two identical yellow cubes drop into two side-by-side tanks of liquid, and the solver must let each settle at its buoyant depth and outline in red the cube that floats higher (the denser liquid).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Both cubes fall together from above the rims, enter the liquid, sink to different equilibrium depths and stop; in the last frames a red outline appears around the cube resting higher and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Preserve connected volume, liquid boundaries and relative buoyant depths. A mask replay is not a Navier–Stokes or fluid-rigid-body simulation; record that distinction."
+      ],
+      "element_map": [
+        {
+          "element": "e_tank",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: tall rectangular container drawn as a thin dark-grey outline, left and right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_liquid",
+          "actor": "liquid_fill",
+          "role": "fluid",
+          "details": [
+            "Source element: blue or teal-green liquid filling the lower ~55-60% of each tank",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate liquid body from the two matched test objects; retain their buoyant-depth ordering."
+          ]
+        },
+        {
+          "element": "e_headspace",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: empty upper part of each tank, near-white or light grey (00003)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_cube",
+          "actor": "foam_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: identical yellow square, one per tank, starting above the tank rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Identical closed-cell foam blocks",
+            "Fine moulded skin"
+          ]
+        },
+        {
+          "element": "e_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red rectangular outline around the higher-floating cube",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "coated test cubes",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 2,
+          "category": "propagation flotation plugs",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 3,
+          "category": "sealed hollow test blocks",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 4,
+          "category": "moulded wax demonstration blocks",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-273.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Two same-colour cube tracks must stay separated by tank x-position, and the red outline must bind to whichever cube track it encloses."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g273_buoyancy_greenhouse",
+      "title": "Propagation-float density trial",
+      "subject_category": "propagation flotation plugs",
+      "environment": "greenhouse",
+      "task_fit": "Compare equal-volume test bodies in two liquid baths without changing the density relation. This sibling uses propagation flotation plugs. Required source relation: Two identical yellow cubes drop into two side-by-side tanks of liquid, and the solver must let each settle at its buoyant depth and outline in red the cube that floats higher (the denser liquid).",
+      "object_details": [
+        "Matched wax-coated growing plugs",
+        "Fine fibrous sidewall",
+        "Flat sealed faces",
+        "No plant growth or absorbed water changing the comparison",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "watering_can",
+        "seed_packets",
+        "trowel",
+        "plant_pot"
+      ],
+      "protected_state": [
+        "Two identical yellow cubes drop into two side-by-side tanks of liquid, and the solver must let each settle at its buoyant depth and outline in red the cube that floats higher (the denser liquid).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Both cubes fall together from above the rims, enter the liquid, sink to different equilibrium depths and stop; in the last frames a red outline appears around the cube resting higher and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Preserve connected volume, liquid boundaries and relative buoyant depths. A mask replay is not a Navier–Stokes or fluid-rigid-body simulation; record that distinction."
+      ],
+      "element_map": [
+        {
+          "element": "e_tank",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: tall rectangular container drawn as a thin dark-grey outline, left and right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_liquid",
+          "actor": "liquid_fill",
+          "role": "fluid",
+          "details": [
+            "Source element: blue or teal-green liquid filling the lower ~55-60% of each tank",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate liquid body from the two matched test objects; retain their buoyant-depth ordering."
+          ]
+        },
+        {
+          "element": "e_headspace",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: empty upper part of each tank, near-white or light grey (00003)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_cube",
+          "actor": "wax_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: identical yellow square, one per tank, starting above the tank rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Matched wax-coated growing plugs",
+            "Fine fibrous sidewall"
+          ]
+        },
+        {
+          "element": "e_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red rectangular outline around the higher-floating cube",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "coated test cubes",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 1,
+          "category": "closed-cell flotation blocks",
+          "environment": "residential_pool"
+        },
+        {
+          "index": 3,
+          "category": "sealed hollow test blocks",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 4,
+          "category": "moulded wax demonstration blocks",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-273.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Two same-colour cube tracks must stay separated by tank x-position, and the red outline must bind to whichever cube track it encloses."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g273_buoyancy_workshop",
+      "title": "Workshop hydrometer-block test",
+      "subject_category": "sealed hollow test blocks",
+      "environment": "bearing_inspection",
+      "task_fit": "Compare equal-volume test bodies in two liquid baths without changing the density relation. This sibling uses sealed hollow test blocks. Required source relation: Two identical yellow cubes drop into two side-by-side tanks of liquid, and the solver must let each settle at its buoyant depth and outline in red the cube that floats higher (the denser liquid).",
+      "object_details": [
+        "Identical sealed thin-wall boxes",
+        "Contained soldered seam",
+        "Flat enamel identity face",
+        "No open hole that would flood one block differently",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "bearing_cage",
+        "parts_tray",
+        "cloth"
+      ],
+      "protected_state": [
+        "Two identical yellow cubes drop into two side-by-side tanks of liquid, and the solver must let each settle at its buoyant depth and outline in red the cube that floats higher (the denser liquid).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Both cubes fall together from above the rims, enter the liquid, sink to different equilibrium depths and stop; in the last frames a red outline appears around the cube resting higher and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Preserve connected volume, liquid boundaries and relative buoyant depths. A mask replay is not a Navier–Stokes or fluid-rigid-body simulation; record that distinction."
+      ],
+      "element_map": [
+        {
+          "element": "e_tank",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: tall rectangular container drawn as a thin dark-grey outline, left and right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_liquid",
+          "actor": "liquid_fill",
+          "role": "fluid",
+          "details": [
+            "Source element: blue or teal-green liquid filling the lower ~55-60% of each tank",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate liquid body from the two matched test objects; retain their buoyant-depth ordering."
+          ]
+        },
+        {
+          "element": "e_headspace",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: empty upper part of each tank, near-white or light grey (00003)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_cube",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: identical yellow square, one per tank, starting above the tank rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Identical sealed thin-wall boxes",
+            "Contained soldered seam"
+          ]
+        },
+        {
+          "element": "e_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red rectangular outline around the higher-floating cube",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "coated test cubes",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 1,
+          "category": "closed-cell flotation blocks",
+          "environment": "residential_pool"
+        },
+        {
+          "index": 2,
+          "category": "propagation flotation plugs",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "moulded wax demonstration blocks",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-273.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Two same-colour cube tracks must stay separated by tank x-position, and the red outline must bind to whichever cube track it encloses."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g273_buoyancy_pastry",
+      "title": "Food-lab syrup-density demonstration",
+      "subject_category": "moulded wax demonstration blocks",
+      "environment": "confectionery",
+      "task_fit": "Compare equal-volume test bodies in two liquid baths without changing the density relation. This sibling uses moulded wax demonstration blocks. Required source relation: Two identical yellow cubes drop into two side-by-side tanks of liquid, and the solver must let each settle at its buoyant depth and outline in red the cube that floats higher (the denser liquid).",
+      "object_details": [
+        "Matched food-safe demonstration wax blocks",
+        "Fine mould seam",
+        "Flat support and wetting edge",
+        "Blocks remain intact instead of dissolving into the test liquid",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "mould",
+        "scraper",
+        "ingredient_jar",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "Two identical yellow cubes drop into two side-by-side tanks of liquid, and the solver must let each settle at its buoyant depth and outline in red the cube that floats higher (the denser liquid).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Both cubes fall together from above the rims, enter the liquid, sink to different equilibrium depths and stop; in the last frames a red outline appears around the cube resting higher and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Preserve connected volume, liquid boundaries and relative buoyant depths. A mask replay is not a Navier–Stokes or fluid-rigid-body simulation; record that distinction."
+      ],
+      "element_map": [
+        {
+          "element": "e_tank",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: tall rectangular container drawn as a thin dark-grey outline, left and right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_liquid",
+          "actor": "liquid_fill",
+          "role": "fluid",
+          "details": [
+            "Source element: blue or teal-green liquid filling the lower ~55-60% of each tank",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate liquid body from the two matched test objects; retain their buoyant-depth ordering."
+          ]
+        },
+        {
+          "element": "e_headspace",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: empty upper part of each tank, near-white or light grey (00003)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_cube",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: identical yellow square, one per tank, starting above the tank rim",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Matched food-safe demonstration wax blocks",
+            "Fine mould seam"
+          ]
+        },
+        {
+          "element": "e_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red rectangular outline around the higher-floating cube",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "coated test cubes",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 1,
+          "category": "closed-cell flotation blocks",
+          "environment": "residential_pool"
+        },
+        {
+          "index": 2,
+          "category": "propagation flotation plugs",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 3,
+          "category": "sealed hollow test blocks",
+          "environment": "bearing_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-273.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Two same-colour cube tracks must stay separated by tank x-position, and the red outline must bind to whichever cube track it encloses."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

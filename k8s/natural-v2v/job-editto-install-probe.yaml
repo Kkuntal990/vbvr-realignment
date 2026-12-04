@@ -1,0 +1,61 @@
+# CPU-only reproduction of the editto-smoke install sequence.
+#
+# The GPU run died during install and its output was piped to `tail`, which discarded the
+# error -- so this repeats the identical steps with FULL output and no GPU, because none
+# of apt/git/pip needs one. Diagnosing on CPU costs nothing and does not re-enter a
+# three-hour GPU queue to learn a one-line failure.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: editto-install-probe
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: editto-install-probe}
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: {app: think-gen, task: editto-install-probe}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: probe
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -x
+          python -V
+          echo "=== apt ==="
+          apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1; echo "apt rc=$?"
+          echo "=== clone ==="
+          git clone --depth 1 https://github.com/EzioBy/Ditto.git /workspace/Ditto; echo "clone rc=$?"
+          cd /workspace/Ditto
+          echo "=== requirements.txt ==="
+          cat requirements.txt || echo "NO requirements.txt"
+          echo "=== stripped requirements ==="
+          grep -vE '^(torch|torchvision|transformers)([=<>]|$)' requirements.txt > /tmp/req.txt
+          cat /tmp/req.txt
+          echo "=== pip install -r (FULL OUTPUT) ==="
+          pip install -r /tmp/req.txt "transformers<5"; echo "pip-req rc=$?"
+          echo "=== pip install -e . (FULL OUTPUT) ==="
+          pip install -e .; echo "pip-e rc=$?"
+          echo "=== import check ==="
+          python -c "import diffsynth, torch; print('diffsynth', diffsynth.__file__); print('torch', torch.__version__)"; echo "import rc=$?"
+          echo "=== weights ==="
+          ls -la /outputs/models/Editto/models/ditto_sim2real.safetensors || echo MISSING_LORA
+          ls -la /outputs/models/Wan2.1-VACE-14B/diffusion_pytorch_model-00007-of-00007.safetensors || echo MISSING_DIT
+          ls -d /outputs/models/Wan2.1-VACE-14B/google || echo MISSING_TOKENIZER
+          echo "=== runner present ==="
+          ls -la /outputs/think-gen-src-v2v/scripts/themes/run_editto_smoke.py || echo MISSING_RUNNER
+          echo "PROBE_COMPLETE"
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        resources:
+          limits: {cpu: "2", memory: "8Gi"}
+          requests: {cpu: "2", memory: "8Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

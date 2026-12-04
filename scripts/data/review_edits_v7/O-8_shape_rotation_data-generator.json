@@ -1,0 +1,20 @@
+{
+  "family": "O-8_shape_rotation_data-generator",
+  "item": "T1-O8",
+  "note": "v6 wording fix + restoration; T3 negative control (owner approved 2026-09-10)",
+  "rules": [
+    {
+      "pattern": "Generate the corresponding shape at position C gradually\\.$",
+      "replacement": "Generate the missing shape at the ? position gradually, keeping its size and position unchanged.",
+      "note": "v6 B16 named the given slot; the answer belongs at ?; restore the invariant v6 deleted",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "at position C"
+  ],
+  "must_be_present_after": [
+    "at the \\? position gradually, keeping its size and position unchanged\\.$"
+  ],
+  "ordinal_fix": false
+}

@@ -498,7 +498,10 @@ def shaped_cake(root, pts, rgb, m):
     """
     dough = surface("Baked biscuit crumb", (198, 152, 90), 0.90, 170, 0.020)
     K.prism("Baked shaped biscuit", pts, 0.030, 0.105, dough, root)
-    icing = surface("Colored royal icing", rgb, 0.42, 160, 0.005)
+    # Dried royal icing is matte. At roughness 0.42 the soft fill light glinted off every
+    # biscuit resting on the right-hand trays, so a placed red read pale salmon (sat 0.74 at
+    # the start -> 0.47 in its tray, measured 2026-09-25); at 0.85 the colour holds.
+    icing = surface("Colored royal icing", rgb, 0.85, 160, 0.005)
     # Flooded icing inset from the cut edge, the way a decorated biscuit actually looks.
     K.prism("Flooded icing top", [(x * 0.90, y * 0.90) for x, y in pts], 0.104, 0.130, icing, root)
     b.tube(
@@ -517,6 +520,52 @@ def shaped_cake(root, pts, rgb, m):
     )
 
 
+# Owner review 2026-09-24 (render_attribute_mismatch): the abstract "red" (245,112,109)
+# iced under the bakery light read pale pink/salmon. Icing base colours per abstract
+# palette entry, deep enough to land on the named hue after AgX; an unlisted colour
+# fails loudly instead of rendering an unverified shade.
+O46_ICING = {
+    (245, 112, 109): (150, 8, 8),  # red
+    (247, 145, 56): (205, 88, 0),  # orange
+    (247, 204, 20): (228, 180, 0),  # yellow (185,145,0 rendered tan: sat 0.49, hue 40)
+    (93, 165, 247): (18, 70, 175),  # blue
+    (188, 131, 249): (112, 36, 168),  # purple (92,38,158 rendered hue 255 vs source 269)
+    (70, 221, 125): (8, 118, 48),  # green
+}
+
+
+def o46_icing(rgb):
+    ref = min(O46_ICING, key=lambda c: sum((u - v) ** 2 for u, v in zip(c, rgb)))
+    assert sum((u - v) ** 2 for u, v in zip(ref, rgb)) <= 12**2, ("O-46 icing", rgb)
+    return O46_ICING[ref]
+
+
+O46_LIFT = 0.30  # clears a resting biscuit (top 0.138) and every tray rim (top 0.098)
+O46_RAMP = 2.0  # frames to rise after the slide starts / to settle before it ends
+
+
+def o46_lift(path):
+    """Height of a sliding biscuit per frame: flat at rest, a smooth rise and set-down.
+
+    Owner review 2026-09-24 ("objects moving erratically"): the height used to switch
+    between 0 and 0.46 on any frame whose tracked step exceeded 0.3 px, so every tracker
+    stall dropped the biscuit onto the counter and the next frame threw it back up. The
+    lift now spans exactly the abstract slide [t0, t1] (never before the card starts to
+    move) and rises/settles over ``O46_RAMP`` frames with a smoothstep.
+    """
+    n = len(path)
+    moved = [f for f in range(1, n) if math.dist(path[f], path[f - 1]) > 1e-6]
+    if not moved:
+        return [0.0] * n
+    t0, t1 = moved[0] - 1, moved[-1]
+    out = []
+    for f in range(n):
+        u = min(f - t0, t1 - f) / O46_RAMP
+        u = min(max(u, 0.0), 1.0)
+        out.append(O46_LIFT * u * u * (3 - 2 * u))
+    return out
+
+
 def cakes(P, m, api):
     table(m, "Bakery cake decorating counter")
     bakery_props(m)
@@ -525,7 +574,7 @@ def cakes(P, m, api):
         center = o["center"]
         pts = [((q[0] - center[0]) * S, (center[1] - q[1]) * S) for q in o["polygon"]]
         root = b.root("Separate source-shaped cake " + str(i))
-        shaped_cake(root, pts, o["rgb"], m)
+        shaped_cake(root, pts, o46_icing(o["rgb"]), m)
         dest = xy(o["path"][-1])
         # Owner review: the destinations were a hairline tube flat on a wooden counter and
         # were not readable. Each is now a routed tray recess with a bold matching rim, so
@@ -538,32 +587,20 @@ def cakes(P, m, api):
             0.030,
             surface("Routed tray board", (206, 196, 176), 0.80, 150, 0.010),
         )
-        K.prism(
-            "Destination colour bed " + str(i + 1),
-            [(dest[0] + x, dest[1] + y) for x, y in pts],
-            0.031,
-            0.040,
-            st.tint("Destination identity", o["rgb"], 0.7, noise=0.1),
-        )
+        # Owner review 2026-09-24 (render_extra_cue): the abstract outlines are empty and
+        # unlabelled. A colour bed inside each outline and a numbered "DESTINATION n" label
+        # (numbered in move order) disclosed the colour pairing and the order from frame 1,
+        # so each destination is now only its shape: the tray and its dark rim.
         outline = [(dest[0] + x, dest[1] + y, 0.046) for x, y in tray + [tray[0]]]
         b.tube("Permanent destination outline", outline, 0.052, m["black"])
-        b.text(
-            "Destination label",
-            "DESTINATION " + str(i + 1),
-            (dest[0], min(y for x, y, z in outline) - 0.30, 0.034),
-            0.21,
-            m["black"],
-        )
         paths = []
-        for f, q in enumerate(o["path"]):
-            moving = f > 0 and (
-                math.dist(q, o["path"][f - 1]) > 0.3
-                or (f + 1 < P["frames"] and math.dist(q, o["path"][f + 1]) > 0.3)
-            )
-            z = 0.46 if moving else 0
-            root.location = (*xy(q), z)
+        for f, z in enumerate(o46_lift(o["path"])):
+            root.location = (*xy(o["path"][f]), z)
             root.keyframe_insert("location", frame=f + 1)
             paths.append(list(root.location))
+        for fc in root.animation_data.action.fcurves:
+            for k in fc.keyframe_points:
+                k.interpolation = "LINEAR"
         records.append(
             dict(
                 id=o["id"],
@@ -575,7 +612,7 @@ def cakes(P, m, api):
             )
         )
     out = finish(
-        "Iced biscuits on a bakery decorating counter, cut to the exact source silhouettes and iced in the source colors. Baked crumb edges, flooded royal icing and a piped outline identify them as biscuits, and their flatness keeps each silhouette readable from above. Every destination is marked from the first frame by its exact matching outline and label. Lift each moving cake above the board while following its native horizontal path, then lower it into its own destination without changing shape or merging with another cake.",
+        "Iced biscuits on a bakery decorating counter, cut to the exact source silhouettes and iced in the source colors. Baked crumb edges, flooded royal icing and a piped outline identify them as biscuits, and their flatness keeps each silhouette readable from above. Every destination is an empty tray with a dark rim in the exact matching outline, unlabelled and uncoloured, as in the source. Each moving biscuit follows its native straight constant-speed slide, rising smoothly just clear of the other biscuits and rims during that slide and settling into its own destination without changing shape or merging with another biscuit.",
         cakes=records,
     )
     centers = [xy(q) for o in P["objects"] for q in o["path"]]

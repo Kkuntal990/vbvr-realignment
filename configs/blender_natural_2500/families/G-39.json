@@ -1,0 +1,620 @@
+{
+  "family": "G-39",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g39_metal",
+      "title": "Instrument-panel metal blanks",
+      "subject_category": "stamped metal components",
+      "environment": "bearing_inspection",
+      "task_fit": "Transfer a temporary inspection frame between two unchanged sample components. This sibling uses stamped metal components. Required source relation: Two static objects sit left and right with a green square attention box around one of them; the solver must see which object is boxed and hand the box to the other object, re-fitted to that object's size, while both objects stay unchanged.",
+      "object_details": [
+        "Brushed metal face with protected identity enamel",
+        "Narrow rolled or deburred edge inside the measured outline",
+        "Fine tool marks concentrated on the sidewall",
+        "Manufacturing witness marks confined to noncritical faces",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "bearing_cage",
+        "parts_tray",
+        "cloth"
+      ],
+      "protected_state": [
+        "Two static objects sit left and right with a green square attention box around one of them; the solver must see which object is boxed and hand the box to the other object, re-fitted to that object's size, while both objects stay unchanged.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves. 25 frames at 10 fps, 1024x1024. Frames 0-5: only the source box, at full strength, around one object. Frames 6-19: a linear cross-fade measured on all five clips: the source box blends toward the background while the target box, already at its final position and size around the other object, blends in; both sit at about half strength near frame 12. Frames 19-24: only the target box, full strength. Neither box slides, grows or shrinks, and both objects are pixel-identical in every frame (mean abs change < 2.2 levels). Direction is left to right in 00000/00003/00004 and right to left in 00001/00002."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: one flat filled shape on each side of the frame, vertically centred (y about 376-650), never moves or changes. Per sample (L | R, * = boxed first): 00000 brown disc diameter ~158 px* | mauve rotated square; 00001 violet rotated square | cyan hexagon*; 00002 tiny mint-cyan sliver triangle ~93x40 px | grey-beige irregular hexagon*; 00003 sky-blue rotated square* | pale yellow-green rotated square; 00004 peach hexagon* | green disc. Polygons carry a 1 px darker anti-aliased edge line.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_object_rim",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: ~3 px dark grey outline ring hugging the edge of each disc object (brown disc in 00000, green disc in 00004); static",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_box_source",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: green axis-aligned square outline, ~6 px stroke, colour ~(68-81, 138-148, 68-79), ~20 px clear gap around the initially attended object; sides 200 / 246 / 252 / 202 / 218 px; on the left in 00000, 00003, 00004 and on the right in 00001, 00002. Full strength frames 0-5, blends linearly into the background over frames 6-19, gone from frame 19. Never translates or scales.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_box_target",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: the answer: a second green square outline of the same stroke and colour, fitted to the OTHER object with the same ~20 px gap (sides 271 / 230 / 150 / 216 / 274 px, so it is not a copy of the source box); absent frames 0-5, blends in from the background over frames 6-19 at a fixed position and size, full strength frames 19-24.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background (252,252,252) covering ~93-96% of the frame; no structure, grid or text anywhere",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 4,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-39.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "fade_alpha",
+          "stroke_merge",
+          "shape_first_binding"
+        ],
+        "notes": "Static layers (the two objects, the disc rims) and two box tracks are all generic, but three things break naive colour tracking. fade_alpha: each box track keeps one constant polygon; only its strength changes. Store per-frame alpha = dot(bg - rgb_f, bg - rgb_full) / |bg - rgb_full|^2 (bg = 252,252,252; rgb_full = the box's frame-0 colour for the source or frame-24 colour for the target), and set birth/death at alpha > 0.02, not at a colour-distance threshold. Otherwise frames 6-8 and 16-18 (rgb within ~10-40 levels of the background) are dropped and the fade is shortened. Do not emit recolour/morph events for the boxes. stroke_merge: fuse the 1 px darker anti-aliased edge fragments of polygon objects into their fill layer. Keep the ~3 px (60,60,60) disc rim as its own ring layer (e_object_rim). shape_first_binding: in 00004 the target box (~72,142,72) and the green disc (84,180,84) are ~43 RGB apart, and mid-fade box colours (e.g. 110,163,114) fall within 40 of the disc. So bind the hollow square-outline TRACKS to the box elements and the filled STATIC layers to e_object, by shape and static-vs-track, never by colour alone. The 00002 target object is only ~93x40 px (~1.4k px); do not drop it under a minimum-area filter. Measured source/target box bboxes (x0,y0,x1,y1): 00000 (240,414,439,611)->(588,376,859,647); 00001 (596,390,841,633)->(204,398,433,627); 00002 (602,385,853,638)->(128,438,277,587); 00003 (86,412,287,613)->(658,406,873,619); 00004 (150,404,367,621)->(594,376,867,649)."
+      },
+      "requires_recovery": [
+        "fade_alpha",
+        "stroke_merge",
+        "shape_first_binding"
+      ]
+    },
+    {
+      "index": 1,
+      "key": "g39_pastry",
+      "title": "Pastry cutter quality check",
+      "subject_category": "iced biscuit cutouts",
+      "environment": "pastry",
+      "task_fit": "Transfer a temporary inspection frame between two unchanged sample components. This sibling uses iced biscuit cutouts. Required source relation: Two static objects sit left and right with a green square attention box around one of them; the solver must see which object is boxed and hand the box to the other object, re-fitted to that object's size, while both objects stay unchanged.",
+      "object_details": [
+        "Distinct baked crumb sidewall",
+        "Thin coloured icing where source hue identifies the piece",
+        "Crisp cutter profile at the protected outline",
+        "A faint browned lower rim and restrained crumb texture",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "rolling_pin",
+        "cutter",
+        "cooling_rack",
+        "ingredient_jar"
+      ],
+      "protected_state": [
+        "Two static objects sit left and right with a green square attention box around one of them; the solver must see which object is boxed and hand the box to the other object, re-fitted to that object's size, while both objects stay unchanged.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves. 25 frames at 10 fps, 1024x1024. Frames 0-5: only the source box, at full strength, around one object. Frames 6-19: a linear cross-fade measured on all five clips: the source box blends toward the background while the target box, already at its final position and size around the other object, blends in; both sit at about half strength near frame 12. Frames 19-24: only the target box, full strength. Neither box slides, grows or shrinks, and both objects are pixel-identical in every frame (mean abs change < 2.2 levels). Direction is left to right in 00000/00003/00004 and right to left in 00001/00002."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: one flat filled shape on each side of the frame, vertically centred (y about 376-650), never moves or changes. Per sample (L | R, * = boxed first): 00000 brown disc diameter ~158 px* | mauve rotated square; 00001 violet rotated square | cyan hexagon*; 00002 tiny mint-cyan sliver triangle ~93x40 px | grey-beige irregular hexagon*; 00003 sky-blue rotated square* | pale yellow-green rotated square; 00004 peach hexagon* | green disc. Polygons carry a 1 px darker anti-aliased edge line.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_object_rim",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: ~3 px dark grey outline ring hugging the edge of each disc object (brown disc in 00000, green disc in 00004); static",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_box_source",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: green axis-aligned square outline, ~6 px stroke, colour ~(68-81, 138-148, 68-79), ~20 px clear gap around the initially attended object; sides 200 / 246 / 252 / 202 / 218 px; on the left in 00000, 00003, 00004 and on the right in 00001, 00002. Full strength frames 0-5, blends linearly into the background over frames 6-19, gone from frame 19. Never translates or scales.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_box_target",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: the answer: a second green square outline of the same stroke and colour, fitted to the OTHER object with the same ~20 px gap (sides 271 / 230 / 150 / 216 / 274 px, so it is not a copy of the source box); absent frames 0-5, blends in from the background over frames 6-19 at a fixed position and size, full strength frames 19-24.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background (252,252,252) covering ~93-96% of the frame; no structure, grid or text anywhere",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 4,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-39.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "fade_alpha",
+          "stroke_merge",
+          "shape_first_binding"
+        ],
+        "notes": "Static layers (the two objects, the disc rims) and two box tracks are all generic, but three things break naive colour tracking. fade_alpha: each box track keeps one constant polygon; only its strength changes. Store per-frame alpha = dot(bg - rgb_f, bg - rgb_full) / |bg - rgb_full|^2 (bg = 252,252,252; rgb_full = the box's frame-0 colour for the source or frame-24 colour for the target), and set birth/death at alpha > 0.02, not at a colour-distance threshold. Otherwise frames 6-8 and 16-18 (rgb within ~10-40 levels of the background) are dropped and the fade is shortened. Do not emit recolour/morph events for the boxes. stroke_merge: fuse the 1 px darker anti-aliased edge fragments of polygon objects into their fill layer. Keep the ~3 px (60,60,60) disc rim as its own ring layer (e_object_rim). shape_first_binding: in 00004 the target box (~72,142,72) and the green disc (84,180,84) are ~43 RGB apart, and mid-fade box colours (e.g. 110,163,114) fall within 40 of the disc. So bind the hollow square-outline TRACKS to the box elements and the filled STATIC layers to e_object, by shape and static-vs-track, never by colour alone. The 00002 target object is only ~93x40 px (~1.4k px); do not drop it under a minimum-area filter. Measured source/target box bboxes (x0,y0,x1,y1): 00000 (240,414,439,611)->(588,376,859,647); 00001 (596,390,841,633)->(204,398,433,627); 00002 (602,385,853,638)->(128,438,277,587); 00003 (86,412,287,613)->(658,406,873,619); 00004 (150,404,367,621)->(594,376,867,649)."
+      },
+      "requires_recovery": [
+        "fade_alpha",
+        "stroke_merge",
+        "shape_first_binding"
+      ]
+    },
+    {
+      "index": 2,
+      "key": "g39_leather",
+      "title": "Bookbinder's leather inlay layout",
+      "subject_category": "leather cover inlays",
+      "environment": "bookshop",
+      "task_fit": "Transfer a temporary inspection frame between two unchanged sample components. This sibling uses leather cover inlays. Required source relation: Two static objects sit left and right with a green square attention box around one of them; the solver must see which object is boxed and hand the box to the other object, re-fitted to that object's size, while both objects stay unchanged.",
+      "object_details": [
+        "Fine leather grain scaled to the piece",
+        "Burnished cut sidewall",
+        "An inset crease following the original silhouette",
+        "Flat suede underside visible at the contact edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Two static objects sit left and right with a green square attention box around one of them; the solver must see which object is boxed and hand the box to the other object, re-fitted to that object's size, while both objects stay unchanged.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves. 25 frames at 10 fps, 1024x1024. Frames 0-5: only the source box, at full strength, around one object. Frames 6-19: a linear cross-fade measured on all five clips: the source box blends toward the background while the target box, already at its final position and size around the other object, blends in; both sit at about half strength near frame 12. Frames 19-24: only the target box, full strength. Neither box slides, grows or shrinks, and both objects are pixel-identical in every frame (mean abs change < 2.2 levels). Direction is left to right in 00000/00003/00004 and right to left in 00001/00002."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: one flat filled shape on each side of the frame, vertically centred (y about 376-650), never moves or changes. Per sample (L | R, * = boxed first): 00000 brown disc diameter ~158 px* | mauve rotated square; 00001 violet rotated square | cyan hexagon*; 00002 tiny mint-cyan sliver triangle ~93x40 px | grey-beige irregular hexagon*; 00003 sky-blue rotated square* | pale yellow-green rotated square; 00004 peach hexagon* | green disc. Polygons carry a 1 px darker anti-aliased edge line.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_object_rim",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: ~3 px dark grey outline ring hugging the edge of each disc object (brown disc in 00000, green disc in 00004); static",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_box_source",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: green axis-aligned square outline, ~6 px stroke, colour ~(68-81, 138-148, 68-79), ~20 px clear gap around the initially attended object; sides 200 / 246 / 252 / 202 / 218 px; on the left in 00000, 00003, 00004 and on the right in 00001, 00002. Full strength frames 0-5, blends linearly into the background over frames 6-19, gone from frame 19. Never translates or scales.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_box_target",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: the answer: a second green square outline of the same stroke and colour, fitted to the OTHER object with the same ~20 px gap (sides 271 / 230 / 150 / 216 / 274 px, so it is not a copy of the source box); absent frames 0-5, blends in from the background over frames 6-19 at a fixed position and size, full strength frames 19-24.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background (252,252,252) covering ~93-96% of the frame; no structure, grid or text anywhere",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 1,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 3,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 4,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-39.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "fade_alpha",
+          "stroke_merge",
+          "shape_first_binding"
+        ],
+        "notes": "Static layers (the two objects, the disc rims) and two box tracks are all generic, but three things break naive colour tracking. fade_alpha: each box track keeps one constant polygon; only its strength changes. Store per-frame alpha = dot(bg - rgb_f, bg - rgb_full) / |bg - rgb_full|^2 (bg = 252,252,252; rgb_full = the box's frame-0 colour for the source or frame-24 colour for the target), and set birth/death at alpha > 0.02, not at a colour-distance threshold. Otherwise frames 6-8 and 16-18 (rgb within ~10-40 levels of the background) are dropped and the fade is shortened. Do not emit recolour/morph events for the boxes. stroke_merge: fuse the 1 px darker anti-aliased edge fragments of polygon objects into their fill layer. Keep the ~3 px (60,60,60) disc rim as its own ring layer (e_object_rim). shape_first_binding: in 00004 the target box (~72,142,72) and the green disc (84,180,84) are ~43 RGB apart, and mid-fade box colours (e.g. 110,163,114) fall within 40 of the disc. So bind the hollow square-outline TRACKS to the box elements and the filled STATIC layers to e_object, by shape and static-vs-track, never by colour alone. The 00002 target object is only ~93x40 px (~1.4k px); do not drop it under a minimum-area filter. Measured source/target box bboxes (x0,y0,x1,y1): 00000 (240,414,439,611)->(588,376,859,647); 00001 (596,390,841,633)->(204,398,433,627); 00002 (602,385,853,638)->(128,438,277,587); 00003 (86,412,287,613)->(658,406,873,619); 00004 (150,404,367,621)->(594,376,867,649)."
+      },
+      "requires_recovery": [
+        "fade_alpha",
+        "stroke_merge",
+        "shape_first_binding"
+      ]
+    },
+    {
+      "index": 3,
+      "key": "g39_foam",
+      "title": "Museum packing-foam trial",
+      "subject_category": "conservation foam inserts",
+      "environment": "museum_archive",
+      "task_fit": "Transfer a temporary inspection frame between two unchanged sample components. This sibling uses conservation foam inserts. Required source relation: Two static objects sit left and right with a green square attention box around one of them; the solver must see which object is boxed and hand the box to the other object, re-fitted to that object's size, while both objects stay unchanged.",
+      "object_details": [
+        "Dense closed-cell foam skin",
+        "Fine porous cut sidewall",
+        "A thin archival fabric backing",
+        "Flat exact-cut profiles without loose cells on the boundary",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "Two static objects sit left and right with a green square attention box around one of them; the solver must see which object is boxed and hand the box to the other object, re-fitted to that object's size, while both objects stay unchanged.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves. 25 frames at 10 fps, 1024x1024. Frames 0-5: only the source box, at full strength, around one object. Frames 6-19: a linear cross-fade measured on all five clips: the source box blends toward the background while the target box, already at its final position and size around the other object, blends in; both sit at about half strength near frame 12. Frames 19-24: only the target box, full strength. Neither box slides, grows or shrinks, and both objects are pixel-identical in every frame (mean abs change < 2.2 levels). Direction is left to right in 00000/00003/00004 and right to left in 00001/00002."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "foam_cutout_kit",
+          "role": "solid",
+          "details": [
+            "Source element: one flat filled shape on each side of the frame, vertically centred (y about 376-650), never moves or changes. Per sample (L | R, * = boxed first): 00000 brown disc diameter ~158 px* | mauve rotated square; 00001 violet rotated square | cyan hexagon*; 00002 tiny mint-cyan sliver triangle ~93x40 px | grey-beige irregular hexagon*; 00003 sky-blue rotated square* | pale yellow-green rotated square; 00004 peach hexagon* | green disc. Polygons carry a 1 px darker anti-aliased edge line.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense closed-cell foam skin",
+            "Fine porous cut sidewall"
+          ]
+        },
+        {
+          "element": "e_object_rim",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: ~3 px dark grey outline ring hugging the edge of each disc object (brown disc in 00000, green disc in 00004); static",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_box_source",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: green axis-aligned square outline, ~6 px stroke, colour ~(68-81, 138-148, 68-79), ~20 px clear gap around the initially attended object; sides 200 / 246 / 252 / 202 / 218 px; on the left in 00000, 00003, 00004 and on the right in 00001, 00002. Full strength frames 0-5, blends linearly into the background over frames 6-19, gone from frame 19. Never translates or scales.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_box_target",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: the answer: a second green square outline of the same stroke and colour, fitted to the OTHER object with the same ~20 px gap (sides 271 / 230 / 150 / 216 / 274 px, so it is not a copy of the source box); absent frames 0-5, blends in from the background over frames 6-19 at a fixed position and size, full strength frames 19-24.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background (252,252,252) covering ~93-96% of the frame; no structure, grid or text anywhere",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 1,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-39.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "fade_alpha",
+          "stroke_merge",
+          "shape_first_binding"
+        ],
+        "notes": "Static layers (the two objects, the disc rims) and two box tracks are all generic, but three things break naive colour tracking. fade_alpha: each box track keeps one constant polygon; only its strength changes. Store per-frame alpha = dot(bg - rgb_f, bg - rgb_full) / |bg - rgb_full|^2 (bg = 252,252,252; rgb_full = the box's frame-0 colour for the source or frame-24 colour for the target), and set birth/death at alpha > 0.02, not at a colour-distance threshold. Otherwise frames 6-8 and 16-18 (rgb within ~10-40 levels of the background) are dropped and the fade is shortened. Do not emit recolour/morph events for the boxes. stroke_merge: fuse the 1 px darker anti-aliased edge fragments of polygon objects into their fill layer. Keep the ~3 px (60,60,60) disc rim as its own ring layer (e_object_rim). shape_first_binding: in 00004 the target box (~72,142,72) and the green disc (84,180,84) are ~43 RGB apart, and mid-fade box colours (e.g. 110,163,114) fall within 40 of the disc. So bind the hollow square-outline TRACKS to the box elements and the filled STATIC layers to e_object, by shape and static-vs-track, never by colour alone. The 00002 target object is only ~93x40 px (~1.4k px); do not drop it under a minimum-area filter. Measured source/target box bboxes (x0,y0,x1,y1): 00000 (240,414,439,611)->(588,376,859,647); 00001 (596,390,841,633)->(204,398,433,627); 00002 (602,385,853,638)->(128,438,277,587); 00003 (86,412,287,613)->(658,406,873,619); 00004 (150,404,367,621)->(594,376,867,649)."
+      },
+      "requires_recovery": [
+        "fade_alpha",
+        "stroke_merge",
+        "shape_first_binding"
+      ]
+    },
+    {
+      "index": 4,
+      "key": "g39_soap",
+      "title": "Soapmaker's pattern packing",
+      "subject_category": "cut soap pieces",
+      "environment": "soap_packing",
+      "task_fit": "Transfer a temporary inspection frame between two unchanged sample components. This sibling uses cut soap pieces. Required source relation: Two static objects sit left and right with a green square attention box around one of them; the solver must see which object is boxed and hand the box to the other object, re-fitted to that object's size, while both objects stay unchanged.",
+      "object_details": [
+        "Satin waxy face with shallow cut striations",
+        "Fine mould seam along the sidewall",
+        "Rounded internal bevel below the protected top boundary",
+        "Paper wrapping offcuts kept outside the task layout",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "wrapping_roll",
+        "stamp",
+        "twine",
+        "scale"
+      ],
+      "protected_state": [
+        "Two static objects sit left and right with a green square attention box around one of them; the solver must see which object is boxed and hand the box to the other object, re-fitted to that object's size, while both objects stay unchanged.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves. 25 frames at 10 fps, 1024x1024. Frames 0-5: only the source box, at full strength, around one object. Frames 6-19: a linear cross-fade measured on all five clips: the source box blends toward the background while the target box, already at its final position and size around the other object, blends in; both sit at about half strength near frame 12. Frames 19-24: only the target box, full strength. Neither box slides, grows or shrinks, and both objects are pixel-identical in every frame (mean abs change < 2.2 levels). Direction is left to right in 00000/00003/00004 and right to left in 00001/00002."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: one flat filled shape on each side of the frame, vertically centred (y about 376-650), never moves or changes. Per sample (L | R, * = boxed first): 00000 brown disc diameter ~158 px* | mauve rotated square; 00001 violet rotated square | cyan hexagon*; 00002 tiny mint-cyan sliver triangle ~93x40 px | grey-beige irregular hexagon*; 00003 sky-blue rotated square* | pale yellow-green rotated square; 00004 peach hexagon* | green disc. Polygons carry a 1 px darker anti-aliased edge line.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_object_rim",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: ~3 px dark grey outline ring hugging the edge of each disc object (brown disc in 00000, green disc in 00004); static",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_box_source",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: green axis-aligned square outline, ~6 px stroke, colour ~(68-81, 138-148, 68-79), ~20 px clear gap around the initially attended object; sides 200 / 246 / 252 / 202 / 218 px; on the left in 00000, 00003, 00004 and on the right in 00001, 00002. Full strength frames 0-5, blends linearly into the background over frames 6-19, gone from frame 19. Never translates or scales.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_box_target",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: the answer: a second green square outline of the same stroke and colour, fitted to the OTHER object with the same ~20 px gap (sides 271 / 230 / 150 / 216 / 274 px, so it is not a copy of the source box); absent frames 0-5, blends in from the background over frames 6-19 at a fixed position and size, full strength frames 19-24.",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background (252,252,252) covering ~93-96% of the frame; no structure, grid or text anywhere",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 1,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-39.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "fade_alpha",
+          "stroke_merge",
+          "shape_first_binding"
+        ],
+        "notes": "Static layers (the two objects, the disc rims) and two box tracks are all generic, but three things break naive colour tracking. fade_alpha: each box track keeps one constant polygon; only its strength changes. Store per-frame alpha = dot(bg - rgb_f, bg - rgb_full) / |bg - rgb_full|^2 (bg = 252,252,252; rgb_full = the box's frame-0 colour for the source or frame-24 colour for the target), and set birth/death at alpha > 0.02, not at a colour-distance threshold. Otherwise frames 6-8 and 16-18 (rgb within ~10-40 levels of the background) are dropped and the fade is shortened. Do not emit recolour/morph events for the boxes. stroke_merge: fuse the 1 px darker anti-aliased edge fragments of polygon objects into their fill layer. Keep the ~3 px (60,60,60) disc rim as its own ring layer (e_object_rim). shape_first_binding: in 00004 the target box (~72,142,72) and the green disc (84,180,84) are ~43 RGB apart, and mid-fade box colours (e.g. 110,163,114) fall within 40 of the disc. So bind the hollow square-outline TRACKS to the box elements and the filled STATIC layers to e_object, by shape and static-vs-track, never by colour alone. The 00002 target object is only ~93x40 px (~1.4k px); do not drop it under a minimum-area filter. Measured source/target box bboxes (x0,y0,x1,y1): 00000 (240,414,439,611)->(588,376,859,647); 00001 (596,390,841,633)->(204,398,433,627); 00002 (602,385,853,638)->(128,438,277,587); 00003 (86,412,287,613)->(658,406,873,619); 00004 (150,404,367,621)->(594,376,867,649)."
+      },
+      "requires_recovery": [
+        "fade_alpha",
+        "stroke_merge",
+        "shape_first_binding"
+      ]
+    }
+  ]
+}

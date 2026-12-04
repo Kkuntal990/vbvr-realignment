@@ -1,0 +1,525 @@
+{
+  "family": "O-33",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o33_gasket",
+      "title": "Pump-seal inspection bench",
+      "subject_category": "die-cut industrial seals",
+      "environment": "gasket_inspection",
+      "task_fit": "Count all complete components in a real stock-inspection layout exactly once. This sibling uses die-cut industrial seals. Required source relation: Count every filled, black-outlined shape (circles, squares or stars) scattered in the scene exactly once and display the total.",
+      "object_details": [
+        "Dense matte elastomer cut face",
+        "Fine parallel cutter striations on the sidewall",
+        "Shallow compression polish around the existing perimeter",
+        "No added hole or locating tab that changes the source topology",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "parts_tray",
+        "gloves",
+        "manual"
+      ],
+      "protected_state": [
+        "Count every filled, black-outlined shape (circles, squares or stars) scattered in the scene exactly once and display the total.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; a yellow ring visits objects one at a time in no fixed order while the scene tone dims slightly, then the ring goes off and the 'Count: N' box appears and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: filled pastel shape with a thin black outline, one shape type per sample (circle, square or five-point star), several sizes and colours",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_highlight",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: pale yellow ring around the object currently being counted, which briefly lightens; it moves on object by object",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_count_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white box with black text 'Count: N' that appears near the right side at the end",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform light grey ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 2,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 4,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-33.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Outlines are ~1 px and objects touch nothing, but small stars are tiny, so shape binding must accept polygon for stars and keep each outline with its fill."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "o33_pastry",
+      "title": "Pastry cutter quality check",
+      "subject_category": "iced biscuit cutouts",
+      "environment": "pastry",
+      "task_fit": "Count all complete components in a real stock-inspection layout exactly once. This sibling uses iced biscuit cutouts. Required source relation: Count every filled, black-outlined shape (circles, squares or stars) scattered in the scene exactly once and display the total.",
+      "object_details": [
+        "Distinct baked crumb sidewall",
+        "Thin coloured icing where source hue identifies the piece",
+        "Crisp cutter profile at the protected outline",
+        "A faint browned lower rim and restrained crumb texture",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "rolling_pin",
+        "cutter",
+        "cooling_rack",
+        "ingredient_jar"
+      ],
+      "protected_state": [
+        "Count every filled, black-outlined shape (circles, squares or stars) scattered in the scene exactly once and display the total.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; a yellow ring visits objects one at a time in no fixed order while the scene tone dims slightly, then the ring goes off and the 'Count: N' box appears and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: filled pastel shape with a thin black outline, one shape type per sample (circle, square or five-point star), several sizes and colours",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_highlight",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: pale yellow ring around the object currently being counted, which briefly lightens; it moves on object by object",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_count_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white box with black text 'Count: N' that appears near the right side at the end",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform light grey ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 2,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 4,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-33.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Outlines are ~1 px and objects touch nothing, but small stars are tiny, so shape binding must accept polygon for stars and keep each outline with its fill."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "o33_tailor",
+      "title": "Tailor's wool pattern layout",
+      "subject_category": "woven garment pattern pieces",
+      "environment": "tailoring",
+      "task_fit": "Count all complete components in a real stock-inspection layout exactly once. This sibling uses woven garment pattern pieces. Required source relation: Count every filled, black-outlined shape (circles, squares or stars) scattered in the scene exactly once and display the total.",
+      "object_details": [
+        "A visible woven face and thinner backing",
+        "Bound cut edges following the measured silhouette",
+        "Separate fine seam line inset from the task boundary",
+        "Pressed flat without folds through diagnostic corners",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches"
+      ],
+      "protected_state": [
+        "Count every filled, black-outlined shape (circles, squares or stars) scattered in the scene exactly once and display the total.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; a yellow ring visits objects one at a time in no fixed order while the scene tone dims slightly, then the ring goes off and the 'Count: N' box appears and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: filled pastel shape with a thin black outline, one shape type per sample (circle, square or five-point star), several sizes and colours",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A visible woven face and thinner backing",
+            "Bound cut edges following the measured silhouette"
+          ]
+        },
+        {
+          "element": "e_highlight",
+          "actor": "proc:chalk_trail",
+          "role": "mark",
+          "details": [
+            "Source element: pale yellow ring around the object currently being counted, which briefly lightens; it moves on object by object",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_count_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white box with black text 'Count: N' that appears near the right side at the end",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform light grey ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 3,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 4,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-33.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Outlines are ~1 px and objects touch nothing, but small stars are tiny, so shape binding must accept polygon for stars and keep each outline with its fill."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "o33_ceramic",
+      "title": "Conservator's mosaic inserts",
+      "subject_category": "glazed restoration inserts",
+      "environment": "mosaic_restoration",
+      "task_fit": "Count all complete components in a real stock-inspection layout exactly once. This sibling uses glazed restoration inserts. Required source relation: Count every filled, black-outlined shape (circles, squares or stars) scattered in the scene exactly once and display the total.",
+      "object_details": [
+        "Coloured glazed face over a separate clay core",
+        "Unglazed sidewall with fine pores",
+        "Small bevel that leaves the top silhouette intact",
+        "Restrained glaze pooling confined to the inside edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "brush",
+        "mortar_bowl",
+        "scraper",
+        "chart_clipboard"
+      ],
+      "protected_state": [
+        "Count every filled, black-outlined shape (circles, squares or stars) scattered in the scene exactly once and display the total.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; a yellow ring visits objects one at a time in no fixed order while the scene tone dims slightly, then the ring goes off and the 'Count: N' box appears and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: filled pastel shape with a thin black outline, one shape type per sample (circle, square or five-point star), several sizes and colours",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_highlight",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: pale yellow ring around the object currently being counted, which briefly lightens; it moves on object by object",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_count_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white box with black text 'Count: N' that appears near the right side at the end",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform light grey ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 2,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 4,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-33.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Outlines are ~1 px and objects touch nothing, but small stars are tiny, so shape binding must accept polygon for stars and keep each outline with its fill."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "o33_wood",
+      "title": "Carpenter's dry-fit layout",
+      "subject_category": "wooden joinery pieces",
+      "environment": "renovation_floor",
+      "task_fit": "Count all complete components in a real stock-inspection layout exactly once. This sibling uses wooden joinery pieces. Required source relation: Count every filled, black-outlined shape (circles, squares or stars) scattered in the scene exactly once and display the total.",
+      "object_details": [
+        "Longitudinal grain on faces and end grain on cuts",
+        "A real chamfer below the measured outline",
+        "Sanded contact faces",
+        "Small saw marks placed on noncritical sides",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "timber_stack",
+        "ruler",
+        "gloves",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Count every filled, black-outlined shape (circles, squares or stars) scattered in the scene exactly once and display the total.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; a yellow ring visits objects one at a time in no fixed order while the scene tone dims slightly, then the ring goes off and the 'Count: N' box appears and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "wooden_block_kit",
+          "role": "solid",
+          "details": [
+            "Source element: filled pastel shape with a thin black outline, one shape type per sample (circle, square or five-point star), several sizes and colours",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Longitudinal grain on faces and end grain on cuts",
+            "A real chamfer below the measured outline"
+          ]
+        },
+        {
+          "element": "e_highlight",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: pale yellow ring around the object currently being counted, which briefly lightens; it moves on object by object",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_count_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white box with black text 'Count: N' that appears near the right side at the end",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform light grey ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 2,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-33.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Outlines are ~1 px and objects touch nothing, but small stars are tiny, so shape binding must accept polygon for stars and keep each outline with its fill."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

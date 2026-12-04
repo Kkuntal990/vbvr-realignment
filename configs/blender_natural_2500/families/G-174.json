@@ -1,0 +1,430 @@
+{
+  "family": "G-174",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g174_billiards",
+      "title": "Neighbourhood billiards practice",
+      "subject_category": "billiard balls",
+      "environment": "billiards_room",
+      "task_fit": "Arrange circular stock by decreasing outside circumference on a packing or service surface. This sibling uses billiard balls. Required source relation: Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+      "object_details": [
+        "Spherical resin shell",
+        "Separate inset number spot only when nonsemantic",
+        "Fine satin contact highlights",
+        "Cloth and rubber cushion support with no invented pockets",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "cue_rack",
+        "chalk",
+        "scoreboard",
+        "cloth"
+      ],
+      "protected_state": [
+        "Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All circles glide simultaneously along smooth paths, sometimes passing over each other, and settle in a centred horizontal row sorted largest to smallest left to right."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_circle",
+          "actor": "proc:billiard_ball",
+          "role": "solid",
+          "details": [
+            "Source element: filled coloured disc with a thin dark outline; sizes differ, colours drawn from green, lime, cyan, blue, magenta, orange, yellow and light grey",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Spherical resin shell",
+            "Separate inset number spot only when nonsemantic"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "wooden service tokens",
+          "environment": "coin_service"
+        },
+        {
+          "index": 2,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 4,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-174.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Movers occlude each other mid-clip, so tracks must be linked through overlaps by colour and radius; the thin dark outline belongs to each disc, not a separate layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g174_coin",
+      "title": "Coin-mechanism test tokens",
+      "subject_category": "wooden service tokens",
+      "environment": "coin_service",
+      "task_fit": "Arrange circular stock by decreasing outside circumference on a packing or service surface. This sibling uses wooden service tokens. Required source relation: Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+      "object_details": [
+        "Turned disc with visible shallow chamfers",
+        "Fine face grain",
+        "Flat contact face",
+        "Crisp cylindrical edge and no non-source numerical legend",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "screwdriver",
+        "spring",
+        "parts_tray",
+        "manual"
+      ],
+      "protected_state": [
+        "Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All circles glide simultaneously along smooth paths, sometimes passing over each other, and settle in a centred horizontal row sorted largest to smallest left to right."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_circle",
+          "actor": "proc:wooden_disc",
+          "role": "solid",
+          "details": [
+            "Source element: filled coloured disc with a thin dark outline; sizes differ, colours drawn from green, lime, cyan, blue, magenta, orange, yellow and light grey",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Turned disc with visible shallow chamfers",
+            "Fine face grain"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "billiard balls",
+          "environment": "billiards_room"
+        },
+        {
+          "index": 2,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 4,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-174.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Movers occlude each other mid-clip, so tracks must be linked through overlaps by colour and radius; the thin dark outline belongs to each disc, not a separate layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g174_pastry",
+      "title": "Pastry cutter quality check",
+      "subject_category": "iced biscuit cutouts",
+      "environment": "pastry",
+      "task_fit": "Arrange circular stock by decreasing outside circumference on a packing or service surface. This sibling uses iced biscuit cutouts. Required source relation: Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+      "object_details": [
+        "Distinct baked crumb sidewall",
+        "Thin coloured icing where source hue identifies the piece",
+        "Crisp cutter profile at the protected outline",
+        "A faint browned lower rim and restrained crumb texture",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "rolling_pin",
+        "cutter",
+        "cooling_rack",
+        "ingredient_jar"
+      ],
+      "protected_state": [
+        "Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All circles glide simultaneously along smooth paths, sometimes passing over each other, and settle in a centred horizontal row sorted largest to smallest left to right."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_circle",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: filled coloured disc with a thin dark outline; sizes differ, colours drawn from green, lime, cyan, blue, magenta, orange, yellow and light grey",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "billiard balls",
+          "environment": "billiards_room"
+        },
+        {
+          "index": 1,
+          "category": "wooden service tokens",
+          "environment": "coin_service"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 4,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-174.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Movers occlude each other mid-clip, so tracks must be linked through overlaps by colour and radius; the thin dark outline belongs to each disc, not a separate layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g174_gasket",
+      "title": "Pump-seal inspection bench",
+      "subject_category": "die-cut industrial seals",
+      "environment": "gasket_inspection",
+      "task_fit": "Arrange circular stock by decreasing outside circumference on a packing or service surface. This sibling uses die-cut industrial seals. Required source relation: Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+      "object_details": [
+        "Dense matte elastomer cut face",
+        "Fine parallel cutter striations on the sidewall",
+        "Shallow compression polish around the existing perimeter",
+        "No added hole or locating tab that changes the source topology",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "parts_tray",
+        "gloves",
+        "manual"
+      ],
+      "protected_state": [
+        "Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All circles glide simultaneously along smooth paths, sometimes passing over each other, and settle in a centred horizontal row sorted largest to smallest left to right."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_circle",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: filled coloured disc with a thin dark outline; sizes differ, colours drawn from green, lime, cyan, blue, magenta, orange, yellow and light grey",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "billiard balls",
+          "environment": "billiards_room"
+        },
+        {
+          "index": 1,
+          "category": "wooden service tokens",
+          "environment": "coin_service"
+        },
+        {
+          "index": 2,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 4,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-174.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Movers occlude each other mid-clip, so tracks must be linked through overlaps by colour and radius; the thin dark outline belongs to each disc, not a separate layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g174_ceramic",
+      "title": "Conservator's mosaic inserts",
+      "subject_category": "glazed restoration inserts",
+      "environment": "mosaic_restoration",
+      "task_fit": "Arrange circular stock by decreasing outside circumference on a packing or service surface. This sibling uses glazed restoration inserts. Required source relation: Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+      "object_details": [
+        "Coloured glazed face over a separate clay core",
+        "Unglazed sidewall with fine pores",
+        "Small bevel that leaves the top silhouette intact",
+        "Restrained glaze pooling confined to the inside edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "brush",
+        "mortar_bowl",
+        "scraper",
+        "chart_clipboard"
+      ],
+      "protected_state": [
+        "Move scattered circles of different sizes into one horizontal row through the image centre, ordered left to right from largest circumference to smallest.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All circles glide simultaneously along smooth paths, sometimes passing over each other, and settle in a centred horizontal row sorted largest to smallest left to right."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_circle",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: filled coloured disc with a thin dark outline; sizes differ, colours drawn from green, lime, cyan, blue, magenta, orange, yellow and light grey",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "billiard balls",
+          "environment": "billiards_room"
+        },
+        {
+          "index": 1,
+          "category": "wooden service tokens",
+          "environment": "coin_service"
+        },
+        {
+          "index": 2,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-174.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Movers occlude each other mid-clip, so tracks must be linked through overlaps by colour and radius; the thin dark outline belongs to each disc, not a separate layer."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

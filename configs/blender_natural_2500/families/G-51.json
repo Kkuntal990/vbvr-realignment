@@ -1,0 +1,635 @@
+{
+  "family": "G-51",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g51_ceramic_transfer",
+      "title": "Ceramic transfer proofing",
+      "subject_category": "ceramic transfer plaques",
+      "environment": "ceramic_workshop",
+      "task_fit": "Continue a colour-repeat proof using the same physical sample or printed proof system. This sibling uses ceramic transfer plaques. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Work out the repeating colour pattern shown by the four filled squares in a row and fill the empty fifth square with the colour that continues it.",
+      "object_details": [
+        "Fired ceramic body",
+        "Flat glazed face",
+        "Crisp transfer-printed task symbols",
+        "Unglazed foot rim and controlled glaze reflections",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "tile_stack",
+        "sponge",
+        "glaze_jar",
+        "bucket"
+      ],
+      "protected_state": [
+        "Work out the repeating colour pattern shown by the four filled squares in a row and fill the empty fifth square with the colour that continues it.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 512x512, 30 fps, 120 frames, top-down flat diagram with no gravity involved. Frames 0-59 hold: slots 1-4 show their coloured squares with black strokes, slot 5 is an empty light-grey outline on the white ground. At frame 60, in a single frame, slot 5 becomes a filled square of the predicted colour with a black stroke identical to the other four, covering the grey outline exactly (same footprint). Frames 60-119 hold. Nothing moves, nothing else changes, and all five samples switch at the same frame 60 (measured on 00000 and 00003; the contact sheet agrees for all five)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_cell",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled colour square in slots 1-4 (the given sequence), 80x80 px including its black stroke, on one horizontal row y 216-296, slot pitch 100 px (x0 = 16, 116, 216, 316); unchanged for all 120 frames",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_answer_cell",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: fill of slot 5 (x 416-496): absent (white) in frames 0-59, then a solid square of the predicted colour from frame 60 to the end, appearing in one frame with no fade or motion",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_cell_stroke",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: 2 px near-black square outline around every filled square; four are static from frame 0, the fifth appears at frame 60 together with the answer fill",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_empty_slot_stroke",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: 3 px light-grey square outline of the vacant fifth slot, white interior identical to the background; marks where the answer goes; its pixels are overwritten by the answer's black stroke and fill at frame 60",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white canvas (252,252,252), about 89.6% of the frame; also the interior of the empty fifth slot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        },
+        {
+          "index": 3,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        },
+        {
+          "index": 4,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-51.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Generic colour+connectivity recovery covers this family: static layers = 4 fills + 4 black strokes; tracks = the grey empty-slot outline (f0-59, vanish at f60), the fifth fill (appear f60) and the fifth black stroke (appear f60). Three details: (1) absorb the 1 px dark hue-tinted fringe between each fill and its stroke into the stroke, so it does not become thin unbound ring layers that fall back to decal_paint; (2) tolerate h264 flicker (per-pixel L1 up to ~42 at edges around the f11 keyframe) so it spawns no tracks; (3) record the f60 appear event for the fifth fill and stroke as one group. Binding: the answer fill has the same RGB as one of the sequence squares, so compile_plans must bind it by role (track born at f60 in slot 5) and not by colour; a colour-only bind would attach it to e_seq_cell and render the answer from frame 0."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "ceramic_cutout",
+        "material_category": "ceramic transfer plaques",
+        "construction": [
+          "Fired ceramic body",
+          "Flat glazed face",
+          "Crisp transfer-printed task symbols",
+          "Unglazed foot rim and controlled glaze reflections"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 1,
+      "key": "g51_swatches",
+      "title": "Textile repeat proofing",
+      "subject_category": "printed textile swatches",
+      "environment": "tailoring",
+      "task_fit": "Continue a colour-repeat proof using the same physical sample or printed proof system. This sibling uses printed textile swatches. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Work out the repeating colour pattern shown by the four filled squares in a row and fill the empty fifth square with the colour that continues it.",
+      "object_details": [
+        "Flat cotton swatch support",
+        "Pigment-printed figures with exact outlines",
+        "Fine weave visible between symbols",
+        "A narrow selvedge and fold-free task region",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches"
+      ],
+      "protected_state": [
+        "Work out the repeating colour pattern shown by the four filled squares in a row and fill the empty fifth square with the colour that continues it.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 512x512, 30 fps, 120 frames, top-down flat diagram with no gravity involved. Frames 0-59 hold: slots 1-4 show their coloured squares with black strokes, slot 5 is an empty light-grey outline on the white ground. At frame 60, in a single frame, slot 5 becomes a filled square of the predicted colour with a black stroke identical to the other four, covering the grey outline exactly (same footprint). Frames 60-119 hold. Nothing moves, nothing else changes, and all five samples switch at the same frame 60 (measured on 00000 and 00003; the contact sheet agrees for all five)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_cell",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled colour square in slots 1-4 (the given sequence), 80x80 px including its black stroke, on one horizontal row y 216-296, slot pitch 100 px (x0 = 16, 116, 216, 316); unchanged for all 120 frames",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_answer_cell",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: fill of slot 5 (x 416-496): absent (white) in frames 0-59, then a solid square of the predicted colour from frame 60 to the end, appearing in one frame with no fade or motion",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_cell_stroke",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: 2 px near-black square outline around every filled square; four are static from frame 0, the fifth appears at frame 60 together with the answer fill",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_empty_slot_stroke",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: 3 px light-grey square outline of the vacant fifth slot, white interior identical to the background; marks where the answer goes; its pixels are overwritten by the answer's black stroke and fill at frame 60",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white canvas (252,252,252), about 89.6% of the frame; also the interior of the empty fifth slot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 2,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        },
+        {
+          "index": 3,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        },
+        {
+          "index": 4,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-51.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Generic colour+connectivity recovery covers this family: static layers = 4 fills + 4 black strokes; tracks = the grey empty-slot outline (f0-59, vanish at f60), the fifth fill (appear f60) and the fifth black stroke (appear f60). Three details: (1) absorb the 1 px dark hue-tinted fringe between each fill and its stroke into the stroke, so it does not become thin unbound ring layers that fall back to decal_paint; (2) tolerate h264 flicker (per-pixel L1 up to ~42 at edges around the f11 keyframe) so it spawns no tracks; (3) record the f60 appear event for the fifth fill and stroke as one group. Binding: the answer fill has the same RGB as one of the sequence squares, so compile_plans must bind it by role (track born at f60 in slot 5) and not by colour; a colour-only bind would attach it to e_seq_cell and render the answer from frame 0."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "fabric_patch",
+        "material_category": "printed textile swatches",
+        "construction": [
+          "Flat cotton swatch support",
+          "Pigment-printed figures with exact outlines",
+          "Fine weave visible between symbols",
+          "A narrow selvedge and fold-free task region"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 2,
+      "key": "g51_control",
+      "title": "Bench control-panel calibration",
+      "subject_category": "electronic control-panel modules",
+      "environment": "electronics",
+      "task_fit": "Continue a colour-repeat proof using the same physical sample or printed proof system. This sibling uses electronic control-panel modules. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Work out the repeating colour pattern shown by the four filled squares in a row and fill the empty fifth square with the colour that continues it.",
+      "object_details": [
+        "Soldermask face and fibreglass edge",
+        "Small contained metal pads",
+        "Machined or printed exact task legends",
+        "Perimeter connector details kept outside diagnostic regions",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "Work out the repeating colour pattern shown by the four filled squares in a row and fill the empty fifth square with the colour that continues it.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 512x512, 30 fps, 120 frames, top-down flat diagram with no gravity involved. Frames 0-59 hold: slots 1-4 show their coloured squares with black strokes, slot 5 is an empty light-grey outline on the white ground. At frame 60, in a single frame, slot 5 becomes a filled square of the predicted colour with a black stroke identical to the other four, covering the grey outline exactly (same footprint). Frames 60-119 hold. Nothing moves, nothing else changes, and all five samples switch at the same frame 60 (measured on 00000 and 00003; the contact sheet agrees for all five)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_cell",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled colour square in slots 1-4 (the given sequence), 80x80 px including its black stroke, on one horizontal row y 216-296, slot pitch 100 px (x0 = 16, 116, 216, 316); unchanged for all 120 frames",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_answer_cell",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: fill of slot 5 (x 416-496): absent (white) in frames 0-59, then a solid square of the predicted colour from frame 60 to the end, appearing in one frame with no fade or motion",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_cell_stroke",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: 2 px near-black square outline around every filled square; four are static from frame 0, the fifth appears at frame 60 together with the answer fill",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_empty_slot_stroke",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: 3 px light-grey square outline of the vacant fifth slot, white interior identical to the background; marks where the answer goes; its pixels are overwritten by the answer's black stroke and fill at frame 60",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white canvas (252,252,252), about 89.6% of the frame; also the interior of the empty fifth slot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 1,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        },
+        {
+          "index": 4,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-51.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Generic colour+connectivity recovery covers this family: static layers = 4 fills + 4 black strokes; tracks = the grey empty-slot outline (f0-59, vanish at f60), the fifth fill (appear f60) and the fifth black stroke (appear f60). Three details: (1) absorb the 1 px dark hue-tinted fringe between each fill and its stroke into the stroke, so it does not become thin unbound ring layers that fall back to decal_paint; (2) tolerate h264 flicker (per-pixel L1 up to ~42 at edges around the f11 keyframe) so it spawns no tracks; (3) record the f60 appear event for the fifth fill and stroke as one group. Binding: the answer fill has the same RGB as one of the sequence squares, so compile_plans must bind it by role (track born at f60 in slot 5) and not by colour; a colour-only bind would attach it to e_seq_cell and render the answer from frame 0."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "circuit_plate",
+        "material_category": "electronic control-panel modules",
+        "construction": [
+          "Soldermask face and fibreglass edge",
+          "Small contained metal pads",
+          "Machined or printed exact task legends",
+          "Perimeter connector details kept outside diagnostic regions"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 3,
+      "key": "g51_proofs",
+      "title": "Printmaker's registration proof",
+      "subject_category": "ink proofs on printmaking paper",
+      "environment": "printmaking",
+      "task_fit": "Continue a colour-repeat proof using the same physical sample or printed proof system. This sibling uses ink proofs on printmaking paper. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Work out the repeating colour pattern shown by the four filled squares in a row and fill the empty fifth square with the colour that continues it.",
+      "object_details": [
+        "Real cotton paper supported on the proofing bed",
+        "Separate saturated ink impressions",
+        "Fine dry ink grain away from diagnostic strokes",
+        "All edges and text retain their exact source mask",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "squeegee",
+        "ink_tin",
+        "cloth",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "Work out the repeating colour pattern shown by the four filled squares in a row and fill the empty fifth square with the colour that continues it.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 512x512, 30 fps, 120 frames, top-down flat diagram with no gravity involved. Frames 0-59 hold: slots 1-4 show their coloured squares with black strokes, slot 5 is an empty light-grey outline on the white ground. At frame 60, in a single frame, slot 5 becomes a filled square of the predicted colour with a black stroke identical to the other four, covering the grey outline exactly (same footprint). Frames 60-119 hold. Nothing moves, nothing else changes, and all five samples switch at the same frame 60 (measured on 00000 and 00003; the contact sheet agrees for all five)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_cell",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled colour square in slots 1-4 (the given sequence), 80x80 px including its black stroke, on one horizontal row y 216-296, slot pitch 100 px (x0 = 16, 116, 216, 316); unchanged for all 120 frames",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_answer_cell",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: fill of slot 5 (x 416-496): absent (white) in frames 0-59, then a solid square of the predicted colour from frame 60 to the end, appearing in one frame with no fade or motion",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_cell_stroke",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: 2 px near-black square outline around every filled square; four are static from frame 0, the fifth appears at frame 60 together with the answer fill",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_empty_slot_stroke",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: 3 px light-grey square outline of the vacant fifth slot, white interior identical to the background; marks where the answer goes; its pixels are overwritten by the answer's black stroke and fill at frame 60",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white canvas (252,252,252), about 89.6% of the frame; also the interior of the empty fifth slot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 1,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-51.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Generic colour+connectivity recovery covers this family: static layers = 4 fills + 4 black strokes; tracks = the grey empty-slot outline (f0-59, vanish at f60), the fifth fill (appear f60) and the fifth black stroke (appear f60). Three details: (1) absorb the 1 px dark hue-tinted fringe between each fill and its stroke into the stroke, so it does not become thin unbound ring layers that fall back to decal_paint; (2) tolerate h264 flicker (per-pixel L1 up to ~42 at edges around the f11 keyframe) so it spawns no tracks; (3) record the f60 appear event for the fifth fill and stroke as one group. Binding: the answer fill has the same RGB as one of the sequence squares, so compile_plans must bind it by role (track born at f60 in slot 5) and not by colour; a colour-only bind would attach it to e_seq_cell and render the answer from frame 0."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "label_card",
+        "material_category": "ink proofs on printmaking paper",
+        "construction": [
+          "Real cotton paper supported on the proofing bed",
+          "Separate saturated ink impressions",
+          "Fine dry ink grain away from diagnostic strokes",
+          "All edges and text retain their exact source mask"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 4,
+      "key": "g51_leather_stamp",
+      "title": "Book-cover embossing proof",
+      "subject_category": "embossed leather samples",
+      "environment": "bookshop",
+      "task_fit": "Continue a colour-repeat proof using the same physical sample or printed proof system. This sibling uses embossed leather samples. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Work out the repeating colour pattern shown by the four filled squares in a row and fill the empty fifth square with the colour that continues it.",
+      "object_details": [
+        "Grained leather panel",
+        "Shallow debossed source symbols",
+        "Coloured infill only when the source uses colour",
+        "Burnished edge and flat pressed backing",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Work out the repeating colour pattern shown by the four filled squares in a row and fill the empty fifth square with the colour that continues it.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 512x512, 30 fps, 120 frames, top-down flat diagram with no gravity involved. Frames 0-59 hold: slots 1-4 show their coloured squares with black strokes, slot 5 is an empty light-grey outline on the white ground. At frame 60, in a single frame, slot 5 becomes a filled square of the predicted colour with a black stroke identical to the other four, covering the grey outline exactly (same footprint). Frames 60-119 hold. Nothing moves, nothing else changes, and all five samples switch at the same frame 60 (measured on 00000 and 00003; the contact sheet agrees for all five)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_cell",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled colour square in slots 1-4 (the given sequence), 80x80 px including its black stroke, on one horizontal row y 216-296, slot pitch 100 px (x0 = 16, 116, 216, 316); unchanged for all 120 frames",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_answer_cell",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: fill of slot 5 (x 416-496): absent (white) in frames 0-59, then a solid square of the predicted colour from frame 60 to the end, appearing in one frame with no fade or motion",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_cell_stroke",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: 2 px near-black square outline around every filled square; four are static from frame 0, the fifth appears at frame 60 together with the answer fill",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_empty_slot_stroke",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: 3 px light-grey square outline of the vacant fifth slot, white interior identical to the background; marks where the answer goes; its pixels are overwritten by the answer's black stroke and fill at frame 60",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white canvas (252,252,252), about 89.6% of the frame; also the interior of the empty fifth slot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 1,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        },
+        {
+          "index": 3,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-51.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Generic colour+connectivity recovery covers this family: static layers = 4 fills + 4 black strokes; tracks = the grey empty-slot outline (f0-59, vanish at f60), the fifth fill (appear f60) and the fifth black stroke (appear f60). Three details: (1) absorb the 1 px dark hue-tinted fringe between each fill and its stroke into the stroke, so it does not become thin unbound ring layers that fall back to decal_paint; (2) tolerate h264 flicker (per-pixel L1 up to ~42 at edges around the f11 keyframe) so it spawns no tracks; (3) record the f60 appear event for the fifth fill and stroke as one group. Binding: the answer fill has the same RGB as one of the sequence squares, so compile_plans must bind it by role (track born at f60 in slot 5) and not by colour; a colour-only bind would attach it to e_seq_cell and render the answer from frame 0."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "leather_patch",
+        "material_category": "embossed leather samples",
+        "construction": [
+          "Grained leather panel",
+          "Shallow debossed source symbols",
+          "Coloured infill only when the source uses colour",
+          "Burnished edge and flat pressed backing"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    }
+  ]
+}

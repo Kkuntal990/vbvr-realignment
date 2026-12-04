@@ -1,0 +1,159 @@
+{
+  "stage": "hold",
+  "first_n": 1,
+  "middle_n": 1,
+  "last_n": 1,
+  "video_n": 0,
+  "quality_profile": "o37_physical_v1",
+  "updated_at": 1791023251.425355,
+  "first": "G-219/00000/calls/first-01/image.png",
+  "first_feedback": "",
+  "last_feedback": "",
+  "endpoint": {
+    "first_suitable": true,
+    "problems": [],
+    "first_repair": "",
+    "duration_s": 5,
+    "physical_actions": [
+      "A hand holding a thin red plastic hoop enters the frame.",
+      "The hand lowers the red hoop perfectly over the green square coaster in the upper-left quadrant.",
+      "The hand releases the hoop so it lies flat on the table, encircling the coaster without touching it.",
+      "The hand completely withdraws from the frame."
+    ],
+    "identity_ledger": [
+      {
+        "id": "green_square_coaster",
+        "appearance": "solid green ceramic square coaster",
+        "first_location": "upper-left quadrant",
+        "last_location": "upper-left quadrant, exactly where it started",
+        "size_invariant": "rigid ceramic",
+        "operation": "remains stationary, becomes circled"
+      },
+      {
+        "id": "brown_triangular_coaster",
+        "appearance": "brown wooden triangular coaster",
+        "first_location": "upper-right quadrant",
+        "last_location": "upper-right quadrant",
+        "size_invariant": "rigid wood",
+        "operation": "remains stationary"
+      },
+      {
+        "id": "cyan_square_coaster",
+        "appearance": "solid cyan ceramic square coaster",
+        "first_location": "lower-right quadrant",
+        "last_location": "lower-right quadrant",
+        "size_invariant": "rigid ceramic",
+        "operation": "remains stationary"
+      },
+      {
+        "id": "pale_green_round_coaster",
+        "appearance": "pale green ceramic round coaster",
+        "first_location": "bottom-right corner area",
+        "last_location": "bottom-right corner area",
+        "size_invariant": "rigid ceramic",
+        "operation": "remains stationary"
+      },
+      {
+        "id": "red_hoop",
+        "appearance": "thin red plastic bangle or hoop",
+        "first_location": "out of frame",
+        "last_location": "lying flat on the counter, surrounding the green square coaster",
+        "size_invariant": "rigid plastic ring",
+        "operation": "placed onto the table"
+      }
+    ],
+    "last_photo_prompt": "Edit Image1 into the final moment of this same photograph. A thin red plastic hoop is resting flat on the wooden counter, perfectly encircling the green square ceramic coaster in the upper-left quadrant. The hoop should be slightly larger than the square, leaving a small, even gap around its edges. All other objects—the brown triangular coaster, the cyan square coaster, the pale green round coaster, the coffee grinder, and the succulent—must remain exactly in their original positions and maintain their original lighting and shadows. The counter is clean, and no hands are visible in the final frame."
+  },
+  "duration_s": 5,
+  "last": "G-219/00000/calls/last-01/image.png",
+  "last_based_on_first": 1,
+  "frame_gate": {
+    "review": "G-219/00000/calls/pair-01-01",
+    "first_sha256": "8f92a583b8194dd0d553ea76465f2e3b51bb832ad70da557237c58180f6f01e9",
+    "last_sha256": "69f38533016be3b2d2515050244e598659bee8e11aa771ee15c53be8f7f28e8a",
+    "size_review": "G-219/00000/calls/size-01-01",
+    "middle_sha256": "4f8527d6870e7c4353d204c34df2cc2ffcb847c01f6ac1664324bec198709995",
+    "triplet_review": "G-219/00000/calls/triplet-01-01-01-review"
+  },
+  "middle_plan": {
+    "midpoint_time_ms": 2500,
+    "source_time_ms": 2000,
+    "checkpoint": "A supported red ring is being lowered around the upper-left square without disturbing any of the four objects.",
+    "source_evidence": "At 2 seconds in the abstract animation, the red circle is actively expanding around the upper-left square, which translates physically to a rigid hoop being lowered closer to the object.",
+    "before_checkpoint": [
+      "A hand holding a thin red plastic hoop enters the frame.",
+      "The hand positions the red hoop above the green square coaster in the upper-left quadrant."
+    ],
+    "after_checkpoint": [
+      "The hand lowers the hoop the rest of the way.",
+      "The hand releases the hoop so it lies flat on the table, encircling the green square coaster.",
+      "The hand withdraws from the frame completely."
+    ],
+    "static_landmarks": [
+      "wooden table surface",
+      "coffee grinder in the top left corner",
+      "potted succulent in the bottom left"
+    ],
+    "objects": [
+      {
+        "id": "green_square_coaster",
+        "appearance": "solid green ceramic square coaster",
+        "first_state": "resting flat on the table in the upper-left quadrant",
+        "middle_state": "resting flat on the table in the upper-left quadrant, directly beneath the hovering red hoop",
+        "last_state": "resting flat on the table in the upper-left quadrant, encircled by the red hoop",
+        "size_invariant": "rigid ceramic",
+        "support_at_middle": "supported by the table"
+      },
+      {
+        "id": "brown_triangular_coaster",
+        "appearance": "brown wooden triangular coaster",
+        "first_state": "resting flat in the upper-right quadrant",
+        "middle_state": "resting flat in the upper-right quadrant",
+        "last_state": "resting flat in the upper-right quadrant",
+        "size_invariant": "rigid wood",
+        "support_at_middle": "supported by the table"
+      },
+      {
+        "id": "cyan_square_coaster",
+        "appearance": "solid cyan ceramic square coaster",
+        "first_state": "resting flat in the lower-right quadrant",
+        "middle_state": "resting flat in the lower-right quadrant",
+        "last_state": "resting flat in the lower-right quadrant",
+        "size_invariant": "rigid ceramic",
+        "support_at_middle": "supported by the table"
+      },
+      {
+        "id": "pale_green_round_coaster",
+        "appearance": "pale green ceramic round coaster",
+        "first_state": "resting flat in the bottom-right corner area",
+        "middle_state": "resting flat in the bottom-right corner area",
+        "last_state": "resting flat in the bottom-right corner area",
+        "size_invariant": "rigid ceramic",
+        "support_at_middle": "supported by the table"
+      },
+      {
+        "id": "red_hoop",
+        "appearance": "thin red plastic hoop",
+        "first_state": "absent from the frame",
+        "middle_state": "held horizontally, hovering a few inches above the green square coaster",
+        "last_state": "lying flat on the table, encircling the green square coaster",
+        "size_invariant": "rigid plastic ring",
+        "support_at_middle": "supported by a hand"
+      },
+      {
+        "id": "hand",
+        "appearance": "human hand",
+        "first_state": "absent from the frame",
+        "middle_state": "visible entering from the top left, gripping the edge of the red hoop",
+        "last_state": "absent from the frame",
+        "size_invariant": "human hand",
+        "support_at_middle": "attached to an arm out of frame"
+      }
+    ],
+    "middle_photo_prompt": "Edit Image1 into an intermediate moment of the same continuous photographic scene. A person's hand, entering the frame from the top left, is visible holding a thin red plastic hoop horizontally. The hand is midway through lowering the hoop, holding it suspended a few inches directly above the green square coaster in the upper-left quadrant. The hovering hoop casts a soft shadow on the wooden table and the green coaster below. The green square coaster, brown triangular coaster, cyan square coaster, pale green round coaster, coffee grinder, and potted succulent must all remain exactly in their original positions and maintain their original lighting. The background counter remains clean and unchanged, maintaining the exact same camera angle as Image1."
+  },
+  "middle_feedback": "",
+  "middle": "G-219/00000/calls/middle-01/image.png",
+  "held_stage": "independent_frame_review",
+  "reason": "Runner error; inspect runner.log"
+}

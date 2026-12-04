@@ -1,0 +1,580 @@
+{
+  "family": "G-18",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g18_vacuum",
+      "title": "Museum after-hours floor pass",
+      "subject_category": "robot vacuum cleaners",
+      "environment": "museum_archive",
+      "task_fit": "Demonstrate a shortest orthogonal route between marked service positions. This sibling uses robot vacuum cleaners. Required source relation: Move the circular agent cell by cell (4-neighbour) from its coloured start square to the coloured end square along a shortest path on a 10x10 grid.",
+      "object_details": [
+        "Distinct bumper ring",
+        "Low domed housing",
+        "Recessed lid and sensor puck",
+        "Wheels and contact plane kept below the protected top silhouette",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "Move the circular agent cell by cell (4-neighbour) from its coloured start square to the coloured end square along a shortest path on a 10x10 grid.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the agent moves, gliding one cell at a time in axis-aligned steps from the start cell to the end cell along a shortest path (13-45 frames), then rests there."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_grid",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: black 10x10 grid lines on near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_start",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled start cell, colour varies (green/purple/red/yellow)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_end",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled end cell, colour varies (pink/red/blue)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_agent",
+          "actor": "proc:robot_vacuum",
+          "role": "solid",
+          "details": [
+            "Source element: disc agent about 0.65 cell wide, colour varies (purple/pink/orange)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct bumper ring",
+            "Low domed housing"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 2,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "air-hockey pucks",
+          "environment": "air_hockey"
+        },
+        {
+          "index": 4,
+          "category": "precision calibration balls",
+          "environment": "bearing_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-18.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One hue can be a start, end or agent in different samples, so bind by shape and role."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g18_gantry",
+      "title": "Greenhouse carrier route",
+      "subject_category": "round pot-spacing carriers",
+      "environment": "greenhouse",
+      "task_fit": "Demonstrate a shortest orthogonal route between marked service positions. This sibling uses round pot-spacing carriers. Required source relation: Move the circular agent cell by cell (4-neighbour) from its coloured start square to the coloured end square along a shortest path on a 10x10 grid.",
+      "object_details": [
+        "Low circular carrier body",
+        "Separate bumper and load deck",
+        "Small protected status lens",
+        "No leaves or carried load masking cell occupancy",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "watering_can",
+        "seed_packets",
+        "trowel",
+        "plant_pot"
+      ],
+      "protected_state": [
+        "Move the circular agent cell by cell (4-neighbour) from its coloured start square to the coloured end square along a shortest path on a 10x10 grid.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the agent moves, gliding one cell at a time in axis-aligned steps from the start cell to the end cell along a shortest path (13-45 frames), then rests there."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_grid",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: black 10x10 grid lines on near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_start",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled start cell, colour varies (green/purple/red/yellow)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_end",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled end cell, colour varies (pink/red/blue)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_agent",
+          "actor": "proc:robot_vacuum",
+          "role": "solid",
+          "details": [
+            "Source element: disc agent about 0.65 cell wide, colour varies (purple/pink/orange)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Low circular carrier body",
+            "Separate bumper and load deck"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "robot vacuum cleaners",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 2,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "air-hockey pucks",
+          "environment": "air_hockey"
+        },
+        {
+          "index": 4,
+          "category": "precision calibration balls",
+          "environment": "bearing_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-18.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One hue can be a start, end or agent in different samples, so bind by shape and role."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g18_pawn",
+      "title": "Bookshop game-table demonstration",
+      "subject_category": "magnetic tabletop game pieces",
+      "environment": "bookshop",
+      "task_fit": "Demonstrate a shortest orthogonal route between marked service positions. This sibling uses magnetic tabletop game pieces. Required source relation: Move the circular agent cell by cell (4-neighbour) from its coloured start square to the coloured end square along a shortest path on a 10x10 grid.",
+      "object_details": [
+        "Turned wooden playing disc",
+        "Flat felt contact face",
+        "Shallow inset colour-bearing top",
+        "Movement presented as a magnetically actuated tabletop demonstration",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Move the circular agent cell by cell (4-neighbour) from its coloured start square to the coloured end square along a shortest path on a 10x10 grid.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the agent moves, gliding one cell at a time in axis-aligned steps from the start cell to the end cell along a shortest path (13-45 frames), then rests there."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_grid",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: black 10x10 grid lines on near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_start",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled start cell, colour varies (green/purple/red/yellow)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_end",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled end cell, colour varies (pink/red/blue)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_agent",
+          "actor": "proc:wooden_disc",
+          "role": "solid",
+          "details": [
+            "Source element: disc agent about 0.65 cell wide, colour varies (purple/pink/orange)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Turned wooden playing disc",
+            "Flat felt contact face"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "robot vacuum cleaners",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 1,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 3,
+          "category": "air-hockey pucks",
+          "environment": "air_hockey"
+        },
+        {
+          "index": 4,
+          "category": "precision calibration balls",
+          "environment": "bearing_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-18.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One hue can be a start, end or agent in different samples, so bind by shape and role."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g18_hockey",
+      "title": "Air-hockey rebound test",
+      "subject_category": "air-hockey pucks",
+      "environment": "air_hockey",
+      "task_fit": "Demonstrate a shortest orthogonal route between marked service positions. This sibling uses air-hockey pucks. Required source relation: Move the circular agent cell by cell (4-neighbour) from its coloured start square to the coloured end square along a shortest path on a 10x10 grid.",
+      "object_details": [
+        "Low rigid puck with a flat base",
+        "Moulded concentric sidewall",
+        "Smooth coloured face",
+        "A continuous contact shadow over the perforated bed",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "hockey_mallet",
+        "scoreboard",
+        "sports_ball",
+        "cloth"
+      ],
+      "protected_state": [
+        "Move the circular agent cell by cell (4-neighbour) from its coloured start square to the coloured end square along a shortest path on a 10x10 grid.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the agent moves, gliding one cell at a time in axis-aligned steps from the start cell to the end cell along a shortest path (13-45 frames), then rests there."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_grid",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: black 10x10 grid lines on near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_start",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled start cell, colour varies (green/purple/red/yellow)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_end",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled end cell, colour varies (pink/red/blue)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_agent",
+          "actor": "proc:hockey_puck",
+          "role": "solid",
+          "details": [
+            "Source element: disc agent about 0.65 cell wide, colour varies (purple/pink/orange)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Low rigid puck with a flat base",
+            "Moulded concentric sidewall"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "robot vacuum cleaners",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 1,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 2,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "precision calibration balls",
+          "environment": "bearing_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-18.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One hue can be a start, end or agent in different samples, so bind by shape and role."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g18_steel_ball",
+      "title": "Bearing-motion inspection",
+      "subject_category": "precision calibration balls",
+      "environment": "bearing_inspection",
+      "task_fit": "Demonstrate a shortest orthogonal route between marked service positions. This sibling uses precision calibration balls. Required source relation: Move the circular agent cell by cell (4-neighbour) from its coloured start square to the coloured end square along a shortest path on a 10x10 grid.",
+      "object_details": [
+        "Continuous spherical silhouette",
+        "Hard polished body with satin identity coating if required",
+        "A readable contact highlight and shadow",
+        "No axis-dependent decoration that invents rotation evidence",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "bearing_cage",
+        "parts_tray",
+        "cloth"
+      ],
+      "protected_state": [
+        "Move the circular agent cell by cell (4-neighbour) from its coloured start square to the coloured end square along a shortest path on a 10x10 grid.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the agent moves, gliding one cell at a time in axis-aligned steps from the start cell to the end cell along a shortest path (13-45 frames), then rests there."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_grid",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: black 10x10 grid lines on near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_start",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled start cell, colour varies (green/purple/red/yellow)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_end",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled end cell, colour varies (pink/red/blue)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_agent",
+          "actor": "proc:plain_ball",
+          "role": "solid",
+          "details": [
+            "Source element: disc agent about 0.65 cell wide, colour varies (purple/pink/orange)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Continuous spherical silhouette",
+            "Hard polished body with satin identity coating if required"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "robot vacuum cleaners",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 1,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 2,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "air-hockey pucks",
+          "environment": "air_hockey"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-18.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One hue can be a start, end or agent in different samples, so bind by shape and role."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

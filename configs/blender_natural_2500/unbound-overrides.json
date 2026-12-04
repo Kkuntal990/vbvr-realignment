@@ -1,0 +1,3285 @@
+{
+  "schema": "blender-natural-2500-unbound-overrides/v1",
+  "review_method": "All 66 maximum-area representative source frames and crops were visually inspected; source card element descriptions and native layer time ranges were also checked. This is a binding diagnosis, not a renderer or whole-video semantic signoff. Additional G16/00000/t1 grid-junction codec pixels inspected in full source frame and enlarged crop; retained as ink. Additional 47 actor-refusal layers were visually inspected in full source frames and enlarged clean/mask-highlighted crops: G24(5), G31(1), O15(1), O21(29), O34(7), O47(4). They are subordinate object/card/line boundaries or numeral fragments, preserved as measured ink; no layer was dropped and no shape-acceptance threshold was lowered. Nine additional full-inventory preflight fragments (eight G13 grid-junction fringes and one G147 selection-ring boundary fragment) were visually inspected and preserved as exact source ink. Forty source-frame crops inspected for O62 scale/gravity labels, three red-ball border fragments, and O54 sample1 percentage-label fringe. Classified as exact ink; all pixels retained.",
+  "matching_rule": "Require exact family/sample/layer plus both source_video_sha256 and canonical layer_sha256 (json.dumps(layer,sort_keys=True,separators=(comma,colon))). Mismatching states require reinspection.",
+  "actions": {
+    "bind_element": "Use the named design element mapping, preserving recovered layer geometry, colour trajectory, timing and visibility; do not fuse distinct cells or duplicate a physical parent.",
+    "preserve_ink": "Explicitly classify as subordinate ink/surface feature and keep the measured animated mark; do not silently drop it and do not build an extra independent task solid."
+  },
+  "summary": {
+    "reviewed_layers": 162,
+    "samples": 52,
+    "actions": {
+      "bind_element": 49,
+      "preserve_ink": 113
+    },
+    "superseded_complete_circle_recovery": 1
+  },
+  "entries": [
+    {
+      "family": "G-194",
+      "sample": "00002",
+      "layer": "t135",
+      "action": "bind_element",
+      "classification": "task-bearing inner circle body",
+      "reason": "The blue 232px-radius inner ring is centred at (512,512) in frame36; it is a recovered task object, not background or a new annotation.",
+      "source_video_sha256": "cf57399e33f55f3c5cef1f64212eabc5e9fb9d810f473898b7e2e58868c48817",
+      "layer_sha256": "276ca22adce90412c730261729367182943e2b3644a4723179ed6962f6fc515f",
+      "evidence": {
+        "state_path": "/outputs/blender-natural-2500-20260917/state/G-194/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/G-194_construct_concentric_ring_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 36,
+        "birth": 27,
+        "death": 39,
+        "rgb": [
+          99,
+          99,
+          252
+        ],
+        "shape_class": "ring",
+        "area": 11454,
+        "bbox": [
+          276,
+          276,
+          748,
+          748
+        ],
+        "bbox_fill": 0.051196,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/G-194_00002_t135.png"
+      },
+      "element": "e_ring_inner"
+    },
+    {
+      "family": "O-12",
+      "sample": "00000",
+      "layer": "t2",
+      "action": "bind_element",
+      "classification": "answer body at intermediate recolour",
+      "reason": "Bottom-middle answer is at its source query location and changes hue during the colour step. Palette matching omitted the intermediate hue; preserve this entire animated mask.",
+      "source_video_sha256": "23f5c58ce995ff38f404378329c17e23ef0cb0351f21e2fc1bdeb58cbd5d4fd8",
+      "layer_sha256": "34a6136a70b2bcb8bb3d01a1d565a90db7b4c02a5338bb1573d0d9ba4eaebbbd",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-12/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-12_shape_color_then_scale_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 30,
+        "birth": 24,
+        "death": 40,
+        "rgb": [
+          124,
+          71,
+          7
+        ],
+        "shape_class": "square",
+        "area": 4867,
+        "bbox": [
+          328,
+          217,
+          424,
+          315
+        ],
+        "bbox_fill": 0.506821,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-12_00000_t2.png"
+      },
+      "element": "e_ans_recol"
+    },
+    {
+      "family": "O-12",
+      "sample": "00002",
+      "layer": "t3",
+      "action": "bind_element",
+      "classification": "answer body at intermediate recolour",
+      "reason": "Bottom-middle answer is at its source query location and changes hue during the colour step. Palette matching omitted the intermediate hue; preserve this entire animated mask.",
+      "source_video_sha256": "e805913951534a17608a6154795f3e91d7a0cbc7ccda228d359968b94a4afc7b",
+      "layer_sha256": "c17ad4512c2bb0fcd72f8113c89af4f63eb1a554eb52d72ddd91aa776e5b058c",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-12/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-12_shape_color_then_scale_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 32,
+        "birth": 24,
+        "death": 39,
+        "rgb": [
+          25,
+          170,
+          85
+        ],
+        "shape_class": "polygon",
+        "area": 1256,
+        "bbox": [
+          355,
+          247,
+          397,
+          284
+        ],
+        "bbox_fill": 0.768666,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-12_00002_t3.png"
+      },
+      "element": "e_ans_recol"
+    },
+    {
+      "family": "O-12",
+      "sample": "00004",
+      "layer": "t0",
+      "action": "bind_element",
+      "classification": "answer body at intermediate recolour",
+      "reason": "Bottom-middle answer is at its source query location and changes hue during the colour step. Palette matching omitted the intermediate hue; preserve this entire animated mask.",
+      "source_video_sha256": "87840f2ea70c16e8e7977adc1c66ab04cf3a33112778e8a29e64239f7c4f130f",
+      "layer_sha256": "e6b11a05910bf59402793dd86f8e07f3264278c5019f4a204b5d04f5c65056ee",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-12/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-12_shape_color_then_scale_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 23,
+        "birth": 20,
+        "death": 33,
+        "rgb": [
+          217,
+          19,
+          56
+        ],
+        "shape_class": "region",
+        "area": 4024,
+        "bbox": [
+          326,
+          216,
+          426,
+          316
+        ],
+        "bbox_fill": 0.394471,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-12_00004_t0.png"
+      },
+      "element": "e_ans_recol"
+    },
+    {
+      "family": "O-33",
+      "sample": "00002",
+      "layer": "t203",
+      "action": "bind_element",
+      "classification": "counting highlight ring",
+      "reason": "Yellow ring surrounds the currently counted disc; source card explicitly describes this counting halo. It is a meaningful annotation.",
+      "source_video_sha256": "9461e905d59c03d8a17fec3d73476c7ece87b138d2167bbc6f7e407ddc80318d",
+      "layer_sha256": "7f4c68009b02874a511792320308e97cb47fc4d458cbed7e72ec943b7d09a3d3",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-33/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-33_counting_object_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 60,
+        "birth": 55,
+        "death": 64,
+        "rgb": [
+          252,
+          254,
+          2
+        ],
+        "shape_class": "ring",
+        "area": 801,
+        "bbox": [
+          270,
+          346,
+          335,
+          411
+        ],
+        "bbox_fill": 0.183884,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-33_00002_t203.png"
+      },
+      "element": "e_highlight"
+    },
+    {
+      "family": "O-38",
+      "sample": "00001",
+      "layer": "t27",
+      "action": "bind_element",
+      "classification": "minority object during fade",
+      "reason": "Light pink or yellow filled region is a source minority-colour object fading into the near-white background. Preserve timing and mask, including occluded portions.",
+      "source_video_sha256": "9fa95b5fc7ce35e6895d73ecf67f9cf1e34d50534608befc723057910c1953a8",
+      "layer_sha256": "b4e603f780d5ebc369436603a9d5ece984542601ff1bef4f74327794a0fd3d82",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-38/00001/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-38_majority_color_data-generator/00001/ground_truth.mp4",
+        "representative_frame": 20,
+        "birth": 15,
+        "death": 25,
+        "rgb": [
+          253,
+          221,
+          225
+        ],
+        "shape_class": "square",
+        "area": 1231,
+        "bbox": [
+          395,
+          84,
+          430,
+          120
+        ],
+        "bbox_fill": 0.924174,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-38_00001_t27.png"
+      },
+      "element": "e_shape_faded"
+    },
+    {
+      "family": "O-38",
+      "sample": "00001",
+      "layer": "t29",
+      "action": "bind_element",
+      "classification": "minority object during fade",
+      "reason": "Light pink or yellow filled region is a source minority-colour object fading into the near-white background. Preserve timing and mask, including occluded portions.",
+      "source_video_sha256": "9fa95b5fc7ce35e6895d73ecf67f9cf1e34d50534608befc723057910c1953a8",
+      "layer_sha256": "288ef3d1cfae2993def916ee9e9775266caed2e02f51f0c289e46a1ea1111297",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-38/00001/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-38_majority_color_data-generator/00001/ground_truth.mp4",
+        "representative_frame": 22,
+        "birth": 15,
+        "death": 25,
+        "rgb": [
+          253,
+          221,
+          225
+        ],
+        "shape_class": "rect",
+        "area": 1746,
+        "bbox": [
+          437,
+          208,
+          471,
+          260
+        ],
+        "bbox_fill": 0.94124,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-38_00001_t29.png"
+      },
+      "element": "e_shape_faded"
+    },
+    {
+      "family": "O-38",
+      "sample": "00001",
+      "layer": "t32",
+      "action": "bind_element",
+      "classification": "minority object during fade",
+      "reason": "Light pink or yellow filled region is a source minority-colour object fading into the near-white background. Preserve timing and mask, including occluded portions.",
+      "source_video_sha256": "9fa95b5fc7ce35e6895d73ecf67f9cf1e34d50534608befc723057910c1953a8",
+      "layer_sha256": "7617371040438bdb570490ac7195285d0a6dbc2d82ba6b7e4b33a71ee2097895",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-38/00001/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-38_majority_color_data-generator/00001/ground_truth.mp4",
+        "representative_frame": 22,
+        "birth": 15,
+        "death": 26,
+        "rgb": [
+          251,
+          251,
+          146
+        ],
+        "shape_class": "region",
+        "area": 3278,
+        "bbox": [
+          436,
+          313,
+          508,
+          387
+        ],
+        "bbox_fill": 0.598721,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-38_00001_t32.png"
+      },
+      "element": "e_shape_faded"
+    },
+    {
+      "family": "O-38",
+      "sample": "00004",
+      "layer": "t7",
+      "action": "preserve_ink",
+      "classification": "minority ellipse outline",
+      "reason": "Thin black contour around the pink ellipse. It is subordinate edge ink of the same fading object, not an independent solid.",
+      "source_video_sha256": "f83e0f08eeac729707ae55542f5c7674005b387c6146f510bd2ccbc2b41865b1",
+      "layer_sha256": "f2e7166d24065dc5623c12536922a155cc18516c1dc9404d037d0f75f0326f01",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-38/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-38_majority_color_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 20,
+        "rgb": [
+          4,
+          4,
+          4
+        ],
+        "shape_class": "ring",
+        "area": 408,
+        "bbox": [
+          372,
+          94,
+          452,
+          150
+        ],
+        "bbox_fill": 0.088369,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-38_00004_t7.png"
+      },
+      "semantic_parent": "e_shape_faded"
+    },
+    {
+      "family": "O-38",
+      "sample": "00004",
+      "layer": "t23",
+      "action": "bind_element",
+      "classification": "minority object during fade",
+      "reason": "Light pink or yellow filled region is a source minority-colour object fading into the near-white background. Preserve timing and mask, including occluded portions.",
+      "source_video_sha256": "f83e0f08eeac729707ae55542f5c7674005b387c6146f510bd2ccbc2b41865b1",
+      "layer_sha256": "0d32574f00b91355ea99016bf67c90b9cef390fd5e9e9b38a0c74463b0966faf",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-38/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-38_majority_color_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 20,
+        "birth": 14,
+        "death": 26,
+        "rgb": [
+          253,
+          222,
+          225
+        ],
+        "shape_class": "polygon",
+        "area": 3299,
+        "bbox": [
+          373,
+          95,
+          451,
+          149
+        ],
+        "bbox_fill": 0.759264,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-38_00004_t23.png"
+      },
+      "element": "e_shape_faded"
+    },
+    {
+      "family": "O-38",
+      "sample": "00004",
+      "layer": "t93",
+      "action": "bind_element",
+      "classification": "minority object during fade",
+      "reason": "Light pink or yellow filled region is a source minority-colour object fading into the near-white background. Preserve timing and mask, including occluded portions.",
+      "source_video_sha256": "f83e0f08eeac729707ae55542f5c7674005b387c6146f510bd2ccbc2b41865b1",
+      "layer_sha256": "5659cff7d0b6eb7443bf3fdf78944632b61fdb9e57caed5a8edbee58b901d718",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-38/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-38_majority_color_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 27,
+        "birth": 26,
+        "death": 28,
+        "rgb": [
+          253,
+          222,
+          225
+        ],
+        "shape_class": "polygon",
+        "area": 2305,
+        "bbox": [
+          180,
+          103,
+          234,
+          157
+        ],
+        "bbox_fill": 0.761983,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-38_00004_t93.png"
+      },
+      "element": "e_shape_faded"
+    },
+    {
+      "family": "G-223",
+      "sample": "00000",
+      "layer": "t4",
+      "action": "bind_element",
+      "classification": "answer-bearing selection ring",
+      "reason": "Near-black circular mark appears around each horizontal segment. This is the answer explicitly requested by the source; retain as its named mark.",
+      "source_video_sha256": "bd464b589947c9e37b153d622a04cf2c12f0597375b067e90df1be1cc917a2ba",
+      "layer_sha256": "648dc900d5813204efa3ed5373b79fd8fc8faa67a800234a64d19675b02196d4",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-223/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-223_highlight_horizontal_lines_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 35,
+        "birth": 29,
+        "death": 59,
+        "rgb": [
+          0,
+          2,
+          0
+        ],
+        "shape_class": "ring",
+        "area": 2094,
+        "bbox": [
+          327,
+          384,
+          561,
+          618
+        ],
+        "bbox_fill": 0.037918,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/G-223_00000_t4.png"
+      },
+      "element": "e_mark_ring"
+    },
+    {
+      "family": "G-223",
+      "sample": "00000",
+      "layer": "t11",
+      "action": "bind_element",
+      "classification": "answer-bearing selection ring",
+      "reason": "Near-black circular mark appears around each horizontal segment. This is the answer explicitly requested by the source; retain as its named mark.",
+      "source_video_sha256": "bd464b589947c9e37b153d622a04cf2c12f0597375b067e90df1be1cc917a2ba",
+      "layer_sha256": "32b256b0a42e978e5b88cbf3e3f368d2bc0cf126361e820d701d787300efda6a",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-223/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-223_highlight_horizontal_lines_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 34,
+        "birth": 29,
+        "death": 59,
+        "rgb": [
+          0,
+          2,
+          0
+        ],
+        "shape_class": "ring",
+        "area": 2248,
+        "bbox": [
+          300,
+          644,
+          548,
+          892
+        ],
+        "bbox_fill": 0.036257,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/G-223_00000_t11.png"
+      },
+      "element": "e_mark_ring"
+    },
+    {
+      "family": "G-223",
+      "sample": "00001",
+      "layer": "t1",
+      "action": "bind_element",
+      "classification": "answer-bearing selection ring",
+      "reason": "Near-black circular mark appears around each horizontal segment. This is the answer explicitly requested by the source; retain as its named mark.",
+      "source_video_sha256": "ae224c488786811cfe403de2aebdc70b51230e1baf12a8423f23b0f5b3ec3289",
+      "layer_sha256": "159b9a9118a02f75f91906c5baf3836b160b1b2753574dec25a2dfef1b5a0894",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-223/00001/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-223_highlight_horizontal_lines_data-generator/00001/ground_truth.mp4",
+        "representative_frame": 31,
+        "birth": 25,
+        "death": 59,
+        "rgb": [
+          0,
+          2,
+          0
+        ],
+        "shape_class": "ring",
+        "area": 2276,
+        "bbox": [
+          293,
+          576,
+          547,
+          830
+        ],
+        "bbox_fill": 0.035002,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/G-223_00001_t1.png"
+      },
+      "element": "e_mark_ring"
+    },
+    {
+      "family": "G-223",
+      "sample": "00002",
+      "layer": "t1",
+      "action": "bind_element",
+      "classification": "answer-bearing selection ring",
+      "reason": "Near-black circular mark appears around each horizontal segment. This is the answer explicitly requested by the source; retain as its named mark.",
+      "source_video_sha256": "f4947ed30e2cb71a812f517a7c09bee0f980f95e1eb6a10e27c6b7443777b5df",
+      "layer_sha256": "830eb962af113f71bcae99ca05817b3e9f2db095939617e2ed507eb47a439598",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-223/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-223_highlight_horizontal_lines_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 34,
+        "birth": 29,
+        "death": 59,
+        "rgb": [
+          1,
+          2,
+          0
+        ],
+        "shape_class": "ring",
+        "area": 2020,
+        "bbox": [
+          523,
+          214,
+          749,
+          440
+        ],
+        "bbox_fill": 0.039201,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/G-223_00002_t1.png"
+      },
+      "element": "e_mark_ring"
+    },
+    {
+      "family": "G-223",
+      "sample": "00003",
+      "layer": "t0",
+      "action": "bind_element",
+      "classification": "answer-bearing selection ring",
+      "reason": "Near-black circular mark appears around each horizontal segment. This is the answer explicitly requested by the source; retain as its named mark.",
+      "source_video_sha256": "1ef2ecb85bfc6a88968d1608f81d99386fc85a550e9625eedd0e5da3c6085c0a",
+      "layer_sha256": "3ed05be4354c9c27f5b13e34de64da73e98b5ec33ddba0bde7d1c4589beb4ef9",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-223/00003/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-223_highlight_horizontal_lines_data-generator/00003/ground_truth.mp4",
+        "representative_frame": 34,
+        "birth": 29,
+        "death": 59,
+        "rgb": [
+          0,
+          2,
+          0
+        ],
+        "shape_class": "ring",
+        "area": 2276,
+        "bbox": [
+          231,
+          154,
+          481,
+          404
+        ],
+        "bbox_fill": 0.036126,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/G-223_00003_t0.png"
+      },
+      "element": "e_mark_ring"
+    },
+    {
+      "family": "G-223",
+      "sample": "00003",
+      "layer": "t7",
+      "action": "bind_element",
+      "classification": "answer-bearing selection ring",
+      "reason": "Near-black circular mark appears around each horizontal segment. This is the answer explicitly requested by the source; retain as its named mark.",
+      "source_video_sha256": "1ef2ecb85bfc6a88968d1608f81d99386fc85a550e9625eedd0e5da3c6085c0a",
+      "layer_sha256": "3c783105f4140fe20891cb70c49f98eceda99cd54f200dabdaf429b9956b9143",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-223/00003/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-223_highlight_horizontal_lines_data-generator/00003/ground_truth.mp4",
+        "representative_frame": 34,
+        "birth": 29,
+        "death": 59,
+        "rgb": [
+          0,
+          2,
+          0
+        ],
+        "shape_class": "ring",
+        "area": 2020,
+        "bbox": [
+          471,
+          289,
+          697,
+          515
+        ],
+        "bbox_fill": 0.039201,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/G-223_00003_t7.png"
+      },
+      "element": "e_mark_ring"
+    },
+    {
+      "family": "G-223",
+      "sample": "00004",
+      "layer": "t5",
+      "action": "bind_element",
+      "classification": "answer-bearing selection ring",
+      "reason": "Near-black circular mark appears around each horizontal segment. This is the answer explicitly requested by the source; retain as its named mark.",
+      "source_video_sha256": "10077fe06225bdfc71c63889982641b650bc250f6ec7c2b5e5088ad7d95bee81",
+      "layer_sha256": "9b1d90d63d39e3406468345a34bfc1b78d90aaee1f5903103cb8a018decbe1bb",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-223/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-223_highlight_horizontal_lines_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 34,
+        "birth": 29,
+        "death": 59,
+        "rgb": [
+          0,
+          2,
+          0
+        ],
+        "shape_class": "ring",
+        "area": 2332,
+        "bbox": [
+          526,
+          163,
+          784,
+          421
+        ],
+        "bbox_fill": 0.034764,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/G-223_00004_t5.png"
+      },
+      "element": "e_mark_ring"
+    },
+    {
+      "family": "O-5",
+      "sample": "00000",
+      "layer": "t5",
+      "action": "preserve_ink",
+      "classification": "retained symbol contour",
+      "reason": "Dark outline follows the retained circle/hexagon in the symbol row. It must remain ink subordinate to its coloured body, not become a second solid.",
+      "source_video_sha256": "3d9bd07174aa5eadc6748bdfc8d8dd5226ee76c02e3b4a16d9f7eb1cbd1c924d",
+      "layer_sha256": "73b0455acc9663a44eb8ae915380fbb4668c9b549fd6f4d4f59cbdbb085f2123",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-5/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-5_symbol_deletion_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 24,
+        "birth": 0,
+        "death": 45,
+        "rgb": [
+          20,
+          7,
+          26
+        ],
+        "shape_class": "ring",
+        "area": 348,
+        "bbox": [
+          111,
+          226,
+          171,
+          286
+        ],
+        "bbox_fill": 0.093523,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-5_00000_t5.png"
+      },
+      "semantic_parent": "e_symbol"
+    },
+    {
+      "family": "O-5",
+      "sample": "00001",
+      "layer": "t12",
+      "action": "preserve_ink",
+      "classification": "retained symbol contour",
+      "reason": "Dark outline follows the retained circle/hexagon in the symbol row. It must remain ink subordinate to its coloured body, not become a second solid.",
+      "source_video_sha256": "877766137b23fb03c0f4238b2f953c96c2f12360323438e2f96b7639a0267326",
+      "layer_sha256": "232283de08d978e7e70f85edeba2de5f3d6a3b705bc241e0f59f08c20ad4bf51",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-5/00001/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-5_symbol_deletion_data-generator/00001/ground_truth.mp4",
+        "representative_frame": 25,
+        "birth": 0,
+        "death": 45,
+        "rgb": [
+          36,
+          11,
+          4
+        ],
+        "shape_class": "ring",
+        "area": 306,
+        "bbox": [
+          38,
+          226,
+          89,
+          286
+        ],
+        "bbox_fill": 0.096469,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-5_00001_t12.png"
+      },
+      "semantic_parent": "e_symbol"
+    },
+    {
+      "family": "O-5",
+      "sample": "00002",
+      "layer": "t3",
+      "action": "bind_element",
+      "classification": "retained coloured symbol body",
+      "reason": "Full-size blue diamond/orange hexagon remains outside the red removal frame. It is a genuine retained row symbol whose colour missed binding.",
+      "source_video_sha256": "dc1bdc968884944e71d7def8e0f809c93a7737542984f2c01068086811b3abc9",
+      "layer_sha256": "069d19753a728267ce637a94faee246b4e61063346c950b33f0a2f190f7ede18",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-5/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-5_symbol_deletion_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 45,
+        "rgb": [
+          47,
+          98,
+          218
+        ],
+        "shape_class": "polygon",
+        "area": 1351,
+        "bbox": [
+          318,
+          229,
+          363,
+          283
+        ],
+        "bbox_fill": 0.533992,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-5_00002_t3.png"
+      },
+      "element": "e_symbol"
+    },
+    {
+      "family": "O-5",
+      "sample": "00002",
+      "layer": "t12",
+      "action": "preserve_ink",
+      "classification": "retained symbol contour",
+      "reason": "Dark outline follows the retained circle/hexagon in the symbol row. It must remain ink subordinate to its coloured body, not become a second solid.",
+      "source_video_sha256": "dc1bdc968884944e71d7def8e0f809c93a7737542984f2c01068086811b3abc9",
+      "layer_sha256": "2783989f851b7a4fa315272c8464d0607a2772904c05c4ceae217f9e98d96a4b",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-5/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-5_symbol_deletion_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 25,
+        "birth": 0,
+        "death": 45,
+        "rgb": [
+          32,
+          10,
+          4
+        ],
+        "shape_class": "ring",
+        "area": 306,
+        "bbox": [
+          382,
+          226,
+          433,
+          286
+        ],
+        "bbox_fill": 0.096469,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-5_00002_t12.png"
+      },
+      "semantic_parent": "e_symbol"
+    },
+    {
+      "family": "O-5",
+      "sample": "00003",
+      "layer": "t8",
+      "action": "preserve_ink",
+      "classification": "retained symbol contour",
+      "reason": "Dark outline follows the retained circle/hexagon in the symbol row. It must remain ink subordinate to its coloured body, not become a second solid.",
+      "source_video_sha256": "5c2c4fdf1fa866a1239e69a9734c62fa869cfb41d11e95862d36779f48cd6ede",
+      "layer_sha256": "fb8184946e976dd9bdfb2e0b860fc2bcfadd5d7680c3dc8a02f3ab610cf4c86d",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-5/00003/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-5_symbol_deletion_data-generator/00003/ground_truth.mp4",
+        "representative_frame": 25,
+        "birth": 0,
+        "death": 45,
+        "rgb": [
+          4,
+          4,
+          4
+        ],
+        "shape_class": "ring",
+        "area": 306,
+        "bbox": [
+          262,
+          226,
+          313,
+          286
+        ],
+        "bbox_fill": 0.096469,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-5_00003_t8.png"
+      },
+      "semantic_parent": "e_symbol"
+    },
+    {
+      "family": "O-5",
+      "sample": "00004",
+      "layer": "t6",
+      "action": "bind_element",
+      "classification": "retained coloured symbol body",
+      "reason": "Full-size blue diamond/orange hexagon remains outside the red removal frame. It is a genuine retained row symbol whose colour missed binding.",
+      "source_video_sha256": "537f6af0e3be37ba8a5a1b197f4d73c6dd7f4d30b00031a20f3d8f48258669e4",
+      "layer_sha256": "7fe89edfddc3ad8545bf8760af289c2c08276cc2e2a07a6c204537ad1ec108ab",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-5/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-5_symbol_deletion_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 12,
+        "birth": 0,
+        "death": 45,
+        "rgb": [
+          252,
+          139,
+          48
+        ],
+        "shape_class": "polygon",
+        "area": 1729,
+        "bbox": [
+          112,
+          228,
+          152,
+          284
+        ],
+        "bbox_fill": 0.739837,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-5_00004_t6.png"
+      },
+      "element": "e_symbol"
+    },
+    {
+      "family": "O-5",
+      "sample": "00004",
+      "layer": "t13",
+      "action": "preserve_ink",
+      "classification": "retained symbol contour",
+      "reason": "Dark outline follows the retained circle/hexagon in the symbol row. It must remain ink subordinate to its coloured body, not become a second solid.",
+      "source_video_sha256": "537f6af0e3be37ba8a5a1b197f4d73c6dd7f4d30b00031a20f3d8f48258669e4",
+      "layer_sha256": "36a01eaf6f747ff8a30e4e9f530e386cbd485ccf0f0393fb436c16693977a303",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-5/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-5_symbol_deletion_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 25,
+        "birth": 0,
+        "death": 45,
+        "rgb": [
+          34,
+          7,
+          4
+        ],
+        "shape_class": "ring",
+        "area": 306,
+        "bbox": [
+          118,
+          226,
+          169,
+          286
+        ],
+        "bbox_fill": 0.096469,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-5_00004_t13.png"
+      },
+      "semantic_parent": "e_symbol"
+    },
+    {
+      "family": "O-11",
+      "sample": "00002",
+      "layer": "t5",
+      "action": "bind_element",
+      "classification": "answer body at intermediate recolour",
+      "reason": "Bottom-middle hexagonal query copy blends orange to green. Its olive transition is answer-bearing and has substantial filled area.",
+      "source_video_sha256": "8033bcccb17f6c5c6d99b4c3379445f7563639dcb7142899c9fc9bd2a05e8140",
+      "layer_sha256": "7006dfb23439f989d130b66bc0614449801d2247e0d4a0794a83c2935fd0837d",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-11/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-11_shape_color_then_move_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 34,
+        "birth": 25,
+        "death": 40,
+        "rgb": [
+          143,
+          133,
+          53
+        ],
+        "shape_class": "disc",
+        "area": 3773,
+        "bbox": [
+          339,
+          233,
+          413,
+          298
+        ],
+        "bbox_fill": 0.762222,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-11_00002_t5.png"
+      },
+      "element": "e_answer_recolour"
+    },
+    {
+      "family": "O-46",
+      "sample": "00001",
+      "layer": "t10",
+      "action": "bind_element",
+      "classification": "target receptacle outline",
+      "reason": "Slate thin contour on the right is a target shape outline. It is a required matching target, including when a card later covers it.",
+      "source_video_sha256": "f059e3d787ed237092303735b3441553da26b806ff51d2051f7ed139b5f670e1",
+      "layer_sha256": "32157cfa2c9fa23e471204891f688085335055421258a232d67b5d6636d166cc",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-46/00001/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-46_shape_sorter_data-generator/00001/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 14,
+        "rgb": [
+          100,
+          113,
+          133
+        ],
+        "shape_class": "ring",
+        "area": 470,
+        "bbox": [
+          491,
+          120,
+          542,
+          179
+        ],
+        "bbox_fill": 0.150641,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-46_00001_t10.png"
+      },
+      "element": "e_outline"
+    },
+    {
+      "family": "O-46",
+      "sample": "00002",
+      "layer": "t6",
+      "action": "bind_element",
+      "classification": "target receptacle outline",
+      "reason": "Slate thin contour on the right is a target shape outline. It is a required matching target, including when a card later covers it.",
+      "source_video_sha256": "b5655ee824094b23f3ac3d03c25ed1c18cde4ecdc04aa9955a2a5d8bf0e8196a",
+      "layer_sha256": "e13ba8c937570330e34bb2bf4be93758acf8c66309df6b1a5fb2db265968c2ae",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-46/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-46_shape_sorter_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 14,
+        "rgb": [
+          99,
+          113,
+          134
+        ],
+        "shape_class": "ring",
+        "area": 523,
+        "bbox": [
+          483,
+          120,
+          542,
+          179
+        ],
+        "bbox_fill": 0.145278,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-46_00002_t6.png"
+      },
+      "element": "e_outline"
+    },
+    {
+      "family": "O-46",
+      "sample": "00002",
+      "layer": "t7",
+      "action": "bind_element",
+      "classification": "target receptacle outline",
+      "reason": "Slate thin contour on the right is a target shape outline. It is a required matching target, including when a card later covers it.",
+      "source_video_sha256": "b5655ee824094b23f3ac3d03c25ed1c18cde4ecdc04aa9955a2a5d8bf0e8196a",
+      "layer_sha256": "988e4a758ebb9b9bd4ea6b48be3388dce158915a8e819f6f3efc1bb9392682be",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-46/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-46_shape_sorter_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 26,
+        "rgb": [
+          99,
+          113,
+          134
+        ],
+        "shape_class": "ring",
+        "area": 477,
+        "bbox": [
+          598,
+          120,
+          649,
+          179
+        ],
+        "bbox_fill": 0.152885,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-46_00002_t7.png"
+      },
+      "element": "e_outline"
+    },
+    {
+      "family": "O-46",
+      "sample": "00003",
+      "layer": "t6",
+      "action": "bind_element",
+      "classification": "target receptacle outline",
+      "reason": "Slate thin contour on the right is a target shape outline. It is a required matching target, including when a card later covers it.",
+      "source_video_sha256": "f60e9f9207441b2d6dc1df323a1a2250062e348fe15caea4b0255457c977ca6d",
+      "layer_sha256": "5077d81e2da31e8a852b6d2f57811c2d7026cb72c2e55a0da3d9906e48239e7c",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-46/00003/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-46_shape_sorter_data-generator/00003/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 34,
+        "rgb": [
+          99,
+          113,
+          133
+        ],
+        "shape_class": "ring",
+        "area": 482,
+        "bbox": [
+          594,
+          147,
+          646,
+          206
+        ],
+        "bbox_fill": 0.151572,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-46_00003_t6.png"
+      },
+      "element": "e_outline"
+    },
+    {
+      "family": "O-49",
+      "sample": "00000",
+      "layer": "t0",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "68dc4d95f08f3a5e3315331939f8cf6f9fff9ba237927e9d97431cf15652eae1",
+      "layer_sha256": "ad4e9451eb20db3ecb18eac542aa411376c34d8134fabcf0938c81a2c1e58ca0",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 9,
+        "birth": 7,
+        "death": 15,
+        "rgb": [
+          202,
+          211,
+          221
+        ],
+        "shape_class": "polygon",
+        "area": 1297,
+        "bbox": [
+          336,
+          200,
+          373,
+          235
+        ],
+        "bbox_fill": 0.948099,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00000_t0.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-49",
+      "sample": "00000",
+      "layer": "t1",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "68dc4d95f08f3a5e3315331939f8cf6f9fff9ba237927e9d97431cf15652eae1",
+      "layer_sha256": "99a680cf580c01bec5d108330fda6383f454dd6c9edfc5c7993d5554b6638f16",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 9,
+        "birth": 7,
+        "death": 15,
+        "rgb": [
+          202,
+          211,
+          221
+        ],
+        "shape_class": "polygon",
+        "area": 2593,
+        "bbox": [
+          378,
+          200,
+          414,
+          274
+        ],
+        "bbox_fill": 0.934414,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00000_t1.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-49",
+      "sample": "00000",
+      "layer": "t2",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "68dc4d95f08f3a5e3315331939f8cf6f9fff9ba237927e9d97431cf15652eae1",
+      "layer_sha256": "0b86be9492f035b9b15d2ba8b3a0ebdcd0a134c4851e68990a2a0f13cbc984a7",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 9,
+        "birth": 8,
+        "death": 15,
+        "rgb": [
+          202,
+          211,
+          221
+        ],
+        "shape_class": "polygon",
+        "area": 5202,
+        "bbox": [
+          299,
+          118,
+          373,
+          195
+        ],
+        "bbox_fill": 0.889231,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00000_t2.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-49",
+      "sample": "00000",
+      "layer": "t3",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "68dc4d95f08f3a5e3315331939f8cf6f9fff9ba237927e9d97431cf15652eae1",
+      "layer_sha256": "42bba7edb300bbba297afb5bac931c21818b1fcedaf1443c49c849d60cbb7d42",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 11,
+        "birth": 8,
+        "death": 15,
+        "rgb": [
+          202,
+          211,
+          221
+        ],
+        "shape_class": "polygon",
+        "area": 1299,
+        "bbox": [
+          299,
+          236,
+          336,
+          274
+        ],
+        "bbox_fill": 0.876518,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00000_t3.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-49",
+      "sample": "00001",
+      "layer": "t2",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "7d9c2293ddc53d30d652aaabc2442165535e7c0b1ad003ed40401a80bb4d0f2f",
+      "layer_sha256": "d7112813f668cd02a3db426820e579d5975b3ad96f847781dbb0e5c9faed6f15",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00001/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00001/ground_truth.mp4",
+        "representative_frame": 9,
+        "birth": 7,
+        "death": 14,
+        "rgb": [
+          202,
+          211,
+          221
+        ],
+        "shape_class": "square",
+        "area": 1296,
+        "bbox": [
+          338,
+          200,
+          373,
+          235
+        ],
+        "bbox_fill": 1.0,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00001_t2.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-49",
+      "sample": "00002",
+      "layer": "t2",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "9e514ae7adf1705043f177c909d05cecb8daf33e56a80d4e3f3e5637d5a27540",
+      "layer_sha256": "3f4afa52f0e685c6d7c7b314a54f399128bc248678554eb64d3981ee5156540c",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 9,
+        "birth": 0,
+        "death": 16,
+        "rgb": [
+          201,
+          211,
+          222
+        ],
+        "shape_class": "square",
+        "area": 702,
+        "bbox": [
+          387,
+          289,
+          413,
+          314
+        ],
+        "bbox_fill": 1.0,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00002_t2.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-49",
+      "sample": "00002",
+      "layer": "t4",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "9e514ae7adf1705043f177c909d05cecb8daf33e56a80d4e3f3e5637d5a27540",
+      "layer_sha256": "74c52292a512bae865c7fe34a838b337117da863d16bb47c89394414328cbb75",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 9,
+        "birth": 7,
+        "death": 16,
+        "rgb": [
+          201,
+          211,
+          222
+        ],
+        "shape_class": "region",
+        "area": 1407,
+        "bbox": [
+          358,
+          229,
+          414,
+          284
+        ],
+        "bbox_fill": 0.440789,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00002_t4.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-49",
+      "sample": "00002",
+      "layer": "t8",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "9e514ae7adf1705043f177c909d05cecb8daf33e56a80d4e3f3e5637d5a27540",
+      "layer_sha256": "35712ff992aa8a778684990bedea710d0694e3f1f185419fbdd088093b8f25d8",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 10,
+        "birth": 8,
+        "death": 16,
+        "rgb": [
+          201,
+          211,
+          222
+        ],
+        "shape_class": "region",
+        "area": 1387,
+        "bbox": [
+          358,
+          81,
+          414,
+          136
+        ],
+        "bbox_fill": 0.434524,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00002_t8.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-49",
+      "sample": "00003",
+      "layer": "t8",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "02a5f96caf219cd6d827987700745bf451baa738da5c7ff0420787c2db18f869",
+      "layer_sha256": "757014b8ac3f98cdce7ee7105719d76849483251f9e88d0dc7491d7db22f6d4a",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00003/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00003/ground_truth.mp4",
+        "representative_frame": 9,
+        "birth": 8,
+        "death": 15,
+        "rgb": [
+          201,
+          211,
+          222
+        ],
+        "shape_class": "square",
+        "area": 676,
+        "bbox": [
+          328,
+          200,
+          353,
+          225
+        ],
+        "bbox_fill": 1.0,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00003_t8.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-49",
+      "sample": "00003",
+      "layer": "t11",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "02a5f96caf219cd6d827987700745bf451baa738da5c7ff0420787c2db18f869",
+      "layer_sha256": "6c54db427aac3a3b7bbe76453fc56ac89a393ca5a9e668df78a7f7aad2d95a80",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00003/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00003/ground_truth.mp4",
+        "representative_frame": 9,
+        "birth": 8,
+        "death": 15,
+        "rgb": [
+          201,
+          211,
+          222
+        ],
+        "shape_class": "polygon",
+        "area": 1381,
+        "bbox": [
+          358,
+          229,
+          388,
+          284
+        ],
+        "bbox_fill": 0.795507,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00003_t11.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-49",
+      "sample": "00004",
+      "layer": "t1",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "fef6f7ad1fe194d52698316d355a50f2879413981d41b66a8efe6e13fd6e93a8",
+      "layer_sha256": "5650830eaee275b846a4a3dc5eebba90c156735d0b27436ff1419e402abca452",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 9,
+        "birth": 7,
+        "death": 14,
+        "rgb": [
+          202,
+          211,
+          222
+        ],
+        "shape_class": "polygon",
+        "area": 1300,
+        "bbox": [
+          335,
+          239,
+          373,
+          275
+        ],
+        "bbox_fill": 0.900901,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00004_t1.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-49",
+      "sample": "00004",
+      "layer": "t2",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "fef6f7ad1fe194d52698316d355a50f2879413981d41b66a8efe6e13fd6e93a8",
+      "layer_sha256": "a3bdf7b85c7bb0850d5b6dbe26cfef1c0b84a79784553722cbbde05e02519365",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 9,
+        "birth": 7,
+        "death": 15,
+        "rgb": [
+          202,
+          211,
+          222
+        ],
+        "shape_class": "square",
+        "area": 1296,
+        "bbox": [
+          378,
+          239,
+          413,
+          274
+        ],
+        "bbox_fill": 1.0,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00004_t2.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-49",
+      "sample": "00004",
+      "layer": "t4",
+      "action": "bind_element",
+      "classification": "new answer cells during fade",
+      "reason": "Pale blue-grey full cell areas at right transition into navy answer cells. Several layers contain disconnected or adjacent cells. Preserve polygons and do not collapse multi-cell components into one solid box.",
+      "source_video_sha256": "fef6f7ad1fe194d52698316d355a50f2879413981d41b66a8efe6e13fd6e93a8",
+      "layer_sha256": "52bfe7d625f49fe155db2b25b1752cdd1e981a4b9ec72308f4090fb813abd60a",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-49/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-49_symmetry_completion_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 9,
+        "birth": 8,
+        "death": 15,
+        "rgb": [
+          202,
+          211,
+          222
+        ],
+        "shape_class": "polygon",
+        "area": 2596,
+        "bbox": [
+          299,
+          82,
+          373,
+          120
+        ],
+        "bbox_fill": 0.887521,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-49_00004_t4.png"
+      },
+      "element": "e_new_cell"
+    },
+    {
+      "family": "O-64",
+      "sample": "00001",
+      "layer": "t255",
+      "action": "preserve_ink",
+      "classification": "animal-face surface feature",
+      "reason": "Dog nose/muzzle dark mark. This is identity-bearing artwork on one moving face, not another physical object.",
+      "source_video_sha256": "ee6bf136145903b135205fd6f374ac3784a2a513c0f463f26489a923a4fe8fa8",
+      "layer_sha256": "753c346b43529e071f6800385958911cc791b48d0f73af817c2b482158639aae",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-64/00001/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-64_animal_matching_data-generator/00001/ground_truth.mp4",
+        "representative_frame": 59,
+        "birth": 56,
+        "death": 59,
+        "rgb": [
+          46,
+          49,
+          46
+        ],
+        "shape_class": "disc",
+        "area": 311,
+        "bbox": [
+          393,
+          235,
+          416,
+          251
+        ],
+        "bbox_fill": 0.762255,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-64_00001_t255.png"
+      },
+      "semantic_parent": "e_dog"
+    },
+    {
+      "family": "O-64",
+      "sample": "00001",
+      "layer": "t310",
+      "action": "preserve_ink",
+      "classification": "animal-face surface feature",
+      "reason": "Rabbit left eye. This is identity-bearing artwork on one moving face, not another physical object.",
+      "source_video_sha256": "ee6bf136145903b135205fd6f374ac3784a2a513c0f463f26489a923a4fe8fa8",
+      "layer_sha256": "6f9b8c9878e42601a450380f69e081ea93d174c59833a51738adb248dc1f9b15",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-64/00001/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-64_animal_matching_data-generator/00001/ground_truth.mp4",
+        "representative_frame": 64,
+        "birth": 62,
+        "death": 77,
+        "rgb": [
+          46,
+          49,
+          46
+        ],
+        "shape_class": "disc",
+        "area": 175,
+        "bbox": [
+          475,
+          300,
+          489,
+          314
+        ],
+        "bbox_fill": 0.777778,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-64_00001_t310.png"
+      },
+      "semantic_parent": "e_rabbit"
+    },
+    {
+      "family": "O-64",
+      "sample": "00001",
+      "layer": "t322",
+      "action": "preserve_ink",
+      "classification": "animal-face surface feature",
+      "reason": "Dog right eye. This is identity-bearing artwork on one moving face, not another physical object.",
+      "source_video_sha256": "ee6bf136145903b135205fd6f374ac3784a2a513c0f463f26489a923a4fe8fa8",
+      "layer_sha256": "db089fd040eebcbe463d189d6cce723db958908f84e7d774e85cfb3c17f15e18",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-64/00001/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-64_animal_matching_data-generator/00001/ground_truth.mp4",
+        "representative_frame": 64,
+        "birth": 63,
+        "death": 64,
+        "rgb": [
+          46,
+          49,
+          46
+        ],
+        "shape_class": "disc",
+        "area": 162,
+        "bbox": [
+          504,
+          185,
+          517,
+          199
+        ],
+        "bbox_fill": 0.771429,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-64_00001_t322.png"
+      },
+      "semantic_parent": "e_dog"
+    },
+    {
+      "family": "O-64",
+      "sample": "00003",
+      "layer": "t17",
+      "action": "preserve_ink",
+      "classification": "animal-face surface feature",
+      "reason": "Rabbit pink inner-ear insert. This is identity-bearing artwork on one moving face, not another physical object.",
+      "source_video_sha256": "d437768058f1165ae482f62def024f2a44da736b19ee75f7a985b12770efdc8c",
+      "layer_sha256": "8def2d9fac93f8f3a34e93be7c1234667a6c7969d94b812cd027eba2d8f618a6",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-64/00003/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-64_animal_matching_data-generator/00003/ground_truth.mp4",
+        "representative_frame": 61,
+        "birth": 0,
+        "death": 119,
+        "rgb": [
+          251,
+          178,
+          176
+        ],
+        "shape_class": "polygon",
+        "area": 618,
+        "bbox": [
+          453,
+          178,
+          469,
+          228
+        ],
+        "bbox_fill": 0.712803,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-64_00003_t17.png"
+      },
+      "semantic_parent": "e_rabbit"
+    },
+    {
+      "family": "O-64",
+      "sample": "00004",
+      "layer": "t155",
+      "action": "preserve_ink",
+      "classification": "animal-face surface feature",
+      "reason": "Cat left eye. This is identity-bearing artwork on one moving face, not another physical object.",
+      "source_video_sha256": "d2f7d7c96a543ca7666195789e0976128cf454a36fc897008a7fb8d545e5e4fb",
+      "layer_sha256": "9eb075a14ecb07fe164d68130a8cec72fd28d0f991b1d5c4cd89367c51160d29",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-64/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-64_animal_matching_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 56,
+        "birth": 44,
+        "death": 56,
+        "rgb": [
+          47,
+          48,
+          46
+        ],
+        "shape_class": "disc",
+        "area": 151,
+        "bbox": [
+          311,
+          242,
+          325,
+          254
+        ],
+        "bbox_fill": 0.774359,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-64_00004_t155.png"
+      },
+      "semantic_parent": "e_cat"
+    },
+    {
+      "family": "O-65",
+      "sample": "00000",
+      "layer": "t17",
+      "action": "preserve_ink",
+      "classification": "animal-face surface feature",
+      "reason": "Panda eye patch with light pupil centre. This feature moves with its face and must remain artwork on that object, not an independent solid.",
+      "source_video_sha256": "995463a1de6ec8329cf9c25eebbb23a9a74d0d535555309168849d2a9b1cfc57",
+      "layer_sha256": "bcdc442844a72ceaccc69c93942d2c9d9933bc58042e9a744d9e28f689f7a8b4",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-65/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-65_animal_size_sorting_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 9,
+        "rgb": [
+          27,
+          29,
+          25
+        ],
+        "shape_class": "ring",
+        "area": 240,
+        "bbox": [
+          938,
+          286,
+          956,
+          304
+        ],
+        "bbox_fill": 0.66482,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-65_00000_t17.png"
+      },
+      "semantic_parent": "e_face"
+    },
+    {
+      "family": "O-65",
+      "sample": "00000",
+      "layer": "t314",
+      "action": "preserve_ink",
+      "classification": "animal-face surface feature",
+      "reason": "Panda eye patch with light pupil centre. This feature moves with its face and must remain artwork on that object, not an independent solid.",
+      "source_video_sha256": "995463a1de6ec8329cf9c25eebbb23a9a74d0d535555309168849d2a9b1cfc57",
+      "layer_sha256": "c2569620030f7be73f9a47eb84995fa538f81721ff93812a1108972feb13cbcc",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-65/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-65_animal_size_sorting_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 30,
+        "birth": 29,
+        "death": 39,
+        "rgb": [
+          27,
+          29,
+          25
+        ],
+        "shape_class": "ring",
+        "area": 240,
+        "bbox": [
+          226,
+          872,
+          244,
+          890
+        ],
+        "bbox_fill": 0.66482,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-65_00000_t314.png"
+      },
+      "semantic_parent": "e_face"
+    },
+    {
+      "family": "O-65",
+      "sample": "00002",
+      "layer": "t59",
+      "action": "preserve_ink",
+      "classification": "animal-face surface feature",
+      "reason": "Dog nose/muzzle dark mark. This feature moves with its face and must remain artwork on that object, not an independent solid.",
+      "source_video_sha256": "c3940fe744ab2b0cf0559c536476be12270ebe136b5f4b912ff9a6b70517646b",
+      "layer_sha256": "0eb19d9ad1929d8264e5b4a9e49e1266ce59d04f75bc684475b205660c96ebda",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-65/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/O-65_animal_size_sorting_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 11,
+        "birth": 0,
+        "death": 39,
+        "rgb": [
+          27,
+          29,
+          26
+        ],
+        "shape_class": "disc",
+        "area": 326,
+        "bbox": [
+          510,
+          723,
+          533,
+          740
+        ],
+        "bbox_fill": 0.75463,
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/unbound-layers/O-65_00002_t59.png"
+      },
+      "semantic_parent": "e_face"
+    },
+    {
+      "family": "G-16",
+      "sample": "00000",
+      "layer": "t1",
+      "action": "preserve_ink",
+      "classification": "isolated codec colour at grid intersection",
+      "reason": "Seven orange-labelled pixels in frame0 lie at the junction between the blue and red cells, far from the only moving orange disc. Preserve measured pixels as flat ink; they are not a second physical agent.",
+      "source_video_sha256": "7c2c49ccc886cc5023e12bb2449a1985aae0f27380c897d5cd787270fab1c590",
+      "layer_sha256": "eff3db911c70cd2161ee6c4bf4664427a01b86e430c3d5e167e4f071ca23a3b9",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-16/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/G-16_grid_go_through_block_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 0,
+        "area": 7,
+        "bbox": [
+          510,
+          810,
+          512,
+          815
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/G16-t1-review.png"
+      }
+    },
+    {
+      "family": "G-31",
+      "sample": "00000",
+      "layer": "s3",
+      "action": "preserve_ink",
+      "source_video_sha256": "7eb56f859fbf66cbf43eed9ceae9e4e3a6fe00fe4e34a41b4bafc3f5a34887d1",
+      "layer_sha256": "75aad4acf9e8177b0daf876b916e2d749d2f51c372687e00ff558eb896c4b3fb",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-31/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/G-31_directed_graph_navigation_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 39,
+        "rgb": [
+          0,
+          127,
+          0
+        ],
+        "shape_class": "dot",
+        "area": 6,
+        "bbox": [
+          318,
+          287,
+          321,
+          293
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/G-31_00000_s3.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 6px layer at the red graph-node antialiased left border, away from the full green/red node interiors in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s80",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "6cb7bf7db505f19814a28bbee6509e17819a04c8c1d70eaa2c7615f64b384777",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 12,
+        "bbox": [
+          352,
+          240,
+          359,
+          247
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s80.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 12px layer at the lower-right blue puzzle corner in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s83",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "da67907c8dff9d691a3c8ff0854c3c49a535fb7880371cc8f093a0542614c737",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          227,
+          229,
+          226
+        ],
+        "shape_class": "dot",
+        "area": 11,
+        "bbox": [
+          245,
+          383,
+          249,
+          388
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s83.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 11px layer at the gray upper-right border of option 2 card in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s89",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "9789e725dad8584e642bc0eb158537124ca67f7411cb742ee8f8cb5fbdf216f1",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          227,
+          229,
+          226
+        ],
+        "shape_class": "dot",
+        "area": 8,
+        "bbox": [
+          363,
+          383,
+          367,
+          388
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s89.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 8px layer at the gray upper-right border of option 3 card in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s94",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "d159b8dd097ddcb8d077508d50d2881a7be5d15edbc1405543cfab24126dd8ff",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 7,
+        "bbox": [
+          353,
+          144,
+          359,
+          150
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s94.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 7px layer at the upper corner of the right blue puzzle protrusion in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s95",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "1a54a44143e60ec974097161f452f20116ec7d8b73eeb205fa6f0aec05617c65",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 7,
+        "bbox": [
+          256,
+          241,
+          262,
+          247
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s95.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 7px layer at the left blue puzzle border beside the red dashed void in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s99",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "f3ee4bbf62a5de7d3896b517a31cfe2806e64dae116f05d11a8e7e93690087c2",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          227,
+          229,
+          226
+        ],
+        "shape_class": "dot",
+        "area": 6,
+        "bbox": [
+          109,
+          383,
+          116,
+          386
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s99.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 6px layer at the gray top border of option 2 card in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s100",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "9f402214dd4cefdc94ff84cd616dfe1a1982738abb2b2f8ee5241a028cfabf0f",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          227,
+          229,
+          226
+        ],
+        "shape_class": "dot",
+        "area": 6,
+        "bbox": [
+          328,
+          428,
+          328,
+          433
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s100.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 6px layer at the vertical seam in the option 3 blue cells in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s103",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "8ba6b3ef29c5d7b968b1c207657a8019eb6424dea78a9389feeeb660cf05b460",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 6,
+        "bbox": [
+          240,
+          109,
+          245,
+          109
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s103.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 6px layer at the upper blue puzzle boundary in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s104",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "584a99723090fb0ca0abb93b10f850f0413f1a55f80a8413ab7123ec0cc7785d",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 6,
+        "bbox": [
+          221,
+          128,
+          221,
+          133
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s104.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 6px layer at the left blue puzzle boundary in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s105",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "db7bf415e0f0bbf941efad80f19067a02704f4f859f6af80e9835fa2e4124ad9",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 6,
+        "bbox": [
+          460,
+          448,
+          460,
+          453
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s105.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 6px layer at the right blue boundary in option 4 in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s115",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "5a8a351957ad7197d118a358fb35e710604f5a7172f75efb2705a8fdb0338d1d",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 5,
+        "bbox": [
+          221,
+          109,
+          223,
+          111
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s115.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 5px layer at the upper-left blue puzzle corner in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s120",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "df3350e03ab0cc63402e25b0b26a5ec01877274a806b7d196f5164a8a0ea60b2",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          227,
+          229,
+          226
+        ],
+        "shape_class": "dot",
+        "area": 4,
+        "bbox": [
+          227,
+          383,
+          229,
+          386
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s120.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 4px layer at the gray upper boundary of option 2 card in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s121",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "6f9e7db5e7bb8772d0e100550aca63ce0f046787e7c30534bca5858b1f85d680",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          227,
+          229,
+          226
+        ],
+        "shape_class": "dot",
+        "area": 4,
+        "bbox": [
+          196,
+          414,
+          196,
+          417
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s121.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 4px layer at the blue cell seam in option 2 in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s122",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "089bdc35489e91a25f0c4c457cf974426649dd0bf5d334f5083ef0147529e200",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          252,
+          218,
+          216
+        ],
+        "shape_class": "dot",
+        "area": 4,
+        "bbox": [
+          196,
+          410,
+          196,
+          413
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s122.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 4px layer at the lower blue cell seam in option 2 in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s125",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "efc60c07eec3758afbfc6cf4550ad126cdd9d5fbcbaa789ca80a7cedc0619156",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 4,
+        "bbox": [
+          298,
+          109,
+          301,
+          109
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s125.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 4px layer at the upper blue puzzle boundary in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s126",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "9d20db9ea67956e0ea7c37345ca22418bfc9f38b7bca29b62a5ba1e3e81a3941",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 4,
+        "bbox": [
+          106,
+          424,
+          106,
+          427
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s126.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 4px layer at the upper-right blue edge of option 1 in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s140",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "29b3409a94e88295d56a3c6b83020d15902470375096164e6d650cfae74fc0e1",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          227,
+          229,
+          226
+        ],
+        "shape_class": "dot",
+        "area": 3,
+        "bbox": [
+          365,
+          404,
+          367,
+          406
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s140.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 3px layer at the gray border/background between option 3 and option 4 cards in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s141",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "2bcaae7240081930133fd5fc08701d8dadb2b815c6387fd8252d24bdf5e48455",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          227,
+          229,
+          226
+        ],
+        "shape_class": "dot",
+        "area": 3,
+        "bbox": [
+          170,
+          434,
+          173,
+          434
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s141.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 3px layer at the blue cell intersection in option 2 in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s142",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "c1a646b4f53b91d22504c81c52289559136a9304cfd8f347801ce6e44fc00e44",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          69,
+          129,
+          177
+        ],
+        "shape_class": "dot",
+        "area": 3,
+        "bbox": [
+          25,
+          389,
+          31,
+          390
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s142.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 3px layer at the option 1 card/number 1 boundary in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s145",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "5a7bc3d5a3d5ad5cc0c4d7e1eb16482b8b1a6004b64d2614fec9f5d80fa0d651",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 3,
+        "bbox": [
+          320,
+          109,
+          324,
+          110
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s145.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 3px layer at the right blue puzzle corner in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "s146",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "6beeca2d33ca284b2c3bcbcf992c8730ad7943195c569aff198ba08dcfea4c78",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 3,
+        "bbox": [
+          450,
+          462,
+          457,
+          462
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_s146.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 3px layer at the bottom blue edge in option 4 in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "t21",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "cef3092e8e43340afce8138b59a8d533ce526cb035aa3eca47018e5c470a8bbd",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 6,
+        "birth": 6,
+        "death": 8,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 6,
+        "bbox": [
+          256,
+          128,
+          256,
+          133
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_t21.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 6px layer at the vertical blue puzzle seam in frame 6. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "t23",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "d89f93d5cd2c4b7c5f028133f59a20af8ade1ec02b5f8ffa1a3896f3ca329e28",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 6,
+        "birth": 6,
+        "death": 8,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 6,
+        "bbox": [
+          287,
+          154,
+          289,
+          159
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_t23.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 6px layer at the blue/gray boundary of the candidate in the puzzle void in frame 6. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "t53",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "1174e72724e2c45797a71d2a283707d0cb936cf5f111971814eae19af35cc234",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 17,
+        "birth": 17,
+        "death": 23,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 6,
+        "bbox": [
+          168,
+          410,
+          168,
+          415
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_t53.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 6px layer at the left blue edge in option 2 in frame 17. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "t85",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "5a8dba9813c8a74cb078fa088cb498ac8b848b6a56c526f57632fd3bf67ca88a",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 33,
+        "birth": 33,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 7,
+        "bbox": [
+          409,
+          406,
+          415,
+          406
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_t85.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 7px layer at the upper blue edge in option 4 in frame 33. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "t86",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "eb2ace4bcab69cbd9830e0168d876d1a571b084799cd5d63d9ca615307e69942",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 33,
+        "birth": 33,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 6,
+        "bbox": [
+          404,
+          450,
+          404,
+          455
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_t86.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 6px layer at the left blue edge in option 4 in frame 33. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "t88",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "e6a71681bc1c93325c6cf57780ad40df32af924209560f38e8138d10cb82a636",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 36,
+        "birth": 33,
+        "death": 50,
+        "rgb": [
+          45,
+          99,
+          141
+        ],
+        "shape_class": "dot",
+        "area": 6,
+        "bbox": [
+          460,
+          440,
+          460,
+          445
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_t88.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 6px layer at the right blue edge in option 4 in frame 36. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "t119",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "9ac33a5e7a05001b3d81110afcfe67e172ed5933cfa5d093de396a399114061d",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 41,
+        "birth": 41,
+        "death": 50,
+        "rgb": [
+          252,
+          218,
+          216
+        ],
+        "shape_class": "dot",
+        "area": 5,
+        "bbox": [
+          347,
+          358,
+          351,
+          358
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_t119.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 5px layer at the moved candidate bottom edge at the divider in frame 41. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-21",
+      "sample": "00000",
+      "layer": "t163",
+      "action": "preserve_ink",
+      "source_video_sha256": "ce1de23e2c269b83382c6256a3c6ba75e7c72957007e179029518d52e1ac5d62",
+      "layer_sha256": "9e490e91a753c29a4ceae23051a0f26f2565a16bea099c8bd27928f6f3287077",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-21/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-21_construction_blueprint_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 48,
+        "birth": 46,
+        "death": 50,
+        "rgb": [
+          69,
+          129,
+          177
+        ],
+        "shape_class": "dot",
+        "area": 8,
+        "bbox": [
+          221,
+          144,
+          223,
+          151
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-21_00000_t163.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 8px layer at the blue/green puzzle join on the left edge in frame 48. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-47",
+      "sample": "00000",
+      "layer": "t13",
+      "action": "preserve_ink",
+      "source_video_sha256": "327f69dc11b4f6d01b948b2ecc925902646b0fcbdf9e8bf3f1b77a656413f637",
+      "layer_sha256": "db94ccacb3da127c95260b56e0c9b15b20954db0c4f76129097ab4a7b56ba1cc",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-47/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-47_sliding_puzzle_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 8,
+        "birth": 8,
+        "death": 9,
+        "rgb": [
+          71,
+          142,
+          223
+        ],
+        "shape_class": "dot",
+        "area": 10,
+        "bbox": [
+          198,
+          192,
+          201,
+          195
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-47_00000_t13.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 10px layer at the upper hole of the white number 8 on a fading tile in frame 8. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-47",
+      "sample": "00000",
+      "layer": "t14",
+      "action": "preserve_ink",
+      "source_video_sha256": "327f69dc11b4f6d01b948b2ecc925902646b0fcbdf9e8bf3f1b77a656413f637",
+      "layer_sha256": "1b6ab5149d06c17ebafe9110bc05ef8759d0b8b8a2b6208d9b127c8d8d61d81b",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-47/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-47_sliding_puzzle_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 9,
+        "birth": 9,
+        "death": 9,
+        "rgb": [
+          71,
+          142,
+          223
+        ],
+        "shape_class": "dot",
+        "area": 8,
+        "bbox": [
+          199,
+          323,
+          201,
+          325
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-47_00000_t14.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 8px layer at the upper hole of the white number 8 on a fading tile in frame 9. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-47",
+      "sample": "00000",
+      "layer": "t24",
+      "action": "preserve_ink",
+      "source_video_sha256": "327f69dc11b4f6d01b948b2ecc925902646b0fcbdf9e8bf3f1b77a656413f637",
+      "layer_sha256": "a7756002468ca66e7a2bb1050a588ead3ad8470f9d9b08c84396136a596bab46",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-47/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-47_sliding_puzzle_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 26,
+        "birth": 26,
+        "death": 26,
+        "rgb": [
+          71,
+          142,
+          223
+        ],
+        "shape_class": "dot",
+        "area": 5,
+        "bbox": [
+          384,
+          12,
+          388,
+          14
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-47_00000_t24.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 5px layer at the upper-right boundary of the fading number 2 tile in frame 26. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "O-47",
+      "sample": "00000",
+      "layer": "t29",
+      "action": "preserve_ink",
+      "source_video_sha256": "327f69dc11b4f6d01b948b2ecc925902646b0fcbdf9e8bf3f1b77a656413f637",
+      "layer_sha256": "9b6b614f42a1edceceb43f4aef718453f1c976befb8675fbb0de443a866a32a1",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/O-47/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/O-47_sliding_puzzle_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 34,
+        "birth": 34,
+        "death": 34,
+        "rgb": [
+          71,
+          142,
+          223
+        ],
+        "shape_class": "dot",
+        "area": 5,
+        "bbox": [
+          385,
+          257,
+          388,
+          258
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/O-47_00000_t29.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 5px layer at the lower-right boundary of the fading number 3 tile in frame 34. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "G-24",
+      "sample": "00000",
+      "layer": "t1",
+      "action": "preserve_ink",
+      "source_video_sha256": "1f96bff05f48215ca9f728eb52b803c5da494ca7345b90ec767aee84bd19abcf",
+      "layer_sha256": "0a7fec0fefe2ff7ec85941d51366c5bf378f4bb122c8b721fc81008bf6c41be1",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-24/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-24_separate_objects_no_spin_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 5,
+        "rgb": [
+          252,
+          79,
+          78
+        ],
+        "shape_class": "dot",
+        "area": 7,
+        "bbox": [
+          459,
+          588,
+          463,
+          594
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/G-24_00000_t1.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 7px layer at the right triangle tip and adjoining gray/red contour in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "G-24",
+      "sample": "00000",
+      "layer": "t11",
+      "action": "preserve_ink",
+      "source_video_sha256": "1f96bff05f48215ca9f728eb52b803c5da494ca7345b90ec767aee84bd19abcf",
+      "layer_sha256": "71f27e94056e8cd691b750773ab8950c09a29d11984457a5fd638e3f95e3141d",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-24/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-24_separate_objects_no_spin_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 0,
+        "rgb": [
+          194,
+          86,
+          96
+        ],
+        "shape_class": "dot",
+        "area": 7,
+        "bbox": [
+          358,
+          568,
+          359,
+          571
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/G-24_00000_t11.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 7px layer at the left triangle gray/red contour in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "G-24",
+      "sample": "00000",
+      "layer": "t12",
+      "action": "preserve_ink",
+      "source_video_sha256": "1f96bff05f48215ca9f728eb52b803c5da494ca7345b90ec767aee84bd19abcf",
+      "layer_sha256": "0bacba45abe321e530dc66955fbad4d25b9ca110061b38505cee2b6e6b3512ee",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-24/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-24_separate_objects_no_spin_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 0,
+        "rgb": [
+          194,
+          86,
+          96
+        ],
+        "shape_class": "dot",
+        "area": 6,
+        "bbox": [
+          354,
+          604,
+          356,
+          607
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/G-24_00000_t12.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 6px layer at the lower-left triangle gray/red contour in frame 0. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "G-24",
+      "sample": "00000",
+      "layer": "t23",
+      "action": "preserve_ink",
+      "source_video_sha256": "1f96bff05f48215ca9f728eb52b803c5da494ca7345b90ec767aee84bd19abcf",
+      "layer_sha256": "3930fff9a4d04451676c3b0bcb4af0cfa7b1dab3d6da83d73c7f7b2d780006af",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-24/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-24_separate_objects_no_spin_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 12,
+        "birth": 12,
+        "death": 12,
+        "rgb": [
+          194,
+          86,
+          96
+        ],
+        "shape_class": "dot",
+        "area": 7,
+        "bbox": [
+          486,
+          554,
+          487,
+          560
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/G-24_00000_t23.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 7px layer at the moving triangle left gray/red contour in frame 12. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "G-24",
+      "sample": "00000",
+      "layer": "t29",
+      "action": "preserve_ink",
+      "source_video_sha256": "1f96bff05f48215ca9f728eb52b803c5da494ca7345b90ec767aee84bd19abcf",
+      "layer_sha256": "360adc2f6f54908c25e690f7c6c42a9d7c8b10757ae293f36ec8411d79093ce4",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-24/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-24_separate_objects_no_spin_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 18,
+        "birth": 17,
+        "death": 22,
+        "rgb": [
+          194,
+          86,
+          96
+        ],
+        "shape_class": "dot",
+        "area": 8,
+        "bbox": [
+          514,
+          418,
+          516,
+          423
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/actor-fragments/G-24_00000_t29.png",
+        "review_scope": "Representative maximum-area source frame and the two largest component crops; binding diagnosis only, not whole-video semantic certification."
+      },
+      "classification": "subordinate boundary or glyph ink",
+      "reason": "Full source frame and enlarged clean/highlighted crops show this 8px layer at the moving hexagon left gray/red contour in frame 18. It is part of a visible boundary, glyph, or its raster fringe, not an additional independent task object. Retain the exact recovered ink trajectory and visibility instead of instantiating a separate solid."
+    },
+    {
+      "family": "G-13",
+      "sample": "00001",
+      "layer": "s13",
+      "action": "preserve_ink",
+      "source_video_sha256": "3e38e54c8e509c7749e9595f1c5a4795a47bfa3182ba4e310d2a9408bbed9078",
+      "layer_sha256": "c74a080d666f3916f4e8e7aaedc356106a51342011d9865ae2bc9c4ee7cf5c7e",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-13/00001/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/G-13_grid_number_sequence_data-generator/00001/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 49,
+        "rgb": [
+          253,
+          163,
+          0
+        ],
+        "shape_class": "dot",
+        "area": 5,
+        "bbox": [
+          408,
+          102,
+          413,
+          102
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/preflight-fragments/G-13_00001_s13.png",
+        "review_scope": "Representative maximum-area source frame and enlarged clean/highlighted mask crops; binding diagnosis only."
+      },
+      "classification": "subordinate grid-junction raster fringe",
+      "reason": "Full source frame and enlarged clean/highlighted crops place this 5px static fragment at the upper-left junction of the yellow goal-1 tile. It is spatially separate from the one true orange circular agent. Preserve measured boundary ink instead of adding another moving agent."
+    },
+    {
+      "family": "G-13",
+      "sample": "00001",
+      "layer": "s14",
+      "action": "preserve_ink",
+      "source_video_sha256": "3e38e54c8e509c7749e9595f1c5a4795a47bfa3182ba4e310d2a9408bbed9078",
+      "layer_sha256": "dd54efffc0a25aecf6d946ce5e99152b1d1d607aeccb82a718c7dadda59bd113",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-13/00001/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/G-13_grid_number_sequence_data-generator/00001/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 49,
+        "rgb": [
+          253,
+          163,
+          0
+        ],
+        "shape_class": "dot",
+        "area": 5,
+        "bbox": [
+          408,
+          306,
+          413,
+          310
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/preflight-fragments/G-13_00001_s14.png",
+        "review_scope": "Representative maximum-area source frame and enlarged clean/highlighted mask crops; binding diagnosis only."
+      },
+      "classification": "subordinate grid-junction raster fringe",
+      "reason": "Full source frame and enlarged clean/highlighted crops place this 5px static fragment at the upper-left junction of the red blocked tile. It is spatially separate from the one true orange circular agent. Preserve measured boundary ink instead of adding another moving agent."
+    },
+    {
+      "family": "G-13",
+      "sample": "00002",
+      "layer": "s16",
+      "action": "preserve_ink",
+      "source_video_sha256": "f14d10d734d9e1f7c595eb1cac399ddfcbdde277adc382cb07befe26b645ead1",
+      "layer_sha256": "0ceb675fd2ace25ae21d204bb8b8daf6699bdb520a8d47ba39e02494a6f421ac",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-13/00002/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/G-13_grid_number_sequence_data-generator/00002/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 49,
+        "rgb": [
+          253,
+          163,
+          0
+        ],
+        "shape_class": "dot",
+        "area": 3,
+        "bbox": [
+          918,
+          816,
+          918,
+          822
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/preflight-fragments/G-13_00002_s16.png",
+        "review_scope": "Representative maximum-area source frame and enlarged clean/highlighted mask crops; binding diagnosis only."
+      },
+      "classification": "subordinate grid-junction raster fringe",
+      "reason": "Full source frame and enlarged clean/highlighted crops place this 3px static fragment at the upper-left junction of the yellow goal-1 tile. It is spatially separate from the one true orange circular agent. Preserve measured boundary ink instead of adding another moving agent."
+    },
+    {
+      "family": "G-13",
+      "sample": "00004",
+      "layer": "s9",
+      "action": "preserve_ink",
+      "source_video_sha256": "7b022d76442c74358f277713e2197cab70347fa5fbe49073e9e9e590726f7977",
+      "layer_sha256": "32f633cd15c4a88dd9c85fbf6a8ac733e3fd2abf96af026eddf723879011c3a1",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-13/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/G-13_grid_number_sequence_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 49,
+        "rgb": [
+          253,
+          163,
+          0
+        ],
+        "shape_class": "dot",
+        "area": 7,
+        "bbox": [
+          408,
+          816,
+          413,
+          823
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/preflight-fragments/G-13_00004_s9.png",
+        "review_scope": "Representative maximum-area source frame and enlarged clean/highlighted mask crops; binding diagnosis only."
+      },
+      "classification": "subordinate grid-junction raster fringe",
+      "reason": "Full source frame and enlarged clean/highlighted crops place this 7px static fragment at the upper-left junction of the yellow goal-1 tile. It is spatially separate from the one true orange circular agent. Preserve measured boundary ink instead of adding another moving agent."
+    },
+    {
+      "family": "G-13",
+      "sample": "00004",
+      "layer": "s12",
+      "action": "preserve_ink",
+      "source_video_sha256": "7b022d76442c74358f277713e2197cab70347fa5fbe49073e9e9e590726f7977",
+      "layer_sha256": "6ee2975f35aed65dab2f939cc9d360d905e6e95687e93dc61f08672c2b84a2f6",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-13/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/G-13_grid_number_sequence_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 49,
+        "rgb": [
+          253,
+          163,
+          0
+        ],
+        "shape_class": "dot",
+        "area": 5,
+        "bbox": [
+          102,
+          408,
+          102,
+          413
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/preflight-fragments/G-13_00004_s12.png",
+        "review_scope": "Representative maximum-area source frame and enlarged clean/highlighted mask crops; binding diagnosis only."
+      },
+      "classification": "subordinate grid-junction raster fringe",
+      "reason": "Full source frame and enlarged clean/highlighted crops place this 5px static fragment at the upper-left junction of the yellow goal-2 tile. It is spatially separate from the one true orange circular agent. Preserve measured boundary ink instead of adding another moving agent."
+    },
+    {
+      "family": "G-13",
+      "sample": "00004",
+      "layer": "s13",
+      "action": "preserve_ink",
+      "source_video_sha256": "7b022d76442c74358f277713e2197cab70347fa5fbe49073e9e9e590726f7977",
+      "layer_sha256": "8b308e3272a6223579764892d8530395f59c5227c85b91d554681bf62fa5f3fe",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-13/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/G-13_grid_number_sequence_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 49,
+        "rgb": [
+          253,
+          163,
+          0
+        ],
+        "shape_class": "dot",
+        "area": 5,
+        "bbox": [
+          504,
+          816,
+          510,
+          818
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/preflight-fragments/G-13_00004_s13.png",
+        "review_scope": "Representative maximum-area source frame and enlarged clean/highlighted mask crops; binding diagnosis only."
+      },
+      "classification": "subordinate grid-junction raster fringe",
+      "reason": "Full source frame and enlarged clean/highlighted crops place this 5px static fragment at the upper-right junction of the yellow goal-1 tile. It is spatially separate from the one true orange circular agent. Preserve measured boundary ink instead of adding another moving agent."
+    },
+    {
+      "family": "G-13",
+      "sample": "00004",
+      "layer": "s14",
+      "action": "preserve_ink",
+      "source_video_sha256": "7b022d76442c74358f277713e2197cab70347fa5fbe49073e9e9e590726f7977",
+      "layer_sha256": "a0fc462b68f9bf8163516e7409b934d2ce48acad2d52e17b32fece72df70917b",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-13/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/G-13_grid_number_sequence_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 49,
+        "rgb": [
+          253,
+          163,
+          0
+        ],
+        "shape_class": "dot",
+        "area": 4,
+        "bbox": [
+          408,
+          1016,
+          408,
+          1019
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/preflight-fragments/G-13_00004_s14.png",
+        "review_scope": "Representative maximum-area source frame and enlarged clean/highlighted mask crops; binding diagnosis only."
+      },
+      "classification": "subordinate grid-junction raster fringe",
+      "reason": "Full source frame and enlarged clean/highlighted crops place this 4px static fragment at the lower-left junction of the red blocked tile. It is spatially separate from the one true orange circular agent. Preserve measured boundary ink instead of adding another moving agent."
+    },
+    {
+      "family": "G-13",
+      "sample": "00004",
+      "layer": "s15",
+      "action": "preserve_ink",
+      "source_video_sha256": "7b022d76442c74358f277713e2197cab70347fa5fbe49073e9e9e590726f7977",
+      "layer_sha256": "b1977ee18798e96bc42c44779882b1b3011e19f7bd12f5cdcd6be813ce08beb8",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-13/00004/state.json",
+        "source_video": "/outputs/vbvr-bench/In-Domain_50/G-13_grid_number_sequence_data-generator/00004/ground_truth.mp4",
+        "representative_frame": 0,
+        "birth": 0,
+        "death": 49,
+        "rgb": [
+          253,
+          163,
+          0
+        ],
+        "shape_class": "dot",
+        "area": 3,
+        "bbox": [
+          201,
+          408,
+          204,
+          411
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/preflight-fragments/G-13_00004_s15.png",
+        "review_scope": "Representative maximum-area source frame and enlarged clean/highlighted mask crops; binding diagnosis only."
+      },
+      "classification": "subordinate grid-junction raster fringe",
+      "reason": "Full source frame and enlarged clean/highlighted crops place this 3px static fragment at the upper-right junction of the yellow goal-2 tile. It is spatially separate from the one true orange circular agent. Preserve measured boundary ink instead of adding another moving agent."
+    },
+    {
+      "family": "G-147",
+      "sample": "00000",
+      "layer": "t12",
+      "action": "preserve_ink",
+      "source_video_sha256": "893fdd00b604ff53364fb210f05c3a0e1d17ac557c6998895cd45fc0fdfb8208",
+      "layer_sha256": "de525dec5c8d93c26bba4e4c3c2cf477452e140ed9c2bd70b2113e204882cce5",
+      "evidence": {
+        "state_path": "/outputs/bench500-blender/state/G-147/00000/state.json",
+        "source_video": "/outputs/vbvr-bench/Out-of-Domain_50/G-147_identify_unique_figure_in_uniform_set_data-generator/00000/ground_truth.mp4",
+        "representative_frame": 23,
+        "birth": 23,
+        "death": 23,
+        "rgb": [
+          47,
+          43,
+          252
+        ],
+        "shape_class": "dot",
+        "area": 5,
+        "bbox": [
+          301,
+          665,
+          305,
+          665
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/preflight-fragments/G-147_00000_t12.png",
+        "review_scope": "Representative maximum-area source frame and enlarged clean/highlighted mask crops; binding diagnosis only."
+      },
+      "classification": "subordinate selection-ring boundary ink",
+      "reason": "The source frame23 crop places this 5px layer at the inner edge of the red selection ring over the blue square. It is a raster fringe of the existing highlight, not another wooden task object; preserve the exact measured mark and visibility."
+    },
+    {
+      "family": "O-54",
+      "sample": "00001",
+      "layer": "s22",
+      "action": "preserve_ink",
+      "classification": "numeric label and scale annotation",
+      "reason": "Inspected the exact source frame crop: this is numeric label and scale annotation, not another physical object. Preserve every source pixel and native visibility state as ink.",
+      "source_video_sha256": "12ada5955111a0d9ce7d8fdd5ca461f051e15512485aa3545d01cee664b5da88",
+      "layer_sha256": "5b7e9dfed863128a146926f34d104e7ee69628fa5711724cc0fb8f6ed9b571eb",
+      "evidence": {
+        "state_sha256": "cac2caaa94381714511ad9c4146e26b123f7cef734011262b822967b4b243e79",
+        "representative_frame": 0,
+        "bbox": [
+          247,
+          133,
+          248,
+          140
+        ],
+        "visual_review_image": "outputs/blender-natural-2500-20260917/qa/o62-o54-fragments.jpg"
+      }
+    }
+  ]
+}

@@ -1,0 +1,588 @@
+{
+  "family": "G-47",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g47_terminal",
+      "title": "Electronics continuity layout",
+      "subject_category": "electrical terminal posts",
+      "environment": "electronics",
+      "task_fit": "Demonstrate a service route that collects both access tokens before reaching its destination. This sibling uses electrical terminal posts. Required source relation: In a black-walled grid maze, the solver must route the green agent to collect both diamond keys in the optimal order and then reach the red hollow door, all along shortest paths.",
+      "object_details": [
+        "Contained terminal cap",
+        "Separate collar and socket",
+        "Small metal contact surface",
+        "Only task-prescribed edges may connect the terminals",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "In a black-walled grid maze, the solver must route the green agent to collect both diamond keys in the optimal order and then reach the red hollow door, all along shortest paths.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The green agent travels corridor cells along the shortest route, each key disappears the moment the agent reaches it, and the agent finishes inside the red door outline; walls and door never change."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_walls",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thick black maze walls on a square grid, including the outer border",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_agent",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: small bright green disc moving cell by cell along corridors",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Contained terminal cap",
+            "Separate collar and socket"
+          ]
+        },
+        {
+          "element": "e_key",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: small diamond key in orange, cyan, magenta or blue that vanishes when the agent reaches it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A diamond-profile access token; retain its exact colour and disappearance at collection, not the mover's circular body.",
+            "Contained terminal cap",
+            "Separate collar and socket"
+          ]
+        },
+        {
+          "element": "e_door",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red hollow square outline in one corridor cell, the final goal",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white corridor floor",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 2,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 3,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-47.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Keys are small vanish-only tracks of varying hue; the agent passes over the hollow door at the end, so the door layer must stay static under the agent."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g47_pawn",
+      "title": "Bookshop game-table demonstration",
+      "subject_category": "magnetic tabletop game pieces",
+      "environment": "bookshop",
+      "task_fit": "Demonstrate a service route that collects both access tokens before reaching its destination. This sibling uses magnetic tabletop game pieces. Required source relation: In a black-walled grid maze, the solver must route the green agent to collect both diamond keys in the optimal order and then reach the red hollow door, all along shortest paths.",
+      "object_details": [
+        "Turned wooden playing disc",
+        "Flat felt contact face",
+        "Shallow inset colour-bearing top",
+        "Movement presented as a magnetically actuated tabletop demonstration",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "In a black-walled grid maze, the solver must route the green agent to collect both diamond keys in the optimal order and then reach the red hollow door, all along shortest paths.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The green agent travels corridor cells along the shortest route, each key disappears the moment the agent reaches it, and the agent finishes inside the red door outline; walls and door never change."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_walls",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thick black maze walls on a square grid, including the outer border",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_agent",
+          "actor": "proc:wooden_disc",
+          "role": "solid",
+          "details": [
+            "Source element: small bright green disc moving cell by cell along corridors",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Turned wooden playing disc",
+            "Flat felt contact face"
+          ]
+        },
+        {
+          "element": "e_key",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: small diamond key in orange, cyan, magenta or blue that vanishes when the agent reaches it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A diamond-profile access token; retain its exact colour and disappearance at collection, not the mover's circular body.",
+            "Turned wooden playing disc",
+            "Flat felt contact face"
+          ]
+        },
+        {
+          "element": "e_door",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red hollow square outline in one corridor cell, the final goal",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white corridor floor",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 2,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 3,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-47.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Keys are small vanish-only tracks of varying hue; the agent passes over the hollow door at the end, so the door layer must stay static under the agent."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g47_pin",
+      "title": "Museum route-pin board",
+      "subject_category": "archive-map pins",
+      "environment": "museum_archive",
+      "task_fit": "Demonstrate a service route that collects both access tokens before reaching its destination. This sibling uses archive-map pins. Required source relation: In a black-walled grid maze, the solver must route the green agent to collect both diamond keys in the optimal order and then reach the red hollow door, all along shortest paths.",
+      "object_details": [
+        "Separate broad pin cap and narrow collar",
+        "Short shank embedded in the board",
+        "Satin identity-coloured cap",
+        "No labels that disclose the correct route",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "In a black-walled grid maze, the solver must route the green agent to collect both diamond keys in the optimal order and then reach the red hollow door, all along shortest paths.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The green agent travels corridor cells along the shortest route, each key disappears the moment the agent reaches it, and the agent finishes inside the red door outline; walls and door never change."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_walls",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thick black maze walls on a square grid, including the outer border",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_agent",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: small bright green disc moving cell by cell along corridors",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate broad pin cap and narrow collar",
+            "Short shank embedded in the board"
+          ]
+        },
+        {
+          "element": "e_key",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: small diamond key in orange, cyan, magenta or blue that vanishes when the agent reaches it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A diamond-profile access token; retain its exact colour and disappearance at collection, not the mover's circular body.",
+            "Separate broad pin cap and narrow collar",
+            "Short shank embedded in the board"
+          ]
+        },
+        {
+          "element": "e_door",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red hollow square outline in one corridor cell, the final goal",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white corridor floor",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 1,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-47.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Keys are small vanish-only tracks of varying hue; the agent passes over the hollow door at the end, so the door layer must stay static under the agent."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g47_gantry",
+      "title": "Greenhouse carrier route",
+      "subject_category": "round pot-spacing carriers",
+      "environment": "greenhouse",
+      "task_fit": "Demonstrate a service route that collects both access tokens before reaching its destination. This sibling uses round pot-spacing carriers. Required source relation: In a black-walled grid maze, the solver must route the green agent to collect both diamond keys in the optimal order and then reach the red hollow door, all along shortest paths.",
+      "object_details": [
+        "Low circular carrier body",
+        "Separate bumper and load deck",
+        "Small protected status lens",
+        "No leaves or carried load masking cell occupancy",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "watering_can",
+        "seed_packets",
+        "trowel",
+        "plant_pot"
+      ],
+      "protected_state": [
+        "In a black-walled grid maze, the solver must route the green agent to collect both diamond keys in the optimal order and then reach the red hollow door, all along shortest paths.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The green agent travels corridor cells along the shortest route, each key disappears the moment the agent reaches it, and the agent finishes inside the red door outline; walls and door never change."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_walls",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thick black maze walls on a square grid, including the outer border",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_agent",
+          "actor": "proc:robot_vacuum",
+          "role": "solid",
+          "details": [
+            "Source element: small bright green disc moving cell by cell along corridors",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Low circular carrier body",
+            "Separate bumper and load deck"
+          ]
+        },
+        {
+          "element": "e_key",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: small diamond key in orange, cyan, magenta or blue that vanishes when the agent reaches it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A diamond-profile access token; retain its exact colour and disappearance at collection, not the mover's circular body.",
+            "Low circular carrier body",
+            "Separate bumper and load deck"
+          ]
+        },
+        {
+          "element": "e_door",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red hollow square outline in one corridor cell, the final goal",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white corridor floor",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 1,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 2,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-47.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Keys are small vanish-only tracks of varying hue; the agent passes over the hollow door at the end, so the door layer must stay static under the agent."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g47_proofs",
+      "title": "Printmaker's registration proof",
+      "subject_category": "ink proofs on printmaking paper",
+      "environment": "printmaking",
+      "task_fit": "Demonstrate a service route that collects both access tokens before reaching its destination. This sibling uses ink proofs on printmaking paper. Required source relation: In a black-walled grid maze, the solver must route the green agent to collect both diamond keys in the optimal order and then reach the red hollow door, all along shortest paths.",
+      "object_details": [
+        "Real cotton paper supported on the proofing bed",
+        "Separate saturated ink impressions",
+        "Fine dry ink grain away from diagnostic strokes",
+        "All edges and text retain their exact source mask",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "squeegee",
+        "ink_tin",
+        "cloth",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "In a black-walled grid maze, the solver must route the green agent to collect both diamond keys in the optimal order and then reach the red hollow door, all along shortest paths.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The green agent travels corridor cells along the shortest route, each key disappears the moment the agent reaches it, and the agent finishes inside the red door outline; walls and door never change."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_walls",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thick black maze walls on a square grid, including the outer border",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_agent",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small bright green disc moving cell by cell along corridors",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_key",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: small diamond key in orange, cyan, magenta or blue that vanishes when the agent reaches it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A diamond-profile access token; retain its exact colour and disappearance at collection, not the mover's circular body.",
+            "Real cotton paper supported on the proofing bed",
+            "Separate saturated ink impressions"
+          ]
+        },
+        {
+          "element": "e_door",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red hollow square outline in one corridor cell, the final goal",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white corridor floor",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 1,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 2,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 3,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-47.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Keys are small vanish-only tracks of varying hue; the agent passes over the hollow door at the end, so the door layer must stay static under the agent."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

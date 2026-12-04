@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generated Omni videos · VBVR</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#10151d;color:#edf2f8;font:16px/1.5 system-ui,sans-serif}main{max-width:1400px;margin:auto;padding:28px}h1{margin:0;font-size:32px}h2{font-size:20px;margin:0 0 8px}p{margin:8px 0 18px}.muted{color:#aebdce}a{color:#a9d5ff}button,select{font:inherit;background:#253750;color:white;border:1px solid #556b85;border-radius:6px;padding:9px 14px;cursor:pointer}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:20px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px}article{background:#1b2636;border:1px solid #42516a;border-radius:10px;padding:18px}article.approved{border:2px solid #72d5a6;grid-column:1/-1}.badge{display:inline-block;padding:3px 9px;margin:0 0 10px;border-radius:5px;background:#4b3340;font-size:13px}.approved .badge{background:#235442}.pending .badge{background:#514723}video{display:block;width:100%;max-height:65vh;aspect-ratio:16/9;background:#080b10;border-radius:6px}details{margin-top:12px}summary{cursor:pointer;color:#a9d5ff}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace}.links{display:flex;gap:18px;margin-top:12px}#notice{color:#ffd28a}[hidden]{display:none!important}
+</style>
+<main>
+<h1>Generated Omni videos</h1>
+<p class="muted">Playable generated clips only. The approved video appears first and starts muted. Rejected attempts are clearly marked.</p>
+<div class="toolbar"><strong id="counts">Loading videos…</strong><label>Show <select id="filter"><option value="all">All generated videos</option><option value="approved">Approved only</option><option value="rejected">Rejected attempts</option><option value="pending">Awaiting review</option></select></label><button id="refresh">Refresh videos</button><a href="index.html">Frames, source videos and full experiment details</a></div>
+<p id="notice" aria-live="polite"></p>
+<p id="runtime" class="muted" aria-live="polite"></p>
+<div id="grid" class="grid"></div>
+</main>
+<script>
+const grid=document.querySelector('#grid'),counts=document.querySelector('#counts'),notice=document.querySelector('#notice');
+let loadedSignature='';
+async function read(path,optional=false){const r=await fetch(path+'?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(optional)return null;throw Error(path+': HTTP '+r.status)}return r.json()}
+function element(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function link(text,path){const a=element('a',text);a.href=path;return a}
+function filter(){const value=document.querySelector('#filter').value;for(const card of grid.children)card.hidden=value!=='all'&&card.dataset.status!==value}
+async function load(){
+ notice.textContent='';counts.textContent='Loading videos…';
+ try{
+  const manifest=await read('manifest.json');const clips=[];
+  // Only completed video receipts are displayed; photographs never become video cards.
+  await Promise.all(manifest.items.map(async item=>{
+   const state=await read(item.directory+'/state.json',true);if(!state)return;
+   for(let n=1;n<=(state.video_n||0);n++){
+    const base=item.directory+'/calls/video-'+String(n).padStart(2,'0');
+    const [result,review,context]=await Promise.all([read(base+'/result.json',true),read(base+'-review/result.json',true),read(base+'/context.json',true)]);
+    if(!result?.path?.endsWith('.mp4'))continue;
+    const approved=state.stage==='accepted'&&state.accepted_attempt===n;
+    const adjudication=state.video_adjudications?.[String(n)]?await read(state.video_adjudications[String(n)],true):null;
+    const verdict=adjudication?.value||review?.value;
+    clips.push({item,n,result,review:verdict,context,state,status:approved?'approved':verdict?'rejected':'pending'});
+   }
+  }));
+  clips.sort((a,b)=>({approved:0,rejected:1,pending:2}[a.status]-{approved:0,rejected:1,pending:2}[b.status])||a.item.key.localeCompare(b.item.key)||a.n-b.n);
+  grid.replaceChildren();let autoplayUsed=false;
+  for(const clip of clips){
+   const card=element('article',undefined,clip.status);card.dataset.status=clip.status;
+   card.append(element('h2',clip.item.key+' · Attempt '+clip.n));
+   card.append(element('span',clip.status==='approved'?'APPROVED · '+clip.review.score+'/5':clip.status==='rejected'?'REJECTED · '+clip.review.score+'/5':'REVIEW INCOMPLETE · Not approved','badge'));
+   const video=element('video');video.src=clip.result.path;video.controls=true;video.playsInline=true;video.preload='metadata';video.muted=true;
+   if(clip.status==='approved'&&!autoplayUsed){video.autoplay=true;video.loop=true;autoplayUsed=true}
+   card.append(video);
+   card.append(element('p',clip.review?.summary||(clip.state.stage==='hold'?'Review interrupted by a connection failure. This clip has not passed review.':'Review pending.')));
+   const links=element('div',undefined,'links');links.append(link('Open MP4 directly',clip.result.path),link('Sample state',clip.item.directory+'/state.json'));card.append(links);
+   if(clip.context?.prompt){const details=element('details');details.append(element('summary','Generation prompt'),element('pre',clip.context.prompt));card.append(details)}
+   if(clip.review){const details=element('details');details.append(element('summary','Full video review'),element('pre',JSON.stringify(clip.review,null,2)));card.append(details)}
+   grid.append(card);
+  }
+  const approved=clips.filter(c=>c.status==='approved').length,rejected=clips.filter(c=>c.status==='rejected').length;
+  counts.textContent=clips.length+' videos · '+approved+' approved · '+rejected+' rejected · '+(clips.length-approved-rejected)+' awaiting review';
+  if(!clips.length)notice.textContent='No completed Omni videos yet. Endpoint photographs are on the experiment details page.';
+  const summary=await read('summary.json',true);loadedSignature=JSON.stringify([summary?.generated_videos,summary?.accepted_samples]);showRuntime(summary);filter();
+ }catch(error){counts.textContent='Could not load videos';notice.textContent=error.message+'. Open this page through the local gallery server.'}
+}
+document.querySelector('#filter').addEventListener('change',filter);
+document.querySelector('#refresh').addEventListener('click',load);
+function showRuntime(s){const r=s?.runtime||{};document.querySelector('#runtime').textContent=[(r.status||'').replaceAll('_',' '),r.reason||''].filter(Boolean).join(' · ')}
+setInterval(async()=>{try{const s=await read('summary.json');showRuntime(s);if(JSON.stringify([s.generated_videos,s.accepted_samples])!==loadedSignature)notice.textContent='New results are available. Click Refresh videos to load them without interrupting playback.'}catch{}},30000);
+load();
+</script>
+</html>

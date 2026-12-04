@@ -1,0 +1,27 @@
+{
+  "family": "O-44_rotation_puzzle_data-generator",
+  "item": "V8-O44",
+  "note": "defect repair (A4/A5): the stated action space is false. Generator parameters: 2,489 of 2,499 squares that rotate need a turn that is NOT a multiple of 90 degrees (the tiles start at arbitrary tilts and turn until upright); every clip ends in the same closed square loop (1000/1000), which 'a continuous path' does not single out.",
+  "rules": [
+    {
+      "pattern": "^Each square can be rotated 90 degrees clockwise or counterclockwise\\.",
+      "replacement": "Each square can be rotated in place about its center.",
+      "note": "replace the false 90-degree rule with the true one",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "Rotate the squares so that all pipe paths connect to form a continuous path\\.",
+      "replacement": "Rotate the squares so that all pipe paths connect to form one closed loop.",
+      "note": "name the goal configuration every clip ends in",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "90 degrees",
+    "continuous path"
+  ],
+  "must_be_present_after": [
+    "^Each square can be rotated in place about its center\\. Rotate the squares so that all pipe paths connect to form one closed loop\\."
+  ],
+  "ordinal_fix": false
+}

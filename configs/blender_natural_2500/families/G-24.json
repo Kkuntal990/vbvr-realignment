@@ -1,0 +1,480 @@
+{
+  "family": "G-24",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g24_gasket",
+      "title": "Pump-seal inspection bench",
+      "subject_category": "die-cut industrial seals",
+      "environment": "gasket_inspection",
+      "task_fit": "Slide pre-cut components into matching registration outlines without turning them. This sibling uses die-cut industrial seals. Required source relation: Slide each coloured object straight to the right, without rotating, until it sits exactly inside its matching stationary dashed target outline.",
+      "object_details": [
+        "Dense matte elastomer cut face",
+        "Fine parallel cutter striations on the sidewall",
+        "Shallow compression polish around the existing perimeter",
+        "No added hole or locating tab that changes the source topology",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "parts_tray",
+        "gloves",
+        "manual"
+      ],
+      "protected_state": [
+        "Slide each coloured object straight to the right, without rotating, until it sits exactly inside its matching stationary dashed target outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All objects translate horizontally right together over the clip with no rotation, passing over each other's paths where needed, and stop covering their dashed outlines exactly in the final frame."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: filled coloured shape (hexagon, triangle, disc, square, some tilted) with a thin dark edge, on the left",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_target_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: dashed dark-grey outline matching one object's shape, size and tilt, offset horizontally to the right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 2,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 3,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 4,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-24.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Objects cross over outlines and occasionally each other mid-clip, so tracks must hold identity by colour and shape through overlaps; outlines are occluded at the end but stay static."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g24_glass",
+      "title": "Stained-glass fitting session",
+      "subject_category": "foiled glass inlays",
+      "environment": "stained_glass",
+      "task_fit": "Slide pre-cut components into matching registration outlines without turning them. This sibling uses foiled glass inlays. Required source relation: Slide each coloured object straight to the right, without rotating, until it sits exactly inside its matching stationary dashed target outline.",
+      "object_details": [
+        "Solid glass thickness with softly transmitted window light",
+        "Narrow copper foil side edge contained within the footprint",
+        "Sparse internal bubbles away from the task boundary",
+        "Coloured body matching required identity hue",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Slide each coloured object straight to the right, without rotating, until it sits exactly inside its matching stationary dashed target outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All objects translate horizontally right together over the clip with no rotation, passing over each other's paths where needed, and stop covering their dashed outlines exactly in the final frame."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: filled coloured shape (hexagon, triangle, disc, square, some tilted) with a thin dark edge, on the left",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_target_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: dashed dark-grey outline matching one object's shape, size and tilt, offset horizontally to the right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 2,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 3,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 4,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-24.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Objects cross over outlines and occasionally each other mid-clip, so tracks must hold identity by colour and shape through overlaps; outlines are occluded at the end but stay static."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g24_pastry",
+      "title": "Pastry cutter quality check",
+      "subject_category": "iced biscuit cutouts",
+      "environment": "pastry",
+      "task_fit": "Slide pre-cut components into matching registration outlines without turning them. This sibling uses iced biscuit cutouts. Required source relation: Slide each coloured object straight to the right, without rotating, until it sits exactly inside its matching stationary dashed target outline.",
+      "object_details": [
+        "Distinct baked crumb sidewall",
+        "Thin coloured icing where source hue identifies the piece",
+        "Crisp cutter profile at the protected outline",
+        "A faint browned lower rim and restrained crumb texture",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "rolling_pin",
+        "cutter",
+        "cooling_rack",
+        "ingredient_jar"
+      ],
+      "protected_state": [
+        "Slide each coloured object straight to the right, without rotating, until it sits exactly inside its matching stationary dashed target outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All objects translate horizontally right together over the clip with no rotation, passing over each other's paths where needed, and stop covering their dashed outlines exactly in the final frame."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: filled coloured shape (hexagon, triangle, disc, square, some tilted) with a thin dark edge, on the left",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_target_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: dashed dark-grey outline matching one object's shape, size and tilt, offset horizontally to the right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 4,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-24.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Objects cross over outlines and occasionally each other mid-clip, so tracks must hold identity by colour and shape through overlaps; outlines are occluded at the end but stay static."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g24_wood",
+      "title": "Carpenter's dry-fit layout",
+      "subject_category": "wooden joinery pieces",
+      "environment": "renovation_floor",
+      "task_fit": "Slide pre-cut components into matching registration outlines without turning them. This sibling uses wooden joinery pieces. Required source relation: Slide each coloured object straight to the right, without rotating, until it sits exactly inside its matching stationary dashed target outline.",
+      "object_details": [
+        "Longitudinal grain on faces and end grain on cuts",
+        "A real chamfer below the measured outline",
+        "Sanded contact faces",
+        "Small saw marks placed on noncritical sides",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "timber_stack",
+        "ruler",
+        "gloves",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Slide each coloured object straight to the right, without rotating, until it sits exactly inside its matching stationary dashed target outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All objects translate horizontally right together over the clip with no rotation, passing over each other's paths where needed, and stop covering their dashed outlines exactly in the final frame."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "wooden_block_kit",
+          "role": "solid",
+          "details": [
+            "Source element: filled coloured shape (hexagon, triangle, disc, square, some tilted) with a thin dark edge, on the left",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Longitudinal grain on faces and end grain on cuts",
+            "A real chamfer below the measured outline"
+          ]
+        },
+        {
+          "element": "e_target_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: dashed dark-grey outline matching one object's shape, size and tilt, offset horizontally to the right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 2,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 4,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-24.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Objects cross over outlines and occasionally each other mid-clip, so tracks must hold identity by colour and shape through overlaps; outlines are occluded at the end but stay static."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g24_foam",
+      "title": "Museum packing-foam trial",
+      "subject_category": "conservation foam inserts",
+      "environment": "museum_archive",
+      "task_fit": "Slide pre-cut components into matching registration outlines without turning them. This sibling uses conservation foam inserts. Required source relation: Slide each coloured object straight to the right, without rotating, until it sits exactly inside its matching stationary dashed target outline.",
+      "object_details": [
+        "Dense closed-cell foam skin",
+        "Fine porous cut sidewall",
+        "A thin archival fabric backing",
+        "Flat exact-cut profiles without loose cells on the boundary",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "Slide each coloured object straight to the right, without rotating, until it sits exactly inside its matching stationary dashed target outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All objects translate horizontally right together over the clip with no rotation, passing over each other's paths where needed, and stop covering their dashed outlines exactly in the final frame."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "foam_cutout_kit",
+          "role": "solid",
+          "details": [
+            "Source element: filled coloured shape (hexagon, triangle, disc, square, some tilted) with a thin dark edge, on the left",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense closed-cell foam skin",
+            "Fine porous cut sidewall"
+          ]
+        },
+        {
+          "element": "e_target_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: dashed dark-grey outline matching one object's shape, size and tilt, offset horizontally to the right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 2,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 3,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-24.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Objects cross over outlines and occasionally each other mid-clip, so tracks must hold identity by colour and shape through overlaps; outlines are occluded at the end but stay static."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "O-15": {
+    "duration_s": 5,
+    "natural_task_prompt": "Use the supplied photograph as the first frame. In one fixed continuous shot, animate the single black billiard ball across the green pocketless table. Show five cushion contacts in the order near, far, near, right, far. Near is the bottom cushion and far is the top cushion in the photograph. Keep one ball and the room unchanged. End after the fifth rebound with the ball still rolling.",
+    "inventory": "One black billiard ball lies in the left half of a green pocketless table. Four solid cushions surround the cloth. The overhead photograph includes a worn wooden frame, patterned rugs, wood floor, seating and warm room light.",
+    "task": "Show one ball make five real cushion contacts in the prescribed order.",
+    "solution": "Near → far → near → right → far, followed by continued rolling as recording ends.",
+    "mechanism": "An initial strike before recording provides momentum. Cushion contact redirects the ball; rolling friction and inelastic rebounds gradually dissipate speed.",
+    "camera": "Fixed overhead camera; the complete playing surface and all four cushions fit in the frame.",
+    "beats": [
+      {
+        "t": "0-1s",
+        "event": "The ball rolls toward the near cushion and rebounds."
+      },
+      {
+        "t": "1-3s",
+        "event": "It crosses to the far cushion, then returns to contact the near cushion."
+      },
+      {
+        "t": "3-4.7s",
+        "event": "It contacts the right cushion, then the far cushion."
+      },
+      {
+        "t": "4.7-5s",
+        "event": "It rolls away from the fifth contact as the clip ends."
+      }
+    ],
+    "final_state": "Exactly one ball rolling away from the far cushion after its fifth contact.",
+    "omni_prompt": "In a single continuous shot with a fixed overhead camera, one black billiard ball rolls on the green pocketless table in the warmly lit wooden games room. The bottom cushion is the near side and the top cushion is the far side. [0-1s] Already moving from a strike just before recording, the ball rolls diagonally toward the near cushion and slightly rightward, contacts it and rebounds. [1-3s] It crosses the cloth, contacts the far cushion, returns and contacts the near cushion again. [3-4.7s] It reaches the right cushion, rebounds and then contacts the far cushion, completing five contacts: near, far, near, right, far. [4.7-5s] It keeps rolling away as the recording ends. Allow natural contact timing within these approximate phases. Momentum carries the ball straight between contacts; each cushion redirects it and friction gradually reduces its speed. Keep exactly one rigid ball supported on the cloth, all four cushions solid and the room unchanged. Preserve the photograph's materials and light. No added pockets, mid-table turns, abrupt freeze, camera movement or cuts. Use this image as the starting frame.",
+    "planning_provenance": {
+      "author": "assistant",
+      "method": "Source-grounded adaptation of local WorldReasonBench planner v2",
+      "evidence": "Previously inspected abstract video, abstract task, and current generated photograph; approximate beats are newly planned staging, not measured source timestamps.",
+      "external_planner_call": false
+    },
+    "open_issues": [],
+    "onscreen_text": []
+  },
+  "O-24": {
+    "duration_s": 4,
+    "natural_task_prompt": "Use the supplied photograph as the first frame. In one fixed continuous shot, the leftmost ivory domino tips rightward and knocks over the second domino. The large gap after the second stops the chain. End with exactly two fallen dominoes and six upright dominoes. Keep the eight pieces in their original order and the wooden table and reading room unchanged.",
+    "inventory": "Eight ivory dominoes stand left-to-right on a sunlit wooden table: two close together on the left and six beyond a wide empty gap. Bookshelves, a plant and window light form the photographic room background.",
+    "task": "Show a domino chain stop at the large gap after the second piece.",
+    "solution": "Only the first and second dominoes fall. The third through eighth remain upright.",
+    "mechanism": "The first falling domino transfers momentum by contact to the second. The second cannot reach the third across a gap wider than its falling reach.",
+    "camera": "Fixed side-oblique camera, with every domino and the gap visible.",
+    "beats": [
+      {
+        "t": "0-1s",
+        "event": "The leftmost domino tips toward and contacts the second."
+      },
+      {
+        "t": "1-2s",
+        "event": "The second falls short of the third in the empty gap."
+      },
+      {
+        "t": "2-3s",
+        "event": "The first two settle on the table."
+      },
+      {
+        "t": "3-4s",
+        "event": "The final two-fallen, six-upright state remains visible."
+      }
+    ],
+    "final_state": "Two fallen pieces on the left; six unchanged upright pieces beyond the gap.",
+    "omni_prompt": "In a single continuous shot with a static camera, eight ivory dominoes stand on a sunlit wooden game table in a reading room. Two form the left-hand pair; six stand beyond the wide gap. [0-1s] After a nudge just before recording, the leftmost domino tips rightward about its bottom edge. It physically contacts the second domino, starting the second falling. [1-2s] The second tips into the empty gap and lands on the wood before reaching the third. [2-3s] The two fallen pieces settle with small natural contact movements. The six beyond the gap remain upright and untouched. [3-4s] Show this final arrangement clearly. Gravity drives each fall, and momentum transfers only through contact; the gap exceeds the second domino's reach. Keep exactly eight solid pieces in their original order, with the wide gap in the same place. Preserve the table grain, room background, window light and attached shadows. No extra dominoes, spontaneous falls beyond the gap, sliding across the gap, entering hand, camera movement or cuts. Use this image as the starting frame.",
+    "planning_provenance": {
+      "author": "assistant",
+      "method": "Source-grounded adaptation of local WorldReasonBench planner v2",
+      "evidence": "Previously inspected abstract video, abstract task, and current generated photograph; approximate beats are newly planned staging, not measured source timestamps.",
+      "external_planner_call": false
+    },
+    "open_issues": [],
+    "onscreen_text": []
+  },
+  "G-21": {
+    "duration_s": 4,
+    "natural_task_prompt": "Use the supplied photograph as the first frame. In one continuous frontal shot, lower the gray shutter straight down its rails in front of the shelf. It temporarily hides the yellow jar, green bottle and yellow box, then reveals the same three stationary objects as its top edge passes below them. The shutter continues into the lower cabinet slot. Keep the camera fixed.",
+    "inventory": "A finite gray rectangular panel begins above three shelf objects: a round pale-yellow jar, mint-green conical bottle and pale-yellow wooden box. Vertical metal rails frame an aged wooden cabinet.",
+    "task": "Temporarily occlude and then reveal three unchanged objects by lowering one finite panel.",
+    "solution": "Panel moves down; all three objects become hidden and then reappear in the original positions and order.",
+    "mechanism": "A proposed motor translates a rigid panel along the visible rails in front of the shelf, with clearance from the stationary objects. Visibility changes through occlusion.",
+    "camera": "Fixed frontal camera observing the shelf and rails throughout.",
+    "beats": [
+      {
+        "t": "0-1s",
+        "event": "The panel starts down the rails, its lower edge approaching the objects."
+      },
+      {
+        "t": "1-2s",
+        "event": "The panel passes in front of and fully hides all three objects."
+      },
+      {
+        "t": "2-3s",
+        "event": "Its top edge passes down below them, revealing the same objects."
+      },
+      {
+        "t": "3-4s",
+        "event": "It continues into the lower slot, leaving the shelf visible."
+      }
+    ],
+    "final_state": "The original jar, bottle and box remain visible and unchanged; the panel has left the display area.",
+    "omni_prompt": "In a single continuous shot with a fixed frontal camera, a gray wooden shutter hangs above a shelf holding a pale-yellow round jar, a mint-green conical bottle and a pale-yellow square box. [0-1s] The shutter begins descending smoothly along its two metal rails. [1-2s] Its lower edge passes in front of the objects and the opaque panel temporarily hides all three. [2-3s] The panel continues downward without changing size; its top edge passes below the objects and reveals the same jar, bottle and box in their original positions. [3-4s] It travels into the lower cabinet slot, leaving the shelf clearly visible. A motor drives the rigid panel on rails in front of the shelf, with clearance from the objects. Both horizontal panel edges travel together. The three supported objects remain still, including while hidden. Preserve their identities, the aged cabinet, warm light and material detail. No growing curtain, transparency, shelf collision, object replacement, camera movement or cuts. Use this image as the starting frame.",
+    "planning_provenance": {
+      "author": "assistant",
+      "method": "Source-grounded adaptation of local WorldReasonBench planner v2",
+      "evidence": "Previously inspected abstract video, abstract task, and current generated photograph; approximate beats are newly planned staging, not measured source timestamps.",
+      "external_planner_call": false
+    },
+    "open_issues": [],
+    "onscreen_text": []
+  },
+  "O-85": {
+    "duration_s": 4,
+    "natural_task_prompt": "Use the supplied photograph as the first frame. Rotate both magenta wooden plaques counterclockwise by 77 degrees about their own brass center axles at a uniform angular speed. Keep the centers, sizes and shapes fixed: the larger round plaque stays on the left and the smaller oval stays on the right. Use one fixed overhead shot.",
+    "inventory": "Two magenta lacquered wooden plaques lie on a worn workbench: a larger round plaque left and a smaller horizontal oval right. Each has a central brass screw; grain and paint wear make orientation visible.",
+    "task": "Rotate both objects counterclockwise about their respective fixed centers by 77 degrees.",
+    "solution": "The right oval ends with its major axis 77 degrees counterclockwise from horizontal; the round plaque's grain turns by the same angle.",
+    "mechanism": "Proposed spindle motors rotate the plaques about their centered supports. All texture and outline features move as rigid bodies.",
+    "camera": "Fixed overhead camera with both plaques fully visible.",
+    "beats": [
+      {
+        "t": "0-1.3s",
+        "event": "Both plaques rotate through roughly the first third of the 77-degree turn."
+      },
+      {
+        "t": "1.3-2.7s",
+        "event": "They continue at the same angular rate through roughly two thirds."
+      },
+      {
+        "t": "2.7-4s",
+        "event": "They reach 77 degrees as the recording ends."
+      }
+    ],
+    "final_state": "Two rigid plaques with fixed centers at the 77-degree counterclockwise orientations; the recording ends without demanding a sudden motor stop.",
+    "omni_prompt": "In a single continuous shot with a fixed overhead camera, a large round magenta wooden plaque on the left and a smaller oval plaque on the right rotate on their separate brass center axles above the worn workbench. [0-1.3s] Both turn counterclockwise through approximately the first third of a 77-degree rotation. [1.3-2.7s] They continue smoothly at the same angular speed, their wood grain and paint wear rotating with them. [2.7-4s] They complete the 77-degree turn as the recording ends. The right oval begins horizontal and finishes with its long axis tilted 77 degrees counterclockwise from horizontal. Spindle motors drive the supported plaques about fixed centers; neither plaque slides or orbits. Keep their solid outlines, dimensions, separation and textures consistent. Preserve the daylight, workbench and realistic surface highlights. No stretching, extra plaques, arrows, entering hands, camera movement or cuts. Use this image as the starting frame.",
+    "planning_provenance": {
+      "author": "assistant",
+      "method": "Source-grounded adaptation of local WorldReasonBench planner v2",
+      "evidence": "Previously inspected abstract video, abstract task, and current generated photograph; approximate beats are newly planned staging, not measured source timestamps.",
+      "external_planner_call": false
+    },
+    "open_issues": [],
+    "onscreen_text": []
+  },
+  "O-34": {
+    "duration_s": 7,
+    "natural_task_prompt": "Use the supplied photograph as the first frame. The motorized red plotting pen draws straight red lines connecting the five fixed blue numbered targets in order 1 to 2, 2 to 3, 3 to 4, then 4 to 5. Each segment connects the centers. Ink remains behind the moving pen, and the finished four-segment path is visible at the end. Keep one overhead continuous shot.",
+    "inventory": "Five printed blue targets labeled 1–5 lie on clamped off-white paper. Target 1 is upper left, 2 right-center, 3 above center-left, 4 below-left of 3, and 5 below 4. A single red plotting pen is supported on a visible XY gantry above target 1.",
+    "task": "Draw the four straight connecting segments in numerical target order using a physical pen.",
+    "solution": "Visit 1 → 2 → 3 → 4 → 5, leaving exactly the segments 1–2, 2–3, 3–4 and 4–5.",
+    "mechanism": "The motorized XY carriage moves a supported pen. Ink is deposited only where the nib touches the fixed paper; it persists after the pen passes.",
+    "camera": "Fixed overhead camera keeping the dot layout and drawing visible, with brief natural carriage occlusion permitted.",
+    "beats": [
+      {
+        "t": "0-0.5s",
+        "event": "Pen lowers onto the center of target 1."
+      },
+      {
+        "t": "0.5-2.5s",
+        "event": "Pen draws the straight segment to target 2."
+      },
+      {
+        "t": "2.5-4s",
+        "event": "Pen draws back to target 3."
+      },
+      {
+        "t": "4-6s",
+        "event": "Pen draws to target 4, then target 5."
+      },
+      {
+        "t": "6-7s",
+        "event": "Pen lifts at target 5 and the completed path remains visible."
+      }
+    ],
+    "final_state": "Four persistent red segments connect the five stationary targets in numerical order; the pen is lifted at target 5.",
+    "omni_prompt": "In a single continuous shot with a fixed overhead camera, a red plotting pen sits above target 1 on the clamped sheet of numbered blue dots inside the desktop plotter. [0-0.5s] The pen lowers until its nib touches the center of target 1. [0.5-2.5s] Its motorized carriage draws a straight red line to the center of target 2 on the right. [2.5-4s] It draws back to target 3 above center-left. [4-6s] It continues straight to target 4 below-left, then to target 5 beneath it. [6-7s] The pen lifts at target 5, leaving the complete path visible. The XY motors carry the pen continuously, slowing naturally at corners. Ink appears only under the contacting nib and stays on the paper. Reach 2 before returning to 3, even if the first segment passes near 3. Keep five stationary numbered targets, one supported pen, fixed paper and mechanically connected rails. Preserve the paper fibers, wooden workbench and daylight. No extra marks, teleportation, detached carriage, camera movement or cuts. Use this image as the starting frame.",
+    "planning_provenance": {
+      "author": "assistant",
+      "method": "Source-grounded adaptation of local WorldReasonBench planner v2",
+      "evidence": "Previously inspected abstract video, abstract task, and current generated photograph; approximate beats are newly planned staging, not measured source timestamps.",
+      "external_planner_call": false
+    },
+    "open_issues": [],
+    "onscreen_text": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ]
+  }
+}

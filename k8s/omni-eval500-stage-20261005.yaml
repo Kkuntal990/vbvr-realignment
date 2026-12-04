@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: omni-eval500-stage-20261005
+  namespace: svcl-self-improve
+  labels: {app: omni-eval500, role: artifact-store}
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 604800
+  containers:
+    - name: store
+      image: python:3.11-slim-bookworm
+      command: [sh, -c]
+      # Script is staged on this existing PVC; supports byte ranges for MP4 seeking.
+      args: ["exec python /outputs/omni-eval500-20261005/serve_video_archive.py --port 8081 --bind 0.0.0.0 --directory /outputs/omni-eval500-20261005"]
+      resources:
+        requests: {cpu: 100m, memory: 128Mi}
+        limits: {cpu: '1', memory: 512Mi}
+      volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+  volumes:
+    - name: outputs
+      persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

@@ -1,0 +1,475 @@
+{
+  "family": "G-168",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g168_tile",
+      "title": "Tile-shop sample layout",
+      "subject_category": "fired tile samples",
+      "environment": "ceramic_workshop",
+      "task_fit": "Select the blank whose measured rectangular aspect ratio is nearest square. This sibling uses fired tile samples. Required source relation: Among 4-6 coloured axis-aligned rectangles, find the one whose width-to-height ratio is closest to 1:1 and circle it in red.",
+      "object_details": [
+        "Separate vitreous glaze and porous clay body",
+        "Glaze-free contact edge",
+        "Fine moulding lines on the sidewall",
+        "Crisp top boundaries protected from decorative chipping",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "tile_stack",
+        "sponge",
+        "glaze_jar",
+        "bucket"
+      ],
+      "protected_state": [
+        "Among 4-6 coloured axis-aligned rectangles, find the one whose width-to-height ratio is closest to 1:1 and circle it in red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Rectangles stay fixed; a red ring appears at the most square rectangle's centre and expands until it circles it, then holds."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_rect",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: solid coloured axis-aligned rectangle with a thin dark edge, varied aspect ratios and sizes",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate vitreous glaze and porous clay body",
+            "Glaze-free contact edge"
+          ]
+        },
+        {
+          "element": "e_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red circle centred on the most square rectangle, growing from a dot until it encloses it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "die-cut dispatch labels",
+          "environment": "warehouse_aisle"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 4,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-168.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Blue (108,156,228) and steel blue (60,132,180) are separate figures; the ring is one morphing track whose radius grows."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g168_labels",
+      "title": "Dispatch-label proof table",
+      "subject_category": "die-cut dispatch labels",
+      "environment": "warehouse_aisle",
+      "task_fit": "Select the blank whose measured rectangular aspect ratio is nearest square. This sibling uses die-cut dispatch labels. Required source relation: Among 4-6 coloured axis-aligned rectangles, find the one whose width-to-height ratio is closest to 1:1 and circle it in red.",
+      "object_details": [
+        "Matte printed card stock",
+        "A visible thin paper edge",
+        "Small corner compression below the task silhouette",
+        "Exact original glyphs and numerical values without decorative answer text",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pallet",
+        "hand_truck",
+        "shelving",
+        "carton"
+      ],
+      "protected_state": [
+        "Among 4-6 coloured axis-aligned rectangles, find the one whose width-to-height ratio is closest to 1:1 and circle it in red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Rectangles stay fixed; a red ring appears at the most square rectangle's centre and expands until it circles it, then holds."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_rect",
+          "actor": "label_card",
+          "role": "solid",
+          "details": [
+            "Source element: solid coloured axis-aligned rectangle with a thin dark edge, varied aspect ratios and sizes",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Matte printed card stock",
+            "A visible thin paper edge"
+          ]
+        },
+        {
+          "element": "e_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red circle centred on the most square rectangle, growing from a dot until it encloses it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "fired tile samples",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 4,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-168.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Blue (108,156,228) and steel blue (60,132,180) are separate figures; the ring is one morphing track whose radius grows."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g168_leather",
+      "title": "Bookbinder's leather inlay layout",
+      "subject_category": "leather cover inlays",
+      "environment": "bookshop",
+      "task_fit": "Select the blank whose measured rectangular aspect ratio is nearest square. This sibling uses leather cover inlays. Required source relation: Among 4-6 coloured axis-aligned rectangles, find the one whose width-to-height ratio is closest to 1:1 and circle it in red.",
+      "object_details": [
+        "Fine leather grain scaled to the piece",
+        "Burnished cut sidewall",
+        "An inset crease following the original silhouette",
+        "Flat suede underside visible at the contact edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Among 4-6 coloured axis-aligned rectangles, find the one whose width-to-height ratio is closest to 1:1 and circle it in red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Rectangles stay fixed; a red ring appears at the most square rectangle's centre and expands until it circles it, then holds."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_rect",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: solid coloured axis-aligned rectangle with a thin dark edge, varied aspect ratios and sizes",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red circle centred on the most square rectangle, growing from a dot until it encloses it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "fired tile samples",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 1,
+          "category": "die-cut dispatch labels",
+          "environment": "warehouse_aisle"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 4,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-168.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Blue (108,156,228) and steel blue (60,132,180) are separate figures; the ring is one morphing track whose radius grows."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g168_gasket",
+      "title": "Pump-seal inspection bench",
+      "subject_category": "die-cut industrial seals",
+      "environment": "gasket_inspection",
+      "task_fit": "Select the blank whose measured rectangular aspect ratio is nearest square. This sibling uses die-cut industrial seals. Required source relation: Among 4-6 coloured axis-aligned rectangles, find the one whose width-to-height ratio is closest to 1:1 and circle it in red.",
+      "object_details": [
+        "Dense matte elastomer cut face",
+        "Fine parallel cutter striations on the sidewall",
+        "Shallow compression polish around the existing perimeter",
+        "No added hole or locating tab that changes the source topology",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "parts_tray",
+        "gloves",
+        "manual"
+      ],
+      "protected_state": [
+        "Among 4-6 coloured axis-aligned rectangles, find the one whose width-to-height ratio is closest to 1:1 and circle it in red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Rectangles stay fixed; a red ring appears at the most square rectangle's centre and expands until it circles it, then holds."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_rect",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: solid coloured axis-aligned rectangle with a thin dark edge, varied aspect ratios and sizes",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red circle centred on the most square rectangle, growing from a dot until it encloses it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "fired tile samples",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 1,
+          "category": "die-cut dispatch labels",
+          "environment": "warehouse_aisle"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-168.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Blue (108,156,228) and steel blue (60,132,180) are separate figures; the ring is one morphing track whose radius grows."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g168_glass",
+      "title": "Stained-glass fitting session",
+      "subject_category": "foiled glass inlays",
+      "environment": "stained_glass",
+      "task_fit": "Select the blank whose measured rectangular aspect ratio is nearest square. This sibling uses foiled glass inlays. Required source relation: Among 4-6 coloured axis-aligned rectangles, find the one whose width-to-height ratio is closest to 1:1 and circle it in red.",
+      "object_details": [
+        "Solid glass thickness with softly transmitted window light",
+        "Narrow copper foil side edge contained within the footprint",
+        "Sparse internal bubbles away from the task boundary",
+        "Coloured body matching required identity hue",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Among 4-6 coloured axis-aligned rectangles, find the one whose width-to-height ratio is closest to 1:1 and circle it in red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Rectangles stay fixed; a red ring appears at the most square rectangle's centre and expands until it circles it, then holds."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_rect",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: solid coloured axis-aligned rectangle with a thin dark edge, varied aspect ratios and sizes",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red circle centred on the most square rectangle, growing from a dot until it encloses it",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "fired tile samples",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 1,
+          "category": "die-cut dispatch labels",
+          "environment": "warehouse_aisle"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-168.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Blue (108,156,228) and steel blue (60,132,180) are separate figures; the ring is one morphing track whose radius grows."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

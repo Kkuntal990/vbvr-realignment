@@ -1,0 +1,526 @@
+{
+  "family": "O-49",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o49_ceramic",
+      "title": "Conservator's mosaic inserts",
+      "subject_category": "glazed restoration inserts",
+      "environment": "mosaic_restoration",
+      "task_fit": "Complete a symmetrical tile, fabric, glazing, circuit-proof or print pattern across its existing centre line. This sibling uses glazed restoration inserts. Required source relation: Complete a small square cell grid by filling the right-half cells so the pattern mirrors the left half across the vertical centre line.",
+      "object_details": [
+        "Coloured glazed face over a separate clay core",
+        "Unglazed sidewall with fine pores",
+        "Small bevel that leaves the top silhouette intact",
+        "Restrained glaze pooling confined to the inside edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "brush",
+        "mortar_bowl",
+        "scraper",
+        "chart_clipboard"
+      ],
+      "protected_state": [
+        "Complete a small square cell grid by filling the right-half cells so the pattern mirrors the left half across the vertical centre line.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; over roughly 20 of 35 frames the missing right-half cells darken together from pale grey to navy, leaving a left-right symmetric pattern."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_filled_cell",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: dark navy filled square cell present from the first frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_new_cell",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: right-half cell that fades in from pale grey to dark navy",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_grid_lines",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin light blue-grey grid lines framing about 6x6 white cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white canvas and empty cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-49.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Static cell layers plus appear tracks with a fade; new and old cells share one colour, so new cells bind by birth frame."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "o49_swatches",
+      "title": "Textile repeat proofing",
+      "subject_category": "printed textile swatches",
+      "environment": "tailoring",
+      "task_fit": "Complete a symmetrical tile, fabric, glazing, circuit-proof or print pattern across its existing centre line. This sibling uses printed textile swatches. Required source relation: Complete a small square cell grid by filling the right-half cells so the pattern mirrors the left half across the vertical centre line.",
+      "object_details": [
+        "Flat cotton swatch support",
+        "Pigment-printed figures with exact outlines",
+        "Fine weave visible between symbols",
+        "A narrow selvedge and fold-free task region",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches"
+      ],
+      "protected_state": [
+        "Complete a small square cell grid by filling the right-half cells so the pattern mirrors the left half across the vertical centre line.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; over roughly 20 of 35 frames the missing right-half cells darken together from pale grey to navy, leaving a left-right symmetric pattern."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_filled_cell",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: dark navy filled square cell present from the first frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Flat cotton swatch support",
+            "Pigment-printed figures with exact outlines"
+          ]
+        },
+        {
+          "element": "e_new_cell",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: right-half cell that fades in from pale grey to dark navy",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Flat cotton swatch support",
+            "Pigment-printed figures with exact outlines"
+          ]
+        },
+        {
+          "element": "e_grid_lines",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin light blue-grey grid lines framing about 6x6 white cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white canvas and empty cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 2,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-49.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Static cell layers plus appear tracks with a fade; new and old cells share one colour, so new cells bind by birth frame."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "o49_glass",
+      "title": "Stained-glass fitting session",
+      "subject_category": "foiled glass inlays",
+      "environment": "stained_glass",
+      "task_fit": "Complete a symmetrical tile, fabric, glazing, circuit-proof or print pattern across its existing centre line. This sibling uses foiled glass inlays. Required source relation: Complete a small square cell grid by filling the right-half cells so the pattern mirrors the left half across the vertical centre line.",
+      "object_details": [
+        "Solid glass thickness with softly transmitted window light",
+        "Narrow copper foil side edge contained within the footprint",
+        "Sparse internal bubbles away from the task boundary",
+        "Coloured body matching required identity hue",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Complete a small square cell grid by filling the right-half cells so the pattern mirrors the left half across the vertical centre line.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; over roughly 20 of 35 frames the missing right-half cells darken together from pale grey to navy, leaving a left-right symmetric pattern."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_filled_cell",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: dark navy filled square cell present from the first frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_new_cell",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: right-half cell that fades in from pale grey to dark navy",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_grid_lines",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin light blue-grey grid lines framing about 6x6 white cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white canvas and empty cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 1,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-49.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Static cell layers plus appear tracks with a fade; new and old cells share one colour, so new cells bind by birth frame."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "o49_pcb",
+      "title": "Circuit-board shape inspection",
+      "subject_category": "routed circuit-board coupons",
+      "environment": "electronics",
+      "task_fit": "Complete a symmetrical tile, fabric, glazing, circuit-proof or print pattern across its existing centre line. This sibling uses routed circuit-board coupons. Required source relation: Complete a small square cell grid by filling the right-half cells so the pattern mirrors the left half across the vertical centre line.",
+      "object_details": [
+        "Coloured soldermask over a fibreglass edge",
+        "Copper rim visible only on the sidewall",
+        "Sparse nonconnecting surface pads away from task marks",
+        "Tiny corner milling finish that preserves all diagnostic vertices",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "Complete a small square cell grid by filling the right-half cells so the pattern mirrors the left half across the vertical centre line.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; over roughly 20 of 35 frames the missing right-half cells darken together from pale grey to navy, leaving a left-right symmetric pattern."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_filled_cell",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: dark navy filled square cell present from the first frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_new_cell",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: right-half cell that fades in from pale grey to dark navy",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_grid_lines",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin light blue-grey grid lines framing about 6x6 white cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white canvas and empty cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 1,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-49.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Static cell layers plus appear tracks with a fade; new and old cells share one colour, so new cells bind by birth frame."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "o49_proofs",
+      "title": "Printmaker's registration proof",
+      "subject_category": "ink proofs on printmaking paper",
+      "environment": "printmaking",
+      "task_fit": "Complete a symmetrical tile, fabric, glazing, circuit-proof or print pattern across its existing centre line. This sibling uses ink proofs on printmaking paper. Required source relation: Complete a small square cell grid by filling the right-half cells so the pattern mirrors the left half across the vertical centre line.",
+      "object_details": [
+        "Real cotton paper supported on the proofing bed",
+        "Separate saturated ink impressions",
+        "Fine dry ink grain away from diagnostic strokes",
+        "All edges and text retain their exact source mask",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "squeegee",
+        "ink_tin",
+        "cloth",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "Complete a small square cell grid by filling the right-half cells so the pattern mirrors the left half across the vertical centre line.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; over roughly 20 of 35 frames the missing right-half cells darken together from pale grey to navy, leaving a left-right symmetric pattern."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_filled_cell",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: dark navy filled square cell present from the first frame",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_new_cell",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: right-half cell that fades in from pale grey to dark navy",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_grid_lines",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin light blue-grey grid lines framing about 6x6 white cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white canvas and empty cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 1,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-49.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Static cell layers plus appear tracks with a fade; new and old cells share one colour, so new cells bind by birth frame."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

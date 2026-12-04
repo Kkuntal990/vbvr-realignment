@@ -1,0 +1,755 @@
+{
+  "family": "G-134",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g134_foam",
+      "title": "Museum packing-foam trial",
+      "subject_category": "conservation foam inserts",
+      "environment": "museum_archive",
+      "task_fit": "Select the matching small component in an alternating large-small sample sequence. This sibling uses conservation foam inserts. Required source relation: From a top row of three same-class shapes alternating big-small-big, circle the candidate in the bottom row that continues the pattern: the SMALL piece of the SAME shape class, rejecting a bigger same-class piece and a different-class piece (colour is irrelevant).",
+      "object_details": [
+        "Dense closed-cell foam skin",
+        "Fine porous cut sidewall",
+        "A thin archival fabric backing",
+        "Flat exact-cut profiles without loose cells on the boundary",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "From a top row of three same-class shapes alternating big-small-big, circle the candidate in the bottom row that continues the pattern: the SMALL piece of the SAME shape class, rejecting a bigger same-class piece and a different-class piece (colour is irrelevant).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 1024x1024, 30 fps, 60 frames, near-white ground (252,252,252). Six pieces are static in every frame: the sequence row at y~256 (x 256/512/768; 61, 30, 61 px) and the candidate row at y~768 (one 30 px answer of the sequence's class, one 61 px and one 81 px distractor). From about frame 4-5 a red ring (stroke ~8 px) appears as a point at the answer's centre and its radius grows linearly (~2 px/frame) to an outer diameter of 121 px by about frame 30, drawn over the answer piece while smaller than it; it then holds unchanged to the last frame. Nothing moves, recolours or vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "actor": "foam_cutout_kit",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled square piece (sequence or candidate); sizes 30 px small / 61 px big",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense closed-cell foam skin",
+            "Fine porous cut sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_blue",
+          "actor": "foam_cutout_kit",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled circle piece; sizes 30 / 61 / 81 px diameter",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense closed-cell foam skin",
+            "Fine porous cut sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_blue",
+          "actor": "foam_cutout_kit",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled apex-up triangle piece; sizes 30 / 61 / 81 px wide",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense closed-cell foam skin",
+            "Fine porous cut sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_red",
+          "actor": "foam_cutout_kit",
+          "role": "solid",
+          "details": [
+            "Source element: red filled circle piece (00001 only: 61 px sequence start, 30 px answer candidate, 81 px candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense closed-cell foam skin",
+            "Fine porous cut sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_red",
+          "actor": "foam_cutout_kit",
+          "role": "solid",
+          "details": [
+            "Source element: red filled apex-up triangle piece (00001 only: 61 px distractor candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense closed-cell foam skin",
+            "Fine porous cut sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_green",
+          "actor": "foam_cutout_kit",
+          "role": "solid",
+          "details": [
+            "Source element: green filled circle piece (00001 only: the 30 px small middle of the sequence)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense closed-cell foam skin",
+            "Fine porous cut sidewall"
+          ]
+        },
+        {
+          "element": "e_select_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red selection ring (stroke ~8 px) centred on the answer candidate; appears at ~frame 4-5 as a point, radius grows linearly to 121 px outer diameter by ~frame 30, then holds",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 2,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 3,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 4,
+          "category": "acoustic felt components",
+          "environment": "recording_studio"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-134.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "annulus_fit: fit the red ring per frame as fixed centre + growing radius + constant ~8 px stroke instead of a free polygon",
+          "amodal_static: the answer piece is overdrawn by the small ring during ~frames 5-16, so pin it to its frame-0 footprint as a static layer rather than a morphing track",
+          "same_colour_split: in 00001 the red ring overlaps the red 30 px answer disc (identical RGB), so connectivity merges them; split using the annulus fit and the frame-0 disc mask",
+          "size/row labels (informational): rows y~256 sequence vs y~768 candidates, size classes 30/61/81 px, for review and gates"
+        ],
+        "notes": "Shapes are pure RGB (blue 0,0,250; red 251,0,0; green 4,252,4) with thin antialiased edges; triangles are apex up. Binding is by colour + shape class, which is exactly how the elements are split (6 piece elements + 1 ring). Measured on 00000: no red before frame 4, ring radius 0.7-7.9 at f6, 52-61 from f30 on; blue pixel count dips f6-f15 and recovers."
+      },
+      "requires_recovery": [
+        "annulus_fit: fit the red ring per frame as fixed centre + growing radius + constant ~8 px stroke instead of a free polygon",
+        "amodal_static: the answer piece is overdrawn by the small ring during ~frames 5-16, so pin it to its frame-0 footprint as a static layer rather than a morphing track",
+        "same_colour_split: in 00001 the red ring overlaps the red 30 px answer disc (identical RGB), so connectivity merges them; split using the annulus fit and the frame-0 disc mask",
+        "size/row labels (informational): rows y~256 sequence vs y~768 candidates, size classes 30/61/81 px, for review and gates"
+      ]
+    },
+    {
+      "index": 1,
+      "key": "g134_glass",
+      "title": "Stained-glass fitting session",
+      "subject_category": "foiled glass inlays",
+      "environment": "stained_glass",
+      "task_fit": "Select the matching small component in an alternating large-small sample sequence. This sibling uses foiled glass inlays. Required source relation: From a top row of three same-class shapes alternating big-small-big, circle the candidate in the bottom row that continues the pattern: the SMALL piece of the SAME shape class, rejecting a bigger same-class piece and a different-class piece (colour is irrelevant).",
+      "object_details": [
+        "Solid glass thickness with softly transmitted window light",
+        "Narrow copper foil side edge contained within the footprint",
+        "Sparse internal bubbles away from the task boundary",
+        "Coloured body matching required identity hue",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "From a top row of three same-class shapes alternating big-small-big, circle the candidate in the bottom row that continues the pattern: the SMALL piece of the SAME shape class, rejecting a bigger same-class piece and a different-class piece (colour is irrelevant).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 1024x1024, 30 fps, 60 frames, near-white ground (252,252,252). Six pieces are static in every frame: the sequence row at y~256 (x 256/512/768; 61, 30, 61 px) and the candidate row at y~768 (one 30 px answer of the sequence's class, one 61 px and one 81 px distractor). From about frame 4-5 a red ring (stroke ~8 px) appears as a point at the answer's centre and its radius grows linearly (~2 px/frame) to an outer diameter of 121 px by about frame 30, drawn over the answer piece while smaller than it; it then holds unchanged to the last frame. Nothing moves, recolours or vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled square piece (sequence or candidate); sizes 30 px small / 61 px big",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_disc_blue",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled circle piece; sizes 30 / 61 / 81 px diameter",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_triangle_blue",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled apex-up triangle piece; sizes 30 / 61 / 81 px wide",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_disc_red",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: red filled circle piece (00001 only: 61 px sequence start, 30 px answer candidate, 81 px candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_triangle_red",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: red filled apex-up triangle piece (00001 only: 61 px distractor candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_disc_green",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: green filled circle piece (00001 only: the 30 px small middle of the sequence)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_select_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red selection ring (stroke ~8 px) centred on the answer candidate; appears at ~frame 4-5 as a point, radius grows linearly to 121 px outer diameter by ~frame 30, then holds",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 2,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 3,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 4,
+          "category": "acoustic felt components",
+          "environment": "recording_studio"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-134.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "annulus_fit: fit the red ring per frame as fixed centre + growing radius + constant ~8 px stroke instead of a free polygon",
+          "amodal_static: the answer piece is overdrawn by the small ring during ~frames 5-16, so pin it to its frame-0 footprint as a static layer rather than a morphing track",
+          "same_colour_split: in 00001 the red ring overlaps the red 30 px answer disc (identical RGB), so connectivity merges them; split using the annulus fit and the frame-0 disc mask",
+          "size/row labels (informational): rows y~256 sequence vs y~768 candidates, size classes 30/61/81 px, for review and gates"
+        ],
+        "notes": "Shapes are pure RGB (blue 0,0,250; red 251,0,0; green 4,252,4) with thin antialiased edges; triangles are apex up. Binding is by colour + shape class, which is exactly how the elements are split (6 piece elements + 1 ring). Measured on 00000: no red before frame 4, ring radius 0.7-7.9 at f6, 52-61 from f30 on; blue pixel count dips f6-f15 and recovers."
+      },
+      "requires_recovery": [
+        "annulus_fit: fit the red ring per frame as fixed centre + growing radius + constant ~8 px stroke instead of a free polygon",
+        "amodal_static: the answer piece is overdrawn by the small ring during ~frames 5-16, so pin it to its frame-0 footprint as a static layer rather than a morphing track",
+        "same_colour_split: in 00001 the red ring overlaps the red 30 px answer disc (identical RGB), so connectivity merges them; split using the annulus fit and the frame-0 disc mask",
+        "size/row labels (informational): rows y~256 sequence vs y~768 candidates, size classes 30/61/81 px, for review and gates"
+      ]
+    },
+    {
+      "index": 2,
+      "key": "g134_soap",
+      "title": "Soapmaker's pattern packing",
+      "subject_category": "cut soap pieces",
+      "environment": "soap_packing",
+      "task_fit": "Select the matching small component in an alternating large-small sample sequence. This sibling uses cut soap pieces. Required source relation: From a top row of three same-class shapes alternating big-small-big, circle the candidate in the bottom row that continues the pattern: the SMALL piece of the SAME shape class, rejecting a bigger same-class piece and a different-class piece (colour is irrelevant).",
+      "object_details": [
+        "Satin waxy face with shallow cut striations",
+        "Fine mould seam along the sidewall",
+        "Rounded internal bevel below the protected top boundary",
+        "Paper wrapping offcuts kept outside the task layout",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "wrapping_roll",
+        "stamp",
+        "twine",
+        "scale"
+      ],
+      "protected_state": [
+        "From a top row of three same-class shapes alternating big-small-big, circle the candidate in the bottom row that continues the pattern: the SMALL piece of the SAME shape class, rejecting a bigger same-class piece and a different-class piece (colour is irrelevant).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 1024x1024, 30 fps, 60 frames, near-white ground (252,252,252). Six pieces are static in every frame: the sequence row at y~256 (x 256/512/768; 61, 30, 61 px) and the candidate row at y~768 (one 30 px answer of the sequence's class, one 61 px and one 81 px distractor). From about frame 4-5 a red ring (stroke ~8 px) appears as a point at the answer's centre and its radius grows linearly (~2 px/frame) to an outer diameter of 121 px by about frame 30, drawn over the answer piece while smaller than it; it then holds unchanged to the last frame. Nothing moves, recolours or vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled square piece (sequence or candidate); sizes 30 px small / 61 px big",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_blue",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled circle piece; sizes 30 / 61 / 81 px diameter",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_blue",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled apex-up triangle piece; sizes 30 / 61 / 81 px wide",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_red",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: red filled circle piece (00001 only: 61 px sequence start, 30 px answer candidate, 81 px candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_red",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: red filled apex-up triangle piece (00001 only: 61 px distractor candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_green",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: green filled circle piece (00001 only: the 30 px small middle of the sequence)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_select_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red selection ring (stroke ~8 px) centred on the answer candidate; appears at ~frame 4-5 as a point, radius grows linearly to 121 px outer diameter by ~frame 30, then holds",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 4,
+          "category": "acoustic felt components",
+          "environment": "recording_studio"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-134.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "annulus_fit: fit the red ring per frame as fixed centre + growing radius + constant ~8 px stroke instead of a free polygon",
+          "amodal_static: the answer piece is overdrawn by the small ring during ~frames 5-16, so pin it to its frame-0 footprint as a static layer rather than a morphing track",
+          "same_colour_split: in 00001 the red ring overlaps the red 30 px answer disc (identical RGB), so connectivity merges them; split using the annulus fit and the frame-0 disc mask",
+          "size/row labels (informational): rows y~256 sequence vs y~768 candidates, size classes 30/61/81 px, for review and gates"
+        ],
+        "notes": "Shapes are pure RGB (blue 0,0,250; red 251,0,0; green 4,252,4) with thin antialiased edges; triangles are apex up. Binding is by colour + shape class, which is exactly how the elements are split (6 piece elements + 1 ring). Measured on 00000: no red before frame 4, ring radius 0.7-7.9 at f6, 52-61 from f30 on; blue pixel count dips f6-f15 and recovers."
+      },
+      "requires_recovery": [
+        "annulus_fit: fit the red ring per frame as fixed centre + growing radius + constant ~8 px stroke instead of a free polygon",
+        "amodal_static: the answer piece is overdrawn by the small ring during ~frames 5-16, so pin it to its frame-0 footprint as a static layer rather than a morphing track",
+        "same_colour_split: in 00001 the red ring overlaps the red 30 px answer disc (identical RGB), so connectivity merges them; split using the annulus fit and the frame-0 disc mask",
+        "size/row labels (informational): rows y~256 sequence vs y~768 candidates, size classes 30/61/81 px, for review and gates"
+      ]
+    },
+    {
+      "index": 3,
+      "key": "g134_wood",
+      "title": "Carpenter's dry-fit layout",
+      "subject_category": "wooden joinery pieces",
+      "environment": "renovation_floor",
+      "task_fit": "Select the matching small component in an alternating large-small sample sequence. This sibling uses wooden joinery pieces. Required source relation: From a top row of three same-class shapes alternating big-small-big, circle the candidate in the bottom row that continues the pattern: the SMALL piece of the SAME shape class, rejecting a bigger same-class piece and a different-class piece (colour is irrelevant).",
+      "object_details": [
+        "Longitudinal grain on faces and end grain on cuts",
+        "A real chamfer below the measured outline",
+        "Sanded contact faces",
+        "Small saw marks placed on noncritical sides",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "timber_stack",
+        "ruler",
+        "gloves",
+        "tool_case"
+      ],
+      "protected_state": [
+        "From a top row of three same-class shapes alternating big-small-big, circle the candidate in the bottom row that continues the pattern: the SMALL piece of the SAME shape class, rejecting a bigger same-class piece and a different-class piece (colour is irrelevant).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 1024x1024, 30 fps, 60 frames, near-white ground (252,252,252). Six pieces are static in every frame: the sequence row at y~256 (x 256/512/768; 61, 30, 61 px) and the candidate row at y~768 (one 30 px answer of the sequence's class, one 61 px and one 81 px distractor). From about frame 4-5 a red ring (stroke ~8 px) appears as a point at the answer's centre and its radius grows linearly (~2 px/frame) to an outer diameter of 121 px by about frame 30, drawn over the answer piece while smaller than it; it then holds unchanged to the last frame. Nothing moves, recolours or vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "actor": "wooden_block_kit",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled square piece (sequence or candidate); sizes 30 px small / 61 px big",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Longitudinal grain on faces and end grain on cuts",
+            "A real chamfer below the measured outline"
+          ]
+        },
+        {
+          "element": "e_disc_blue",
+          "actor": "wooden_block_kit",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled circle piece; sizes 30 / 61 / 81 px diameter",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Longitudinal grain on faces and end grain on cuts",
+            "A real chamfer below the measured outline"
+          ]
+        },
+        {
+          "element": "e_triangle_blue",
+          "actor": "wooden_block_kit",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled apex-up triangle piece; sizes 30 / 61 / 81 px wide",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Longitudinal grain on faces and end grain on cuts",
+            "A real chamfer below the measured outline"
+          ]
+        },
+        {
+          "element": "e_disc_red",
+          "actor": "wooden_block_kit",
+          "role": "solid",
+          "details": [
+            "Source element: red filled circle piece (00001 only: 61 px sequence start, 30 px answer candidate, 81 px candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Longitudinal grain on faces and end grain on cuts",
+            "A real chamfer below the measured outline"
+          ]
+        },
+        {
+          "element": "e_triangle_red",
+          "actor": "wooden_block_kit",
+          "role": "solid",
+          "details": [
+            "Source element: red filled apex-up triangle piece (00001 only: 61 px distractor candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Longitudinal grain on faces and end grain on cuts",
+            "A real chamfer below the measured outline"
+          ]
+        },
+        {
+          "element": "e_disc_green",
+          "actor": "wooden_block_kit",
+          "role": "solid",
+          "details": [
+            "Source element: green filled circle piece (00001 only: the 30 px small middle of the sequence)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Longitudinal grain on faces and end grain on cuts",
+            "A real chamfer below the measured outline"
+          ]
+        },
+        {
+          "element": "e_select_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red selection ring (stroke ~8 px) centred on the answer candidate; appears at ~frame 4-5 as a point, radius grows linearly to 121 px outer diameter by ~frame 30, then holds",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 2,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 4,
+          "category": "acoustic felt components",
+          "environment": "recording_studio"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-134.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "annulus_fit: fit the red ring per frame as fixed centre + growing radius + constant ~8 px stroke instead of a free polygon",
+          "amodal_static: the answer piece is overdrawn by the small ring during ~frames 5-16, so pin it to its frame-0 footprint as a static layer rather than a morphing track",
+          "same_colour_split: in 00001 the red ring overlaps the red 30 px answer disc (identical RGB), so connectivity merges them; split using the annulus fit and the frame-0 disc mask",
+          "size/row labels (informational): rows y~256 sequence vs y~768 candidates, size classes 30/61/81 px, for review and gates"
+        ],
+        "notes": "Shapes are pure RGB (blue 0,0,250; red 251,0,0; green 4,252,4) with thin antialiased edges; triangles are apex up. Binding is by colour + shape class, which is exactly how the elements are split (6 piece elements + 1 ring). Measured on 00000: no red before frame 4, ring radius 0.7-7.9 at f6, 52-61 from f30 on; blue pixel count dips f6-f15 and recovers."
+      },
+      "requires_recovery": [
+        "annulus_fit: fit the red ring per frame as fixed centre + growing radius + constant ~8 px stroke instead of a free polygon",
+        "amodal_static: the answer piece is overdrawn by the small ring during ~frames 5-16, so pin it to its frame-0 footprint as a static layer rather than a morphing track",
+        "same_colour_split: in 00001 the red ring overlaps the red 30 px answer disc (identical RGB), so connectivity merges them; split using the annulus fit and the frame-0 disc mask",
+        "size/row labels (informational): rows y~256 sequence vs y~768 candidates, size classes 30/61/81 px, for review and gates"
+      ]
+    },
+    {
+      "index": 4,
+      "key": "g134_felt",
+      "title": "Studio acoustic-panel assembly",
+      "subject_category": "acoustic felt components",
+      "environment": "recording_studio",
+      "task_fit": "Select the matching small component in an alternating large-small sample sequence. This sibling uses acoustic felt components. Required source relation: From a top row of three same-class shapes alternating big-small-big, circle the candidate in the bottom row that continues the pattern: the SMALL piece of the SAME shape class, rejecting a bigger same-class piece and a different-class piece (colour is irrelevant).",
+      "object_details": [
+        "Dense pressed wool fibres",
+        "Layered felt edge with shallow bevel",
+        "A darker acoustic backing layer",
+        "Flat cut boundaries kept clear of stray fibres",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "headphones",
+        "meter_rack",
+        "cable_coil",
+        "manual"
+      ],
+      "protected_state": [
+        "From a top row of three same-class shapes alternating big-small-big, circle the candidate in the bottom row that continues the pattern: the SMALL piece of the SAME shape class, rejecting a bigger same-class piece and a different-class piece (colour is irrelevant).",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 1024x1024, 30 fps, 60 frames, near-white ground (252,252,252). Six pieces are static in every frame: the sequence row at y~256 (x 256/512/768; 61, 30, 61 px) and the candidate row at y~768 (one 30 px answer of the sequence's class, one 61 px and one 81 px distractor). From about frame 4-5 a red ring (stroke ~8 px) appears as a point at the answer's centre and its radius grows linearly (~2 px/frame) to an outer diameter of 121 px by about frame 30, drawn over the answer piece while smaller than it; it then holds unchanged to the last frame. Nothing moves, recolours or vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled square piece (sequence or candidate); sizes 30 px small / 61 px big",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense pressed wool fibres",
+            "Layered felt edge with shallow bevel"
+          ]
+        },
+        {
+          "element": "e_disc_blue",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled circle piece; sizes 30 / 61 / 81 px diameter",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense pressed wool fibres",
+            "Layered felt edge with shallow bevel"
+          ]
+        },
+        {
+          "element": "e_triangle_blue",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled apex-up triangle piece; sizes 30 / 61 / 81 px wide",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense pressed wool fibres",
+            "Layered felt edge with shallow bevel"
+          ]
+        },
+        {
+          "element": "e_disc_red",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: red filled circle piece (00001 only: 61 px sequence start, 30 px answer candidate, 81 px candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense pressed wool fibres",
+            "Layered felt edge with shallow bevel"
+          ]
+        },
+        {
+          "element": "e_triangle_red",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: red filled apex-up triangle piece (00001 only: 61 px distractor candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense pressed wool fibres",
+            "Layered felt edge with shallow bevel"
+          ]
+        },
+        {
+          "element": "e_disc_green",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: green filled circle piece (00001 only: the 30 px small middle of the sequence)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense pressed wool fibres",
+            "Layered felt edge with shallow bevel"
+          ]
+        },
+        {
+          "element": "e_select_ring",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: red selection ring (stroke ~8 px) centred on the answer candidate; appears at ~frame 4-5 as a point, radius grows linearly to 121 px outer diameter by ~frame 30, then holds",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 2,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 3,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-134.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "annulus_fit: fit the red ring per frame as fixed centre + growing radius + constant ~8 px stroke instead of a free polygon",
+          "amodal_static: the answer piece is overdrawn by the small ring during ~frames 5-16, so pin it to its frame-0 footprint as a static layer rather than a morphing track",
+          "same_colour_split: in 00001 the red ring overlaps the red 30 px answer disc (identical RGB), so connectivity merges them; split using the annulus fit and the frame-0 disc mask",
+          "size/row labels (informational): rows y~256 sequence vs y~768 candidates, size classes 30/61/81 px, for review and gates"
+        ],
+        "notes": "Shapes are pure RGB (blue 0,0,250; red 251,0,0; green 4,252,4) with thin antialiased edges; triangles are apex up. Binding is by colour + shape class, which is exactly how the elements are split (6 piece elements + 1 ring). Measured on 00000: no red before frame 4, ring radius 0.7-7.9 at f6, 52-61 from f30 on; blue pixel count dips f6-f15 and recovers."
+      },
+      "requires_recovery": [
+        "annulus_fit: fit the red ring per frame as fixed centre + growing radius + constant ~8 px stroke instead of a free polygon",
+        "amodal_static: the answer piece is overdrawn by the small ring during ~frames 5-16, so pin it to its frame-0 footprint as a static layer rather than a morphing track",
+        "same_colour_split: in 00001 the red ring overlaps the red 30 px answer disc (identical RGB), so connectivity merges them; split using the annulus fit and the frame-0 disc mask",
+        "size/row labels (informational): rows y~256 sequence vs y~768 candidates, size classes 30/61/81 px, for review and gates"
+      ]
+    }
+  ]
+}

@@ -321,6 +321,7 @@ def build_pipeline_a14b(
     low_lora: str = "",
     lora_alpha: float = 1.0,
     offload: bool = True,
+    state_dicts: dict | None = None,
 ):
     """Build the Wan2.2-I2V-A14B dual-expert MoE pipeline from local PVC weights.
 
@@ -342,6 +343,9 @@ def build_pipeline_a14b(
         offload: bf16 CPU-offload (the authors' ``vram_config``). Both 14B experts
             live on CPU (~56 GB); the active one onloads to GPU per timestep band so
             a 48 GB A6000 only holds one ~28 GB expert at a time.
+        state_dicts: optional ``{"high_noise_model": ..., "low_noise_model": ...}`` tensors
+            already read (and verified) by the caller; handed to DiffSynth through
+            ``ModelConfig.state_dict`` in place of its own mmap read. ``None`` = unchanged.
 
     Returns:
         A configured ``WanVideoPipeline`` with both experts + adapters loaded.
@@ -378,8 +382,16 @@ def build_pipeline_a14b(
         torch_dtype=torch.bfloat16,
         device="cuda",
         model_configs=[
-            ModelConfig(path=high_shards if len(high_shards) > 1 else high_shards[0], **cfg_kwargs),
-            ModelConfig(path=low_shards if len(low_shards) > 1 else low_shards[0], **cfg_kwargs),
+            ModelConfig(
+                path=high_shards if len(high_shards) > 1 else high_shards[0],
+                state_dict=(state_dicts or {}).get("high_noise_model"),
+                **cfg_kwargs,
+            ),
+            ModelConfig(
+                path=low_shards if len(low_shards) > 1 else low_shards[0],
+                state_dict=(state_dicts or {}).get("low_noise_model"),
+                **cfg_kwargs,
+            ),
             ModelConfig(path=str(md / "models_t5_umt5-xxl-enc-bf16.pth"), **cfg_kwargs),
             ModelConfig(path=str(md / "Wan2.1_VAE.pth"), **cfg_kwargs),
         ],

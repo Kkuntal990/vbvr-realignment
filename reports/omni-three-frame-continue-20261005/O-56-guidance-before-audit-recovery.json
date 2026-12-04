@@ -1,0 +1,15 @@
+{
+  "physical_constraints": [
+    "Read the nine cells individually and preserve every existing cell arrangement.",
+    "Measure each incoming small body AND lid relative to the adjacent placed small canister, rather than merely checking small-versus-large ordering.",
+    "Review all18 final identities and the stationary16 separately; no existing canister is borrowed from another cell.",
+    "Reject grey sidebars or a square render pasted inside16:9 at any anchor.",
+    "Required semantic checkpoint: One complete small canister has been placed on the left side of bottom-right cell. All original16 remain unchanged; total6 large+11 small. No floating or partially formed second canister."
+  ],
+  "reviewer_guidance_source": "reports/omni-three-frame-20261002/midpoint-review-guidance.json",
+  "proposed_checkpoints": {
+    "first": "3x3 matrix: [large; two small; large+two small] / [two small; large+two small; large] / [large+two small; large; empty]. Total6 large+10 small.",
+    "middle": "One complete small canister has been placed on the left side of bottom-right cell. All original16 remain unchanged; total6 large+11 small. No floating or partially formed second canister.",
+    "last": "Two complete small canisters occupy bottom-right cell, matching the reference small type; total6 large+12 small."
+  }
+}

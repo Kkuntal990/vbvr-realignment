@@ -1,0 +1,215 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: omni-evalkit-wan-eval-pinned-20261008
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: omni-evalkit-wan-eval}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 7200
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: think-gen, task: omni-evalkit-wan-eval}
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values: [jamming, amusing, alveo.sdsu.edu]
+      containers:
+      - name: evaluation
+        image: python:3.11-slim-bookworm@sha256:0bee7276f83efd4a1ee05bbbf4281d95ed28e079220a9457f25a93e3f1e3c31b
+        env:
+        - {name: PYTHONUNBUFFERED, value: '1'}
+        - {name: OMP_NUM_THREADS, value: '1'}
+        - {name: OPENBLAS_NUM_THREADS, value: '1'}
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef: {fieldPath: spec.nodeName}
+        command: [bash, -c]
+        args:
+        - |
+          set -euo pipefail
+          export RUN_ROOT=/outputs/omni-evalkit-phase123-20261008
+          mkdir -p "$RUN_ROOT/wan-evaluation"
+          exec > >(tee -a "$RUN_ROOT/wan-evaluation/job.log") 2>&1
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends ffmpeg libglib2.0-0 >/dev/null
+          pip install -q --no-cache-dir numpy==2.4.6 opencv-python-headless==5.0.0.93 \
+            Pillow==12.2.0 scikit-image==0.26.0 huggingface-hub==1.19.0 tqdm
+          cd "$RUN_ROOT/src"
+          export PYTHONPATH="$RUN_ROOT/src/src:$RUN_ROOT/src"
+          python - <<'PY'
+          import hashlib
+          import importlib.metadata
+          import json
+          import os
+          import platform
+          import subprocess
+          import sys
+          import traceback
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import cv2
+
+          root = Path(os.environ['RUN_ROOT'])
+          source = root / 'src'
+          dataset = root / 'dataset'
+          generation = root / 'wan-smoke-h100'
+          out = root / 'wan-evaluation'
+          expected = ['G-131/00000', 'G-18/00000', 'O-21/00000', 'O-58/00001']
+          expected_path = out / 'expected_ids.json'
+          expected_path.write_text(json.dumps(expected, indent=2) + '\n')
+          receipt_path = out / 'run_receipt.json'
+          results_path = out / 'wan22_ti2v5b_h100_smoke_natural_results.json'
+          cv2.setNumThreads(1)
+
+          def digest(path):
+              with Path(path).open('rb') as stream:
+                  return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+          def write_receipt(receipt):
+              tmp = receipt_path.with_suffix('.json.tmp')
+              tmp.write_text(json.dumps(receipt, indent=2, allow_nan=False) + '\n')
+              tmp.replace(receipt_path)
+
+          receipt = {
+              'status': 'preflight',
+              'started_at': datetime.now(timezone.utc).isoformat(),
+              'expected_ids': expected,
+              'dataset_revision': 'f88e419bd1f763c980519a41c96e182a948c5916',
+              'purpose': 'four_video_generation_and_evaluation_pipeline_smoke',
+              'semantic_validation': 'not_established',
+              'score_use': 'diagnostic_only',
+              'hostname': platform.node(),
+              'kubernetes_node': os.environ.get('NODE_NAME'),
+              'environment': {
+                  'python': platform.python_version(),
+                  'platform': platform.platform(),
+                  'opencv_threads': cv2.getNumThreads(),
+                  'packages': {
+                      package: importlib.metadata.version(package)
+                      for package in [
+                          'numpy', 'opencv-python-headless', 'Pillow',
+                          'scikit-image', 'huggingface-hub', 'tqdm',
+                      ]
+                  },
+                  'ffmpeg': subprocess.check_output(
+                      ['ffmpeg', '-version'], text=True
+                  ).splitlines()[0],
+              },
+          }
+          write_receipt(receipt)
+          exit_code = 1
+          try:
+              with (out / 'pip-freeze.txt').open('w') as stream:
+                  subprocess.run([sys.executable, '-m', 'pip', 'freeze'], stdout=stream, check=True)
+              from think_gen.natural_evalkit.dataset import read_manifest
+              from think_gen.natural_evalkit.runner import prediction_manifest
+
+              contract_path = source / 'configs/omni_evalkit/contract-r1.json'
+              contract = json.loads(contract_path.read_text())
+              if contract['pins']['dataset_revision'] != receipt['dataset_revision']:
+                  raise ValueError('Contract refers to a different Omni release')
+              if digest(dataset / 'data.jsonl') != contract['pins']['prompt_manifest_sha256']:
+                  raise ValueError('Dataset prompt metadata differs from frozen contract')
+              for name, expected_hash in contract['pins']['scorer_file_sha256'].items():
+                  if digest(source / name) != expected_hash:
+                      raise ValueError(f'Frozen baseline scorer changed: {name}')
+
+              generation_summary = json.loads((generation / 'summary.json').read_text())
+              if any(generation_summary.get(k) != v for k, v in {
+                  'scheduled': 4, 'generated': 4, 'failed': 0,
+              }.items()):
+                  raise ValueError('The four-video H100 smoke has not completed successfully')
+              generation_plan = json.loads((generation / 'generation_plan.json').read_text())
+              prediction_path = generation / 'predictions.jsonl'
+              prediction_rows = read_manifest(prediction_path)
+              if set(prediction_rows) != set(expected):
+                  raise ValueError('Prediction IDs differ from the fixed four-item scope')
+              generated_hashes = {}
+              for row in prediction_manifest(str(prediction_path)):
+                  key = row['family'] + '/' + row['sample']
+                  record = json.loads((generation / 'records' / f'{key}.json').read_text())
+                  if record.get('status') != 'ok':
+                      raise ValueError(f'Generation receipt is not successful: {key}')
+                  if record.get('fingerprint') != generation_plan['fingerprint']:
+                      raise ValueError(f'Generation plan/receipt fingerprint mismatch: {key}')
+                  generated_hashes[key] = digest(row['video_path'])
+                  if generated_hashes[key] != record['video_sha256']:
+                      raise ValueError(f'Generated video differs from its receipt: {key}')
+
+              code_files = sorted((source / 'src/think_gen/natural_evalkit').glob('*.py'))
+              code_files.append(source / 'scripts/eval/natural_evalkit_run.py')
+              receipt.update({
+                  'status': 'running',
+                  'source_file_sha256': {
+                      str(path.relative_to(source)): digest(path) for path in code_files
+                  },
+                  'artifact_sha256': {
+                      'contract': digest(contract_path),
+                      'data_manifest': digest(dataset / 'data.jsonl'),
+                      'eval_manifest': digest(dataset / 'eval_items.jsonl'),
+                      'prediction_manifest': digest(prediction_path),
+                      'generation_plan': digest(generation / 'generation_plan.json'),
+                      'generation_provenance': digest(generation / 'provenance.json'),
+                      'generation_summary': digest(generation / 'summary.json'),
+                      'expected_ids': digest(expected_path),
+                  },
+                  'generated_video_sha256': generated_hashes,
+              })
+              write_receipt(receipt)
+              sys.argv = [
+                  str(source / 'scripts/eval/natural_evalkit_run.py'),
+                  '--prediction_manifest', str(prediction_path),
+                  '--gt_base', str(dataset),
+                  '--expected_ids', str(expected_path),
+                  '--verify_hashes',
+                  '--output_dir', str(out),
+                  '--model_name', 'wan22_ti2v5b_h100_smoke',
+              ]
+              receipt['cli_arguments'] = sys.argv
+              write_receipt(receipt)
+              from scripts.eval.natural_evalkit_run import main
+              try:
+                  main()
+                  exit_code = 0
+              except SystemExit as exc:
+                  exit_code = int(exc.code or 0)
+              results = json.loads(results_path.read_text())
+              if results.get('semantic_validation') != 'not_established':
+                  raise ValueError('Runner lacks the required Omni semantic-validation label')
+              if results.get('score_use') != 'diagnostic_only':
+                  raise ValueError('Runner lacks the required diagnostic-only score label')
+              receipt.update({
+                  'status': 'complete' if exit_code == 0 else 'evaluation_incomplete',
+                  'results_path': str(results_path),
+                  'results_sha256': digest(results_path),
+                  'coverage': results['summary']['overall']['coverage'],
+                  'summary_valid': results['summary']['overall']['valid'],
+              })
+          except Exception as exc:
+              exit_code = 1
+              receipt.update({'status': 'failed', 'error': f'{type(exc).__name__}: {exc}'})
+              traceback.print_exc()
+          finally:
+              receipt['exit_code'] = exit_code
+              receipt['finished_at'] = datetime.now(timezone.utc).isoformat()
+              write_receipt(receipt)
+          print(json.dumps(receipt, indent=2), flush=True)
+          raise SystemExit(exit_code)
+          PY
+        resources:
+          requests: {cpu: '4', memory: 16Gi, ephemeral-storage: 4Gi}
+          limits: {cpu: '4', memory: 24Gi, ephemeral-storage: 6Gi}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

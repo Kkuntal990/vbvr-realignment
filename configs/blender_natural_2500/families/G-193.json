@@ -1,0 +1,635 @@
+{
+  "family": "G-193",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g193_swatches",
+      "title": "Textile repeat proofing",
+      "subject_category": "printed textile swatches",
+      "environment": "tailoring",
+      "task_fit": "Extend a repeating size pattern in a real production proof without inventing a new rule. This sibling uses printed textile swatches. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: A row of five same-colour shapes follows a large-medium-small size cycle; draw the next shape, at the correct size, inside the designated box.",
+      "object_details": [
+        "Flat cotton swatch support",
+        "Pigment-printed figures with exact outlines",
+        "Fine weave visible between symbols",
+        "A narrow selvedge and fold-free task region",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches"
+      ],
+      "protected_state": [
+        "A row of five same-colour shapes follows a large-medium-small size cycle; draw the next shape, at the correct size, inside the designated box.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The row and the box stay still; after a short hold a new shape grows from a dot at the box centre to the small size, then holds, and a tiny glyph appears beneath it."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled shape in one colour per sample (circles in four samples, triangles in one), sizes large, medium, small, large, medium left to right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_answer_shape",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: same shape and colour as the row, growing from a point to the small size centred in the box",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_target_box",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin black square outline at the right edge, partly cut off by the frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_label_glyph",
+          "actor": "proc:chalk_trail",
+          "role": "mark",
+          "details": [
+            "Source element: tiny outlined rectangle glyph that appears under the answer shape late in the clip (an unrendered font character)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        },
+        {
+          "index": 2,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-193.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The answer shape is one track with a growing mask; the glyph is a font-fallback artifact and should be dropped rather than rendered."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "fabric_patch",
+        "material_category": "printed textile swatches",
+        "construction": [
+          "Flat cotton swatch support",
+          "Pigment-printed figures with exact outlines",
+          "Fine weave visible between symbols",
+          "A narrow selvedge and fold-free task region"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 1,
+      "key": "g193_proofs",
+      "title": "Printmaker's registration proof",
+      "subject_category": "ink proofs on printmaking paper",
+      "environment": "printmaking",
+      "task_fit": "Extend a repeating size pattern in a real production proof without inventing a new rule. This sibling uses ink proofs on printmaking paper. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: A row of five same-colour shapes follows a large-medium-small size cycle; draw the next shape, at the correct size, inside the designated box.",
+      "object_details": [
+        "Real cotton paper supported on the proofing bed",
+        "Separate saturated ink impressions",
+        "Fine dry ink grain away from diagnostic strokes",
+        "All edges and text retain their exact source mask",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "squeegee",
+        "ink_tin",
+        "cloth",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "A row of five same-colour shapes follows a large-medium-small size cycle; draw the next shape, at the correct size, inside the designated box.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The row and the box stay still; after a short hold a new shape grows from a dot at the box centre to the small size, then holds, and a tiny glyph appears beneath it."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled shape in one colour per sample (circles in four samples, triangles in one), sizes large, medium, small, large, medium left to right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_answer_shape",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: same shape and colour as the row, growing from a point to the small size centred in the box",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_target_box",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin black square outline at the right edge, partly cut off by the frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_label_glyph",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: tiny outlined rectangle glyph that appears under the answer shape late in the clip (an unrendered font character)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-193.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The answer shape is one track with a growing mask; the glyph is a font-fallback artifact and should be dropped rather than rendered."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "label_card",
+        "material_category": "ink proofs on printmaking paper",
+        "construction": [
+          "Real cotton paper supported on the proofing bed",
+          "Separate saturated ink impressions",
+          "Fine dry ink grain away from diagnostic strokes",
+          "All edges and text retain their exact source mask"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 2,
+      "key": "g193_leather_stamp",
+      "title": "Book-cover embossing proof",
+      "subject_category": "embossed leather samples",
+      "environment": "bookshop",
+      "task_fit": "Extend a repeating size pattern in a real production proof without inventing a new rule. This sibling uses embossed leather samples. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: A row of five same-colour shapes follows a large-medium-small size cycle; draw the next shape, at the correct size, inside the designated box.",
+      "object_details": [
+        "Grained leather panel",
+        "Shallow debossed source symbols",
+        "Coloured infill only when the source uses colour",
+        "Burnished edge and flat pressed backing",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "A row of five same-colour shapes follows a large-medium-small size cycle; draw the next shape, at the correct size, inside the designated box.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The row and the box stay still; after a short hold a new shape grows from a dot at the box centre to the small size, then holds, and a tiny glyph appears beneath it."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled shape in one colour per sample (circles in four samples, triangles in one), sizes large, medium, small, large, medium left to right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_answer_shape",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: same shape and colour as the row, growing from a point to the small size centred in the box",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_target_box",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin black square outline at the right edge, partly cut off by the frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_label_glyph",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: tiny outlined rectangle glyph that appears under the answer shape late in the clip (an unrendered font character)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 1,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        },
+        {
+          "index": 3,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-193.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The answer shape is one track with a growing mask; the glyph is a font-fallback artifact and should be dropped rather than rendered."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "leather_patch",
+        "material_category": "embossed leather samples",
+        "construction": [
+          "Grained leather panel",
+          "Shallow debossed source symbols",
+          "Coloured infill only when the source uses colour",
+          "Burnished edge and flat pressed backing"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 3,
+      "key": "g193_ceramic_transfer",
+      "title": "Ceramic transfer proofing",
+      "subject_category": "ceramic transfer plaques",
+      "environment": "ceramic_workshop",
+      "task_fit": "Extend a repeating size pattern in a real production proof without inventing a new rule. This sibling uses ceramic transfer plaques. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: A row of five same-colour shapes follows a large-medium-small size cycle; draw the next shape, at the correct size, inside the designated box.",
+      "object_details": [
+        "Fired ceramic body",
+        "Flat glazed face",
+        "Crisp transfer-printed task symbols",
+        "Unglazed foot rim and controlled glaze reflections",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "tile_stack",
+        "sponge",
+        "glaze_jar",
+        "bucket"
+      ],
+      "protected_state": [
+        "A row of five same-colour shapes follows a large-medium-small size cycle; draw the next shape, at the correct size, inside the designated box.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The row and the box stay still; after a short hold a new shape grows from a dot at the box centre to the small size, then holds, and a tiny glyph appears beneath it."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled shape in one colour per sample (circles in four samples, triangles in one), sizes large, medium, small, large, medium left to right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_answer_shape",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: same shape and colour as the row, growing from a point to the small size centred in the box",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_target_box",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin black square outline at the right edge, partly cut off by the frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_label_glyph",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: tiny outlined rectangle glyph that appears under the answer shape late in the clip (an unrendered font character)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 1,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        },
+        {
+          "index": 2,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "electronic control-panel modules",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-193.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The answer shape is one track with a growing mask; the glyph is a font-fallback artifact and should be dropped rather than rendered."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "ceramic_cutout",
+        "material_category": "ceramic transfer plaques",
+        "construction": [
+          "Fired ceramic body",
+          "Flat glazed face",
+          "Crisp transfer-printed task symbols",
+          "Unglazed foot rim and controlled glaze reflections"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 4,
+      "key": "g193_control",
+      "title": "Bench control-panel calibration",
+      "subject_category": "electronic control-panel modules",
+      "environment": "electronics",
+      "task_fit": "Extend a repeating size pattern in a real production proof without inventing a new rule. This sibling uses electronic control-panel modules. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: A row of five same-colour shapes follows a large-medium-small size cycle; draw the next shape, at the correct size, inside the designated box.",
+      "object_details": [
+        "Soldermask face and fibreglass edge",
+        "Small contained metal pads",
+        "Machined or printed exact task legends",
+        "Perimeter connector details kept outside diagnostic regions",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "A row of five same-colour shapes follows a large-medium-small size cycle; draw the next shape, at the correct size, inside the designated box.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The row and the box stay still; after a short hold a new shape grows from a dot at the box centre to the small size, then holds, and a tiny glyph appears beneath it."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled shape in one colour per sample (circles in four samples, triangles in one), sizes large, medium, small, large, medium left to right",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_answer_shape",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: same shape and colour as the row, growing from a point to the small size centred in the box",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A represented operation on the recipe's physical proof carrier; no claim that a rigid part grows or vanishes."
+          ]
+        },
+        {
+          "element": "e_target_box",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin black square outline at the right edge, partly cut off by the frame",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_label_glyph",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: tiny outlined rectangle glyph that appears under the answer shape late in the clip (an unrendered font character)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "printed textile swatches",
+          "environment": "tailoring"
+        },
+        {
+          "index": 1,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        },
+        {
+          "index": 2,
+          "category": "embossed leather samples",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-193.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The answer shape is one track with a growing mask; the glyph is a font-fallback artifact and should be dropped rather than rendered."
+      },
+      "requires_recovery": [],
+      "task_carrier": {
+        "actor": "circuit_plate",
+        "material_category": "electronic control-panel modules",
+        "construction": [
+          "Soldermask face and fibreglass edge",
+          "Small contained metal pads",
+          "Machined or printed exact task legends",
+          "Perimeter connector details kept outside diagnostic regions"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    }
+  ]
+}

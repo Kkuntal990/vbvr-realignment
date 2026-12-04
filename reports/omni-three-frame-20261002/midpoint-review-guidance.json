@@ -1,0 +1,497 @@
+{
+  "schema_version": 1,
+  "author": "independent Codex quality-review agent",
+  "created_date": "2026-10-02",
+  "scope": "Guidance only for a newly authorized three-photo rework of the same20 additional families, sample00000; no campaign artifacts or jobs modified.",
+  "source_authority": "Original prompt.txt and abstract ground_truth.mp4/final frame take precedence over Blender/natural design. Preserve source reasoning relations; photographic themes, approximate color when non-semantic, and feasible physical paths may differ.",
+  "evidence_scope": "Read all20 original source prompts, existing design/state issues and family dynamic summaries. Additionally inspected abstract first/middle/last images for O23,O30,G54,O65,O54,G219,G147,G160,G138; measured O30 original book bounding boxes. Prior audit sampled five rejected clips and relevant original photographs. These are proposed checkpoints, not generated-image approvals.",
+  "global_three_frame_gate": [
+    "Treat middle as a semantic checkpoint, not necessarily the source clip's exact50%-time frame. Record its intended video time and both transition segments explicitly.",
+    "Review first, middle, last individually against the abstract task, then jointly for camera, room, lighting, inventory, object dimensions, poses and feasible transitions. None may bypass approval.",
+    "Every photo must fill the entire16:9 canvas with a convincing real photographic setting and detailed background: reject retained grey/black padding, square inset imagery, render-like materials and synthetic miniature scenes.",
+    "Create a stable identity ledger with normalized center, estimated width/height, material, support surface and authorized operation for every task object. Compare static objects to nearby scene landmarks in all3 frames, not only relative order.",
+    "Static source objects may be placed approximately in the first natural photo; after that their natural positions/dimensions must remain fixed unless the task authorizes motion. Do not silently fix a bad last anchor by planning an extra movement.",
+    "Account for perspective/rotation, genuine grip occlusion and flexible material before alleging size change, duplication or morphing. Quote evidence at specific locations; do not demand rigid behavior from yarn or cloth.",
+    "A midpoint with an airborne object needs visible physical support. An incomplete drawn mark needs a nib at its actual growing endpoint. A completed-action midpoint may have the handler outside frame.",
+    "Peripheral details must not resemble extra candidates, expose the answer or obstruct critical routes. Task-required final totals/answer displays are allowed; premature first-frame answer cues are not.",
+    "No approval from score alone if any concrete source/physics/identity defect remains. Resolve contradictory verdicts with explicit source-and-image evidence, keeping every original review.",
+    "Three approved photographs do not establish temporal correctness. Review the complete generated video plus timestamped samples for causal contact, support, event order, object conservation and continuity on both sides of the midpoint; keep score/5 separate from individual pass fields."
+  ],
+  "avoid_prior_false_positives": [
+    "An actual dish visible through an airborne ring is not a second dish.",
+    "A candy visibly carried together with another candy has not vanished merely because it left its table position.",
+    "Count the actual green identities rather than trusting an incorrect round/oval subtype ledger.",
+    "Hands touching a device housing are contact evidence, but still verify that the mechanism plausibly actuates it; do not substitute no-contact language for an uncertain mechanism.",
+    "Sparse sampled-frame gaps alone do not prove teleportation; adjudicate the intervening video when the claim depends on continuity."
+  ],
+  "mechanism_status": "All proposed tool/electronic replacements are untested design options. They remove some finger/cap complexity but do not guarantee contact, physics or identity correctness.",
+  "families": [
+    {
+      "family": "G-39",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/In-Domain_50/G-39_attention_shift_different_data-generator/00000/prompt.txt",
+      "source_prompt": "The scene shows two objects, one on the left and one on the right, with a green attention box around the left object. The objects remain stationary and unchanged throughout. Move the green attention box from the left object to the right object.",
+      "checkpoints": {
+        "first": "Two unchanged soaps/components: round brown left, purple square rotated as a diamond right. One green square frame surrounds only the left object.",
+        "middle": "The same green frame is lifted fully above object height and is partway across the clear space between the stationary objects; visible grip/support explains suspension.",
+        "last": "One green frame rests around the right object; neither object moved."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Compare both objects separately across all three photos: center, orientation, shape and physical size remain constant relative to the tabletop.",
+        "The rigid frame has one consistent opening large enough to clear the right object diagonal; no squeezing, resizing, duplicate frames or intersection through raised objects.",
+        "Projected foreshortening during a lift/tilt is allowed; give actual extents before claiming vertical stretching."
+      ],
+      "mechanism_guidance": "A lift-clear-translate-lower route. A simple rigid gripper/tongs is optional and untested; a closed frame cannot slide through either raised object.",
+      "prior_issue_or_correction": "Previous Pro first-photo stretch claims were contradicted by nearly equal measured width/height. Abstract boxes cross-fade, but its prompt requests attention transfer and user permits approximate motion; physical transfer is an explicit naturalization.",
+      "source_hold": null
+    },
+    {
+      "family": "O-38",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/In-Domain_50/O-38_majority_color_data-generator/00000/prompt.txt",
+      "source_prompt": "Identify the color that appears most frequently. Keep objects of the majority color unchanged and visible, while fading out all objects of other colors until they disappear.",
+      "checkpoints": {
+        "first": "Exactly 15 separate sweets: 9 majority green, 3 purple, 1 blue, 2 red/brown. All 15 are individually identifiable and graspable.",
+        "middle": "Exactly 3 non-green sweets have been physically removed: central purple, blue and upper-left purple. Twelve sweets remain: all 9 green plus right purple and 2 red/brown. Handler/tool can be outside the frame at this completed-action checkpoint.",
+        "last": "Exactly the original 9 green sweets remain in their original locations; all 6 minority sweets are absent."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Use an explicit identity ledger and counts 15 -> 12 -> 9; do not infer counts from round/oval subtype expectations.",
+        "All green centers, relative sizes, wrappers and highlights remain stable across photos; non-green removal must not substitute or recolor a green sweet.",
+        "Removed objects can be carried offscreen; temporary grip occlusion is not disappearance. Require positive before/after identity evidence before claiming a vanishing object."
+      ],
+      "mechanism_guidance": "One clear pickup at a time with a simple grip or long tongs; do not require six simultaneously visible grasps. The midpoint fixes which three have already left.",
+      "prior_issue_or_correction": "First-02 had 9 greens despite false automated counts of 8. Video-02 visibly held both purple and blue at 2.125/2.583s, contradicting its sole disappearance allegation.",
+      "source_hold": null
+    },
+    {
+      "family": "G-147",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/Out-of-Domain_50/G-147_identify_unique_figure_in_uniform_set_data-generator/00000/prompt.txt",
+      "source_prompt": "A group of shapes with consistent size, circle the only one that is different.",
+      "checkpoints": {
+        "first": "Three similarly scaled blue objects preserve the source grouping: two triangular/conical forms and one rectangular/block-shaped form at lower left. No selection mark.",
+        "middle": "One red physical selection ring is visibly supported just above the rectangular target, with a clear opening and no object movement.",
+        "last": "Ring rests around only the lower-left rectangular object; all three original objects are unchanged."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Preserve two matching forms versus one different form; do not turn all three into identical objects.",
+        "The rectangular object must not move or change size between anchors.",
+        "One ring only, with sufficient clearance and physically supported midpoint."
+      ],
+      "mechanism_guidance": "Prefer the simpler placed ring for this rework. The authoritative prompt says circle, not draw; ink, marker pickup and cap handling are not required.",
+      "prior_issue_or_correction": "Old design added drawing and cap actions; cap duplication, detached ink and target manipulation caused failures. Do not inherit its stronger drawing requirement.",
+      "source_hold": null
+    },
+    {
+      "family": "O-23",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/In-Domain_50/O-23_domino_chain_branch_path_prediction_data-generator/00000/prompt.txt",
+      "source_prompt": "Push START to begin the chain. Both branches will complete successfully as all dominos are properly connected. Show the full chain reaction with all dominos falling.",
+      "checkpoints": {
+        "first": "Eight upright, stable domino-like real objects form a connected Y: START, trunk T1, left branch A1/A2, right branch B1/B2/B3/B4. Every consecutive impact can physically reach its successor.",
+        "middle": "START and T1 have fallen; the first pieces on both branches have been struck/are falling, while downstream pieces remain upright until reached. Choose an actual propagation moment, not a staged half-fallen collage.",
+        "last": "All eight pieces have fallen along their branch paths with no missing or upright pieces."
+      },
+      "suggested_semantic_midpoint_fraction": 0.35,
+      "three_frame_checks": [
+        "Keep exactly eight identities and the same branching topology across anchors.",
+        "Check actual distances, heights, fall axes and branch junction contact: T1 must be capable of triggering both A1 and B1.",
+        "The midpoint needs plausible contact and support for each tilted piece; no suspended pieces or rotation in place masquerading as a falling cascade.",
+        "No extra direct pushes of downstream objects after START."
+      ],
+      "mechanism_guidance": "Natural wooden dominoes/blocks are easier to stabilize and connect than smartphones. A single initial finger or rigid pusher can leave the scene before the chain propagates.",
+      "prior_issue_or_correction": "Prior smartphone endpoint repeatedly failed. Abstract rotates flat glyphs; natural photography must reconstruct genuine toppling, not copy that rendering mechanism.",
+      "source_hold": null
+    },
+    {
+      "family": "G-134",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/In-Domain_50/G-134_select_next_figure_large_small_alternating_sequence_data-generator/00000/prompt.txt",
+      "source_prompt": "A sequence of shapes arranged in a 'big-small-big' pattern. Circle the next shape in the candidate area that continues this 'big-small-big-small' pattern.",
+      "checkpoints": {
+        "first": "Six blue dishes: upper row large square, small square, large square; lower row small square answer at left, large square middle, large round distractor right. No ring.",
+        "middle": "One red pastry ring is gripped/lowered above the original lower-left small dish. Every dish remains exactly where it was in the first photo.",
+        "last": "Ring rests around the same lower-left dish; the six dish identities, positions and sizes remain unchanged."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Explicitly register the lower-left dish center against wood-grain landmarks in all three photos; reject any drift that requires an unplanned dish slide.",
+        "Preserve upper-row size pattern and lower-row shape/size distinctions.",
+        "The existing dish may legitimately be visible through an airborne ring as it passes over it; that is not a duplicate. Require a separate additional contour/location to allege duplication."
+      ],
+      "mechanism_guidance": "One supported ring placement, with vertical clearance; no manipulation of the dish.",
+      "prior_issue_or_correction": "Prior approved last photo moved the target about 48px left at1280px width; video followed that contradictory anchor. Prior duplicate-dish correction incorrectly forbade viewing the real dish through the ring.",
+      "source_hold": null
+    },
+    {
+      "family": "O-52",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/In-Domain_50/O-52_traffic_light_data-generator/00000/prompt.txt",
+      "source_prompt": "This scene shows a crossroad with two traffic lights. The two traffic lights are opposite to each other: when one is red, the other is green, and vice versa. Traffic Light A is currently red with countdown 9, while Traffic Light B is green. Produce a video demonstrating the countdown reducing from 9 to 0, then reveal the final state of both traffic lights.",
+      "checkpoints": {
+        "first": "Traffic signal A red with readable countdown9; opposing signal B green. Real signal hardware and coherent road directions.",
+        "middle": "Countdown4 after progression9,8,7,6,5,4; A is still red and B still green. Camera and signal housings unchanged.",
+        "last": "Countdown has reached0 and A is green while B is red; display may then blank as in the source. Never switch before zero."
+      },
+      "suggested_semantic_midpoint_fraction": 0.55,
+      "three_frame_checks": [
+        "Preserve exactly the two task signals and their orientation/identity; background signals must not confuse the task.",
+        "The middle must show a genuinely intermediate numeral, not the final state early.",
+        "Record the full9-to0 sequence in the video plan, including the zero transition; three photos alone cannot verify one-second steps.",
+        "Do not add moving cross-traffic that introduces collision or continuity requirements."
+      ],
+      "mechanism_guidance": "Automatic real traffic-light electronics; no hand is needed.",
+      "prior_issue_or_correction": "Old design described9-to1 followed by switching, omitting the prompt-required zero. Previous first photos exhausted their gate.",
+      "source_hold": null
+    },
+    {
+      "family": "G-138",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/In-Domain_50/G-138_spot_unique_non_repeated_color_data-generator/00000/prompt.txt",
+      "source_prompt": "The initial state displays multiple geometric shapes with different colors and shapes. Exactly one color is unique (appears only once), while other colors appear at least twice. The animation shows the process of identifying and marking the unique color shape with a black border.",
+      "checkpoints": {
+        "first": "Four climbing-hold-like objects: two magenta triangles, one magenta hexagon and one salmon/peach hexagon. No black selection border.",
+        "middle": "A single black hexagonal frame is visibly supported immediately above the unique peach hexagon; no object is moved.",
+        "last": "One black border/frame surrounds only the peach hexagon and follows its contour clearly."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Preserve the3-to1 color multiplicity; color here carries the answer.",
+        "The unique-color answer is not chosen simply because of shape: the magenta hexagon must remain a hexagon.",
+        "For a rigid wire frame, shape/edge count and material dimensions are constant through all three photos; perspective changes are allowed.",
+        "Do not substitute a red ring for the task-required black border."
+      ],
+      "mechanism_guidance": "A thin fitted black frame with visible support is a possible natural equivalent; if using flexible cord instead, declare its material and review deformation accordingly.",
+      "prior_issue_or_correction": "Prior video warped a declared rigid wire frame; avoid solving the review by silently reclassifying that same artifact as flexible.",
+      "source_hold": null
+    },
+    {
+      "family": "O-56",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/Out-of-Domain_50/O-56_raven_data-generator/00000/prompt.txt",
+      "source_prompt": "This is Raven's Progressive Matrices like task. Complete the missing pattern in this 3x3 matrix.",
+      "checkpoints": {
+        "first": "3x3 matrix: [large; two small; large+two small] / [two small; large+two small; large] / [large+two small; large; empty]. Total6 large+10 small.",
+        "middle": "One complete small canister has been placed on the left side of bottom-right cell. All original16 remain unchanged; total6 large+11 small. No floating or partially formed second canister.",
+        "last": "Two complete small canisters occupy bottom-right cell, matching the reference small type; total6 large+12 small."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Read the nine cells individually and preserve every existing cell arrangement.",
+        "Measure each incoming small body AND lid relative to the adjacent placed small canister, rather than merely checking small-versus-large ordering.",
+        "Review all18 final identities and the stationary16 separately; no existing canister is borrowed from another cell.",
+        "Reject grey sidebars or a square render pasted inside16:9 at any anchor."
+      ],
+      "mechanism_guidance": "One clearly supported insertion per segment. Grip the body of a complete canister, not just its removable lid; a simple gripper is an untested alternative.",
+      "prior_issue_or_correction": "Prior video03 placed an oversized second canister and collapsed it to small at7.2s. The earlier first photo already contained broad grey padding.",
+      "source_hold": null
+    },
+    {
+      "family": "G-160",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/Out-of-Domain_50/G-160_circle_largest_numerical_value_data-generator/00000/prompt.txt",
+      "source_prompt": "There are multiple numbers on the screen, circle the one with the largest value",
+      "checkpoints": {
+        "first": "Four real displays show58 upper-left,16 upper-right,85 lower-right,91 lower-left; no selected answer.",
+        "middle": "A single red hoop is visibly supported above the91 display/scale and has not moved any display.",
+        "last": "Only91 is encircled; every number, device and location remains unchanged."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Read every number in all three photos, including decimal points:58,16,85,91 are the source values.",
+        "Keep device identity separate from emitted light; glowing pixels are not device growth.",
+        "One hoop and one supported placement; no unattached ring materialization."
+      ],
+      "mechanism_guidance": "Simple ring placement, with sufficient aperture for the target device; a supported rigid tool can replace fingers if desired.",
+      "prior_issue_or_correction": "Old planning referred to9.1 even though source is91, and videos showed actor materialization/withdrawal defects.",
+      "source_hold": null
+    },
+    {
+      "family": "O-58",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/Out-of-Domain_50/O-58_symbol_delete_data-generator/00000/prompt.txt",
+      "source_prompt": "Delete the symbol ♥ at position 4 from the sequence. First, fade out the symbol at position 4 and all symbols to its right. Then, remove the symbol at position 4. Finally, make all the symbols that were originally to the right of position 4 reappear and smoothly shift left to close the gap.",
+      "checkpoints": {
+        "first": "Six cookies in order: blue triangle, teal hollow diamond, orange hollow triangle, green heart, red star, purple right-pointing triangle.",
+        "middle": "The last three positions are visibly empty: green heart, red star and purple triangle have all been physically removed. Only the unchanged first three cookies remain on the parchment.",
+        "last": "Five cookies in order: original first three, red star, purple triangle, compacted left; green heart permanently absent."
+      },
+      "suggested_semantic_midpoint_fraction": 0.45,
+      "three_frame_checks": [
+        "Counts are6 -> 3 -> 5, with identity-specific removal, not arbitrary deletion.",
+        "The rightmost purple triangle MUST be absent at the middle checkpoint; a correct final row does not excuse skipping this step.",
+        "The same star and purple triangle return; preserve their baked edges, dimensions and icing.",
+        "Keep the first three stationary; no grey sidebars.",
+        "Plan re-entry and the leftward slide explicitly after the empty midpoint; do not require instantaneous clearing of three separated objects."
+      ],
+      "mechanism_guidance": "Use sequential visible pickups/removals, or a credible rigid serving tool with enough support. This family really does require temporary removal of all three right-side objects.",
+      "prior_issue_or_correction": "Prior draw03 left purple on the table. Its generated first image also retained grey padding.",
+      "source_hold": null
+    },
+    {
+      "family": "G-168",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/Out-of-Domain_50/G-168_identify_nearest_to_square_rectangle_data-generator/00000/prompt.txt",
+      "source_prompt": "Select the rectangle whose width-to-height ratio is nearest to 1:1. Draw a red circle around your chosen rectangle.",
+      "checkpoints": {
+        "first": "Four rectangular frames retain the source aspect-ratio ordering; orange lower-right is closest to square. No ink circle. An uncapped marker may already be held or mounted.",
+        "middle": "Approximately half of one red circle has been physically drawn around the orange frame; the nib is visibly at the growing arc endpoint on an accessible surface.",
+        "last": "One closed red ink circle surrounds the orange frame; no other frame is marked or moved."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Use overhead or well-controlled perspective so the nearest1:1 answer remains orange; distinguish physical ratio from projected tilt.",
+        "The middle has an incomplete arc, not a completed circle with a hovering pen.",
+        "Ink must touch the actual support surface and persist; the frame must not block the nib path.",
+        "Only one marker exists across photos and video."
+      ],
+      "mechanism_guidance": "Explicit drawing is required here. Keep an initially uncapped marker; optionally use a real simple XY plotter. Ending with the marker still held/offscreen avoids unnecessary cradle return if not needed.",
+      "prior_issue_or_correction": "Prior video cloned/teleported the marker into its cradle. Cap and return actions are auxiliary, not task requirements.",
+      "source_hold": null
+    },
+    {
+      "family": "O-65",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/Out-of-Domain_50/O-65_animal_size_sorting_data-generator/00000/prompt.txt",
+      "source_prompt": "Animal faces of different sizes are scattered randomly on the canvas. Sort them by size from smallest to largest and align them horizontally at the bottom baseline.",
+      "checkpoints": {
+        "first": "Five individually identifiable animal faces are scattered: panda size30, fox37, rabbit46, cat58, dog73 (relative source size parameters). Baseline unobstructed.",
+        "middle": "Panda and fox are already resting at the left end of the baseline in increasing-size order. Rabbit, cat and dog remain at their original scattered positions; all five identities remain visible.",
+        "last": "All five rest along the bottom baseline in order panda, fox, rabbit, cat, dog, with strictly increasing physical size."
+      },
+      "suggested_semantic_midpoint_fraction": 0.4,
+      "three_frame_checks": [
+        "Use a consistent measurable size definition for every animal token; do not replace size ordering with species stereotypes.",
+        "The five individual dimensions remain constant across photos; moving farther or nearer requires perspective-aware comparison.",
+        "Every animal face remains recognizable and distinct; count5 throughout.",
+        "Do not copy the source midpoint overlap as physical interpenetration."
+      ],
+      "mechanism_guidance": "Photographic animal-face cookies, badges or carved pieces can be moved one at a time. Two completed placements make a clear intermediate checkpoint.",
+      "prior_issue_or_correction": "Prior first-frame gate failed. Source metadata provides exact identity-to-size mapping; use it instead of inferring size from animal type.",
+      "source_hold": null
+    },
+    {
+      "family": "G-206",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/Out-of-Domain_50/G-206_identify_pentagons_data-generator/00000/prompt.txt",
+      "source_prompt": "Multiple polygons are shown. Identify the only pentagon (5 sides) and mark it with a red circle that expands from the inside out.",
+      "checkpoints": {
+        "first": "Exactly one pentagon among one hexagon and one triangle; no red ring. Use a physically feasible surface and visible real marking/optical mechanism.",
+        "middle": "One thin red CIRCLE is centered on the pentagon and has an intermediate radius, smaller than the final enclosing circle. All polygons stay fixed; no spiral trail.",
+        "last": "One red circle has expanded to enclose the pentagon; no residual inner loops, spiral or selection of another polygon."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Count the actual polygon sides: the left distractor must be a hexagon, not a five-sided house silhouette.",
+        "The intermediate and final marks are circles with a shared center; expansion must preserve that center and circular topology.",
+        "An expanding circle is not an accumulating drawn spiral and not merely a translated rigid hoop.",
+        "If using real projected light, establish actual optics and surface interaction: projection respects occlusion, relief and reflectance, and is not an unexplained graphic overlay."
+      ],
+      "mechanism_guidance": "A real alignment projector illuminating matte polygon plaques is a plausible but untested physical mechanism. Validate feasibility at the design gate; do not reuse the physically incompatible birdhouse spiral.",
+      "prior_issue_or_correction": "Previous design explicitly substituted a spiral for the source-required expanding circle and failed source review. Three images cannot legitimize that semantic substitution.",
+      "source_hold": null
+    },
+    {
+      "family": "O-54",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/Out-of-Domain_50/O-54_control_panel_data-generator/00000/prompt.txt",
+      "source_prompt": "Adjust the blue level slider from 62% to 80% upward. When reaching 70%, the state changes immediately and the Activate button turns green.",
+      "checkpoints": {
+        "first": "Real blue level control reads62%; pre-threshold state is active/right/green, Activate button initially unlit. Threshold70 is legible.",
+        "middle": "Control is exactly at70% and the state has just changed: toggle/state now left/grey and Activate button green.",
+        "last": "Level reads80%; post-threshold state persists and Activate remains green."
+      },
+      "suggested_semantic_midpoint_fraction": 0.45,
+      "three_frame_checks": [
+        "Order62 -> 70 -> 80 is exact and monotonic; no premature state change below70.",
+        "Both state transition and button illumination occur at the middle threshold checkpoint, not only at the endpoint.",
+        "Prefer the literal physical slider with an integrated display; if using water, match actual level to graduations and provide visible inflow/support and a real sensor/control relation.",
+        "Keep camera, scale, tank/control dimensions fixed; a rising liquid surface is not growth of the vessel."
+      ],
+      "mechanism_guidance": "A real slider/control demonstrator with sensor-driven state indicators most directly preserves the prompt. A water analogue is optional and has additional flow/level requirements.",
+      "prior_issue_or_correction": "Prior water adaptation inherited threshold/size problems and added manual valve actions. The source task actually names a slider.",
+      "source_hold": null
+    },
+    {
+      "family": "G-219",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/Out-of-Domain_50/G-219_select_leftmost_shape_data-generator/00000/prompt.txt",
+      "source_prompt": "There are multiple shapes with the same form but different colors. Circle the leftmost one.",
+      "checkpoints": {
+        "first": "Four objects preserve the source form classes: square upper-left, square lower-right, triangle upper-right, circle farther-right/lower-right. Two squares form the repeated class; no ring.",
+        "middle": "A supported red ring is being lowered around the upper-left square without disturbing any of the four objects.",
+        "last": "Only the upper-left square is circled; all four shapes, locations and dimensions are unchanged."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Preserve the two matching-form objects plus distinct triangle/circle distractors.",
+        "The selected square remains the leftmost of the repeated-form pair; camera or object changes must not alter this relation.",
+        "One selection ring only; exact square centers are invariant between anchors."
+      ],
+      "mechanism_guidance": "Use naturally shaped ceramic coasters/trays or comparable real objects. A simple ring placement is sufficient.",
+      "prior_issue_or_correction": "Previously accepted all-four-mugs naturalization erased the abstract repeated-form/distractor distinction. Correct endpoint alone did not preserve this reasoning task.",
+      "source_hold": null
+    },
+    {
+      "family": "O-22",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/Out-of-Domain_50/O-22_construction_stack_data-generator/00000/prompt.txt",
+      "source_prompt": "Rearrange the block stacks to match the target state. Only the topmost block can be moved at any time. Use the available stacks strategically to minimize moves. Plan your moves carefully before starting.",
+      "checkpoints": {
+        "first": "Three positions: left empty; middle yellow bottom/red top; right green. Three same-size real blocks. A small physical goal card/sketch shows the requested green-bottom/yellow-middle/red-top target, clearly separate from the three movable blocks.",
+        "middle": "After the third legal move: left red bottom/yellow top; middle green; right empty. All blocks are resting, so no ambiguous suspended intermediate state. The same goal card remains fixed and readable.",
+        "last": "Left/right empty; middle green bottom/yellow middle/red top. The unchanged goal card remains visible for comparison."
+      },
+      "suggested_semantic_midpoint_fraction": 0.6,
+      "three_frame_checks": [
+        "Use exactly the5 legal moves: red middle->left; yellow middle->left on red; green right->middle; yellow left->middle on green; red left->middle on yellow.",
+        "Only a topmost block moves; count3 and dimensions constant through all anchors.",
+        "The midpoint must show yellow above red at left, not reverse them.",
+        "No transient unsupported stacks or blocks passing through one another.",
+        "Preserve the abstract TARGET reference as a stationary physical goal card/sketch rather than three extra manipulable blocks. This is a source-provided goal, not an impermissible added answer cue."
+      ],
+      "mechanism_guidance": "One top-block pickup at a time. A simple gripper is optional; the previous hand-driven third draw already passed.",
+      "prior_issue_or_correction": "Preserve successful minimal5-move task logic. Do not add unnecessary moves simply to fit equal-duration halves. On inspecting the abstract first frame directly, the TARGET panel is required goal context for its match-target instruction; the initial guidance omitted this context. Preserve it through a real card, even though split-screen UI is unnecessary. Do not allege identity change from different visible faces after allowed block rotation without corresponding-mark evidence.",
+      "source_hold": null
+    },
+    {
+      "family": "G-222",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/Out-of-Domain_50/G-222_mark_tangent_point_of_circles_data-generator/00000/prompt.txt",
+      "source_prompt": "Look at the circles on the screen. Please circle the tangent point of the two circles that are touching.",
+      "checkpoints": {
+        "first": "Two circles are externally tangent: small yellow upper-left, larger green below/right. No dot or answer mark; exact tangency is visible.",
+        "middle": "A small black ring is partly drawn or visibly supported at the actual tangent point, not at either center. The circles remain tangent and fixed.",
+        "last": "One small black ring encloses the shared tangent point only."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Check exactly zero intentional gap and no overlap between the underlying circles; do not change radii to move the contact point.",
+        "Mark center is the shared contact point, not midpoint between centers.",
+        "Choose a physically accessible marking surface: flat printed/inlaid discs flush with their support are safer than raised discs covering the paper.",
+        "A drawn ring cannot appear on inaccessible paper underneath raised discs; an applied ring must have real support and consistent depth."
+      ],
+      "mechanism_guidance": "The prompt says circle, not necessarily draw. Flat printed or flush inlaid circles permit ink; a supported small physical ring is another possible mapping.",
+      "prior_issue_or_correction": "Old design proposed drawing on paper under the tangent point of raised wooden discs, creating an occlusion/access problem; last-frame gate exhausted.",
+      "source_hold": null
+    },
+    {
+      "family": "O-33",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/In-Domain_50/O-33_counting_object_data-generator/00000/prompt.txt",
+      "source_prompt": "The scene shows circular objects scattered across the image. Each object is a filled circle with a black outline. Starting from any position in the image, systematically count all the circular objects visible in the scene. Count each object exactly once, ensuring that no object is missed or counted multiple times. After completing the count, display the total number of circular objects found in the scene.",
+      "checkpoints": {
+        "first": "Six distinct circular fixtures/objects are visible, all uncounted. A real count display is blank or0; no final6 is exposed.",
+        "middle": "Exactly three different objects have been visibly counted once. Their recorded counted state persists (e.g.3 lit fixtures); the other3 remain uncounted. Intermediate display may show3.",
+        "last": "All six have been counted exactly once and the physical total display shows6."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Maintain exactly6 task objects across all anchors, with fixed sizes and positions.",
+        "The midpoint proves progress without prematurely displaying6.",
+        "A counted/un-counted state must correspond to a documented order with no repeats or skips in video.",
+        "Number tags on all six fixtures are optional, not source-mandated. Any electronic indicator must be part of a real photographed device, not floating text."
+      ],
+      "mechanism_guidance": "Prefer a real sequential lamp/counting circuit or one simple pointer plus a total display. Removing six tag placements substantially reduces auxiliary manipulation.",
+      "prior_issue_or_correction": "Old plan added6 tag placements plus6 activations and a counter action. Prior no-counter-contact allegation was overstated: a finger touched its housing; evaluate the actual actuation mechanism, not a generic no-touch claim.",
+      "source_hold": null
+    },
+    {
+      "family": "G-54",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/Out-of-Domain_50/G-54_connecting_color_data-generator/00000/prompt.txt",
+      "source_prompt": "Animate smooth curves that connect each color's shapes without crossing other shapes or curves.",
+      "checkpoints": {
+        "first": "Four stationary colored shapes: blue triangle and blue square; peach/orange circle and triangle. No connecting path crosses another object.",
+        "middle": "Blue pair has a complete supported curved cord connection; orange path is partly laid from the orange circle toward its triangle with a visible supported endpoint/tool. No crossing or contact with unrelated shapes.",
+        "last": "Both same-color pairs are connected by separate smooth, noncrossing continuous curves; all four shapes remain stationary."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Each curve joins only its own color pair, and neither intersects an unrelated object or the other curve.",
+        "Check the entire route, not merely touching endpoints; reserve clear path corridors at first-frame design.",
+        "If cord/yarn is used, it is flexible: natural bending/drape is valid, but its visible material must be conserved and supported.",
+        "The orange partial path must not magically grow from its endpoint; video shows physical laying/drawing."
+      ],
+      "mechanism_guidance": "Color-matched cord on a real craft surface is a possible physical interpretation; use simple curve routes and avoid threading through tiny button holes. Source prompt does not require simultaneous drawing of both curves.",
+      "prior_issue_or_correction": "Previous final-frame gate failed. Source clip grows both lines, but a sequential physical equivalent preserves the stated connectivity/noncrossing task.",
+      "source_hold": null
+    },
+    {
+      "family": "O-30",
+      "sample": "00000",
+      "source_prompt_path": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/In-Domain_50/O-30_bookshelf_data-generator/00000/prompt.txt",
+      "source_prompt": "You have a bookshelf with gold books (already placed) and azure books (to be inserted). Each gold book has a height, and they are arranged from left to right. gold books are clustered by height: if two adjacent gold books have similar heights, they belong to the same cluster. For each azure book, find the gold book cluster whose representative height (average of all books in that cluster) is closest to the azure book's height. Insert each azure book at the end of its assigned cluster. If multiple azure books are assigned to the same position, insert them in order of increasing height. Output the 0-based insertion position for each azure book.",
+      "checkpoints": {
+        "first": "Ten gold/olive existing books G1..G10 and four azure incoming books B1..B4 retain their distinct source heights and initial ordering. No answer text is exposed.",
+        "middle": "Two source-answer insertions are complete: B2 in final slot3 and B4 in final slot5. B1 and B3 remain in a clearly designated uninserted staging area; all14 books remain visible and supported.",
+        "last": "Abstract final order is G1,G2,G3,B2,G4,B4,G5,B1,G6,B3,G7,G8,G9,G10 above a fixed neutral0..13 shelf index strip. Each blue book visibly reports its own final position: B1=7,B2=3,B3=9,B4=5; left-to-right blue slots read3,5,7,9."
+      },
+      "suggested_semantic_midpoint_fraction": 0.5,
+      "three_frame_checks": [
+        "Count14 throughout:10 existing and4 incoming, not17 movers.",
+        "Preserve each book height and gold relative order; source original blue heights are B1~211,B2~160,B3~226,B4~168px.",
+        "Blue final zero-based slots by original B identity are B1=7,B2=3,B3=9,B4=5; left-to-right occupied blue slots are3,5,7,9.",
+        "Do not reuse prior natural ledger endpoints or its written6,5,10,3 answer.",
+        "Visible insertion lanes and shelf clearance must allow each rigid book to pass without intersecting neighbors.",
+        "The fixed0..13 physical shelf index is neutral, readable and unchanged across frames; no selective initial destination marking. Final book-to-index alignment must be unambiguous."
+      ],
+      "mechanism_guidance": "Two completed insertions at midpoint split the work cleanly. A fixed neutral shelf-position strip removes four auxiliary writing actions while making each final per-book index observable. Preserve the final identity order recorded in index_resolution.",
+      "prior_issue_or_correction": "Original abstract final and old Blender-derived mapping disagree. insertion_indices.txt gives3,5,7,9 while original incoming identity order maps to7,3,9,5; this is an answer-label ambiguity, not a rendering issue.",
+      "source_hold": null,
+      "index_resolution": {
+        "status": "resolved_for_visual_task_with_recorded_helper_ambiguity",
+        "source_helper_literal": "insertion_indices.txt labels red book0,1,2,3 ->3,5,7,9; actual source books are azure/blue, and those four numbers equal final occupied blue slots in left-to-right order.",
+        "identity_definition": "B1,B2,B3,B4 retain their original left-to-right identity in the incoming group; no identity reassignment by final position.",
+        "final_order": [
+          "G1",
+          "G2",
+          "G3",
+          "B2",
+          "G4",
+          "B4",
+          "G5",
+          "B1",
+          "G6",
+          "B3",
+          "G7",
+          "G8",
+          "G9",
+          "G10"
+        ],
+        "zero_based_final_position_by_original_identity": {
+          "B1": 7,
+          "B2": 3,
+          "B3": 9,
+          "B4": 5
+        },
+        "occupied_blue_slots_left_to_right": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "representation": "A neutral physical shelf-position index strip numbered0..13 can be present initially and remain fixed. At the ending, each individual blue book sits directly above its final zero-based index, giving an observable per-book output. Read left-to-right occupied blue slots as3,5,7,9; never describe this list as original B1/B2/B3/B4 order.",
+        "answer_leakage_guard": "Index all14 potential final positions equally from the start. No blue-slot highlights, preselected3/5/7/9 labels, per-book target arrows or early final answer list. Preserve original height-group/gap information without adding new selective answer cues.",
+        "ambiguity_disclosure": "The helper file naming/order is inconsistent with original incoming identity tracking. This resolution preserves the abstract final visual arrangement and physically reports each final position; it does not claim that the helper establishes B1=3,B2=5,B3=7,B4=9.",
+        "video_review_requirement": "Track each blue book from its own initial height and location to its own final indexed slot. Reading the correct four occupied slots is insufficient if blue identities have been swapped."
+      }
+    }
+  ],
+  "updates": [
+    {
+      "date": "2026-10-02",
+      "family": "O-30",
+      "change": "Resolved output representation using fixed neutral physical0..13 index strip and explicit identity-to-slot mapping; retained helper naming/order ambiguity as provenance, removed generation source hold."
+    },
+    {
+      "date": "2026-10-02",
+      "family": "O-22",
+      "change": "Direct abstract-first inspection confirms stationary goal reference. Added physical goal-card requirement; this corrects an omission in the original checkpoint guidance."
+    }
+  ]
+}

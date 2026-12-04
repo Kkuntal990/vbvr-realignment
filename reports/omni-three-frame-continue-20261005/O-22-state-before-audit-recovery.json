@@ -1,0 +1,56 @@
+{
+  "stage": "rejected_source",
+  "first_n": 2,
+  "middle_n": 0,
+  "last_n": 1,
+  "video_n": 0,
+  "quality_profile": "o37_physical_v1",
+  "updated_at": 1790985261.246061,
+  "first": "O-22/00000/calls/first-02/image.png",
+  "first_feedback": "",
+  "last_feedback": "",
+  "endpoint": {
+    "first_suitable": true,
+    "problems": [],
+    "first_repair": "",
+    "duration_s": 10,
+    "physical_actions": [
+      "A hand enters the frame, grasps the top red block from the middle stack, lifts it, translates it to the left position, places it on the desk, and releases it.",
+      "The hand grasps the remaining yellow block in the middle position, lifts it, translates it to the left position, places it exactly on top of the red block, and releases it.",
+      "The hand grasps the green block in the right position, lifts it, translates it to the now-empty middle position, places it on the desk, and releases it.",
+      "The hand grasps the top yellow block from the left stack, lifts it, translates it to the middle position, places it exactly on top of the green block, and releases it.",
+      "The hand grasps the remaining red block from the left position, lifts it, translates it to the middle position, places it exactly on top of the yellow block, and releases it before exiting the frame."
+    ],
+    "identity_ledger": [
+      {
+        "id": "red_block",
+        "appearance": "solid red wooden cube with worn edges",
+        "first_location": "top of the middle stack (above the yellow block)",
+        "last_location": "top of the middle stack (above the yellow block)",
+        "size_invariant": "remains a standard toy cube",
+        "operation": "moved to the empty left position, then moved to the top of the middle stack"
+      },
+      {
+        "id": "yellow_block",
+        "appearance": "solid yellow wooden cube",
+        "first_location": "bottom of the middle stack (on the desk)",
+        "last_location": "middle of the middle stack (above the green block)",
+        "size_invariant": "remains a standard toy cube",
+        "operation": "moved to the left position on top of the red block, then moved to the middle position on top of the green block"
+      },
+      {
+        "id": "green_block",
+        "appearance": "solid green wooden cube",
+        "first_location": "resting alone in the right position",
+        "last_location": "bottom of the middle stack (on the desk)",
+        "size_invariant": "remains a standard toy cube",
+        "operation": "moved to the empty middle position on the desk"
+      }
+    ],
+    "last_photo_prompt": "Edit Image1 into the final moment of this same photograph. The three wooden toy blocks are now stacked into a single, neat tower in the middle position. The left and right positions on the desk are completely empty, showing clean wood grain. In the middle stack, the green block rests on the desk, the yellow block rests directly on top of the green block, and the red block rests on top of the yellow block. The wooden desk, background scattered coloured pencils, sketchbook, and natural soft lighting remain exactly as they were in the original photo."
+  },
+  "duration_s": 10,
+  "last": "O-22/00000/calls/last-01/image.png",
+  "last_based_on_first": 2,
+  "reason": "Rejecting both frames. The first frame fails to include the stationary target stack required by the task description and references. Additionally, the individual blocks do not maintain consistent physical wear patterns and textures across the two frames."
+}

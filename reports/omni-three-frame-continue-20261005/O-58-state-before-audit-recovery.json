@@ -1,0 +1,168 @@
+{
+  "stage": "rejected_frames",
+  "first_n": 3,
+  "middle_n": 1,
+  "last_n": 1,
+  "video_n": 0,
+  "quality_profile": "o37_physical_v1",
+  "updated_at": 1791019224.030596,
+  "first": "O-58/00000/calls/first-03/image.png",
+  "first_feedback": "The rightmost purple cookie is an upward-pointing triangle, but it should be a right-pointing triangle to match the abstract symbol.",
+  "last_feedback": "",
+  "endpoint": {
+    "first_suitable": true,
+    "problems": [],
+    "first_repair": "none",
+    "duration_s": 9,
+    "physical_actions": [
+      "A hand enters and picks up the green heart cookie from the fourth position, moving it off-screen.",
+      "The hand returns to pick up the red star cookie from the fifth position, moving it off-screen.",
+      "The hand returns again to pick up the purple right-pointing triangle cookie from the sixth position and removes it off-screen, leaving the right side of the parchment empty.",
+      "The hand re-enters with the red star cookie, placing it in the fourth position on the parchment.",
+      "The hand brings the purple right-pointing triangle cookie back and places it in the fifth position, shifted leftward to close the gap."
+    ],
+    "identity_ledger": [
+      {
+        "id": "cookie_1",
+        "appearance": "iced shortbread cookie with solid blue triangular icing and golden edges",
+        "first_location": "leftmost on the parchment paper (position 1)",
+        "last_location": "leftmost on the parchment paper (position 1)",
+        "size_invariant": "rigid cookie",
+        "operation": "none"
+      },
+      {
+        "id": "cookie_2",
+        "appearance": "iced shortbread cookie with hollow teal diamond icing and golden edges",
+        "first_location": "second from left on the parchment paper (position 2)",
+        "last_location": "second from left on the parchment paper (position 2)",
+        "size_invariant": "rigid cookie",
+        "operation": "none"
+      },
+      {
+        "id": "cookie_3",
+        "appearance": "iced shortbread cookie with hollow orange triangular icing and golden edges",
+        "first_location": "third from left on the parchment paper (position 3)",
+        "last_location": "third from left on the parchment paper (position 3)",
+        "size_invariant": "rigid cookie",
+        "operation": "none"
+      },
+      {
+        "id": "cookie_4",
+        "appearance": "iced shortbread cookie with solid green heart icing and golden edges",
+        "first_location": "fourth from left on the parchment paper (position 4)",
+        "last_location": "off-screen",
+        "size_invariant": "rigid cookie",
+        "operation": "picked up by hand and permanently removed off-screen"
+      },
+      {
+        "id": "cookie_5",
+        "appearance": "iced shortbread cookie with solid red star icing and golden edges",
+        "first_location": "fifth from left on the parchment paper (position 5)",
+        "last_location": "fourth from left on the parchment paper (position 4)",
+        "size_invariant": "rigid cookie",
+        "operation": "picked up by hand, removed off-screen, then returned and placed one position left"
+      },
+      {
+        "id": "cookie_6",
+        "appearance": "iced shortbread cookie with solid purple right-pointing triangular icing and golden edges",
+        "first_location": "rightmost on the parchment paper (position 6)",
+        "last_location": "fifth from left on the parchment paper (position 5)",
+        "size_invariant": "rigid cookie",
+        "operation": "picked up by hand, removed off-screen, then returned and placed one position left"
+      }
+    ],
+    "last_photo_prompt": "Edit Image1 into the final moment of this same photograph. Maintain the wooden bakery counter, continuous framing without grey sidebars, the parchment paper, and all background props unchanged. The blue triangle, hollow teal diamond, and hollow orange triangle cookies remain exactly in their original positions 1, 2, and 3. The green heart cookie is completely removed, leaving clean parchment. The red star cookie and the purple right-pointing triangle cookie are shifted exactly one position leftward: place the red star into position 4 (where the green heart was), and place the purple triangle into position 5 (where the red star was). Position 6 on the far right must now be empty parchment. Ensure the returning cookies retain their original size, baked golden edges, and precise icing shapes."
+  },
+  "duration_s": 9,
+  "last": "O-58/00000/calls/last-01/image.png",
+  "last_based_on_first": 1,
+  "frame_gate": {
+    "review": "O-58/00000/calls/pair-01-01",
+    "first_sha256": "22af34ac6d7596599a946e34d7170a49f793189b1cc6acf66886bde97543ec70",
+    "last_sha256": "e1c1ce0a95b2a1f725435698050da3f7abe6b36b40164ac4603ad796b54d3483",
+    "size_review": "O-58/00000/calls/size-01-01"
+  },
+  "middle_plan": {
+    "midpoint_time_ms": 4500,
+    "source_time_ms": 500,
+    "checkpoint": "The last three positions are visibly empty: green heart, red star and purple triangle have all been physically removed. Only the unchanged first three cookies remain on the parchment.",
+    "source_evidence": "At 0.5 seconds in the abstract animation, the green heart, red star, and purple triangle symbols fade out completely, leaving the right side empty before the surviving symbols reappear shifted to the left.",
+    "before_checkpoint": [
+      "A hand enters and picks up the green heart cookie from the fourth position, moving it completely off-screen.",
+      "The hand returns to pick up the red star cookie from the fifth position, moving it completely off-screen.",
+      "The hand returns again to pick up the purple right-pointing triangle cookie from the sixth position and removes it off-screen, leaving the right side of the parchment empty."
+    ],
+    "after_checkpoint": [
+      "The hand re-enters with the same red star cookie, placing it in the fourth position on the parchment.",
+      "The hand brings the same purple right-pointing triangle cookie back and places it in the fifth position, closing the gap."
+    ],
+    "static_landmarks": [
+      "wooden bakery counter",
+      "long strip of parchment paper",
+      "wooden rolling pin",
+      "three ceramic jars on the shelf",
+      "white bowl with flour",
+      "small rectangular tiles below the parchment"
+    ],
+    "objects": [
+      {
+        "id": "cookie_1",
+        "appearance": "iced shortbread cookie with solid blue triangular icing and golden edges",
+        "first_state": "stationary at position 1 on the left side of the parchment",
+        "middle_state": "stationary at position 1 on the left side of the parchment",
+        "last_state": "stationary at position 1 on the left side of the parchment",
+        "size_invariant": "rigid cookie",
+        "support_at_middle": "resting on the parchment paper"
+      },
+      {
+        "id": "cookie_2",
+        "appearance": "iced shortbread cookie with hollow teal diamond icing and golden edges",
+        "first_state": "stationary at position 2 on the parchment",
+        "middle_state": "stationary at position 2 on the parchment",
+        "last_state": "stationary at position 2 on the parchment",
+        "size_invariant": "rigid cookie",
+        "support_at_middle": "resting on the parchment paper"
+      },
+      {
+        "id": "cookie_3",
+        "appearance": "iced shortbread cookie with hollow orange triangular icing and golden edges",
+        "first_state": "stationary at position 3 on the parchment",
+        "middle_state": "stationary at position 3 on the parchment",
+        "last_state": "stationary at position 3 on the parchment",
+        "size_invariant": "rigid cookie",
+        "support_at_middle": "resting on the parchment paper"
+      },
+      {
+        "id": "cookie_4",
+        "appearance": "iced shortbread cookie with solid green heart icing and golden edges",
+        "first_state": "stationary at position 4 on the parchment",
+        "middle_state": "completely removed off-screen",
+        "last_state": "completely removed off-screen",
+        "size_invariant": "rigid cookie",
+        "support_at_middle": "none (off-screen)"
+      },
+      {
+        "id": "cookie_5",
+        "appearance": "iced shortbread cookie with solid red star icing and golden edges",
+        "first_state": "stationary at position 5 on the parchment",
+        "middle_state": "completely removed off-screen",
+        "last_state": "stationary at position 4 on the parchment",
+        "size_invariant": "rigid cookie",
+        "support_at_middle": "none (off-screen)"
+      },
+      {
+        "id": "cookie_6",
+        "appearance": "iced shortbread cookie with solid purple right-pointing triangular icing and golden edges",
+        "first_state": "stationary at position 6 on the right side of the parchment",
+        "middle_state": "completely removed off-screen",
+        "last_state": "stationary at position 5 on the parchment",
+        "size_invariant": "rigid cookie",
+        "support_at_middle": "none (off-screen)"
+      }
+    ],
+    "middle_photo_prompt": "Edit Image1 into an intermediate moment of the same continuous photographic scene. Maintain the wooden bakery counter, the long parchment paper strip, and all background props unchanged (including the rolling pin, flour bowl, jars on shelf, and items below the parchment). Ensure continuous framing with no grey sidebars. The blue triangle, hollow teal diamond, and hollow orange triangle cookies remain stationary exactly in their original positions (1, 2, and 3) on the left side of the parchment paper. The green heart, red star, and purple right-pointing triangle cookies have all been physically removed off-screen. The entire right half of the parchment paper (positions 4, 5, and 6) is completely clean and empty, displaying only the white surface of the paper. There are no hands or airborne cookies visible."
+  },
+  "middle_feedback": "",
+  "middle": "O-58/00000/calls/middle-01/image.png",
+  "reason": "First-frame budget exhausted"
+}

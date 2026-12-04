@@ -1,0 +1,77 @@
+# Gate the Editto Class-R outputs against their Arm C references. CPU-ONLY: the structure
+# gate is numpy/cv2 and needs no GPU, so it must not sit in the GPU queue behind the
+# generation it is judging.
+#
+# Fire this once the indexed smoke reports clips; it tolerates missing shards by gating
+# only the pairs that exist, so a partial batch is still readable.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: gate-editto
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: gate-editto}
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels: {app: think-gen, task: gate-editto}
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: gate
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          apt-get update -qq && apt-get install -y -qq ffmpeg libgl1
+          pip install -q opencv-python-headless numpy
+
+          G=/outputs/theme-smoke/natural-realism-gallery
+          E=/outputs/theme-smoke/natural-editto-smoke
+          ARGS=""
+          add() {  # family variant
+            cand="$E/$1/00/variants/$2/editto.mp4"
+            ref="$G/$1/00/variants/$2/arm_c.mp4"
+            if [ -f "$cand" ] && [ -f "$ref" ]; then
+              ARGS="$ARGS --candidate $cand --reference $ref --label editto/$1_$2"
+              echo "gating $1/$2"
+            else
+              echo "SKIP $1/$2 (no clip yet)"
+            fi
+          }
+          add G-12 solar_farm
+          add O-15 billiards_table
+          add O-17 watercolour_paper
+          add O-18 aquarium_tank
+
+          if [ -z "$ARGS" ]; then echo "NO CLIPS TO GATE"; exit 1; fi
+          python /outputs/think-gen-src-v2v/scripts/themes/gate_structure.py \
+            $ARGS --report /outputs/analysis/gate_structure_editto.json 2>&1 \
+            | tee -a /outputs/logs/gate-editto.log
+          echo "=== verdicts ==="
+          python - <<'PY'
+          import json
+          d = json.load(open("/outputs/analysis/gate_structure_editto.json"))
+          for it in d["items"]:
+              b, i = it["background"], it["identity"]
+              print(f"{it['label']:28s} bg={it['background_verdict']:20s} id={it['identity_verdict']}")
+              if b:
+                  print(f"    ssim={b['ssim_to_reference']:.4f} colour={b['colour_delta']:.2f} "
+                        f"drift={b['candidate_drift']:.3f} ratio={b['drift_ratio']}")
+              if i:
+                  print(f"    identity ratio={i['drift_ratio']}")
+          PY
+          echo "GATE_EDITTO_COMPLETE"
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        resources:
+          limits: {cpu: "2", memory: "12Gi"}
+          requests: {cpu: "2", memory: "12Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

@@ -1,0 +1,103 @@
+{
+  "schema": "vbvr-omni-method/v2",
+  "scope": {
+    "benchmark_items": 500,
+    "families": 100,
+    "samples_per_family": 5,
+    "videos_per_item": 1
+  },
+  "status": "v2_first_pass_running",
+  "generation_enabled": true,
+  "phase": "qualification",
+  "qualification_items": [
+    "O-23/00003",
+    "O-23/00004",
+    "O-55/00004",
+    "O-52/00004",
+    "O-54/00002",
+    "G-202/00001",
+    "O-10/00001",
+    "O-12/00004",
+    "G-18/00004",
+    "G-45/00003",
+    "O-22/00004",
+    "O-29/00001",
+    "O-61/00004",
+    "O-56/00001",
+    "G-223/00001",
+    "G-135/00004",
+    "G-161/00002",
+    "O-33/00002",
+    "G-250/00004",
+    "G-193/00003"
+  ],
+  "production_qualification_report": null,
+  "hold_reason": "Full production awaits independent first-pass and repair validation by task category. The old18/20 aggregate gate is superseded; historical results remain separate.",
+  "max_omni_tries": 3,
+  "omni_try_unit": "candidate_revision_rounds",
+  "omni_try_interpretation": "User confirmed three reviewed revision rounds per final benchmark video. Multiple segment calls are allowed within each round; regenerate only failed segments after reviewing the full preceding candidate. No fourth round.",
+  "max_revision_rounds": 3,
+  "source_authority": "abstract_vbvr_video_and_task",
+  "theme_authority": "existing_accepted_codex_photographic_theme_then_current_natural_render",
+  "independent_agent_reviews": [
+    "first_photo_and_task_plan",
+    "composed_keyframes_and_prompt",
+    "full_raw_and_assembled_video",
+    "staged_category_results"
+  ],
+  "acceptance": {
+    "minimum_overall_score": 4,
+    "maximum_score": 5,
+    "major_issues_allowed": 0,
+    "task_must_pass": true,
+    "physics_must_pass": true,
+    "identity_must_pass": true
+  },
+  "transport": {
+    "confirmed_503_retry_intervals_s": [
+      60,
+      180,
+      180
+    ],
+    "unknown_outcome": "hold_without_resubmission",
+    "429": "respect_global_cooldown",
+    "same_model_and_prompt": true,
+    "primary_image_endpoint": "interactions",
+    "primary_json_endpoint": "generateContent",
+    "confirmed_503_scope": "failed_request_only",
+    "image_model": "gemini-3-pro-image",
+    "automatic_model_fallback": false
+  },
+  "timing": {
+    "force_source_duration": true,
+    "automatic_speedup": true,
+    "maximum_discrete_speedup": 2,
+    "continuous_speedup": false,
+    "repair_clip_seconds": 3,
+    "repair_action_done_s": 1.0,
+    "hand_withdrawn_s": 1.4,
+    "seconds_per_repair_step": 1.2,
+    "default_join_fade_seconds": 0,
+    "hand_free_joins_required": true
+  },
+  "production_runner_status": "v2_offline_verified_pilot_in_progress",
+  "max_natural_last_frame_candidates": 0,
+  "natural_last_frame_limit_authority": "V2 prohibits image-generated endpoint candidates. Compose every keyframe from the approved first photograph; preserve historical paid endpoint receipts.",
+  "protocol": "source-duration-v2",
+  "qualification_cohort": "qualification-cohort-v2.json",
+  "historical_qualification_cohort": "qualification-cohort.json",
+  "strategy": {
+    "first_pass": "single_take",
+    "stepwise": "repair_only_discrete_rigid",
+    "keyframes": "compose_only_from_first_photo",
+    "actor": "one_hand_and_forearm",
+    "extra_i2v_images": false
+  },
+  "qualification_policy": {
+    "gate": "independent_first_pass_and_repair_review_by_category",
+    "aggregate_pass_rate_threshold": null,
+    "comparison_only_first_pass_rate": 0.5,
+    "comparison_only_after_repair_rate": 0.85,
+    "keep_unsupported_in_denominator": true
+  }
+}

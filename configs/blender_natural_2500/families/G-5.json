@@ -1,0 +1,480 @@
+{
+  "family": "G-5",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g5_ceramic",
+      "title": "Conservator's mosaic inserts",
+      "subject_category": "glazed restoration inserts",
+      "environment": "mosaic_restoration",
+      "task_fit": "Place each component onto its colour-coded registration station during assembly. This sibling uses glazed restoration inserts. Required source relation: Move every coloured object in a straight line so its centre lands on the small star marker of the same colour, leaving the stars in place.",
+      "object_details": [
+        "Coloured glazed face over a separate clay core",
+        "Unglazed sidewall with fine pores",
+        "Small bevel that leaves the top silhouette intact",
+        "Restrained glaze pooling confined to the inside edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "brush",
+        "mortar_bowl",
+        "scraper",
+        "chart_clipboard"
+      ],
+      "protected_state": [
+        "Move every coloured object in a straight line so its centre lands on the small star marker of the same colour, leaving the stars in place.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All objects glide simultaneously along straight lines at steady speed and stop centred on their same-coloured stars, which end up hidden beneath them."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: coloured shape (disc, triangle, square or rectangle) that travels to its star",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_star",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: small thin four-point star marker in an object colour, covered once its object arrives",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 4,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-5.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Stars are tiny and thin, so they must be captured from the first frame before objects cover them, and paired to objects by hue."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g5_pcb",
+      "title": "Circuit-board shape inspection",
+      "subject_category": "routed circuit-board coupons",
+      "environment": "electronics",
+      "task_fit": "Place each component onto its colour-coded registration station during assembly. This sibling uses routed circuit-board coupons. Required source relation: Move every coloured object in a straight line so its centre lands on the small star marker of the same colour, leaving the stars in place.",
+      "object_details": [
+        "Coloured soldermask over a fibreglass edge",
+        "Copper rim visible only on the sidewall",
+        "Sparse nonconnecting surface pads away from task marks",
+        "Tiny corner milling finish that preserves all diagnostic vertices",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "Move every coloured object in a straight line so its centre lands on the small star marker of the same colour, leaving the stars in place.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All objects glide simultaneously along straight lines at steady speed and stop centred on their same-coloured stars, which end up hidden beneath them."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: coloured shape (disc, triangle, square or rectangle) that travels to its star",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_star",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: small thin four-point star marker in an object colour, covered once its object arrives",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 4,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-5.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Stars are tiny and thin, so they must be captured from the first frame before objects cover them, and paired to objects by hue."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g5_leather",
+      "title": "Bookbinder's leather inlay layout",
+      "subject_category": "leather cover inlays",
+      "environment": "bookshop",
+      "task_fit": "Place each component onto its colour-coded registration station during assembly. This sibling uses leather cover inlays. Required source relation: Move every coloured object in a straight line so its centre lands on the small star marker of the same colour, leaving the stars in place.",
+      "object_details": [
+        "Fine leather grain scaled to the piece",
+        "Burnished cut sidewall",
+        "An inset crease following the original silhouette",
+        "Flat suede underside visible at the contact edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Move every coloured object in a straight line so its centre lands on the small star marker of the same colour, leaving the stars in place.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All objects glide simultaneously along straight lines at steady speed and stop centred on their same-coloured stars, which end up hidden beneath them."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: coloured shape (disc, triangle, square or rectangle) that travels to its star",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_star",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: small thin four-point star marker in an object colour, covered once its object arrives",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 1,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 4,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-5.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Stars are tiny and thin, so they must be captured from the first frame before objects cover them, and paired to objects by hue."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g5_gasket",
+      "title": "Pump-seal inspection bench",
+      "subject_category": "die-cut industrial seals",
+      "environment": "gasket_inspection",
+      "task_fit": "Place each component onto its colour-coded registration station during assembly. This sibling uses die-cut industrial seals. Required source relation: Move every coloured object in a straight line so its centre lands on the small star marker of the same colour, leaving the stars in place.",
+      "object_details": [
+        "Dense matte elastomer cut face",
+        "Fine parallel cutter striations on the sidewall",
+        "Shallow compression polish around the existing perimeter",
+        "No added hole or locating tab that changes the source topology",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "parts_tray",
+        "gloves",
+        "manual"
+      ],
+      "protected_state": [
+        "Move every coloured object in a straight line so its centre lands on the small star marker of the same colour, leaving the stars in place.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All objects glide simultaneously along straight lines at steady speed and stop centred on their same-coloured stars, which end up hidden beneath them."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: coloured shape (disc, triangle, square or rectangle) that travels to its star",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_star",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: small thin four-point star marker in an object colour, covered once its object arrives",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 1,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-5.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Stars are tiny and thin, so they must be captured from the first frame before objects cover them, and paired to objects by hue."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g5_pastry",
+      "title": "Pastry cutter quality check",
+      "subject_category": "iced biscuit cutouts",
+      "environment": "pastry",
+      "task_fit": "Place each component onto its colour-coded registration station during assembly. This sibling uses iced biscuit cutouts. Required source relation: Move every coloured object in a straight line so its centre lands on the small star marker of the same colour, leaving the stars in place.",
+      "object_details": [
+        "Distinct baked crumb sidewall",
+        "Thin coloured icing where source hue identifies the piece",
+        "Crisp cutter profile at the protected outline",
+        "A faint browned lower rim and restrained crumb texture",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "rolling_pin",
+        "cutter",
+        "cooling_rack",
+        "ingredient_jar"
+      ],
+      "protected_state": [
+        "Move every coloured object in a straight line so its centre lands on the small star marker of the same colour, leaving the stars in place.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All objects glide simultaneously along straight lines at steady speed and stop centred on their same-coloured stars, which end up hidden beneath them."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_object",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: coloured shape (disc, triangle, square or rectangle) that travels to its star",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_star",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: small thin four-point star marker in an object colour, covered once its object arrives",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: near-white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 1,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-5.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Stars are tiny and thin, so they must be captured from the first frame before objects cover them, and paired to objects by hue."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

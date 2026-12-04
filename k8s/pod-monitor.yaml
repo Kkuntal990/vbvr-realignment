@@ -19,7 +19,7 @@ spec:
         - matchExpressions:
           - key: kubernetes.io/hostname
             operator: NotIn
-            values: ["alveo.sdsu.edu"]
+            values: ["alveo.sdsu.edu", "k8s-haosu-09.sdsc.optiputer.net"]
   containers:
   - name: mon
     image: python:3.11-slim

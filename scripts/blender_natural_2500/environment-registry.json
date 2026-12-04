@@ -1,0 +1,841 @@
+{
+  "schema_version": 1,
+  "environments": {
+    "bearing_inspection": {
+      "title": "Bearing inspection station",
+      "surface_kind": "metal",
+      "surface_rgb": [
+        103,
+        114,
+        118
+      ],
+      "accent_rgb": [
+        47,
+        81,
+        94
+      ],
+      "props": [
+        "caliper",
+        "parts_tray",
+        "cloth",
+        "bearing_cage",
+        "manual"
+      ],
+      "pbr": "Metal007"
+    },
+    "billiards_room": {
+      "title": "Neighborhood billiards room",
+      "surface_kind": "felt",
+      "surface_rgb": [
+        48,
+        99,
+        74
+      ],
+      "accent_rgb": [
+        111,
+        62,
+        31
+      ],
+      "props": [
+        "cue_rack",
+        "chalk",
+        "scoreboard",
+        "cloth"
+      ],
+      "pbr": "Fabric029"
+    },
+    "orchard_packing": {
+      "title": "Orchard packing line",
+      "surface_kind": "metal",
+      "surface_rgb": [
+        157,
+        161,
+        157
+      ],
+      "accent_rgb": [
+        88,
+        117,
+        64
+      ],
+      "props": [
+        "crate",
+        "scale",
+        "carton",
+        "gloves",
+        "plant_pot"
+      ],
+      "pbr": "Metal007"
+    },
+    "putting_corner": {
+      "title": "Indoor putting practice",
+      "surface_kind": "grass",
+      "surface_rgb": [
+        80,
+        110,
+        65
+      ],
+      "accent_rgb": [
+        218,
+        218,
+        194
+      ],
+      "props": [
+        "putter",
+        "basket",
+        "sports_ball",
+        "bench",
+        "tool_case"
+      ],
+      "pbr": "Grass004"
+    },
+    "coin_service": {
+      "title": "Coin mechanism service bench",
+      "surface_kind": "rubber",
+      "surface_rgb": [
+        74,
+        94,
+        101
+      ],
+      "accent_rgb": [
+        187,
+        139,
+        56
+      ],
+      "props": [
+        "screwdriver",
+        "spring",
+        "parts_tray",
+        "caliper",
+        "manual"
+      ],
+      "pbr": "Rubber004"
+    },
+    "bookshop": {
+      "title": "Bookshop display counter",
+      "surface_kind": "wood",
+      "surface_rgb": [
+        146,
+        101,
+        67
+      ],
+      "accent_rgb": [
+        72,
+        94,
+        100
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine",
+        "ledger"
+      ],
+      "pbr": "Wood048"
+    },
+    "ceramic_workshop": {
+      "title": "Ceramic tile workshop",
+      "surface_kind": "stone",
+      "surface_rgb": [
+        181,
+        168,
+        150
+      ],
+      "accent_rgb": [
+        48,
+        84,
+        135
+      ],
+      "props": [
+        "tile_stack",
+        "sponge",
+        "glaze_jar",
+        "brush",
+        "bucket"
+      ],
+      "pbr": "Concrete034"
+    },
+    "soap_packing": {
+      "title": "Soapmaker packing bench",
+      "surface_kind": "paper",
+      "surface_rgb": [
+        209,
+        186,
+        150
+      ],
+      "accent_rgb": [
+        106,
+        132,
+        114
+      ],
+      "props": [
+        "wrapping_roll",
+        "twine",
+        "stamp",
+        "scale",
+        "ingredient_jar"
+      ],
+      "pbr": "Paper004"
+    },
+    "confectionery": {
+      "title": "Confectioner pastry counter",
+      "surface_kind": "stone",
+      "surface_rgb": [
+        207,
+        201,
+        191
+      ],
+      "accent_rgb": [
+        125,
+        74,
+        51
+      ],
+      "props": [
+        "mould",
+        "scraper",
+        "ingredient_jar",
+        "wrapping_roll",
+        "cloth"
+      ],
+      "pbr": "Marble012"
+    },
+    "renovation_floor": {
+      "title": "Renovation materials staging",
+      "surface_kind": "concrete",
+      "surface_rgb": [
+        146,
+        143,
+        134
+      ],
+      "accent_rgb": [
+        174,
+        119,
+        59
+      ],
+      "props": [
+        "timber_stack",
+        "ruler",
+        "tool_case",
+        "gloves",
+        "bucket"
+      ],
+      "pbr": "Concrete033"
+    },
+    "film_studio": {
+      "title": "Film studio grip floor",
+      "surface_kind": "wood",
+      "surface_rgb": [
+        118,
+        103,
+        86
+      ],
+      "accent_rgb": [
+        53,
+        61,
+        68
+      ],
+      "props": [
+        "sandbag",
+        "light_stand",
+        "cable_coil",
+        "tool_case",
+        "manual"
+      ],
+      "pbr": "Wood062"
+    },
+    "residential_pool": {
+      "title": "Residential pool floor",
+      "surface_kind": "tile",
+      "surface_rgb": [
+        126,
+        186,
+        193
+      ],
+      "accent_rgb": [
+        232,
+        229,
+        203
+      ],
+      "props": [
+        "skimmer",
+        "towel",
+        "deck_chair",
+        "plant_pot",
+        "bottle"
+      ],
+      "pbr": "PavingStones037"
+    },
+    "park_path": {
+      "title": "Park maintenance path",
+      "surface_kind": "paving",
+      "surface_rgb": [
+        155,
+        148,
+        134
+      ],
+      "accent_rgb": [
+        75,
+        107,
+        61
+      ],
+      "props": [
+        "bench",
+        "bin",
+        "bollard",
+        "plant_pot",
+        "gloves"
+      ],
+      "pbr": "PavingStones037"
+    },
+    "canal_basin": {
+      "title": "Canal maintenance basin",
+      "surface_kind": "water",
+      "surface_rgb": [
+        75,
+        119,
+        114
+      ],
+      "accent_rgb": [
+        149,
+        106,
+        58
+      ],
+      "props": [
+        "rope_coil",
+        "bollard",
+        "shed",
+        "bucket",
+        "plant_pot"
+      ],
+      "pbr": "Ground033"
+    },
+    "warehouse_aisle": {
+      "title": "Warehouse picking aisle",
+      "surface_kind": "concrete",
+      "surface_rgb": [
+        149,
+        149,
+        143
+      ],
+      "accent_rgb": [
+        173,
+        119,
+        50
+      ],
+      "props": [
+        "pallet",
+        "hand_truck",
+        "shelving",
+        "carton",
+        "tool_case"
+      ],
+      "pbr": "Concrete033"
+    },
+    "greenhouse": {
+      "title": "Greenhouse propagation bench",
+      "surface_kind": "metal",
+      "surface_rgb": [
+        160,
+        165,
+        149
+      ],
+      "accent_rgb": [
+        60,
+        106,
+        59
+      ],
+      "props": [
+        "watering_can",
+        "seed_packets",
+        "trowel",
+        "plant_pot",
+        "crate"
+      ],
+      "pbr": "Metal007"
+    },
+    "scrap_yard": {
+      "title": "Scrap sorting yard",
+      "surface_kind": "asphalt",
+      "surface_rgb": [
+        88,
+        89,
+        84
+      ],
+      "accent_rgb": [
+        157,
+        102,
+        57
+      ],
+      "props": [
+        "tyre_stack",
+        "shed",
+        "bin",
+        "gloves",
+        "tool_case"
+      ],
+      "pbr": "Asphalt033"
+    },
+    "museum_archive": {
+      "title": "Museum storage aisle",
+      "surface_kind": "paper",
+      "surface_rgb": [
+        201,
+        195,
+        174
+      ],
+      "accent_rgb": [
+        104,
+        118,
+        118
+      ],
+      "props": [
+        "framed_art",
+        "archive_box",
+        "cloth",
+        "ledger",
+        "brush"
+      ],
+      "pbr": "Paper001"
+    },
+    "tailoring": {
+      "title": "Tailor cutting table",
+      "surface_kind": "felt",
+      "surface_rgb": [
+        152,
+        161,
+        143
+      ],
+      "accent_rgb": [
+        144,
+        77,
+        67
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches",
+        "manual"
+      ],
+      "pbr": "Fabric029"
+    },
+    "stained_glass": {
+      "title": "Stained glass assembly bench",
+      "surface_kind": "wood",
+      "surface_rgb": [
+        169,
+        149,
+        115
+      ],
+      "accent_rgb": [
+        56,
+        127,
+        134
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "burnisher",
+        "cloth",
+        "engraved_plate"
+      ],
+      "pbr": "Wood051"
+    },
+    "gasket_inspection": {
+      "title": "Gasket inspection mat",
+      "surface_kind": "rubber",
+      "surface_rgb": [
+        121,
+        145,
+        140
+      ],
+      "accent_rgb": [
+        111,
+        84,
+        57
+      ],
+      "props": [
+        "caliper",
+        "parts_tray",
+        "punch",
+        "ruler",
+        "manual"
+      ],
+      "pbr": "Rubber004"
+    },
+    "mosaic_restoration": {
+      "title": "Mosaic restoration table",
+      "surface_kind": "stone",
+      "surface_rgb": [
+        193,
+        181,
+        158
+      ],
+      "accent_rgb": [
+        123,
+        90,
+        62
+      ],
+      "props": [
+        "brush",
+        "mortar_bowl",
+        "scraper",
+        "tile_stack",
+        "chart_clipboard"
+      ],
+      "pbr": "Concrete034"
+    },
+    "pastry": {
+      "title": "Pastry cutting station",
+      "surface_kind": "paper",
+      "surface_rgb": [
+        223,
+        214,
+        188
+      ],
+      "accent_rgb": [
+        143,
+        92,
+        54
+      ],
+      "props": [
+        "rolling_pin",
+        "cutter",
+        "cooling_rack",
+        "ingredient_jar",
+        "cloth"
+      ],
+      "pbr": "Paper004"
+    },
+    "electronics": {
+      "title": "Electronics assembly bench",
+      "surface_kind": "rubber",
+      "surface_rgb": [
+        101,
+        144,
+        138
+      ],
+      "accent_rgb": [
+        65,
+        81,
+        106
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "screwdriver",
+        "parts_tray"
+      ],
+      "pbr": "Rubber004"
+    },
+    "recording_studio": {
+      "title": "Recording studio patch station",
+      "surface_kind": "wood",
+      "surface_rgb": [
+        116,
+        86,
+        64
+      ],
+      "accent_rgb": [
+        59,
+        67,
+        82
+      ],
+      "props": [
+        "headphones",
+        "meter_rack",
+        "cable_coil",
+        "manual",
+        "cloth"
+      ],
+      "pbr": "Wood062"
+    },
+    "printmaking": {
+      "title": "Printmaking color bench",
+      "surface_kind": "paper",
+      "surface_rgb": [
+        217,
+        211,
+        191
+      ],
+      "accent_rgb": [
+        97,
+        116,
+        126
+      ],
+      "props": [
+        "squeegee",
+        "ink_tin",
+        "ruler",
+        "ledger",
+        "engraved_plate"
+      ],
+      "pbr": "Paper001"
+    },
+    "theatre": {
+      "title": "Theatre lighting rehearsal",
+      "surface_kind": "felt",
+      "surface_rgb": [
+        90,
+        90,
+        93
+      ],
+      "accent_rgb": [
+        152,
+        113,
+        58
+      ],
+      "props": [
+        "light_stand",
+        "meter_rack",
+        "cable_coil",
+        "tool_case",
+        "fabric_swatches"
+      ],
+      "pbr": "Fabric054"
+    },
+    "optics_lab": {
+      "title": "Classroom optics station",
+      "surface_kind": "metal",
+      "surface_rgb": [
+        151,
+        159,
+        160
+      ],
+      "accent_rgb": [
+        71,
+        84,
+        99
+      ],
+      "props": [
+        "protractor",
+        "clamp",
+        "tool_case",
+        "cloth",
+        "engraved_plate"
+      ],
+      "pbr": "Metal007"
+    },
+    "dye_lab": {
+      "title": "Dye laboratory wet bench",
+      "surface_kind": "tile",
+      "surface_rgb": [
+        210,
+        218,
+        209
+      ],
+      "accent_rgb": [
+        94,
+        139,
+        149
+      ],
+      "props": [
+        "pipette_stand",
+        "beaker",
+        "bottle",
+        "cloth",
+        "ingredient_jar"
+      ],
+      "pbr": "Marble012"
+    },
+    "instrument_repair": {
+      "title": "Instrument repair desk",
+      "surface_kind": "wood",
+      "surface_rgb": [
+        151,
+        115,
+        73
+      ],
+      "accent_rgb": [
+        162,
+        140,
+        88
+      ],
+      "props": [
+        "loupe",
+        "clock_movement",
+        "chart_clipboard",
+        "parts_tray",
+        "ledger"
+      ],
+      "pbr": "Wood048"
+    },
+    "bowling_lane": {
+      "title": "Bowling practice lane",
+      "surface_kind": "wood",
+      "surface_rgb": [
+        181,
+        139,
+        82
+      ],
+      "accent_rgb": [
+        111,
+        61,
+        55
+      ],
+      "props": [
+        "ball_rack",
+        "bowling_pin",
+        "scoreboard",
+        "towel",
+        "bench"
+      ],
+      "pbr": "Wood051"
+    },
+    "air_hockey": {
+      "title": "Air hockey game table",
+      "surface_kind": "laminate",
+      "surface_rgb": [
+        209,
+        217,
+        213
+      ],
+      "accent_rgb": [
+        53,
+        97,
+        130
+      ],
+      "props": [
+        "hockey_mallet",
+        "scoreboard",
+        "cloth",
+        "sports_ball"
+      ],
+      "pbr": "Plastic012A"
+    },
+    "sports_equipment": {
+      "title": "Sports equipment test floor",
+      "surface_kind": "rubber",
+      "surface_rgb": [
+        134,
+        139,
+        126
+      ],
+      "accent_rgb": [
+        139,
+        90,
+        68
+      ],
+      "props": [
+        "ball_rack",
+        "sports_ball",
+        "basket",
+        "towel",
+        "net_post"
+      ],
+      "pbr": "Rubber004"
+    },
+    "beach_sports": {
+      "title": "Seaside sports court",
+      "surface_kind": "concrete",
+      "surface_rgb": [
+        193,
+        182,
+        155
+      ],
+      "accent_rgb": [
+        90,
+        125,
+        140
+      ],
+      "props": [
+        "net_post",
+        "sports_ball",
+        "towel",
+        "bench",
+        "basket"
+      ],
+      "pbr": "Ground033"
+    }
+  },
+  "props": {
+    "archive_box": 4,
+    "ball_rack": 8,
+    "basket": 21,
+    "beaker": 7,
+    "bearing_cage": 11,
+    "bench": 12,
+    "bin": 14,
+    "bollard": 4,
+    "bookend": 4,
+    "books": 12,
+    "bottle": 17,
+    "bowling_pin": 5,
+    "brush": 16,
+    "bucket": 3,
+    "burnisher": 4,
+    "cable_coil": 7,
+    "caliper": 20,
+    "carton": 4,
+    "chalk": 3,
+    "chart_clipboard": 10,
+    "clamp": 5,
+    "clock_movement": 49,
+    "cloth": 5,
+    "cooling_rack": 17,
+    "crate": 21,
+    "cue_rack": 12,
+    "cutter": 2,
+    "deck_chair": 12,
+    "engraved_plate": 8,
+    "fabric_swatches": 4,
+    "foil_roll": 4,
+    "framed_art": 7,
+    "glaze_jar": 4,
+    "gloves": 14,
+    "hand_truck": 8,
+    "headphones": 5,
+    "hockey_mallet": 4,
+    "ingredient_jar": 4,
+    "ink_tin": 4,
+    "ledger": 12,
+    "light_stand": 8,
+    "loupe": 3,
+    "manual": 4,
+    "meter_rack": 10,
+    "mortar_bowl": 2,
+    "mould": 11,
+    "multimeter": 4,
+    "net_post": 19,
+    "pallet": 7,
+    "parts_tray": 9,
+    "pipette_stand": 16,
+    "plant_pot": 16,
+    "pliers": 5,
+    "probe_holder": 12,
+    "protractor": 15,
+    "punch": 4,
+    "punched_ticket": 11,
+    "putter": 3,
+    "receipt": 8,
+    "rolling_pin": 3,
+    "rope_coil": 6,
+    "ruler": 21,
+    "sandbag": 3,
+    "scale": 5,
+    "scissors": 5,
+    "scoreboard": 8,
+    "scraper": 2,
+    "screwdriver": 4,
+    "seed_packets": 9,
+    "shed": 11,
+    "shelving": 8,
+    "skimmer": 7,
+    "sponge": 2,
+    "sports_ball": 4,
+    "spring": 119,
+    "squeegee": 2,
+    "stamp": 4,
+    "thread_spool": 11,
+    "tile_stack": 10,
+    "timber_stack": 6,
+    "tool_case": 7,
+    "towel": 17,
+    "trowel": 4,
+    "twine": 11,
+    "tyre_stack": 6,
+    "watering_can": 4,
+    "wrapping_roll": 4
+  },
+  "api": "build_environment(builder, design) -> JSON-safe provenance; design.environment string or {id}; optional design.props 3\u20136 IDs"
+}

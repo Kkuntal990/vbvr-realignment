@@ -1,0 +1,675 @@
+{
+  "family": "O-19",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o19_optics",
+      "title": "Classroom ray-optics station",
+      "subject_category": "optical glass components",
+      "environment": "optics_lab",
+      "task_fit": "Demonstrate a calibrated reflective interface with the exact incident and reflected beam geometry. This sibling uses optical glass components. Required source relation: Given the incident ray and its angle to the normal, draw the reflected ray leaving the mirror at the equal angle to the image edge.",
+      "object_details": [
+        "Solid glass volume with crisp surface normals",
+        "A contained mounting lip",
+        "Controlled transparency and restrained reflections",
+        "Visible source aperture and matte receiving region",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "protractor",
+        "clamp",
+        "cloth",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Given the incident ray and its angle to the normal, draw the reflected ray leaving the mirror at the equal angle to the image edge.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The angle label vanishes after ~3 frames, then the red reflected ray grows along the mirror-image direction until it reaches the image edge."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Preserve interface normals, incidence point and refractive index or mirror law. A different named material must use the required calibrated optical properties; do not infer a new answer from its usual index."
+      ],
+      "element_map": [
+        {
+          "element": "e_mirror_line",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: black horizontal mirror line at mid height",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Use the actual optical interface, with an opaque reflective coating for O-19 and calibrated transmission for O-18."
+          ]
+        },
+        {
+          "element": "e_hatch",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: grey hatch strokes just below the mirror line",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Use the actual optical interface, with an opaque reflective coating for O-19 and calibrated transmission for O-18."
+          ]
+        },
+        {
+          "element": "e_normal",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin grey vertical normal tick at the incidence point",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_incident_ray",
+          "actor": "beam",
+          "role": "light",
+          "details": [
+            "Source element: blue arrow from the upper-left to the incidence point",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Keep the recovered centreline, optical intersection and timing; scattering makes the beam visible."
+          ]
+        },
+        {
+          "element": "e_angle_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black angle arc and 'theta = 20-76 deg' text, gone after ~3 frames",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_reflected_ray",
+          "actor": "beam",
+          "role": "light",
+          "details": [
+            "Source element: red arrow growing up-right from the incidence point to the top or right edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Keep the recovered centreline, optical intersection and timing; scattering makes the beam visible."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white field",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "display glazing samples",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 2,
+          "category": "architectural glass samples",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "sensor-window samples",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "clear gelatin optical cells",
+          "environment": "dye_lab"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-19.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One growing red track with fixed direction plus a vanish-only label track."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "o19_glass_display",
+      "title": "Museum glazing optical check",
+      "subject_category": "display glazing samples",
+      "environment": "museum_archive",
+      "task_fit": "Demonstrate a calibrated reflective interface with the exact incident and reflected beam geometry. This sibling uses display glazing samples. Required source relation: Given the incident ray and its angle to the normal, draw the reflected ray leaving the mirror at the equal angle to the image edge.",
+      "object_details": [
+        "Real flat glazing sample",
+        "Contained dark support foot",
+        "Crisp protected incidence face",
+        "Reflection kept distinct from a second incident ray",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "Given the incident ray and its angle to the normal, draw the reflected ray leaving the mirror at the equal angle to the image edge.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The angle label vanishes after ~3 frames, then the red reflected ray grows along the mirror-image direction until it reaches the image edge."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Preserve interface normals, incidence point and refractive index or mirror law. A different named material must use the required calibrated optical properties; do not infer a new answer from its usual index."
+      ],
+      "element_map": [
+        {
+          "element": "e_mirror_line",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: black horizontal mirror line at mid height",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Use the actual optical interface, with an opaque reflective coating for O-19 and calibrated transmission for O-18."
+          ]
+        },
+        {
+          "element": "e_hatch",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: grey hatch strokes just below the mirror line",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Use the actual optical interface, with an opaque reflective coating for O-19 and calibrated transmission for O-18."
+          ]
+        },
+        {
+          "element": "e_normal",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin grey vertical normal tick at the incidence point",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_incident_ray",
+          "actor": "beam",
+          "role": "light",
+          "details": [
+            "Source element: blue arrow from the upper-left to the incidence point",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Keep the recovered centreline, optical intersection and timing; scattering makes the beam visible."
+          ]
+        },
+        {
+          "element": "e_angle_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black angle arc and 'theta = 20-76 deg' text, gone after ~3 frames",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_reflected_ray",
+          "actor": "beam",
+          "role": "light",
+          "details": [
+            "Source element: red arrow growing up-right from the incidence point to the top or right edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Keep the recovered centreline, optical intersection and timing; scattering makes the beam visible."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white field",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "optical glass components",
+          "environment": "optics_lab"
+        },
+        {
+          "index": 2,
+          "category": "architectural glass samples",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "sensor-window samples",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "clear gelatin optical cells",
+          "environment": "dye_lab"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-19.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One growing red track with fixed direction plus a vanish-only label track."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "o19_glass_factory",
+      "title": "Glazing-shop optical test",
+      "subject_category": "architectural glass samples",
+      "environment": "stained_glass",
+      "task_fit": "Demonstrate a calibrated reflective interface with the exact incident and reflected beam geometry. This sibling uses architectural glass samples. Required source relation: Given the incident ray and its angle to the normal, draw the reflected ray leaving the mirror at the equal angle to the image edge.",
+      "object_details": [
+        "Thick clear sample block",
+        "Clean polished optical face",
+        "Small edge polish bevel away from incidence",
+        "Restrained absorption and stable refractive index",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Given the incident ray and its angle to the normal, draw the reflected ray leaving the mirror at the equal angle to the image edge.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The angle label vanishes after ~3 frames, then the red reflected ray grows along the mirror-image direction until it reaches the image edge."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Preserve interface normals, incidence point and refractive index or mirror law. A different named material must use the required calibrated optical properties; do not infer a new answer from its usual index."
+      ],
+      "element_map": [
+        {
+          "element": "e_mirror_line",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: black horizontal mirror line at mid height",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Use the actual optical interface, with an opaque reflective coating for O-19 and calibrated transmission for O-18."
+          ]
+        },
+        {
+          "element": "e_hatch",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: grey hatch strokes just below the mirror line",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Use the actual optical interface, with an opaque reflective coating for O-19 and calibrated transmission for O-18."
+          ]
+        },
+        {
+          "element": "e_normal",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin grey vertical normal tick at the incidence point",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_incident_ray",
+          "actor": "beam",
+          "role": "light",
+          "details": [
+            "Source element: blue arrow from the upper-left to the incidence point",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Keep the recovered centreline, optical intersection and timing; scattering makes the beam visible."
+          ]
+        },
+        {
+          "element": "e_angle_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black angle arc and 'theta = 20-76 deg' text, gone after ~3 frames",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_reflected_ray",
+          "actor": "beam",
+          "role": "light",
+          "details": [
+            "Source element: red arrow growing up-right from the incidence point to the top or right edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Keep the recovered centreline, optical intersection and timing; scattering makes the beam visible."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white field",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "optical glass components",
+          "environment": "optics_lab"
+        },
+        {
+          "index": 1,
+          "category": "display glazing samples",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 3,
+          "category": "sensor-window samples",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "clear gelatin optical cells",
+          "environment": "dye_lab"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-19.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One growing red track with fixed direction plus a vanish-only label track."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "o19_optical_control",
+      "title": "Sensor-window alignment bench",
+      "subject_category": "sensor-window samples",
+      "environment": "electronics",
+      "task_fit": "Demonstrate a calibrated reflective interface with the exact incident and reflected beam geometry. This sibling uses sensor-window samples. Required source relation: Given the incident ray and its angle to the normal, draw the reflected ray leaving the mirror at the equal angle to the image edge.",
+      "object_details": [
+        "Separate clear window and dark mounting fixture",
+        "Flat calibrated interface",
+        "Minimal tint",
+        "Source and sensor hardware kept away from the measured beam paths",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "Given the incident ray and its angle to the normal, draw the reflected ray leaving the mirror at the equal angle to the image edge.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The angle label vanishes after ~3 frames, then the red reflected ray grows along the mirror-image direction until it reaches the image edge."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Preserve interface normals, incidence point and refractive index or mirror law. A different named material must use the required calibrated optical properties; do not infer a new answer from its usual index."
+      ],
+      "element_map": [
+        {
+          "element": "e_mirror_line",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: black horizontal mirror line at mid height",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Use the actual optical interface, with an opaque reflective coating for O-19 and calibrated transmission for O-18."
+          ]
+        },
+        {
+          "element": "e_hatch",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: grey hatch strokes just below the mirror line",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Use the actual optical interface, with an opaque reflective coating for O-19 and calibrated transmission for O-18."
+          ]
+        },
+        {
+          "element": "e_normal",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: thin grey vertical normal tick at the incidence point",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_incident_ray",
+          "actor": "beam",
+          "role": "light",
+          "details": [
+            "Source element: blue arrow from the upper-left to the incidence point",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Keep the recovered centreline, optical intersection and timing; scattering makes the beam visible."
+          ]
+        },
+        {
+          "element": "e_angle_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black angle arc and 'theta = 20-76 deg' text, gone after ~3 frames",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_reflected_ray",
+          "actor": "beam",
+          "role": "light",
+          "details": [
+            "Source element: red arrow growing up-right from the incidence point to the top or right edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Keep the recovered centreline, optical intersection and timing; scattering makes the beam visible."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white field",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "optical glass components",
+          "environment": "optics_lab"
+        },
+        {
+          "index": 1,
+          "category": "display glazing samples",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 2,
+          "category": "architectural glass samples",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 4,
+          "category": "clear gelatin optical cells",
+          "environment": "dye_lab"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-19.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One growing red track with fixed direction plus a vanish-only label track."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "o19_gel",
+      "title": "Gelatin ray-path demonstration",
+      "subject_category": "clear gelatin optical cells",
+      "environment": "dye_lab",
+      "task_fit": "Demonstrate a calibrated reflective interface with the exact incident and reflected beam geometry. This sibling uses clear gelatin optical cells. Required source relation: Given the incident ray and its angle to the normal, draw the reflected ray leaving the mirror at the equal angle to the image edge.",
+      "object_details": [
+        "Transparent gelatin cell with a flat prescribed optical face",
+        "A separate support tray",
+        "Subtle volume scattering",
+        "No rippled boundary or substituted refractive index",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pipette_stand",
+        "bottle",
+        "beaker",
+        "cloth"
+      ],
+      "protected_state": [
+        "Given the incident ray and its angle to the normal, draw the reflected ray leaving the mirror at the equal angle to the image edge.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The angle label vanishes after ~3 frames, then the red reflected ray grows along the mirror-image direction until it reaches the image edge."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Preserve interface normals, incidence point and refractive index or mirror law. A different named material must use the required calibrated optical properties; do not infer a new answer from its usual index."
+      ],
+      "element_map": [
+        {
+          "element": "e_mirror_line",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: black horizontal mirror line at mid height",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Use the actual optical interface, with an opaque reflective coating for O-19 and calibrated transmission for O-18."
+          ]
+        },
+        {
+          "element": "e_hatch",
+          "actor": "glass_block",
+          "role": "structure",
+          "details": [
+            "Source element: grey hatch strokes just below the mirror line",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Use the actual optical interface, with an opaque reflective coating for O-19 and calibrated transmission for O-18."
+          ]
+        },
+        {
+          "element": "e_normal",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin grey vertical normal tick at the incidence point",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_incident_ray",
+          "actor": "beam",
+          "role": "light",
+          "details": [
+            "Source element: blue arrow from the upper-left to the incidence point",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Keep the recovered centreline, optical intersection and timing; scattering makes the beam visible."
+          ]
+        },
+        {
+          "element": "e_angle_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black angle arc and 'theta = 20-76 deg' text, gone after ~3 frames",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Render the original glyph mask on the natural task carrier with unchanged legibility."
+          ]
+        },
+        {
+          "element": "e_reflected_ray",
+          "actor": "beam",
+          "role": "light",
+          "details": [
+            "Source element: red arrow growing up-right from the incidence point to the top or right edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Keep the recovered centreline, optical intersection and timing; scattering makes the beam visible."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white field",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "optical glass components",
+          "environment": "optics_lab"
+        },
+        {
+          "index": 1,
+          "category": "display glazing samples",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 2,
+          "category": "architectural glass samples",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "sensor-window samples",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-19.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "One growing red track with fixed direction plus a vanish-only label track."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

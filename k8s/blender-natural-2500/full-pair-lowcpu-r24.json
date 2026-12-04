@@ -1,0 +1,244 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "bn2500-full-pair-lowcpu-r24",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "blender-natural-2500",
+      "bn2500-role": "render",
+      "bn2500-phase": "full",
+      "bn2500-bundle": "97bde238ae25"
+    }
+  },
+  "spec": {
+    "completions": 1,
+    "parallelism": 1,
+    "completionMode": "Indexed",
+    "backoffLimitPerIndex": 0,
+    "maxFailedIndexes": 1,
+    "activeDeadlineSeconds": 7200,
+    "ttlSecondsAfterFinished": 172800,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "blender-natural-2500",
+          "bn2500-role": "render",
+          "bn2500-phase": "full"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "affinity": {
+          "nodeAffinity": {
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+              "nodeSelectorTerms": [
+                {
+                  "matchExpressions": [
+                    {
+                      "key": "nvidia.com/gpu.product",
+                      "operator": "In",
+                      "values": [
+                        "NVIDIA-GeForce-RTX-4090",
+                        "NVIDIA-GeForce-RTX-3090",
+                        "NVIDIA-RTX-A6000",
+                        "NVIDIA-L40S",
+                        "NVIDIA-L40",
+                        "NVIDIA-A40",
+                        "NVIDIA-RTX-A5000",
+                        "NVIDIA-RTX-5000-Ada-Generation",
+                        "NVIDIA-A10",
+                        "NVIDIA-L4",
+                        "NVIDIA-GeForce-RTX-2080-Ti",
+                        "NVIDIA-RTX-A4000",
+                        "NVIDIA-RTX-4000-Ada-Generation",
+                        "Quadro-RTX-6000",
+                        "Quadro-RTX-8000",
+                        "NVIDIA-TITAN-RTX",
+                        "Tesla-V100-SXM2-32GB",
+                        "Tesla-V100-SXM2-16GB"
+                      ]
+                    },
+                    {
+                      "key": "nvidia.com/gpu.memory",
+                      "operator": "Lt",
+                      "values": [
+                        "49153"
+                      ]
+                    },
+                    {
+                      "key": "kubernetes.io/hostname",
+                      "operator": "NotIn",
+                      "values": [
+                        "uicnrp-fiona2.evl.uic.edu",
+                        "nautilus-ext-gpu01.fullerton.edu",
+                        "gpu-18.nrp.mghpcc.org"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "containers": [
+          {
+            "name": "render",
+            "image": "pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel",
+            "command": [
+              "bash",
+              "-lc",
+              "set -euo pipefail\nexport DEBIAN_FRONTEND=noninteractive\necho \"BN2500_RUNTIME_START $(date -u +%FT%TZ) phase=$BN2500_PHASE\" \\\n  \"shard=$JOB_COMPLETION_INDEX/$BN2500_SHARDS\"\nnvidia-smi -L\npython - <<'GPU_CHECK'\nimport ctypes, subprocess\nrows = subprocess.check_output([\n    'nvidia-smi', '--query-gpu=name,memory.total', '--format=csv,noheader,nounits'\n], text=True).strip().splitlines()\nif not rows:\n    raise RuntimeError('No GPU assigned')\nfor row in rows:\n    name, memory = row.rsplit(',', 1)\n    if 'A100' in name.upper() or float(memory.strip()) > 49152:\n        raise RuntimeError('GPU violates user policy: ' + row)\ncuda = ctypes.CDLL('libcuda.so.1')\ncode = cuda.cuInit(0)\nif code:\n    raise RuntimeError('CUDA startup check failed: ' + str(code))\nprint('GPU_POLICY_AND_DRIVER_READY', flush=True)\nGPU_CHECK\nRUNTIME_ROOT=/tmp/bn2500\nmkdir -p \"$RUNTIME_ROOT\" \"$RUNTIME_ROOT/source\" \"$RUNTIME_ROOT/blender\" \"$BN2500_SCRATCH\"\napt-get update -qq\napt-get install -y -qq ffmpeg xz-utils libx11-6 libxi6 libxrender1 libxfixes3 \\\n  libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >\"$RUNTIME_ROOT/apt.log\"\npython -m venv \"$RUNTIME_ROOT/venv\"\nPYTHON=\"$RUNTIME_ROOT/venv/bin/python\"\n\"$PYTHON\" -m pip install --disable-pip-version-check -q \\\n  numpy==1.26.4 opencv-python-headless==4.10.0.84 Pillow==11.0.0 PyYAML==6.0.2 scipy==1.14.1\n\"$PYTHON\" - <<'PY'\nimport hashlib, json, os, pathlib, shutil, tarfile\nroot = pathlib.Path('/tmp/bn2500')\nsource = pathlib.Path(os.environ['BN2500_BUNDLE'])\nexpected = os.environ['BN2500_BUNDLE_SHA256']\nmanifest = json.loads((source.parent / 'manifest.json').read_text())\nif manifest['archive_sha256'] != expected:\n    raise RuntimeError('Source manifest digest differs from pinned Job digest')\ndef copy_verified(source, destination, expected_hash):\n    hash = hashlib.sha256()\n    with open(source, 'rb') as inp, open(destination, 'wb') as out:\n        for chunk in iter(lambda: inp.read(8 * 1024 * 1024), b''):\n            hash.update(chunk); out.write(chunk)\n    if hash.hexdigest() != expected_hash:\n        raise RuntimeError('Archive SHA256 mismatch: ' + str(source))\ndef unpack(archive, destination):\n    destination = pathlib.Path(destination)\n    with tarfile.open(archive) as tar:\n        members = tar.getmembers()\n        for member in members:\n            name = pathlib.PurePosixPath(member.name)\n            if name.is_absolute() or '..' in name.parts or not (member.isdir() or member.isfile()):\n                raise RuntimeError('Unsafe archive entry: ' + member.name)\n        tar.extractall(destination, members=members)\ncopy_verified(source, root / 'bundle.tar.gz', expected)\nunpack(root / 'bundle.tar.gz', root / 'source')\nif not (root / 'source/scripts/blender_natural_2500/worker.py').is_file():\n    raise RuntimeError('Frozen source has no campaign worker.py')\nblender_src = pathlib.Path(os.environ['BN2500_BLENDER_TAR'])\nsidecar = blender_src.with_name(blender_src.name + '.sha256')\nif not sidecar.is_file():\n    raise RuntimeError('Missing staged Blender SHA256 sidecar: ' + str(sidecar))\nblender_sha = sidecar.read_text().split()[0]\ncopy_verified(blender_src, root / 'blender.tar.xz', blender_sha)\nasset_src = pathlib.Path(os.environ['BN2500_ASSET_TAR'])\ncopy_verified(asset_src, root / 'assets.tar.gz', os.environ['BN2500_ASSET_SHA256'])\nunpack(root / 'assets.tar.gz', root / 'assets')\nprint('BN2500_ARCHIVES_VERIFIED', expected, flush=True)\nPY\ntar -xJf \"$RUNTIME_ROOT/blender.tar.xz\" -C \"$RUNTIME_ROOT/blender\" --strip-components=1\nexport BLENDER_BIN=\"$RUNTIME_ROOT/blender/blender\"\nexport BN2500_ASSETS_ROOT=\"$RUNTIME_ROOT/assets\"\nexport BN2500_BUNDLE_ROOT=\"$RUNTIME_ROOT/source\"\nexport FFMPEG_BIN=/usr/bin/ffmpeg\nexport FFPROBE_BIN=/usr/bin/ffprobe\nexport PATH=\"$RUNTIME_ROOT/venv/bin:/usr/bin:$PATH\"\n\"$BLENDER_BIN\" --version\necho \"BN2500_RUNTIME_READY $(date -u +%FT%TZ)\"\nargs=(--campaign-root \"$BN2500_ROOT\" --bundle-root \"$BN2500_BUNDLE_ROOT\" \\\n      --shard-index \"$JOB_COMPLETION_INDEX\" --shards \"$BN2500_SHARDS\" --phase \"$BN2500_PHASE\")\nif [[ -n \"${BN2500_LIMIT:-}\" ]]; then args+=(--limit \"$BN2500_LIMIT\"); fi\nexec \"$PYTHON\" -u \"$BN2500_BUNDLE_ROOT/scripts/blender_natural_2500/worker.py\" \"${args[@]}\"\n"
+            ],
+            "env": [
+              {
+                "name": "BN2500_ROOT",
+                "value": "/outputs/blender-natural-2500-20260917"
+              },
+              {
+                "name": "BN2500_BUNDLE",
+                "value": "/outputs/blender-natural-2500-20260917/source/97bde238ae25d0c23acb4c9637f2145855725e0b4db2de5c0f67886e9b70c016/bundle.tar.gz"
+              },
+              {
+                "name": "BN2500_BUNDLE_SHA256",
+                "value": "97bde238ae25d0c23acb4c9637f2145855725e0b4db2de5c0f67886e9b70c016"
+              },
+              {
+                "name": "BN2500_BLENDER_TAR",
+                "value": "/outputs/bench500-blender/tools/blender-4.3.2-linux-x64.tar.xz"
+              },
+              {
+                "name": "BN2500_ASSET_TAR",
+                "value": "/outputs/design-previews-v2-20260917/source/design-assets.tar.gz"
+              },
+              {
+                "name": "BN2500_ASSET_SHA256",
+                "value": "edc74f2d0173c960ac3b20e695e523cf0b0fab6d33e4829f1d5a60d64216ecfa"
+              },
+              {
+                "name": "BN2500_BENCH_ROOT",
+                "value": "/outputs/vbvr-bench"
+              },
+              {
+                "name": "BN2500_STATE_ROOT",
+                "value": "/outputs/blender-natural-2500-20260917/state-pair-v1"
+              },
+              {
+                "name": "BN2500_SCRATCH",
+                "value": "/tmp/bn2500/work"
+              },
+              {
+                "name": "BN2500_PHASE",
+                "value": "full"
+              },
+              {
+                "name": "BN2500_SHARDS",
+                "value": "1"
+              },
+              {
+                "name": "BN2500_EXPECTED_DESIGNS",
+                "value": "500"
+              },
+              {
+                "name": "BN2500_EXPECTED_UNITS",
+                "value": "2500"
+              },
+              {
+                "name": "PYTHONUNBUFFERED",
+                "value": "1"
+              },
+              {
+                "name": "OMP_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "OPENBLAS_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "MKL_NUM_THREADS",
+                "value": "1"
+              },
+              {
+                "name": "NVIDIA_DRIVER_CAPABILITIES",
+                "value": "compute,utility,graphics"
+              },
+              {
+                "name": "POD_NAME",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.name"
+                  }
+                }
+              },
+              {
+                "name": "POD_UID",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.uid"
+                  }
+                }
+              },
+              {
+                "name": "JOB_COMPLETION_INDEX",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.annotations['batch.kubernetes.io/job-completion-index']"
+                  }
+                }
+              },
+              {
+                "name": "BN2500_SELECT_UNITS",
+                "value": "O-27/00000/0,O-27/00000/1,O-27/00000/2,O-27/00000/3,O-27/00000/4,O-27/00001/0,O-27/00001/1,O-27/00001/2,O-27/00001/3,O-27/00001/4,O-27/00002/0,O-27/00002/1,O-27/00002/2,O-27/00002/3,O-27/00002/4,O-27/00003/0,O-27/00003/1,O-27/00003/2,O-27/00003/3,O-27/00003/4,O-27/00004/0,O-27/00004/1,O-27/00004/2,O-27/00004/3,O-27/00004/4"
+              },
+              {
+                "name": "BN2500_SHARED_QUEUE",
+                "value": "1"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "500m",
+                "memory": "12Gi",
+                "nvidia.com/gpu": "1",
+                "ephemeral-storage": "24Gi"
+              },
+              "limits": {
+                "cpu": "500m",
+                "memory": "12Gi",
+                "nvidia.com/gpu": "1",
+                "ephemeral-storage": "24Gi"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "outputs",
+                "mountPath": "/outputs"
+              },
+              {
+                "name": "shm",
+                "mountPath": "/dev/shm"
+              }
+            ],
+            "imagePullPolicy": "IfNotPresent"
+          }
+        ],
+        "volumes": [
+          {
+            "name": "outputs",
+            "persistentVolumeClaim": {
+              "claimName": "think-gen-outputs-pvc"
+            }
+          },
+          {
+            "name": "shm",
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "2Gi"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

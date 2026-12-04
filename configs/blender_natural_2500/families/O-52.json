@@ -1,0 +1,710 @@
+{
+  "family": "O-52",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o52_warehouse_lamp",
+      "title": "Warehouse dispatch-light test",
+      "subject_category": "loading-bay signal lamps",
+      "environment": "warehouse_aisle",
+      "task_fit": "Test a paired stop/go controller with the exact countdown and opposite signal changes. This sibling uses loading-bay signal lamps. Required source relation: Count the displayed countdown down to zero one step per second and then switch both opposite traffic lights so the red one turns green and the green one turns red.",
+      "object_details": [
+        "Recessed industrial lens",
+        "Separate dark protective bezel",
+        "Powder-coated mounting face",
+        "No halo crossing from one lamp into another",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pallet",
+        "hand_truck",
+        "shelving",
+        "carton"
+      ],
+      "protected_state": [
+        "Count the displayed countdown down to zero one step per second and then switch both opposite traffic lights so the red one turns green and the green one turns red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; at 2 fps the countdown digit steps down by one each second, and when it reaches zero the two lights swap red and green and the countdown box vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_light_a",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: left signal disc on the horizontal road, red or green",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_light_b",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: right signal disc on the horizontal road, the opposite colour of A",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_count_box",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small white rectangle under a light holding the countdown",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_count_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black countdown digit inside the white box, decrementing each second",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small black 'Traffic A' / 'Traffic B' text above each light",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_road",
+          "actor": "proc:led_dot",
+          "role": "structure",
+          "details": [
+            "Source element: dark grey cross-shaped crossroads",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_lane_dash",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: white dashed centre lines along both roads",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: pale grey corner blocks around the cross",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "stage indicator lamps",
+          "environment": "theatre"
+        },
+        {
+          "index": 2,
+          "category": "audio-console signal lamps",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 3,
+          "category": "horticultural controller indicators",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "instrument status lights",
+          "environment": "instrument_repair"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-52.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Lights are recolouring tracks and digits are per-frame text glyphs; bind lights by position since both hues occur on both discs."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "o52_lamp",
+      "title": "Theatre cue-light rehearsal",
+      "subject_category": "stage indicator lamps",
+      "environment": "theatre",
+      "task_fit": "Test a paired stop/go controller with the exact countdown and opposite signal changes. This sibling uses stage indicator lamps. Required source relation: Count the displayed countdown down to zero one step per second and then switch both opposite traffic lights so the red one turns green and the green one turns red.",
+      "object_details": [
+        "Recessed light-emitting face",
+        "Dark lens bezel contained within the original disc",
+        "Independent opaque housing",
+        "Restrained emission with no bloom merging adjacent lights",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "light_stand",
+        "meter_rack",
+        "tool_case",
+        "cloth"
+      ],
+      "protected_state": [
+        "Count the displayed countdown down to zero one step per second and then switch both opposite traffic lights so the red one turns green and the green one turns red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; at 2 fps the countdown digit steps down by one each second, and when it reaches zero the two lights swap red and green and the countdown box vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_light_a",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: left signal disc on the horizontal road, red or green",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_light_b",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: right signal disc on the horizontal road, the opposite colour of A",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_count_box",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: small white rectangle under a light holding the countdown",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_count_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black countdown digit inside the white box, decrementing each second",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small black 'Traffic A' / 'Traffic B' text above each light",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_road",
+          "actor": "proc:led_dot",
+          "role": "structure",
+          "details": [
+            "Source element: dark grey cross-shaped crossroads",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_lane_dash",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: white dashed centre lines along both roads",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: pale grey corner blocks around the cross",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "loading-bay signal lamps",
+          "environment": "warehouse_aisle"
+        },
+        {
+          "index": 2,
+          "category": "audio-console signal lamps",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 3,
+          "category": "horticultural controller indicators",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "instrument status lights",
+          "environment": "instrument_repair"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-52.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Lights are recolouring tracks and digits are per-frame text glyphs; bind lights by position since both hues occur on both discs."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "o52_studio_lamp",
+      "title": "Recording-console lamp check",
+      "subject_category": "audio-console signal lamps",
+      "environment": "recording_studio",
+      "task_fit": "Test a paired stop/go controller with the exact countdown and opposite signal changes. This sibling uses audio-console signal lamps. Required source relation: Count the displayed countdown down to zero one step per second and then switch both opposite traffic lights so the red one turns green and the green one turns red.",
+      "object_details": [
+        "Diffusing indicator cap",
+        "Dark contained socket rim",
+        "Brushed front-panel support",
+        "Controlled emissive face retaining required on/off states",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "headphones",
+        "meter_rack",
+        "cable_coil",
+        "manual"
+      ],
+      "protected_state": [
+        "Count the displayed countdown down to zero one step per second and then switch both opposite traffic lights so the red one turns green and the green one turns red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; at 2 fps the countdown digit steps down by one each second, and when it reaches zero the two lights swap red and green and the countdown box vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_light_a",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: left signal disc on the horizontal road, red or green",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_light_b",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: right signal disc on the horizontal road, the opposite colour of A",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_count_box",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: small white rectangle under a light holding the countdown",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_count_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black countdown digit inside the white box, decrementing each second",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small black 'Traffic A' / 'Traffic B' text above each light",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_road",
+          "actor": "proc:led_dot",
+          "role": "structure",
+          "details": [
+            "Source element: dark grey cross-shaped crossroads",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_lane_dash",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: white dashed centre lines along both roads",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: pale grey corner blocks around the cross",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "loading-bay signal lamps",
+          "environment": "warehouse_aisle"
+        },
+        {
+          "index": 1,
+          "category": "stage indicator lamps",
+          "environment": "theatre"
+        },
+        {
+          "index": 3,
+          "category": "horticultural controller indicators",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "instrument status lights",
+          "environment": "instrument_repair"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-52.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Lights are recolouring tracks and digits are per-frame text glyphs; bind lights by position since both hues occur on both discs."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "o52_plant_lamp",
+      "title": "Greenhouse controller test",
+      "subject_category": "horticultural controller indicators",
+      "environment": "greenhouse",
+      "task_fit": "Test a paired stop/go controller with the exact countdown and opposite signal changes. This sibling uses horticultural controller indicators. Required source relation: Count the displayed countdown down to zero one step per second and then switch both opposite traffic lights so the red one turns green and the green one turns red.",
+      "object_details": [
+        "Sealed coloured indicator lens",
+        "Short moulded socket body",
+        "Matte weather-resistant faceplate",
+        "Light emitted only from the selected original lamp masks",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "watering_can",
+        "seed_packets",
+        "trowel",
+        "plant_pot"
+      ],
+      "protected_state": [
+        "Count the displayed countdown down to zero one step per second and then switch both opposite traffic lights so the red one turns green and the green one turns red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; at 2 fps the countdown digit steps down by one each second, and when it reaches zero the two lights swap red and green and the countdown box vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_light_a",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: left signal disc on the horizontal road, red or green",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_light_b",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: right signal disc on the horizontal road, the opposite colour of A",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_count_box",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small white rectangle under a light holding the countdown",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_count_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black countdown digit inside the white box, decrementing each second",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small black 'Traffic A' / 'Traffic B' text above each light",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_road",
+          "actor": "proc:led_dot",
+          "role": "structure",
+          "details": [
+            "Source element: dark grey cross-shaped crossroads",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_lane_dash",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: white dashed centre lines along both roads",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: pale grey corner blocks around the cross",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "loading-bay signal lamps",
+          "environment": "warehouse_aisle"
+        },
+        {
+          "index": 1,
+          "category": "stage indicator lamps",
+          "environment": "theatre"
+        },
+        {
+          "index": 2,
+          "category": "audio-console signal lamps",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 4,
+          "category": "instrument status lights",
+          "environment": "instrument_repair"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-52.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Lights are recolouring tracks and digits are per-frame text glyphs; bind lights by position since both hues occur on both discs."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "o52_meter_lamp",
+      "title": "Instrument status-lamp repair",
+      "subject_category": "instrument status lights",
+      "environment": "instrument_repair",
+      "task_fit": "Test a paired stop/go controller with the exact countdown and opposite signal changes. This sibling uses instrument status lights. Required source relation: Count the displayed countdown down to zero one step per second and then switch both opposite traffic lights so the red one turns green and the green one turns red.",
+      "object_details": [
+        "Small glass indicator lens",
+        "Bakelite-style dark socket",
+        "A restrained metal retaining ring",
+        "Exact original switch times and dark-state visibility",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "loupe",
+        "parts_tray",
+        "clock_movement",
+        "manual"
+      ],
+      "protected_state": [
+        "Count the displayed countdown down to zero one step per second and then switch both opposite traffic lights so the red one turns green and the green one turns red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; at 2 fps the countdown digit steps down by one each second, and when it reaches zero the two lights swap red and green and the countdown box vanishes."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_light_a",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: left signal disc on the horizontal road, red or green",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_light_b",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: right signal disc on the horizontal road, the opposite colour of A",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_count_box",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small white rectangle under a light holding the countdown",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_count_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black countdown digit inside the white box, decrementing each second",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small black 'Traffic A' / 'Traffic B' text above each light",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_road",
+          "actor": "proc:led_dot",
+          "role": "structure",
+          "details": [
+            "Source element: dark grey cross-shaped crossroads",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_lane_dash",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: white dashed centre lines along both roads",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: pale grey corner blocks around the cross",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "loading-bay signal lamps",
+          "environment": "warehouse_aisle"
+        },
+        {
+          "index": 1,
+          "category": "stage indicator lamps",
+          "environment": "theatre"
+        },
+        {
+          "index": 2,
+          "category": "audio-console signal lamps",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 3,
+          "category": "horticultural controller indicators",
+          "environment": "greenhouse"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-52.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Lights are recolouring tracks and digits are per-frame text glyphs; bind lights by position since both hues occur on both discs."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

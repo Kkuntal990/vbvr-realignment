@@ -1,0 +1,425 @@
+{
+  "family": "O-65",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o65_pastry",
+      "title": "Pastry cutter quality check",
+      "subject_category": "iced biscuit cutouts",
+      "environment": "pastry",
+      "task_fit": "Sort animal-profile manufactured pieces by their measured size while keeping every species silhouette intact. This sibling uses iced biscuit cutouts. Required source relation: Order the scattered animal faces by size (ascending or descending as prompted) and line them up left to right on the bottom baseline.",
+      "object_details": [
+        "Distinct baked crumb sidewall",
+        "Thin coloured icing where source hue identifies the piece",
+        "Crisp cutter profile at the protected outline",
+        "A faint browned lower rim and restrained crumb texture",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "rolling_pin",
+        "cutter",
+        "cooling_rack",
+        "ingredient_jar"
+      ],
+      "protected_state": [
+        "Order the scattered animal faces by size (ascending or descending as prompted) and line them up left to right on the bottom baseline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All faces glide simultaneously from their scattered spots to a left-to-right row resting on the baseline, ordered by size, then hold."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_face",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: cartoon animal face of distinct size and species (dog, cat, fox, panda, rabbit, bear, pig, frog)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_baseline",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin light grey horizontal baseline near the bottom edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "embroidered textile badges",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 3,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 4,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-65.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Per-face mover tracks bound by hue; sizes never change so each track's footprint is fixed."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "o65_embroidery",
+      "title": "Embroidery badge inspection",
+      "subject_category": "embroidered textile badges",
+      "environment": "tailoring",
+      "task_fit": "Sort animal-profile manufactured pieces by their measured size while keeping every species silhouette intact. This sibling uses embroidered textile badges. Required source relation: Order the scattered animal faces by size (ascending or descending as prompted) and line them up left to right on the bottom baseline.",
+      "object_details": [
+        "Woven backing cloth",
+        "Dense satin-stitch face inside the protected boundary",
+        "A narrow bound edge",
+        "Thread highlights scaled so they do not become extra task marks",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches"
+      ],
+      "protected_state": [
+        "Order the scattered animal faces by size (ascending or descending as prompted) and line them up left to right on the bottom baseline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All faces glide simultaneously from their scattered spots to a left-to-right row resting on the baseline, ordered by size, then hold."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_face",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: cartoon animal face of distinct size and species (dog, cat, fox, panda, rabbit, bear, pig, frog)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Woven backing cloth",
+            "Dense satin-stitch face inside the protected boundary"
+          ]
+        },
+        {
+          "element": "e_baseline",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin light grey horizontal baseline near the bottom edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 2,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 3,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 4,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-65.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Per-face mover tracks bound by hue; sizes never change so each track's footprint is fixed."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "o65_ceramic",
+      "title": "Conservator's mosaic inserts",
+      "subject_category": "glazed restoration inserts",
+      "environment": "mosaic_restoration",
+      "task_fit": "Sort animal-profile manufactured pieces by their measured size while keeping every species silhouette intact. This sibling uses glazed restoration inserts. Required source relation: Order the scattered animal faces by size (ascending or descending as prompted) and line them up left to right on the bottom baseline.",
+      "object_details": [
+        "Coloured glazed face over a separate clay core",
+        "Unglazed sidewall with fine pores",
+        "Small bevel that leaves the top silhouette intact",
+        "Restrained glaze pooling confined to the inside edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "brush",
+        "mortar_bowl",
+        "scraper",
+        "chart_clipboard"
+      ],
+      "protected_state": [
+        "Order the scattered animal faces by size (ascending or descending as prompted) and line them up left to right on the bottom baseline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All faces glide simultaneously from their scattered spots to a left-to-right row resting on the baseline, ordered by size, then hold."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_face",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: cartoon animal face of distinct size and species (dog, cat, fox, panda, rabbit, bear, pig, frog)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_baseline",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin light grey horizontal baseline near the bottom edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 1,
+          "category": "embroidered textile badges",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 4,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-65.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Per-face mover tracks bound by hue; sizes never change so each track's footprint is fixed."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "o65_foam",
+      "title": "Museum packing-foam trial",
+      "subject_category": "conservation foam inserts",
+      "environment": "museum_archive",
+      "task_fit": "Sort animal-profile manufactured pieces by their measured size while keeping every species silhouette intact. This sibling uses conservation foam inserts. Required source relation: Order the scattered animal faces by size (ascending or descending as prompted) and line them up left to right on the bottom baseline.",
+      "object_details": [
+        "Dense closed-cell foam skin",
+        "Fine porous cut sidewall",
+        "A thin archival fabric backing",
+        "Flat exact-cut profiles without loose cells on the boundary",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "Order the scattered animal faces by size (ascending or descending as prompted) and line them up left to right on the bottom baseline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All faces glide simultaneously from their scattered spots to a left-to-right row resting on the baseline, ordered by size, then hold."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_face",
+          "actor": "foam_cutout_kit",
+          "role": "solid",
+          "details": [
+            "Source element: cartoon animal face of distinct size and species (dog, cat, fox, panda, rabbit, bear, pig, frog)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense closed-cell foam skin",
+            "Fine porous cut sidewall"
+          ]
+        },
+        {
+          "element": "e_baseline",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin light grey horizontal baseline near the bottom edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 1,
+          "category": "embroidered textile badges",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 4,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-65.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Per-face mover tracks bound by hue; sizes never change so each track's footprint is fixed."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "o65_leather",
+      "title": "Bookbinder's leather inlay layout",
+      "subject_category": "leather cover inlays",
+      "environment": "bookshop",
+      "task_fit": "Sort animal-profile manufactured pieces by their measured size while keeping every species silhouette intact. This sibling uses leather cover inlays. Required source relation: Order the scattered animal faces by size (ascending or descending as prompted) and line them up left to right on the bottom baseline.",
+      "object_details": [
+        "Fine leather grain scaled to the piece",
+        "Burnished cut sidewall",
+        "An inset crease following the original silhouette",
+        "Flat suede underside visible at the contact edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Order the scattered animal faces by size (ascending or descending as prompted) and line them up left to right on the bottom baseline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All faces glide simultaneously from their scattered spots to a left-to-right row resting on the baseline, ordered by size, then hold."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_face",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: cartoon animal face of distinct size and species (dog, cat, fox, panda, rabbit, bear, pig, frog)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_baseline",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin light grey horizontal baseline near the bottom edge",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 1,
+          "category": "embroidered textile badges",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 3,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-65.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Per-face mover tracks bound by hue; sizes never change so each track's footprint is fixed."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

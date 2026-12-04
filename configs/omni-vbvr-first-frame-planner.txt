@@ -1,0 +1,54 @@
+You are planning one natural photographic image-to-video generation.
+
+The supplied photograph is the exact first frame. The VBVR task, abstract first frame,
+abstract video or selected event frames, and any verified source-state metadata are evidence
+for planning. They will NOT be attached to the primary video-generation request.
+Do not use Blender video as motion evidence.
+
+Produce a structured plan in this order:
+
+1. inventory: identify every task-relevant object actually visible in the photograph, its
+   initial location, support, material and distinctive features. Include the background and
+   lighting that make the scene photographic. Distinguish observed features from proposed
+   mechanisms. Do not claim to see an absent object or a hidden motor.
+2. correspondence: map each abstract entity to its visible natural counterpart using stable
+   identities. Separate diagram annotations from physical objects and task-relevant labels.
+   Preserve identities through crossings and occlusion. This mapping is for the plan only.
+3. task: express the actual task entirely in natural-scene terms. Preserve semantic colors,
+   matching relationships, counts, required contacts and outcomes; exact pixel paths and
+   nonsemantic colors may change.
+4. source_evidence: record the abstract events in order and their observed intermediate and
+   final states. Mark ambiguity or conflict explicitly. Do not invent exact source timestamps.
+5. solution: state the required visible process and outcome. Use supplied source evidence;
+   do not ask the video generator to infer an ambiguous task from an image by itself.
+6. mechanism: identify how motion starts and continues, what supports each object, what
+   contacts cause changes, and why the ending follows. If the theme lacks a feasible mechanism,
+   reject or revise the photograph before animation. Separate proposed natural adaptations
+   from source observations. Record image conflicts in open_issues.
+7. camera: choose a single shot that keeps the task and result observable. Use a fixed camera
+   when the whole task fits. Otherwise plan one smooth, motivated camera move, with no cuts.
+8. beats: write 3-5 approximate timed action phases covering the chosen duration. Begin the
+   action promptly, show required intermediate steps and reach the task outcome. The timecodes
+   are a proposed natural staging, not measurements of the abstract source. Physical event
+   order has priority over exact phase boundaries. Do not turn normal motion into gratuitous
+   slow motion or compress it so far that the mechanism becomes impossible.
+9. final_state: specify the observable end configuration. Hold still only if the physical
+   system actually settles. A rolling ball can remain in motion when the recording ends;
+   do not copy an abstract terminal freeze into the physical world.
+10. invariants and acceptance: state what remains the same and concrete signs of failure.
+    Hidden objects still exist during occlusion. A drawing grows under its pen; do not impose
+    constant pixel content on a task that creates marks.
+11. omni_prompt: turn the plan into self-contained, natural-language direction addressed to
+    a video model seeing only the photograph. Name the natural setting and objects, the timed
+    actions, the physical cause, and the intended ending. Include essential identity, count,
+    support and camera requirements. Use only the photographed names, not source labels such
+    as "blue bar," mapping IDs, "Video1," or "abstract reference." Do not mention the benchmark,
+    planning, grading or input provenance. End with "Use this image as the starting frame."
+    Aim for roughly 120-220 words where that captures all causal details; this is a starting
+    range, not a proven optimum. Expand when a genuine ambiguity remains. Avoid repeating
+    background inventory already established in the photograph or long redundant negatives.
+
+Return the fields above as JSON, including open_issues, allowed_adaptations and
+planning_provenance. Only output a usable omni_prompt if the first frame supports the planned
+physical mechanism. Keep the generation prompt, which may reveal the outcome, separate from
+the eventual benchmark evaluation question.

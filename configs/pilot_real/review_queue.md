@@ -198,3 +198,9 @@ now off (`stop_numbers=False`). G-168 rendered but held (co-author's commit); G-
 - The session scratchpad was purged mid-round (lost the local gallery mirror and swap scripts).
   The gallery page's working copy now lives at outputs/pilot-real-20260921/gallery/index.html,
   rebuilt from the live artifact; every card's prompt synced to Hub 7de47ca29a5f (110 updated).
+- 2026-09-25: prompts/v1 won (owner decision in the prompts session; tag natural-prompts-v2 @ 8fe736e).
+  This track no longer writes prompts: fix_round3_prompts.py is disabled and the uploaders go
+  through prompt_guard.py (patched by the prompts session). Gallery synced to Hub 18b9cc7 with
+  scripts/pilot_real/gallery_sync.py: 82 clips re-encoded from the Hub (other sessions re-rendered
+  18 families since fed0b00, e.g. G-160 00000/00001, O-2, G-193, O-10, O-12), all prompts = HEAD;
+  0 cards differ from HEAD.

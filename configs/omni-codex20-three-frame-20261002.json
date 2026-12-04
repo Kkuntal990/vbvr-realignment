@@ -1,0 +1,328 @@
+{
+  "run": "codex20-three-frame-20261002",
+  "owner": "codex",
+  "created_at": "2026-10-02T21:48:23.852491+00:00",
+  "output": "outputs/omni-photoreal/runs/codex20-three-frame-20261002",
+  "method": "round11_first_middle_last_reference",
+  "models": {
+    "image": "gemini-3-pro-image",
+    "planner": "gemini-3.1-pro-preview",
+    "reviewer": "gemini-3.1-pro-preview",
+    "video": "gemini-omni-1.1-flash"
+  },
+  "families": [
+    "O-22",
+    "G-134",
+    "O-54",
+    "G-39",
+    "O-38",
+    "G-147",
+    "O-23",
+    "O-52",
+    "G-138",
+    "O-56",
+    "G-160",
+    "O-58",
+    "G-168",
+    "O-65",
+    "G-206",
+    "G-219",
+    "G-222",
+    "O-33",
+    "G-54",
+    "O-30"
+  ],
+  "samples_per_family": 1,
+  "selection_note": "Rework all same20 additional families, one sample00000 each. Pilot families run first; full queue continues under the same max3-call concurrency.",
+  "excluded_claude_families": [
+    "G-8",
+    "G-25",
+    "G-194",
+    "G-273",
+    "O-2",
+    "O-6",
+    "O-16",
+    "O-18",
+    "O-19",
+    "O-21",
+    "O-24",
+    "O-31",
+    "O-32",
+    "O-44",
+    "O-46",
+    "O-47",
+    "O-49",
+    "O-53",
+    "O-62",
+    "O-75"
+  ],
+  "exclusion_evidence": {
+    "claude_run": "real20-r11",
+    "claude_families_from_actual_directories": [
+      "G-194",
+      "G-25",
+      "G-273",
+      "G-8",
+      "O-16",
+      "O-18",
+      "O-19",
+      "O-2",
+      "O-21",
+      "O-24",
+      "O-31",
+      "O-32",
+      "O-44",
+      "O-46",
+      "O-47",
+      "O-49",
+      "O-53",
+      "O-6",
+      "O-62",
+      "O-75"
+    ],
+    "current_manifest": "configs/omni-codex20-r10-last-20260930.json",
+    "checked_at": "2026-10-02T00:37:40.439199+00:00"
+  },
+  "excluded_prior_families": [
+    "G-5",
+    "O-27",
+    "O-36",
+    "O-64",
+    "G-24"
+  ],
+  "policy": {
+    "first_image_max": 3,
+    "last_image_max": 5,
+    "video_attempt_max": 3,
+    "video_accept_score": 4,
+    "extra_end_state_paragraph": false,
+    "previous_turn_only_after_video_review": true,
+    "review_first_and_last_before_omni": true,
+    "retain_all_attempts": true,
+    "transport_retry_delays_s": [
+      60,
+      180,
+      600
+    ],
+    "provider_failure_pause_s": [
+      900,
+      1800,
+      3600
+    ],
+    "max_concurrent_paid_calls": 3,
+    "unknown_outcome": "hold; do not automatically resend",
+    "scheduling": "One sample per family per pass, three workers; shared cooldown after transient provider errors",
+    "quality_profile": "o37_physical_v1",
+    "disk_reserve_bytes": 1073741824,
+    "middle_image_max": 3,
+    "independent_agent_triplet_review": true,
+    "independent_agent_video_acceptance_review": true,
+    "disabled_key_names": [
+      "key-05"
+    ],
+    "retry_transport": "generateContent",
+    "primary_transport_json": "generateContent",
+    "independent_agent_reviews_every_video_before_retry": true
+  },
+  "items": [
+    {
+      "family": "G-39",
+      "sample": "00000",
+      "key": "G-39/00000",
+      "directory": "G-39/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-38",
+      "sample": "00000",
+      "key": "O-38/00000",
+      "directory": "O-38/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-147",
+      "sample": "00000",
+      "key": "G-147/00000",
+      "directory": "G-147/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-23",
+      "sample": "00000",
+      "key": "O-23/00000",
+      "directory": "O-23/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-134",
+      "sample": "00000",
+      "key": "G-134/00000",
+      "directory": "G-134/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-52",
+      "sample": "00000",
+      "key": "O-52/00000",
+      "directory": "O-52/00000",
+      "duration_s": 10
+    },
+    {
+      "family": "G-138",
+      "sample": "00000",
+      "key": "G-138/00000",
+      "directory": "G-138/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-56",
+      "sample": "00000",
+      "key": "O-56/00000",
+      "directory": "O-56/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-160",
+      "sample": "00000",
+      "key": "G-160/00000",
+      "directory": "G-160/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-58",
+      "sample": "00000",
+      "key": "O-58/00000",
+      "directory": "O-58/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-168",
+      "sample": "00000",
+      "key": "G-168/00000",
+      "directory": "G-168/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-65",
+      "sample": "00000",
+      "key": "O-65/00000",
+      "directory": "O-65/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-206",
+      "sample": "00000",
+      "key": "G-206/00000",
+      "directory": "G-206/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-54",
+      "sample": "00000",
+      "key": "O-54/00000",
+      "directory": "O-54/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-219",
+      "sample": "00000",
+      "key": "G-219/00000",
+      "directory": "G-219/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-22",
+      "sample": "00000",
+      "key": "O-22/00000",
+      "directory": "O-22/00000",
+      "duration_s": 10
+    },
+    {
+      "family": "G-222",
+      "sample": "00000",
+      "key": "G-222/00000",
+      "directory": "G-222/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-33",
+      "sample": "00000",
+      "key": "O-33/00000",
+      "directory": "O-33/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-54",
+      "sample": "00000",
+      "key": "G-54/00000",
+      "directory": "G-54/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-30",
+      "sample": "00000",
+      "key": "O-30/00000",
+      "directory": "O-30/00000",
+      "duration_s": 5
+    }
+  ],
+  "comparison_note": "Same 20 families and samples as additional round10 batch. New three-photo pipeline also corrects audited scene/prompt defects; improvement cannot be attributed only to the middle image. Middle is a timed semantic reference, not a native hard keyframe.",
+  "excluded_current_families": [
+    "G-3",
+    "G-9",
+    "G-13",
+    "G-15",
+    "G-21",
+    "G-31",
+    "G-47",
+    "G-51",
+    "G-131",
+    "G-174",
+    "O-5",
+    "O-15",
+    "O-25",
+    "O-34",
+    "O-37",
+    "O-43",
+    "O-45",
+    "O-59",
+    "O-60",
+    "O-85"
+  ],
+  "quality_references": {
+    "first": {
+      "path": "provenance/reference/approved-first.png",
+      "sha256": "ebba8d17604eeb63aa90360cc3f0fdfd9fd762a69c3050a01c537d658d5a27ed",
+      "source": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/omni-photoreal/runs/codex20-r10-last-20260930/O-37/00001/calls/first-02/image.png"
+    },
+    "video": {
+      "path": "provenance/reference/approved-video.mp4",
+      "sha256": "226c59c30b651d9fd134bcc12bbe2391eece9fef9aab19ccdef182628dde4ad2",
+      "source": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/omni-photoreal/runs/codex20-r10-last-20260930/O-37/00001/calls/video-01/video.mp4"
+    }
+  },
+  "family_guidance": {
+    "G-39": "Replace the digital crossfade box with a real green physical frame moved by hand from the left soap to the right soap. Both soaps stay fixed. {\"checkpoint\": {\"first\": \"Two unchanged soaps/components: round brown left, purple square rotated as a diamond right. One green square frame surrounds only the left object.\", \"middle\": \"The same green frame is lifted fully above object height and is partway across the clear space between the stationary objects; visible grip/support explains suspension.\", \"last\": \"One green frame rests around the right object; neither object moved.\"}, \"constraints\": [\"Compare both objects separately across all three photos: center, orientation, shape and physical size remain constant relative to the tabletop.\", \"The rigid frame has one consistent opening large enough to clear the right object diagonal; no squeezing, resizing, duplicate frames or intersection through raised objects.\", \"Projected foreshortening during a lift/tilt is allowed; give actual extents before claiming vertical stretching.\"]}",
+    "O-38": "Nine green sweets stay fixed. Remove the six minority-color sweets with visible physical grasp and exit, never fade objects or shadows. Plan a feasible manipulation sequence in10s. {\"checkpoint\": {\"first\": \"Exactly 15 separate sweets: 9 majority green, 3 purple, 1 blue, 2 red/brown. All 15 are individually identifiable and graspable.\", \"middle\": \"Exactly 3 non-green sweets have been physically removed: central purple, blue and upper-left purple. Twelve sweets remain: all 9 green plus right purple and 2 red/brown. Handler/tool can be outside the frame at this completed-action checkpoint.\", \"last\": \"Exactly the original 9 green sweets remain in their original locations; all 6 minority sweets are absent.\"}, \"constraints\": [\"Use an explicit identity ledger and counts 15 -> 12 -> 9; do not infer counts from round/oval subtype expectations.\", \"All green centers, relative sizes, wrappers and highlights remain stable across photos; non-green removal must not substitute or recolor a green sweet.\", \"Removed objects can be carried offscreen; temporary grip occlusion is not disappearance. Require positive before/after identity evidence before claiming a vanishing object.\"]}",
+    "O-22": "Replace freight-yard crane theme with hand-scale everyday stackable objects in a detailed real workspace. Enumerate every legal top-only move to the exact target. No gantry. Do not claim a long sequence is feasible in10s unless each contact/lift/place has sufficient time. {\"checkpoint\": {\"first\": \"Three positions: left empty; middle yellow bottom/red top; right green. Three same-size real blocks.\", \"middle\": \"After the third legal move: left red bottom/yellow top; middle green; right empty. All blocks are resting, so no ambiguous suspended intermediate state.\", \"last\": \"Left/right empty; middle green bottom/yellow middle/red top.\"}, \"constraints\": [\"Use exactly the5 legal moves: red middle->left; yellow middle->left on red; green right->middle; yellow left->middle on green; red left->middle on yellow.\", \"Only a topmost block moves; count3 and dimensions constant through all anchors.\", \"The midpoint must show yellow above red at left, not reverse them.\", \"No transient unsupported stacks or blocks passing through one another.\"]}",
+    "O-52": "Use10 seconds. Show each countdown digit9,8,7,6,5,4,3,2,1,0 at approximately one-second intervals, then the correct signal switch. No long intro. Omit task-unnecessary moving traffic. Keep both lights and display clearly visible. {\"checkpoint\": {\"first\": \"Traffic signal A red with readable countdown9; opposing signal B green. Real signal hardware and coherent road directions.\", \"middle\": \"Countdown4 after progression9,8,7,6,5,4; A is still red and B still green. Camera and signal housings unchanged.\", \"last\": \"Countdown has reached0 and A is green while B is red; display may then blank as in the source. Never switch before zero.\"}, \"constraints\": [\"Preserve exactly the two task signals and their orientation/identity; background signals must not confuse the task.\", \"The middle must show a genuinely intermediate numeral, not the final state early.\", \"Record the full9-to0 sequence in the video plan, including the zero transition; three photos alone cannot verify one-second steps.\", \"Do not add moving cross-traffic that introduces collision or continuity requirements.\"]}",
+    "O-30": "Track original blue book identities: B1/B2/B3/B4 final0based slots7/3/9/5. Occupied blue slots read left-to-right3/5/7/9. Preserve actual abstract final order G1,G2,G3,B2,G4,B4,G5,B1,G6,B3,G7,G8,G9,G10. Use a real neutral shelf index0..13 already visible at the start, all slots equally labeled with no answer cue. Per-blue-book output is its final alignment with the index. Do not use the erroneous old ledger or claim left-to-right occupied slots are original blue identity order. {\"family\": \"O-30\", \"sample\": \"00000\", \"source_prompt_path\": \"/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/bench500/vbvr-bench/In-Domain_50/O-30_bookshelf_data-generator/00000/prompt.txt\", \"source_prompt\": \"You have a bookshelf with gold books (already placed) and azure books (to be inserted). Each gold book has a height, and they are arranged from left to right. gold books are clustered by height: if two adjacent gold books have similar heights, they belong to the same cluster. For each azure book, find the gold book cluster whose representative height (average of all books in that cluster) is closest to the azure book's height. Insert each azure book at the end of its assigned cluster. If multiple azure books are assigned to the same position, insert them in order of increasing height. Output the 0-based insertion position for each azure book.\", \"checkpoints\": {\"first\": \"Ten gold/olive existing books G1..G10 and four azure incoming books B1..B4 retain their distinct source heights and initial ordering. No answer text is exposed.\", \"middle\": \"Two source-answer insertions are complete: B2 in final slot3 and B4 in final slot5. B1 and B3 remain in a clearly designated uninserted staging area; all14 books remain visible and supported.\", \"last\": \"Abstract final order is G1,G2,G3,B2,G4,B4,G5,B1,G6,B3,G7,G8,G9,G10 above a fixed neutral0..13 shelf index strip. Each blue book visibly reports its own final position: B1=7,B2=3,B3=9,B4=5; left-to-right blue slots read3,5,7,9.\"}, \"suggested_semantic_midpoint_fraction\": 0.5, \"three_frame_checks\": [\"Count14 throughout:10 existing and4 incoming, not17 movers.\", \"Preserve each book height and gold relative order; source original blue heights are B1~211,B2~160,B3~226,B4~168px.\", \"Blue final zero-based slots by original B identity are B1=7,B2=3,B3=9,B4=5; left-to-right occupied blue slots are3,5,7,9.\", \"Do not reuse prior natural ledger endpoints or its written6,5,10,3 answer.\", \"Visible insertion lanes and shelf clearance must allow each rigid book to pass without intersecting neighbors.\", \"The fixed0..13 physical shelf index is neutral, readable and unchanged across frames; no selective initial destination marking. Final book-to-index alignment must be unambiguous.\"], \"mechanism_guidance\": \"Two completed insertions at midpoint split the work cleanly. A fixed neutral shelf-position strip removes four auxiliary writing actions while making each final per-book index observable. Preserve the final identity order recorded in index_resolution.\", \"prior_issue_or_correction\": \"Original abstract final and old Blender-derived mapping disagree. insertion_indices.txt gives3,5,7,9 while original incoming identity order maps to7,3,9,5; this is an answer-label ambiguity, not a rendering issue.\", \"source_hold\": null, \"index_resolution\": {\"status\": \"resolved_for_visual_task_with_recorded_helper_ambiguity\", \"source_helper_literal\": \"insertion_indices.txt labels red book0,1,2,3 ->3,5,7,9; actual source books are azure/blue, and those four numbers equal final occupied blue slots in left-to-right order.\", \"identity_definition\": \"B1,B2,B3,B4 retain their original left-to-right identity in the incoming group; no identity reassignment by final position.\", \"final_order\": [\"G1\", \"G2\", \"G3\", \"B2\", \"G4\", \"B4\", \"G5\", \"B1\", \"G6\", \"B3\", \"G7\", \"G8\", \"G9\", \"G10\"], \"zero_based_final_position_by_original_identity\": {\"B1\": 7, \"B2\": 3, \"B3\": 9, \"B4\": 5}, \"occupied_blue_slots_left_to_right\": [3, 5, 7, 9], \"representation\": \"A neutral physical shelf-position index strip numbered0..13 can be present initially and remain fixed. At the ending, each individual blue book sits directly above its final zero-based index, giving an observable per-book output. Read left-to-right occupied blue slots as3,5,7,9; never describe this list as original B1/B2/B3/B4 order.\", \"answer_leakage_guard\": \"Index all14 potential final positions equally from the start. No blue-slot highlights, preselected3/5/7/9 labels, per-book target arrows or early final answer list. Preserve original height-group/gap information without adding new selective answer cues.\", \"ambiguity_disclosure\": \"The helper file naming/order is inconsistent with original incoming identity tracking. This resolution preserves the abstract final visual arrangement and physically reports each final position; it does not claim that the helper establishes B1=3,B2=5,B3=7,B4=9.\", \"video_review_requirement\": \"Track each blue book from its own initial height and location to its own final indexed slot. Reading the correct four occupied slots is insufficient if blue identities have been swapped.\"}}",
+    "O-54": "Correct Blender defects: initial62%, final80%, activation changes exactly when crossing70%; make the state indicator visible. A tank needs a visible credible inlet/actuator. A real physical fader is also acceptable and closer to abstract slider. Show every necessary task state clearly. {\"checkpoint\": {\"first\": \"Real blue level control reads62%; pre-threshold state is active/right/green, Activate button initially unlit. Threshold70 is legible.\", \"middle\": \"Control is exactly at70% and the state has just changed: toggle/state now left/grey and Activate button green.\", \"last\": \"Level reads80%; post-threshold state persists and Activate remains green.\"}, \"constraints\": [\"Order62 -> 70 -> 80 is exact and monotonic; no premature state change below70.\", \"Both state transition and button illumination occur at the middle threshold checkpoint, not only at the endpoint.\", \"Prefer the literal physical slider with an integrated display; if using water, match actual level to graduations and provide visible inflow/support and a real sensor/control relation.\", \"Keep camera, scale, tank/control dimensions fixed; a rising liquid surface is not growth of the vessel.\"]}",
+    "O-33": "Actual task requires systematic counting and final total6, not six tag placements. Use a plausible observable physical counting mechanism; no gratuitous auxiliary grasps. {\"checkpoint\": {\"first\": \"Six distinct circular fixtures/objects are visible, all uncounted. A real count display is blank or0; no final6 is exposed.\", \"middle\": \"Exactly three different objects have been visibly counted once. Their recorded counted state persists (e.g.3 lit fixtures); the other3 remain uncounted. Intermediate display may show3.\", \"last\": \"All six have been counted exactly once and the physical total display shows6.\"}, \"constraints\": [\"Maintain exactly6 task objects across all anchors, with fixed sizes and positions.\", \"The midpoint proves progress without prematurely displaying6.\", \"A counted/un-counted state must correspond to a documented order with no repeats or skips in video.\", \"Number tags on all six fixtures are optional, not source-mandated. Any electronic indicator must be part of a real photographed device, not floating text.\"]}",
+    "G-134": "All five baking dishes stay fixed in their INITIAL photographic locations throughout. Only the physical ring moves onto the small candidate. Prior last photo incorrectly shifted the small dish 48px left. Allow the existing dish to remain visible through the ring; that is not duplication. {\"checkpoint\": {\"first\": \"Six blue dishes: upper row large square, small square, large square; lower row small square answer at left, large square middle, large round distractor right. No ring.\", \"middle\": \"One red pastry ring is gripped/lowered above the original lower-left small dish. Every dish remains exactly where it was in the first photo.\", \"last\": \"Ring rests around the same lower-left dish; the six dish identities, positions and sizes remain unchanged.\"}, \"constraints\": [\"Explicitly register the lower-left dish center against wood-grain landmarks in all three photos; reject any drift that requires an unplanned dish slide.\", \"Preserve upper-row size pattern and lower-row shape/size distinctions.\", \"The existing dish may legitimately be visible through an airborne ring as it passes over it; that is not a duplicate. Require a separate additional contour/location to allege duplication.\"]}",
+    "G-147": "Original task says circle the only different object; physical ring placement is valid. Avoid introducing unnecessary capped pen, ink and recapping actions. {\"checkpoint\": {\"first\": \"Three similarly scaled blue objects preserve the source grouping: two triangular/conical forms and one rectangular/block-shaped form at lower left. No selection mark.\", \"middle\": \"One red physical selection ring is visibly supported just above the rectangular target, with a clear opening and no object movement.\", \"last\": \"Ring rests around only the lower-left rectangular object; all three original objects are unchanged.\"}, \"constraints\": [\"Preserve two matching forms versus one different form; do not turn all three into identical objects.\", \"The rectangular object must not move or change size between anchors.\", \"One ring only, with sufficient clearance and physically supported midpoint.\"]}",
+    "O-56": "Regenerate a fully photographic room across the entire16:9 image, no grey side panels or CGI panel. Preserve each canister's individual rigid dimensions, especially during release. {\"checkpoint\": {\"first\": \"3x3 matrix: [large; two small; large+two small] / [two small; large+two small; large] / [large+two small; large; empty]. Total6 large+10 small.\", \"middle\": \"One complete small canister has been placed on the left side of bottom-right cell. All original16 remain unchanged; total6 large+11 small. No floating or partially formed second canister.\", \"last\": \"Two complete small canisters occupy bottom-right cell, matching the reference small type; total6 large+12 small.\"}, \"constraints\": [\"Read the nine cells individually and preserve every existing cell arrangement.\", \"Measure each incoming small body AND lid relative to the adjacent placed small canister, rather than merely checking small-versus-large ordering.\", \"Review all18 final identities and the stationary16 separately; no existing canister is borrowed from another cell.\", \"Reject grey sidebars or a square render pasted inside16:9 at any anchor.\"]}",
+    "O-58": "Full-width real photographic background; no grey padding/render panels. Preserve the required temporary clear-table stage; do not leave the purple triangle behind. {\"checkpoint\": {\"first\": \"Six cookies in order: blue triangle, teal hollow diamond, orange hollow triangle, green heart, red star, purple right-pointing triangle.\", \"middle\": \"The last three positions are visibly empty: green heart, red star and purple triangle have all been physically removed. Only the unchanged first three cookies remain on the parchment.\", \"last\": \"Five cookies in order: original first three, red star, purple triangle, compacted left; green heart permanently absent.\"}, \"constraints\": [\"Counts are6 -> 3 -> 5, with identity-specific removal, not arbitrary deletion.\", \"The rightmost purple triangle MUST be absent at the middle checkpoint; a correct final row does not excuse skipping this step.\", \"The same star and purple triangle return; preserve their baked edges, dimensions and icing.\", \"Keep the first three stationary; no grey sidebars.\", \"Plan re-entry and the leftward slide explicitly after the empty midpoint; do not require instantaneous clearing of three separated objects.\"]}",
+    "G-219": "Abstract initial state has TWO squares (upper-left/lower-right), one triangle, one circle. Preserve these distractor shape differences with shaped real trays/coasters, not four indistinguishable mugs. Select upper-left square. {\"checkpoint\": {\"first\": \"Four objects preserve the source form classes: square upper-left, square lower-right, triangle upper-right, circle farther-right/lower-right. Two squares form the repeated class; no ring.\", \"middle\": \"A supported red ring is being lowered around the upper-left square without disturbing any of the four objects.\", \"last\": \"Only the upper-left square is circled; all four shapes, locations and dimensions are unchanged.\"}, \"constraints\": [\"Preserve the two matching-form objects plus distinct triangle/circle distractors.\", \"The selected square remains the leftmost of the repeated-form pair; camera or object changes must not alter this relation.\", \"One selection ring only; exact square centers are invariant between anchors.\"]}",
+    "G-160": "Preserve exact source labels58 upper-left,16 upper-right,91 lower-left,85 lower-right, read relative to the orientation of each complete device. The independently approved first02 shows the full91 LCD on a partly cropped scale. Mark only its visible LCD on an accessible bezel with a fine red marker, not a floor hoop around the whole device. First: no answer mark. Middle: partial red circle, marker nib at the growing endpoint. Last: one completed red circle around91. No decimal points, device motion, value changes, duplicated tools, or disconnected ink.",
+    "O-23": " {\"checkpoint\": {\"first\": \"Eight upright, stable domino-like real objects form a connected Y: START, trunk T1, left branch A1/A2, right branch B1/B2/B3/B4. Every consecutive impact can physically reach its successor.\", \"middle\": \"START and T1 have fallen; the first pieces on both branches have been struck/are falling, while downstream pieces remain upright until reached. Choose an actual propagation moment, not a staged half-fallen collage.\", \"last\": \"All eight pieces have fallen along their branch paths with no missing or upright pieces.\"}, \"constraints\": [\"Keep exactly eight identities and the same branching topology across anchors.\", \"Check actual distances, heights, fall axes and branch junction contact: T1 must be capable of triggering both A1 and B1.\", \"The midpoint needs plausible contact and support for each tilted piece; no suspended pieces or rotation in place masquerading as a falling cascade.\", \"No extra direct pushes of downstream objects after START.\"]}",
+    "G-138": " {\"checkpoint\": {\"first\": \"Four climbing-hold-like objects: two magenta triangles, one magenta hexagon and one salmon/peach hexagon. No black selection border.\", \"middle\": \"A single black hexagonal frame is visibly supported immediately above the unique peach hexagon; no object is moved.\", \"last\": \"One black border/frame surrounds only the peach hexagon and follows its contour clearly.\"}, \"constraints\": [\"Preserve the3-to1 color multiplicity; color here carries the answer.\", \"The unique-color answer is not chosen simply because of shape: the magenta hexagon must remain a hexagon.\", \"For a rigid wire frame, shape/edge count and material dimensions are constant through all three photos; perspective changes are allowed.\", \"Do not substitute a red ring for the task-required black border.\"]}",
+    "G-168": " {\"checkpoint\": {\"first\": \"Four rectangular frames retain the source aspect-ratio ordering; orange lower-right is closest to square. No ink circle. An uncapped marker may already be held or mounted.\", \"middle\": \"Approximately half of one red circle has been physically drawn around the orange frame; the nib is visibly at the growing arc endpoint on an accessible surface.\", \"last\": \"One closed red ink circle surrounds the orange frame; no other frame is marked or moved.\"}, \"constraints\": [\"Use overhead or well-controlled perspective so the nearest1:1 answer remains orange; distinguish physical ratio from projected tilt.\", \"The middle has an incomplete arc, not a completed circle with a hovering pen.\", \"Ink must touch the actual support surface and persist; the frame must not block the nib path.\", \"Only one marker exists across photos and video.\"]}",
+    "O-65": " {\"checkpoint\": {\"first\": \"Five individually identifiable animal faces are scattered: panda size30, fox37, rabbit46, cat58, dog73 (relative source size parameters). Baseline unobstructed.\", \"middle\": \"Panda and fox are already resting at the left end of the baseline in increasing-size order. Rabbit, cat and dog remain at their original scattered positions; all five identities remain visible.\", \"last\": \"All five rest along the bottom baseline in order panda, fox, rabbit, cat, dog, with strictly increasing physical size.\"}, \"constraints\": [\"Use a consistent measurable size definition for every animal token; do not replace size ordering with species stereotypes.\", \"The five individual dimensions remain constant across photos; moving farther or nearer requires perspective-aware comparison.\", \"Every animal face remains recognizable and distinct; count5 throughout.\", \"Do not copy the source midpoint overlap as physical interpenetration.\"]}",
+    "G-206": " {\"checkpoint\": {\"first\": \"Exactly one pentagon among one hexagon and one triangle; no red ring. Use a physically feasible surface and visible real marking/optical mechanism.\", \"middle\": \"One thin red CIRCLE is centered on the pentagon and has an intermediate radius, smaller than the final enclosing circle. All polygons stay fixed; no spiral trail.\", \"last\": \"One red circle has expanded to enclose the pentagon; no residual inner loops, spiral or selection of another polygon.\"}, \"constraints\": [\"Count the actual polygon sides: the left distractor must be a hexagon, not a five-sided house silhouette.\", \"The intermediate and final marks are circles with a shared center; expansion must preserve that center and circular topology.\", \"An expanding circle is not an accumulating drawn spiral and not merely a translated rigid hoop.\", \"If using real projected light, establish actual optics and surface interaction: projection respects occlusion, relief and reflectance, and is not an unexplained graphic overlay.\"]}",
+    "G-222": " {\"checkpoint\": {\"first\": \"Two circles are externally tangent: small yellow upper-left, larger green below/right. No dot or answer mark; exact tangency is visible.\", \"middle\": \"A small black ring is partly drawn or visibly supported at the actual tangent point, not at either center. The circles remain tangent and fixed.\", \"last\": \"One small black ring encloses the shared tangent point only.\"}, \"constraints\": [\"Check exactly zero intentional gap and no overlap between the underlying circles; do not change radii to move the contact point.\", \"Mark center is the shared contact point, not midpoint between centers.\", \"Choose a physically accessible marking surface: flat printed/inlaid discs flush with their support are safer than raised discs covering the paper.\", \"A drawn ring cannot appear on inaccessible paper underneath raised discs; an applied ring must have real support and consistent depth.\"]}",
+    "G-54": " {\"checkpoint\": {\"first\": \"Four stationary colored shapes: blue triangle and blue square; peach/orange circle and triangle. No connecting path crosses another object.\", \"middle\": \"Blue pair has a complete supported curved cord connection; orange path is partly laid from the orange circle toward its triangle with a visible supported endpoint/tool. No crossing or contact with unrelated shapes.\", \"last\": \"Both same-color pairs are connected by separate smooth, noncrossing continuous curves; all four shapes remain stationary.\"}, \"constraints\": [\"Each curve joins only its own color pair, and neither intersects an unrelated object or the other curve.\", \"Check the entire route, not merely touching endpoints; reserve clear path corridors at first-frame design.\", \"If cord/yarn is used, it is flexible: natural bending/drape is valid, but its visible material must be conserved and supported.\", \"The orange partial path must not magically grow from its endpoint; video shows physical laying/drawing.\"]}"
+  },
+  "auto_open_reviewed": true,
+  "browser_url": "http://127.0.0.1:54840/videos.html"
+}

@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "title": "VBVR-guided natural transfer: five families",
+  "date": "2026-09-29",
+  "model": "gemini-omni-1.1-flash",
+  "motion_authority": "abstract VBVR only",
+  "image_tool": "built-in image_gen",
+  "routes": [
+    "i2v-ref-vbvr",
+    "edit-vbvr"
+  ],
+  "details": [
+    "concise",
+    "causal"
+  ],
+  "draws_per_cell": 2,
+  "planned_video_requests": 40,
+  "output": "outputs/omni-photoreal/vbvr-five-family-20260929",
+  "status": "prepared; video API unreachable; no video requests submitted",
+  "scenes": [
+    {
+      "family": "O-15",
+      "title": "Billiard rebounds",
+      "theme": "Wood-paneled games room",
+      "source": "outputs/bench500/vbvr-bench/In-Domain_50/O-15_ball_bounces_given_time_data-generator/00000",
+      "duration_s": 5,
+      "mapping": [
+        {
+          "id": "ball_1",
+          "abstract": "Single black disk initially toward the lower left",
+          "natural": "The single black billiard ball in the left half of the green cloth"
+        },
+        {
+          "id": "surface",
+          "abstract": "Interior of the square boundary",
+          "natural": "Green cloth playing surface"
+        },
+        {
+          "id": "near",
+          "abstract": "Bottom boundary",
+          "natural": "Near cushion at the bottom of the photograph"
+        },
+        {
+          "id": "far",
+          "abstract": "Top boundary",
+          "natural": "Far cushion at the top of the photograph"
+        },
+        {
+          "id": "left",
+          "abstract": "Left boundary",
+          "natural": "Left solid cushion"
+        },
+        {
+          "id": "right",
+          "abstract": "Right boundary",
+          "natural": "Right solid cushion"
+        }
+      ],
+      "annotations": "The orange velocity arrow is an instruction about initial direction; it is omitted from the footage.",
+      "events": [
+        "The already-rolling ball heads toward the near cushion and slightly rightward.",
+        "It contacts cushions in this order: near, far, near, right, far.",
+        "After the fifth contact it continues rolling away as the shot ends."
+      ],
+      "causal": "The initiating strike happened before recording. The ball rolls along straight segments between cushions. Each turn occurs at actual contact with the corresponding solid rubber cushion; the perpendicular velocity component reverses while the tangential direction is approximately retained. The third and fourth contacts are separate contacts near the near-right corner. Friction and each rebound gradually reduce speed. The ball remains supported by the cloth with an attached shadow. Its initial direction and speed may adapt to the photograph's table proportions while preserving all five contacts. Do not reproduce the abstract video's terminal freeze as an instantaneous physical stop.",
+      "appearance": "Match the first photograph's green baize, worn dark wooden frame, overhead games-room viewpoint and warm light. Keep the entire playing surface visible.",
+      "invariants": "Exactly one ball, four continuous solid cushions, no pockets or extra balls. One fixed continuous shot; no cuts, camera motion, arrow, trail or captions. Background objects stay still.",
+      "adaptations": [
+        "Photograph has slightly different table proportions; trajectory and pacing may adapt, preserving the five-contact order.",
+        "Remove the abstract terminal freeze; end while the ball is still rolling."
+      ],
+      "acceptance": [
+        "One persistent ball and no new pockets.",
+        "Five visible contacts in order near → far → near → right → far.",
+        "No turns in open cloth, teleporting, clipping or unexplained acceleration.",
+        "Photographic materials, lighting and continuous shadows."
+      ],
+      "plate_review": {
+        "status": "ready",
+        "note": "One ball, four continuous pocketless cushions, uncluttered playing surface. Layout inspected visually; physical motion remains untested."
+      },
+      "first": "outputs/omni-photoreal/vbvr-five-family-20260929/O-15/natural-first.png"
+    },
+    {
+      "family": "O-24",
+      "title": "Domino chain stopped by a gap",
+      "theme": "Sunlit reading-room game table",
+      "source": "outputs/bench500/vbvr-bench/In-Domain_50/O-24_domino_chain_gap_analysis_data-generator/00000",
+      "duration_s": 7,
+      "mapping": [
+        {
+          "id": "D1",
+          "abstract": "Numbered blue bar 1, in source left-to-right order",
+          "natural": "Ivory domino 1 in the left-hand pair"
+        },
+        {
+          "id": "D2",
+          "abstract": "Numbered blue bar 2, in source left-to-right order",
+          "natural": "Ivory domino 2 in the left-hand pair"
+        },
+        {
+          "id": "D3",
+          "abstract": "Numbered blue bar 3, in source left-to-right order",
+          "natural": "Ivory domino 1 in the six-piece group beyond the large gap"
+        },
+        {
+          "id": "D4",
+          "abstract": "Numbered blue bar 4, in source left-to-right order",
+          "natural": "Ivory domino 2 in the six-piece group beyond the large gap"
+        },
+        {
+          "id": "D5",
+          "abstract": "Numbered blue bar 5, in source left-to-right order",
+          "natural": "Ivory domino 3 in the six-piece group beyond the large gap"
+        },
+        {
+          "id": "D6",
+          "abstract": "Numbered blue bar 6, in source left-to-right order",
+          "natural": "Ivory domino 4 in the six-piece group beyond the large gap"
+        },
+        {
+          "id": "D7",
+          "abstract": "Numbered blue bar 7, in source left-to-right order",
+          "natural": "Ivory domino 5 in the six-piece group beyond the large gap"
+        },
+        {
+          "id": "D8",
+          "abstract": "Numbered blue bar 8, in source left-to-right order",
+          "natural": "Ivory domino 6 in the six-piece group beyond the large gap"
+        }
+      ],
+      "annotations": "The push arrow, question text, yellow question icon and diagram numbers are omitted. D1–D8 are identity names for existing pieces, not text to print.",
+      "events": [
+        "D1 begins tipping to the right and physically contacts D2.",
+        "D2 tips and lands in the wide gap, short of D3.",
+        "D1 and D2 settle; D3 through D8 remain upright and untouched."
+      ],
+      "causal": "An initial nudge immediately before recording starts D1. It rotates about its bottom edge under gravity, and contact precedes D2's motion. The gap from D2 to D3 exceeds the falling reach of D2, so D2 reaches the wood without touching D3. There is no continuing hand, gust or vibration. The remaining six pieces cannot fall spontaneously. Preserve exactly two fallen and six upright pieces after natural settling.",
+      "appearance": "Use the photograph's eight ivory dominoes with recessed dark pips and real thickness, a warm wooden table, soft window light and a blurred reading-room background. The row and gap remain entirely visible.",
+      "invariants": "Exactly eight rigid dominoes persist in the same order. The large gap stays between D2 and D3. One fixed continuous shot; no new pieces, hand, graphics, cuts or camera movement.",
+      "adaptations": [
+        "Natural contact timing replaces diagram timing; preserve left-to-right identity and the stopped-chain outcome."
+      ],
+      "acceptance": [
+        "Eight dominoes throughout; exactly two fallen and six upright at the end.",
+        "D1 contacts D2 before D2 moves.",
+        "D2 cannot bridge the gap or contact D3.",
+        "Solid-body rotation, plausible settling and consistent support/shadows."
+      ],
+      "plate_review": {
+        "status": "ready",
+        "note": "Exactly eight pieces, arranged as two plus six. The visible gap after the second exceeds a domino's height in the near-side view; no geometric calibration has been performed."
+      },
+      "first": "outputs/omni-photoreal/vbvr-five-family-20260929/O-24/natural-first.png"
+    },
+    {
+      "family": "G-21",
+      "title": "Objects hidden and revealed",
+      "theme": "Vintage display cabinet with sliding shutter",
+      "source": "outputs/bench500/vbvr-bench/In-Domain_50/G-21_multiple_occlusions_vertical_data-generator/00000",
+      "duration_s": 4,
+      "mapping": [
+        {
+          "id": "left_object",
+          "abstract": "Yellow circle on the left",
+          "natural": "Round pale-yellow ceramic jar on the left of the shelf"
+        },
+        {
+          "id": "middle_object",
+          "abstract": "Mint-green triangle in the middle",
+          "natural": "Conical mint-green ceramic bottle in the middle"
+        },
+        {
+          "id": "right_object",
+          "abstract": "Yellow square on the right",
+          "natural": "Pale-yellow square wooden box on the right"
+        },
+        {
+          "id": "occluder",
+          "abstract": "Large gray rectangle starting above the three objects",
+          "natural": "Single finite gray wooden shutter panel on the vertical side rails, in front of the shelf"
+        }
+      ],
+      "annotations": "There are no physical counterparts for empty diagram background; it becomes the fixed wooden cabinet. No diagram graphics should appear.",
+      "events": [
+        "The finite shutter panel starts wholly above the three fully visible objects.",
+        "It translates straight downward in front of the shelf, progressively covering all three objects.",
+        "Its top edge continues downward and reveals the same three objects, unchanged.",
+        "The panel continues into the lower cabinet slot and leaves the visible display area."
+      ],
+      "causal": "A motor drives the shutter along its two vertical guide rails. The shutter is a rigid finite panel with both top and bottom edges translating together; it is not a growing curtain. Its plane is in front of the shelf and objects, leaving physical clearance throughout. The objects remain supported by the shelf without movement when hidden. Occlusion changes only their visibility. As the top edge passes below the objects, the identical jar, bottle and box reappear in the original left-to-right order. The panel passes into the slot behind the lower cabinet fascia rather than through a solid shelf.",
+      "appearance": "Match the photograph's aged wooden cabinet, matte gray panel, ceramic glaze, real metal rails and warm room light. Keep the shelf and both rails in the same frontal view.",
+      "invariants": "Three shelf objects and one shutter exist throughout, including during full occlusion. No substitutions after reveal. Fixed continuous shot with stationary cabinet and camera; no transparency, cuts or extra objects.",
+      "adaptations": [
+        "Introduce a motor, rails and lower slot to physically realize the abstract mask's downward translation.",
+        "Map leaving the abstract frame to leaving the visible display area into a lower cabinet slot."
+      ],
+      "acceptance": [
+        "Three original objects reappear unchanged in order, position and material.",
+        "A single finite opaque panel moves down; both its edges travel together.",
+        "No shutter/objects/shelf interpenetration or moving shelf objects.",
+        "Physical support and stable camera/lighting persist."
+      ],
+      "plate_review": {
+        "status": "ready",
+        "note": "Three correctly ordered objects, one panel above them, visible rails and shelf. Clearance and lower-slot motion must be checked in video; the still alone does not certify the mechanism."
+      },
+      "first": "outputs/omni-photoreal/vbvr-five-family-20260929/G-21/natural-first.png"
+    },
+    {
+      "family": "O-85",
+      "title": "Two objects rotate about fixed centers",
+      "theme": "Motorized wooden plaques on a workshop bench",
+      "source": "outputs/bench500/vbvr-bench/Out-of-Domain_50/O-85_2d_object_rotation_data-generator/00000",
+      "duration_s": 4,
+      "mapping": [
+        {
+          "id": "circle",
+          "abstract": "Larger magenta circle in the left half",
+          "natural": "Larger round magenta wooden plaque mounted on the left brass center spindle"
+        },
+        {
+          "id": "ellipse",
+          "abstract": "Smaller horizontally elongated magenta ellipse in the right half",
+          "natural": "Smaller oval magenta wooden plaque mounted on the right brass center spindle"
+        }
+      ],
+      "annotations": "The curved arrows and 77-degree caption describe the motion and are omitted from the photographed footage.",
+      "events": [
+        "Both plaques rotate counterclockwise when viewed from the overhead camera.",
+        "Each rotates about its own fixed central axle through a total of 77 degrees; the right ellipse begins horizontal.",
+        "End the clip at the target orientations without requiring an instantaneous physical stop."
+      ],
+      "causal": "The two spindle motors drive the plaques at the same approximately constant angular rate during the visible motion. Their centers do not translate. The solid outlines, thickness and surface grain rotate together as rigid bodies; no stretching or morphing. The circle's asymmetrical wood grain and paint wear make its otherwise symmetric rotation visible. The right oval's long axis ends 77 degrees counterclockwise from horizontal. Both remain supported by their axles and never contact one another. The 1.1-second abstract sequence is uniformly slowed to a four-second presentation, preserving angular direction and total angle.",
+      "appearance": "Match the photographic worn workbench, magenta lacquer and visible wood grain, flush brass axle screws and soft daylight. Keep both complete plaques visible from the same overhead viewpoint.",
+      "invariants": "Exactly two plaques with fixed centers and constant dimensions. No orbital motion, extra pieces, hands, arrows, text, cuts or camera motion.",
+      "adaptations": [
+        "Slow the 1.1-second source to four seconds with a recorded time map.",
+        "Add centered motorized supports and surface grain so rotation has a plausible mechanism and is observable on the circular object."
+      ],
+      "acceptance": [
+        "Two plaques rotate counterclockwise by approximately 77 degrees around fixed centers.",
+        "The ellipse's final major axis and the circle's texture confirm the rotation.",
+        "No translation, deformation or changing sizes.",
+        "Supported rotation and stable physical shadows/highlights."
+      ],
+      "plate_review": {
+        "status": "ready",
+        "note": "One round and one smaller horizontal oval plaque with separate center screws and visible grain. Supports are inferred as a proposed motorized mechanism, not an observed motor."
+      },
+      "first": "outputs/omni-photoreal/vbvr-five-family-20260929/O-85/natural-first.png"
+    },
+    {
+      "family": "O-34",
+      "title": "Connect five targets in order",
+      "theme": "Desktop pen plotter in an architect's workshop",
+      "source": "outputs/bench500/vbvr-bench/In-Domain_50/O-34_dot_to_dot_task_data-generator/00000",
+      "duration_s": 7,
+      "mapping": [
+        {
+          "id": "target_1",
+          "abstract": "Blue dot labeled 1 near the upper left",
+          "natural": "Printed blue target 1 near the upper left of the paper"
+        },
+        {
+          "id": "target_2",
+          "abstract": "Blue dot labeled 2 toward the right at mid-height",
+          "natural": "Printed blue target 2 on the right of the paper"
+        },
+        {
+          "id": "target_3",
+          "abstract": "Blue dot labeled 3 above center-left",
+          "natural": "Printed blue target 3 above center-left of the paper"
+        },
+        {
+          "id": "target_4",
+          "abstract": "Blue dot labeled 4 lower left",
+          "natural": "Printed blue target 4 below and left of target 3"
+        },
+        {
+          "id": "target_5",
+          "abstract": "Blue dot labeled 5 below target 4",
+          "natural": "Printed blue target 5 below target 4"
+        },
+        {
+          "id": "growing_line",
+          "abstract": "Red line progressively drawn between numbered dot centers",
+          "natural": "Red ink deposited only beneath the plotting pen as its supported carriage moves"
+        }
+      ],
+      "annotations": "The numbers 1 through 5 are semantic target labels and must remain legible; retain them. The plotter pen and its rails are an explicitly added physical drawing mechanism.",
+      "events": [
+        "The pen begins above target 1 and lowers until its nib contacts the paper.",
+        "It draws one straight red segment from center 1 to center 2.",
+        "It then draws center 2 to center 3, then center 3 to center 4, then center 4 to center 5.",
+        "The pen stops drawing at target 5 and lifts. The completed ink remains on the paper."
+      ],
+      "causal": "The connected XY carriage and gantry physically carry the single red plotting pen; all hardware remains mechanically supported. Red ink appears at the nib's paper contact point and remains behind it; no segment appears ahead of the pen. Each target is visited in numerical order, with direction changes only at the specified endpoints. The first segment can pass near target 3, but it must reach 2 before returning to 3. The paper stays fixed under its corner clamps. The pen travels continuously without teleporting between endpoints and lifts only after the last segment. Natural acceleration/deceleration at vertices is allowed.",
+      "appearance": "Match the photograph's off-white paper fibers, printed blue circles and readable numbers, metal plotter rails, belts and worn wooden workbench. The fixed overhead frame keeps the full dot layout visible, allowing brief occlusion by the real moving pen carriage.",
+      "invariants": "Exactly five fixed numbered targets and one plotting pen. Final segments are 1–2, 2–3, 3–4 and 4–5. No extra target, hand, spontaneously appearing ink, camera motion or scene cut.",
+      "adaptations": [
+        "Introduce the visible motorized pen to make the source's graphical line growth physical.",
+        "Permit carriage occlusion and realistic acceleration at vertices while preserving target order and final segments."
+      ],
+      "acceptance": [
+        "Targets 1–5 stay at fixed locations with stable labels.",
+        "The pen visits 1 → 2 → 3 → 4 → 5 and deposits the four correct segments.",
+        "Ink grows only where the nib contacts paper and persists afterward.",
+        "Pen, carriage and rails remain mechanically connected with plausible motion."
+      ],
+      "plate_review": {
+        "status": "ready",
+        "note": "Five numbered targets, no connecting ink yet, and one pen on visible XY hardware. Dot positions differ slightly from the source; topology and visit order are preserved."
+      },
+      "first": "outputs/omni-photoreal/vbvr-five-family-20260929/O-34/natural-first.png"
+    }
+  ]
+}

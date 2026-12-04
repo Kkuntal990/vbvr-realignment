@@ -1,0 +1,194 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "bn2500-probe-a6000-r3",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "blender-natural-2500",
+      "bn2500-role": "render",
+      "bn2500-phase": "probe",
+      "bn2500-bundle": "7af912fcfa89"
+    }
+  },
+  "spec": {
+    "completions": 2,
+    "parallelism": 2,
+    "completionMode": "Indexed",
+    "backoffLimitPerIndex": 2,
+    "maxFailedIndexes": 2,
+    "activeDeadlineSeconds": 172800,
+    "ttlSecondsAfterFinished": 172800,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "blender-natural-2500",
+          "bn2500-role": "render",
+          "bn2500-phase": "probe"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "affinity": {
+          "nodeAffinity": {
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+              "nodeSelectorTerms": [
+                {
+                  "matchExpressions": [
+                    {
+                      "key": "nvidia.com/gpu.product",
+                      "operator": "In",
+                      "values": [
+                        "NVIDIA-RTX-A6000"
+                      ]
+                    },
+                    {
+                      "key": "kubernetes.io/hostname",
+                      "operator": "NotIn",
+                      "values": [
+                        "uicnrp-fiona2.evl.uic.edu",
+                        "nautilus-ext-gpu01.fullerton.edu"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "containers": [
+          {
+            "name": "render",
+            "image": "pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel",
+            "command": [
+              "bash",
+              "-lc",
+              "set -euo pipefail\nexport DEBIAN_FRONTEND=noninteractive\necho \"BN2500_RUNTIME_START $(date -u +%FT%TZ) phase=$BN2500_PHASE\" \\\n  \"shard=$JOB_COMPLETION_INDEX/$BN2500_SHARDS\"\nnvidia-smi -L\nRUNTIME_ROOT=/tmp/bn2500\nmkdir -p \"$RUNTIME_ROOT\" \"$RUNTIME_ROOT/source\" \"$RUNTIME_ROOT/blender\" \"$BN2500_SCRATCH\"\napt-get update -qq\napt-get install -y -qq ffmpeg xz-utils libx11-6 libxi6 libxrender1 libxfixes3 \\\n  libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >\"$RUNTIME_ROOT/apt.log\"\npython -m venv \"$RUNTIME_ROOT/venv\"\nPYTHON=\"$RUNTIME_ROOT/venv/bin/python\"\n\"$PYTHON\" -m pip install --disable-pip-version-check -q \\\n  numpy==1.26.4 opencv-python-headless==4.10.0.84 Pillow==11.0.0 PyYAML==6.0.2 scipy==1.14.1\n\"$PYTHON\" - <<'PY'\nimport hashlib, json, os, pathlib, shutil, tarfile\nroot = pathlib.Path('/tmp/bn2500')\nsource = pathlib.Path(os.environ['BN2500_BUNDLE'])\nexpected = os.environ['BN2500_BUNDLE_SHA256']\nmanifest = json.loads((source.parent / 'manifest.json').read_text())\nif manifest['archive_sha256'] != expected:\n    raise RuntimeError('Source manifest digest differs from pinned Job digest')\ndef copy_verified(source, destination, expected_hash):\n    hash = hashlib.sha256()\n    with open(source, 'rb') as inp, open(destination, 'wb') as out:\n        for chunk in iter(lambda: inp.read(8 * 1024 * 1024), b''):\n            hash.update(chunk); out.write(chunk)\n    if hash.hexdigest() != expected_hash:\n        raise RuntimeError('Archive SHA256 mismatch: ' + str(source))\ndef unpack(archive, destination):\n    destination = pathlib.Path(destination)\n    with tarfile.open(archive) as tar:\n        members = tar.getmembers()\n        for member in members:\n            name = pathlib.PurePosixPath(member.name)\n            if name.is_absolute() or '..' in name.parts or not (member.isdir() or member.isfile()):\n                raise RuntimeError('Unsafe archive entry: ' + member.name)\n        tar.extractall(destination, members=members)\ncopy_verified(source, root / 'bundle.tar.gz', expected)\nunpack(root / 'bundle.tar.gz', root / 'source')\nif not (root / 'source/scripts/blender_natural_2500/worker.py').is_file():\n    raise RuntimeError('Frozen source has no campaign worker.py')\nblender_src = pathlib.Path(os.environ['BN2500_BLENDER_TAR'])\nsidecar = blender_src.with_name(blender_src.name + '.sha256')\nif not sidecar.is_file():\n    raise RuntimeError('Missing staged Blender SHA256 sidecar: ' + str(sidecar))\nblender_sha = sidecar.read_text().split()[0]\ncopy_verified(blender_src, root / 'blender.tar.xz', blender_sha)\nasset_src = pathlib.Path(os.environ['BN2500_ASSET_TAR'])\ncopy_verified(asset_src, root / 'assets.tar.gz', os.environ['BN2500_ASSET_SHA256'])\nunpack(root / 'assets.tar.gz', root / 'assets')\nprint('BN2500_ARCHIVES_VERIFIED', expected, flush=True)\nPY\ntar -xJf \"$RUNTIME_ROOT/blender.tar.xz\" -C \"$RUNTIME_ROOT/blender\" --strip-components=1\nexport BLENDER_BIN=\"$RUNTIME_ROOT/blender/blender\"\nexport BN2500_ASSETS_ROOT=\"$RUNTIME_ROOT/assets\"\nexport BN2500_BUNDLE_ROOT=\"$RUNTIME_ROOT/source\"\nexport FFMPEG_BIN=/usr/bin/ffmpeg\nexport FFPROBE_BIN=/usr/bin/ffprobe\nexport PATH=\"$RUNTIME_ROOT/venv/bin:/usr/bin:$PATH\"\n\"$BLENDER_BIN\" --version\necho \"BN2500_RUNTIME_READY $(date -u +%FT%TZ)\"\nargs=(--campaign-root \"$BN2500_ROOT\" --bundle-root \"$BN2500_BUNDLE_ROOT\" \\\n      --shard-index \"$JOB_COMPLETION_INDEX\" --shards \"$BN2500_SHARDS\" --phase \"$BN2500_PHASE\")\nif [[ -n \"${BN2500_LIMIT:-}\" ]]; then args+=(--limit \"$BN2500_LIMIT\"); fi\nexec \"$PYTHON\" -u \"$BN2500_BUNDLE_ROOT/scripts/blender_natural_2500/worker.py\" \"${args[@]}\"\n"
+            ],
+            "env": [
+              {
+                "name": "BN2500_ROOT",
+                "value": "/outputs/blender-natural-2500-20260917"
+              },
+              {
+                "name": "BN2500_BUNDLE",
+                "value": "/outputs/blender-natural-2500-20260917/source/7af912fcfa89881f2d121cd8dfa8d1d1f8023b03ddc25c484164db37cd454fe6/bundle.tar.gz"
+              },
+              {
+                "name": "BN2500_BUNDLE_SHA256",
+                "value": "7af912fcfa89881f2d121cd8dfa8d1d1f8023b03ddc25c484164db37cd454fe6"
+              },
+              {
+                "name": "BN2500_BLENDER_TAR",
+                "value": "/outputs/bench500-blender/tools/blender-4.3.2-linux-x64.tar.xz"
+              },
+              {
+                "name": "BN2500_ASSET_TAR",
+                "value": "/outputs/design-previews-v2-20260917/source/design-assets.tar.gz"
+              },
+              {
+                "name": "BN2500_ASSET_SHA256",
+                "value": "edc74f2d0173c960ac3b20e695e523cf0b0fab6d33e4829f1d5a60d64216ecfa"
+              },
+              {
+                "name": "BN2500_BENCH_ROOT",
+                "value": "/outputs/vbvr-bench"
+              },
+              {
+                "name": "BN2500_STATE_ROOT",
+                "value": "/outputs/bench500-blender/state"
+              },
+              {
+                "name": "BN2500_SCRATCH",
+                "value": "/tmp/bn2500/work"
+              },
+              {
+                "name": "BN2500_PHASE",
+                "value": "probe"
+              },
+              {
+                "name": "BN2500_SHARDS",
+                "value": "2"
+              },
+              {
+                "name": "BN2500_EXPECTED_DESIGNS",
+                "value": "500"
+              },
+              {
+                "name": "BN2500_EXPECTED_UNITS",
+                "value": "2500"
+              },
+              {
+                "name": "PYTHONUNBUFFERED",
+                "value": "1"
+              },
+              {
+                "name": "OMP_NUM_THREADS",
+                "value": "4"
+              },
+              {
+                "name": "NVIDIA_DRIVER_CAPABILITIES",
+                "value": "compute,utility,graphics"
+              },
+              {
+                "name": "JOB_COMPLETION_INDEX",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.annotations['batch.kubernetes.io/job-completion-index']"
+                  }
+                }
+              },
+              {
+                "name": "BN2500_SHARED_QUEUE",
+                "value": "1"
+              },
+              {
+                "name": "BN2500_SELECT_UNITS",
+                "value": "G-3/00000/0,G-3/00000/1,G-3/00000/2,G-3/00000/3,G-3/00000/4,G-5/00000/0,G-5/00000/1,G-5/00000/2,G-5/00000/3,G-5/00000/4,G-8/00000/0,G-8/00000/1,G-8/00000/2,G-8/00000/3,G-8/00000/4,G-9/00000/0,G-9/00000/1,G-9/00000/2,G-9/00000/3,G-9/00000/4,G-13/00000/0,G-13/00000/1,G-13/00000/2,G-13/00000/3,G-13/00000/4,G-15/00000/0,G-15/00000/1,G-15/00000/2,G-15/00000/3,G-15/00000/4,G-16/00000/0,G-16/00000/1,G-16/00000/2,G-16/00000/3,G-16/00000/4,G-18/00000/0,G-18/00000/1,G-18/00000/2,G-18/00000/3,G-18/00000/4,G-21/00000/0,G-21/00000/1,G-21/00000/2,G-21/00000/3,G-21/00000/4,G-25/00000/0,G-25/00000/1,G-25/00000/2,G-25/00000/3,G-25/00000/4,G-29/00000/0,G-29/00000/1,G-29/00000/2,G-29/00000/3,G-29/00000/4,G-31/00000/0,G-31/00000/1,G-31/00000/2,G-31/00000/3,G-31/00000/4,G-39/00000/0,G-39/00000/1,G-39/00000/2,G-39/00000/3,G-39/00000/4,G-41/00000/0,G-41/00000/1,G-41/00000/2,G-41/00000/3,G-41/00000/4,G-43/00000/0,G-43/00000/1,G-43/00000/2,G-43/00000/3,G-43/00000/4,G-45/00000/0,G-45/00000/1,G-45/00000/2,G-45/00000/3,G-45/00000/4,G-51/00000/0,G-51/00000/1,G-51/00000/2,G-51/00000/3,G-51/00000/4,G-131/00000/0,G-131/00000/1,G-131/00000/2,G-131/00000/3,G-131/00000/4,G-134/00000/0,G-134/00000/1,G-134/00000/2,G-134/00000/3,G-134/00000/4,G-138/00000/0,G-138/00000/1,G-138/00000/2,G-138/00000/3,G-138/00000/4,G-158/00000/0,G-158/00000/1,G-158/00000/2,G-158/00000/3,G-158/00000/4,G-194/00000/0,G-194/00000/1,G-194/00000/2,G-194/00000/3,G-194/00000/4,O-10/00000/0,O-10/00000/1,O-10/00000/2,O-10/00000/3,O-10/00000/4,O-12/00000/0,O-12/00000/1,O-12/00000/2,O-12/00000/3,O-12/00000/4,O-13/00000/0,O-13/00000/1,O-13/00000/2,O-13/00000/3,O-13/00000/4,O-14/00000/0,O-14/00000/1,O-14/00000/2,O-14/00000/3,O-14/00000/4,O-15/00000/0,O-15/00000/1,O-15/00000/2,O-15/00000/3,O-15/00000/4,O-16/00000/0,O-16/00000/1,O-16/00000/2,O-16/00000/3,O-16/00000/4,O-18/00000/0,O-18/00000/1,O-18/00000/2,O-18/00000/3,O-18/00000/4,O-19/00000/0,O-19/00000/1,O-19/00000/2,O-19/00000/3,O-19/00000/4,O-21/00000/0,O-21/00000/1,O-21/00000/2,O-21/00000/3,O-21/00000/4,O-29/00000/0,O-29/00000/1,O-29/00000/2,O-29/00000/3,O-29/00000/4,O-30/00000/0,O-30/00000/1,O-30/00000/2,O-30/00000/3,O-30/00000/4,O-31/00000/0,O-31/00000/1,O-31/00000/2,O-31/00000/3,O-31/00000/4,O-33/00000/0,O-33/00000/1,O-33/00000/2,O-33/00000/3,O-33/00000/4,O-34/00000/0,O-34/00000/1,O-34/00000/2,O-34/00000/3,O-34/00000/4,O-36/00000/0,O-36/00000/1,O-36/00000/2,O-36/00000/3,O-36/00000/4,O-37/00000/0,O-37/00000/1,O-37/00000/2,O-37/00000/3,O-37/00000/4,O-38/00000/0,O-38/00000/1,O-38/00000/2,O-38/00000/3,O-38/00000/4,O-44/00000/0,O-44/00000/1,O-44/00000/2,O-44/00000/3,O-44/00000/4,O-45/00000/0,O-45/00000/1,O-45/00000/2,O-45/00000/3,O-45/00000/4,O-47/00000/0,O-47/00000/1,O-47/00000/2,O-47/00000/3,O-47/00000/4,O-52/00000/0,O-52/00000/1,O-52/00000/2,O-52/00000/3,O-52/00000/4,O-53/00000/0,O-53/00000/1,O-53/00000/2,O-53/00000/3,O-53/00000/4,O-75/00000/0,O-75/00000/1,O-75/00000/2,O-75/00000/3,O-75/00000/4,G-24/00000/0,G-24/00000/1,G-24/00000/2,G-24/00000/3,G-24/00000/4,G-47/00000/0,G-47/00000/1,G-47/00000/2,G-47/00000/3,G-47/00000/4,G-54/00000/0,G-54/00000/1,G-54/00000/2,G-54/00000/3,G-54/00000/4,G-135/00000/0,G-135/00000/1,G-135/00000/2,G-135/00000/3,G-135/00000/4,G-136/00000/0,G-136/00000/1,G-136/00000/2,G-136/00000/3,G-136/00000/4,G-140/00000/0,G-140/00000/1,G-140/00000/2,G-140/00000/3,G-140/00000/4,G-147/00000/0,G-147/00000/1,G-147/00000/2,G-147/00000/3,G-147/00000/4,G-160/00000/0,G-160/00000/1,G-160/00000/2,G-160/00000/3,G-160/00000/4,G-161/00000/0,G-161/00000/1,G-161/00000/2,G-161/00000/3,G-161/00000/4,G-167/00000/0,G-167/00000/1,G-167/00000/2,G-167/00000/3,G-167/00000/4,G-168/00000/0,G-168/00000/1,G-168/00000/2,G-168/00000/3,G-168/00000/4,G-169/00000/0,G-169/00000/1,G-169/00000/2,G-169/00000/3,G-169/00000/4,G-174/00000/0,G-174/00000/1,G-174/00000/2,G-174/00000/3,G-174/00000/4,G-189/00000/0,G-189/00000/1,G-189/00000/2,G-189/00000/3,G-189/00000/4,G-193/00000/0,G-193/00000/1,G-193/00000/2,G-193/00000/3,G-193/00000/4,G-202/00000/0,G-202/00000/1,G-202/00000/2,G-202/00000/3,G-202/00000/4,G-206/00000/0,G-206/00000/1,G-206/00000/2,G-206/00000/3,G-206/00000/4,G-212/00000/0,G-212/00000/1,G-212/00000/2,G-212/00000/3,G-212/00000/4,G-217/00000/0,G-217/00000/1,G-217/00000/2,G-217/00000/3,G-217/00000/4,G-218/00000/0,G-218/00000/1,G-218/00000/2,G-218/00000/3,G-218/00000/4,G-219/00000/0,G-219/00000/1,G-219/00000/2,G-219/00000/3,G-219/00000/4,G-221/00000/0,G-221/00000/1,G-221/00000/2,G-221/00000/3,G-221/00000/4,G-222/00000/0,G-222/00000/1,G-222/00000/2,G-222/00000/3,G-222/00000/4,G-223/00000/0,G-223/00000/1,G-223/00000/2,G-223/00000/3,G-223/00000/4,G-240/00000/0,G-240/00000/1,G-240/00000/2,G-240/00000/3,G-240/00000/4,G-247/00000/0,G-247/00000/1,G-247/00000/2,G-247/00000/3,G-247/00000/4,G-248/00000/0,G-248/00000/1,G-248/00000/2,G-248/00000/3,G-248/00000/4,G-250/00000/0,G-250/00000/1,G-250/00000/2,G-250/00000/3,G-250/00000/4,G-273/00000/0,G-273/00000/1,G-273/00000/2,G-273/00000/3,G-273/00000/4,O-2/00000/0,O-2/00000/1,O-2/00000/2,O-2/00000/3,O-2/00000/4,O-5/00000/0,O-5/00000/1,O-5/00000/2,O-5/00000/3,O-5/00000/4,O-6/00000/0,O-6/00000/1,O-6/00000/2,O-6/00000/3,O-6/00000/4,O-9/00000/0,O-9/00000/1,O-9/00000/2,O-9/00000/3,O-9/00000/4,O-11/00000/0,O-11/00000/1,O-11/00000/2,O-11/00000/3,O-11/00000/4,O-22/00000/0,O-22/00000/1,O-22/00000/2,O-22/00000/3,O-22/00000/4,O-27/00000/0,O-27/00000/1,O-27/00000/2,O-27/00000/3,O-27/00000/4,O-39/00000/0,O-39/00000/1,O-39/00000/2,O-39/00000/3,O-39/00000/4,O-43/00000/0,O-43/00000/1,O-43/00000/2,O-43/00000/3,O-43/00000/4,O-46/00000/0,O-46/00000/1,O-46/00000/2,O-46/00000/3,O-46/00000/4,O-49/00000/0,O-49/00000/1,O-49/00000/2,O-49/00000/3,O-49/00000/4,O-54/00000/0,O-54/00000/1,O-54/00000/2,O-54/00000/3,O-54/00000/4,O-56/00000/0,O-56/00000/1,O-56/00000/2,O-56/00000/3,O-56/00000/4,O-58/00000/0,O-58/00000/1,O-58/00000/2,O-58/00000/3,O-58/00000/4,O-59/00000/0,O-59/00000/1,O-59/00000/2,O-59/00000/3,O-59/00000/4,O-60/00000/0,O-60/00000/1,O-60/00000/2,O-60/00000/3,O-60/00000/4,O-61/00000/0,O-61/00000/1,O-61/00000/2,O-61/00000/3,O-61/00000/4,O-62/00000/0,O-62/00000/1,O-62/00000/2,O-62/00000/3,O-62/00000/4,O-64/00000/0,O-64/00000/1,O-64/00000/2,O-64/00000/3,O-64/00000/4,O-65/00000/0,O-65/00000/1,O-65/00000/2,O-65/00000/3,O-65/00000/4,O-85/00000/0,O-85/00000/1,O-85/00000/2,O-85/00000/3,O-85/00000/4"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "2",
+                "memory": "8Gi",
+                "ephemeral-storage": "10Gi",
+                "nvidia.com/rtxa6000": "1"
+              },
+              "limits": {
+                "cpu": "2",
+                "memory": "8Gi",
+                "ephemeral-storage": "32Gi",
+                "nvidia.com/rtxa6000": "1"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "outputs",
+                "mountPath": "/outputs"
+              },
+              {
+                "name": "shm",
+                "mountPath": "/dev/shm"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "outputs",
+            "persistentVolumeClaim": {
+              "claimName": "think-gen-outputs-pvc"
+            }
+          },
+          {
+            "name": "shm",
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "2Gi"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

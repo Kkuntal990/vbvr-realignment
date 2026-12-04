@@ -1,0 +1,134 @@
+{
+  "stage": "rejected_frames",
+  "first_n": 3,
+  "middle_n": 0,
+  "last_n": 0,
+  "video_n": 0,
+  "quality_profile": "o37_physical_v1",
+  "updated_at": 1790987722.5272262,
+  "first": "O-56/00000/calls/first-03/image.png",
+  "first_feedback": "The prompt and task require exactly two distinct sizes of canisters (large and small). However, the generated image features inconsistent sizes: the rightmost 'small' canister in cells (1,2), (1,3), (2,1), (2,2), and (3,1) is distinctly larger than the leftmost one, and the central canister in cell (1,3) is significantly larger than the other 'large' canisters.; The prompt specifies that the central large canisters should be flanked 'tightly' by two small ones, corresponding to the overlapping circles in the abstract image. In the candidate image, the canisters in cells (1,3), (2,2), and (3,1) are spaced far apart.",
+  "last_feedback": "",
+  "endpoint": {
+    "first_suitable": false,
+    "problems": [
+      "Image 1 is missing five small canisters compared to the task initial state. Cell (1,2) has one instead of two, cell (1,3) is missing its right small canister, cell (2,1) has one instead of two, cell (2,2) is missing its left small canister, and cell (3,1) is missing its left small canister."
+    ],
+    "first_repair": "Add five small canisters to correct the grid: one in cell (1,2) to form a pair, one on the right in cell (1,3), one in cell (2,1) to form a pair, one on the left in cell (2,2), and one on the left in cell (3,1).",
+    "duration_s": 8,
+    "physical_actions": [
+      "A hand enters the frame holding two small canisters.",
+      "The hand places the first small canister on the left side of the bottom-right cell (3,3).",
+      "The hand places the second small canister on the right side of cell (3,3).",
+      "The hand withdraws completely, leaving the two canisters resting on the mat."
+    ],
+    "identity_ledger": [
+      {
+        "id": "large_1",
+        "appearance": "Large white canister with wooden lid",
+        "first_location": "cell (1,1)",
+        "last_location": "cell (1,1)",
+        "size_invariant": "yes",
+        "operation": "stationary"
+      },
+      {
+        "id": "small_1",
+        "appearance": "Small white canister with wooden lid",
+        "first_location": "cell (1,2)",
+        "last_location": "cell (1,2)",
+        "size_invariant": "yes",
+        "operation": "stationary"
+      },
+      {
+        "id": "small_2_left",
+        "appearance": "Small white canister with wooden lid",
+        "first_location": "left side of cell (1,3)",
+        "last_location": "left side of cell (1,3)",
+        "size_invariant": "yes",
+        "operation": "stationary"
+      },
+      {
+        "id": "large_2",
+        "appearance": "Large white canister with wooden lid",
+        "first_location": "right side of cell (1,3)",
+        "last_location": "right side of cell (1,3)",
+        "size_invariant": "yes",
+        "operation": "stationary"
+      },
+      {
+        "id": "small_3",
+        "appearance": "Small white canister with wooden lid",
+        "first_location": "cell (2,1)",
+        "last_location": "cell (2,1)",
+        "size_invariant": "yes",
+        "operation": "stationary"
+      },
+      {
+        "id": "large_3",
+        "appearance": "Large white canister with wooden lid",
+        "first_location": "left side of cell (2,2)",
+        "last_location": "left side of cell (2,2)",
+        "size_invariant": "yes",
+        "operation": "stationary"
+      },
+      {
+        "id": "small_4_right",
+        "appearance": "Small white canister with wooden lid",
+        "first_location": "right side of cell (2,2)",
+        "last_location": "right side of cell (2,2)",
+        "size_invariant": "yes",
+        "operation": "stationary"
+      },
+      {
+        "id": "large_4",
+        "appearance": "Large white canister with wooden lid",
+        "first_location": "cell (2,3)",
+        "last_location": "cell (2,3)",
+        "size_invariant": "yes",
+        "operation": "stationary"
+      },
+      {
+        "id": "large_5",
+        "appearance": "Large white canister with wooden lid",
+        "first_location": "left side of cell (3,1)",
+        "last_location": "left side of cell (3,1)",
+        "size_invariant": "yes",
+        "operation": "stationary"
+      },
+      {
+        "id": "small_5_right",
+        "appearance": "Small white canister with wooden lid",
+        "first_location": "right side of cell (3,1)",
+        "last_location": "right side of cell (3,1)",
+        "size_invariant": "yes",
+        "operation": "stationary"
+      },
+      {
+        "id": "large_6",
+        "appearance": "Large white canister with wooden lid",
+        "first_location": "cell (3,2)",
+        "last_location": "cell (3,2)",
+        "size_invariant": "yes",
+        "operation": "stationary"
+      },
+      {
+        "id": "incoming_1",
+        "appearance": "Small white canister with wooden lid",
+        "first_location": "off-camera",
+        "last_location": "left side of cell (3,3)",
+        "size_invariant": "yes",
+        "operation": "placed on grid"
+      },
+      {
+        "id": "incoming_2",
+        "appearance": "Small white canister with wooden lid",
+        "first_location": "off-camera",
+        "last_location": "right side of cell (3,3)",
+        "size_invariant": "yes",
+        "operation": "placed on grid"
+      }
+    ],
+    "last_photo_prompt": "Edit Image1 into the final moment of this same photograph. First, repair the initial state by adding five small white canisters with wooden lids to match the correct pattern: add one in cell (1,2), one on the right in cell (1,3), one in cell (2,1), one on the left in cell (2,2), and one on the left in cell (3,1). Then, execute the task by placing two more small white canisters side-by-side in the empty bottom-right cell (3,3). The original 11 canisters, the green sectioned mat, and all background kitchen items remain exactly in place. Preserve photorealistic lighting, contact shadows, and material textures across all 18 final items."
+  },
+  "reason": "First-frame budget exhausted"
+}

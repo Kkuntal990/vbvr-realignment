@@ -1,0 +1,168 @@
+{
+  "stage": "hold",
+  "first_n": 2,
+  "middle_n": 2,
+  "last_n": 1,
+  "video_n": 0,
+  "quality_profile": "o37_physical_v1",
+  "updated_at": 1791020767.923279,
+  "first": "G-168/00000/calls/first-02/image.png",
+  "first_feedback": "",
+  "last_feedback": "",
+  "endpoint": {
+    "first_suitable": true,
+    "problems": [],
+    "first_repair": "none",
+    "duration_s": 7,
+    "physical_actions": [
+      "A hand enters the frame and grasps the red marker.",
+      "The hand brings the marker down to the white paper near the orange frame.",
+      "The marker traces a continuous red circle on the paper, fully enclosing the orange frame.",
+      "The hand withdraws, leaving the marker resting on the paper near the newly drawn circle."
+    ],
+    "identity_ledger": [
+      {
+        "id": "purple_frame",
+        "appearance": "small horizontal painted frame with glass",
+        "first_location": "left side",
+        "last_location": "left side",
+        "size_invariant": "rigid wooden frame",
+        "operation": "none"
+      },
+      {
+        "id": "blue_frame",
+        "appearance": "tall vertical painted frame with glass",
+        "first_location": "top middle",
+        "last_location": "top middle",
+        "size_invariant": "rigid wooden frame",
+        "operation": "none"
+      },
+      {
+        "id": "green_frame",
+        "appearance": "small vertical painted frame with glass",
+        "first_location": "bottom middle",
+        "last_location": "bottom middle",
+        "size_invariant": "rigid wooden frame",
+        "operation": "none"
+      },
+      {
+        "id": "orange_frame",
+        "appearance": "nearly square painted frame with glass",
+        "first_location": "bottom right",
+        "last_location": "bottom right",
+        "size_invariant": "rigid wooden frame",
+        "operation": "none"
+      },
+      {
+        "id": "red_marker",
+        "appearance": "uncapped red felt-tip marker",
+        "first_location": "top right table area",
+        "last_location": "resting near the orange frame",
+        "size_invariant": "rigid plastic pen",
+        "operation": "moved and used to draw"
+      },
+      {
+        "id": "red_circle",
+        "appearance": "red ink mark",
+        "first_location": "none",
+        "last_location": "drawn on the white paper around the orange frame",
+        "size_invariant": "thin ink line",
+        "operation": "drawn onto paper"
+      }
+    ],
+    "last_photo_prompt": "Edit Image1 into the final moment of this same photograph. Keep all four frames strictly in their original positions. Draw a single, closed red ink circle directly onto the white paper, fully surrounding the nearly square orange frame at the bottom right. The ink must look like realistic felt-tip marker drawn on paper. Move the red marker from the top right to rest on the paper near the completed red circle. Keep the rest of the workspace, lighting, and scattered craft supplies unchanged. No hands in the final image."
+  },
+  "duration_s": 7,
+  "last": "G-168/00000/calls/last-01/image.png",
+  "last_based_on_first": 2,
+  "frame_gate": {
+    "review": "G-168/00000/calls/pair-02-01",
+    "first_sha256": "0c501f7402e4cb79481cdea22f24939c5630bc95c9e3e66e948bfed336d88e41",
+    "last_sha256": "a3645e3b860f2d87d04d752ba2cb973391b41aba7514fff8c7e37a710ff8c3b5",
+    "size_review": "G-168/00000/calls/size-02-01",
+    "middle_sha256": "bb5377cac6255889291c53bdac3ece9c362e9fa111fbecd59cca9d49c42825a7",
+    "triplet_review": "G-168/00000/calls/triplet-02-01-02-review"
+  },
+  "middle_plan": {
+    "midpoint_time_ms": 2000,
+    "source_time_ms": 2000,
+    "checkpoint": "Approximately half of one red circle has been physically drawn around the orange frame; the nib is visibly at the growing arc endpoint on an accessible surface.",
+    "source_evidence": "In the abstract video at 2 seconds, the red circle outline is partially formed around the orange square.",
+    "before_checkpoint": [
+      "A hand enters the scene and picks up the red marker.",
+      "The hand brings the marker to the lower right area of the paper.",
+      "The marker nib touches the white paper and begins to draw a curved red line around the orange frame."
+    ],
+    "after_checkpoint": [
+      "The marker continues its path to close the red circle.",
+      "The hand lifts the marker from the paper.",
+      "The hand places the marker down next to the drawn circle and exits the frame."
+    ],
+    "static_landmarks": [
+      "The large white sheet of paper.",
+      "The wooden desk surface surrounding the paper.",
+      "The scissors, pencil shavings, tape, and pencils scattered around the edges."
+    ],
+    "objects": [
+      {
+        "id": "purple_frame",
+        "appearance": "small horizontal painted frame with glass",
+        "first_state": "resting on the left side of the paper",
+        "middle_state": "resting on the left side of the paper",
+        "last_state": "resting on the left side of the paper",
+        "size_invariant": "rigid wooden frame",
+        "support_at_middle": "supported by the white paper"
+      },
+      {
+        "id": "blue_frame",
+        "appearance": "tall vertical painted frame with glass",
+        "first_state": "resting at the top middle of the paper",
+        "middle_state": "resting at the top middle of the paper",
+        "last_state": "resting at the top middle of the paper",
+        "size_invariant": "rigid wooden frame",
+        "support_at_middle": "supported by the white paper"
+      },
+      {
+        "id": "green_frame",
+        "appearance": "small vertical painted frame with glass",
+        "first_state": "resting at the bottom middle of the paper",
+        "middle_state": "resting at the bottom middle of the paper",
+        "last_state": "resting at the bottom middle of the paper",
+        "size_invariant": "rigid wooden frame",
+        "support_at_middle": "supported by the white paper"
+      },
+      {
+        "id": "orange_frame",
+        "appearance": "nearly square painted frame with glass",
+        "first_state": "resting at the bottom right of the paper",
+        "middle_state": "resting at the bottom right of the paper",
+        "last_state": "resting at the bottom right of the paper",
+        "size_invariant": "rigid wooden frame",
+        "support_at_middle": "supported by the white paper"
+      },
+      {
+        "id": "red_marker",
+        "appearance": "uncapped red felt-tip marker",
+        "first_state": "resting on the top right area of the table",
+        "middle_state": "held by a human hand, nib pressed onto the paper near the orange frame",
+        "last_state": "resting on the paper near the newly drawn red circle",
+        "size_invariant": "rigid plastic pen",
+        "support_at_middle": "grasped by a human hand"
+      },
+      {
+        "id": "red_circle",
+        "appearance": "red ink mark",
+        "first_state": "not yet present",
+        "middle_state": "partially drawn as a red ink arc (semi-circle) around the orange frame",
+        "last_state": "a completely drawn, closed red circle around the orange frame",
+        "size_invariant": "persistent ink mark",
+        "support_at_middle": "drawn directly onto the white paper"
+      }
+    ],
+    "middle_photo_prompt": "Edit Image1 into an intermediate moment of the same continuous photographic scene. A human hand has entered the frame and is holding the red marker. The hand is currently using the marker to physically draw a red circle directly on the white paper around the nearly square orange frame at the bottom right. At this exact moment, only a semi-circle or roughly half of the curved red ink arc has been drawn around the orange frame. The nib of the red marker is pressed firmly against the white paper exactly at the active endpoint of this incomplete line. The purple, blue, green, and orange frames remain completely stationary in their original positions. All scattered craft supplies, the scissors, and the detailed background elements remain untouched exactly as in Image1. Ensure the lighting and shadows realistically reflect the hand and marker positioned over the paper."
+  },
+  "middle_feedback": "Remake Image2 to show exactly half of the red circle drawn (e.g., a semi-circle from the 1 o'clock to the 6 o'clock position). Ensure the marker nib touches the active endpoint of this half-drawn line. Image2 shows an almost complete red circle (roughly 85% drawn), directly contradicting the prompt's instruction to show 'only a semi-circle or roughly half' of the arc.",
+  "middle": "G-168/00000/calls/middle-02/image.png",
+  "held_stage": "independent_frame_review",
+  "reason": "Runner error; inspect runner.log"
+}

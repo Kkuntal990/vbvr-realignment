@@ -1,0 +1,187 @@
+{
+  "stage": "hold",
+  "first_n": 1,
+  "middle_n": 1,
+  "last_n": 1,
+  "video_n": 0,
+  "quality_profile": "o37_physical_v1",
+  "updated_at": 1791012144.924851,
+  "first": "O-33/00000/calls/first-01/image.png",
+  "first_feedback": "",
+  "last_feedback": "",
+  "endpoint": {
+    "first_suitable": true,
+    "problems": [],
+    "first_repair": "None required.",
+    "duration_s": 10,
+    "physical_actions": [
+      "A human hand enters the frame.",
+      "The hand touches the top center large lamp; it illuminates yellow and the counter updates to 1.",
+      "The hand sequentially touches the upper left large lamp, middle left small lamp, bottom left large lamp, bottom center large lamp, and bottom right small lamp.",
+      "Each lamp turns on with a warm yellow glow as it is touched.",
+      "The digital counter advances with each touch until it reads 6.",
+      "The hand withdraws entirely from the frame."
+    ],
+    "identity_ledger": [
+      {
+        "id": "lamp_top",
+        "appearance": "large circular sconce with brass bezel",
+        "first_location": "top center of the wall",
+        "last_location": "top center of the wall",
+        "size_invariant": "yes",
+        "operation": "changes from unlit white to illuminated warm yellow"
+      },
+      {
+        "id": "lamp_upper_left",
+        "appearance": "large circular sconce with brass bezel",
+        "first_location": "upper left of the wall",
+        "last_location": "upper left of the wall",
+        "size_invariant": "yes",
+        "operation": "changes from unlit white to illuminated warm yellow"
+      },
+      {
+        "id": "lamp_mid_left",
+        "appearance": "small circular sconce with brass bezel",
+        "first_location": "middle left of the wall",
+        "last_location": "middle left of the wall",
+        "size_invariant": "yes",
+        "operation": "changes from unlit white to illuminated warm yellow"
+      },
+      {
+        "id": "lamp_bottom_left",
+        "appearance": "large circular sconce with brass bezel",
+        "first_location": "bottom left of the wall",
+        "last_location": "bottom left of the wall",
+        "size_invariant": "yes",
+        "operation": "changes from unlit white to illuminated warm yellow"
+      },
+      {
+        "id": "lamp_bottom_mid",
+        "appearance": "large circular sconce with brass bezel",
+        "first_location": "bottom center of the wall",
+        "last_location": "bottom center of the wall",
+        "size_invariant": "yes",
+        "operation": "changes from unlit white to illuminated warm yellow"
+      },
+      {
+        "id": "lamp_bottom_right",
+        "appearance": "small circular sconce with brass bezel",
+        "first_location": "far bottom right of the wall",
+        "last_location": "far bottom right of the wall",
+        "size_invariant": "yes",
+        "operation": "changes from unlit white to illuminated warm yellow"
+      },
+      {
+        "id": "led_counter",
+        "appearance": "compact black casing with red LED digits",
+        "first_location": "resting on the wooden shelf",
+        "last_location": "resting on the wooden shelf",
+        "size_invariant": "yes",
+        "operation": "digital display changes from '0' to '6'"
+      }
+    ],
+    "last_photo_prompt": "Edit Image1 into the final moment of this same photograph. All six circular wall sconces (three large, three small) remain in their exact original positions on the beige plaster wall, but their frosted glass diffusers are now fully illuminated, emitting a warm yellow glow. The digital LED display on the black electronic counter on the bottom oak shelf now clearly shows the number '6' in bright red digits. The potted ivy plant, the wooden shelf, and the surrounding wall texture remain completely unchanged. No hands or artificial graphic overlays are present in the final frame."
+  },
+  "duration_s": 10,
+  "last": "O-33/00000/calls/last-01/image.png",
+  "last_based_on_first": 1,
+  "frame_gate": {
+    "review": "O-33/00000/calls/pair-01-01",
+    "first_sha256": "28c43ce941fcafd1e76112f612418d5ac90e6b254e3a29985efd6f09c08e0aa8",
+    "last_sha256": "c5485a6f5d934200a5386e88de134b9e3241709aa2bd2e082833429fd712fc78",
+    "size_review": "O-33/00000/calls/size-01-01",
+    "middle_sha256": "ec3d7726d91f676b6136eaa89a24a7cb2826e95849a0bd29b2f52f387ca8b2ff",
+    "triplet_review": "O-33/00000/calls/triplet-01-01-01-review"
+  },
+  "middle_plan": {
+    "midpoint_time_ms": 5000,
+    "source_time_ms": 2000,
+    "checkpoint": "Exactly three different objects have been visibly counted once. Their recorded counted state persists (e.g. 3 lit fixtures); the other 3 remain uncounted. Intermediate display may show 3.",
+    "source_evidence": "At 00:02 in the Blender video, exactly three circles (top, upper left, and middle left) are sequentially stamped with numbers 1, 2, and 3 respectively, and the counter display updates to read 'TOTAL 3'. The remaining three circles are blank.",
+    "before_checkpoint": [
+      "Only the first one or two wall sconces are illuminated.",
+      "The electronic counter displays '1' or '2'.",
+      "The person's hand is touching the top center or upper left sconce."
+    ],
+    "after_checkpoint": [
+      "Four or more wall sconces are illuminated in sequence.",
+      "The electronic counter displays '4', '5', or '6'.",
+      "The hand moves to the lower half of the wall to touch the remaining unlit sconces."
+    ],
+    "static_landmarks": [
+      "beige plaster wall",
+      "wooden shelf",
+      "potted ivy plant"
+    ],
+    "objects": [
+      {
+        "id": "lamp_top",
+        "appearance": "large circular sconce with brass bezel",
+        "first_state": "unlit white diffuser, affixed to top center of wall",
+        "middle_state": "illuminated warm yellow diffuser, affixed to top center of wall",
+        "last_state": "illuminated warm yellow diffuser, affixed to top center of wall",
+        "size_invariant": "yes",
+        "support_at_middle": "securely attached to the wall"
+      },
+      {
+        "id": "lamp_upper_left",
+        "appearance": "large circular sconce with brass bezel",
+        "first_state": "unlit white diffuser, affixed to upper left of wall",
+        "middle_state": "illuminated warm yellow diffuser, affixed to upper left of wall",
+        "last_state": "illuminated warm yellow diffuser, affixed to upper left of wall",
+        "size_invariant": "yes",
+        "support_at_middle": "securely attached to the wall"
+      },
+      {
+        "id": "lamp_mid_left",
+        "appearance": "small circular sconce with brass bezel",
+        "first_state": "unlit white diffuser, affixed to middle left of wall",
+        "middle_state": "illuminated warm yellow diffuser, being touched by a hand, affixed to middle left of wall",
+        "last_state": "illuminated warm yellow diffuser, affixed to middle left of wall",
+        "size_invariant": "yes",
+        "support_at_middle": "securely attached to the wall"
+      },
+      {
+        "id": "lamp_bottom_left",
+        "appearance": "large circular sconce with brass bezel",
+        "first_state": "unlit white diffuser, affixed to bottom left of wall",
+        "middle_state": "unlit white diffuser, affixed to bottom left of wall",
+        "last_state": "illuminated warm yellow diffuser, affixed to bottom left of wall",
+        "size_invariant": "yes",
+        "support_at_middle": "securely attached to the wall"
+      },
+      {
+        "id": "lamp_bottom_mid",
+        "appearance": "large circular sconce with brass bezel",
+        "first_state": "unlit white diffuser, affixed to bottom center of wall",
+        "middle_state": "unlit white diffuser, affixed to bottom center of wall",
+        "last_state": "illuminated warm yellow diffuser, affixed to bottom center of wall",
+        "size_invariant": "yes",
+        "support_at_middle": "securely attached to the wall"
+      },
+      {
+        "id": "lamp_bottom_right",
+        "appearance": "small circular sconce with brass bezel",
+        "first_state": "unlit white diffuser, affixed to far bottom right of wall",
+        "middle_state": "unlit white diffuser, affixed to far bottom right of wall",
+        "last_state": "illuminated warm yellow diffuser, affixed to far bottom right of wall",
+        "size_invariant": "yes",
+        "support_at_middle": "securely attached to the wall"
+      },
+      {
+        "id": "led_counter",
+        "appearance": "compact black casing with red LED digits",
+        "first_state": "display reads '0', resting on shelf",
+        "middle_state": "display reads '3', resting on shelf",
+        "last_state": "display reads '6', resting on shelf",
+        "size_invariant": "yes",
+        "support_at_middle": "resting on the wooden shelf"
+      }
+    ],
+    "middle_photo_prompt": "Edit Image1 into an intermediate moment of the same continuous photographic scene. A person's hand is visible extending into the frame, lightly touching the frosted glass of the small middle-left circular wall sconce. The top-center large sconce, the upper-left large sconce, and this middle-left small sconce are now fully illuminated, emitting a warm yellow glow. The three lower sconces (bottom-left large, bottom-center large, and bottom-right small) remain in their original unlit white state. On the wooden shelf below, the bright red digital LED display on the black electronic counter has updated to show the digit '3'. The potted ivy plant, the wooden shelf, and the beige plaster wall remain completely unchanged. All six sconces maintain their exact original sizes and positions on the wall."
+  },
+  "middle_feedback": "",
+  "middle": "O-33/00000/calls/middle-01/image.png",
+  "held_stage": "independent_frame_review",
+  "reason": "Runner error; inspect runner.log"
+}

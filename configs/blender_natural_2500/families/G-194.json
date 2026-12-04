@@ -1,0 +1,495 @@
+{
+  "family": "G-194",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g194_seal",
+      "title": "Hydraulic seal fitting",
+      "subject_category": "elastomer O-rings",
+      "environment": "gasket_inspection",
+      "task_fit": "Bring two intact annular objects into concentric alignment while preserving their different radii. This sibling uses elastomer O-rings. Required source relation: Translate two same-coloured circle outlines of different radii, each starting off-centre and crossing the other, along straight lines to the centre of the frame so they end concentric, keeping both radii and the shared colour unchanged.",
+      "object_details": [
+        "Round dense rubber section",
+        "Continuous smooth inner bore",
+        "Restrained compression sheen",
+        "No seam gap or free-ended cord interpretation",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "parts_tray",
+        "gloves",
+        "manual"
+      ],
+      "protected_state": [
+        "Translate two same-coloured circle outlines of different radii, each starting off-centre and crossing the other, along straight lines to the centre of the frame so they end concentric, keeping both radii and the shared colour unchanged.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Near-white [252,252,252] canvas, no static structure, no marks. Frames 0-5 static with the two rings overlapping; frames 5-34 both rings glide simultaneously in straight lines at the same constant speed, each covering ~150 px from its own start centre to the frame centre (512,512), their outlines crossing and then separating; frames 34-39 static, concentric. Radii, stroke width and colour never change; nothing appears, vanishes, rotates or recolours. 40 frames, 10 fps, 1024x1024."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap.",
+        "Holes, tangencies and overlapping rings are the task. Do not replace solid source discs with hollow rings, fill source holes, or let thick 3D rims change the predicate."
+      ],
+      "element_map": [
+        {
+          "element": "e_ring_outer",
+          "actor": "proc:o_ring",
+          "role": "solid",
+          "details": [
+            "Source element: larger thin circle outline, ~8 px stroke, radius 297-407 px (00000 331, 00001 376, 00002 311, 00003 297, 00004 407); colour varies by sample: magenta [252,99,251] in 00000/00003, lemon yellow [252,254,98] in 00001/00004, blue [99,99,252] in 00002; starts ~150 px from the frame centre, clipped by the top edge in 00001 and the bottom edge in 00004 at birth",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Round dense rubber section",
+            "Continuous smooth inner bore"
+          ]
+        },
+        {
+          "element": "e_ring_inner",
+          "actor": "proc:o_ring",
+          "role": "solid",
+          "details": [
+            "Source element: smaller thin circle outline, same ~8 px stroke and SAME colour as the larger ring in every sample, radius 142-232 px (00000 194, 00001 227, 00002 232, 00003 205, 00004 142); starts ~150 px from the frame centre in a different direction and intersects the larger ring's outline at birth in all five samples",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Round dense rubber section",
+            "Continuous smooth inner bore"
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "exercise hoops",
+          "environment": "sports_equipment"
+        },
+        {
+          "index": 2,
+          "category": "glass annular inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "insulated cable loops",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "ring pastries",
+          "environment": "pastry"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-194.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "two_circle_fit: fit two circles per frame on the single-colour stroke mask (RANSAC/Hough), radii held constant per ring",
+          "bind_by_radius: larger fitted circle -> e_ring_outer, smaller -> e_ring_inner, colour-agnostic (colour differs per sample, identical within a sample)",
+          "frame_edge_completion: rebuild the full circle for a ring clipped by the frame edge at birth (00001 top, 00004 bottom)",
+          "per_frame_centre_track: centre (cx, cy) per ring per frame; hold f0-f5, linear glide f5-f34, hold f34-f39"
+        ],
+        "notes": "Generic colour+connectivity recovery fails here: both rings share one colour and intersect at birth in all five samples, so they form ONE connected component that only splits mid-clip, and colour distance cannot tell them apart. Measured on first/final frames: radii (outer/inner) 00000 331/194, 00001 376/227, 00002 311/232, 00003 297/205, 00004 407/142 px; stroke ~8 px; every start centre lies 149-151 px from (512,512); all final centres at (512,512). The rings are rotationally symmetric, so no angle track is needed."
+      },
+      "requires_recovery": [
+        "two_circle_fit: fit two circles per frame on the single-colour stroke mask (RANSAC/Hough), radii held constant per ring",
+        "bind_by_radius: larger fitted circle -> e_ring_outer, smaller -> e_ring_inner, colour-agnostic (colour differs per sample, identical within a sample)",
+        "frame_edge_completion: rebuild the full circle for a ring clipped by the frame edge at birth (00001 top, 00004 bottom)",
+        "per_frame_centre_track: centre (cx, cy) per ring per frame; hold f0-f5, linear glide f5-f34, hold f34-f39"
+      ]
+    },
+    {
+      "index": 1,
+      "key": "g194_hoop",
+      "title": "Gym hoop alignment drill",
+      "subject_category": "exercise hoops",
+      "environment": "sports_equipment",
+      "task_fit": "Bring two intact annular objects into concentric alignment while preserving their different radii. This sibling uses exercise hoops. Required source relation: Translate two same-coloured circle outlines of different radii, each starting off-centre and crossing the other, along straight lines to the centre of the frame so they end concentric, keeping both radii and the shared colour unchanged.",
+      "object_details": [
+        "Round tubular section",
+        "A contained join seam",
+        "Satin coloured polymer",
+        "Real tube thickness with unchanged outer and inner radii",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "sports_ball",
+        "basket",
+        "towel",
+        "bench"
+      ],
+      "protected_state": [
+        "Translate two same-coloured circle outlines of different radii, each starting off-centre and crossing the other, along straight lines to the centre of the frame so they end concentric, keeping both radii and the shared colour unchanged.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Near-white [252,252,252] canvas, no static structure, no marks. Frames 0-5 static with the two rings overlapping; frames 5-34 both rings glide simultaneously in straight lines at the same constant speed, each covering ~150 px from its own start centre to the frame centre (512,512), their outlines crossing and then separating; frames 34-39 static, concentric. Radii, stroke width and colour never change; nothing appears, vanishes, rotates or recolours. 40 frames, 10 fps, 1024x1024."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap.",
+        "Holes, tangencies and overlapping rings are the task. Do not replace solid source discs with hollow rings, fill source holes, or let thick 3D rims change the predicate."
+      ],
+      "element_map": [
+        {
+          "element": "e_ring_outer",
+          "actor": "proc:hoop",
+          "role": "solid",
+          "details": [
+            "Source element: larger thin circle outline, ~8 px stroke, radius 297-407 px (00000 331, 00001 376, 00002 311, 00003 297, 00004 407); colour varies by sample: magenta [252,99,251] in 00000/00003, lemon yellow [252,254,98] in 00001/00004, blue [99,99,252] in 00002; starts ~150 px from the frame centre, clipped by the top edge in 00001 and the bottom edge in 00004 at birth",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Round tubular section",
+            "A contained join seam"
+          ]
+        },
+        {
+          "element": "e_ring_inner",
+          "actor": "proc:hoop",
+          "role": "solid",
+          "details": [
+            "Source element: smaller thin circle outline, same ~8 px stroke and SAME colour as the larger ring in every sample, radius 142-232 px (00000 194, 00001 227, 00002 232, 00003 205, 00004 142); starts ~150 px from the frame centre in a different direction and intersects the larger ring's outline at birth in all five samples",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Round tubular section",
+            "A contained join seam"
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "elastomer O-rings",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 2,
+          "category": "glass annular inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "insulated cable loops",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "ring pastries",
+          "environment": "pastry"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-194.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "two_circle_fit: fit two circles per frame on the single-colour stroke mask (RANSAC/Hough), radii held constant per ring",
+          "bind_by_radius: larger fitted circle -> e_ring_outer, smaller -> e_ring_inner, colour-agnostic (colour differs per sample, identical within a sample)",
+          "frame_edge_completion: rebuild the full circle for a ring clipped by the frame edge at birth (00001 top, 00004 bottom)",
+          "per_frame_centre_track: centre (cx, cy) per ring per frame; hold f0-f5, linear glide f5-f34, hold f34-f39"
+        ],
+        "notes": "Generic colour+connectivity recovery fails here: both rings share one colour and intersect at birth in all five samples, so they form ONE connected component that only splits mid-clip, and colour distance cannot tell them apart. Measured on first/final frames: radii (outer/inner) 00000 331/194, 00001 376/227, 00002 311/232, 00003 297/205, 00004 407/142 px; stroke ~8 px; every start centre lies 149-151 px from (512,512); all final centres at (512,512). The rings are rotationally symmetric, so no angle track is needed."
+      },
+      "requires_recovery": [
+        "two_circle_fit: fit two circles per frame on the single-colour stroke mask (RANSAC/Hough), radii held constant per ring",
+        "bind_by_radius: larger fitted circle -> e_ring_outer, smaller -> e_ring_inner, colour-agnostic (colour differs per sample, identical within a sample)",
+        "frame_edge_completion: rebuild the full circle for a ring clipped by the frame edge at birth (00001 top, 00004 bottom)",
+        "per_frame_centre_track: centre (cx, cy) per ring per frame; hold f0-f5, linear glide f5-f34, hold f34-f39"
+      ]
+    },
+    {
+      "index": 2,
+      "key": "g194_glass_ring",
+      "title": "Circular glass-inlay alignment",
+      "subject_category": "glass annular inlays",
+      "environment": "stained_glass",
+      "task_fit": "Bring two intact annular objects into concentric alignment while preserving their different radii. This sibling uses glass annular inlays. Required source relation: Translate two same-coloured circle outlines of different radii, each starting off-centre and crossing the other, along straight lines to the centre of the frame so they end concentric, keeping both radii and the shared colour unchanged.",
+      "object_details": [
+        "Real annular glass section",
+        "Narrow copper foil on both boundaries",
+        "A lightly tinted body",
+        "No false glass fill across the source aperture",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Translate two same-coloured circle outlines of different radii, each starting off-centre and crossing the other, along straight lines to the centre of the frame so they end concentric, keeping both radii and the shared colour unchanged.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Near-white [252,252,252] canvas, no static structure, no marks. Frames 0-5 static with the two rings overlapping; frames 5-34 both rings glide simultaneously in straight lines at the same constant speed, each covering ~150 px from its own start centre to the frame centre (512,512), their outlines crossing and then separating; frames 34-39 static, concentric. Radii, stroke width and colour never change; nothing appears, vanishes, rotates or recolours. 40 frames, 10 fps, 1024x1024."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap.",
+        "Holes, tangencies and overlapping rings are the task. Do not replace solid source discs with hollow rings, fill source holes, or let thick 3D rims change the predicate."
+      ],
+      "element_map": [
+        {
+          "element": "e_ring_outer",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: larger thin circle outline, ~8 px stroke, radius 297-407 px (00000 331, 00001 376, 00002 311, 00003 297, 00004 407); colour varies by sample: magenta [252,99,251] in 00000/00003, lemon yellow [252,254,98] in 00001/00004, blue [99,99,252] in 00002; starts ~150 px from the frame centre, clipped by the top edge in 00001 and the bottom edge in 00004 at birth",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Real annular glass section",
+            "Narrow copper foil on both boundaries"
+          ]
+        },
+        {
+          "element": "e_ring_inner",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: smaller thin circle outline, same ~8 px stroke and SAME colour as the larger ring in every sample, radius 142-232 px (00000 194, 00001 227, 00002 232, 00003 205, 00004 142); starts ~150 px from the frame centre in a different direction and intersects the larger ring's outline at birth in all five samples",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Real annular glass section",
+            "Narrow copper foil on both boundaries"
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "elastomer O-rings",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "exercise hoops",
+          "environment": "sports_equipment"
+        },
+        {
+          "index": 3,
+          "category": "insulated cable loops",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "ring pastries",
+          "environment": "pastry"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-194.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "two_circle_fit: fit two circles per frame on the single-colour stroke mask (RANSAC/Hough), radii held constant per ring",
+          "bind_by_radius: larger fitted circle -> e_ring_outer, smaller -> e_ring_inner, colour-agnostic (colour differs per sample, identical within a sample)",
+          "frame_edge_completion: rebuild the full circle for a ring clipped by the frame edge at birth (00001 top, 00004 bottom)",
+          "per_frame_centre_track: centre (cx, cy) per ring per frame; hold f0-f5, linear glide f5-f34, hold f34-f39"
+        ],
+        "notes": "Generic colour+connectivity recovery fails here: both rings share one colour and intersect at birth in all five samples, so they form ONE connected component that only splits mid-clip, and colour distance cannot tell them apart. Measured on first/final frames: radii (outer/inner) 00000 331/194, 00001 376/227, 00002 311/232, 00003 297/205, 00004 407/142 px; stroke ~8 px; every start centre lies 149-151 px from (512,512); all final centres at (512,512). The rings are rotationally symmetric, so no angle track is needed."
+      },
+      "requires_recovery": [
+        "two_circle_fit: fit two circles per frame on the single-colour stroke mask (RANSAC/Hough), radii held constant per ring",
+        "bind_by_radius: larger fitted circle -> e_ring_outer, smaller -> e_ring_inner, colour-agnostic (colour differs per sample, identical within a sample)",
+        "frame_edge_completion: rebuild the full circle for a ring clipped by the frame edge at birth (00001 top, 00004 bottom)",
+        "per_frame_centre_track: centre (cx, cy) per ring per frame; hold f0-f5, linear glide f5-f34, hold f34-f39"
+      ]
+    },
+    {
+      "index": 3,
+      "key": "g194_coil",
+      "title": "Cable-loop assembly check",
+      "subject_category": "insulated cable loops",
+      "environment": "electronics",
+      "task_fit": "Bring two intact annular objects into concentric alignment while preserving their different radii. This sibling uses insulated cable loops. Required source relation: Translate two same-coloured circle outlines of different radii, each starting off-centre and crossing the other, along straight lines to the centre of the frame so they end concentric, keeping both radii and the shared colour unchanged.",
+      "object_details": [
+        "Round insulated jacket",
+        "A contained sleeve joint",
+        "Subtle cable bend shading",
+        "Loop opening remains fully clear and radius matched",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "Translate two same-coloured circle outlines of different radii, each starting off-centre and crossing the other, along straight lines to the centre of the frame so they end concentric, keeping both radii and the shared colour unchanged.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Near-white [252,252,252] canvas, no static structure, no marks. Frames 0-5 static with the two rings overlapping; frames 5-34 both rings glide simultaneously in straight lines at the same constant speed, each covering ~150 px from its own start centre to the frame centre (512,512), their outlines crossing and then separating; frames 34-39 static, concentric. Radii, stroke width and colour never change; nothing appears, vanishes, rotates or recolours. 40 frames, 10 fps, 1024x1024."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap.",
+        "Holes, tangencies and overlapping rings are the task. Do not replace solid source discs with hollow rings, fill source holes, or let thick 3D rims change the predicate."
+      ],
+      "element_map": [
+        {
+          "element": "e_ring_outer",
+          "actor": "proc:hoop",
+          "role": "solid",
+          "details": [
+            "Source element: larger thin circle outline, ~8 px stroke, radius 297-407 px (00000 331, 00001 376, 00002 311, 00003 297, 00004 407); colour varies by sample: magenta [252,99,251] in 00000/00003, lemon yellow [252,254,98] in 00001/00004, blue [99,99,252] in 00002; starts ~150 px from the frame centre, clipped by the top edge in 00001 and the bottom edge in 00004 at birth",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Round insulated jacket",
+            "A contained sleeve joint"
+          ]
+        },
+        {
+          "element": "e_ring_inner",
+          "actor": "proc:hoop",
+          "role": "solid",
+          "details": [
+            "Source element: smaller thin circle outline, same ~8 px stroke and SAME colour as the larger ring in every sample, radius 142-232 px (00000 194, 00001 227, 00002 232, 00003 205, 00004 142); starts ~150 px from the frame centre in a different direction and intersects the larger ring's outline at birth in all five samples",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Round insulated jacket",
+            "A contained sleeve joint"
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "elastomer O-rings",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "exercise hoops",
+          "environment": "sports_equipment"
+        },
+        {
+          "index": 2,
+          "category": "glass annular inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 4,
+          "category": "ring pastries",
+          "environment": "pastry"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-194.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "two_circle_fit: fit two circles per frame on the single-colour stroke mask (RANSAC/Hough), radii held constant per ring",
+          "bind_by_radius: larger fitted circle -> e_ring_outer, smaller -> e_ring_inner, colour-agnostic (colour differs per sample, identical within a sample)",
+          "frame_edge_completion: rebuild the full circle for a ring clipped by the frame edge at birth (00001 top, 00004 bottom)",
+          "per_frame_centre_track: centre (cx, cy) per ring per frame; hold f0-f5, linear glide f5-f34, hold f34-f39"
+        ],
+        "notes": "Generic colour+connectivity recovery fails here: both rings share one colour and intersect at birth in all five samples, so they form ONE connected component that only splits mid-clip, and colour distance cannot tell them apart. Measured on first/final frames: radii (outer/inner) 00000 331/194, 00001 376/227, 00002 311/232, 00003 297/205, 00004 407/142 px; stroke ~8 px; every start centre lies 149-151 px from (512,512); all final centres at (512,512). The rings are rotationally symmetric, so no angle track is needed."
+      },
+      "requires_recovery": [
+        "two_circle_fit: fit two circles per frame on the single-colour stroke mask (RANSAC/Hough), radii held constant per ring",
+        "bind_by_radius: larger fitted circle -> e_ring_outer, smaller -> e_ring_inner, colour-agnostic (colour differs per sample, identical within a sample)",
+        "frame_edge_completion: rebuild the full circle for a ring clipped by the frame edge at birth (00001 top, 00004 bottom)",
+        "per_frame_centre_track: centre (cx, cy) per ring per frame; hold f0-f5, linear glide f5-f34, hold f34-f39"
+      ]
+    },
+    {
+      "index": 4,
+      "key": "g194_donut",
+      "title": "Bakery ring-pastry sorting",
+      "subject_category": "ring pastries",
+      "environment": "pastry",
+      "task_fit": "Bring two intact annular objects into concentric alignment while preserving their different radii. This sibling uses ring pastries. Required source relation: Translate two same-coloured circle outlines of different radii, each starting off-centre and crossing the other, along straight lines to the centre of the frame so they end concentric, keeping both radii and the shared colour unchanged.",
+      "object_details": [
+        "Raised dough body",
+        "Continuous central aperture",
+        "Separate coloured glaze where identity is required",
+        "Light fried or baked texture on the lower edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "rolling_pin",
+        "cutter",
+        "cooling_rack",
+        "ingredient_jar"
+      ],
+      "protected_state": [
+        "Translate two same-coloured circle outlines of different radii, each starting off-centre and crossing the other, along straight lines to the centre of the frame so they end concentric, keeping both radii and the shared colour unchanged.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Near-white [252,252,252] canvas, no static structure, no marks. Frames 0-5 static with the two rings overlapping; frames 5-34 both rings glide simultaneously in straight lines at the same constant speed, each covering ~150 px from its own start centre to the frame centre (512,512), their outlines crossing and then separating; frames 34-39 static, concentric. Radii, stroke width and colour never change; nothing appears, vanishes, rotates or recolours. 40 frames, 10 fps, 1024x1024."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "Maintain rigid identity and full contours through overlaps. Use supported thin layers and valid paint/height order; never shrink or merge same-colour bodies when they overlap.",
+        "Holes, tangencies and overlapping rings are the task. Do not replace solid source discs with hollow rings, fill source holes, or let thick 3D rims change the predicate."
+      ],
+      "element_map": [
+        {
+          "element": "e_ring_outer",
+          "actor": "proc:donut",
+          "role": "solid",
+          "details": [
+            "Source element: larger thin circle outline, ~8 px stroke, radius 297-407 px (00000 331, 00001 376, 00002 311, 00003 297, 00004 407); colour varies by sample: magenta [252,99,251] in 00000/00003, lemon yellow [252,254,98] in 00001/00004, blue [99,99,252] in 00002; starts ~150 px from the frame centre, clipped by the top edge in 00001 and the bottom edge in 00004 at birth",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Raised dough body",
+            "Continuous central aperture"
+          ]
+        },
+        {
+          "element": "e_ring_inner",
+          "actor": "proc:donut",
+          "role": "solid",
+          "details": [
+            "Source element: smaller thin circle outline, same ~8 px stroke and SAME colour as the larger ring in every sample, radius 142-232 px (00000 194, 00001 227, 00002 232, 00003 205, 00004 142); starts ~150 px from the frame centre in a different direction and intersects the larger ring's outline at birth in all five samples",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Raised dough body",
+            "Continuous central aperture"
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "elastomer O-rings",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "exercise hoops",
+          "environment": "sports_equipment"
+        },
+        {
+          "index": 2,
+          "category": "glass annular inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "insulated cable loops",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-194.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "two_circle_fit: fit two circles per frame on the single-colour stroke mask (RANSAC/Hough), radii held constant per ring",
+          "bind_by_radius: larger fitted circle -> e_ring_outer, smaller -> e_ring_inner, colour-agnostic (colour differs per sample, identical within a sample)",
+          "frame_edge_completion: rebuild the full circle for a ring clipped by the frame edge at birth (00001 top, 00004 bottom)",
+          "per_frame_centre_track: centre (cx, cy) per ring per frame; hold f0-f5, linear glide f5-f34, hold f34-f39"
+        ],
+        "notes": "Generic colour+connectivity recovery fails here: both rings share one colour and intersect at birth in all five samples, so they form ONE connected component that only splits mid-clip, and colour distance cannot tell them apart. Measured on first/final frames: radii (outer/inner) 00000 331/194, 00001 376/227, 00002 311/232, 00003 297/205, 00004 407/142 px; stroke ~8 px; every start centre lies 149-151 px from (512,512); all final centres at (512,512). The rings are rotationally symmetric, so no angle track is needed."
+      },
+      "requires_recovery": [
+        "two_circle_fit: fit two circles per frame on the single-colour stroke mask (RANSAC/Hough), radii held constant per ring",
+        "bind_by_radius: larger fitted circle -> e_ring_outer, smaller -> e_ring_inner, colour-agnostic (colour differs per sample, identical within a sample)",
+        "frame_edge_completion: rebuild the full circle for a ring clipped by the frame edge at birth (00001 top, 00004 bottom)",
+        "per_frame_centre_track: centre (cx, cy) per ring per frame; hold f0-f5, linear glide f5-f34, hold f34-f39"
+      ]
+    }
+  ]
+}

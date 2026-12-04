@@ -1,0 +1,99 @@
+{
+  "stage": "hold",
+  "first_n": 3,
+  "middle_n": 1,
+  "last_n": 1,
+  "video_n": 0,
+  "quality_profile": "o37_physical_v1",
+  "updated_at": 1790987782.709363,
+  "first": "O-52/00000/calls/first-03/image.png",
+  "first_feedback": "",
+  "last_feedback": "",
+  "endpoint": {
+    "first_suitable": true,
+    "problems": [],
+    "first_repair": "None",
+    "duration_s": 10,
+    "physical_actions": [
+      "Signal A countdown display decrements from 9 to 0, updating every second.",
+      "Upon reaching 0, Signal A's main red lens turns off and its green lens illuminates; the countdown display goes blank.",
+      "Simultaneously, Signal B's green lens turns off and its red lens illuminates."
+    ],
+    "identity_ledger": [
+      {
+        "id": "traffic_light_a",
+        "appearance": "municipal traffic signal with countdown timer",
+        "first_location": "left side of the intersection",
+        "last_location": "left side of the intersection",
+        "size_invariant": "rigid metal and plastic housing",
+        "operation": "red light deactivates, green light activates; countdown drops 9 to 0 then blanks"
+      },
+      {
+        "id": "traffic_light_b",
+        "appearance": "municipal traffic signal",
+        "first_location": "right side of the intersection",
+        "last_location": "right side of the intersection",
+        "size_invariant": "rigid metal and plastic housing",
+        "operation": "green light deactivates, red light activates"
+      }
+    ],
+    "last_photo_prompt": "Edit Image1 into the final moment of this same photograph. On Traffic Light A (left), turn off the red lens, illuminate the bottom green lens, and make the LED countdown display blank/unlit. On Traffic Light B (right), turn off the bottom green lens and illuminate the top red lens. Keep all rigid hardware, road surfaces, stationary vehicles, buildings, lighting, and shadows perfectly intact and unchanged."
+  },
+  "duration_s": 10,
+  "last": "O-52/00000/calls/last-01/image.png",
+  "last_based_on_first": 3,
+  "frame_gate": {
+    "review": "O-52/00000/calls/pair-03-01",
+    "first_sha256": "d5cd3260f9571a9dd6bc1d22cf9611344b2d9b13eee350bfcdd1aebcc5a53266",
+    "last_sha256": "c6cdca6b740b2e2b5c22f187d4c1ffb206552458b639cb2f923696967e409576",
+    "size_review": "O-52/00000/calls/size-03-01",
+    "middle_sha256": "266e8b9097988bb2b58a88ecce2aae29569be4f30d0d00fb3a32cd2c2002e18b",
+    "triplet_review": "O-52/00000/calls/triplet-03-01-01-review"
+  },
+  "middle_plan": {
+    "midpoint_time_ms": 5000,
+    "source_time_ms": 9000,
+    "checkpoint": "Countdown 4 after progression 9, 8, 7, 6, 5; A is still red and B still green.",
+    "source_evidence": "In Video 1 at 00:09, Traffic Light A's countdown reaches 4. Its red lens is still active, and Traffic Light B remains green.",
+    "before_checkpoint": [
+      "Signal A countdown display decrements through 9, 8, 7, 6, 5.",
+      "Signal A's red light stays illuminated.",
+      "Signal B's green light stays illuminated."
+    ],
+    "after_checkpoint": [
+      "Signal A countdown display decrements through 3, 2, 1, 0.",
+      "Upon reaching 0, Signal A switches from red to green and its display blanks.",
+      "Signal B switches simultaneously from green to red."
+    ],
+    "static_landmarks": [
+      "Road intersection and crosswalk markings",
+      "Surrounding buildings and sidewalks",
+      "Stationary vehicles in the scene"
+    ],
+    "objects": [
+      {
+        "id": "traffic_light_a",
+        "appearance": "municipal traffic signal with countdown timer",
+        "first_state": "red lens illuminated, countdown shows '9'",
+        "middle_state": "red lens illuminated, countdown shows '4'",
+        "last_state": "green lens illuminated, countdown blank",
+        "size_invariant": "rigid metal and plastic housing",
+        "support_at_middle": "mounted rigidly to a pole on the left"
+      },
+      {
+        "id": "traffic_light_b",
+        "appearance": "municipal traffic signal",
+        "first_state": "green lens illuminated",
+        "middle_state": "green lens illuminated",
+        "last_state": "red lens illuminated",
+        "size_invariant": "rigid metal and plastic housing",
+        "support_at_middle": "mounted rigidly to a pole on the right"
+      }
+    ],
+    "middle_photo_prompt": "Edit Image1 into an intermediate moment of the same continuous photographic scene. On Traffic Light A (left), change the red LED countdown display from '9' to '4', while keeping its main top red lens brightly illuminated. Traffic Light B (right) must remain with its bottom green lens illuminated exactly as in Image1. Keep all rigid hardware, road surfaces, stationary vehicles, buildings, lighting, and shadows perfectly intact and unchanged."
+  },
+  "middle_feedback": "",
+  "middle": "O-52/00000/calls/middle-01/image.png",
+  "held_stage": "independent_frame_review",
+  "reason": "Runner error; inspect runner.log"
+}

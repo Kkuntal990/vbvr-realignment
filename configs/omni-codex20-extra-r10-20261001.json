@@ -1,0 +1,304 @@
+{
+  "run": "codex20-extra-r10-20261001",
+  "owner": "codex",
+  "created_at": "2026-10-02T00:37:40.439043+00:00",
+  "output": "outputs/omni-photoreal/runs/codex20-extra-r10-20261001",
+  "method": "round10_first_last_planned",
+  "models": {
+    "image": "gemini-3-pro-image",
+    "planner": "gemini-3.1-pro-preview",
+    "reviewer": "gemini-3.1-pro-preview",
+    "video": "gemini-omni-1.1-flash"
+  },
+  "families": [
+    "G-39",
+    "O-38",
+    "G-147",
+    "O-23",
+    "G-134",
+    "O-52",
+    "G-138",
+    "O-56",
+    "G-160",
+    "O-58",
+    "G-168",
+    "O-65",
+    "G-206",
+    "O-54",
+    "G-219",
+    "O-22",
+    "G-222",
+    "O-33",
+    "G-54",
+    "O-30"
+  ],
+  "samples_per_family": 1,
+  "selection_note": "One sample per new family initially; additional sample quantity was asked but no answer received. 20 disjoint families covering varied physical operations and themes.",
+  "excluded_claude_families": [
+    "G-8",
+    "G-25",
+    "G-194",
+    "G-273",
+    "O-2",
+    "O-6",
+    "O-16",
+    "O-18",
+    "O-19",
+    "O-21",
+    "O-24",
+    "O-31",
+    "O-32",
+    "O-44",
+    "O-46",
+    "O-47",
+    "O-49",
+    "O-53",
+    "O-62",
+    "O-75"
+  ],
+  "exclusion_evidence": {
+    "claude_run": "real20-r11",
+    "claude_families_from_actual_directories": [
+      "G-194",
+      "G-25",
+      "G-273",
+      "G-8",
+      "O-16",
+      "O-18",
+      "O-19",
+      "O-2",
+      "O-21",
+      "O-24",
+      "O-31",
+      "O-32",
+      "O-44",
+      "O-46",
+      "O-47",
+      "O-49",
+      "O-53",
+      "O-6",
+      "O-62",
+      "O-75"
+    ],
+    "current_manifest": "configs/omni-codex20-r10-last-20260930.json",
+    "checked_at": "2026-10-02T00:37:40.439199+00:00"
+  },
+  "excluded_prior_families": [
+    "G-5",
+    "O-27",
+    "O-36",
+    "O-64",
+    "G-24"
+  ],
+  "policy": {
+    "first_image_max": 3,
+    "last_image_max": 5,
+    "video_attempt_max": 3,
+    "video_accept_score": 4,
+    "extra_end_state_paragraph": false,
+    "previous_turn_only_after_video_review": true,
+    "review_first_and_last_before_omni": true,
+    "retain_all_attempts": true,
+    "transport_retry_delays_s": [
+      60,
+      180,
+      600
+    ],
+    "provider_failure_pause_s": [
+      900,
+      1800,
+      3600
+    ],
+    "max_concurrent_paid_calls": 3,
+    "unknown_outcome": "hold; do not automatically resend",
+    "scheduling": "One sample per family per pass, three workers; shared cooldown after transient provider errors",
+    "quality_profile": "o37_physical_v1",
+    "disk_reserve_bytes": 1073741824
+  },
+  "items": [
+    {
+      "family": "G-39",
+      "sample": "00000",
+      "key": "G-39/00000",
+      "directory": "G-39/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-38",
+      "sample": "00000",
+      "key": "O-38/00000",
+      "directory": "O-38/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-147",
+      "sample": "00000",
+      "key": "G-147/00000",
+      "directory": "G-147/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-23",
+      "sample": "00000",
+      "key": "O-23/00000",
+      "directory": "O-23/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-134",
+      "sample": "00000",
+      "key": "G-134/00000",
+      "directory": "G-134/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-52",
+      "sample": "00000",
+      "key": "O-52/00000",
+      "directory": "O-52/00000",
+      "duration_s": 10
+    },
+    {
+      "family": "G-138",
+      "sample": "00000",
+      "key": "G-138/00000",
+      "directory": "G-138/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-56",
+      "sample": "00000",
+      "key": "O-56/00000",
+      "directory": "O-56/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-160",
+      "sample": "00000",
+      "key": "G-160/00000",
+      "directory": "G-160/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-58",
+      "sample": "00000",
+      "key": "O-58/00000",
+      "directory": "O-58/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-168",
+      "sample": "00000",
+      "key": "G-168/00000",
+      "directory": "G-168/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-65",
+      "sample": "00000",
+      "key": "O-65/00000",
+      "directory": "O-65/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-206",
+      "sample": "00000",
+      "key": "G-206/00000",
+      "directory": "G-206/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-54",
+      "sample": "00000",
+      "key": "O-54/00000",
+      "directory": "O-54/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-219",
+      "sample": "00000",
+      "key": "G-219/00000",
+      "directory": "G-219/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-22",
+      "sample": "00000",
+      "key": "O-22/00000",
+      "directory": "O-22/00000",
+      "duration_s": 10
+    },
+    {
+      "family": "G-222",
+      "sample": "00000",
+      "key": "G-222/00000",
+      "directory": "G-222/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-33",
+      "sample": "00000",
+      "key": "O-33/00000",
+      "directory": "O-33/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "G-54",
+      "sample": "00000",
+      "key": "G-54/00000",
+      "directory": "G-54/00000",
+      "duration_s": 5
+    },
+    {
+      "family": "O-30",
+      "sample": "00000",
+      "key": "O-30/00000",
+      "directory": "O-30/00000",
+      "duration_s": 5
+    }
+  ],
+  "comparison_note": "Different families: a quality comparison, not a controlled model ranking. Use identical review criteria and report failures and frame-gate exclusions.",
+  "excluded_current_families": [
+    "G-3",
+    "G-9",
+    "G-13",
+    "G-15",
+    "G-21",
+    "G-31",
+    "G-47",
+    "G-51",
+    "G-131",
+    "G-174",
+    "O-5",
+    "O-15",
+    "O-25",
+    "O-34",
+    "O-37",
+    "O-43",
+    "O-45",
+    "O-59",
+    "O-60",
+    "O-85"
+  ],
+  "quality_references": {
+    "first": {
+      "path": "provenance/reference/approved-first.png",
+      "sha256": "ebba8d17604eeb63aa90360cc3f0fdfd9fd762a69c3050a01c537d658d5a27ed",
+      "source": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/omni-photoreal/runs/codex20-r10-last-20260930/O-37/00001/calls/first-02/image.png"
+    },
+    "video": {
+      "path": "provenance/reference/approved-video.mp4",
+      "sha256": "226c59c30b651d9fd134bcc12bbe2391eece9fef9aab19ccdef182628dde4ad2",
+      "source": "/Users/kuntalkokate/svcl-projects/vbvr-realignment/outputs/omni-photoreal/runs/codex20-r10-last-20260930/O-37/00001/calls/video-01/video.mp4"
+    }
+  },
+  "family_guidance": {
+    "G-39": "Replace the digital crossfade box with a real green physical frame moved by hand from the left soap to the right soap. Both soaps stay fixed.",
+    "O-38": "Nine green sweets stay fixed. Remove the six minority-color sweets with visible physical grasp and exit, never fade objects or shadows. Plan a feasible manipulation sequence in10s.",
+    "O-22": "Replace freight-yard crane theme with hand-scale everyday stackable objects in a detailed real workspace. Enumerate every legal top-only move to the exact target. No gantry. Do not claim a long sequence is feasible in10s unless each contact/lift/place has sufficient time.",
+    "O-52": "Use10 seconds. Show each countdown digit9,8,7,6,5,4,3,2,1,0 at approximately one-second intervals, then the correct signal switch. No long intro. Omit task-unnecessary moving traffic. Keep both lights and display clearly visible.",
+    "O-30": "Only four incoming books/cartons need insertion; do not move every existing item. Use10s and enough real clearance. Source task explicitly requests final0-based insertion positions; those final answers are allowed, with a physical writing/display mechanism, despite contradictory render extra-cue flag.",
+    "O-54": "Correct Blender defects: initial62%, final80%, activation changes exactly when crossing70%; make the state indicator visible. A tank needs a visible credible inlet/actuator. A real physical fader is also acceptable and closer to abstract slider. Show every necessary task state clearly.",
+    "O-33": "Count each of the six circular wall lamps exactly once using an observable physically real mechanism. The task requires final total6; allow a real final total display but do not expose the answer initially."
+  }
+}

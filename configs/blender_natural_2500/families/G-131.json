@@ -1,0 +1,875 @@
+{
+  "family": "G-131",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g131_pastry",
+      "title": "Pastry cutter quality check",
+      "subject_category": "iced biscuit cutouts",
+      "environment": "pastry",
+      "task_fit": "Choose the next size and colour in a graduated manufacturing sample series. This sibling uses iced biscuit cutouts. Required source relation: Given a top row of three same-shape figures growing in fixed 20 px steps (all blue, or cycling red-green-blue), find the candidate in the bottom row that continues the sequence - same shape class, next size up (81 px), next colour in the cycle - and circle it.",
+      "object_details": [
+        "Distinct baked crumb sidewall",
+        "Thin coloured icing where source hue identifies the piece",
+        "Crisp cutter profile at the protected outline",
+        "A faint browned lower rim and restrained crumb texture",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "rolling_pin",
+        "cutter",
+        "cooling_rack",
+        "ingredient_jar"
+      ],
+      "protected_state": [
+        "Given a top row of three same-shape figures growing in fixed 20 px steps (all blue, or cycling red-green-blue), find the candidate in the bottom row that continues the sequence - same shape class, next size up (81 px), next colour in the cycle - and circle it.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and nothing recolours. Background is near-white (252,252,252); a sequence row of 3 figures sits at y~256 (x 256/512/768, bbox 21/41/61 px) and a candidate row of 3 (x 256/512/768) or 4 (x 204/409/614/819) figures at y~768, sizes 20-81 px, all static for the 60 frames (30 fps, 1024x1024). At frame ~5 a red (252,12,12) ring with a constant ~7 px stroke appears at the centre of the correct candidate and its outer radius grows ~2.5 px/frame to ~60 px (121 px diameter) at frame 29, drawn over the candidate (it sweeps across the blue answers in 00000/00002/00003 and crosses their outer corners at full size); it then holds unchanged to frame 59. When the circled candidate is itself red (00001 disc, 00004 triangle) the growing ring is invisible until it clears the shape and then touches it. Answers: 00000 blue square at x256, 00001 red disc at x614, 00002 blue disc at x614, 00003 blue triangle at x512, 00004 red triangle at x768."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled axis-aligned square (sequence item or candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_square_red",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: red filled square (candidate distractor)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_disc_blue",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_disc_red",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: red filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_disc_green",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: green filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_triangle_blue",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled apex-up isosceles triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_triangle_red",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: red filled apex-up triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_triangle_green",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: green filled apex-up triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Distinct baked crumb sidewall",
+            "Thin coloured icing where source hue identifies the piece"
+          ]
+        },
+        {
+          "element": "e_answer_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red outline circle (~7 px stroke, final outer diameter 121 px) centred on the correct candidate; grows from a point, drawn over the shapes",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 2,
+          "category": "fired tile samples",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 3,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-131.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "amodal_static_shapes_from_first_frame",
+          "parametric_ring_track_fit",
+          "same_hue_layer_separation",
+          "paint_order_ring_over_shapes",
+          "shape_class_square_disc_triangle"
+        ],
+        "notes": "Generic 'pixels identical in every frame' static layers fail here: the growing ring passes over the blue answer's interior (pixels go blue->red->blue) and permanently covers its corners, so that candidate would come out as a morphing blue track with a moving ring-shaped hole and a clipped polygon. Take static shapes from frame 0 connected components (all figures are static; verify against the last frame outside the ring annulus) and keep them whole. Fit the ring as one parametric circle track: centre = centroid of the circled candidate, outer radius r(f) linear from ~0 at f~5 to ~60 px at f=29 then constant, stroke ~7 px, using red pixels that are not in the frame-0 red shapes; extrapolate r(f) through frames where it is hidden inside a same-red shape (00001 until ~f20, 00004 during growth) so presence starts at f~5 in every sample, and separate the ring from the red answer it touches in the final frames of 00004 (single 5,825 px component = ring 2,596 + triangle 3,241 - overlap). Paint order: ring above shapes. Merge the faint anti-alias/codec tints (228,228,252), (252,252,228), (228,252,252), (12,36,36) into the nearest shape or background. Row assignment (sequence y<512, candidates y>512) is metadata only; binding is by colour + shape class."
+      },
+      "requires_recovery": [
+        "amodal_static_shapes_from_first_frame",
+        "parametric_ring_track_fit",
+        "same_hue_layer_separation",
+        "paint_order_ring_over_shapes",
+        "shape_class_square_disc_triangle"
+      ]
+    },
+    {
+      "index": 1,
+      "key": "g131_gasket",
+      "title": "Pump-seal inspection bench",
+      "subject_category": "die-cut industrial seals",
+      "environment": "gasket_inspection",
+      "task_fit": "Choose the next size and colour in a graduated manufacturing sample series. This sibling uses die-cut industrial seals. Required source relation: Given a top row of three same-shape figures growing in fixed 20 px steps (all blue, or cycling red-green-blue), find the candidate in the bottom row that continues the sequence - same shape class, next size up (81 px), next colour in the cycle - and circle it.",
+      "object_details": [
+        "Dense matte elastomer cut face",
+        "Fine parallel cutter striations on the sidewall",
+        "Shallow compression polish around the existing perimeter",
+        "No added hole or locating tab that changes the source topology",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "parts_tray",
+        "gloves",
+        "manual"
+      ],
+      "protected_state": [
+        "Given a top row of three same-shape figures growing in fixed 20 px steps (all blue, or cycling red-green-blue), find the candidate in the bottom row that continues the sequence - same shape class, next size up (81 px), next colour in the cycle - and circle it.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and nothing recolours. Background is near-white (252,252,252); a sequence row of 3 figures sits at y~256 (x 256/512/768, bbox 21/41/61 px) and a candidate row of 3 (x 256/512/768) or 4 (x 204/409/614/819) figures at y~768, sizes 20-81 px, all static for the 60 frames (30 fps, 1024x1024). At frame ~5 a red (252,12,12) ring with a constant ~7 px stroke appears at the centre of the correct candidate and its outer radius grows ~2.5 px/frame to ~60 px (121 px diameter) at frame 29, drawn over the candidate (it sweeps across the blue answers in 00000/00002/00003 and crosses their outer corners at full size); it then holds unchanged to frame 59. When the circled candidate is itself red (00001 disc, 00004 triangle) the growing ring is invisible until it clears the shape and then touches it. Answers: 00000 blue square at x256, 00001 red disc at x614, 00002 blue disc at x614, 00003 blue triangle at x512, 00004 red triangle at x768."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled axis-aligned square (sequence item or candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_square_red",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: red filled square (candidate distractor)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_blue",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_red",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: red filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_green",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: green filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_blue",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled apex-up isosceles triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_red",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: red filled apex-up triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_green",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: green filled apex-up triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Dense matte elastomer cut face",
+            "Fine parallel cutter striations on the sidewall"
+          ]
+        },
+        {
+          "element": "e_answer_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red outline circle (~7 px stroke, final outer diameter 121 px) centred on the correct candidate; grows from a point, drawn over the shapes",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 2,
+          "category": "fired tile samples",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 3,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-131.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "amodal_static_shapes_from_first_frame",
+          "parametric_ring_track_fit",
+          "same_hue_layer_separation",
+          "paint_order_ring_over_shapes",
+          "shape_class_square_disc_triangle"
+        ],
+        "notes": "Generic 'pixels identical in every frame' static layers fail here: the growing ring passes over the blue answer's interior (pixels go blue->red->blue) and permanently covers its corners, so that candidate would come out as a morphing blue track with a moving ring-shaped hole and a clipped polygon. Take static shapes from frame 0 connected components (all figures are static; verify against the last frame outside the ring annulus) and keep them whole. Fit the ring as one parametric circle track: centre = centroid of the circled candidate, outer radius r(f) linear from ~0 at f~5 to ~60 px at f=29 then constant, stroke ~7 px, using red pixels that are not in the frame-0 red shapes; extrapolate r(f) through frames where it is hidden inside a same-red shape (00001 until ~f20, 00004 during growth) so presence starts at f~5 in every sample, and separate the ring from the red answer it touches in the final frames of 00004 (single 5,825 px component = ring 2,596 + triangle 3,241 - overlap). Paint order: ring above shapes. Merge the faint anti-alias/codec tints (228,228,252), (252,252,228), (228,252,252), (12,36,36) into the nearest shape or background. Row assignment (sequence y<512, candidates y>512) is metadata only; binding is by colour + shape class."
+      },
+      "requires_recovery": [
+        "amodal_static_shapes_from_first_frame",
+        "parametric_ring_track_fit",
+        "same_hue_layer_separation",
+        "paint_order_ring_over_shapes",
+        "shape_class_square_disc_triangle"
+      ]
+    },
+    {
+      "index": 2,
+      "key": "g131_tile",
+      "title": "Tile-shop sample layout",
+      "subject_category": "fired tile samples",
+      "environment": "ceramic_workshop",
+      "task_fit": "Choose the next size and colour in a graduated manufacturing sample series. This sibling uses fired tile samples. Required source relation: Given a top row of three same-shape figures growing in fixed 20 px steps (all blue, or cycling red-green-blue), find the candidate in the bottom row that continues the sequence - same shape class, next size up (81 px), next colour in the cycle - and circle it.",
+      "object_details": [
+        "Separate vitreous glaze and porous clay body",
+        "Glaze-free contact edge",
+        "Fine moulding lines on the sidewall",
+        "Crisp top boundaries protected from decorative chipping",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "tile_stack",
+        "sponge",
+        "glaze_jar",
+        "bucket"
+      ],
+      "protected_state": [
+        "Given a top row of three same-shape figures growing in fixed 20 px steps (all blue, or cycling red-green-blue), find the candidate in the bottom row that continues the sequence - same shape class, next size up (81 px), next colour in the cycle - and circle it.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and nothing recolours. Background is near-white (252,252,252); a sequence row of 3 figures sits at y~256 (x 256/512/768, bbox 21/41/61 px) and a candidate row of 3 (x 256/512/768) or 4 (x 204/409/614/819) figures at y~768, sizes 20-81 px, all static for the 60 frames (30 fps, 1024x1024). At frame ~5 a red (252,12,12) ring with a constant ~7 px stroke appears at the centre of the correct candidate and its outer radius grows ~2.5 px/frame to ~60 px (121 px diameter) at frame 29, drawn over the candidate (it sweeps across the blue answers in 00000/00002/00003 and crosses their outer corners at full size); it then holds unchanged to frame 59. When the circled candidate is itself red (00001 disc, 00004 triangle) the growing ring is invisible until it clears the shape and then touches it. Answers: 00000 blue square at x256, 00001 red disc at x614, 00002 blue disc at x614, 00003 blue triangle at x512, 00004 red triangle at x768."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled axis-aligned square (sequence item or candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate vitreous glaze and porous clay body",
+            "Glaze-free contact edge"
+          ]
+        },
+        {
+          "element": "e_square_red",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: red filled square (candidate distractor)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate vitreous glaze and porous clay body",
+            "Glaze-free contact edge"
+          ]
+        },
+        {
+          "element": "e_disc_blue",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate vitreous glaze and porous clay body",
+            "Glaze-free contact edge"
+          ]
+        },
+        {
+          "element": "e_disc_red",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: red filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate vitreous glaze and porous clay body",
+            "Glaze-free contact edge"
+          ]
+        },
+        {
+          "element": "e_disc_green",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: green filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate vitreous glaze and porous clay body",
+            "Glaze-free contact edge"
+          ]
+        },
+        {
+          "element": "e_triangle_blue",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled apex-up isosceles triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate vitreous glaze and porous clay body",
+            "Glaze-free contact edge"
+          ]
+        },
+        {
+          "element": "e_triangle_red",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: red filled apex-up triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate vitreous glaze and porous clay body",
+            "Glaze-free contact edge"
+          ]
+        },
+        {
+          "element": "e_triangle_green",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: green filled apex-up triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate vitreous glaze and porous clay body",
+            "Glaze-free contact edge"
+          ]
+        },
+        {
+          "element": "e_answer_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red outline circle (~7 px stroke, final outer diameter 121 px) centred on the correct candidate; grows from a point, drawn over the shapes",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 1,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 3,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-131.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "amodal_static_shapes_from_first_frame",
+          "parametric_ring_track_fit",
+          "same_hue_layer_separation",
+          "paint_order_ring_over_shapes",
+          "shape_class_square_disc_triangle"
+        ],
+        "notes": "Generic 'pixels identical in every frame' static layers fail here: the growing ring passes over the blue answer's interior (pixels go blue->red->blue) and permanently covers its corners, so that candidate would come out as a morphing blue track with a moving ring-shaped hole and a clipped polygon. Take static shapes from frame 0 connected components (all figures are static; verify against the last frame outside the ring annulus) and keep them whole. Fit the ring as one parametric circle track: centre = centroid of the circled candidate, outer radius r(f) linear from ~0 at f~5 to ~60 px at f=29 then constant, stroke ~7 px, using red pixels that are not in the frame-0 red shapes; extrapolate r(f) through frames where it is hidden inside a same-red shape (00001 until ~f20, 00004 during growth) so presence starts at f~5 in every sample, and separate the ring from the red answer it touches in the final frames of 00004 (single 5,825 px component = ring 2,596 + triangle 3,241 - overlap). Paint order: ring above shapes. Merge the faint anti-alias/codec tints (228,228,252), (252,252,228), (228,252,252), (12,36,36) into the nearest shape or background. Row assignment (sequence y<512, candidates y>512) is metadata only; binding is by colour + shape class."
+      },
+      "requires_recovery": [
+        "amodal_static_shapes_from_first_frame",
+        "parametric_ring_track_fit",
+        "same_hue_layer_separation",
+        "paint_order_ring_over_shapes",
+        "shape_class_square_disc_triangle"
+      ]
+    },
+    {
+      "index": 3,
+      "key": "g131_leather",
+      "title": "Bookbinder's leather inlay layout",
+      "subject_category": "leather cover inlays",
+      "environment": "bookshop",
+      "task_fit": "Choose the next size and colour in a graduated manufacturing sample series. This sibling uses leather cover inlays. Required source relation: Given a top row of three same-shape figures growing in fixed 20 px steps (all blue, or cycling red-green-blue), find the candidate in the bottom row that continues the sequence - same shape class, next size up (81 px), next colour in the cycle - and circle it.",
+      "object_details": [
+        "Fine leather grain scaled to the piece",
+        "Burnished cut sidewall",
+        "An inset crease following the original silhouette",
+        "Flat suede underside visible at the contact edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Given a top row of three same-shape figures growing in fixed 20 px steps (all blue, or cycling red-green-blue), find the candidate in the bottom row that continues the sequence - same shape class, next size up (81 px), next colour in the cycle - and circle it.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and nothing recolours. Background is near-white (252,252,252); a sequence row of 3 figures sits at y~256 (x 256/512/768, bbox 21/41/61 px) and a candidate row of 3 (x 256/512/768) or 4 (x 204/409/614/819) figures at y~768, sizes 20-81 px, all static for the 60 frames (30 fps, 1024x1024). At frame ~5 a red (252,12,12) ring with a constant ~7 px stroke appears at the centre of the correct candidate and its outer radius grows ~2.5 px/frame to ~60 px (121 px diameter) at frame 29, drawn over the candidate (it sweeps across the blue answers in 00000/00002/00003 and crosses their outer corners at full size); it then holds unchanged to frame 59. When the circled candidate is itself red (00001 disc, 00004 triangle) the growing ring is invisible until it clears the shape and then touches it. Answers: 00000 blue square at x256, 00001 red disc at x614, 00002 blue disc at x614, 00003 blue triangle at x512, 00004 red triangle at x768."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled axis-aligned square (sequence item or candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_square_red",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: red filled square (candidate distractor)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_blue",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_red",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: red filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_green",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: green filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_blue",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled apex-up isosceles triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_red",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: red filled apex-up triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_green",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: green filled apex-up triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_answer_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red outline circle (~7 px stroke, final outer diameter 121 px) centred on the correct candidate; grows from a point, drawn over the shapes",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 1,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 2,
+          "category": "fired tile samples",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-131.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "amodal_static_shapes_from_first_frame",
+          "parametric_ring_track_fit",
+          "same_hue_layer_separation",
+          "paint_order_ring_over_shapes",
+          "shape_class_square_disc_triangle"
+        ],
+        "notes": "Generic 'pixels identical in every frame' static layers fail here: the growing ring passes over the blue answer's interior (pixels go blue->red->blue) and permanently covers its corners, so that candidate would come out as a morphing blue track with a moving ring-shaped hole and a clipped polygon. Take static shapes from frame 0 connected components (all figures are static; verify against the last frame outside the ring annulus) and keep them whole. Fit the ring as one parametric circle track: centre = centroid of the circled candidate, outer radius r(f) linear from ~0 at f~5 to ~60 px at f=29 then constant, stroke ~7 px, using red pixels that are not in the frame-0 red shapes; extrapolate r(f) through frames where it is hidden inside a same-red shape (00001 until ~f20, 00004 during growth) so presence starts at f~5 in every sample, and separate the ring from the red answer it touches in the final frames of 00004 (single 5,825 px component = ring 2,596 + triangle 3,241 - overlap). Paint order: ring above shapes. Merge the faint anti-alias/codec tints (228,228,252), (252,252,228), (228,252,252), (12,36,36) into the nearest shape or background. Row assignment (sequence y<512, candidates y>512) is metadata only; binding is by colour + shape class."
+      },
+      "requires_recovery": [
+        "amodal_static_shapes_from_first_frame",
+        "parametric_ring_track_fit",
+        "same_hue_layer_separation",
+        "paint_order_ring_over_shapes",
+        "shape_class_square_disc_triangle"
+      ]
+    },
+    {
+      "index": 4,
+      "key": "g131_pcb",
+      "title": "Circuit-board shape inspection",
+      "subject_category": "routed circuit-board coupons",
+      "environment": "electronics",
+      "task_fit": "Choose the next size and colour in a graduated manufacturing sample series. This sibling uses routed circuit-board coupons. Required source relation: Given a top row of three same-shape figures growing in fixed 20 px steps (all blue, or cycling red-green-blue), find the candidate in the bottom row that continues the sequence - same shape class, next size up (81 px), next colour in the cycle - and circle it.",
+      "object_details": [
+        "Coloured soldermask over a fibreglass edge",
+        "Copper rim visible only on the sidewall",
+        "Sparse nonconnecting surface pads away from task marks",
+        "Tiny corner milling finish that preserves all diagnostic vertices",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "Given a top row of three same-shape figures growing in fixed 20 px steps (all blue, or cycling red-green-blue), find the candidate in the bottom row that continues the sequence - same shape class, next size up (81 px), next colour in the cycle - and circle it.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and nothing recolours. Background is near-white (252,252,252); a sequence row of 3 figures sits at y~256 (x 256/512/768, bbox 21/41/61 px) and a candidate row of 3 (x 256/512/768) or 4 (x 204/409/614/819) figures at y~768, sizes 20-81 px, all static for the 60 frames (30 fps, 1024x1024). At frame ~5 a red (252,12,12) ring with a constant ~7 px stroke appears at the centre of the correct candidate and its outer radius grows ~2.5 px/frame to ~60 px (121 px diameter) at frame 29, drawn over the candidate (it sweeps across the blue answers in 00000/00002/00003 and crosses their outer corners at full size); it then holds unchanged to frame 59. When the circled candidate is itself red (00001 disc, 00004 triangle) the growing ring is invisible until it clears the shape and then touches it. Answers: 00000 blue square at x256, 00001 red disc at x614, 00002 blue disc at x614, 00003 blue triangle at x512, 00004 red triangle at x768."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_square_blue",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled axis-aligned square (sequence item or candidate)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_square_red",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: red filled square (candidate distractor)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_blue",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_red",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: red filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_green",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: green filled disc",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_blue",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: blue filled apex-up isosceles triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_red",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: red filled apex-up triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_triangle_green",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: green filled apex-up triangle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_answer_ring",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: red outline circle (~7 px stroke, final outer diameter 121 px) centred on the correct candidate; grows from a point, drawn over the shapes",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "iced biscuit cutouts",
+          "environment": "pastry"
+        },
+        {
+          "index": 1,
+          "category": "die-cut industrial seals",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 2,
+          "category": "fired tile samples",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 3,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-131.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "amodal_static_shapes_from_first_frame",
+          "parametric_ring_track_fit",
+          "same_hue_layer_separation",
+          "paint_order_ring_over_shapes",
+          "shape_class_square_disc_triangle"
+        ],
+        "notes": "Generic 'pixels identical in every frame' static layers fail here: the growing ring passes over the blue answer's interior (pixels go blue->red->blue) and permanently covers its corners, so that candidate would come out as a morphing blue track with a moving ring-shaped hole and a clipped polygon. Take static shapes from frame 0 connected components (all figures are static; verify against the last frame outside the ring annulus) and keep them whole. Fit the ring as one parametric circle track: centre = centroid of the circled candidate, outer radius r(f) linear from ~0 at f~5 to ~60 px at f=29 then constant, stroke ~7 px, using red pixels that are not in the frame-0 red shapes; extrapolate r(f) through frames where it is hidden inside a same-red shape (00001 until ~f20, 00004 during growth) so presence starts at f~5 in every sample, and separate the ring from the red answer it touches in the final frames of 00004 (single 5,825 px component = ring 2,596 + triangle 3,241 - overlap). Paint order: ring above shapes. Merge the faint anti-alias/codec tints (228,228,252), (252,252,228), (228,252,252), (12,36,36) into the nearest shape or background. Row assignment (sequence y<512, candidates y>512) is metadata only; binding is by colour + shape class."
+      },
+      "requires_recovery": [
+        "amodal_static_shapes_from_first_frame",
+        "parametric_ring_track_fit",
+        "same_hue_layer_separation",
+        "paint_order_ring_over_shapes",
+        "shape_class_square_disc_triangle"
+      ]
+    }
+  ]
+}

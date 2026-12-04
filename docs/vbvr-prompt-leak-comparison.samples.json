@@ -1,0 +1,144 @@
+{
+ "report": {
+  "changed": 27719,
+  "changed_by_class": {
+   "Pure_Reasoning": 27719
+  },
+  "clips": 99958,
+  "generators": 100,
+  "generators_changed": 29,
+  "matched": 99958,
+  "total_by_class": {
+   "Instruction_Following": 53000,
+   "Pure_Reasoning": 46958
+  },
+  "unmatched": 0,
+  "written": 99958
+ },
+ "n_common": 99958,
+ "n_changed": 27719,
+ "random10": [
+  {
+   "video": "G-36_multiple_occlusions_horizontal_data-generator/multiple_occlusions_task/multiple_occlusions_00003776/ground_truth.mp4",
+   "generator": "G-36_multiple_occlusions_horizontal_data-generator",
+   "class": "Pure_Reasoning",
+   "changed": true,
+   "orig_prompt": "The scene shows 4 objects arranged horizontally on the right side of the frame, with a dark rectangular mask initially positioned on the left side. Move the mask horizontally to the right in a continuous motion until it leaves the frame. As it moves, the mask passes in front of the objects, temporarily blocking them from view.",
+   "reorg_prompt": "The scene shows 4 stationary objects arranged horizontally on the right side of the frame, with a dark rectangular mask initially positioned on the left side. The mask is released and slides horizontally to the right until it leaves the frame, passing in front of the objects. Determine the resulting scene throughout this motion."
+  },
+  {
+   "video": "G-137_identify_figure_in_overlapping_area_data-generator/identify_figure_in_overlapping_area_task/identify_figure_in_overlapping_area_00004172/ground_truth.mp4",
+   "generator": "G-137_identify_figure_in_overlapping_area_data-generator",
+   "class": "Instruction_Following",
+   "changed": false,
+   "orig_prompt": "The scene shows two translucent shapes that partially overlap: a polygon and a circle. First locate the region covered by both shapes (their intersection), then outline the exact boundary of that overlapping region with a red line. Show the complete outlining process step by step.",
+   "reorg_prompt": "The scene shows two translucent shapes that partially overlap: a polygon and a circle. First locate the region covered by both shapes (their intersection), then outline the exact boundary of that overlapping region with a red line. Show the complete outlining process step by step."
+  },
+  {
+   "video": "G-3_stable_sort_data-generator/stable_sort_task/stable_sort_00005630/ground_truth.mp4",
+   "generator": "G-3_stable_sort_data-generator",
+   "class": "Instruction_Following",
+   "changed": false,
+   "orig_prompt": "The scene contains two types of shapes, each type has three shapes of different sizes arranged randomly. Keep all shapes unchanged in appearance (type, size, and color). Only rearrange their positions: first group the shapes by type, then within each group, sort the shapes from smallest to largest (left to right), and arrange all shapes in a single horizontal line from left to right.",
+   "reorg_prompt": "The scene contains two types of shapes, each type has three shapes of different sizes arranged randomly. Keep all shapes unchanged in appearance (type, size, and color). Only rearrange their positions: first group the shapes by type, then within each group, sort the shapes from smallest to largest (left to right), and arrange all shapes in a single horizontal line from left to right."
+  },
+  {
+   "video": "G-11_handle_object_reappearance_data-generator/handle_object_reappearance_task/handle_object_reappearance_00000594/ground_truth.mp4",
+   "generator": "G-11_handle_object_reappearance_data-generator",
+   "class": "Instruction_Following",
+   "changed": false,
+   "orig_prompt": "There is an object in the center. Move the object up off-screen, then return along the same path to the center.",
+   "reorg_prompt": "There is an object in the center. Move the object up off-screen, then return along the same path to the center."
+  },
+  {
+   "video": "G-9_identify_objects_in_region_data-generator/identify_objects_in_region_task/identify_objects_in_region_00003453/ground_truth.mp4",
+   "generator": "G-9_identify_objects_in_region_data-generator",
+   "class": "Instruction_Following",
+   "changed": false,
+   "orig_prompt": "Outline all trapezoids in the circular region with a green border. Only outline objects within that region.",
+   "reorg_prompt": "Outline all trapezoids in the circular region with a green border. Only outline objects within that region."
+  },
+  {
+   "video": "G-138_spot_unique_non_repeated_color_data-generator/spot_unique_non_repeated_color_task/spot_unique_non_repeated_color_00001268/ground_truth.mp4",
+   "generator": "G-138_spot_unique_non_repeated_color_data-generator",
+   "class": "Instruction_Following",
+   "changed": false,
+   "orig_prompt": "The scene shows 4 geometric shapes with different colors. Exactly one color appears only once, while every other color appears at least twice. First find the shape whose color is unique, then outline that entire shape with a black contour. Do not add any extra marks. Show the complete marking process step by step.",
+   "reorg_prompt": "The scene shows 4 geometric shapes with different colors. Exactly one color appears only once, while every other color appears at least twice. First find the shape whose color is unique, then outline that entire shape with a black contour. Do not add any extra marks. Show the complete marking process step by step."
+  },
+  {
+   "video": "O-24_domino_chain_gap_analysis_data-generator/domino_chain_gap_analysis_task/domino_chain_gap_analysis_00004108/ground_truth.mp4",
+   "generator": "O-24_domino_chain_gap_analysis_data-generator",
+   "class": "Pure_Reasoning",
+   "changed": true,
+   "orig_prompt": "Analyze the domino chain to find which domino is the last to fall. Push the first domino and watch as each domino falls and turns red. The chain will stop when it reaches a gap that is too wide. This gap will be marked \"TOO FAR!\" in red. The last fallen domino will be circled in green as the answer.",
+   "reorg_prompt": "Analyze the domino chain to find which domino is the last to fall. Push the first domino and watch as each domino falls and turns red. The last fallen domino will be circled in green as the answer."
+  },
+  {
+   "video": "O-29_ballcolor_data-generator/ballcolor_task/ballcolor_00009735/ground_truth.mp4",
+   "generator": "O-29_ballcolor_data-generator",
+   "class": "Pure_Reasoning",
+   "changed": true,
+   "orig_prompt": "In the scene, there are 3 ball clusters: red cluster A has 7 balls, and there are other clusters with different numbers of balls. The global TOTAL label shows the sum 15. Control the red cluster A to absorb other clusters. You can only absorb clusters that are smaller than the red cluster. Find the correct sequence to absorb all clusters step by step until all balls become red.",
+   "reorg_prompt": "In the scene, there are 3 ball clusters: red cluster A has 7 balls, and there are other clusters with different numbers of balls. The global TOTAL label shows the sum 15. Control the red cluster A to absorb other clusters. You can only absorb clusters that are smaller than the red cluster. Find the correct sequence to absorb all clusters until all balls become red."
+  },
+  {
+   "video": "G-4_identify_objects_data-generator/identify_objects_task/identify_objects_00002500/ground_truth.mp4",
+   "generator": "G-4_identify_objects_data-generator",
+   "class": "Instruction_Following",
+   "changed": false,
+   "orig_prompt": "The scene contains multiple objects of different shapes and colors arranged randomly. Keep all objects unchanged in their shape, color, size, and position. Identify all rectangles and mark them by adding a thick green outline around each one.",
+   "reorg_prompt": "The scene contains multiple objects of different shapes and colors arranged randomly. Keep all objects unchanged in their shape, color, size, and position. Identify all rectangles and mark them by adding a thick green outline around each one."
+  },
+  {
+   "video": "G-14_grid_color_sequence_data-generator/grid_color_sequence_task/grid_color_sequence_00005595/ground_truth.mp4",
+   "generator": "G-14_grid_color_sequence_data-generator",
+   "class": "Pure_Reasoning",
+   "changed": false,
+   "orig_prompt": "The scene shows a 10x10 grid with a green start point, a red end point, and colored cells (yellow, blue, and orange). A purple circular agent is positioned at the green start point. The agent can move to adjacent cells (up, down, left, right). Starting from the green start point, the agent must visit the colored cells in order (yellow, then blue, then orange), taking the shortest path between each consecutive pair of colored cells. The agent is allowed to pass through the red end point when visiting the colored cells if needed. After visiting all colored cells in sequence, the agent must reach the red end point, also following the shortest path.",
+   "reorg_prompt": "The scene shows a 10x10 grid with a green start point, a red end point, and colored cells (yellow, blue, and orange). A purple circular agent is positioned at the green start point. The agent can move to adjacent cells (up, down, left, right). Starting from the green start point, the agent must visit the colored cells in order (yellow, then blue, then orange), taking the shortest path between each consecutive pair of colored cells. The agent is allowed to pass through the red end point when visiting the colored cells if needed. After visiting all colored cells in sequence, the agent must reach the red end point, also following the shortest path."
+  }
+ ],
+ "changed5_extra": [
+  {
+   "video": "G-131_select_next_figure_increasing_size_sequence_data-generator/select_next_figure_increasing_size_sequence_task/select_next_figure_increasing_size_sequence_00000023/ground_truth.mp4",
+   "generator": "G-131_select_next_figure_increasing_size_sequence_data-generator",
+   "class": "Pure_Reasoning",
+   "changed": true,
+   "orig_prompt": "The scene has two separated areas: a top SEQUENCE area and a bottom CHOICES area. In the SEQUENCE area, the shapes are the same shape and the same color, and their sizes strictly increase from left to right. First identify the constant size step between consecutive sequence shapes, then select the one correct option (out of 4) in the CHOICES area that continues the same shape, color, and size-increase pattern. Circle the correct option and show the full process step by step.",
+   "reorg_prompt": "The scene has two separated areas: a top SEQUENCE area and a bottom CHOICES area. In the SEQUENCE area, the shapes form a sequence. Select the one correct option (out of 4) in the CHOICES area that continues the same pattern. Circle the correct option."
+  },
+  {
+   "video": "O-13_shape_outline_then_move_data-generator/shape_outline_then_move_task/shape_outline_then_move_00007489/ground_truth.mp4",
+   "generator": "O-13_shape_outline_then_move_data-generator",
+   "class": "Pure_Reasoning",
+   "changed": true,
+   "orig_prompt": "The scene shows an analogy A\u2192B\u2192C :: D\u2192?\u2192? with two rows of shapes and arrows. On the top row, a filled arrow first becomes an outline-only arrow (step 1), then moves up (step 2). On the bottom row, the rhombus starts filled. Apply the same two-step transformation: first convert it to outline-only style, then move it up, keeping its shape and size the same while only the style and position change.",
+   "reorg_prompt": "The scene shows an analogy A\u2192B\u2192C :: D\u2192?\u2192? with two rows of shapes and arrows. On the top row, a filled arrow undergoes a two-step transformation. On the bottom row, the rhombus starts filled. Apply the same two-step transformation to the bottom row."
+  },
+  {
+   "video": "G-21_multiple_occlusions_vertical_data-generator/multiple_occlusions_vertical_task/multiple_occlusions_vertical_00006167/ground_truth.mp4",
+   "generator": "G-21_multiple_occlusions_vertical_data-generator",
+   "class": "Pure_Reasoning",
+   "changed": true,
+   "orig_prompt": "The scene shows 3 objects arranged in a horizontal line in the center of the frame, with a dark rectangular mask initially positioned above them. Move the mask vertically downward in a continuous motion until it leaves the frame. As it moves, the mask passes in front of the objects, temporarily blocking them from view.",
+   "reorg_prompt": "The scene shows 3 stationary objects arranged in a horizontal line in the center of the frame, with a dark rectangular mask initially positioned above them. The mask is released and falls vertically until it leaves the frame, passing in front of the objects. Determine the resulting scene throughout this motion."
+  },
+  {
+   "video": "O-12_shape_color_then_scale_data-generator/shape_color_then_scale_task/shape_color_then_scale_00006420/ground_truth.mp4",
+   "generator": "O-12_shape_color_then_scale_data-generator",
+   "class": "Pure_Reasoning",
+   "changed": true,
+   "orig_prompt": "The scene shows an analogy A\u2192B\u2192C :: D\u2192?\u2192? with two rows of shapes. Top row: color_280 oval at extra_large becomes color_012 oval at extra_large, then color_012 oval at large. This shows two rules: first change color from color_280 to color_012, then change size from extra_large to large. Bottom row: square starts with color_280 and extra_large. Apply the same transformation: first change color to color_012, then change size to large.",
+   "reorg_prompt": "The scene shows an analogy A\u2192B\u2192C :: D\u2192?\u2192? with two rows of shapes. Top row: color_280 oval at extra_large becomes color_012 oval at extra_large, then color_012 oval at large. Two transformations are shown. Bottom row: square starts with color_280 and extra_large. Apply the same two-step transformation to the bottom row."
+  },
+  {
+   "video": "O-87_fluid_diffusion_reasoning_data-generator/ink_diffusion_task/ink_diffusion_00004839/ground_truth.mp4",
+   "generator": "O-87_fluid_diffusion_reasoning_data-generator",
+   "class": "Pure_Reasoning",
+   "changed": true,
+   "orig_prompt": "An ink droplet falls from above the center of a glass beaker filled with water. Upon entering the water, the ink forms irregular downward-extending tendrils due to gravity and initial impact. The ink then diffuses through the water, creating swirling patterns and eddies, until it reaches a stable state of uniform color distribution throughout the entire volume of water.",
+   "reorg_prompt": "An ink droplet falls from above the center of a glass beaker filled with water. Simulate the ink's motion and final state in the water."
+  }
+ ]
+}

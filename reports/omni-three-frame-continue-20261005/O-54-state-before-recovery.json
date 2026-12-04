@@ -1,0 +1,187 @@
+{
+  "stage": "hold",
+  "first_n": 2,
+  "middle_n": 1,
+  "last_n": 1,
+  "video_n": 0,
+  "quality_profile": "o37_physical_v1",
+  "updated_at": 1790985743.8535318,
+  "first": "O-54/00000/calls/first-02/image.png",
+  "first_feedback": "",
+  "last_feedback": "",
+  "endpoint": {
+    "first_suitable": true,
+    "problems": [],
+    "first_repair": "",
+    "duration_s": 6,
+    "physical_actions": [
+      "Right hand enters frame.",
+      "Hand grasps the bottom white Value fader knob.",
+      "Hand slides the fader rightward past the 70% threshold to the 80% mark.",
+      "Hand rests on the fader knob."
+    ],
+    "identity_ledger": [
+      {
+        "id": "state_switch_knob",
+        "appearance": "white spherical knob",
+        "first_location": "right end of top State slot",
+        "last_location": "left end of top State slot",
+        "size_invariant": "yes",
+        "operation": "snaps left"
+      },
+      {
+        "id": "state_slot_backlight",
+        "appearance": "illuminated track",
+        "first_location": "top State slot",
+        "last_location": "top State slot",
+        "size_invariant": "yes",
+        "operation": "turns from green to dark grey (unlit)"
+      },
+      {
+        "id": "activate_button",
+        "appearance": "large rectangular frosted button",
+        "first_location": "center of panel",
+        "last_location": "center of panel",
+        "size_invariant": "yes",
+        "operation": "lights up bright green"
+      },
+      {
+        "id": "value_fader_knob",
+        "appearance": "round white knob",
+        "first_location": "bottom Value slot at 62%",
+        "last_location": "bottom Value slot at 80%",
+        "size_invariant": "yes",
+        "operation": "slides right"
+      },
+      {
+        "id": "value_blue_track",
+        "appearance": "blue LED strip",
+        "first_location": "bottom slot, 0 to 62%",
+        "last_location": "bottom slot, 0 to 80%",
+        "size_invariant": "thickness invariant, lengthens",
+        "operation": "extends rightward"
+      },
+      {
+        "id": "digital_display",
+        "appearance": "red LED screen",
+        "first_location": "below bottom slot",
+        "last_location": "below bottom slot",
+        "size_invariant": "yes",
+        "operation": "changes text from '62%' to '80%'"
+      },
+      {
+        "id": "operator_hand",
+        "appearance": "human right hand",
+        "first_location": "off-camera",
+        "last_location": "holding Value fader knob at 80%",
+        "size_invariant": "yes",
+        "operation": "enters frame and moves fader"
+      }
+    ],
+    "last_photo_prompt": "Edit Image1 into the final moment of this same photograph. A right human hand is now visible in the frame, holding the bottom white Value fader knob, which has moved to the right to the 80% mark. The old 62% position is clear. The blue LED strip behind the fader extends to this new 80% position. The red digital display below it reads '80%'. The white spherical State switch knob at the top has snapped to the far left of its slot; its previous right-side position is empty. The top slot's backlight is now unlit and dark grey instead of green. The large rectangular 'Activate' button in the center is brightly illuminated green from within. All surrounding tools, the wooden desk background, lighting, and the brushed aluminum panel remain rigidly unchanged."
+  },
+  "duration_s": 6,
+  "last": "O-54/00000/calls/last-01/image.png",
+  "last_based_on_first": 2,
+  "frame_gate": {
+    "review": "O-54/00000/calls/pair-02-01",
+    "first_sha256": "2e380302445c1d7895e86795c64f60ae7bfcf0b830d866f9f4ba2100d937a39e",
+    "last_sha256": "0946c95b8bae439255ea00f3617625695b7f7c95080738dd8f73723d340a7b32",
+    "size_review": "O-54/00000/calls/size-02-01",
+    "middle_sha256": "7a45b8667848fe1a1efdb4d56faed7b53866a1f6d5d328768f13330af807d6a2",
+    "triplet_review": "O-54/00000/calls/triplet-02-01-01-review"
+  },
+  "middle_plan": {
+    "midpoint_time_ms": 3000,
+    "source_time_ms": 1500,
+    "checkpoint": "Control is exactly at 70% and the state has just changed: toggle/state now left/grey and Activate button green.",
+    "source_evidence": "Between 00:01 (67%) and 00:02 (73%), the slider crosses 70% and triggers the state change.",
+    "before_checkpoint": [
+      "Hand grasps the bottom white Value fader knob.",
+      "Hand slides the fader rightward, approaching 70%."
+    ],
+    "after_checkpoint": [
+      "Hand continues sliding the fader to the 80% mark.",
+      "Hand rests on the fader knob."
+    ],
+    "static_landmarks": [
+      "Brushed aluminum panel base",
+      "Wooden desk surface",
+      "Yellow multimeters on the left",
+      "Red and black multimeter probes",
+      "Soldering iron stand and sponge on the right",
+      "Roll of blue hookup wire",
+      "Desk lamp emitting warm light"
+    ],
+    "objects": [
+      {
+        "id": "state_switch_knob",
+        "appearance": "white spherical knob",
+        "first_state": "right end of top State slot",
+        "middle_state": "left end of top State slot",
+        "last_state": "left end of top State slot",
+        "size_invariant": "yes",
+        "support_at_middle": "mechanism in the aluminum panel"
+      },
+      {
+        "id": "state_slot_backlight",
+        "appearance": "illuminated track",
+        "first_state": "top State slot, lit green",
+        "middle_state": "top State slot, unlit (dark grey)",
+        "last_state": "top State slot, unlit (dark grey)",
+        "size_invariant": "yes",
+        "support_at_middle": "integrated into the aluminum panel"
+      },
+      {
+        "id": "activate_button",
+        "appearance": "large rectangular frosted button",
+        "first_state": "unlit",
+        "middle_state": "illuminated bright green",
+        "last_state": "illuminated bright green",
+        "size_invariant": "yes",
+        "support_at_middle": "center of aluminum panel"
+      },
+      {
+        "id": "value_fader_knob",
+        "appearance": "round white knob",
+        "first_state": "bottom Value slot at 62%",
+        "middle_state": "bottom Value slot at 70%",
+        "last_state": "bottom Value slot at 80%",
+        "size_invariant": "yes",
+        "support_at_middle": "operator hand and slot mechanism"
+      },
+      {
+        "id": "value_blue_track",
+        "appearance": "blue LED strip",
+        "first_state": "bottom slot, 0 to 62%",
+        "middle_state": "bottom slot, 0 to 70%",
+        "last_state": "bottom slot, 0 to 80%",
+        "size_invariant": "thickness invariant, lengthens",
+        "support_at_middle": "integrated into the aluminum panel"
+      },
+      {
+        "id": "digital_display",
+        "appearance": "red LED screen",
+        "first_state": "reads '62%'",
+        "middle_state": "reads '70%'",
+        "last_state": "reads '80%'",
+        "size_invariant": "yes",
+        "support_at_middle": "below bottom slot"
+      },
+      {
+        "id": "operator_hand",
+        "appearance": "human right hand",
+        "first_state": "off-camera",
+        "middle_state": "holding Value fader knob at 70%",
+        "last_state": "holding Value fader knob at 80%",
+        "size_invariant": "yes",
+        "support_at_middle": "arm attached off-screen, touching knob"
+      }
+    ],
+    "middle_photo_prompt": "Edit Image1 into an intermediate moment of the same continuous photographic scene. A human right hand enters the frame from the right and is grasping the bottom white Value fader knob, having slid it rightward exactly to the 70% mark. The blue LED strip behind the fader extends to this new 70% position. The red digital display below it reads '70%'. Because the threshold has been reached, the white spherical State switch knob at the top has snapped to the far left of its slot, and its top slot's backlight is now unlit and dark grey instead of green. The large rectangular 'Activate' button in the center is brightly illuminated green from within. All surrounding tools, the wooden desk background, lighting, and the brushed aluminum panel remain rigidly unchanged."
+  },
+  "middle_feedback": "",
+  "middle": "O-54/00000/calls/middle-01/image.png",
+  "held_stage": "independent_frame_review",
+  "reason": "Runner error; inspect runner.log"
+}

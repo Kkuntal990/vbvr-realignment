@@ -1,0 +1,537 @@
+{
+  "family": "O-34",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o34_eyelet",
+      "title": "Tailor's lacing layout",
+      "subject_category": "sewing eyelets",
+      "environment": "tailoring",
+      "task_fit": "Connect numbered service points in order using a real thread, cable, tube or route-board convention. This sibling uses sewing eyelets. Required source relation: Connect five numbered blue dots with red straight segments in strict numerical order from 1 to 5.",
+      "object_details": [
+        "Thin metal eyelet rim",
+        "A clear central aperture",
+        "Short flanged base",
+        "Thread follows exactly the required connections without extra loops",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches"
+      ],
+      "protected_state": [
+        "Connect five numbered blue dots with red straight segments in strict numerical order from 1 to 5.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Dots and digits stay fixed; red segments 1-2, 2-3, 3-4 and 4-5 appear one after another at even intervals and remain, and later segments may cross earlier ones."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_dot",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: small filled blue disc with a black outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A solid-headed lacing peg or capped patch post, preserving the filled circular source dot rather than introducing a ring hole.",
+            "Thin metal eyelet rim",
+            "A clear central aperture"
+          ]
+        },
+        {
+          "element": "e_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black digit 1-5 centred on each dot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_segment",
+          "actor": "rope_line",
+          "role": "solid",
+          "details": [
+            "Source element: thin red straight line between centres of consecutive dots, drawn in one segment at a time",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A thread, insulated cable or tube with exact recovered centreline; crossings are not new junctions.",
+            "Thin metal eyelet rim",
+            "A clear central aperture"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 3,
+          "category": "fluid manifold ports",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 4,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-34.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Dots are tiny (~10 px) with digits covering most of the fill, so dot and digit must be recovered as separate layers and segments as appear-only line tracks."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "o34_jack",
+      "title": "Studio patch routing",
+      "subject_category": "audio patch sockets",
+      "environment": "recording_studio",
+      "task_fit": "Connect numbered service points in order using a real thread, cable, tube or route-board convention. This sibling uses audio patch sockets. Required source relation: Connect five numbered blue dots with red straight segments in strict numerical order from 1 to 5.",
+      "object_details": [
+        "Metal ferrule around a dark opening",
+        "Contained retaining collar",
+        "Flat rack-face support",
+        "Only original graph edges receive cable",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "headphones",
+        "meter_rack",
+        "cable_coil",
+        "manual"
+      ],
+      "protected_state": [
+        "Connect five numbered blue dots with red straight segments in strict numerical order from 1 to 5.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Dots and digits stay fixed; red segments 1-2, 2-3, 3-4 and 4-5 appear one after another at even intervals and remain, and later segments may cross earlier ones."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_dot",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: small filled blue disc with a black outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A solid-headed lacing peg or capped patch post, preserving the filled circular source dot rather than introducing a ring hole.",
+            "Metal ferrule around a dark opening",
+            "Contained retaining collar"
+          ]
+        },
+        {
+          "element": "e_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black digit 1-5 centred on each dot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_segment",
+          "actor": "rope_line",
+          "role": "solid",
+          "details": [
+            "Source element: thin red straight line between centres of consecutive dots, drawn in one segment at a time",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A thread, insulated cable or tube with exact recovered centreline; crossings are not new junctions.",
+            "Metal ferrule around a dark opening",
+            "Contained retaining collar"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "sewing eyelets",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 3,
+          "category": "fluid manifold ports",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 4,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-34.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Dots are tiny (~10 px) with digits covering most of the fill, so dot and digit must be recovered as separate layers and segments as appear-only line tracks."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "o34_terminal",
+      "title": "Electronics continuity layout",
+      "subject_category": "electrical terminal posts",
+      "environment": "electronics",
+      "task_fit": "Connect numbered service points in order using a real thread, cable, tube or route-board convention. This sibling uses electrical terminal posts. Required source relation: Connect five numbered blue dots with red straight segments in strict numerical order from 1 to 5.",
+      "object_details": [
+        "Contained terminal cap",
+        "Separate collar and socket",
+        "Small metal contact surface",
+        "Only task-prescribed edges may connect the terminals",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "Connect five numbered blue dots with red straight segments in strict numerical order from 1 to 5.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Dots and digits stay fixed; red segments 1-2, 2-3, 3-4 and 4-5 appear one after another at even intervals and remain, and later segments may cross earlier ones."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_dot",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: small filled blue disc with a black outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Contained terminal cap",
+            "Separate collar and socket"
+          ]
+        },
+        {
+          "element": "e_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black digit 1-5 centred on each dot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_segment",
+          "actor": "rope_line",
+          "role": "solid",
+          "details": [
+            "Source element: thin red straight line between centres of consecutive dots, drawn in one segment at a time",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A thread, insulated cable or tube with exact recovered centreline; crossings are not new junctions.",
+            "Contained terminal cap",
+            "Separate collar and socket"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "sewing eyelets",
+          "environment": "tailoring"
+        },
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 3,
+          "category": "fluid manifold ports",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 4,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-34.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Dots are tiny (~10 px) with digits covering most of the fill, so dot and digit must be recovered as separate layers and segments as appear-only line tracks."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "o34_port",
+      "title": "Wet-bench tubing layout",
+      "subject_category": "fluid manifold ports",
+      "environment": "dye_lab",
+      "task_fit": "Connect numbered service points in order using a real thread, cable, tube or route-board convention. This sibling uses fluid manifold ports. Required source relation: Connect five numbered blue dots with red straight segments in strict numerical order from 1 to 5.",
+      "object_details": [
+        "Short polymer port collar",
+        "Separate capped connection face",
+        "Satin identity colour where required",
+        "Tubing routing preserves every required node and crossing",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pipette_stand",
+        "bottle",
+        "beaker",
+        "cloth"
+      ],
+      "protected_state": [
+        "Connect five numbered blue dots with red straight segments in strict numerical order from 1 to 5.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Dots and digits stay fixed; red segments 1-2, 2-3, 3-4 and 4-5 appear one after another at even intervals and remain, and later segments may cross earlier ones."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_dot",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: small filled blue disc with a black outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Short polymer port collar",
+            "Separate capped connection face"
+          ]
+        },
+        {
+          "element": "e_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black digit 1-5 centred on each dot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_segment",
+          "actor": "rope_line",
+          "role": "solid",
+          "details": [
+            "Source element: thin red straight line between centres of consecutive dots, drawn in one segment at a time",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A thread, insulated cable or tube with exact recovered centreline; crossings are not new junctions.",
+            "Short polymer port collar",
+            "Separate capped connection face"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "sewing eyelets",
+          "environment": "tailoring"
+        },
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-34.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Dots are tiny (~10 px) with digits covering most of the fill, so dot and digit must be recovered as separate layers and segments as appear-only line tracks."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "o34_pin",
+      "title": "Museum route-pin board",
+      "subject_category": "archive-map pins",
+      "environment": "museum_archive",
+      "task_fit": "Connect numbered service points in order using a real thread, cable, tube or route-board convention. This sibling uses archive-map pins. Required source relation: Connect five numbered blue dots with red straight segments in strict numerical order from 1 to 5.",
+      "object_details": [
+        "Separate broad pin cap and narrow collar",
+        "Short shank embedded in the board",
+        "Satin identity-coloured cap",
+        "No labels that disclose the correct route",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "Connect five numbered blue dots with red straight segments in strict numerical order from 1 to 5.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Dots and digits stay fixed; red segments 1-2, 2-3, 3-4 and 4-5 appear one after another at even intervals and remain, and later segments may cross earlier ones."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_dot",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: small filled blue disc with a black outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate broad pin cap and narrow collar",
+            "Short shank embedded in the board"
+          ]
+        },
+        {
+          "element": "e_digit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: black digit 1-5 centred on each dot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_segment",
+          "actor": "rope_line",
+          "role": "solid",
+          "details": [
+            "Source element: thin red straight line between centres of consecutive dots, drawn in one segment at a time",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A thread, insulated cable or tube with exact recovered centreline; crossings are not new junctions.",
+            "Separate broad pin cap and narrow collar",
+            "Short shank embedded in the board"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform white ground",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "sewing eyelets",
+          "environment": "tailoring"
+        },
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 3,
+          "category": "fluid manifold ports",
+          "environment": "dye_lab"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-34.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Dots are tiny (~10 px) with digits covering most of the fill, so dot and digit must be recovered as separate layers and segments as appear-only line tracks."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

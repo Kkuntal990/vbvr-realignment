@@ -1,0 +1,575 @@
+{
+  "family": "O-39",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o39_pin",
+      "title": "Museum route-pin board",
+      "subject_category": "archive-map pins",
+      "environment": "museum_archive",
+      "task_fit": "Mark the traversed route through an unchanged maze using a real route-board or service-layout convention. This sibling uses archive-map pins. Required source relation: Find the route through a 15x15 wall maze from the green start marker to the red flag, moving only between adjacent open cells, and mark each visited cell in order.",
+      "object_details": [
+        "Separate broad pin cap and narrow collar",
+        "Short shank embedded in the board",
+        "Satin identity-coloured cap",
+        "No labels that disclose the correct route",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "Find the route through a 15x15 wall maze from the green start marker to the red flag, moving only between adjacent open cells, and mark each visited cell in order.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Walls, start and flag never change; yellow dots appear one per frame along the solution route from the start cell toward the flag and stay until the end."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_wall",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: near-black maze wall cells forming the grid structure and border",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_path",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white open corridor cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_start",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small green disc in the start cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_goal",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small dark red flag in the goal cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_route_dot",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: yellow-orange dot, one per visited cell centre",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 2,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-39.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Static wall mask plus appear-only dot tracks whose birth order is the route; order must be kept exactly."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "o39_terminal",
+      "title": "Electronics continuity layout",
+      "subject_category": "electrical terminal posts",
+      "environment": "electronics",
+      "task_fit": "Mark the traversed route through an unchanged maze using a real route-board or service-layout convention. This sibling uses electrical terminal posts. Required source relation: Find the route through a 15x15 wall maze from the green start marker to the red flag, moving only between adjacent open cells, and mark each visited cell in order.",
+      "object_details": [
+        "Contained terminal cap",
+        "Separate collar and socket",
+        "Small metal contact surface",
+        "Only task-prescribed edges may connect the terminals",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "Find the route through a 15x15 wall maze from the green start marker to the red flag, moving only between adjacent open cells, and mark each visited cell in order.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Walls, start and flag never change; yellow dots appear one per frame along the solution route from the start cell toward the flag and stay until the end."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_wall",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: near-black maze wall cells forming the grid structure and border",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_path",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white open corridor cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_start",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small green disc in the start cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_goal",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small dark red flag in the goal cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_route_dot",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: yellow-orange dot, one per visited cell centre",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 2,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-39.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Static wall mask plus appear-only dot tracks whose birth order is the route; order must be kept exactly."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "o39_pawn",
+      "title": "Bookshop game-table demonstration",
+      "subject_category": "magnetic tabletop game pieces",
+      "environment": "bookshop",
+      "task_fit": "Mark the traversed route through an unchanged maze using a real route-board or service-layout convention. This sibling uses magnetic tabletop game pieces. Required source relation: Find the route through a 15x15 wall maze from the green start marker to the red flag, moving only between adjacent open cells, and mark each visited cell in order.",
+      "object_details": [
+        "Turned wooden playing disc",
+        "Flat felt contact face",
+        "Shallow inset colour-bearing top",
+        "Movement presented as a magnetically actuated tabletop demonstration",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Find the route through a 15x15 wall maze from the green start marker to the red flag, moving only between adjacent open cells, and mark each visited cell in order.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Walls, start and flag never change; yellow dots appear one per frame along the solution route from the start cell toward the flag and stay until the end."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_wall",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: near-black maze wall cells forming the grid structure and border",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_path",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white open corridor cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_start",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small green disc in the start cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_goal",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small dark red flag in the goal cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_route_dot",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: yellow-orange dot, one per visited cell centre",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 1,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 3,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-39.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Static wall mask plus appear-only dot tracks whose birth order is the route; order must be kept exactly."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "o39_gantry",
+      "title": "Greenhouse carrier route",
+      "subject_category": "round pot-spacing carriers",
+      "environment": "greenhouse",
+      "task_fit": "Mark the traversed route through an unchanged maze using a real route-board or service-layout convention. This sibling uses round pot-spacing carriers. Required source relation: Find the route through a 15x15 wall maze from the green start marker to the red flag, moving only between adjacent open cells, and mark each visited cell in order.",
+      "object_details": [
+        "Low circular carrier body",
+        "Separate bumper and load deck",
+        "Small protected status lens",
+        "No leaves or carried load masking cell occupancy",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "watering_can",
+        "seed_packets",
+        "trowel",
+        "plant_pot"
+      ],
+      "protected_state": [
+        "Find the route through a 15x15 wall maze from the green start marker to the red flag, moving only between adjacent open cells, and mark each visited cell in order.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Walls, start and flag never change; yellow dots appear one per frame along the solution route from the start cell toward the flag and stay until the end."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_wall",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: near-black maze wall cells forming the grid structure and border",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_path",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white open corridor cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_start",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small green disc in the start cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_goal",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small dark red flag in the goal cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_route_dot",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: yellow-orange dot, one per visited cell centre",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 1,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 2,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-39.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Static wall mask plus appear-only dot tracks whose birth order is the route; order must be kept exactly."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "o39_proofs",
+      "title": "Printmaker's registration proof",
+      "subject_category": "ink proofs on printmaking paper",
+      "environment": "printmaking",
+      "task_fit": "Mark the traversed route through an unchanged maze using a real route-board or service-layout convention. This sibling uses ink proofs on printmaking paper. Required source relation: Find the route through a 15x15 wall maze from the green start marker to the red flag, moving only between adjacent open cells, and mark each visited cell in order.",
+      "object_details": [
+        "Real cotton paper supported on the proofing bed",
+        "Separate saturated ink impressions",
+        "Fine dry ink grain away from diagnostic strokes",
+        "All edges and text retain their exact source mask",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "squeegee",
+        "ink_tin",
+        "cloth",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "Find the route through a 15x15 wall maze from the green start marker to the red flag, moving only between adjacent open cells, and mark each visited cell in order.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Walls, start and flag never change; yellow dots appear one per frame along the solution route from the start cell toward the flag and stay until the end."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Several sources move cell by cell with one-frame jumps. A solid mobile machine cannot teleport: preserve the discrete task with an explicitly actuated board/demo, or flag a timing mismatch instead of silently smoothing it."
+      ],
+      "element_map": [
+        {
+          "element": "e_wall",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: near-black maze wall cells forming the grid structure and border",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_path",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: white open corridor cells",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_start",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small green disc in the start cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_goal",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small dark red flag in the goal cell",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        },
+        {
+          "element": "e_route_dot",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: yellow-orange dot, one per visited cell centre",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A flush station/obstacle mark retaining exact cell occupancy; context objects cannot alter traversability."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 1,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 2,
+          "category": "magnetic tabletop game pieces",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "round pot-spacing carriers",
+          "environment": "greenhouse"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-39.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Static wall mask plus appear-only dot tracks whose birth order is the route; order must be kept exactly."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

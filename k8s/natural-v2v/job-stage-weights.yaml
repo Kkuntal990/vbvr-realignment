@@ -1,0 +1,87 @@
+# Stage the Class-R smoke weights onto the PVC. CPU-ONLY on purpose: a weight
+# download needs no GPU, and holding a GPU through a long CPU-only phase is what
+# got the whole account throttled at admission on 2026-08-21.
+#
+# Uses snapshot_download rather than the CLI: `huggingface-cli download` was removed
+# in the current hub release and printed usage text instead of downloading, which
+# `set -e` then turned into a restart loop.
+#
+#   kubectl apply -f k8s/natural-v2v/job-stage-weights.yaml
+#   kubectl -n svcl-self-improve logs -f job/stage-v2v-weights
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stage-v2v-weights
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: stage-v2v-weights}
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels: {app: think-gen, task: stage-v2v-weights}
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: stage
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          pip install -q -U huggingface_hub 2>&1 | tail -1
+          mkdir -p /outputs/models
+
+          python - <<'PY'
+          from huggingface_hub import HfApi, snapshot_download
+
+          api = HfApi()
+
+          # Sizes first, so a 70 GB base model is a decision and not a surprise.
+          for repo in ("Wan-AI/Wan2.1-VACE-14B",):
+              try:
+                  info = api.repo_info(repo, files_metadata=True)
+                  total = sum(f.size or 0 for f in info.siblings)
+                  print(f"\n### {repo}  TOTAL {total/1e9:.2f} GB")
+                  for f in sorted(info.siblings, key=lambda s: -(s.size or 0))[:12]:
+                      print(f"  {(f.size or 0)/1e9:9.3f} GB  {f.rfilename}")
+              except Exception as exc:
+                  print(f"### {repo}: LISTING FAILED: {exc}")
+
+          # Editto: only the small LoRA adapters (~1 GB). The models_comfy/*.safetensors
+          # are 6 GB each and only useful through ComfyUI, which we do not run.
+          print("\n=== Editto LoRA adapters ===", flush=True)
+          path = snapshot_download(
+              "QingyanBai/Ditto_models",
+              local_dir="/outputs/models/Editto",
+              allow_patterns=["models/*.safetensors", "README.md"],
+          )
+          print("editto ->", path, flush=True)
+
+          # SeedVR2-3B: the checkpoint, its VAE and the two embedding tensors.
+          print("\n=== SeedVR2-3B ===", flush=True)
+          path = snapshot_download(
+              "ByteDance-Seed/SeedVR2-3B",
+              local_dir="/outputs/models/SeedVR2-3B",
+              allow_patterns=["seedvr2_ema_3b.pth", "ema_vae.pth", "*_emb.pt", "README.md"],
+          )
+          print("seedvr2 ->", path, flush=True)
+          PY
+
+          echo "=== Staged sizes ==="
+          du -sh /outputs/models/Editto /outputs/models/SeedVR2-3B || true
+          find /outputs/models/Editto -name "*.safetensors" | sort
+          echo "STAGE_COMPLETE"
+        env:
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        resources:
+          limits: {cpu: "2", memory: "8Gi"}
+          requests: {cpu: "2", memory: "8Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

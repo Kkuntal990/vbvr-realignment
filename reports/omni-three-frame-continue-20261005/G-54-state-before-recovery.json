@@ -1,0 +1,178 @@
+{
+  "stage": "hold",
+  "first_n": 1,
+  "middle_n": 2,
+  "last_n": 1,
+  "video_n": 0,
+  "quality_profile": "o37_physical_v1",
+  "updated_at": 1791012546.5618649,
+  "first": "G-54/00000/calls/first-01/image.png",
+  "first_feedback": "",
+  "last_feedback": "",
+  "endpoint": {
+    "first_suitable": true,
+    "problems": [],
+    "first_repair": "None",
+    "duration_s": 8,
+    "physical_actions": [
+      "A hand enters holding a piece of thick light blue yarn.",
+      "The hand carefully lays the blue yarn on the canvas to form a curve between the blue triangular and square buttons.",
+      "A hand enters holding a piece of thick pale orange yarn.",
+      "The hand lays the orange yarn in a gentle arch connecting the orange circular and triangular buttons.",
+      "The hands withdraw completely from the frame."
+    ],
+    "identity_ledger": [
+      {
+        "id": "btn_blue_tri",
+        "appearance": "light blue triangular wooden button with thread holes",
+        "first_location": "center-left of the canvas",
+        "last_location": "center-left of the canvas",
+        "size_invariant": "yes",
+        "operation": "remains stationary"
+      },
+      {
+        "id": "btn_blue_sq",
+        "appearance": "light blue square wooden button with thread holes",
+        "first_location": "top-center of the canvas",
+        "last_location": "top-center of the canvas",
+        "size_invariant": "yes",
+        "operation": "remains stationary"
+      },
+      {
+        "id": "btn_org_circ",
+        "appearance": "pale orange circular wooden button with thread holes",
+        "first_location": "bottom-left of the canvas",
+        "last_location": "bottom-left of the canvas",
+        "size_invariant": "yes",
+        "operation": "remains stationary"
+      },
+      {
+        "id": "btn_org_tri",
+        "appearance": "pale orange triangular wooden button with thread holes",
+        "first_location": "center-right of the canvas",
+        "last_location": "center-right of the canvas",
+        "size_invariant": "yes",
+        "operation": "remains stationary"
+      },
+      {
+        "id": "yarn_blue",
+        "appearance": "thick, flexible light blue yarn",
+        "first_location": "off-camera",
+        "last_location": "connecting the blue triangle and blue square",
+        "size_invariant": "yes",
+        "operation": "laid onto the canvas to form a path"
+      },
+      {
+        "id": "yarn_orange",
+        "appearance": "thick, flexible pale orange yarn",
+        "first_location": "off-camera",
+        "last_location": "connecting the orange circle and orange triangle",
+        "size_invariant": "yes",
+        "operation": "laid onto the canvas to form a path"
+      }
+    ],
+    "last_photo_prompt": "Edit Image1 into the final moment of this same photograph. Keep the stretched beige linen canvas, the wooden table, the spool of thread, scissors, and all four wooden buttons exactly as they are. Add a piece of thick light blue yarn resting perfectly flat on the canvas, forming a smooth curve from the right side of the blue triangular button to the bottom-left edge of the blue square button. Add a separate piece of thick pale orange yarn resting on the canvas, forming a gentle arching line from the right edge of the orange circular button to the left edge of the orange triangular button. The colored yarn paths must not intersect. The yarn should appear textured and cast subtle, natural drop shadows consistent with the existing lighting. No hands or tools remain in the frame."
+  },
+  "duration_s": 8,
+  "last": "G-54/00000/calls/last-01/image.png",
+  "last_based_on_first": 1,
+  "frame_gate": {
+    "review": "G-54/00000/calls/pair-01-01",
+    "first_sha256": "6fee421ffd2d3f7597c76532a04798de6b5387a55fca13b51f6b4ce08ef25565",
+    "last_sha256": "535ab071f3e35db7f3270f00ff291d9869ef01a48d15b6b5e9bd936ff502b24d",
+    "size_review": "G-54/00000/calls/size-01-01",
+    "middle_sha256": "58ecaeae9efc71325257b2c40684040458988af490bdb76b16694234cf80765d",
+    "triplet_review": "G-54/00000/calls/triplet-01-01-02-review"
+  },
+  "middle_plan": {
+    "midpoint_time_ms": 5000,
+    "source_time_ms": 1500,
+    "checkpoint": "Blue pair has a complete supported curved cord connection; orange path is partly laid from the orange circle toward its triangle with a visible supported endpoint/tool. No crossing or contact with unrelated shapes.",
+    "source_evidence": "At 00:01 in the abstract video, the blue line is fully formed, and the orange line is drawn approximately halfway across the space between its shapes.",
+    "before_checkpoint": [
+      "A hand enters and lays a piece of light blue yarn perfectly flat on the canvas to connect the blue triangle and square.",
+      "The hand begins to carefully lay down a piece of pale orange yarn, starting from the orange circle."
+    ],
+    "after_checkpoint": [
+      "The hand continues laying the pale orange yarn in a gentle arch.",
+      "The orange yarn reaches and connects to the orange triangle.",
+      "The hand releases the yarn and completely exits the frame."
+    ],
+    "static_landmarks": [
+      "Stretched beige linen canvas",
+      "Wooden table background",
+      "Spool of thread",
+      "Scissors"
+    ],
+    "objects": [
+      {
+        "id": "btn_blue_tri",
+        "appearance": "light blue triangular wooden button with thread holes",
+        "first_state": "resting stationary on center-left canvas",
+        "middle_state": "resting stationary on center-left canvas",
+        "last_state": "resting stationary on center-left canvas",
+        "size_invariant": "yes",
+        "support_at_middle": "supported by the canvas"
+      },
+      {
+        "id": "btn_blue_sq",
+        "appearance": "light blue square wooden button with thread holes",
+        "first_state": "resting stationary on top-center canvas",
+        "middle_state": "resting stationary on top-center canvas",
+        "last_state": "resting stationary on top-center canvas",
+        "size_invariant": "yes",
+        "support_at_middle": "supported by the canvas"
+      },
+      {
+        "id": "btn_org_circ",
+        "appearance": "pale orange circular wooden button with thread holes",
+        "first_state": "resting stationary on bottom-left canvas",
+        "middle_state": "resting stationary on bottom-left canvas",
+        "last_state": "resting stationary on bottom-left canvas",
+        "size_invariant": "yes",
+        "support_at_middle": "supported by the canvas"
+      },
+      {
+        "id": "btn_org_tri",
+        "appearance": "pale orange triangular wooden button with thread holes",
+        "first_state": "resting stationary on center-right canvas",
+        "middle_state": "resting stationary on center-right canvas",
+        "last_state": "resting stationary on center-right canvas",
+        "size_invariant": "yes",
+        "support_at_middle": "supported by the canvas"
+      },
+      {
+        "id": "yarn_blue",
+        "appearance": "thick, flexible light blue yarn",
+        "first_state": "absent from frame",
+        "middle_state": "resting completely flat on canvas, forming a full curved path between the blue buttons",
+        "last_state": "resting completely flat on canvas, forming a full curved path between the blue buttons",
+        "size_invariant": "yes",
+        "support_at_middle": "supported by the canvas"
+      },
+      {
+        "id": "yarn_orange",
+        "appearance": "thick, flexible pale orange yarn",
+        "first_state": "absent from frame",
+        "middle_state": "partially laid on canvas starting from orange circle, active end held slightly elevated by a hand",
+        "last_state": "resting completely flat on canvas, forming an arching path between the orange buttons",
+        "size_invariant": "yes",
+        "support_at_middle": "supported by the canvas and the hand holding the active end"
+      },
+      {
+        "id": "hand",
+        "appearance": "human hand",
+        "first_state": "absent from frame",
+        "middle_state": "in frame, gently holding and laying down the loose end of the orange yarn",
+        "last_state": "absent from frame",
+        "size_invariant": "yes",
+        "support_at_middle": "self-supported"
+      }
+    ],
+    "middle_photo_prompt": "Edit Image1 into an intermediate moment of the same continuous photographic scene. Keep the stretched beige linen canvas, the wooden table underneath, the spool of thread, the scissors, and all four wooden buttons (blue triangle, blue square, orange circle, orange triangle) exactly in their original positions. Add a piece of thick, light blue yarn resting completely flat on the canvas, forming a completed smooth curve from the right side of the blue triangular button to the bottom-left edge of the blue square button. Introduce a human hand entering the frame, carefully laying down a piece of thick, pale orange yarn. The orange yarn should start at the right edge of the pale orange circular button and extend in a partial, gentle arch halfway toward the orange triangular button. The hand should be seen actively pinching the loose end of this orange yarn just above the canvas surface, mid-action. Ensure realistic textures and lighting, casting natural drop shadows from the yarn and the hand onto the canvas."
+  },
+  "middle_feedback": "Remove the long, loose piece of blue yarn that curves across the center of the canvas. Keep the short piece of blue yarn connecting the blue triangle and blue square. Maintain the exact positions of the hand, the orange yarn, the buttons, and all background elements. Image 2 features an extra, unprompted long piece of blue yarn lying unattached across the middle of the canvas, which breaks physical continuity with Image 3 where it vanishes.",
+  "middle": "G-54/00000/calls/middle-02/image.png",
+  "held_stage": "independent_frame_review",
+  "reason": "Runner error; inspect runner.log"
+}

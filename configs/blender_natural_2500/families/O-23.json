@@ -1,0 +1,775 @@
+{
+  "family": "O-23",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o23_book",
+      "title": "Bookshop display cascade",
+      "subject_category": "closed hardback books",
+      "environment": "bookshop",
+      "task_fit": "Stage a branching toppling demonstration with a trunk, two branches and a deliberately measured stopping gap. This sibling uses closed hardback books. Required source relation: Predict how a toppling chain started at START propagates down a trunk and splits into two branches, and which pieces beyond a gap stay standing.",
+      "object_details": [
+        "Separate page block and covers",
+        "A recessed spine hinge",
+        "Jacket edge and shallow spine bands",
+        "A flat lower edge that can stand without invisible support",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Predict how a toppling chain started at START propagates down a trunk and splits into two branches, and which pieces beyond a gap stay standing.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: START turns about its centre and darkens, then each trunk piece in order; at the junction both branches propagate in parallel, and pieces beyond a gap never turn and keep their bright colour."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "These are deliberately arranged demonstration pieces. Their standing faces must be flat and their thickness must not close the stopping gap.",
+        "Source motion replay preserves the measured sequence; it is not a new Bullet simulation. Check contacts and ground clearance separately for every sample.",
+        "If red-on-fall is retained, show it as a controlled inspection illumination or separate status convention, not a physical material changing colour."
+      ],
+      "element_map": [
+        {
+          "element": "e_start",
+          "actor": "book",
+          "role": "solid",
+          "details": [
+            "Source element: green rectangle labelled START at the top of the trunk that turns ~80 deg in place and darkens",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate page block and covers",
+            "A recessed spine hinge"
+          ]
+        },
+        {
+          "element": "e_trunk",
+          "actor": "book",
+          "role": "solid",
+          "details": [
+            "Source element: dark grey rectangles T1-T3 in a vertical line below START that turn and darken in order",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate page block and covers",
+            "A recessed spine hinge"
+          ]
+        },
+        {
+          "element": "e_branch_a",
+          "actor": "book",
+          "role": "solid",
+          "details": [
+            "Source element: red tilted rectangles A1-A5 along the left branch that turn and darken unless cut off by a gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate page block and covers",
+            "A recessed spine hinge"
+          ]
+        },
+        {
+          "element": "e_branch_b",
+          "actor": "book",
+          "role": "solid",
+          "details": [
+            "Source element: blue tilted rectangles B1-B5 along the right branch that turn and darken unless cut off by a gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate page block and covers",
+            "A recessed spine hinge"
+          ]
+        },
+        {
+          "element": "e_piece_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small white or black text label on each piece",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_gap_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red cross lines marking a gap in one branch",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_legend",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: bottom-left red and blue swatches with 'Branch A', 'Branch B' and optional 'Gap in Branch X' text",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform pale cream field",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "standing ceramic sample tiles",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 2,
+          "category": "standing soap bars",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 3,
+          "category": "standing timber offcuts",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 4,
+          "category": "chocolate-coated wafer fingers",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-23.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [
+          "in-place rotation plus darkening on one track"
+        ],
+        "notes": "Each piece is one track whose footprint rotates about a fixed centre and whose colour value drops."
+      },
+      "requires_recovery": [
+        "in-place rotation plus darkening on one track"
+      ]
+    },
+    {
+      "index": 1,
+      "key": "o23_standing_tile",
+      "title": "Tile-maker's cascade trial",
+      "subject_category": "standing ceramic sample tiles",
+      "environment": "ceramic_workshop",
+      "task_fit": "Stage a branching toppling demonstration with a trunk, two branches and a deliberately measured stopping gap. This sibling uses standing ceramic sample tiles. Required source relation: Predict how a toppling chain started at START propagates down a trunk and splits into two branches, and which pieces beyond a gap stay standing.",
+      "object_details": [
+        "Coloured fired glaze over clay",
+        "Unglazed supporting edge",
+        "Real tile thickness and moulding line",
+        "Small bevel below the protected silhouette",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "tile_stack",
+        "sponge",
+        "glaze_jar",
+        "bucket"
+      ],
+      "protected_state": [
+        "Predict how a toppling chain started at START propagates down a trunk and splits into two branches, and which pieces beyond a gap stay standing.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: START turns about its centre and darkens, then each trunk piece in order; at the junction both branches propagate in parallel, and pieces beyond a gap never turn and keep their bright colour."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "These are deliberately arranged demonstration pieces. Their standing faces must be flat and their thickness must not close the stopping gap.",
+        "Source motion replay preserves the measured sequence; it is not a new Bullet simulation. Check contacts and ground clearance separately for every sample.",
+        "If red-on-fall is retained, show it as a controlled inspection illumination or separate status convention, not a physical material changing colour."
+      ],
+      "element_map": [
+        {
+          "element": "e_start",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: green rectangle labelled START at the top of the trunk that turns ~80 deg in place and darkens",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured fired glaze over clay",
+            "Unglazed supporting edge"
+          ]
+        },
+        {
+          "element": "e_trunk",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: dark grey rectangles T1-T3 in a vertical line below START that turn and darken in order",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured fired glaze over clay",
+            "Unglazed supporting edge"
+          ]
+        },
+        {
+          "element": "e_branch_a",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: red tilted rectangles A1-A5 along the left branch that turn and darken unless cut off by a gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured fired glaze over clay",
+            "Unglazed supporting edge"
+          ]
+        },
+        {
+          "element": "e_branch_b",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: blue tilted rectangles B1-B5 along the right branch that turn and darken unless cut off by a gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured fired glaze over clay",
+            "Unglazed supporting edge"
+          ]
+        },
+        {
+          "element": "e_piece_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small white or black text label on each piece",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_gap_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red cross lines marking a gap in one branch",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_legend",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: bottom-left red and blue swatches with 'Branch A', 'Branch B' and optional 'Gap in Branch X' text",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform pale cream field",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "closed hardback books",
+          "environment": "bookshop"
+        },
+        {
+          "index": 2,
+          "category": "standing soap bars",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 3,
+          "category": "standing timber offcuts",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 4,
+          "category": "chocolate-coated wafer fingers",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-23.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [
+          "in-place rotation plus darkening on one track"
+        ],
+        "notes": "Each piece is one track whose footprint rotates about a fixed centre and whose colour value drops."
+      },
+      "requires_recovery": [
+        "in-place rotation plus darkening on one track"
+      ]
+    },
+    {
+      "index": 2,
+      "key": "o23_soap_bar",
+      "title": "Soapmaker's arranged cascade",
+      "subject_category": "standing soap bars",
+      "environment": "soap_packing",
+      "task_fit": "Stage a branching toppling demonstration with a trunk, two branches and a deliberately measured stopping gap. This sibling uses standing soap bars. Required source relation: Predict how a toppling chain started at START propagates down a trunk and splits into two branches, and which pieces beyond a gap stay standing.",
+      "object_details": [
+        "Fine cut striations",
+        "Satin waxy skin and separate edge finish",
+        "Small mould seam below the top face",
+        "Flat standing base and dimensions appropriate to the recovered gaps",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "wrapping_roll",
+        "stamp",
+        "twine",
+        "scale"
+      ],
+      "protected_state": [
+        "Predict how a toppling chain started at START propagates down a trunk and splits into two branches, and which pieces beyond a gap stay standing.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: START turns about its centre and darkens, then each trunk piece in order; at the junction both branches propagate in parallel, and pieces beyond a gap never turn and keep their bright colour."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "These are deliberately arranged demonstration pieces. Their standing faces must be flat and their thickness must not close the stopping gap.",
+        "Source motion replay preserves the measured sequence; it is not a new Bullet simulation. Check contacts and ground clearance separately for every sample.",
+        "If red-on-fall is retained, show it as a controlled inspection illumination or separate status convention, not a physical material changing colour."
+      ],
+      "element_map": [
+        {
+          "element": "e_start",
+          "actor": "soap_bar",
+          "role": "solid",
+          "details": [
+            "Source element: green rectangle labelled START at the top of the trunk that turns ~80 deg in place and darkens",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine cut striations",
+            "Satin waxy skin and separate edge finish"
+          ]
+        },
+        {
+          "element": "e_trunk",
+          "actor": "soap_bar",
+          "role": "solid",
+          "details": [
+            "Source element: dark grey rectangles T1-T3 in a vertical line below START that turn and darken in order",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine cut striations",
+            "Satin waxy skin and separate edge finish"
+          ]
+        },
+        {
+          "element": "e_branch_a",
+          "actor": "soap_bar",
+          "role": "solid",
+          "details": [
+            "Source element: red tilted rectangles A1-A5 along the left branch that turn and darken unless cut off by a gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine cut striations",
+            "Satin waxy skin and separate edge finish"
+          ]
+        },
+        {
+          "element": "e_branch_b",
+          "actor": "soap_bar",
+          "role": "solid",
+          "details": [
+            "Source element: blue tilted rectangles B1-B5 along the right branch that turn and darken unless cut off by a gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine cut striations",
+            "Satin waxy skin and separate edge finish"
+          ]
+        },
+        {
+          "element": "e_piece_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small white or black text label on each piece",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_gap_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red cross lines marking a gap in one branch",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_legend",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: bottom-left red and blue swatches with 'Branch A', 'Branch B' and optional 'Gap in Branch X' text",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform pale cream field",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "closed hardback books",
+          "environment": "bookshop"
+        },
+        {
+          "index": 1,
+          "category": "standing ceramic sample tiles",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 3,
+          "category": "standing timber offcuts",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 4,
+          "category": "chocolate-coated wafer fingers",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-23.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [
+          "in-place rotation plus darkening on one track"
+        ],
+        "notes": "Each piece is one track whose footprint rotates about a fixed centre and whose colour value drops."
+      },
+      "requires_recovery": [
+        "in-place rotation plus darkening on one track"
+      ]
+    },
+    {
+      "index": 3,
+      "key": "o23_timber",
+      "title": "Carpenter's toppling demonstration",
+      "subject_category": "standing timber offcuts",
+      "environment": "renovation_floor",
+      "task_fit": "Stage a branching toppling demonstration with a trunk, two branches and a deliberately measured stopping gap. This sibling uses standing timber offcuts. Required source relation: Predict how a toppling chain started at START propagates down a trunk and splits into two branches, and which pieces beyond a gap stay standing.",
+      "object_details": [
+        "End grain on the upper cut",
+        "Longitudinal face grain",
+        "Fine saw kerf texture on the side",
+        "Flat supporting end without pegs or hidden braces",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "timber_stack",
+        "ruler",
+        "gloves",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Predict how a toppling chain started at START propagates down a trunk and splits into two branches, and which pieces beyond a gap stay standing.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: START turns about its centre and darkens, then each trunk piece in order; at the junction both branches propagate in parallel, and pieces beyond a gap never turn and keep their bright colour."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "These are deliberately arranged demonstration pieces. Their standing faces must be flat and their thickness must not close the stopping gap.",
+        "Source motion replay preserves the measured sequence; it is not a new Bullet simulation. Check contacts and ground clearance separately for every sample.",
+        "If red-on-fall is retained, show it as a controlled inspection illumination or separate status convention, not a physical material changing colour."
+      ],
+      "element_map": [
+        {
+          "element": "e_start",
+          "actor": "timber_offcut",
+          "role": "solid",
+          "details": [
+            "Source element: green rectangle labelled START at the top of the trunk that turns ~80 deg in place and darkens",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "End grain on the upper cut",
+            "Longitudinal face grain"
+          ]
+        },
+        {
+          "element": "e_trunk",
+          "actor": "timber_offcut",
+          "role": "solid",
+          "details": [
+            "Source element: dark grey rectangles T1-T3 in a vertical line below START that turn and darken in order",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "End grain on the upper cut",
+            "Longitudinal face grain"
+          ]
+        },
+        {
+          "element": "e_branch_a",
+          "actor": "timber_offcut",
+          "role": "solid",
+          "details": [
+            "Source element: red tilted rectangles A1-A5 along the left branch that turn and darken unless cut off by a gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "End grain on the upper cut",
+            "Longitudinal face grain"
+          ]
+        },
+        {
+          "element": "e_branch_b",
+          "actor": "timber_offcut",
+          "role": "solid",
+          "details": [
+            "Source element: blue tilted rectangles B1-B5 along the right branch that turn and darken unless cut off by a gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "End grain on the upper cut",
+            "Longitudinal face grain"
+          ]
+        },
+        {
+          "element": "e_piece_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small white or black text label on each piece",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_gap_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red cross lines marking a gap in one branch",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_legend",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: bottom-left red and blue swatches with 'Branch A', 'Branch B' and optional 'Gap in Branch X' text",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform pale cream field",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "closed hardback books",
+          "environment": "bookshop"
+        },
+        {
+          "index": 1,
+          "category": "standing ceramic sample tiles",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 2,
+          "category": "standing soap bars",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 4,
+          "category": "chocolate-coated wafer fingers",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-23.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [
+          "in-place rotation plus darkening on one track"
+        ],
+        "notes": "Each piece is one track whose footprint rotates about a fixed centre and whose colour value drops."
+      },
+      "requires_recovery": [
+        "in-place rotation plus darkening on one track"
+      ]
+    },
+    {
+      "index": 4,
+      "key": "o23_wafer",
+      "title": "Confectioner's wafer cascade",
+      "subject_category": "chocolate-coated wafer fingers",
+      "environment": "confectionery",
+      "task_fit": "Stage a branching toppling demonstration with a trunk, two branches and a deliberately measured stopping gap. This sibling uses chocolate-coated wafer fingers. Required source relation: Predict how a toppling chain started at START propagates down a trunk and splits into two branches, and which pieces beyond a gap stay standing.",
+      "object_details": [
+        "Separate chocolate shell",
+        "Visible wafer and cream layers at an end",
+        "Fine moulded shell seam",
+        "A flat support face and shell highlights distinct from wood or plastic",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "mould",
+        "scraper",
+        "ingredient_jar",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "Predict how a toppling chain started at START propagates down a trunk and splits into two branches, and which pieces beyond a gap stay standing.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: START turns about its centre and darkens, then each trunk piece in order; at the junction both branches propagate in parallel, and pieces beyond a gap never turn and keep their bright colour."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "These are deliberately arranged demonstration pieces. Their standing faces must be flat and their thickness must not close the stopping gap.",
+        "Source motion replay preserves the measured sequence; it is not a new Bullet simulation. Check contacts and ground clearance separately for every sample.",
+        "If red-on-fall is retained, show it as a controlled inspection illumination or separate status convention, not a physical material changing colour."
+      ],
+      "element_map": [
+        {
+          "element": "e_start",
+          "actor": "wafer",
+          "role": "solid",
+          "details": [
+            "Source element: green rectangle labelled START at the top of the trunk that turns ~80 deg in place and darkens",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate chocolate shell",
+            "Visible wafer and cream layers at an end"
+          ]
+        },
+        {
+          "element": "e_trunk",
+          "actor": "wafer",
+          "role": "solid",
+          "details": [
+            "Source element: dark grey rectangles T1-T3 in a vertical line below START that turn and darken in order",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate chocolate shell",
+            "Visible wafer and cream layers at an end"
+          ]
+        },
+        {
+          "element": "e_branch_a",
+          "actor": "wafer",
+          "role": "solid",
+          "details": [
+            "Source element: red tilted rectangles A1-A5 along the left branch that turn and darken unless cut off by a gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate chocolate shell",
+            "Visible wafer and cream layers at an end"
+          ]
+        },
+        {
+          "element": "e_branch_b",
+          "actor": "wafer",
+          "role": "solid",
+          "details": [
+            "Source element: blue tilted rectangles B1-B5 along the right branch that turn and darken unless cut off by a gap",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate chocolate shell",
+            "Visible wafer and cream layers at an end"
+          ]
+        },
+        {
+          "element": "e_piece_label",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small white or black text label on each piece",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_gap_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: red cross lines marking a gap in one branch",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_legend",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: bottom-left red and blue swatches with 'Branch A', 'Branch B' and optional 'Gap in Branch X' text",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform pale cream field",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "closed hardback books",
+          "environment": "bookshop"
+        },
+        {
+          "index": 1,
+          "category": "standing ceramic sample tiles",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 2,
+          "category": "standing soap bars",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 3,
+          "category": "standing timber offcuts",
+          "environment": "renovation_floor"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-23.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [
+          "in-place rotation plus darkening on one track"
+        ],
+        "notes": "Each piece is one track whose footprint rotates about a fixed centre and whose colour value drops."
+      },
+      "requires_recovery": [
+        "in-place rotation plus darkening on one track"
+      ]
+    }
+  ]
+}

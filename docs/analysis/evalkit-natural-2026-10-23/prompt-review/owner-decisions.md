@@ -1,5 +1,10 @@
 # Prompt-review owner decisions — 2026-10-23
 
+> Update 2026-10-26: the 36 outstanding **Blender** cases below are now closed in
+> the local `blender-closure-r2` revision (33 reference repairs, 13 prompt edits).
+> See the [closure report](../../blender-closure-2026-10-26.md).
+> The October 23 findings below remain historical; photoreal decisions are unchanged.
+
 All 81 previously unchecked proposals now have an independent second check. **Nothing has been applied.** The 24 earlier checked edits are retained with their original review provenance. There are **46 edit candidates (45 photoreal, 1 Blender), 27 staging issues and 40 owner calls** among the second-checked findings. An edit approval fixes wording only; it does not certify reference correctness or cross-domain equivalence.
 
 The `r16-candidate` label is a proposal envelope. The Blender edit must receive its own approved revision; it cannot be applied to released Blender r1. Released photoreal r15 stays available.

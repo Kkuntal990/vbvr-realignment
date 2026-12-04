@@ -1,0 +1,536 @@
+{
+  "family": "G-158",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g158_seal",
+      "title": "Hydraulic seal fitting",
+      "subject_category": "elastomer O-rings",
+      "environment": "gasket_inspection",
+      "task_fit": "Separate genuinely hollow samples from solid or filled examples without altering the hole predicate. This sibling uses elastomer O-rings. Required source relation: Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+      "object_details": [
+        "Round dense rubber section",
+        "Continuous smooth inner bore",
+        "Restrained compression sheen",
+        "No seam gap or free-ended cord interpretation",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "parts_tray",
+        "gloves",
+        "manual"
+      ],
+      "protected_state": [
+        "Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and no point changes. All solid and hollow points are static for the whole clip. From frame 15 onward one red ring appears fully formed (in a single frame) around one hollow point every 15 frames (1.5 s at 10 fps) and stays until the last frame, so clip length = 16 + 15 x hollow count (76/136/76/46/61 frames). No ring ever appears around a solid point; the final frame shows every hollow point ringed. Order observed in 00000: bottom-most hollow point first, moving upward."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Holes, tangencies and overlapping rings are the task. Do not replace solid source discs with hollow rings, fill source holes, or let thick 3D rims change the predicate."
+      ],
+      "element_map": [
+        {
+          "element": "e_solid_point",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: filled black disc, all points in a sample share one diameter (55-67 px across the 5 samples), fill ratio 1.0",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This member is solid: it has no central hole even when other inspected members do.",
+            "Round dense rubber section",
+            "Continuous smooth inner bore"
+          ]
+        },
+        {
+          "element": "e_hollow_point",
+          "actor": "proc:o_ring",
+          "role": "solid",
+          "details": [
+            "Source element: hollow point: thin black outline circle (~2 px stroke, fill ratio 0.11-0.13) whose interior is the background colour; same diameter as the solid points",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Round dense rubber section",
+            "Continuous smooth inner bore"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: pure red (255,0,0) annotation ring, ~2-3 px stroke, diameter = point diameter + 9-10 px, concentric with one hollow point with a ~2 px background gap to its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background (252,252,252); also visible through every hollow interior",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "glass annular inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "ring pastries",
+          "environment": "pastry"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-158.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Generic recovery is sufficient: static layers = black discs + black outline circles, tracks = appear-only red rings with no motion. The one trap is that solid and hollow points are the SAME colour, so binding relies on shape_class alone: the extractor must label outline circles 'ring' (fill ratio ~0.12, keep the hole so the ground shows through) and filled ones 'disc' (fill ratio 1.0). Measured from first/last frames: counts solid 3/1/8/4/3, hollow 4/8/4/2/3, red rings = hollow count in all 5 samples; all points in a sample share one diameter. Tiny codec tints ((252,252,228), (228,252,228), (228,228,228), <0.1% of pixels) are noise, not layers. Each red track should be concentric with exactly one hollow layer; a gate can assert that 1:1 pairing and that no red track is concentric with a disc layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g158_jack",
+      "title": "Studio patch routing",
+      "subject_category": "audio patch sockets",
+      "environment": "recording_studio",
+      "task_fit": "Separate genuinely hollow samples from solid or filled examples without altering the hole predicate. This sibling uses audio patch sockets. Required source relation: Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+      "object_details": [
+        "Metal ferrule around a dark opening",
+        "Contained retaining collar",
+        "Flat rack-face support",
+        "Only original graph edges receive cable",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "headphones",
+        "meter_rack",
+        "cable_coil",
+        "manual"
+      ],
+      "protected_state": [
+        "Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and no point changes. All solid and hollow points are static for the whole clip. From frame 15 onward one red ring appears fully formed (in a single frame) around one hollow point every 15 frames (1.5 s at 10 fps) and stays until the last frame, so clip length = 16 + 15 x hollow count (76/136/76/46/61 frames). No ring ever appears around a solid point; the final frame shows every hollow point ringed. Order observed in 00000: bottom-most hollow point first, moving upward."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Holes, tangencies and overlapping rings are the task. Do not replace solid source discs with hollow rings, fill source holes, or let thick 3D rims change the predicate."
+      ],
+      "element_map": [
+        {
+          "element": "e_solid_point",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: filled black disc, all points in a sample share one diameter (55-67 px across the 5 samples), fill ratio 1.0",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This member is solid: it has no central hole even when other inspected members do.",
+            "Metal ferrule around a dark opening",
+            "Contained retaining collar"
+          ]
+        },
+        {
+          "element": "e_hollow_point",
+          "actor": "proc:o_ring",
+          "role": "solid",
+          "details": [
+            "Source element: hollow point: thin black outline circle (~2 px stroke, fill ratio 0.11-0.13) whose interior is the background colour; same diameter as the solid points",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Metal ferrule around a dark opening",
+            "Contained retaining collar"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: pure red (255,0,0) annotation ring, ~2-3 px stroke, diameter = point diameter + 9-10 px, concentric with one hollow point with a ~2 px background gap to its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background (252,252,252); also visible through every hollow interior",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "elastomer O-rings",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 2,
+          "category": "glass annular inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "ring pastries",
+          "environment": "pastry"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-158.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Generic recovery is sufficient: static layers = black discs + black outline circles, tracks = appear-only red rings with no motion. The one trap is that solid and hollow points are the SAME colour, so binding relies on shape_class alone: the extractor must label outline circles 'ring' (fill ratio ~0.12, keep the hole so the ground shows through) and filled ones 'disc' (fill ratio 1.0). Measured from first/last frames: counts solid 3/1/8/4/3, hollow 4/8/4/2/3, red rings = hollow count in all 5 samples; all points in a sample share one diameter. Tiny codec tints ((252,252,228), (228,252,228), (228,228,228), <0.1% of pixels) are noise, not layers. Each red track should be concentric with exactly one hollow layer; a gate can assert that 1:1 pairing and that no red track is concentric with a disc layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g158_glass_ring",
+      "title": "Circular glass-inlay alignment",
+      "subject_category": "glass annular inlays",
+      "environment": "stained_glass",
+      "task_fit": "Separate genuinely hollow samples from solid or filled examples without altering the hole predicate. This sibling uses glass annular inlays. Required source relation: Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+      "object_details": [
+        "Real annular glass section",
+        "Narrow copper foil on both boundaries",
+        "A lightly tinted body",
+        "No false glass fill across the source aperture",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and no point changes. All solid and hollow points are static for the whole clip. From frame 15 onward one red ring appears fully formed (in a single frame) around one hollow point every 15 frames (1.5 s at 10 fps) and stays until the last frame, so clip length = 16 + 15 x hollow count (76/136/76/46/61 frames). No ring ever appears around a solid point; the final frame shows every hollow point ringed. Order observed in 00000: bottom-most hollow point first, moving upward."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Holes, tangencies and overlapping rings are the task. Do not replace solid source discs with hollow rings, fill source holes, or let thick 3D rims change the predicate."
+      ],
+      "element_map": [
+        {
+          "element": "e_solid_point",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: filled black disc, all points in a sample share one diameter (55-67 px across the 5 samples), fill ratio 1.0",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This member is solid: it has no central hole even when other inspected members do.",
+            "Real annular glass section",
+            "Narrow copper foil on both boundaries"
+          ]
+        },
+        {
+          "element": "e_hollow_point",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: hollow point: thin black outline circle (~2 px stroke, fill ratio 0.11-0.13) whose interior is the background colour; same diameter as the solid points",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Real annular glass section",
+            "Narrow copper foil on both boundaries"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: pure red (255,0,0) annotation ring, ~2-3 px stroke, diameter = point diameter + 9-10 px, concentric with one hollow point with a ~2 px background gap to its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background (252,252,252); also visible through every hollow interior",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "elastomer O-rings",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 3,
+          "category": "ring pastries",
+          "environment": "pastry"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-158.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Generic recovery is sufficient: static layers = black discs + black outline circles, tracks = appear-only red rings with no motion. The one trap is that solid and hollow points are the SAME colour, so binding relies on shape_class alone: the extractor must label outline circles 'ring' (fill ratio ~0.12, keep the hole so the ground shows through) and filled ones 'disc' (fill ratio 1.0). Measured from first/last frames: counts solid 3/1/8/4/3, hollow 4/8/4/2/3, red rings = hollow count in all 5 samples; all points in a sample share one diameter. Tiny codec tints ((252,252,228), (228,252,228), (228,228,228), <0.1% of pixels) are noise, not layers. Each red track should be concentric with exactly one hollow layer; a gate can assert that 1:1 pairing and that no red track is concentric with a disc layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g158_donut",
+      "title": "Bakery ring-pastry sorting",
+      "subject_category": "ring pastries",
+      "environment": "pastry",
+      "task_fit": "Separate genuinely hollow samples from solid or filled examples without altering the hole predicate. This sibling uses ring pastries. Required source relation: Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+      "object_details": [
+        "Raised dough body",
+        "Continuous central aperture",
+        "Separate coloured glaze where identity is required",
+        "Light fried or baked texture on the lower edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "rolling_pin",
+        "cutter",
+        "cooling_rack",
+        "ingredient_jar"
+      ],
+      "protected_state": [
+        "Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and no point changes. All solid and hollow points are static for the whole clip. From frame 15 onward one red ring appears fully formed (in a single frame) around one hollow point every 15 frames (1.5 s at 10 fps) and stays until the last frame, so clip length = 16 + 15 x hollow count (76/136/76/46/61 frames). No ring ever appears around a solid point; the final frame shows every hollow point ringed. Order observed in 00000: bottom-most hollow point first, moving upward."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Holes, tangencies and overlapping rings are the task. Do not replace solid source discs with hollow rings, fill source holes, or let thick 3D rims change the predicate."
+      ],
+      "element_map": [
+        {
+          "element": "e_solid_point",
+          "actor": "proc:cookie_round",
+          "role": "solid",
+          "details": [
+            "Source element: filled black disc, all points in a sample share one diameter (55-67 px across the 5 samples), fill ratio 1.0",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This member is solid: it has no central hole even when other inspected members do.",
+            "Raised dough body",
+            "Continuous central aperture"
+          ]
+        },
+        {
+          "element": "e_hollow_point",
+          "actor": "proc:donut",
+          "role": "solid",
+          "details": [
+            "Source element: hollow point: thin black outline circle (~2 px stroke, fill ratio 0.11-0.13) whose interior is the background colour; same diameter as the solid points",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Raised dough body",
+            "Continuous central aperture"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: pure red (255,0,0) annotation ring, ~2-3 px stroke, diameter = point diameter + 9-10 px, concentric with one hollow point with a ~2 px background gap to its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background (252,252,252); also visible through every hollow interior",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "elastomer O-rings",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "glass annular inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-158.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Generic recovery is sufficient: static layers = black discs + black outline circles, tracks = appear-only red rings with no motion. The one trap is that solid and hollow points are the SAME colour, so binding relies on shape_class alone: the extractor must label outline circles 'ring' (fill ratio ~0.12, keep the hole so the ground shows through) and filled ones 'disc' (fill ratio 1.0). Measured from first/last frames: counts solid 3/1/8/4/3, hollow 4/8/4/2/3, red rings = hollow count in all 5 samples; all points in a sample share one diameter. Tiny codec tints ((252,252,228), (228,252,228), (228,228,228), <0.1% of pixels) are noise, not layers. Each red track should be concentric with exactly one hollow layer; a gate can assert that 1:1 pairing and that no red track is concentric with a disc layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g158_proofs",
+      "title": "Printmaker's registration proof",
+      "subject_category": "ink proofs on printmaking paper",
+      "environment": "printmaking",
+      "task_fit": "Separate genuinely hollow samples from solid or filled examples without altering the hole predicate. This sibling uses ink proofs on printmaking paper. Required source relation: Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+      "object_details": [
+        "Real cotton paper supported on the proofing bed",
+        "Separate saturated ink impressions",
+        "Fine dry ink grain away from diagnostic strokes",
+        "All edges and text retain their exact source mask",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "squeegee",
+        "ink_tin",
+        "cloth",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "Among a scatter of equal-size black points, find every hollow point (thin black outline with an empty interior) and circle each one with a red ring, leaving every solid (filled black) point unmarked.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and no point changes. All solid and hollow points are static for the whole clip. From frame 15 onward one red ring appears fully formed (in a single frame) around one hollow point every 15 frames (1.5 s at 10 fps) and stays until the last frame, so clip length = 16 + 15 x hollow count (76/136/76/46/61 frames). No ring ever appears around a solid point; the final frame shows every hollow point ringed. Order observed in 00000: bottom-most hollow point first, moving upward."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "Holes, tangencies and overlapping rings are the task. Do not replace solid source discs with hollow rings, fill source holes, or let thick 3D rims change the predicate."
+      ],
+      "element_map": [
+        {
+          "element": "e_solid_point",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled black disc, all points in a sample share one diameter (55-67 px across the 5 samples), fill ratio 1.0",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This member is solid: it has no central hole even when other inspected members do."
+          ]
+        },
+        {
+          "element": "e_hollow_point",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: hollow point: thin black outline circle (~2 px stroke, fill ratio 0.11-0.13) whose interior is the background colour; same diameter as the solid points",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: pure red (255,0,0) annotation ring, ~2-3 px stroke, diameter = point diameter + 9-10 px, concentric with one hollow point with a ~2 px background gap to its outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background (252,252,252); also visible through every hollow interior",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "elastomer O-rings",
+          "environment": "gasket_inspection"
+        },
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "glass annular inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "ring pastries",
+          "environment": "pastry"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-158.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Generic recovery is sufficient: static layers = black discs + black outline circles, tracks = appear-only red rings with no motion. The one trap is that solid and hollow points are the SAME colour, so binding relies on shape_class alone: the extractor must label outline circles 'ring' (fill ratio ~0.12, keep the hole so the ground shows through) and filled ones 'disc' (fill ratio 1.0). Measured from first/last frames: counts solid 3/1/8/4/3, hollow 4/8/4/2/3, red rings = hollow count in all 5 samples; all points in a sample share one diameter. Tiny codec tints ((252,252,228), (228,252,228), (228,228,228), <0.1% of pixels) are noise, not layers. Each red track should be concentric with exactly one hollow layer; a gate can assert that 1:1 pairing and that no red track is concentric with a disc layer."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

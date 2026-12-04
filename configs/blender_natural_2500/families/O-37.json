@@ -1,0 +1,460 @@
+{
+  "family": "O-37",
+  "variants": [
+    {
+      "index": 0,
+      "key": "o37_lamp",
+      "title": "Theatre cue-light rehearsal",
+      "subject_category": "stage indicator lamps",
+      "environment": "theatre",
+      "task_fit": "Test the positional switching rule on actual lamps in five distinct working systems. This sibling uses stage indicator lamps. Required source relation: Given a row of lamps and a positional rule (named positions, odd positions, left or right half, rightmost k), switch each lamp so that exactly the lamps the rule selects are lit.",
+      "object_details": [
+        "Recessed light-emitting face",
+        "Dark lens bezel contained within the original disc",
+        "Independent opaque housing",
+        "Restrained emission with no bloom merging adjacent lights",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "light_stand",
+        "meter_rack",
+        "tool_case",
+        "cloth"
+      ],
+      "protected_state": [
+        "Given a row of lamps and a positional rule (named positions, odd positions, left or right half, rightmost k), switch each lamp so that exactly the lamps the rule selects are lit.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; lamps that must change cross-fade between grey and gold (glow appearing or fading) over about two seconds while correct lamps hold their state."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_lamp",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: circular lamp in an evenly spaced horizontal row, gold with a pale glow halo when on and flat grey when off",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_glow",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: pale yellow halo ring around a lit lamp that fades when it turns off",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: plain near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "audio-console signal lamps",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "horticultural controller indicators",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 3,
+          "category": "loading-bay signal lamps",
+          "environment": "warehouse_aisle"
+        },
+        {
+          "index": 4,
+          "category": "instrument status lights",
+          "environment": "instrument_repair"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-37.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Each lamp is one fixed disc track with a recolour event; the glow halo should merge into its lamp track rather than become a separate layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "o37_studio_lamp",
+      "title": "Recording-console lamp check",
+      "subject_category": "audio-console signal lamps",
+      "environment": "recording_studio",
+      "task_fit": "Test the positional switching rule on actual lamps in five distinct working systems. This sibling uses audio-console signal lamps. Required source relation: Given a row of lamps and a positional rule (named positions, odd positions, left or right half, rightmost k), switch each lamp so that exactly the lamps the rule selects are lit.",
+      "object_details": [
+        "Diffusing indicator cap",
+        "Dark contained socket rim",
+        "Brushed front-panel support",
+        "Controlled emissive face retaining required on/off states",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "headphones",
+        "meter_rack",
+        "cable_coil",
+        "manual"
+      ],
+      "protected_state": [
+        "Given a row of lamps and a positional rule (named positions, odd positions, left or right half, rightmost k), switch each lamp so that exactly the lamps the rule selects are lit.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; lamps that must change cross-fade between grey and gold (glow appearing or fading) over about two seconds while correct lamps hold their state."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_lamp",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: circular lamp in an evenly spaced horizontal row, gold with a pale glow halo when on and flat grey when off",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_glow",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: pale yellow halo ring around a lit lamp that fades when it turns off",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: plain near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stage indicator lamps",
+          "environment": "theatre"
+        },
+        {
+          "index": 2,
+          "category": "horticultural controller indicators",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 3,
+          "category": "loading-bay signal lamps",
+          "environment": "warehouse_aisle"
+        },
+        {
+          "index": 4,
+          "category": "instrument status lights",
+          "environment": "instrument_repair"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-37.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Each lamp is one fixed disc track with a recolour event; the glow halo should merge into its lamp track rather than become a separate layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "o37_plant_lamp",
+      "title": "Greenhouse controller test",
+      "subject_category": "horticultural controller indicators",
+      "environment": "greenhouse",
+      "task_fit": "Test the positional switching rule on actual lamps in five distinct working systems. This sibling uses horticultural controller indicators. Required source relation: Given a row of lamps and a positional rule (named positions, odd positions, left or right half, rightmost k), switch each lamp so that exactly the lamps the rule selects are lit.",
+      "object_details": [
+        "Sealed coloured indicator lens",
+        "Short moulded socket body",
+        "Matte weather-resistant faceplate",
+        "Light emitted only from the selected original lamp masks",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "watering_can",
+        "seed_packets",
+        "trowel",
+        "plant_pot"
+      ],
+      "protected_state": [
+        "Given a row of lamps and a positional rule (named positions, odd positions, left or right half, rightmost k), switch each lamp so that exactly the lamps the rule selects are lit.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; lamps that must change cross-fade between grey and gold (glow appearing or fading) over about two seconds while correct lamps hold their state."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_lamp",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: circular lamp in an evenly spaced horizontal row, gold with a pale glow halo when on and flat grey when off",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_glow",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: pale yellow halo ring around a lit lamp that fades when it turns off",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: plain near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stage indicator lamps",
+          "environment": "theatre"
+        },
+        {
+          "index": 1,
+          "category": "audio-console signal lamps",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 3,
+          "category": "loading-bay signal lamps",
+          "environment": "warehouse_aisle"
+        },
+        {
+          "index": 4,
+          "category": "instrument status lights",
+          "environment": "instrument_repair"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-37.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Each lamp is one fixed disc track with a recolour event; the glow halo should merge into its lamp track rather than become a separate layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "o37_warehouse_lamp",
+      "title": "Warehouse dispatch-light test",
+      "subject_category": "loading-bay signal lamps",
+      "environment": "warehouse_aisle",
+      "task_fit": "Test the positional switching rule on actual lamps in five distinct working systems. This sibling uses loading-bay signal lamps. Required source relation: Given a row of lamps and a positional rule (named positions, odd positions, left or right half, rightmost k), switch each lamp so that exactly the lamps the rule selects are lit.",
+      "object_details": [
+        "Recessed industrial lens",
+        "Separate dark protective bezel",
+        "Powder-coated mounting face",
+        "No halo crossing from one lamp into another",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pallet",
+        "hand_truck",
+        "shelving",
+        "carton"
+      ],
+      "protected_state": [
+        "Given a row of lamps and a positional rule (named positions, odd positions, left or right half, rightmost k), switch each lamp so that exactly the lamps the rule selects are lit.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; lamps that must change cross-fade between grey and gold (glow appearing or fading) over about two seconds while correct lamps hold their state."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_lamp",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: circular lamp in an evenly spaced horizontal row, gold with a pale glow halo when on and flat grey when off",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_glow",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: pale yellow halo ring around a lit lamp that fades when it turns off",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: plain near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stage indicator lamps",
+          "environment": "theatre"
+        },
+        {
+          "index": 1,
+          "category": "audio-console signal lamps",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "horticultural controller indicators",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 4,
+          "category": "instrument status lights",
+          "environment": "instrument_repair"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-37.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Each lamp is one fixed disc track with a recolour event; the glow halo should merge into its lamp track rather than become a separate layer."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "o37_meter_lamp",
+      "title": "Instrument status-lamp repair",
+      "subject_category": "instrument status lights",
+      "environment": "instrument_repair",
+      "task_fit": "Test the positional switching rule on actual lamps in five distinct working systems. This sibling uses instrument status lights. Required source relation: Given a row of lamps and a positional rule (named positions, odd positions, left or right half, rightmost k), switch each lamp so that exactly the lamps the rule selects are lit.",
+      "object_details": [
+        "Small glass indicator lens",
+        "Bakelite-style dark socket",
+        "A restrained metal retaining ring",
+        "Exact original switch times and dark-state visibility",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "loupe",
+        "parts_tray",
+        "clock_movement",
+        "manual"
+      ],
+      "protected_state": [
+        "Given a row of lamps and a positional rule (named positions, odd positions, left or right half, rightmost k), switch each lamp so that exactly the lamps the rule selects are lit.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves; lamps that must change cross-fade between grey and gold (glow appearing or fading) over about two seconds while correct lamps hold their state."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_lamp",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: circular lamp in an evenly spaced horizontal row, gold with a pale glow halo when on and flat grey when off",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_glow",
+          "actor": "proc:led_dot",
+          "role": "light",
+          "details": [
+            "Source element: pale yellow halo ring around a lit lamp that fades when it turns off",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: plain near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stage indicator lamps",
+          "environment": "theatre"
+        },
+        {
+          "index": 1,
+          "category": "audio-console signal lamps",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "horticultural controller indicators",
+          "environment": "greenhouse"
+        },
+        {
+          "index": 3,
+          "category": "loading-bay signal lamps",
+          "environment": "warehouse_aisle"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/O-37.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Each lamp is one fixed disc track with a recolour event; the glow halo should merge into its lamp track rather than become a separate layer."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

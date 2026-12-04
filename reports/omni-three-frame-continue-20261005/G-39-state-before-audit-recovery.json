@@ -1,0 +1,136 @@
+{
+  "stage": "rejected_source",
+  "first_n": 2,
+  "middle_n": 1,
+  "last_n": 3,
+  "video_n": 0,
+  "quality_profile": "o37_physical_v1",
+  "updated_at": 1790987258.904893,
+  "first": "G-39/00000/calls/first-02/image.png",
+  "first_feedback": "",
+  "last_feedback": "",
+  "endpoint": {
+    "first_suitable": true,
+    "problems": [],
+    "first_repair": "",
+    "duration_s": 6,
+    "physical_actions": [
+      "A hand enters the frame.",
+      "The hand grasps the green plastic frame surrounding the round brown soap.",
+      "The hand lifts the frame high enough to clear the brown soap.",
+      "The hand moves the frame laterally to the right, over the purple square soap.",
+      "The hand lowers the frame so it rests flat on the wooden surface, surrounding the purple soap.",
+      "The hand releases the frame and withdraws from view."
+    ],
+    "identity_ledger": [
+      {
+        "id": "round_soap",
+        "appearance": "A round, textured brown handmade soap",
+        "first_location": "Resting flat on the left side of the wooden countertop",
+        "last_location": "Remains in its original position on the left side",
+        "size_invariant": "Physical dimensions remain constant",
+        "operation": "Stationary"
+      },
+      {
+        "id": "square_soap",
+        "appearance": "A square, light purple handmade soap, oriented like a diamond",
+        "first_location": "Resting flat on the right side of the wooden countertop",
+        "last_location": "Remains in its original position on the right side",
+        "size_invariant": "Physical dimensions remain constant",
+        "operation": "Stationary"
+      },
+      {
+        "id": "green_frame",
+        "appearance": "A thin, rigid green square plastic frame",
+        "first_location": "Lying flat on the wood, surrounding the round brown soap on the left",
+        "last_location": "Lying flat on the wood, surrounding the purple square soap on the right",
+        "size_invariant": "Physical dimensions remain constant",
+        "operation": "Lifted, moved right, and lowered"
+      },
+      {
+        "id": "background_props",
+        "appearance": "White towel, dried lavender, wooden soap dish, and wooden countertop",
+        "first_location": "Arranged around the edges of the frame",
+        "last_location": "Remain in their original positions",
+        "size_invariant": "Physical dimensions remain constant",
+        "operation": "Stationary"
+      }
+    ],
+    "last_photo_prompt": "Edit Image1 into the final moment of this same photograph. Remove the green square plastic frame from its starting position around the round brown soap on the left, leaving only clean wooden countertop around the brown soap. Place the exact same green square plastic frame so that it now surrounds the purple square soap on the right, resting flat on the wooden surface. Both bars of soap must remain completely stationary and unchanged in size, shape, and orientation. The lighting, shadows, and all background elements (the wooden countertop, white towel, dried lavender, and wooden soap dish) must remain perfectly identical to Image1. No hands should be visible in the final image."
+  },
+  "duration_s": 6,
+  "last": "G-39/00000/calls/last-03/image.png",
+  "last_based_on_first": 2,
+  "frame_gate": {
+    "review": "G-39/00000/calls/pair-02-01",
+    "first_sha256": "b3c9272297480191edb76159975c252d06f8021bf0e07e1c71a5bcacc92d9232",
+    "last_sha256": "c15f83d6fd966650eb09249261ef0d2aa6cf53b074f6faad64270e3c758142c0",
+    "size_review": "G-39/00000/calls/size-02-01",
+    "middle_sha256": "1e9826b65aba0a1b429a237bfae698f288a6fd197cfeff62a2c1155b937648e2",
+    "triplet_review": "G-39/00000/calls/triplet-02-01-01-review"
+  },
+  "middle_plan": {
+    "midpoint_time_ms": 3000,
+    "source_time_ms": 1000,
+    "checkpoint": "The same green frame is lifted fully above object height and is partway across the clear space between the stationary objects; visible grip/support explains suspension.",
+    "source_evidence": "At 00:01 in the abstract and Blender videos, the frame/box is in transit midway between the two objects.",
+    "before_checkpoint": [
+      "A hand enters the frame and grasps the green plastic frame.",
+      "The hand lifts the frame upwards until it clears the round brown soap.",
+      "The hand begins moving the frame laterally to the right."
+    ],
+    "after_checkpoint": [
+      "The hand continues moving the frame to the right until it is positioned directly above the purple square soap.",
+      "The hand lowers the frame onto the wooden countertop, surrounding the purple soap.",
+      "The hand releases the frame and withdraws from the scene."
+    ],
+    "static_landmarks": [
+      "The wooden countertop",
+      "The white towel in the top right",
+      "The dried lavender at the bottom",
+      "The wooden soap dish in the top left"
+    ],
+    "objects": [
+      {
+        "id": "round_soap",
+        "appearance": "A round, textured brown handmade soap.",
+        "first_state": "Resting flat on the left side of the wooden countertop, surrounded by the green frame.",
+        "middle_state": "Resting exactly in the same position on the left side, now with empty space around it.",
+        "last_state": "Resting exactly in the same position on the left side, untouched.",
+        "size_invariant": "Size and shape remain constant.",
+        "support_at_middle": "Supported by the wooden countertop."
+      },
+      {
+        "id": "square_soap",
+        "appearance": "A square, light purple handmade soap, oriented like a diamond.",
+        "first_state": "Resting flat on the right side of the wooden countertop.",
+        "middle_state": "Resting exactly in the same position on the right side.",
+        "last_state": "Resting exactly in the same position on the right side, now surrounded by the green frame.",
+        "size_invariant": "Size and shape remain constant.",
+        "support_at_middle": "Supported by the wooden countertop."
+      },
+      {
+        "id": "green_frame",
+        "appearance": "A thin, rigid green square plastic frame.",
+        "first_state": "Lying flat on the wood, surrounding the round brown soap on the left.",
+        "middle_state": "Suspended in mid-air, partway between the left and right soaps, held by a hand.",
+        "last_state": "Lying flat on the wood, surrounding the purple square soap on the right.",
+        "size_invariant": "Physical dimensions remain constant.",
+        "support_at_middle": "Supported by the hand."
+      },
+      {
+        "id": "hand",
+        "appearance": "A human hand.",
+        "first_state": "Not visible in the frame.",
+        "middle_state": "Visible grasping and suspending the green plastic frame in mid-air.",
+        "last_state": "Not visible in the frame.",
+        "size_invariant": "Physical dimensions remain constant.",
+        "support_at_middle": "Self-supported/attached to an off-screen body."
+      }
+    ],
+    "middle_photo_prompt": "Edit Image1 into an intermediate moment of the same continuous photographic scene. A human hand is visible holding the thin green square plastic frame suspended in mid-air, positioned exactly halfway between the round brown soap on the left and the square purple soap on the right. The frame is lifted high enough to clear the height of the soaps. Both the round brown soap and the square purple soap remain completely stationary and untouched in their original positions on the wooden countertop. The background elements, including the white towel, dried lavender, wooden soap dish, and the wood grain texture, must remain perfectly identical to Image1. Keep the lighting, shadows, and camera angle consistent."
+  },
+  "middle_feedback": "",
+  "middle": "G-39/00000/calls/middle-01/image.png",
+  "reason": "Reject the last photo. The green plastic frame incorrectly rotates 45 degrees and changes size to fit the purple soap. Generate a new last photo where the frame remains an axis-aligned square of the exact same physical dimensions as in the first photo, simply translating over to surround the purple soap."
+}

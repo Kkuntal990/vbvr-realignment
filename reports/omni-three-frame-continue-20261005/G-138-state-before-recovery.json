@@ -1,0 +1,152 @@
+{
+  "stage": "hold",
+  "first_n": 2,
+  "middle_n": 2,
+  "last_n": 3,
+  "video_n": 0,
+  "quality_profile": "o37_physical_v1",
+  "updated_at": 1790988427.6562,
+  "first": "G-138/00000/calls/first-02/image.png",
+  "first_feedback": "",
+  "last_feedback": "",
+  "endpoint": {
+    "first_suitable": true,
+    "problems": [],
+    "first_repair": "",
+    "duration_s": 5,
+    "physical_actions": [
+      "A hand holding a black hexagonal wire frame enters the scene.",
+      "The hand moves to the center right over the large peach hexagonal hold.",
+      "The hand lowers the black hexagonal wire frame, placing it completely over the base of the peach hold.",
+      "The hand releases the wire frame and withdraws from the scene."
+    ],
+    "identity_ledger": [
+      {
+        "id": "large_magenta_triangle",
+        "appearance": "large magenta triangular resin climbing hold with a central bolt hole",
+        "first_location": "upper left on the mat",
+        "last_location": "upper left on the mat",
+        "size_invariant": "rigid",
+        "operation": "none"
+      },
+      {
+        "id": "small_magenta_triangle",
+        "appearance": "small magenta triangular resin climbing hold with a central bolt hole",
+        "first_location": "bottom left on the mat",
+        "last_location": "bottom left on the mat",
+        "size_invariant": "rigid",
+        "operation": "none"
+      },
+      {
+        "id": "small_magenta_hexagon",
+        "appearance": "small magenta hexagonal resin climbing hold with a central bolt hole",
+        "first_location": "bottom center on the mat",
+        "last_location": "bottom center on the mat",
+        "size_invariant": "rigid",
+        "operation": "none"
+      },
+      {
+        "id": "large_peach_hexagon",
+        "appearance": "large peach hexagonal resin climbing hold with a central bolt hole",
+        "first_location": "center right on the mat",
+        "last_location": "center right on the mat",
+        "size_invariant": "rigid",
+        "operation": "none"
+      },
+      {
+        "id": "black_wire_frame",
+        "appearance": "thin black hexagonal wire frame",
+        "first_location": "offscreen",
+        "last_location": "encircling the base of the large peach hexagonal hold on the mat",
+        "size_invariant": "rigid",
+        "operation": "placed over base of peach hold"
+      }
+    ],
+    "last_photo_prompt": "Edit Image1 into the final moment of this same photograph. Preserve the dark grey climbing mat, the bare wooden climbing wall in the background, and all four resin climbing holds (large magenta triangle, small magenta triangle, small magenta hexagon, large peach hexagon) perfectly unchanged in their exact original positions. The only alteration is the addition of a thin, rigid black hexagonal wire frame resting flat on the dark mat. This wire frame must completely and neatly encircle the base of the uniquely colored large peach hexagonal hold in the center right, conforming to its hexagonal shape."
+  },
+  "duration_s": 5,
+  "last": "G-138/00000/calls/last-03/image.png",
+  "last_based_on_first": 2,
+  "frame_gate": {
+    "review": "G-138/00000/calls/pair-02-03",
+    "first_sha256": "ee4d93b930c3f02abc00e040c9f0ae3694ab6cd72fef6157f575f0f43a41a332",
+    "last_sha256": "f39aef2c957bf2c6015da74f03f40d018a01cc066919729732930296151bb3cb",
+    "size_review": "G-138/00000/calls/size-02-03",
+    "middle_sha256": "ebd55078b2d917f8be11e93b24c8f44fa3d63732b1b63e1186bb026ec23f5749",
+    "triplet_review": "G-138/00000/calls/triplet-02-03-02-review"
+  },
+  "middle_plan": {
+    "midpoint_time_ms": 2500,
+    "source_time_ms": 2500,
+    "checkpoint": "A single black hexagonal frame is visibly supported immediately above the unique peach hexagon; no object is moved.",
+    "source_evidence": "The black outline appears above the peach hexagon and descends to encircle it.",
+    "before_checkpoint": [
+      "Four shapes rest on the mat.",
+      "No frame is visible."
+    ],
+    "after_checkpoint": [
+      "The black frame encircles the base of the peach hexagon.",
+      "The hand withdraws from the scene."
+    ],
+    "static_landmarks": [
+      "dark grey climbing mat",
+      "bare wooden climbing wall with bolt holes",
+      "large magenta triangle hold",
+      "small magenta triangle hold",
+      "small magenta hexagon hold",
+      "large peach hexagon hold"
+    ],
+    "objects": [
+      {
+        "id": "large_magenta_triangle",
+        "appearance": "large magenta triangular resin climbing hold",
+        "first_state": "upper left on mat",
+        "middle_state": "upper left on mat",
+        "last_state": "upper left on mat",
+        "size_invariant": "rigid",
+        "support_at_middle": "resting on mat"
+      },
+      {
+        "id": "small_magenta_triangle",
+        "appearance": "small magenta triangular resin climbing hold",
+        "first_state": "bottom left on mat",
+        "middle_state": "bottom left on mat",
+        "last_state": "bottom left on mat",
+        "size_invariant": "rigid",
+        "support_at_middle": "resting on mat"
+      },
+      {
+        "id": "small_magenta_hexagon",
+        "appearance": "small magenta hexagonal resin climbing hold",
+        "first_state": "bottom center on mat",
+        "middle_state": "bottom center on mat",
+        "last_state": "bottom center on mat",
+        "size_invariant": "rigid",
+        "support_at_middle": "resting on mat"
+      },
+      {
+        "id": "large_peach_hexagon",
+        "appearance": "large peach hexagonal resin climbing hold",
+        "first_state": "center right on mat",
+        "middle_state": "center right on mat",
+        "last_state": "center right on mat",
+        "size_invariant": "rigid",
+        "support_at_middle": "resting on mat"
+      },
+      {
+        "id": "black_wire_frame",
+        "appearance": "thin black hexagonal wire frame",
+        "first_state": "not present",
+        "middle_state": "hovering directly above the peach hexagon",
+        "last_state": "encircling the base of the peach hexagon on the mat",
+        "size_invariant": "rigid",
+        "support_at_middle": "held by a hand entering from the right"
+      }
+    ],
+    "middle_photo_prompt": "Edit Image1 into an intermediate moment of the same continuous photographic scene. Preserve the dark grey mat and bare wooden climbing wall. All four resin climbing holds remain firmly in their exact original positions. A human hand enters from the right, holding a thin, rigid black hexagonal wire frame horizontally in the air, directly above the large peach hexagonal hold. The frame is lowering into position but has not yet touched the hold or the mat. The three magenta holds are entirely untouched."
+  },
+  "middle_feedback": "",
+  "middle": "G-138/00000/calls/middle-02/image.png",
+  "held_stage": "independent_frame_review",
+  "reason": "Runner error; inspect runner.log"
+}

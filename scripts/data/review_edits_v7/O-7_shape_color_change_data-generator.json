@@ -1,0 +1,27 @@
+{
+  "family": "O-7_shape_color_change_data-generator",
+  "item": "T1-O7",
+  "note": "defect repair + A2/A6 + restoration",
+  "rules": [
+    {
+      "pattern": "On the top row, a .+? (\\w+) becomes a .+? \\1\\.",
+      "replacement": "On the top row, the \\1 changes color.",
+      "note": "drop the two colour words (998 rows read \"unknown\"; the 2 resolved rows stated the answer, blind 0.867)",
+      "applies_to_all_rows": true
+    },
+    {
+      "pattern": "Apply the same color change to the bottom row's shape\\.$",
+      "replacement": "Apply the same color change to the bottom row's shape, keeping its shape, size, and position the same while only the color changes.",
+      "note": "restore the invariant reorg deleted",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [
+    "\\bunknown\\b",
+    "becomes a"
+  ],
+  "must_be_present_after": [
+    "On the top row, the \\w+ changes color\\. On the bottom row, the \\w+ starts with the same source color\\. Apply the same color change to the bottom row's shape, keeping its shape, size, and position the same while only the color changes\\.$"
+  ],
+  "ordinal_fix": false
+}

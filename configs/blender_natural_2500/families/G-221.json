@@ -1,0 +1,468 @@
+{
+  "family": "G-221",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g221_ceramic",
+      "title": "Conservator's mosaic inserts",
+      "subject_category": "glazed restoration inserts",
+      "environment": "mosaic_restoration",
+      "task_fit": "Inspect nested square inlays or proof panels and trace the innermost boundary. This sibling uses glazed restoration inserts. Required source relation: In a set of concentric filled squares of random colours and widths, find the innermost square and trace its edge with a blue square outline.",
+      "object_details": [
+        "Coloured glazed face over a separate clay core",
+        "Unglazed sidewall with fine pores",
+        "Small bevel that leaves the top silhouette intact",
+        "Restrained glaze pooling confined to the inside edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "brush",
+        "mortar_bowl",
+        "scraper",
+        "chart_clipboard"
+      ],
+      "protected_state": [
+        "In a set of concentric filled squares of random colours and widths, find the innermost square and trace its edge with a blue square outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The squares never change; from about frame 25 a thin blue outline fades in exactly on the innermost square's border and holds to frame 85."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_square",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: filled axis-aligned square nested concentrically inside the previous one, random saturated colour",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_outline",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Exact blue boundary annotation above the innermost panel.",
+            "Replay the measured whole-stroke fade; preserve its hollow centre and timing."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: outermost colour field filling the canvas behind the squares",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-221.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Complete nested square panels include the source canvas colour as the outermost task panel. Source-measured blue outline opacity remains a separate top annotation."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g221_glass",
+      "title": "Stained-glass fitting session",
+      "subject_category": "foiled glass inlays",
+      "environment": "stained_glass",
+      "task_fit": "Inspect nested square inlays or proof panels and trace the innermost boundary. This sibling uses foiled glass inlays. Required source relation: In a set of concentric filled squares of random colours and widths, find the innermost square and trace its edge with a blue square outline.",
+      "object_details": [
+        "Solid glass thickness with softly transmitted window light",
+        "Narrow copper foil side edge contained within the footprint",
+        "Sparse internal bubbles away from the task boundary",
+        "Coloured body matching required identity hue",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "In a set of concentric filled squares of random colours and widths, find the innermost square and trace its edge with a blue square outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The squares never change; from about frame 25 a thin blue outline fades in exactly on the innermost square's border and holds to frame 85."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_square",
+          "actor": "glass_piece",
+          "role": "solid",
+          "details": [
+            "Source element: filled axis-aligned square nested concentrically inside the previous one, random saturated colour",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Solid glass thickness with softly transmitted window light",
+            "Narrow copper foil side edge contained within the footprint"
+          ]
+        },
+        {
+          "element": "e_outline",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Exact blue boundary annotation above the innermost panel.",
+            "Replay the measured whole-stroke fade; preserve its hollow centre and timing."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: outermost colour field filling the canvas behind the squares",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-221.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Complete nested square panels include the source canvas colour as the outermost task panel. Source-measured blue outline opacity remains a separate top annotation."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g221_leather",
+      "title": "Bookbinder's leather inlay layout",
+      "subject_category": "leather cover inlays",
+      "environment": "bookshop",
+      "task_fit": "Inspect nested square inlays or proof panels and trace the innermost boundary. This sibling uses leather cover inlays. Required source relation: In a set of concentric filled squares of random colours and widths, find the innermost square and trace its edge with a blue square outline.",
+      "object_details": [
+        "Fine leather grain scaled to the piece",
+        "Burnished cut sidewall",
+        "An inset crease following the original silhouette",
+        "Flat suede underside visible at the contact edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "In a set of concentric filled squares of random colours and widths, find the innermost square and trace its edge with a blue square outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The squares never change; from about frame 25 a thin blue outline fades in exactly on the innermost square's border and holds to frame 85."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_square",
+          "actor": "leather_patch",
+          "role": "solid",
+          "details": [
+            "Source element: filled axis-aligned square nested concentrically inside the previous one, random saturated colour",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine leather grain scaled to the piece",
+            "Burnished cut sidewall"
+          ]
+        },
+        {
+          "element": "e_outline",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Exact blue boundary annotation above the innermost panel.",
+            "Replay the measured whole-stroke fade; preserve its hollow centre and timing."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: outermost colour field filling the canvas behind the squares",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-221.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Complete nested square panels include the source canvas colour as the outermost task panel. Source-measured blue outline opacity remains a separate top annotation."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g221_pcb",
+      "title": "Circuit-board shape inspection",
+      "subject_category": "routed circuit-board coupons",
+      "environment": "electronics",
+      "task_fit": "Inspect nested square inlays or proof panels and trace the innermost boundary. This sibling uses routed circuit-board coupons. Required source relation: In a set of concentric filled squares of random colours and widths, find the innermost square and trace its edge with a blue square outline.",
+      "object_details": [
+        "Coloured soldermask over a fibreglass edge",
+        "Copper rim visible only on the sidewall",
+        "Sparse nonconnecting surface pads away from task marks",
+        "Tiny corner milling finish that preserves all diagnostic vertices",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "In a set of concentric filled squares of random colours and widths, find the innermost square and trace its edge with a blue square outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The squares never change; from about frame 25 a thin blue outline fades in exactly on the innermost square's border and holds to frame 85."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_square",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: filled axis-aligned square nested concentrically inside the previous one, random saturated colour",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured soldermask over a fibreglass edge",
+            "Copper rim visible only on the sidewall"
+          ]
+        },
+        {
+          "element": "e_outline",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Exact blue boundary annotation above the innermost panel.",
+            "Replay the measured whole-stroke fade; preserve its hollow centre and timing."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: outermost colour field filling the canvas behind the squares",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-221.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Complete nested square panels include the source canvas colour as the outermost task panel. Source-measured blue outline opacity remains a separate top annotation."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g221_proofs",
+      "title": "Printmaker's registration proof",
+      "subject_category": "ink proofs on printmaking paper",
+      "environment": "printmaking",
+      "task_fit": "Inspect nested square inlays or proof panels and trace the innermost boundary. This sibling uses ink proofs on printmaking paper. Required source relation: In a set of concentric filled squares of random colours and widths, find the innermost square and trace its edge with a blue square outline.",
+      "object_details": [
+        "Real cotton paper supported on the proofing bed",
+        "Separate saturated ink impressions",
+        "Fine dry ink grain away from diagnostic strokes",
+        "All edges and text retain their exact source mask",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "squeegee",
+        "ink_tin",
+        "cloth",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "In a set of concentric filled squares of random colours and widths, find the innermost square and trace its edge with a blue square outline.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The squares never change; from about frame 25 a thin blue outline fades in exactly on the innermost square's border and holds to frame 85."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_square",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: filled axis-aligned square nested concentrically inside the previous one, random saturated colour",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_outline",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Exact blue boundary annotation above the innermost panel.",
+            "Replay the measured whole-stroke fade; preserve its hollow centre and timing."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: outermost colour field filling the canvas behind the squares",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 1,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 2,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 3,
+          "category": "routed circuit-board coupons",
+          "environment": "electronics"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-221.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Complete nested square panels include the source canvas colour as the outermost task panel. Source-measured blue outline opacity remains a separate top annotation."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

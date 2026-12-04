@@ -1,0 +1,747 @@
+{
+  "family": "G-31",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g31_terminal",
+      "title": "Electronics continuity layout",
+      "subject_category": "electrical terminal posts",
+      "environment": "electronics",
+      "task_fit": "Follow a directed connection diagram rendered as a real routing or service display. This sibling uses electrical terminal posts. Required source relation: Find the minimum-step path from the green start node to the red goal node using only edges in their arrow direction, then move the blue triangular agent along it node by node.",
+      "object_details": [
+        "Contained terminal cap",
+        "Separate collar and socket",
+        "Small metal contact surface",
+        "Only task-prescribed edges may connect the terminals",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "Find the minimum-step path from the green start node to the red goal node using only edges in their arrow direction, then move the blue triangular agent along it node by node.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the blue triangle moves. It holds on the green node for the first 5-6 frames, then translates in a straight line along each edge of the shortest directed path at constant speed, about 9-10 frames per edge whatever the edge length. It passes through each intermediate node (stopped there for a single frame) and holds on the red node for the last 5-6 frames. It never rotates. Sample 00000 (40 frames) takes 3 steps through 2 white nodes (green, lower-right white, lower-left white, red). Samples 00001-00004 (20 frames each) take a single direct edge from green to red. Nodes, edges and arrowheads are static: nothing appears, vanishes or changes colour. The agent is painted over the green disc at the start, the red disc at the end, and the edges and arrowheads it crosses. Clips are 1024x1024 at 10 fps with an off-white uniform background, and the graph spans most of the frame (content bbox as wide as x 136-894, y 88-951)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_agent_blue",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue filled upward-pointing triangle agent, about 26x24 px (340-380 px2), drawn on top of everything",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The triangular navigation indicator remains an exact-shaped service-display cursor, not a round physical terminal."
+          ]
+        },
+        {
+          "element": "e_node_start_green",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: green filled node disc (radius about 28 px) with a thin black outline; the start node, where the agent begins",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Contained terminal cap",
+            "Separate collar and socket"
+          ]
+        },
+        {
+          "element": "e_node_goal_red",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: red filled node disc (radius about 28 px) with a thin black outline; the goal node, where the agent ends",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Contained terminal cap",
+            "Separate collar and socket"
+          ]
+        },
+        {
+          "element": "e_node_neutral",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: white-filled intermediate node disc (radius about 28 px); fill (255,255,255) is nearly the off-white background (251,253,250), so it reads only through its black outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Contained terminal cap",
+            "Separate collar and socket"
+          ]
+        },
+        {
+          "element": "e_node_rims",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin (1-2 px) black circle outline around every node, green and red included",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_edges",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin (1-2 px) black straight directed edge lines running from rim to rim; edges cross each other with no junction at the crossing",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_arrowheads",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: filled black arrowhead triangle (about 20 px long, 150-175 px2) at the target end of each edge, tip touching the target node's rim; gives the edge direction",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 3,
+          "category": "fluid manifold ports",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-31.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "graph_parse: split the single connected black static layer into (a) node rim circles (centre, r about 28-29 px), (b) straight edge segments from rim to rim at 1-2 px width, where crossings are not junctions, and (c) filled arrowhead triangles, each with its pointing direction and target node; overlapping arrowheads at a shared target must be separated",
+          "fill_ring_holes: neutral node interiors (255,255,255) are within colour tolerance of the background (251,253,250); recover each neutral node as a filled disc bounded by its rim so it can bind to e_node_neutral",
+          "de_occlusion: the agent covers the green disc (opening hold), the red disc (closing hold) and any edge or arrowhead it crosses; complete these as static layers (per-pixel mode over frames) instead of emitting fragment tracks",
+          "rigid_translation_track: the agent is one rigid triangle with zero rotation; record its per-frame centre, which lies on edge centrelines and on node centres at stops, and the node sequence it visits",
+          "thin_line_masks: anti-aliased 1-2 px lines need a low-threshold mask plus centreline segments so rope_line, rod_rail and groove can be swept at the recovered width"
+        ],
+        "notes": "The generic colour+connectivity pass returns one black component (rims+edges+arrowheads), no layer at all for neutral node fills, and green/red layers fragmented by the agent. Round trip may still pass, but binding cannot: separate archetypes for edges, rims and arrowheads, and a solid neutral node object, all need the graph parse. Palette hints are quantised; actual colours are about (0,2,0) black, (0,128,0) green, (255,0,0) red, (0,0,255) blue."
+      },
+      "requires_recovery": [
+        "graph_parse: split the single connected black static layer into (a) node rim circles (centre, r about 28-29 px), (b) straight edge segments from rim to rim at 1-2 px width, where crossings are not junctions, and (c) filled arrowhead triangles, each with its pointing direction and target node; overlapping arrowheads at a shared target must be separated",
+        "fill_ring_holes: neutral node interiors (255,255,255) are within colour tolerance of the background (251,253,250); recover each neutral node as a filled disc bounded by its rim so it can bind to e_node_neutral",
+        "de_occlusion: the agent covers the green disc (opening hold), the red disc (closing hold) and any edge or arrowhead it crosses; complete these as static layers (per-pixel mode over frames) instead of emitting fragment tracks",
+        "rigid_translation_track: the agent is one rigid triangle with zero rotation; record its per-frame centre, which lies on edge centrelines and on node centres at stops, and the node sequence it visits",
+        "thin_line_masks: anti-aliased 1-2 px lines need a low-threshold mask plus centreline segments so rope_line, rod_rail and groove can be swept at the recovered width"
+      ]
+    },
+    {
+      "index": 1,
+      "key": "g31_jack",
+      "title": "Studio patch routing",
+      "subject_category": "audio patch sockets",
+      "environment": "recording_studio",
+      "task_fit": "Follow a directed connection diagram rendered as a real routing or service display. This sibling uses audio patch sockets. Required source relation: Find the minimum-step path from the green start node to the red goal node using only edges in their arrow direction, then move the blue triangular agent along it node by node.",
+      "object_details": [
+        "Metal ferrule around a dark opening",
+        "Contained retaining collar",
+        "Flat rack-face support",
+        "Only original graph edges receive cable",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "headphones",
+        "meter_rack",
+        "cable_coil",
+        "manual"
+      ],
+      "protected_state": [
+        "Find the minimum-step path from the green start node to the red goal node using only edges in their arrow direction, then move the blue triangular agent along it node by node.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the blue triangle moves. It holds on the green node for the first 5-6 frames, then translates in a straight line along each edge of the shortest directed path at constant speed, about 9-10 frames per edge whatever the edge length. It passes through each intermediate node (stopped there for a single frame) and holds on the red node for the last 5-6 frames. It never rotates. Sample 00000 (40 frames) takes 3 steps through 2 white nodes (green, lower-right white, lower-left white, red). Samples 00001-00004 (20 frames each) take a single direct edge from green to red. Nodes, edges and arrowheads are static: nothing appears, vanishes or changes colour. The agent is painted over the green disc at the start, the red disc at the end, and the edges and arrowheads it crosses. Clips are 1024x1024 at 10 fps with an off-white uniform background, and the graph spans most of the frame (content bbox as wide as x 136-894, y 88-951)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_agent_blue",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue filled upward-pointing triangle agent, about 26x24 px (340-380 px2), drawn on top of everything",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The triangular navigation indicator remains an exact-shaped service-display cursor, not a round physical terminal."
+          ]
+        },
+        {
+          "element": "e_node_start_green",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: green filled node disc (radius about 28 px) with a thin black outline; the start node, where the agent begins",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A circular jack mounting face with its socket contained inside the measured node disc; no annular footprint substitution.",
+            "Metal ferrule around a dark opening",
+            "Contained retaining collar"
+          ]
+        },
+        {
+          "element": "e_node_goal_red",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: red filled node disc (radius about 28 px) with a thin black outline; the goal node, where the agent ends",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A circular jack mounting face with its socket contained inside the measured node disc; no annular footprint substitution.",
+            "Metal ferrule around a dark opening",
+            "Contained retaining collar"
+          ]
+        },
+        {
+          "element": "e_node_neutral",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: white-filled intermediate node disc (radius about 28 px); fill (255,255,255) is nearly the off-white background (251,253,250), so it reads only through its black outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A circular jack mounting face with its socket contained inside the measured node disc; no annular footprint substitution.",
+            "Metal ferrule around a dark opening",
+            "Contained retaining collar"
+          ]
+        },
+        {
+          "element": "e_node_rims",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin (1-2 px) black circle outline around every node, green and red included",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_edges",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin (1-2 px) black straight directed edge lines running from rim to rim; edges cross each other with no junction at the crossing",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_arrowheads",
+          "actor": "proc:led_line",
+          "role": "mark",
+          "details": [
+            "Source element: filled black arrowhead triangle (about 20 px long, 150-175 px2) at the target end of each edge, tip touching the target node's rim; gives the edge direction",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 2,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 3,
+          "category": "fluid manifold ports",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-31.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "graph_parse: split the single connected black static layer into (a) node rim circles (centre, r about 28-29 px), (b) straight edge segments from rim to rim at 1-2 px width, where crossings are not junctions, and (c) filled arrowhead triangles, each with its pointing direction and target node; overlapping arrowheads at a shared target must be separated",
+          "fill_ring_holes: neutral node interiors (255,255,255) are within colour tolerance of the background (251,253,250); recover each neutral node as a filled disc bounded by its rim so it can bind to e_node_neutral",
+          "de_occlusion: the agent covers the green disc (opening hold), the red disc (closing hold) and any edge or arrowhead it crosses; complete these as static layers (per-pixel mode over frames) instead of emitting fragment tracks",
+          "rigid_translation_track: the agent is one rigid triangle with zero rotation; record its per-frame centre, which lies on edge centrelines and on node centres at stops, and the node sequence it visits",
+          "thin_line_masks: anti-aliased 1-2 px lines need a low-threshold mask plus centreline segments so rope_line, rod_rail and groove can be swept at the recovered width"
+        ],
+        "notes": "The generic colour+connectivity pass returns one black component (rims+edges+arrowheads), no layer at all for neutral node fills, and green/red layers fragmented by the agent. Round trip may still pass, but binding cannot: separate archetypes for edges, rims and arrowheads, and a solid neutral node object, all need the graph parse. Palette hints are quantised; actual colours are about (0,2,0) black, (0,128,0) green, (255,0,0) red, (0,0,255) blue."
+      },
+      "requires_recovery": [
+        "graph_parse: split the single connected black static layer into (a) node rim circles (centre, r about 28-29 px), (b) straight edge segments from rim to rim at 1-2 px width, where crossings are not junctions, and (c) filled arrowhead triangles, each with its pointing direction and target node; overlapping arrowheads at a shared target must be separated",
+        "fill_ring_holes: neutral node interiors (255,255,255) are within colour tolerance of the background (251,253,250); recover each neutral node as a filled disc bounded by its rim so it can bind to e_node_neutral",
+        "de_occlusion: the agent covers the green disc (opening hold), the red disc (closing hold) and any edge or arrowhead it crosses; complete these as static layers (per-pixel mode over frames) instead of emitting fragment tracks",
+        "rigid_translation_track: the agent is one rigid triangle with zero rotation; record its per-frame centre, which lies on edge centrelines and on node centres at stops, and the node sequence it visits",
+        "thin_line_masks: anti-aliased 1-2 px lines need a low-threshold mask plus centreline segments so rope_line, rod_rail and groove can be swept at the recovered width"
+      ]
+    },
+    {
+      "index": 2,
+      "key": "g31_pin",
+      "title": "Museum route-pin board",
+      "subject_category": "archive-map pins",
+      "environment": "museum_archive",
+      "task_fit": "Follow a directed connection diagram rendered as a real routing or service display. This sibling uses archive-map pins. Required source relation: Find the minimum-step path from the green start node to the red goal node using only edges in their arrow direction, then move the blue triangular agent along it node by node.",
+      "object_details": [
+        "Separate broad pin cap and narrow collar",
+        "Short shank embedded in the board",
+        "Satin identity-coloured cap",
+        "No labels that disclose the correct route",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "Find the minimum-step path from the green start node to the red goal node using only edges in their arrow direction, then move the blue triangular agent along it node by node.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the blue triangle moves. It holds on the green node for the first 5-6 frames, then translates in a straight line along each edge of the shortest directed path at constant speed, about 9-10 frames per edge whatever the edge length. It passes through each intermediate node (stopped there for a single frame) and holds on the red node for the last 5-6 frames. It never rotates. Sample 00000 (40 frames) takes 3 steps through 2 white nodes (green, lower-right white, lower-left white, red). Samples 00001-00004 (20 frames each) take a single direct edge from green to red. Nodes, edges and arrowheads are static: nothing appears, vanishes or changes colour. The agent is painted over the green disc at the start, the red disc at the end, and the edges and arrowheads it crosses. Clips are 1024x1024 at 10 fps with an off-white uniform background, and the graph spans most of the frame (content bbox as wide as x 136-894, y 88-951)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_agent_blue",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue filled upward-pointing triangle agent, about 26x24 px (340-380 px2), drawn on top of everything",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The triangular navigation indicator remains an exact-shaped service-display cursor, not a round physical terminal."
+          ]
+        },
+        {
+          "element": "e_node_start_green",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: green filled node disc (radius about 28 px) with a thin black outline; the start node, where the agent begins",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate broad pin cap and narrow collar",
+            "Short shank embedded in the board"
+          ]
+        },
+        {
+          "element": "e_node_goal_red",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: red filled node disc (radius about 28 px) with a thin black outline; the goal node, where the agent ends",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate broad pin cap and narrow collar",
+            "Short shank embedded in the board"
+          ]
+        },
+        {
+          "element": "e_node_neutral",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: white-filled intermediate node disc (radius about 28 px); fill (255,255,255) is nearly the off-white background (251,253,250), so it reads only through its black outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Separate broad pin cap and narrow collar",
+            "Short shank embedded in the board"
+          ]
+        },
+        {
+          "element": "e_node_rims",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin (1-2 px) black circle outline around every node, green and red included",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_edges",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin (1-2 px) black straight directed edge lines running from rim to rim; edges cross each other with no junction at the crossing",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_arrowheads",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: filled black arrowhead triangle (about 20 px long, 150-175 px2) at the target end of each edge, tip touching the target node's rim; gives the edge direction",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 3,
+          "category": "fluid manifold ports",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-31.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "graph_parse: split the single connected black static layer into (a) node rim circles (centre, r about 28-29 px), (b) straight edge segments from rim to rim at 1-2 px width, where crossings are not junctions, and (c) filled arrowhead triangles, each with its pointing direction and target node; overlapping arrowheads at a shared target must be separated",
+          "fill_ring_holes: neutral node interiors (255,255,255) are within colour tolerance of the background (251,253,250); recover each neutral node as a filled disc bounded by its rim so it can bind to e_node_neutral",
+          "de_occlusion: the agent covers the green disc (opening hold), the red disc (closing hold) and any edge or arrowhead it crosses; complete these as static layers (per-pixel mode over frames) instead of emitting fragment tracks",
+          "rigid_translation_track: the agent is one rigid triangle with zero rotation; record its per-frame centre, which lies on edge centrelines and on node centres at stops, and the node sequence it visits",
+          "thin_line_masks: anti-aliased 1-2 px lines need a low-threshold mask plus centreline segments so rope_line, rod_rail and groove can be swept at the recovered width"
+        ],
+        "notes": "The generic colour+connectivity pass returns one black component (rims+edges+arrowheads), no layer at all for neutral node fills, and green/red layers fragmented by the agent. Round trip may still pass, but binding cannot: separate archetypes for edges, rims and arrowheads, and a solid neutral node object, all need the graph parse. Palette hints are quantised; actual colours are about (0,2,0) black, (0,128,0) green, (255,0,0) red, (0,0,255) blue."
+      },
+      "requires_recovery": [
+        "graph_parse: split the single connected black static layer into (a) node rim circles (centre, r about 28-29 px), (b) straight edge segments from rim to rim at 1-2 px width, where crossings are not junctions, and (c) filled arrowhead triangles, each with its pointing direction and target node; overlapping arrowheads at a shared target must be separated",
+        "fill_ring_holes: neutral node interiors (255,255,255) are within colour tolerance of the background (251,253,250); recover each neutral node as a filled disc bounded by its rim so it can bind to e_node_neutral",
+        "de_occlusion: the agent covers the green disc (opening hold), the red disc (closing hold) and any edge or arrowhead it crosses; complete these as static layers (per-pixel mode over frames) instead of emitting fragment tracks",
+        "rigid_translation_track: the agent is one rigid triangle with zero rotation; record its per-frame centre, which lies on edge centrelines and on node centres at stops, and the node sequence it visits",
+        "thin_line_masks: anti-aliased 1-2 px lines need a low-threshold mask plus centreline segments so rope_line, rod_rail and groove can be swept at the recovered width"
+      ]
+    },
+    {
+      "index": 3,
+      "key": "g31_port",
+      "title": "Wet-bench tubing layout",
+      "subject_category": "fluid manifold ports",
+      "environment": "dye_lab",
+      "task_fit": "Follow a directed connection diagram rendered as a real routing or service display. This sibling uses fluid manifold ports. Required source relation: Find the minimum-step path from the green start node to the red goal node using only edges in their arrow direction, then move the blue triangular agent along it node by node.",
+      "object_details": [
+        "Short polymer port collar",
+        "Separate capped connection face",
+        "Satin identity colour where required",
+        "Tubing routing preserves every required node and crossing",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pipette_stand",
+        "bottle",
+        "beaker",
+        "cloth"
+      ],
+      "protected_state": [
+        "Find the minimum-step path from the green start node to the red goal node using only edges in their arrow direction, then move the blue triangular agent along it node by node.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the blue triangle moves. It holds on the green node for the first 5-6 frames, then translates in a straight line along each edge of the shortest directed path at constant speed, about 9-10 frames per edge whatever the edge length. It passes through each intermediate node (stopped there for a single frame) and holds on the red node for the last 5-6 frames. It never rotates. Sample 00000 (40 frames) takes 3 steps through 2 white nodes (green, lower-right white, lower-left white, red). Samples 00001-00004 (20 frames each) take a single direct edge from green to red. Nodes, edges and arrowheads are static: nothing appears, vanishes or changes colour. The agent is painted over the green disc at the start, the red disc at the end, and the edges and arrowheads it crosses. Clips are 1024x1024 at 10 fps with an off-white uniform background, and the graph spans most of the frame (content bbox as wide as x 136-894, y 88-951)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_agent_blue",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue filled upward-pointing triangle agent, about 26x24 px (340-380 px2), drawn on top of everything",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The triangular navigation indicator remains an exact-shaped service-display cursor, not a round physical terminal."
+          ]
+        },
+        {
+          "element": "e_node_start_green",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: green filled node disc (radius about 28 px) with a thin black outline; the start node, where the agent begins",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Short polymer port collar",
+            "Separate capped connection face"
+          ]
+        },
+        {
+          "element": "e_node_goal_red",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: red filled node disc (radius about 28 px) with a thin black outline; the goal node, where the agent ends",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Short polymer port collar",
+            "Separate capped connection face"
+          ]
+        },
+        {
+          "element": "e_node_neutral",
+          "actor": "proc:push_pin",
+          "role": "solid",
+          "details": [
+            "Source element: white-filled intermediate node disc (radius about 28 px); fill (255,255,255) is nearly the off-white background (251,253,250), so it reads only through its black outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Short polymer port collar",
+            "Separate capped connection face"
+          ]
+        },
+        {
+          "element": "e_node_rims",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin (1-2 px) black circle outline around every node, green and red included",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_edges",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin (1-2 px) black straight directed edge lines running from rim to rim; edges cross each other with no junction at the crossing",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_arrowheads",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: filled black arrowhead triangle (about 20 px long, 150-175 px2) at the target end of each edge, tip touching the target node's rim; gives the edge direction",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 4,
+          "category": "ink proofs on printmaking paper",
+          "environment": "printmaking"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-31.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "graph_parse: split the single connected black static layer into (a) node rim circles (centre, r about 28-29 px), (b) straight edge segments from rim to rim at 1-2 px width, where crossings are not junctions, and (c) filled arrowhead triangles, each with its pointing direction and target node; overlapping arrowheads at a shared target must be separated",
+          "fill_ring_holes: neutral node interiors (255,255,255) are within colour tolerance of the background (251,253,250); recover each neutral node as a filled disc bounded by its rim so it can bind to e_node_neutral",
+          "de_occlusion: the agent covers the green disc (opening hold), the red disc (closing hold) and any edge or arrowhead it crosses; complete these as static layers (per-pixel mode over frames) instead of emitting fragment tracks",
+          "rigid_translation_track: the agent is one rigid triangle with zero rotation; record its per-frame centre, which lies on edge centrelines and on node centres at stops, and the node sequence it visits",
+          "thin_line_masks: anti-aliased 1-2 px lines need a low-threshold mask plus centreline segments so rope_line, rod_rail and groove can be swept at the recovered width"
+        ],
+        "notes": "The generic colour+connectivity pass returns one black component (rims+edges+arrowheads), no layer at all for neutral node fills, and green/red layers fragmented by the agent. Round trip may still pass, but binding cannot: separate archetypes for edges, rims and arrowheads, and a solid neutral node object, all need the graph parse. Palette hints are quantised; actual colours are about (0,2,0) black, (0,128,0) green, (255,0,0) red, (0,0,255) blue."
+      },
+      "requires_recovery": [
+        "graph_parse: split the single connected black static layer into (a) node rim circles (centre, r about 28-29 px), (b) straight edge segments from rim to rim at 1-2 px width, where crossings are not junctions, and (c) filled arrowhead triangles, each with its pointing direction and target node; overlapping arrowheads at a shared target must be separated",
+        "fill_ring_holes: neutral node interiors (255,255,255) are within colour tolerance of the background (251,253,250); recover each neutral node as a filled disc bounded by its rim so it can bind to e_node_neutral",
+        "de_occlusion: the agent covers the green disc (opening hold), the red disc (closing hold) and any edge or arrowhead it crosses; complete these as static layers (per-pixel mode over frames) instead of emitting fragment tracks",
+        "rigid_translation_track: the agent is one rigid triangle with zero rotation; record its per-frame centre, which lies on edge centrelines and on node centres at stops, and the node sequence it visits",
+        "thin_line_masks: anti-aliased 1-2 px lines need a low-threshold mask plus centreline segments so rope_line, rod_rail and groove can be swept at the recovered width"
+      ]
+    },
+    {
+      "index": 4,
+      "key": "g31_proofs",
+      "title": "Printmaker's registration proof",
+      "subject_category": "ink proofs on printmaking paper",
+      "environment": "printmaking",
+      "task_fit": "Follow a directed connection diagram rendered as a real routing or service display. This sibling uses ink proofs on printmaking paper. Required source relation: Find the minimum-step path from the green start node to the red goal node using only edges in their arrow direction, then move the blue triangular agent along it node by node.",
+      "object_details": [
+        "Real cotton paper supported on the proofing bed",
+        "Separate saturated ink impressions",
+        "Fine dry ink grain away from diagnostic strokes",
+        "All edges and text retain their exact source mask",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "squeegee",
+        "ink_tin",
+        "cloth",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "Find the minimum-step path from the green start node to the red goal node using only edges in their arrow direction, then move the blue triangular agent along it node by node.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Only the blue triangle moves. It holds on the green node for the first 5-6 frames, then translates in a straight line along each edge of the shortest directed path at constant speed, about 9-10 frames per edge whatever the edge length. It passes through each intermediate node (stopped there for a single frame) and holds on the red node for the last 5-6 frames. It never rotates. Sample 00000 (40 frames) takes 3 steps through 2 white nodes (green, lower-right white, lower-left white, red). Samples 00001-00004 (20 frames each) take a single direct edge from green to red. Nodes, edges and arrowheads are static: nothing appears, vanishes or changes colour. The agent is painted over the green disc at the start, the red disc at the end, and the edges and arrowheads it crosses. Clips are 1024x1024 at 10 fps with an off-white uniform background, and the graph spans most of the frame (content bbox as wide as x 136-894, y 88-951)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_agent_blue",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: blue filled upward-pointing triangle agent, about 26x24 px (340-380 px2), drawn on top of everything",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The triangular navigation indicator remains an exact-shaped service-display cursor, not a round physical terminal."
+          ]
+        },
+        {
+          "element": "e_node_start_green",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: green filled node disc (radius about 28 px) with a thin black outline; the start node, where the agent begins",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_node_goal_red",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: red filled node disc (radius about 28 px) with a thin black outline; the goal node, where the agent ends",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_node_neutral",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white-filled intermediate node disc (radius about 28 px); fill (255,255,255) is nearly the off-white background (251,253,250), so it reads only through its black outline",
+            "Retain this element's recovered count, contour, position and visibility interval."
+          ]
+        },
+        {
+          "element": "e_node_rims",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin (1-2 px) black circle outline around every node, green and red included",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_edges",
+          "actor": "rod_rail",
+          "role": "structure",
+          "details": [
+            "Source element: thin (1-2 px) black straight directed edge lines running from rim to rim; edges cross each other with no junction at the crossing",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_arrowheads",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: filled black arrowhead triangle (about 20 px long, 150-175 px2) at the target end of each edge, tip touching the target node's rim; gives the edge direction",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 3,
+          "category": "fluid manifold ports",
+          "environment": "dye_lab"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-31.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "graph_parse: split the single connected black static layer into (a) node rim circles (centre, r about 28-29 px), (b) straight edge segments from rim to rim at 1-2 px width, where crossings are not junctions, and (c) filled arrowhead triangles, each with its pointing direction and target node; overlapping arrowheads at a shared target must be separated",
+          "fill_ring_holes: neutral node interiors (255,255,255) are within colour tolerance of the background (251,253,250); recover each neutral node as a filled disc bounded by its rim so it can bind to e_node_neutral",
+          "de_occlusion: the agent covers the green disc (opening hold), the red disc (closing hold) and any edge or arrowhead it crosses; complete these as static layers (per-pixel mode over frames) instead of emitting fragment tracks",
+          "rigid_translation_track: the agent is one rigid triangle with zero rotation; record its per-frame centre, which lies on edge centrelines and on node centres at stops, and the node sequence it visits",
+          "thin_line_masks: anti-aliased 1-2 px lines need a low-threshold mask plus centreline segments so rope_line, rod_rail and groove can be swept at the recovered width"
+        ],
+        "notes": "The generic colour+connectivity pass returns one black component (rims+edges+arrowheads), no layer at all for neutral node fills, and green/red layers fragmented by the agent. Round trip may still pass, but binding cannot: separate archetypes for edges, rims and arrowheads, and a solid neutral node object, all need the graph parse. Palette hints are quantised; actual colours are about (0,2,0) black, (0,128,0) green, (255,0,0) red, (0,0,255) blue."
+      },
+      "requires_recovery": [
+        "graph_parse: split the single connected black static layer into (a) node rim circles (centre, r about 28-29 px), (b) straight edge segments from rim to rim at 1-2 px width, where crossings are not junctions, and (c) filled arrowhead triangles, each with its pointing direction and target node; overlapping arrowheads at a shared target must be separated",
+        "fill_ring_holes: neutral node interiors (255,255,255) are within colour tolerance of the background (251,253,250); recover each neutral node as a filled disc bounded by its rim so it can bind to e_node_neutral",
+        "de_occlusion: the agent covers the green disc (opening hold), the red disc (closing hold) and any edge or arrowhead it crosses; complete these as static layers (per-pixel mode over frames) instead of emitting fragment tracks",
+        "rigid_translation_track: the agent is one rigid triangle with zero rotation; record its per-frame centre, which lies on edge centrelines and on node centres at stops, and the node sequence it visits",
+        "thin_line_masks: anti-aliased 1-2 px lines need a low-threshold mask plus centreline segments so rope_line, rod_rail and groove can be swept at the recovered width"
+      ]
+    }
+  ]
+}

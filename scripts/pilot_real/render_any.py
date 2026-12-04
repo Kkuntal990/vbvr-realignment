@@ -366,6 +366,11 @@ def bind_drop(P: dict, card: dict, m: dict) -> list:
     pure vertical (measured: 1 px of horizontal travel against 509 px of fall), so the
     post is a readable scale for a motion that is reproduced, not re-simulated.
     """
+    if card.get("family") == "O-62":
+        # O-62 only (2026-09-24 review flags): metric 1:1 staging, see review_o62_drop.
+        import review_o62_drop as o62
+
+        return o62.bind(P, card, m)
     built = []
     phys = P.get("physics") or {}
     objs = P.get("objects") or []
@@ -868,6 +873,11 @@ def frame_rect(cam, x0: float, y0: float, x1: float, y1: float, elevation: float
 
 def bind_manometer(P: dict, card: dict, m: dict) -> list:
     """Three connected glass tubes whose fluid columns replay the recorded levels."""
+    if card.get("family") == "O-75":
+        # O-75 only (2026-09-25 review flags): one glass apparatus 1:1 with the abstract.
+        import review_o75_vessels as o75
+
+        return o75.bind(P, card, m)
     built = []
     cols = P.get("fluid_columns") or []
     if not cols:
@@ -914,15 +924,22 @@ def bind_spin(P: dict, card: dict, m: dict) -> list:
         g = float(card.get("plate_scale", 1.0))
         local = [((q[0] - cx) * S * g, -(q[1] - cy) * S * g) for q in poly]
         root = b.root(f"Turning plate {i}", (*px([cx, cy]), 0.0))
-        K.prism(f"Rigid source plate {i}", local, 0.04, float(card.get("plate_thickness", 0.26)),
+        thk = float(card.get("plate_thickness", 0.26))
+        # Base and inlay follow the card thickness (0.26 reproduces the old 0.04/0.26/0.30).
+        K.prism(f"Rigid source plate {i}", local, min(0.04, 0.15 * thk), thk,
                 st.tint(f"Plate {i}", o.get("rgb", [200, 80, 200]), 0.45), root)
         K.prism(f"Plate face inlay {i}", [(x * 0.82, y * 0.82) for x, y in local],
-                0.26, 0.30, st.tint(f"Inlay {i}", [246, 244, 238], 0.5), root)
+                thk, thk * 1.154, st.tint(f"Inlay {i}", [246, 244, 238], 0.5), root)
         for f in range(P["frames"]):
             t = f / max(P["frames"] - 1, 1)
             root.rotation_euler = (0, 0, math.radians(total * t))
             root.keyframe_insert("rotation_euler", frame=f + 1)
         built.append(root)
+    if P.get("family") == "O-85":
+        # O-85 only: the source's rotation diagram (arrows, angle labels, caption) in chalk.
+        import review_o85_spin as o85
+
+        built += o85.diagram(P, card, m, sys.modules[__name__])
     return built
 
 
@@ -1744,6 +1761,11 @@ def main():
     card = cards["cards"][args.design]
     # A card may re-stage single samples (G-135 00002) without touching its others.
     card = {**card, **(card.get("sample_overrides") or {}).get(args.sample, {})}
+    if args.family == "O-64":
+        # O-64 only: measured straight tracks + draw order, cookie staging overrides.
+        import review_o64_biscuits as o64
+
+        P, card = o64.prepare(P, card)
     if card.get("objects_from") and card["objects_from"] in P:
         # The tracked `objects` can be polluted by the annotation itself (G-168: the red
         # circle split the answer rectangle into fragments and was tracked as an object).
@@ -1796,6 +1818,9 @@ def main():
                "manometer": bind_manometer, "spin": bind_spin,
                "tank": bind_tank, "paper_ray": bind_paper_ray,
                "wall_canvas": bind_wall_canvas}.get(card.get("layout"))
+    if args.family == "O-64":
+        # O-64 only: cookies on a piped template sheet replace bind_sorter's staging.
+        special = lambda P_, c_, m_: o64.bind(P_, c_, m_, sys.modules[__name__])  # noqa: E731
     extra_layout = special(P, card, m) if special else []
     if not loops and not work and not paint and card.get("layout") not in ("sorter", "spin", "manometer", "drop", "tank", "paper_ray", "wall_canvas", "rope_lines"):
         bind_objects(P, card, m)
@@ -1811,10 +1836,25 @@ def main():
         VERT_LIFT = -min(ys) + 0.15
         card = dict(card, elevation=card.get("elevation", 4))
     framing = aim(cam, card.get("elevation"), P, fill, card.get("camera_height", 0.0))
+    if card.get("layout") == "spin" and P.get("family") == "O-85":
+        # O-85 only: `aim` sees the plates alone; the chalked diagram reaches past them.
+        import review_o85_spin as o85
+
+        framing = o85.frame(cam, P, card, fill, sys.modules[__name__])
+    if args.family == "O-64":
+        framing = o64.frame(cam, P, card, sys.modules[__name__])
     if card.get("layout") in ("drop", "manometer", "tank"):
         # `aim` frames the ground plane and targets z~0, so a task that happens in
         # height goes out of shot. Frame the built geometry head-on instead.
         framing = face_on(cam, extra_layout, fill)
+        if card.get("family") == "O-62":
+            import review_o62_drop as o62
+
+            framing = o62.frame(cam)
+        if card.get("family") == "O-75":
+            import review_o75_vessels as o75
+
+            framing = o75.frame(cam, P)
     if card.get("layout") == "wall_canvas":
         framing = face_on(cam, [o for o in extra_layout if o.name == "Stretched canvas"], fill)
     if card.get("layout") == "rope_lines":
@@ -1844,6 +1884,10 @@ def main():
     if args.family == "O-47":
         extras += o47.bind(P, card, m, sys.modules[__name__])
     b.studio(hdri, power)
+    if card.get("family") == "O-62":
+        import review_o62_drop as o62
+
+        framing.update(o62.finish_world(scene))
     for ob in scene.objects:
         if ob.animation_data and ob.animation_data.action:
             for fc in ob.animation_data.action.fcurves:
@@ -1907,6 +1951,8 @@ def main():
         report["g193"] = P["g193"]
     if args.family == "O-47":
         report["o47"] = {"board": P["o47_board"], "moves": P["o47_moves"]}
+    if args.family == "O-64":
+        report["o64"] = P["o64"]
     (args.out / "render.json").write_text(json.dumps(report, indent=2))
     frames = (
         [1, round(P["frames"] * 0.45), P["frames"]] if args.probe else range(1, P["frames"] + 1)

@@ -1,0 +1,110 @@
+# ACCEPTANCE TEST for the v6 + v7 prompt snapshots: paired blind A/B, arm A = vbvr-v5,
+# arm B = vbvr-v7. 49 families changed between the two files (30 in v6, 21 in v7; only O-8
+# and O-45 are edited by both), so every per-family delta is attributable to one snapshot.
+# O-53 rides along: its sighted arm is the check on the reviewer's B15 clock-time deletion.
+#
+# Paired design: same clips, candidate frames, positions, seed, one model load; ONLY the
+# prompt text differs between arms. Same probe code as blind-ab-v5 (/outputs/think-gen-src-v5,
+# sha-identical to scripts/probe/blind_ab.py), so the control floor carries over.
+#
+# LIVE CONTROLS: G-2, G-14, G-6 (part 0) and G-2, G-34, O-19 (part 1) are byte-identical
+# between v5 and v7. Their deltas must read 0.000; the v5 run measured a two-draw control
+# floor of -0.120, so nothing under a two-draw mean of ~-0.15 is a confirmed de-leak.
+#
+# Indexed Job, 4 pods x 1 GPU: index -> (draw, part). Two independent draws (seeds
+# 20260817 / 20260822, the v5 pair), each split over two family lists to halve wall time.
+#   0: seed 20260817 part 0    1: seed 20260817 part 1
+#   2: seed 20260822 part 0    3: seed 20260822 part 1
+#
+# 48GB generic lane (L40/L40S/RTX-A6000/A40). NO tolerations (admin policy), NO priorityClassName.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: blind-ab-v7
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: blind-ab-v7}
+spec:
+  completionMode: Indexed
+  completions: 4
+  parallelism: 4
+  backoffLimit: 12
+  template:
+    metadata:
+      labels: {app: think-gen, task: blind-ab-v7}
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: probe
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -e; set -o pipefail
+          SRC="${SRC_DIR}"
+          IDX="${JOB_COMPLETION_INDEX}"
+          PART=$((IDX % 2))
+          if [ "$IDX" -lt 2 ]; then SEED="${SEED_1}"; else SEED="${SEED_2}"; fi
+          OUT_JSON="${OUT_PREFIX}_s${SEED}_p${PART}.json"
+          OUT_LOG="${OUT_PREFIX}_s${SEED}_p${PART}.log"
+          FAMILIES_FILE="${FAMILIES_PREFIX}_p${PART}.json"
+          if [ -s "$OUT_JSON" ]; then echo "[skip] $OUT_JSON exists"; exit 0; fi
+          export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+          export VLLM_WORKER_MULTIPROC_METHOD=spawn
+          echo "=== blind-ab-v7 idx=$IDX seed=$SEED part=$PART on $(hostname) ==="
+          nvidia-smi -L || true
+          apt-get update -qq && apt-get install -y -qq ffmpeg libgl1 2>&1 | tail -1
+          pip install -U pip 2>&1 | tail -1
+          # vLLM pulls a torch new enough for recent transformers; a transformers-only
+          # install on this image's torch 2.4.0 dies with "cannot import name 'DTensor'".
+          pip install --no-cache-dir "vllm==0.23.0" "transformers>=4.57.1" \
+            "qwen-vl-utils>=0.0.14" opencv-python-headless pillow 2>&1 | tail -3
+          ls -d "$HF_HOME"/hub/models--*Qwen3-VL-8B* >/dev/null 2>&1 \
+            && echo "[preflight] Qwen3-VL-8B cached" \
+            || echo "!!! [preflight WARN] Qwen3-VL-8B NOT under $HF_HOME"
+          python "$SRC/scripts/probe/blind_ab.py" \
+            --model "${MODEL}" \
+            --n-per-family "${N_PER_FAMILY}" \
+            --families-file "${FAMILIES_FILE}" \
+            --metadata-a "${METADATA_A}" \
+            --metadata-b "${METADATA_B}" \
+            --image-px "${IMAGE_PX}" \
+            --max-tokens "${MAX_TOKENS}" \
+            --seed "${SEED}" --out "${OUT_JSON}" 2>&1 | tee "${OUT_LOG}"
+          echo "=== BLIND_AB_DONE ==="
+        env:
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef: {name: hf-token, key: token, optional: true}
+        - {name: HF_HOME, value: "/outputs/cache/hf"}
+        - {name: SRC_DIR, value: "/outputs/think-gen-src-v5"}
+        - {name: MODEL, value: "Qwen/Qwen3-VL-8B-Thinking"}
+        - {name: N_PER_FAMILY, value: "60"}
+        - {name: FAMILIES_PREFIX, value: "/outputs/analysis/v7_ab_families"}
+        - {name: METADATA_A, value: "/outputs/vbvr-v5/Wan2.2-TI2V-5B/metadata.csv"}
+        - {name: METADATA_B, value: "/outputs/vbvr-v7/Wan2.2-TI2V-5B/metadata.csv"}
+        - {name: IMAGE_PX, value: "336"}
+        - {name: MAX_TOKENS, value: "2048"}
+        - {name: SEED_1, value: "20260817"}
+        - {name: SEED_2, value: "20260822"}
+        - {name: OUT_PREFIX, value: "/outputs/analysis/blind_ab_v7"}
+        - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+        resources:
+          # The probe is GPU-bound; the L40/A6000 nodes with a free GPU had too little spare CPU
+          # for the old 5-core ask, so the pods sat Pending.
+          limits: {nvidia.com/gpu: "1", cpu: "2400m", memory: "24Gi", ephemeral-storage: "36Gi"}
+          requests: {nvidia.com/gpu: "1", cpu: "2", memory: "20Gi", ephemeral-storage: "30Gi"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - {key: kubernetes.io/hostname, operator: NotIn, values: ["alveo.sdsu.edu"]}
+              - {key: nvidia.com/gpu.product, operator: In, values: ["NVIDIA-L40", "NVIDIA-L40S", "NVIDIA-RTX-A6000", "NVIDIA-A40"]}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

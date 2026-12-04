@@ -1,5 +1,10 @@
 # vbvr-realignment
 
+**Research reference for local Codex and Claude sessions:**
+[`docs/video-reasoning-literature-review.md`](docs/video-reasoning-literature-review.md)
+contains the shared literature review, recent-paper summaries, dataset-design
+implications, and evidence caveats (search cutoff 2026-10-15; saved 2026-10-22).
+
 The **dataset side** of a research programme on **video reasoning** that uses a video
 generation model (**Wan2.2-TI2V-5B**) as the reasoning substrate, on the **VBVR dataset**
 ([Video-Reason/VBVR-Dataset](https://huggingface.co/datasets/Video-Reason/VBVR-Dataset),
@@ -22,13 +27,6 @@ arXiv:2602.20159). Two lines of work:
 > arXiv:2603.22281) — was split into its own repo,
 > [`think-gen-conditioning`](https://github.com/Kkuntal990/think-gen-conditioning). The two
 > share the Nautilus cluster, the `/outputs` PVC, the data and the EvalKit harness.
-
-## Blender rendering code
-
-The natural-video renderer and review pipeline are now in
-[`scripts/pilot_real/`](scripts/pilot_real/README.md), with scene configuration in
-[`configs/pilot_real/`](configs/pilot_real/). The guide explains exact-source
-reproduction, required external assets and the current revision status.
 
 ## Where the work is
 

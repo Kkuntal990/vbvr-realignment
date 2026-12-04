@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: selected-render-stage-20260921
+  namespace: svcl-self-improve
+  labels: {app: selected-renders, role: stage}
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 1800
+  containers:
+    - name: stage
+      image: python:3.11-slim-bookworm
+      command: [bash, -lc]
+      args:
+        - mkdir -p /outputs/selected-renders-20260921 && cd /outputs/selected-renders-20260921 && exec python -m http.server 8080
+      resources:
+        requests: {cpu: 100m, memory: 128Mi}
+        limits: {cpu: 120m, memory: 153Mi}
+      volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+  volumes:
+    - name: outputs
+      persistentVolumeClaim: {claimName: think-gen-outputs-pvc}

@@ -1,0 +1,163 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "g160-rerender-20260925-probe",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "g160-rerender",
+      "mode": "probe"
+    }
+  },
+  "spec": {
+    "completionMode": "Indexed",
+    "completions": 2,
+    "parallelism": 2,
+    "backoffLimitPerIndex": 1,
+    "maxFailedIndexes": 2,
+    "activeDeadlineSeconds": 7200,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "g160-rerender",
+          "mode": "probe"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "affinity": {
+          "nodeAffinity": {
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+              "nodeSelectorTerms": [
+                {
+                  "matchExpressions": [
+                    {
+                      "key": "nvidia.com/gpu.product",
+                      "operator": "In",
+                      "values": [
+                        "NVIDIA-GeForce-RTX-4090",
+                        "NVIDIA-GeForce-RTX-3090",
+                        "NVIDIA-RTX-A6000",
+                        "NVIDIA-L40S",
+                        "NVIDIA-L40",
+                        "NVIDIA-A40",
+                        "NVIDIA-RTX-A5000",
+                        "NVIDIA-RTX-5000-Ada-Generation",
+                        "NVIDIA-A10",
+                        "NVIDIA-L4",
+                        "NVIDIA-GeForce-RTX-2080-Ti",
+                        "NVIDIA-RTX-A4000",
+                        "NVIDIA-RTX-4000-Ada-Generation",
+                        "Quadro-RTX-6000",
+                        "Quadro-RTX-8000",
+                        "NVIDIA-TITAN-RTX",
+                        "Tesla-V100-SXM2-32GB",
+                        "Tesla-V100-SXM2-16GB",
+                        "Tesla-T4",
+                        "Tesla-V100-PCIE-16GB"
+                      ]
+                    },
+                    {
+                      "key": "nvidia.com/gpu.memory",
+                      "operator": "Lt",
+                      "values": [
+                        "49153"
+                      ]
+                    },
+                    {
+                      "key": "kubernetes.io/hostname",
+                      "operator": "NotIn",
+                      "values": [
+                        "uicnrp-fiona2.evl.uic.edu",
+                        "nautilus-ext-gpu01.fullerton.edu",
+                        "gpu-18.nrp.mghpcc.org"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "containers": [
+          {
+            "name": "render",
+            "image": "pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel",
+            "command": [
+              "bash",
+              "-lc",
+              "set -euo pipefail\nexport DEBIAN_FRONTEND=noninteractive OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1\nnvidia-smi --query-gpu=name,memory.total --format=csv,noheader\npython - <<'CHECK'\nimport subprocess,ctypes\nfor row in subprocess.check_output(['nvidia-smi','--query-gpu=name,memory.total','--format=csv,noheader,nounits'],text=True).splitlines():\n name,mem=row.rsplit(',',1)\n assert 'A100' not in name.upper() and float(mem)<=49152,row\nassert ctypes.CDLL('libcuda.so.1').cuInit(0)==0\nCHECK\nmkdir -p /tmp/pilot/{source,blender,work}\napt-get update -qq\napt-get install -y -qq ffmpeg xz-utils libx11-6 libxi6 libxrender1 libxfixes3 libxxf86vm1 libgl1 libegl1 libsm6 libxkbcommon0 libwayland-client0 >/tmp/pilot/apt.log\npython - <<'UNPACK'\nimport os,hashlib,tarfile,pathlib\np=pathlib.Path(os.environ['BUNDLE']);assert hashlib.sha256(p.read_bytes()).hexdigest()==os.environ['BUNDLE_SHA']\nwith tarfile.open(p) as t:t.extractall('/tmp/pilot/source',filter='data')\na=pathlib.Path('/outputs/design-previews-v2-20260917/source/design-assets.tar.gz');assert hashlib.sha256(a.read_bytes()).hexdigest()==os.environ['ASSET_SHA']\nwith tarfile.open(a) as t:t.extractall('/tmp/pilot/source/assets',filter='data')\nb=pathlib.Path('/outputs/bench500-blender/tools/blender-4.3.2-linux-x64.tar.xz');assert hashlib.sha256(b.read_bytes()).hexdigest()==b.with_name(b.name+'.sha256').read_text().split()[0]\nUNPACK\ntar -xJf /outputs/bench500-blender/tools/blender-4.3.2-linux-x64.tar.xz -C /tmp/pilot/blender --strip-components=1\npython -u - <<'WORK'\nimport os,json,subprocess,pathlib,shutil,hashlib,time\nfrom PIL import Image,ImageDraw\nunits=json.loads(os.environ['UNITS']);idx=int(os.environ.get('JOB_COMPLETION_INDEX','0'));shards=int(os.environ['WORKER_SHARDS'])\nMODE=os.environ['MODE']\ndef do_unit(unit):\n design,fam,sid=unit\n card=json.load(open('/tmp/pilot/source/cards.json'))['cards'][design]\n scene=card.get('scene')\n out=pathlib.Path('/outputs/g160-rerender-20260925')/MODE/design/sid;out.mkdir(parents=True,exist_ok=True)\n if (out/'complete.json').exists():\n  if json.loads((out/'complete.json').read_text()).get('bundle_sha256')==os.environ['BUNDLE_SHA']:\n   print('PILOT_ALREADY_COMPLETE',design,sid,flush=True);return\n  (out/'complete.json').unlink()\n work=pathlib.Path('/tmp/pilot/work');shutil.rmtree(work,ignore_errors=True);work.mkdir()\n base=['/tmp/pilot/blender/blender','-b','-t','1','--python-exit-code','1','--python']\n common=['--out',str(work),'--assets','/tmp/pilot/source/assets','--inputs','/tmp/pilot/source/input',\n         '--size',os.environ['SIZE'],'--samples',os.environ['SPP'],'--device','gpu']\n if scene:\n  cmd=base+['/tmp/pilot/source/render_pilot.py','--','--family',fam,'--sample',sid]+common\n else:\n  cmd=base+['/tmp/pilot/source/render_any.py','--','--design',design,'--family',fam,'--sample',sid,\n            '--cards','/tmp/pilot/source/cards.json']+common\n if MODE=='probe':cmd+=['--probe']\n start=time.time();local_log=work/'render.log';gpu=[]\n # Blender floods stdout; keep the log on node-local disk or the shared PVC stalls the GPU.\n with local_log.open('w') as log:\n  p=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT)\n  while p.poll() is None:\n   try:gpu.append({'s':round(time.time()-start,1),'v':subprocess.check_output(['nvidia-smi','--query-gpu=utilization.gpu,memory.used','--format=csv,noheader,nounits'],text=True).strip()})\n   except Exception:pass\n   time.sleep(3)\n  shutil.copy2(local_log,out/'render.log')\n  if p.returncode:\n   print(local_log.read_text()[-6000:]);raise RuntimeError('Blender failed '+str(p.returncode))\n meta=json.load(open(work/'render.json'))\n vals=[float(str(g['v']).split(',')[0]) for g in gpu if str(g.get('v','')).split(',')[0].strip().isdigit()]\n meta.update(bundle_sha256=os.environ['BUNDLE_SHA'],elapsed_seconds=round(time.time()-start,1),namespace='svcl-self-improve',\n             gpu_utilization_samples=gpu[:400],gpu_utilization_mean=round(sum(vals)/len(vals),1) if vals else None,\n             gpu_utilization_peak=max(vals) if vals else None)\n # A probe renders three frames (1, 45%, last), not the median, so take what exists.\n rendered=sorted((work/'frames').glob('frame_*.png'))\n marks=[('first',rendered[0]),('middle',rendered[len(rendered)//2]),('last',rendered[-1])]\n for label,f in marks:shutil.copy2(f,out/(label+'.png'))\n sheet=Image.new('RGB',(1152,412),'#eeece7');draw=ImageDraw.Draw(sheet)\n for col,(label,f) in enumerate(marks):\n  im=Image.open(f);im.thumbnail((384,384));sheet.paste(im,(col*384,28));draw.text((col*384+8,9),f'{fam} {sid} {label}',fill='black')\n sheet.save(out/'contact.jpg',quality=92)\n if MODE=='videos':\n  subprocess.run(['/usr/bin/ffmpeg','-nostdin','-hide_banner','-loglevel','error','-threads','1','-y','-framerate',str(meta['fps']),'-i',str(work/'frames/frame_%04d.png'),'-c:v','libx264','-threads','1','-crf','17','-pix_fmt','yuv420p','-movflags','+faststart',str(work/'video.mp4')],check=True)\n  probe=json.loads(subprocess.check_output(['/usr/bin/ffprobe','-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=nb_read_frames,width,height','-of','json',str(work/'video.mp4')],text=True))['streams'][0]\n  assert int(probe['nb_read_frames'])==meta['frames'],probe\n  subprocess.run(['/usr/bin/ffmpeg','-v','error','-threads','1','-i',str(work/'video.mp4'),'-f','null','-'],check=True)\n  meta['video_sha256']=hashlib.sha256((work/'video.mp4').read_bytes()).hexdigest()\n  shutil.copy2(work/'video.mp4',out/'video.mp4')\n  subprocess.run(['/usr/bin/ffmpeg','-y','-v','error','-i',str(out/'video.mp4'),'-vf','scale=768:768:flags=lanczos','-c:v','libx264','-crf','26','-preset','slow','-pix_fmt','yuv420p','-movflags','+faststart','-an',str(out/'web.mp4')],check=True)\n (out/'render.json').write_text(json.dumps(meta,indent=2))\n (out/'complete.json').write_text(json.dumps(meta,indent=2));print('PILOT_COMPLETE',design,sid,round(time.time()-start,1),flush=True)\nfailed=[]\nfor unit in units[idx::shards]:\n try:do_unit(unit)\n except Exception as e:print('UNIT_FAILED',unit,repr(e),flush=True);failed.append(unit)\nif failed:raise SystemExit(1)\nWORK\n"
+            ],
+            "env": [
+              {
+                "name": "BUNDLE",
+                "value": "/outputs/g160-rerender-20260925/source/d6ff9c392f744d67d350955174c61574989d6b22fb385a9610126924739845f3/bundle.tar.gz"
+              },
+              {
+                "name": "BUNDLE_SHA",
+                "value": "d6ff9c392f744d67d350955174c61574989d6b22fb385a9610126924739845f3"
+              },
+              {
+                "name": "ASSET_SHA",
+                "value": "edc74f2d0173c960ac3b20e695e523cf0b0fab6d33e4829f1d5a60d64216ecfa"
+              },
+              {
+                "name": "UNITS",
+                "value": "[[\"G-160-S1\", \"G-160\", \"00000\"], [\"G-160-S1\", \"G-160\", \"00001\"]]"
+              },
+              {
+                "name": "MODE",
+                "value": "probe"
+              },
+              {
+                "name": "SIZE",
+                "value": "1024"
+              },
+              {
+                "name": "SPP",
+                "value": "96"
+              },
+              {
+                "name": "WORKER_SHARDS",
+                "value": "2"
+              },
+              {
+                "name": "NVIDIA_DRIVER_CAPABILITIES",
+                "value": "compute,utility,graphics"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "1",
+                "memory": "2Gi",
+                "nvidia.com/gpu": "1",
+                "ephemeral-storage": "6Gi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "2400Mi",
+                "nvidia.com/gpu": "1",
+                "ephemeral-storage": "7Gi"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "outputs",
+                "mountPath": "/outputs"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "outputs",
+            "persistentVolumeClaim": {
+              "claimName": "think-gen-outputs-pvc"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

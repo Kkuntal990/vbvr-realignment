@@ -1,0 +1,645 @@
+{
+  "family": "G-138",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g138_soap",
+      "title": "Soapmaker's pattern packing",
+      "subject_category": "cut soap pieces",
+      "environment": "soap_packing",
+      "task_fit": "Find the lone colour batch among otherwise repeated inspection samples. This sibling uses cut soap pieces. Required source relation: Among 3-5 static flat pastel shapes (triangles, hexagons, rectangles/squares, possibly circles), find the single shape whose fill colour occurs exactly once while every other colour occurs at least twice regardless of shape class or size, and outline that shape with a black contour.",
+      "object_details": [
+        "Satin waxy face with shallow cut striations",
+        "Fine mould seam along the sidewall",
+        "Rounded internal bevel below the protected top boundary",
+        "Paper wrapping offcuts kept outside the task layout",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "wrapping_roll",
+        "stamp",
+        "twine",
+        "scale"
+      ],
+      "protected_state": [
+        "Among 3-5 static flat pastel shapes (triangles, hexagons, rectangles/squares, possibly circles), find the single shape whose fill colour occurs exactly once while every other colour occurs at least twice regardless of shape class or size, and outline that shape with a black contour.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 1024x1024, 30 fps, 39 frames, near-white ground (~252,253,250). Every piece is static for the whole clip and no fill ever changes. Frames 0-15 equal the first frame. From f16 a black contour (~3-4 px stroke centred on the unique piece's edge, ~2-3 px over the fill and 1-2 px on the ground) fades in linearly: mean value inside the final contour mask 214 at f15, 191 at f18, 134 at f24, 81 at f30, 25 at f36, then holds black to f38. No motion, no other marks. Measured on all five clips; the family evaluator reads the final frame only. Shape inventory: 00000 = 2 magenta triangles + 1 magenta hexagon + 1 salmon hexagon (answer); 00001 = 3 green hexagons + 1 violet triangle (answer); 00002 = violet hexagon + violet triangle + yellow-green hexagon (answer); 00003 = 2 mint rectangles + magenta triangle + magenta square + blue hexagon (answer); 00004 = mint tall rectangle + 2 mint triangles + 1 lavender triangle (answer)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_triangle_piece",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled apex-up triangle (no outline); fill is one of the sample's colour classes; roughly 110-290 px wide",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_hexagon_piece",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled regular hexagon, vertex up with vertical left/right sides; roughly 150-300 px across",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_rect_piece",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled axis-aligned rectangle or square",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_disc_piece",
+          "actor": "soap_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled circle (the generator prompt allows circles; none occur in these five samples)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Satin waxy face with shallow cut striations",
+            "Fine mould seam along the sidewall"
+          ]
+        },
+        {
+          "element": "e_unique_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: black contour, stroke ~3-4 px centred on the unique piece's edge (about 2-3 px over the fill, 1-2 px on the ground), closed around the whole piece; fades in from f16 and is black by f36",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 2,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 4,
+          "category": "fondant-topped pastry pieces",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-138.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "amodal_static_shapes_from_first_frame: take every piece's footprint from frame 0 connected components and keep it whole, because the contour covers the unique piece's outer 2-3 px from f16 and a strict per-pixel static test erodes that piece and emits a rim track",
+          "geometric_ring_track: one appearing+recolouring track per sample whose mask is the final-frame dark contour (sum RGB < 250) and whose per-frame colour is the mean inside that mask, present from f16; do not split the fading contour by colour class",
+          "paint_order_ring_over_shapes: the contour is painted over the unique piece's fill",
+          "codec_tint_merge: fold the <0.3% anti-alias/codec tints (e.g. (228,108,252), (252,252,228), (108,252,180), (59,0,0)) into the nearest piece, contour or background"
+        ],
+        "notes": "While fading (f16-30) the contour pixels are blends of black with the piece colour (inside) and the ground (outside), e.g. pinkish grey on the salmon hexagon; colour/connectivity recovery would emit several pastel-grey fragment tracks that bind to nothing and fall back to coloured decal_paint. Build the contour from the final frame instead (measured 3281 / 2385 / 3844 / 2480 / 2461 px for 00000-00004) and verify it is a closed band hugging exactly one frame-0 piece. Binding is by shape class for pieces (no rgb_hint: colours recur across roles between samples, e.g. violet is the answer in 00001 and a distractor in 00002) and by black colour for the contour. A cheap gate: in the render's id pass, exactly one colour group has one member and the dark band surrounds that member only."
+      },
+      "requires_recovery": [
+        "amodal_static_shapes_from_first_frame: take every piece's footprint from frame 0 connected components and keep it whole, because the contour covers the unique piece's outer 2-3 px from f16 and a strict per-pixel static test erodes that piece and emits a rim track",
+        "geometric_ring_track: one appearing+recolouring track per sample whose mask is the final-frame dark contour (sum RGB < 250) and whose per-frame colour is the mean inside that mask, present from f16; do not split the fading contour by colour class",
+        "paint_order_ring_over_shapes: the contour is painted over the unique piece's fill",
+        "codec_tint_merge: fold the <0.3% anti-alias/codec tints (e.g. (228,108,252), (252,252,228), (108,252,180), (59,0,0)) into the nearest piece, contour or background"
+      ]
+    },
+    {
+      "index": 1,
+      "key": "g138_ceramic",
+      "title": "Conservator's mosaic inserts",
+      "subject_category": "glazed restoration inserts",
+      "environment": "mosaic_restoration",
+      "task_fit": "Find the lone colour batch among otherwise repeated inspection samples. This sibling uses glazed restoration inserts. Required source relation: Among 3-5 static flat pastel shapes (triangles, hexagons, rectangles/squares, possibly circles), find the single shape whose fill colour occurs exactly once while every other colour occurs at least twice regardless of shape class or size, and outline that shape with a black contour.",
+      "object_details": [
+        "Coloured glazed face over a separate clay core",
+        "Unglazed sidewall with fine pores",
+        "Small bevel that leaves the top silhouette intact",
+        "Restrained glaze pooling confined to the inside edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "brush",
+        "mortar_bowl",
+        "scraper",
+        "chart_clipboard"
+      ],
+      "protected_state": [
+        "Among 3-5 static flat pastel shapes (triangles, hexagons, rectangles/squares, possibly circles), find the single shape whose fill colour occurs exactly once while every other colour occurs at least twice regardless of shape class or size, and outline that shape with a black contour.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 1024x1024, 30 fps, 39 frames, near-white ground (~252,253,250). Every piece is static for the whole clip and no fill ever changes. Frames 0-15 equal the first frame. From f16 a black contour (~3-4 px stroke centred on the unique piece's edge, ~2-3 px over the fill and 1-2 px on the ground) fades in linearly: mean value inside the final contour mask 214 at f15, 191 at f18, 134 at f24, 81 at f30, 25 at f36, then holds black to f38. No motion, no other marks. Measured on all five clips; the family evaluator reads the final frame only. Shape inventory: 00000 = 2 magenta triangles + 1 magenta hexagon + 1 salmon hexagon (answer); 00001 = 3 green hexagons + 1 violet triangle (answer); 00002 = violet hexagon + violet triangle + yellow-green hexagon (answer); 00003 = 2 mint rectangles + magenta triangle + magenta square + blue hexagon (answer); 00004 = mint tall rectangle + 2 mint triangles + 1 lavender triangle (answer)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_triangle_piece",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled apex-up triangle (no outline); fill is one of the sample's colour classes; roughly 110-290 px wide",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_hexagon_piece",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled regular hexagon, vertex up with vertical left/right sides; roughly 150-300 px across",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_rect_piece",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled axis-aligned rectangle or square",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_disc_piece",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled circle (the generator prompt allows circles; none occur in these five samples)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_unique_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: black contour, stroke ~3-4 px centred on the unique piece's edge (about 2-3 px over the fill, 1-2 px on the ground), closed around the whole piece; fades in from f16 and is black by f36",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 2,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 4,
+          "category": "fondant-topped pastry pieces",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-138.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "amodal_static_shapes_from_first_frame: take every piece's footprint from frame 0 connected components and keep it whole, because the contour covers the unique piece's outer 2-3 px from f16 and a strict per-pixel static test erodes that piece and emits a rim track",
+          "geometric_ring_track: one appearing+recolouring track per sample whose mask is the final-frame dark contour (sum RGB < 250) and whose per-frame colour is the mean inside that mask, present from f16; do not split the fading contour by colour class",
+          "paint_order_ring_over_shapes: the contour is painted over the unique piece's fill",
+          "codec_tint_merge: fold the <0.3% anti-alias/codec tints (e.g. (228,108,252), (252,252,228), (108,252,180), (59,0,0)) into the nearest piece, contour or background"
+        ],
+        "notes": "While fading (f16-30) the contour pixels are blends of black with the piece colour (inside) and the ground (outside), e.g. pinkish grey on the salmon hexagon; colour/connectivity recovery would emit several pastel-grey fragment tracks that bind to nothing and fall back to coloured decal_paint. Build the contour from the final frame instead (measured 3281 / 2385 / 3844 / 2480 / 2461 px for 00000-00004) and verify it is a closed band hugging exactly one frame-0 piece. Binding is by shape class for pieces (no rgb_hint: colours recur across roles between samples, e.g. violet is the answer in 00001 and a distractor in 00002) and by black colour for the contour. A cheap gate: in the render's id pass, exactly one colour group has one member and the dark band surrounds that member only."
+      },
+      "requires_recovery": [
+        "amodal_static_shapes_from_first_frame: take every piece's footprint from frame 0 connected components and keep it whole, because the contour covers the unique piece's outer 2-3 px from f16 and a strict per-pixel static test erodes that piece and emits a rim track",
+        "geometric_ring_track: one appearing+recolouring track per sample whose mask is the final-frame dark contour (sum RGB < 250) and whose per-frame colour is the mean inside that mask, present from f16; do not split the fading contour by colour class",
+        "paint_order_ring_over_shapes: the contour is painted over the unique piece's fill",
+        "codec_tint_merge: fold the <0.3% anti-alias/codec tints (e.g. (228,108,252), (252,252,228), (108,252,180), (59,0,0)) into the nearest piece, contour or background"
+      ]
+    },
+    {
+      "index": 2,
+      "key": "g138_tailor",
+      "title": "Tailor's wool pattern layout",
+      "subject_category": "woven garment pattern pieces",
+      "environment": "tailoring",
+      "task_fit": "Find the lone colour batch among otherwise repeated inspection samples. This sibling uses woven garment pattern pieces. Required source relation: Among 3-5 static flat pastel shapes (triangles, hexagons, rectangles/squares, possibly circles), find the single shape whose fill colour occurs exactly once while every other colour occurs at least twice regardless of shape class or size, and outline that shape with a black contour.",
+      "object_details": [
+        "A visible woven face and thinner backing",
+        "Bound cut edges following the measured silhouette",
+        "Separate fine seam line inset from the task boundary",
+        "Pressed flat without folds through diagnostic corners",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches"
+      ],
+      "protected_state": [
+        "Among 3-5 static flat pastel shapes (triangles, hexagons, rectangles/squares, possibly circles), find the single shape whose fill colour occurs exactly once while every other colour occurs at least twice regardless of shape class or size, and outline that shape with a black contour.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 1024x1024, 30 fps, 39 frames, near-white ground (~252,253,250). Every piece is static for the whole clip and no fill ever changes. Frames 0-15 equal the first frame. From f16 a black contour (~3-4 px stroke centred on the unique piece's edge, ~2-3 px over the fill and 1-2 px on the ground) fades in linearly: mean value inside the final contour mask 214 at f15, 191 at f18, 134 at f24, 81 at f30, 25 at f36, then holds black to f38. No motion, no other marks. Measured on all five clips; the family evaluator reads the final frame only. Shape inventory: 00000 = 2 magenta triangles + 1 magenta hexagon + 1 salmon hexagon (answer); 00001 = 3 green hexagons + 1 violet triangle (answer); 00002 = violet hexagon + violet triangle + yellow-green hexagon (answer); 00003 = 2 mint rectangles + magenta triangle + magenta square + blue hexagon (answer); 00004 = mint tall rectangle + 2 mint triangles + 1 lavender triangle (answer)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_triangle_piece",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled apex-up triangle (no outline); fill is one of the sample's colour classes; roughly 110-290 px wide",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A visible woven face and thinner backing",
+            "Bound cut edges following the measured silhouette"
+          ]
+        },
+        {
+          "element": "e_hexagon_piece",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled regular hexagon, vertex up with vertical left/right sides; roughly 150-300 px across",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A visible woven face and thinner backing",
+            "Bound cut edges following the measured silhouette"
+          ]
+        },
+        {
+          "element": "e_rect_piece",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled axis-aligned rectangle or square",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A visible woven face and thinner backing",
+            "Bound cut edges following the measured silhouette"
+          ]
+        },
+        {
+          "element": "e_disc_piece",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled circle (the generator prompt allows circles; none occur in these five samples)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A visible woven face and thinner backing",
+            "Bound cut edges following the measured silhouette"
+          ]
+        },
+        {
+          "element": "e_unique_outline",
+          "actor": "proc:chalk_trail",
+          "role": "mark",
+          "details": [
+            "Source element: black contour, stroke ~3-4 px centred on the unique piece's edge (about 2-3 px over the fill, 1-2 px on the ground), closed around the whole piece; fades in from f16 and is black by f36",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 1,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 3,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 4,
+          "category": "fondant-topped pastry pieces",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-138.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "amodal_static_shapes_from_first_frame: take every piece's footprint from frame 0 connected components and keep it whole, because the contour covers the unique piece's outer 2-3 px from f16 and a strict per-pixel static test erodes that piece and emits a rim track",
+          "geometric_ring_track: one appearing+recolouring track per sample whose mask is the final-frame dark contour (sum RGB < 250) and whose per-frame colour is the mean inside that mask, present from f16; do not split the fading contour by colour class",
+          "paint_order_ring_over_shapes: the contour is painted over the unique piece's fill",
+          "codec_tint_merge: fold the <0.3% anti-alias/codec tints (e.g. (228,108,252), (252,252,228), (108,252,180), (59,0,0)) into the nearest piece, contour or background"
+        ],
+        "notes": "While fading (f16-30) the contour pixels are blends of black with the piece colour (inside) and the ground (outside), e.g. pinkish grey on the salmon hexagon; colour/connectivity recovery would emit several pastel-grey fragment tracks that bind to nothing and fall back to coloured decal_paint. Build the contour from the final frame instead (measured 3281 / 2385 / 3844 / 2480 / 2461 px for 00000-00004) and verify it is a closed band hugging exactly one frame-0 piece. Binding is by shape class for pieces (no rgb_hint: colours recur across roles between samples, e.g. violet is the answer in 00001 and a distractor in 00002) and by black colour for the contour. A cheap gate: in the render's id pass, exactly one colour group has one member and the dark band surrounds that member only."
+      },
+      "requires_recovery": [
+        "amodal_static_shapes_from_first_frame: take every piece's footprint from frame 0 connected components and keep it whole, because the contour covers the unique piece's outer 2-3 px from f16 and a strict per-pixel static test erodes that piece and emits a rim track",
+        "geometric_ring_track: one appearing+recolouring track per sample whose mask is the final-frame dark contour (sum RGB < 250) and whose per-frame colour is the mean inside that mask, present from f16; do not split the fading contour by colour class",
+        "paint_order_ring_over_shapes: the contour is painted over the unique piece's fill",
+        "codec_tint_merge: fold the <0.3% anti-alias/codec tints (e.g. (228,108,252), (252,252,228), (108,252,180), (59,0,0)) into the nearest piece, contour or background"
+      ]
+    },
+    {
+      "index": 3,
+      "key": "g138_metal",
+      "title": "Instrument-panel metal blanks",
+      "subject_category": "stamped metal components",
+      "environment": "bearing_inspection",
+      "task_fit": "Find the lone colour batch among otherwise repeated inspection samples. This sibling uses stamped metal components. Required source relation: Among 3-5 static flat pastel shapes (triangles, hexagons, rectangles/squares, possibly circles), find the single shape whose fill colour occurs exactly once while every other colour occurs at least twice regardless of shape class or size, and outline that shape with a black contour.",
+      "object_details": [
+        "Brushed metal face with protected identity enamel",
+        "Narrow rolled or deburred edge inside the measured outline",
+        "Fine tool marks concentrated on the sidewall",
+        "Manufacturing witness marks confined to noncritical faces",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "bearing_cage",
+        "parts_tray",
+        "cloth"
+      ],
+      "protected_state": [
+        "Among 3-5 static flat pastel shapes (triangles, hexagons, rectangles/squares, possibly circles), find the single shape whose fill colour occurs exactly once while every other colour occurs at least twice regardless of shape class or size, and outline that shape with a black contour.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 1024x1024, 30 fps, 39 frames, near-white ground (~252,253,250). Every piece is static for the whole clip and no fill ever changes. Frames 0-15 equal the first frame. From f16 a black contour (~3-4 px stroke centred on the unique piece's edge, ~2-3 px over the fill and 1-2 px on the ground) fades in linearly: mean value inside the final contour mask 214 at f15, 191 at f18, 134 at f24, 81 at f30, 25 at f36, then holds black to f38. No motion, no other marks. Measured on all five clips; the family evaluator reads the final frame only. Shape inventory: 00000 = 2 magenta triangles + 1 magenta hexagon + 1 salmon hexagon (answer); 00001 = 3 green hexagons + 1 violet triangle (answer); 00002 = violet hexagon + violet triangle + yellow-green hexagon (answer); 00003 = 2 mint rectangles + magenta triangle + magenta square + blue hexagon (answer); 00004 = mint tall rectangle + 2 mint triangles + 1 lavender triangle (answer)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_triangle_piece",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled apex-up triangle (no outline); fill is one of the sample's colour classes; roughly 110-290 px wide",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_hexagon_piece",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled regular hexagon, vertex up with vertical left/right sides; roughly 150-300 px across",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_rect_piece",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled axis-aligned rectangle or square",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_disc_piece",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled circle (the generator prompt allows circles; none occur in these five samples)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_unique_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: black contour, stroke ~3-4 px centred on the unique piece's edge (about 2-3 px over the fill, 1-2 px on the ground), closed around the whole piece; fades in from f16 and is black by f36",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 1,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 2,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 4,
+          "category": "fondant-topped pastry pieces",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-138.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "amodal_static_shapes_from_first_frame: take every piece's footprint from frame 0 connected components and keep it whole, because the contour covers the unique piece's outer 2-3 px from f16 and a strict per-pixel static test erodes that piece and emits a rim track",
+          "geometric_ring_track: one appearing+recolouring track per sample whose mask is the final-frame dark contour (sum RGB < 250) and whose per-frame colour is the mean inside that mask, present from f16; do not split the fading contour by colour class",
+          "paint_order_ring_over_shapes: the contour is painted over the unique piece's fill",
+          "codec_tint_merge: fold the <0.3% anti-alias/codec tints (e.g. (228,108,252), (252,252,228), (108,252,180), (59,0,0)) into the nearest piece, contour or background"
+        ],
+        "notes": "While fading (f16-30) the contour pixels are blends of black with the piece colour (inside) and the ground (outside), e.g. pinkish grey on the salmon hexagon; colour/connectivity recovery would emit several pastel-grey fragment tracks that bind to nothing and fall back to coloured decal_paint. Build the contour from the final frame instead (measured 3281 / 2385 / 3844 / 2480 / 2461 px for 00000-00004) and verify it is a closed band hugging exactly one frame-0 piece. Binding is by shape class for pieces (no rgb_hint: colours recur across roles between samples, e.g. violet is the answer in 00001 and a distractor in 00002) and by black colour for the contour. A cheap gate: in the render's id pass, exactly one colour group has one member and the dark band surrounds that member only."
+      },
+      "requires_recovery": [
+        "amodal_static_shapes_from_first_frame: take every piece's footprint from frame 0 connected components and keep it whole, because the contour covers the unique piece's outer 2-3 px from f16 and a strict per-pixel static test erodes that piece and emits a rim track",
+        "geometric_ring_track: one appearing+recolouring track per sample whose mask is the final-frame dark contour (sum RGB < 250) and whose per-frame colour is the mean inside that mask, present from f16; do not split the fading contour by colour class",
+        "paint_order_ring_over_shapes: the contour is painted over the unique piece's fill",
+        "codec_tint_merge: fold the <0.3% anti-alias/codec tints (e.g. (228,108,252), (252,252,228), (108,252,180), (59,0,0)) into the nearest piece, contour or background"
+      ]
+    },
+    {
+      "index": 4,
+      "key": "g138_icing",
+      "title": "Confectioner's fondant fitting",
+      "subject_category": "fondant-topped pastry pieces",
+      "environment": "confectionery",
+      "task_fit": "Find the lone colour batch among otherwise repeated inspection samples. This sibling uses fondant-topped pastry pieces. Required source relation: Among 3-5 static flat pastel shapes (triangles, hexagons, rectangles/squares, possibly circles), find the single shape whose fill colour occurs exactly once while every other colour occurs at least twice regardless of shape class or size, and outline that shape with a black contour.",
+      "object_details": [
+        "Thin coloured fondant face over baked bases",
+        "Separate crumb and icing layers",
+        "Clean cutter-shaped perimeter",
+        "Small finish variation on the sidewall only",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "mould",
+        "scraper",
+        "ingredient_jar",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "Among 3-5 static flat pastel shapes (triangles, hexagons, rectangles/squares, possibly circles), find the single shape whose fill colour occurs exactly once while every other colour occurs at least twice regardless of shape class or size, and outline that shape with a black contour.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: 1024x1024, 30 fps, 39 frames, near-white ground (~252,253,250). Every piece is static for the whole clip and no fill ever changes. Frames 0-15 equal the first frame. From f16 a black contour (~3-4 px stroke centred on the unique piece's edge, ~2-3 px over the fill and 1-2 px on the ground) fades in linearly: mean value inside the final contour mask 214 at f15, 191 at f18, 134 at f24, 81 at f30, 25 at f36, then holds black to f38. No motion, no other marks. Measured on all five clips; the family evaluator reads the final frame only. Shape inventory: 00000 = 2 magenta triangles + 1 magenta hexagon + 1 salmon hexagon (answer); 00001 = 3 green hexagons + 1 violet triangle (answer); 00002 = violet hexagon + violet triangle + yellow-green hexagon (answer); 00003 = 2 mint rectangles + magenta triangle + magenta square + blue hexagon (answer); 00004 = mint tall rectangle + 2 mint triangles + 1 lavender triangle (answer)."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video."
+      ],
+      "element_map": [
+        {
+          "element": "e_triangle_piece",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled apex-up triangle (no outline); fill is one of the sample's colour classes; roughly 110-290 px wide",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Thin coloured fondant face over baked bases",
+            "Separate crumb and icing layers"
+          ]
+        },
+        {
+          "element": "e_hexagon_piece",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled regular hexagon, vertex up with vertical left/right sides; roughly 150-300 px across",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Thin coloured fondant face over baked bases",
+            "Separate crumb and icing layers"
+          ]
+        },
+        {
+          "element": "e_rect_piece",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled axis-aligned rectangle or square",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Thin coloured fondant face over baked bases",
+            "Separate crumb and icing layers"
+          ]
+        },
+        {
+          "element": "e_disc_piece",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel-filled circle (the generator prompt allows circles; none occur in these five samples)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Thin coloured fondant face over baked bases",
+            "Separate crumb and icing layers"
+          ]
+        },
+        {
+          "element": "e_unique_outline",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: black contour, stroke ~3-4 px centred on the unique piece's edge (about 2-3 px over the fill, 1-2 px on the ground), closed around the whole piece; fades in from f16 and is black by f36",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "cut soap pieces",
+          "environment": "soap_packing"
+        },
+        {
+          "index": 1,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 2,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-138.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "amodal_static_shapes_from_first_frame: take every piece's footprint from frame 0 connected components and keep it whole, because the contour covers the unique piece's outer 2-3 px from f16 and a strict per-pixel static test erodes that piece and emits a rim track",
+          "geometric_ring_track: one appearing+recolouring track per sample whose mask is the final-frame dark contour (sum RGB < 250) and whose per-frame colour is the mean inside that mask, present from f16; do not split the fading contour by colour class",
+          "paint_order_ring_over_shapes: the contour is painted over the unique piece's fill",
+          "codec_tint_merge: fold the <0.3% anti-alias/codec tints (e.g. (228,108,252), (252,252,228), (108,252,180), (59,0,0)) into the nearest piece, contour or background"
+        ],
+        "notes": "While fading (f16-30) the contour pixels are blends of black with the piece colour (inside) and the ground (outside), e.g. pinkish grey on the salmon hexagon; colour/connectivity recovery would emit several pastel-grey fragment tracks that bind to nothing and fall back to coloured decal_paint. Build the contour from the final frame instead (measured 3281 / 2385 / 3844 / 2480 / 2461 px for 00000-00004) and verify it is a closed band hugging exactly one frame-0 piece. Binding is by shape class for pieces (no rgb_hint: colours recur across roles between samples, e.g. violet is the answer in 00001 and a distractor in 00002) and by black colour for the contour. A cheap gate: in the render's id pass, exactly one colour group has one member and the dark band surrounds that member only."
+      },
+      "requires_recovery": [
+        "amodal_static_shapes_from_first_frame: take every piece's footprint from frame 0 connected components and keep it whole, because the contour covers the unique piece's outer 2-3 px from f16 and a strict per-pixel static test erodes that piece and emits a rim track",
+        "geometric_ring_track: one appearing+recolouring track per sample whose mask is the final-frame dark contour (sum RGB < 250) and whose per-frame colour is the mean inside that mask, present from f16; do not split the fading contour by colour class",
+        "paint_order_ring_over_shapes: the contour is painted over the unique piece's fill",
+        "codec_tint_merge: fold the <0.3% anti-alias/codec tints (e.g. (228,108,252), (252,252,228), (108,252,180), (59,0,0)) into the nearest piece, contour or background"
+      ]
+    }
+  ]
+}

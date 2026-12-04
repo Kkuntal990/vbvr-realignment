@@ -1,0 +1,530 @@
+{
+  "family": "G-135",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g135_ceramic",
+      "title": "Conservator's mosaic inserts",
+      "subject_category": "glazed restoration inserts",
+      "environment": "mosaic_restoration",
+      "task_fit": "Select the matching large component in an alternating small-large sample sequence. This sibling uses glazed restoration inserts. Required source relation: From a top row of three shapes alternating small-big-small, pick the candidate in the lower row that continues the pattern as the next big shape of the right kind, and circle it in red.",
+      "object_details": [
+        "Coloured glazed face over a separate clay core",
+        "Unglazed sidewall with fine pores",
+        "Small bevel that leaves the top silhouette intact",
+        "Restrained glaze pooling confined to the inside edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "brush",
+        "mortar_bowl",
+        "scraper",
+        "chart_clipboard"
+      ],
+      "protected_state": [
+        "From a top row of three shapes alternating small-big-small, pick the candidate in the lower row that continues the pattern as the next big shape of the right kind, and circle it in red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All shapes stay still; within the first few frames a red ring traces around one candidate and then stays for the rest of the 60-frame clip."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: small or big filled disc, square or triangle in the upper sequence row, mostly blue, sometimes red or green",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_candidate",
+          "actor": "ceramic_cutout",
+          "role": "solid",
+          "details": [
+            "Source element: filled disc, square or triangle of varying size in the lower candidate row, blue or red",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Coloured glazed face over a separate clay core",
+            "Unglazed sidewall with fine pores"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red circle drawn around the chosen candidate",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: plain white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 3,
+          "category": "fondant-topped pastry pieces",
+          "environment": "confectionery"
+        },
+        {
+          "index": 4,
+          "category": "sports-floor rubber inserts",
+          "environment": "sports_equipment"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-135.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Shapes are tiny static layers; the red ring is an appearing track that can overlap a red candidate, so bind it by ring shape rather than colour."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g135_tailor",
+      "title": "Tailor's wool pattern layout",
+      "subject_category": "woven garment pattern pieces",
+      "environment": "tailoring",
+      "task_fit": "Select the matching large component in an alternating small-large sample sequence. This sibling uses woven garment pattern pieces. Required source relation: From a top row of three shapes alternating small-big-small, pick the candidate in the lower row that continues the pattern as the next big shape of the right kind, and circle it in red.",
+      "object_details": [
+        "A visible woven face and thinner backing",
+        "Bound cut edges following the measured silhouette",
+        "Separate fine seam line inset from the task boundary",
+        "Pressed flat without folds through diagnostic corners",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches"
+      ],
+      "protected_state": [
+        "From a top row of three shapes alternating small-big-small, pick the candidate in the lower row that continues the pattern as the next big shape of the right kind, and circle it in red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All shapes stay still; within the first few frames a red ring traces around one candidate and then stays for the rest of the 60-frame clip."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: small or big filled disc, square or triangle in the upper sequence row, mostly blue, sometimes red or green",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A visible woven face and thinner backing",
+            "Bound cut edges following the measured silhouette"
+          ]
+        },
+        {
+          "element": "e_candidate",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: filled disc, square or triangle of varying size in the lower candidate row, blue or red",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A visible woven face and thinner backing",
+            "Bound cut edges following the measured silhouette"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:chalk_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red circle drawn around the chosen candidate",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: plain white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 2,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 3,
+          "category": "fondant-topped pastry pieces",
+          "environment": "confectionery"
+        },
+        {
+          "index": 4,
+          "category": "sports-floor rubber inserts",
+          "environment": "sports_equipment"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-135.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Shapes are tiny static layers; the red ring is an appearing track that can overlap a red candidate, so bind it by ring shape rather than colour."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g135_metal",
+      "title": "Instrument-panel metal blanks",
+      "subject_category": "stamped metal components",
+      "environment": "bearing_inspection",
+      "task_fit": "Select the matching large component in an alternating small-large sample sequence. This sibling uses stamped metal components. Required source relation: From a top row of three shapes alternating small-big-small, pick the candidate in the lower row that continues the pattern as the next big shape of the right kind, and circle it in red.",
+      "object_details": [
+        "Brushed metal face with protected identity enamel",
+        "Narrow rolled or deburred edge inside the measured outline",
+        "Fine tool marks concentrated on the sidewall",
+        "Manufacturing witness marks confined to noncritical faces",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "bearing_cage",
+        "parts_tray",
+        "cloth"
+      ],
+      "protected_state": [
+        "From a top row of three shapes alternating small-big-small, pick the candidate in the lower row that continues the pattern as the next big shape of the right kind, and circle it in red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All shapes stay still; within the first few frames a red ring traces around one candidate and then stays for the rest of the 60-frame clip."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: small or big filled disc, square or triangle in the upper sequence row, mostly blue, sometimes red or green",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_candidate",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: filled disc, square or triangle of varying size in the lower candidate row, blue or red",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Brushed metal face with protected identity enamel",
+            "Narrow rolled or deburred edge inside the measured outline"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red circle drawn around the chosen candidate",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: plain white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 1,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "fondant-topped pastry pieces",
+          "environment": "confectionery"
+        },
+        {
+          "index": 4,
+          "category": "sports-floor rubber inserts",
+          "environment": "sports_equipment"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-135.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Shapes are tiny static layers; the red ring is an appearing track that can overlap a red candidate, so bind it by ring shape rather than colour."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g135_icing",
+      "title": "Confectioner's fondant fitting",
+      "subject_category": "fondant-topped pastry pieces",
+      "environment": "confectionery",
+      "task_fit": "Select the matching large component in an alternating small-large sample sequence. This sibling uses fondant-topped pastry pieces. Required source relation: From a top row of three shapes alternating small-big-small, pick the candidate in the lower row that continues the pattern as the next big shape of the right kind, and circle it in red.",
+      "object_details": [
+        "Thin coloured fondant face over baked bases",
+        "Separate crumb and icing layers",
+        "Clean cutter-shaped perimeter",
+        "Small finish variation on the sidewall only",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "mould",
+        "scraper",
+        "ingredient_jar",
+        "wrapping_roll"
+      ],
+      "protected_state": [
+        "From a top row of three shapes alternating small-big-small, pick the candidate in the lower row that continues the pattern as the next big shape of the right kind, and circle it in red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All shapes stay still; within the first few frames a red ring traces around one candidate and then stays for the rest of the 60-frame clip."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: small or big filled disc, square or triangle in the upper sequence row, mostly blue, sometimes red or green",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Thin coloured fondant face over baked bases",
+            "Separate crumb and icing layers"
+          ]
+        },
+        {
+          "element": "e_candidate",
+          "actor": "cookie_kit",
+          "role": "solid",
+          "details": [
+            "Source element: filled disc, square or triangle of varying size in the lower candidate row, blue or red",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Thin coloured fondant face over baked bases",
+            "Separate crumb and icing layers"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red circle drawn around the chosen candidate",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: plain white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 1,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 4,
+          "category": "sports-floor rubber inserts",
+          "environment": "sports_equipment"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-135.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Shapes are tiny static layers; the red ring is an appearing track that can overlap a red candidate, so bind it by ring shape rather than colour."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g135_rubber_floor",
+      "title": "Gym flooring repair layout",
+      "subject_category": "sports-floor rubber inserts",
+      "environment": "sports_equipment",
+      "task_fit": "Select the matching large component in an alternating small-large sample sequence. This sibling uses sports-floor rubber inserts. Required source relation: From a top row of three shapes alternating small-big-small, pick the candidate in the lower row that continues the pattern as the next big shape of the right kind, and circle it in red.",
+      "object_details": [
+        "Fine granulated rubber face",
+        "Dense black rubber sidewall",
+        "A recessed colour-bearing top skin",
+        "Flat contact patch with no curling corners",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "sports_ball",
+        "basket",
+        "towel",
+        "bench"
+      ],
+      "protected_state": [
+        "From a top row of three shapes alternating small-big-small, pick the candidate in the lower row that continues the pattern as the next big shape of the right kind, and circle it in red.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: All shapes stay still; within the first few frames a red ring traces around one candidate and then stays for the rest of the 60-frame clip."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_seq_shape",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: small or big filled disc, square or triangle in the upper sequence row, mostly blue, sometimes red or green",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine granulated rubber face",
+            "Dense black rubber sidewall"
+          ]
+        },
+        {
+          "element": "e_candidate",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: filled disc, square or triangle of varying size in the lower candidate row, blue or red",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Fine granulated rubber face",
+            "Dense black rubber sidewall"
+          ]
+        },
+        {
+          "element": "e_mark_ring",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: thin red circle drawn around the chosen candidate",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: plain white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "glazed restoration inserts",
+          "environment": "mosaic_restoration"
+        },
+        {
+          "index": 1,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 3,
+          "category": "fondant-topped pastry pieces",
+          "environment": "confectionery"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-135.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Shapes are tiny static layers; the red ring is an appearing track that can overlap a red candidate, so bind it by ring shape rather than colour."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

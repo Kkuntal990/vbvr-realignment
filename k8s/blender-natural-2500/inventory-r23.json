@@ -1,0 +1,70 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "bn2500-inventory-r23",
+    "namespace": "svcl-self-improve",
+    "labels": {
+      "app": "blender-natural-2500",
+      "bn2500-role": "inventory"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "activeDeadlineSeconds": 900,
+    "ttlSecondsAfterFinished": 3600,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "blender-natural-2500",
+          "bn2500-role": "inventory"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "inventory",
+            "image": "python:3.11-slim-bookworm",
+            "command": [
+              "python",
+              "-u",
+              "-c",
+              "import json,pathlib,collections,concurrent.futures,datetime,os\nroot=pathlib.Path('/outputs/blender-natural-2500-20260917');families=json.loads(os.environ['FAMILIES']);keys=[f'{f}/{s:05d}/{v}' for f in families for s in range(5) for v in range(5)]\ndef check(key):\n p=root/'videos'/key\n def read(name):\n  try:return json.loads((p/name).read_text())\n  except (OSError,ValueError):return {}\n m=read('complete.json')\n if m.get('status')=='rendered' and m.get('video_verified'):\n  try:\n   if (p/'video.mp4').stat().st_size==m['files']['video.mp4']['bytes']:return {'key':key,'status':'rendered'}\n  except (OSError,KeyError):pass\n failure=read('failure.json');blocked=read('blocked.json');plan=read('plan.json')\n result={'key':key,'status':'remaining','plan_status':plan.get('status'),'failure':failure.get('error'),'blocked':blocked.get('reasons')}\n if failure and plan.get('status')=='ready':\n  try:\n   with (p/'render.log').open('rb') as stream:\n    stream.seek(0,2);n=stream.tell();stream.seek(max(0,n-3000));result['log_tail']=stream.read().decode('utf-8','replace')\n  except OSError:pass\n return result\nwith concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:rows=list(pool.map(check,keys))\ncounts=collections.Counter(r['key'].split('/')[0] for r in rows if r['status']=='rendered');remaining=[r for r in rows if r['status']!='rendered'];report={'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'rendered':sum(counts.values()),'complete_families':sum(n==25 for n in counts.values()),'partial_families':sum(0<n<25 for n in counts.values()),'family_counts':dict(counts),'remaining':remaining,'completed_keys':[r['key'] for r in rows if r['status']=='rendered']};(root/'planning/resume-r23.json').write_text(json.dumps(report,indent=2)+'\\n');print(json.dumps(report),flush=True)\n"
+            ],
+            "env": [
+              {
+                "name": "FAMILIES",
+                "value": "[\"G-3\", \"G-5\", \"G-8\", \"G-9\", \"G-13\", \"G-15\", \"G-16\", \"G-18\", \"G-21\", \"G-25\", \"G-29\", \"G-31\", \"G-39\", \"G-41\", \"G-43\", \"G-45\", \"G-51\", \"G-131\", \"G-134\", \"G-138\", \"G-158\", \"G-194\", \"O-10\", \"O-12\", \"O-13\", \"O-14\", \"O-15\", \"O-16\", \"O-18\", \"O-19\", \"O-21\", \"O-23\", \"O-24\", \"O-25\", \"O-29\", \"O-30\", \"O-31\", \"O-32\", \"O-33\", \"O-34\", \"O-36\", \"O-37\", \"O-38\", \"O-44\", \"O-45\", \"O-47\", \"O-52\", \"O-53\", \"O-55\", \"O-75\", \"G-24\", \"G-47\", \"G-54\", \"G-135\", \"G-136\", \"G-140\", \"G-147\", \"G-160\", \"G-161\", \"G-167\", \"G-168\", \"G-169\", \"G-174\", \"G-189\", \"G-193\", \"G-202\", \"G-206\", \"G-212\", \"G-217\", \"G-218\", \"G-219\", \"G-221\", \"G-222\", \"G-223\", \"G-240\", \"G-247\", \"G-248\", \"G-250\", \"G-273\", \"O-2\", \"O-5\", \"O-6\", \"O-9\", \"O-11\", \"O-22\", \"O-27\", \"O-39\", \"O-43\", \"O-46\", \"O-49\", \"O-54\", \"O-56\", \"O-58\", \"O-59\", \"O-60\", \"O-61\", \"O-62\", \"O-64\", \"O-65\", \"O-85\"]"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              },
+              "limits": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "outputs",
+                "mountPath": "/outputs"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "outputs",
+            "persistentVolumeClaim": {
+              "claimName": "think-gen-outputs-pvc"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,118 @@
+# Class-R smoke: Editto (Ditto-1M) sim2real over the four Arm C composites.
+#
+# Generic nvidia.com/gpu + product affinity, NOT the nvidia.com/rtxa6000 resource key,
+# which never schedules. No tolerations: tolerating nautilus.io/issue lands pods on
+# broken nodes (admin policy 2026-06-26).
+#
+# Memory is 64Gi and NOT trimmed further, even though trimming unblocks nodes: the runner
+# pins offload_device="cpu" on all three models, so ~32 GB of bf16 DiT plus ~11 GB of umT5
+# are resident in HOST RAM. A 32Gi pod schedules sooner and then OOMKills, which is worse
+# than waiting. If the queue stays blocked, the fix is to stop offloading the DiT and pin
+# affinity to 48 GB cards -- not to shave this number.
+#
+# CPU is 2, not 4: 50 otherwise-eligible nodes were rejecting on CPU alone and this job is
+# GPU-bound (it decodes four short clips). Memory is NOT trimmed with it -- see above.
+#
+# Verified 2026-08-25 that every product below exists: L40 17, A10 35, RTX-3090 48,
+# RTX-A6000 10, L4 6, L40S 4, RTX-4090 4, A40 3, A5000 3 = 130 candidate nodes. Turing and
+# Volta parts (2080-Ti, V100, T4) are deliberately excluded -- no native bf16.
+#
+# 24 GB cards are in the list on purpose: the sibling VACE-A14B smoke ran a 14B-class
+# model to completion on an RTX 3090 under a 19.6 GiB cap, because DiffSynth streams
+# layers from system RAM. That is also why memory is 96Gi and not 24Gi -- CPU offload
+# puts ~32 GB of bf16 DiT plus ~11 GB of T5 in HOST memory, so a small RAM request does
+# not make the pod cheaper, it makes it OOMKilled. The sibling job used 120Gi.
+#
+# Editto's install is the easy one of the two candidates: torch is unpinned and there is
+# no flash-attn, no apex and no diffusers requirement, so it drops onto the 2.4/cu124
+# image without a rebuild. Its vendored diffsynth fork MUST NOT be shadowed by upstream
+# DiffSynth-Studio, so nothing else installs it here.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: editto-smoke
+  namespace: svcl-self-improve
+  labels: {app: think-gen, task: editto-smoke}
+spec:
+  backoffLimit: 4
+  template:
+    metadata:
+      labels: {app: think-gen, task: editto-smoke}
+    spec:
+      restartPolicy: OnFailure
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values: [NVIDIA-L40, NVIDIA-L40S, NVIDIA-RTX-A6000, NVIDIA-A40,
+                         NVIDIA-GeForce-RTX-3090, NVIDIA-RTX-A5000, NVIDIA-A10,
+                         NVIDIA-GeForce-RTX-4090, NVIDIA-L4]
+      containers:
+      - name: editto
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+        command: ["bash", "-lc"]
+        args:
+        - |
+          set -e
+          set -o pipefail
+          echo "=== deps (base image has no git) ==="
+          apt-get update -qq && apt-get install -y -qq git ffmpeg libgl1 2>&1 | tail -1
+          nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+
+          echo "=== Ditto checkout ==="
+          git clone --depth 1 https://github.com/EzioBy/Ditto.git /workspace/Ditto 2>&1 | tail -2
+          cd /workspace/Ditto
+          # Strip the torch pins so the image's 2.4.0/cu124 is not downgraded to a cu121
+          # wheel underneath us, then install the vendored diffsynth fork itself.
+          # Ditto pins NOTHING for transformers, so it resolves to 5.x, which requires
+          # torch >= 2.5; against this image's 2.4.0 transformers silently DISABLES torch
+          # and the diffsynth import chain dies on `from transformers.modeling_utils import
+          # PreTrainedModel`. Measured 2026-08-25 -- this is what killed the first GPU run.
+          # torch/torchvision are stripped so pip cannot swap the image's cu124 build.
+          grep -vE '^(torch|torchvision|transformers)([=<>]|$)' requirements.txt > /tmp/req.txt
+          # No `| tail` on installs: the first failure was invisible because its output was
+          # discarded, which cost a three-hour GPU queue to rediscover on CPU.
+          pip install -r /tmp/req.txt "transformers<5"
+          pip install -e .
+          python -c "import diffsynth, torch; print('diffsynth', diffsynth.__file__); print('torch', torch.__version__)"
+
+          echo "=== weights present? ==="
+          test -f /outputs/models/Editto/models/ditto_sim2real.safetensors
+          test -f /outputs/models/Wan2.1-VACE-14B/diffusion_pytorch_model-00007-of-00007.safetensors
+          test -d /outputs/models/Wan2.1-VACE-14B/google
+
+          echo "=== run the smoke ==="
+          python /outputs/think-gen-src-v2v/scripts/themes/run_editto_smoke.py \
+            --gallery /outputs/theme-smoke/natural-realism-gallery \
+            --ditto /workspace/Ditto \
+            --model-root /outputs/models/Wan2.1-VACE-14B \
+            --lora /outputs/models/Editto/models/ditto_sim2real.safetensors \
+            --lora-alpha "${LORA_ALPHA:-1.0}" \
+            --height "${SIDE:-512}" --width "${SIDE:-512}" \
+            --seed "${SEED:-20260825}" \
+            --out /outputs/theme-smoke/natural-editto-smoke \
+            --report /outputs/analysis/editto_smoke.json 2>&1 | tee -a /outputs/logs/editto-smoke.log
+          echo "EDITTO_SMOKE_COMPLETE"
+        env:
+        - name: HF_TOKEN
+          valueFrom: {secretKeyRef: {name: hf-token, key: token, optional: true}}
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: LORA_ALPHA
+          value: "1.0"
+        - name: SIDE
+          value: "512"
+        resources:
+          limits: {cpu: "2", memory: "64Gi", nvidia.com/gpu: "1"}
+          requests: {cpu: "2", memory: "64Gi", nvidia.com/gpu: "1"}
+        volumeMounts:
+        - {name: outputs, mountPath: /outputs}
+        - {name: dev-shm, mountPath: /dev/shm}
+      volumes:
+      - name: outputs
+        persistentVolumeClaim: {claimName: think-gen-outputs-pvc}
+      - name: dev-shm
+        emptyDir: {medium: Memory, sizeLimit: 8Gi}

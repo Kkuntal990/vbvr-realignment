@@ -1,0 +1,18 @@
+{
+  "family": "G-12_grid_obtaining_award_data-generator",
+  "item": "T3-G12",
+  "note": "",
+  "rules": [
+    {
+      "pattern": "Find the shortest path that collects all (\\d+) rewards before reaching the (\\w+) end point\\.$",
+      "replacement": "Find the shortest path that collects all \\1 rewards before reaching the \\2 end point, moving horizontally first and then vertically between consecutive targets.",
+      "note": "state the leg convention the generator uses (verified in src/generator.py: segment() moves columns then rows)",
+      "applies_to_all_rows": true
+    }
+  ],
+  "must_be_absent_after": [],
+  "must_be_present_after": [
+    "moving horizontally first and then vertically between consecutive targets\\.$"
+  ],
+  "ordinal_fix": false
+}

@@ -1,0 +1,1760 @@
+{
+  "family": "G-43",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g43_wood",
+      "title": "Carpenter's dry-fit layout",
+      "subject_category": "wooden joinery pieces",
+      "environment": "renovation_floor",
+      "task_fit": "Identify room function from a complete architectural miniature or faithfully printed furniture plan. This sibling uses wooden joinery pieces. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Read a top-down floorplan of 4-9 furnished rectangular rooms, identify the room named in the prompt from its furniture (kitchen: counter + sink + four-burner stove + fridge; bathroom: toilet + bathtub + vanity) and draw a green rectangular box tightly around that room.",
+      "object_details": [
+        "Longitudinal grain on faces and end grain on cuts",
+        "A real chamfer below the measured outline",
+        "Sanded contact faces",
+        "Small saw marks placed on noncritical sides",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "timber_stack",
+        "ruler",
+        "gloves",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Read a top-down floorplan of 4-9 furnished rectangular rooms, identify the room named in the prompt from its furniture (kitchen: counter + sink + four-burner stove + fridge; bathroom: toilet + bathtub + vanity) and draw a green rectangular box tightly around that room.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and no furniture or wall changes. 28 frames at 10 fps, 1024x1024. Frames 0-3 equal the input floorplan. From about frame 4 a green rectangular outline around the target room fades in uniformly (opacity rises roughly linearly, ~0.055 per frame, measured as an alpha blend over frame 0) until about frame 21, then holds fully opaque at ~(64,138,64) to frame 27. Measured on all 5 clips: target kitchen in 00000/00001/00004, bathroom in 00002/00003; box bboxes 564-981 x 426-981, 44-319 x 346-707, 44-641 x 662-981, 44-467 x 650-981, 294-727 x 44-443. No green pixels exist before the fade."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_highlight_box",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: saturated green hollow rectangle, 16 px stroke, drawn OUTSIDE the target room's rectangle (room rect = outer wall outer faces and partition centre lines; box inner edge on that rect, outer edge 16 px beyond). It covers the ground margin on outer sides, the neighbour half of shared partitions plus ~7 px of the neighbouring floor, and any furniture piece that straddles those lines (e.g. the bathroom mirror in 00002). Fades in, then holds",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_walls",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: near-black charcoal wall lattice, one connected component: outer wall ~10 px, interior partitions ~18 px, plus short door-leaf stubs (~4 px x ~50 px) attached perpendicular to walls. Divides the house (x,y 60-964) into rectangular rooms in 2-3 rows",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white page margin (~60 px) around the house",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_floor_kitchen",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale cream floor fill of the kitchen room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_bathroom",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale cyan floor fill of the bathroom",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_bedroom",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale lavender floor fill of each bedroom",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_storage",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale grey (faint green cast) floor fill of each storage room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_living",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale warm off-white floor fill of each living room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_kitchen_counter",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan counter run with grey outline (straight, L-shaped, or with a peninsula block) holding the sink and stove",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_kitchen_sink",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: lavender-white rectangle on the counter with a small grey tap disc and spout line",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_stove",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: dark square hob (same charcoal as the walls) with four grey burner discs (117,118,110) with dark centres, plus a separate small dark square appliance front (oven/dishwasher) on or beside the counter",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_fridge",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white tall rectangle with grey outline, central door seam and a small grey handle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_toilet",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white cistern rectangle plus white oval bowl with grey outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bathtub",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: pale blue-white rectangle with an inner rim line and a dark drain dot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_vanity_mirror",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey vanity rectangle with a round white basin outline, and a pale blue-grey mirror rectangle straddling the adjacent wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bath_mat",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small pale cyan rectangle in front of the vanity",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bed",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: brown double bed rectangle with a darker headboard strip (130,108,82) and two pale lavender-grey pillows (214,217,226)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_nightstand_lamp",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small brown square beside the bed with a yellow-green lamp dot (~185,195,80)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_wardrobe",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: brown tall rectangle with a centre seam against a wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_storage_shelving",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey tall rectangle split into 4 bays by 3 lines, with 2-3 small boxes in the top bay (tan 175,157,136 / sage 162,177,163 / slate blue 139,160,179)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_sofa_armchair",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan three-seat sofa with arms and seat seams, an armchair and a narrow tan bookcase with shelf lines",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_tv_unit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: near-black screen rectangle on a tan stand against a wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_rug",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: large beige rectangle in the middle of the living room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_coffee_table",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan square with grey outline at the rug centre, holding a brown ellipse dish (144,131,100)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_pouffe",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small beige discs in two rows of three above and below the coffee table",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_window_icon",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: pale blue square split into 2x2 panes by a grey frame, lying inside rooms near walls (sometimes partly under furniture); appears in every room type, so it carries no room-type information",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 2,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 3,
+          "category": "engraved instrument plates",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 4,
+          "category": "etched glass design panels",
+          "environment": "stained_glass"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-43.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "room_lattice",
+          "icon_grouping",
+          "static_from_first_frame",
+          "fade_alpha_track",
+          "subpart_stacking",
+          "top_surface_projection"
+        ],
+        "notes": "Generic colour+connectivity recovery is not enough. (1) room_lattice: rooms are the cells of the wall mask; room rect = outer wall outer faces / partition centre lines; the gate should assert the box = target rect dilated outward by a 16 px stroke. Door stubs share the wall colour and are connected to it, so they belong to the wall layer. (2) icon_grouping: furniture icons are multi-part (fill + grey outline ~(121,117,112) + seams + sub-parts) and colours collide within the 40-RGB binding radius: the fridge, toilet, sink, basin and pillows (237-251) sit within 40 of the floors (235-255) and the ground; the stove and dark appliance equal the wall colour; bed, wardrobe and nightstand are one brown; counter tan (175,156,133) equals the storage-box tan (175,157,136); sofa, coffee table, pouffes and rug are one beige family. Parse icons by their outline strokes into typed instances and classify rooms by content (burner hob -> kitchen, oval bowl + tub -> bathroom, headboard bed -> bedroom, grey bay racks -> storage, rug + sofa -> living); floors bind by room type, not colour. Outline strokes and seam lines become physical edges/seams of their object, never separate objects or painted lines. (3) static_from_first_frame: the box band overwrites half a partition, a floor strip and straddling furniture in the neighbour room, so 'identical in every frame' notches the walls exactly around the answer room; take static layers from frame 0. (4) fade_alpha_track: during frames 4-21 the blended colour over ground/wall/floor is >40 from green and would fragment into many drifting tracks; recover ONE hollow-rect track (mask = final green mask) with per-frame opacity a(f) from F[f] = (1-a)F[0] + a*green. (5) subpart_stacking: sink and hob sit on the counter, pillows on the bed, boxes on the shelves, table and pouffes on the rug; stack by paint order so nothing is buried inside its parent. (6) top_surface_projection: the green mark is projected light in every domain and must land on the top-most surface (wall tops, straddling furniture), not only on the ground under them."
+      },
+      "requires_recovery": [
+        "room_lattice",
+        "icon_grouping",
+        "static_from_first_frame",
+        "fade_alpha_track",
+        "subpart_stacking",
+        "top_surface_projection"
+      ],
+      "task_carrier": {
+        "actor": "wooden_block_kit",
+        "material_category": "wooden joinery pieces",
+        "construction": [
+          "Longitudinal grain on faces and end grain on cuts",
+          "A real chamfer below the measured outline",
+          "Sanded contact faces",
+          "Small saw marks placed on noncritical sides"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 1,
+      "key": "g43_foam",
+      "title": "Museum packing-foam trial",
+      "subject_category": "conservation foam inserts",
+      "environment": "museum_archive",
+      "task_fit": "Identify room function from a complete architectural miniature or faithfully printed furniture plan. This sibling uses conservation foam inserts. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Read a top-down floorplan of 4-9 furnished rectangular rooms, identify the room named in the prompt from its furniture (kitchen: counter + sink + four-burner stove + fridge; bathroom: toilet + bathtub + vanity) and draw a green rectangular box tightly around that room.",
+      "object_details": [
+        "Dense closed-cell foam skin",
+        "Fine porous cut sidewall",
+        "A thin archival fabric backing",
+        "Flat exact-cut profiles without loose cells on the boundary",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "Read a top-down floorplan of 4-9 furnished rectangular rooms, identify the room named in the prompt from its furniture (kitchen: counter + sink + four-burner stove + fridge; bathroom: toilet + bathtub + vanity) and draw a green rectangular box tightly around that room.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and no furniture or wall changes. 28 frames at 10 fps, 1024x1024. Frames 0-3 equal the input floorplan. From about frame 4 a green rectangular outline around the target room fades in uniformly (opacity rises roughly linearly, ~0.055 per frame, measured as an alpha blend over frame 0) until about frame 21, then holds fully opaque at ~(64,138,64) to frame 27. Measured on all 5 clips: target kitchen in 00000/00001/00004, bathroom in 00002/00003; box bboxes 564-981 x 426-981, 44-319 x 346-707, 44-641 x 662-981, 44-467 x 650-981, 294-727 x 44-443. No green pixels exist before the fade."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_highlight_box",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: saturated green hollow rectangle, 16 px stroke, drawn OUTSIDE the target room's rectangle (room rect = outer wall outer faces and partition centre lines; box inner edge on that rect, outer edge 16 px beyond). It covers the ground margin on outer sides, the neighbour half of shared partitions plus ~7 px of the neighbouring floor, and any furniture piece that straddles those lines (e.g. the bathroom mirror in 00002). Fades in, then holds",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_walls",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: near-black charcoal wall lattice, one connected component: outer wall ~10 px, interior partitions ~18 px, plus short door-leaf stubs (~4 px x ~50 px) attached perpendicular to walls. Divides the house (x,y 60-964) into rectangular rooms in 2-3 rows",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white page margin (~60 px) around the house",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_floor_kitchen",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale cream floor fill of the kitchen room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_bathroom",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale cyan floor fill of the bathroom",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_bedroom",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale lavender floor fill of each bedroom",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_storage",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale grey (faint green cast) floor fill of each storage room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_living",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale warm off-white floor fill of each living room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_kitchen_counter",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan counter run with grey outline (straight, L-shaped, or with a peninsula block) holding the sink and stove",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_kitchen_sink",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: lavender-white rectangle on the counter with a small grey tap disc and spout line",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_stove",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: dark square hob (same charcoal as the walls) with four grey burner discs (117,118,110) with dark centres, plus a separate small dark square appliance front (oven/dishwasher) on or beside the counter",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_fridge",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white tall rectangle with grey outline, central door seam and a small grey handle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_toilet",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white cistern rectangle plus white oval bowl with grey outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bathtub",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: pale blue-white rectangle with an inner rim line and a dark drain dot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_vanity_mirror",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey vanity rectangle with a round white basin outline, and a pale blue-grey mirror rectangle straddling the adjacent wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bath_mat",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small pale cyan rectangle in front of the vanity",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bed",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: brown double bed rectangle with a darker headboard strip (130,108,82) and two pale lavender-grey pillows (214,217,226)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_nightstand_lamp",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small brown square beside the bed with a yellow-green lamp dot (~185,195,80)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_wardrobe",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: brown tall rectangle with a centre seam against a wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_storage_shelving",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey tall rectangle split into 4 bays by 3 lines, with 2-3 small boxes in the top bay (tan 175,157,136 / sage 162,177,163 / slate blue 139,160,179)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_sofa_armchair",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan three-seat sofa with arms and seat seams, an armchair and a narrow tan bookcase with shelf lines",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_tv_unit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: near-black screen rectangle on a tan stand against a wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_rug",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: large beige rectangle in the middle of the living room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_coffee_table",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan square with grey outline at the rug centre, holding a brown ellipse dish (144,131,100)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_pouffe",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small beige discs in two rows of three above and below the coffee table",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_window_icon",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: pale blue square split into 2x2 panes by a grey frame, lying inside rooms near walls (sometimes partly under furniture); appears in every room type, so it carries no room-type information",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 2,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 3,
+          "category": "engraved instrument plates",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 4,
+          "category": "etched glass design panels",
+          "environment": "stained_glass"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-43.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "room_lattice",
+          "icon_grouping",
+          "static_from_first_frame",
+          "fade_alpha_track",
+          "subpart_stacking",
+          "top_surface_projection"
+        ],
+        "notes": "Generic colour+connectivity recovery is not enough. (1) room_lattice: rooms are the cells of the wall mask; room rect = outer wall outer faces / partition centre lines; the gate should assert the box = target rect dilated outward by a 16 px stroke. Door stubs share the wall colour and are connected to it, so they belong to the wall layer. (2) icon_grouping: furniture icons are multi-part (fill + grey outline ~(121,117,112) + seams + sub-parts) and colours collide within the 40-RGB binding radius: the fridge, toilet, sink, basin and pillows (237-251) sit within 40 of the floors (235-255) and the ground; the stove and dark appliance equal the wall colour; bed, wardrobe and nightstand are one brown; counter tan (175,156,133) equals the storage-box tan (175,157,136); sofa, coffee table, pouffes and rug are one beige family. Parse icons by their outline strokes into typed instances and classify rooms by content (burner hob -> kitchen, oval bowl + tub -> bathroom, headboard bed -> bedroom, grey bay racks -> storage, rug + sofa -> living); floors bind by room type, not colour. Outline strokes and seam lines become physical edges/seams of their object, never separate objects or painted lines. (3) static_from_first_frame: the box band overwrites half a partition, a floor strip and straddling furniture in the neighbour room, so 'identical in every frame' notches the walls exactly around the answer room; take static layers from frame 0. (4) fade_alpha_track: during frames 4-21 the blended colour over ground/wall/floor is >40 from green and would fragment into many drifting tracks; recover ONE hollow-rect track (mask = final green mask) with per-frame opacity a(f) from F[f] = (1-a)F[0] + a*green. (5) subpart_stacking: sink and hob sit on the counter, pillows on the bed, boxes on the shelves, table and pouffes on the rug; stack by paint order so nothing is buried inside its parent. (6) top_surface_projection: the green mark is projected light in every domain and must land on the top-most surface (wall tops, straddling furniture), not only on the ground under them."
+      },
+      "requires_recovery": [
+        "room_lattice",
+        "icon_grouping",
+        "static_from_first_frame",
+        "fade_alpha_track",
+        "subpart_stacking",
+        "top_surface_projection"
+      ],
+      "task_carrier": {
+        "actor": "foam_cutout_kit",
+        "material_category": "conservation foam inserts",
+        "construction": [
+          "Dense closed-cell foam skin",
+          "Fine porous cut sidewall",
+          "A thin archival fabric backing",
+          "Flat exact-cut profiles without loose cells on the boundary"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 2,
+      "key": "g43_ceramic_transfer",
+      "title": "Ceramic transfer proofing",
+      "subject_category": "ceramic transfer plaques",
+      "environment": "ceramic_workshop",
+      "task_fit": "Identify room function from a complete architectural miniature or faithfully printed furniture plan. This sibling uses ceramic transfer plaques. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Read a top-down floorplan of 4-9 furnished rectangular rooms, identify the room named in the prompt from its furniture (kitchen: counter + sink + four-burner stove + fridge; bathroom: toilet + bathtub + vanity) and draw a green rectangular box tightly around that room.",
+      "object_details": [
+        "Fired ceramic body",
+        "Flat glazed face",
+        "Crisp transfer-printed task symbols",
+        "Unglazed foot rim and controlled glaze reflections",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "tile_stack",
+        "sponge",
+        "glaze_jar",
+        "bucket"
+      ],
+      "protected_state": [
+        "Read a top-down floorplan of 4-9 furnished rectangular rooms, identify the room named in the prompt from its furniture (kitchen: counter + sink + four-burner stove + fridge; bathroom: toilet + bathtub + vanity) and draw a green rectangular box tightly around that room.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and no furniture or wall changes. 28 frames at 10 fps, 1024x1024. Frames 0-3 equal the input floorplan. From about frame 4 a green rectangular outline around the target room fades in uniformly (opacity rises roughly linearly, ~0.055 per frame, measured as an alpha blend over frame 0) until about frame 21, then holds fully opaque at ~(64,138,64) to frame 27. Measured on all 5 clips: target kitchen in 00000/00001/00004, bathroom in 00002/00003; box bboxes 564-981 x 426-981, 44-319 x 346-707, 44-641 x 662-981, 44-467 x 650-981, 294-727 x 44-443. No green pixels exist before the fade."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_highlight_box",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: saturated green hollow rectangle, 16 px stroke, drawn OUTSIDE the target room's rectangle (room rect = outer wall outer faces and partition centre lines; box inner edge on that rect, outer edge 16 px beyond). It covers the ground margin on outer sides, the neighbour half of shared partitions plus ~7 px of the neighbouring floor, and any furniture piece that straddles those lines (e.g. the bathroom mirror in 00002). Fades in, then holds",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_walls",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: near-black charcoal wall lattice, one connected component: outer wall ~10 px, interior partitions ~18 px, plus short door-leaf stubs (~4 px x ~50 px) attached perpendicular to walls. Divides the house (x,y 60-964) into rectangular rooms in 2-3 rows",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white page margin (~60 px) around the house",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_floor_kitchen",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale cream floor fill of the kitchen room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_bathroom",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale cyan floor fill of the bathroom",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_bedroom",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale lavender floor fill of each bedroom",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_storage",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale grey (faint green cast) floor fill of each storage room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_living",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale warm off-white floor fill of each living room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_kitchen_counter",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan counter run with grey outline (straight, L-shaped, or with a peninsula block) holding the sink and stove",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_kitchen_sink",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: lavender-white rectangle on the counter with a small grey tap disc and spout line",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_stove",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: dark square hob (same charcoal as the walls) with four grey burner discs (117,118,110) with dark centres, plus a separate small dark square appliance front (oven/dishwasher) on or beside the counter",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_fridge",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white tall rectangle with grey outline, central door seam and a small grey handle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_toilet",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white cistern rectangle plus white oval bowl with grey outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bathtub",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: pale blue-white rectangle with an inner rim line and a dark drain dot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_vanity_mirror",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey vanity rectangle with a round white basin outline, and a pale blue-grey mirror rectangle straddling the adjacent wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bath_mat",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small pale cyan rectangle in front of the vanity",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bed",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: brown double bed rectangle with a darker headboard strip (130,108,82) and two pale lavender-grey pillows (214,217,226)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_nightstand_lamp",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small brown square beside the bed with a yellow-green lamp dot (~185,195,80)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_wardrobe",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: brown tall rectangle with a centre seam against a wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_storage_shelving",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey tall rectangle split into 4 bays by 3 lines, with 2-3 small boxes in the top bay (tan 175,157,136 / sage 162,177,163 / slate blue 139,160,179)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_sofa_armchair",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan three-seat sofa with arms and seat seams, an armchair and a narrow tan bookcase with shelf lines",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_tv_unit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: near-black screen rectangle on a tan stand against a wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_rug",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: large beige rectangle in the middle of the living room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_coffee_table",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan square with grey outline at the rug centre, holding a brown ellipse dish (144,131,100)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_pouffe",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small beige discs in two rows of three above and below the coffee table",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_window_icon",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: pale blue square split into 2x2 panes by a grey frame, lying inside rooms near walls (sometimes partly under furniture); appears in every room type, so it carries no room-type information",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 1,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 3,
+          "category": "engraved instrument plates",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 4,
+          "category": "etched glass design panels",
+          "environment": "stained_glass"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-43.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "room_lattice",
+          "icon_grouping",
+          "static_from_first_frame",
+          "fade_alpha_track",
+          "subpart_stacking",
+          "top_surface_projection"
+        ],
+        "notes": "Generic colour+connectivity recovery is not enough. (1) room_lattice: rooms are the cells of the wall mask; room rect = outer wall outer faces / partition centre lines; the gate should assert the box = target rect dilated outward by a 16 px stroke. Door stubs share the wall colour and are connected to it, so they belong to the wall layer. (2) icon_grouping: furniture icons are multi-part (fill + grey outline ~(121,117,112) + seams + sub-parts) and colours collide within the 40-RGB binding radius: the fridge, toilet, sink, basin and pillows (237-251) sit within 40 of the floors (235-255) and the ground; the stove and dark appliance equal the wall colour; bed, wardrobe and nightstand are one brown; counter tan (175,156,133) equals the storage-box tan (175,157,136); sofa, coffee table, pouffes and rug are one beige family. Parse icons by their outline strokes into typed instances and classify rooms by content (burner hob -> kitchen, oval bowl + tub -> bathroom, headboard bed -> bedroom, grey bay racks -> storage, rug + sofa -> living); floors bind by room type, not colour. Outline strokes and seam lines become physical edges/seams of their object, never separate objects or painted lines. (3) static_from_first_frame: the box band overwrites half a partition, a floor strip and straddling furniture in the neighbour room, so 'identical in every frame' notches the walls exactly around the answer room; take static layers from frame 0. (4) fade_alpha_track: during frames 4-21 the blended colour over ground/wall/floor is >40 from green and would fragment into many drifting tracks; recover ONE hollow-rect track (mask = final green mask) with per-frame opacity a(f) from F[f] = (1-a)F[0] + a*green. (5) subpart_stacking: sink and hob sit on the counter, pillows on the bed, boxes on the shelves, table and pouffes on the rug; stack by paint order so nothing is buried inside its parent. (6) top_surface_projection: the green mark is projected light in every domain and must land on the top-most surface (wall tops, straddling furniture), not only on the ground under them."
+      },
+      "requires_recovery": [
+        "room_lattice",
+        "icon_grouping",
+        "static_from_first_frame",
+        "fade_alpha_track",
+        "subpart_stacking",
+        "top_surface_projection"
+      ],
+      "task_carrier": {
+        "actor": "ceramic_cutout",
+        "material_category": "ceramic transfer plaques",
+        "construction": [
+          "Fired ceramic body",
+          "Flat glazed face",
+          "Crisp transfer-printed task symbols",
+          "Unglazed foot rim and controlled glaze reflections"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 3,
+      "key": "g43_engraving",
+      "title": "Instrument engraving inspection",
+      "subject_category": "engraved instrument plates",
+      "environment": "bearing_inspection",
+      "task_fit": "Identify room function from a complete architectural miniature or faithfully printed furniture plan. This sibling uses engraved instrument plates. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Read a top-down floorplan of 4-9 furnished rectangular rooms, identify the room named in the prompt from its furniture (kitchen: counter + sink + four-burner stove + fridge; bathroom: toilet + bathtub + vanity) and draw a green rectangular box tightly around that room.",
+      "object_details": [
+        "Brushed metal plate body",
+        "Dark infill in the exact source glyphs",
+        "A shallow engraved edge without extra lettering",
+        "Tool wear confined to the plate margin",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "bearing_cage",
+        "parts_tray",
+        "cloth"
+      ],
+      "protected_state": [
+        "Read a top-down floorplan of 4-9 furnished rectangular rooms, identify the room named in the prompt from its furniture (kitchen: counter + sink + four-burner stove + fridge; bathroom: toilet + bathtub + vanity) and draw a green rectangular box tightly around that room.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and no furniture or wall changes. 28 frames at 10 fps, 1024x1024. Frames 0-3 equal the input floorplan. From about frame 4 a green rectangular outline around the target room fades in uniformly (opacity rises roughly linearly, ~0.055 per frame, measured as an alpha blend over frame 0) until about frame 21, then holds fully opaque at ~(64,138,64) to frame 27. Measured on all 5 clips: target kitchen in 00000/00001/00004, bathroom in 00002/00003; box bboxes 564-981 x 426-981, 44-319 x 346-707, 44-641 x 662-981, 44-467 x 650-981, 294-727 x 44-443. No green pixels exist before the fade."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_highlight_box",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: saturated green hollow rectangle, 16 px stroke, drawn OUTSIDE the target room's rectangle (room rect = outer wall outer faces and partition centre lines; box inner edge on that rect, outer edge 16 px beyond). It covers the ground margin on outer sides, the neighbour half of shared partitions plus ~7 px of the neighbouring floor, and any furniture piece that straddles those lines (e.g. the bathroom mirror in 00002). Fades in, then holds",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_walls",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: near-black charcoal wall lattice, one connected component: outer wall ~10 px, interior partitions ~18 px, plus short door-leaf stubs (~4 px x ~50 px) attached perpendicular to walls. Divides the house (x,y 60-964) into rectangular rooms in 2-3 rows",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white page margin (~60 px) around the house",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_floor_kitchen",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale cream floor fill of the kitchen room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_bathroom",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale cyan floor fill of the bathroom",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_bedroom",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale lavender floor fill of each bedroom",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_storage",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale grey (faint green cast) floor fill of each storage room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_living",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale warm off-white floor fill of each living room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_kitchen_counter",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan counter run with grey outline (straight, L-shaped, or with a peninsula block) holding the sink and stove",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_kitchen_sink",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: lavender-white rectangle on the counter with a small grey tap disc and spout line",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_stove",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: dark square hob (same charcoal as the walls) with four grey burner discs (117,118,110) with dark centres, plus a separate small dark square appliance front (oven/dishwasher) on or beside the counter",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_fridge",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white tall rectangle with grey outline, central door seam and a small grey handle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_toilet",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white cistern rectangle plus white oval bowl with grey outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bathtub",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: pale blue-white rectangle with an inner rim line and a dark drain dot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_vanity_mirror",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey vanity rectangle with a round white basin outline, and a pale blue-grey mirror rectangle straddling the adjacent wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bath_mat",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small pale cyan rectangle in front of the vanity",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bed",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: brown double bed rectangle with a darker headboard strip (130,108,82) and two pale lavender-grey pillows (214,217,226)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_nightstand_lamp",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small brown square beside the bed with a yellow-green lamp dot (~185,195,80)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_wardrobe",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: brown tall rectangle with a centre seam against a wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_storage_shelving",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey tall rectangle split into 4 bays by 3 lines, with 2-3 small boxes in the top bay (tan 175,157,136 / sage 162,177,163 / slate blue 139,160,179)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_sofa_armchair",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan three-seat sofa with arms and seat seams, an armchair and a narrow tan bookcase with shelf lines",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_tv_unit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: near-black screen rectangle on a tan stand against a wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_rug",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: large beige rectangle in the middle of the living room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_coffee_table",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan square with grey outline at the rug centre, holding a brown ellipse dish (144,131,100)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_pouffe",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small beige discs in two rows of three above and below the coffee table",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_window_icon",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: pale blue square split into 2x2 panes by a grey frame, lying inside rooms near walls (sometimes partly under furniture); appears in every room type, so it carries no room-type information",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 1,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 2,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 4,
+          "category": "etched glass design panels",
+          "environment": "stained_glass"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-43.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "room_lattice",
+          "icon_grouping",
+          "static_from_first_frame",
+          "fade_alpha_track",
+          "subpart_stacking",
+          "top_surface_projection"
+        ],
+        "notes": "Generic colour+connectivity recovery is not enough. (1) room_lattice: rooms are the cells of the wall mask; room rect = outer wall outer faces / partition centre lines; the gate should assert the box = target rect dilated outward by a 16 px stroke. Door stubs share the wall colour and are connected to it, so they belong to the wall layer. (2) icon_grouping: furniture icons are multi-part (fill + grey outline ~(121,117,112) + seams + sub-parts) and colours collide within the 40-RGB binding radius: the fridge, toilet, sink, basin and pillows (237-251) sit within 40 of the floors (235-255) and the ground; the stove and dark appliance equal the wall colour; bed, wardrobe and nightstand are one brown; counter tan (175,156,133) equals the storage-box tan (175,157,136); sofa, coffee table, pouffes and rug are one beige family. Parse icons by their outline strokes into typed instances and classify rooms by content (burner hob -> kitchen, oval bowl + tub -> bathroom, headboard bed -> bedroom, grey bay racks -> storage, rug + sofa -> living); floors bind by room type, not colour. Outline strokes and seam lines become physical edges/seams of their object, never separate objects or painted lines. (3) static_from_first_frame: the box band overwrites half a partition, a floor strip and straddling furniture in the neighbour room, so 'identical in every frame' notches the walls exactly around the answer room; take static layers from frame 0. (4) fade_alpha_track: during frames 4-21 the blended colour over ground/wall/floor is >40 from green and would fragment into many drifting tracks; recover ONE hollow-rect track (mask = final green mask) with per-frame opacity a(f) from F[f] = (1-a)F[0] + a*green. (5) subpart_stacking: sink and hob sit on the counter, pillows on the bed, boxes on the shelves, table and pouffes on the rug; stack by paint order so nothing is buried inside its parent. (6) top_surface_projection: the green mark is projected light in every domain and must land on the top-most surface (wall tops, straddling furniture), not only on the ground under them."
+      },
+      "requires_recovery": [
+        "room_lattice",
+        "icon_grouping",
+        "static_from_first_frame",
+        "fade_alpha_track",
+        "subpart_stacking",
+        "top_surface_projection"
+      ],
+      "task_carrier": {
+        "actor": "metal_blank",
+        "material_category": "engraved instrument plates",
+        "construction": [
+          "Brushed metal plate body",
+          "Dark infill in the exact source glyphs",
+          "A shallow engraved edge without extra lettering",
+          "Tool wear confined to the plate margin"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    },
+    {
+      "index": 4,
+      "key": "g43_glass_etch",
+      "title": "Glass-etching proof bench",
+      "subject_category": "etched glass design panels",
+      "environment": "stained_glass",
+      "task_fit": "Identify room function from a complete architectural miniature or faithfully printed furniture plan. This sibling uses etched glass design panels. The task is represented on a genuine physical proof carrier with its symbols and operation unchanged. Required source relation: Read a top-down floorplan of 4-9 furnished rectangular rooms, identify the room named in the prompt from its furniture (kitchen: counter + sink + four-burner stove + fridge; bathroom: toilet + bathtub + vanity) and draw a green rectangular box tightly around that room.",
+      "object_details": [
+        "Flat glass substrate with real thickness",
+        "Frosted exact-shape etching or opaque print",
+        "A narrow contained edge foil",
+        "Reflections limited so fine task strokes remain legible",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Read a top-down floorplan of 4-9 furnished rectangular rooms, identify the room named in the prompt from its furniture (kitchen: counter + sink + four-burner stove + fridge; bathroom: toilet + bathtub + vanity) and draw a green rectangular box tightly around that room.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Nothing moves and no furniture or wall changes. 28 frames at 10 fps, 1024x1024. Frames 0-3 equal the input floorplan. From about frame 4 a green rectangular outline around the target room fades in uniformly (opacity rises roughly linearly, ~0.055 per frame, measured as an alpha blend over frame 0) until about frame 21, then holds fully opaque at ~(64,138,64) to frame 27. Measured on all 5 clips: target kitchen in 00000/00001/00004, bathroom in 00002/00003; box bboxes 564-981 x 426-981, 44-319 x 346-707, 44-641 x 662-981, 44-467 x 650-981, 294-727 x 44-443. No green pixels exist before the fade."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges.",
+        "The source card requires extra recovery beyond colour blobs; satisfy its recorded needs before claiming a matched natural video.",
+        "This is a real physical proof/inspection carrier displaying the symbolic operation. It is not a claim of spontaneous growth, recolouring or vanishing of rigid objects."
+      ],
+      "element_map": [
+        {
+          "element": "e_highlight_box",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: saturated green hollow rectangle, 16 px stroke, drawn OUTSIDE the target room's rectangle (room rect = outer wall outer faces and partition centre lines; box inner edge on that rect, outer edge 16 px beyond). It covers the ground margin on outer sides, the neighbour half of shared partitions plus ~7 px of the neighbouring floor, and any furniture piece that straddles those lines (e.g. the bathroom mirror in 00002). Fades in, then holds",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Exact source text or cue only; print on the shared task carrier rather than a plaque for every glyph."
+          ]
+        },
+        {
+          "element": "e_walls",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: near-black charcoal wall lattice, one connected component: outer wall ~10 px, interior partitions ~18 px, plus short door-leaf stubs (~4 px x ~50 px) attached perpendicular to walls. Divides the house (x,y 60-964) into rectangular rooms in 2-3 rows",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_ground",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white page margin (~60 px) around the house",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        },
+        {
+          "element": "e_floor_kitchen",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale cream floor fill of the kitchen room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_bathroom",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale cyan floor fill of the bathroom",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_bedroom",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale lavender floor fill of each bedroom",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_storage",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale grey (faint green cast) floor fill of each storage room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_floor_living",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: very pale warm off-white floor fill of each living room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_kitchen_counter",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan counter run with grey outline (straight, L-shaped, or with a peninsula block) holding the sink and stove",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_kitchen_sink",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: lavender-white rectangle on the counter with a small grey tap disc and spout line",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_stove",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: dark square hob (same charcoal as the walls) with four grey burner discs (117,118,110) with dark centres, plus a separate small dark square appliance front (oven/dishwasher) on or beside the counter",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_fridge",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white tall rectangle with grey outline, central door seam and a small grey handle",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_toilet",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: white cistern rectangle plus white oval bowl with grey outline",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bathtub",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: pale blue-white rectangle with an inner rim line and a dark drain dot",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_vanity_mirror",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey vanity rectangle with a round white basin outline, and a pale blue-grey mirror rectangle straddling the adjacent wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bath_mat",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small pale cyan rectangle in front of the vanity",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_bed",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: brown double bed rectangle with a darker headboard strip (130,108,82) and two pale lavender-grey pillows (214,217,226)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_nightstand_lamp",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small brown square beside the bed with a yellow-green lamp dot (~185,195,80)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_wardrobe",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: brown tall rectangle with a centre seam against a wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_storage_shelving",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: grey tall rectangle split into 4 bays by 3 lines, with 2-3 small boxes in the top bay (tan 175,157,136 / sage 162,177,163 / slate blue 139,160,179)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_sofa_armchair",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan three-seat sofa with arms and seat seams, an armchair and a narrow tan bookcase with shelf lines",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_tv_unit",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: near-black screen rectangle on a tan stand against a wall",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_rug",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: large beige rectangle in the middle of the living room",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_coffee_table",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: tan square with grey outline at the rug centre, holding a brown ellipse dish (144,131,100)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_pouffe",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: small beige discs in two rows of three above and below the coffee table",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        },
+        {
+          "element": "e_window_icon",
+          "actor": "decal_print",
+          "role": "mark",
+          "details": [
+            "Source element: pale blue square split into 2x2 panes by a grey frame, lying inside rooms near walls (sometimes partly under furniture); appears in every room type, so it carries no room-type information",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Furniture semantics remain exact measured plan marks on a single physical model/plan carrier; do not replace icons with arbitrary blocks."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        },
+        {
+          "index": 1,
+          "category": "conservation foam inserts",
+          "environment": "museum_archive"
+        },
+        {
+          "index": 2,
+          "category": "ceramic transfer plaques",
+          "environment": "ceramic_workshop"
+        },
+        {
+          "index": 3,
+          "category": "engraved instrument plates",
+          "environment": "bearing_inspection"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-43.json",
+      "source_recovery_requirements": {
+        "generic_ok": false,
+        "needs": [
+          "room_lattice",
+          "icon_grouping",
+          "static_from_first_frame",
+          "fade_alpha_track",
+          "subpart_stacking",
+          "top_surface_projection"
+        ],
+        "notes": "Generic colour+connectivity recovery is not enough. (1) room_lattice: rooms are the cells of the wall mask; room rect = outer wall outer faces / partition centre lines; the gate should assert the box = target rect dilated outward by a 16 px stroke. Door stubs share the wall colour and are connected to it, so they belong to the wall layer. (2) icon_grouping: furniture icons are multi-part (fill + grey outline ~(121,117,112) + seams + sub-parts) and colours collide within the 40-RGB binding radius: the fridge, toilet, sink, basin and pillows (237-251) sit within 40 of the floors (235-255) and the ground; the stove and dark appliance equal the wall colour; bed, wardrobe and nightstand are one brown; counter tan (175,156,133) equals the storage-box tan (175,157,136); sofa, coffee table, pouffes and rug are one beige family. Parse icons by their outline strokes into typed instances and classify rooms by content (burner hob -> kitchen, oval bowl + tub -> bathroom, headboard bed -> bedroom, grey bay racks -> storage, rug + sofa -> living); floors bind by room type, not colour. Outline strokes and seam lines become physical edges/seams of their object, never separate objects or painted lines. (3) static_from_first_frame: the box band overwrites half a partition, a floor strip and straddling furniture in the neighbour room, so 'identical in every frame' notches the walls exactly around the answer room; take static layers from frame 0. (4) fade_alpha_track: during frames 4-21 the blended colour over ground/wall/floor is >40 from green and would fragment into many drifting tracks; recover ONE hollow-rect track (mask = final green mask) with per-frame opacity a(f) from F[f] = (1-a)F[0] + a*green. (5) subpart_stacking: sink and hob sit on the counter, pillows on the bed, boxes on the shelves, table and pouffes on the rug; stack by paint order so nothing is buried inside its parent. (6) top_surface_projection: the green mark is projected light in every domain and must land on the top-most surface (wall tops, straddling furniture), not only on the ground under them."
+      },
+      "requires_recovery": [
+        "room_lattice",
+        "icon_grouping",
+        "static_from_first_frame",
+        "fade_alpha_track",
+        "subpart_stacking",
+        "top_surface_projection"
+      ],
+      "task_carrier": {
+        "actor": "glass_piece",
+        "material_category": "etched glass design panels",
+        "construction": [
+          "Flat glass substrate with real thickness",
+          "Frosted exact-shape etching or opaque print",
+          "A narrow contained edge foil",
+          "Reflections limited so fine task strokes remain legible"
+        ],
+        "layout": "One shared physical carrier below the complete task region; a neutral face preserves source marks, with category-specific material visible on its border, thickness and backing.",
+        "protected": "The carrier never adds a candidate, a centre cue or an answer label; keep all task symbols and annotations in the same relative geometry."
+      }
+    }
+  ]
+}

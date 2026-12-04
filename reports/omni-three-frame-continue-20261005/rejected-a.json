@@ -1,0 +1,97 @@
+{
+  "reviewer": "/root/triplet_review_a",
+  "reviewed_at": "2026-10-05T20:51:21.009372+00:00",
+  "scope": "Offline source/candidate audit. No paid calls, state changes or generation-budget resets. All candidate contact sheets and relevant full images directly inspected.",
+  "families": {
+    "G-39": {
+      "classification": "Repairable true size failure plus false-positive orientation restriction",
+      "candidate": "first-02 and middle-01 usable; no current last fully passes",
+      "recommended_stage": "last, next generated slot last-04, then all normal gates",
+      "remaining_budget": {
+        "first": 1,
+        "last": 2,
+        "middle": 2,
+        "video": 3
+      },
+      "evidence": [
+        "Source requires attention transfer with stationary objects, with no prohibition on frame rotation. Abstract middle shows both boxes during a visual transition, not a rigid physical translation.",
+        "Earlier independent rejection of last-01 was correct: purple soap corners overlap the axis-aligned frame opening. Proposed45-degree frame rotation is task-preserving and solves clearance at unchanged physical size.",
+        "Last-02/03 shrink during rotation. HSV green contour minAreaRect side lengths: first-02 389.2x392.7px; last-01 395.0x388.0; last-02 343.7x349.3; last-03 345.8x351.4. Last-03 sides are about11percent smaller on the same table plane. A larger diagonal bounding box after rotation does not establish equal side lengths.",
+        "Middle-01 is visibly held above table, with434.5x423.0px projected sides. Larger projection nearer camera is plausible. No invalid source is established."
+      ],
+      "guidance": "Reuse first-02. Edit last only, holding soaps/wood landmarks fixed. Put original green square frame around purple soap rotated45degrees, preserving approximately390px outer side lengths on the table (roughly550px diagonal footprint), with clear space at every soap corner. Do not fit it snugly to soap. Video plan must allow rotation after supported transit. Reject actual size/contact errors, not permitted orientation."
+    },
+    "O-22": {
+      "classification": "False-positive first/source rejection; existing last worth re-review",
+      "candidate": "first-02 and last-01",
+      "recommended_stage": "pair_review in new evidence-bound override slot with answer-panel guidance, then size/middle",
+      "remaining_budget": {
+        "first": 1,
+        "last": 4,
+        "middle": 3,
+        "video": 3
+      },
+      "first_adjudication_written": true,
+      "evidence": [
+        "Abstract first explicitly labels left CURRENT and right TARGET, separated by a vertical line. CURRENT has red atop yellow and green alone; TARGET has green/yellow/red bottom-to-top. Middle changes CURRENT while TARGET stays the same. Last displays matching CURRENT/TARGET and Solved in5moves. Thus right tower is an answer diagram, not another manipulable stack.",
+        "Natural first-02 has three correct blocks with empty left slot; last-01 correctly places green below yellow below red at middle, leaving left/right slots empty.",
+        "Red retains its conspicuous pale worn top-right edge and basic grain across endpoints. Green changes visible face as it rotates; yellow face lighting changes as elevated. Task permits cube rotations. Pro cited no localized corresponding mark proving replacement rather than rotation/illumination.",
+        "Rigid supported cubes and detailed coherent wooden desk remain photographic. Omission of TARGET answer diagram is not a missing-object defect."
+      ],
+      "guidance": "PAIR REVIEW CORRECTION: The source TARGET half is a static answer key. Natural scene contains only the three CURRENT cubes; do not demand a second physical tower. Compare color/size/shape and identifiable markings after allowing cube rotation and lighting changes. Five legal moves are red middle\u2192left, yellow middle\u2192left atop red, green right\u2192middle, yellow left\u2192middle atop green, red left\u2192middle atop yellow. A valid midpoint after two moves has red/yellow stacked at left and green visibly held in transit to middle. Preserve count3, no extra target cubes."
+    },
+    "G-147": {
+      "classification": "Genuine initial semantic mismatch; no valid existing candidate",
+      "candidate": null,
+      "recommended_stage": "remain rejected_frames with current first budget exhausted",
+      "remaining_budget": {
+        "first": 0,
+        "last": 5,
+        "middle": 3,
+        "video": 3
+      },
+      "evidence": [
+        "All3candidates retain large square storage canister versus2markedly smaller conical shakers. First-03 canister is roughly220px high including lid, right shaker about100px and upper about67px. Perspective contributes but they read as different real product classes/scales.",
+        "Source metadata already identifies Blender defect: canister roughly3times shaker dimensions. Image attempts preserve that flawed render instead of matched-size group.",
+        "Broad solid storage lid versus small perforated shaker caps reinforces unmatched size/type. Kitchen remains noticeably smooth/render-like compared with accepted benchmarks."
+      ],
+      "guidance": "Do not waive pronounced size mismatch as perspective without support. Future redesign, if separately authorized, should use near-overhead view and two conical/one rectangular real spice shakers with comparable dimensions/caps on a shallow depth plane. No first-photo attempt remains in this experiment."
+    },
+    "G-160": {
+      "classification": "Recoverable false-positive reading on first-02; first-03 genuinely wrong",
+      "candidate": "first-02",
+      "recommended_stage": "restore first-02, preserve first_n3, run first_review with adjudication then fresh endpoint planning",
+      "remaining_budget": {
+        "first": 0,
+        "last": 5,
+        "middle": 3,
+        "video": 3
+      },
+      "first_adjudication_written": true,
+      "evidence": [
+        "Native rotated display crops show first-02 values58/16/91/85 at upper-left/upper-right/lower-left/lower-right. Crops saved as G-160-first-02-display-crops.jpg. Device orientations determine reading direction; turning complete scale does not turn16into91.",
+        "First-01 also has correct readings. First-03 actually shows58/16/16/91 and must not be approved.",
+        "Lower-left device is partly outside bottom image boundary, but91 numeral/LCD are legible. Final mark should target91 LCD itself via physically supported contact, rather than claim full visible floor hoop around cropped device."
+      ],
+      "guidance": "Keep scale orientations and read each screen according to body/buttons. Do not cosmetically rotate screens or alter correct digits. Preserve all values, weights and stationary devices. Plan natural contact marking around91 reading on its physical surface or demonstrate valid placement/clearance. First adjudication does not approve whole-device-hoop endpoint design; normal endpoint/triplet gates remain required."
+    },
+    "O-23": {
+      "classification": "Genuine broken chain despite imprecise reviewer details",
+      "candidate": null,
+      "recommended_stage": "remain rejected_frames with current first budget exhausted",
+      "remaining_budget": {
+        "first": 0,
+        "last": 5,
+        "middle": 3,
+        "video": 3
+      },
+      "evidence": [
+        "First-01 phones are mostly flat/overlapping; initial upright cascade impossible.",
+        "First-02 actually has4red and4blue branch phones plus green/grey trunk:10objects instead of8. Pro counted3red/3blue incorrectly, but actual count still fails.",
+        "First-03 fixes branch count to2red/4blue. Green START looks upright, so Pro overstates its claim that both green and grey are flat. Grey T1 is visibly flat on table, with charging-port edge at tabletop level; it cannot topple into both branches after one initiating push.",
+        "No candidate establishes all8upright phones with viable Y-split impact connectivity. Correct colors/counts alone do not fix flat trunk."
+      ],
+      "guidance": "Any future separately authorized redesign must show all8pieces upright, T1 as tall as neighboring phones, and contact geometry enabling T1 to strike both A1/B1. Verify fall axes and gaps; a Y layout alone is insufficient. No current first-photo attempts remain."
+    }
+  }
+}

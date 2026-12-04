@@ -46,6 +46,11 @@ def parse_args() -> argparse.Namespace:
         default="",
         help="refuse unless the repo's current metadata.csv has this sha256 (safety check)",
     )
+    p.add_argument(
+        "--message",
+        default="",
+        help="commit message (default: a generic 'Prompt snapshot <new-tag>' line)",
+    )
     p.add_argument("--dry-run", action="store_true")
     return p.parse_args()
 
@@ -121,8 +126,8 @@ def main() -> None:
             repo_id=repo,
             repo_type="dataset",
             operations=ops,
-            commit_message=f"Prompt snapshot {args.new_tag}: apply 2026-09-08 owner review "
-            f"(30 families); previous prompts kept under tag {args.prev_tag}",
+            commit_message=args.message
+            or f"Prompt snapshot {args.new_tag}; previous prompts kept under tag {args.prev_tag}",
             token=token,
         )
         logger.info("%s: committed %s", repo, commit.oid[:8])

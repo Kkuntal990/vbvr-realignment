@@ -1,0 +1,490 @@
+{
+  "family": "G-54",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g54_eyelet",
+      "title": "Tailor's lacing layout",
+      "subject_category": "sewing eyelets",
+      "environment": "tailoring",
+      "task_fit": "Connect the matching endpoints during lacing, patching, plumbing or route-board preparation. This sibling uses sewing eyelets. Required source relation: Given scattered pastel shapes where exactly two share each colour, the solver must join every same-colour pair with a smooth curve of that colour without crossing other shapes or curves.",
+      "object_details": [
+        "Thin metal eyelet rim",
+        "A clear central aperture",
+        "Short flanged base",
+        "Thread follows exactly the required connections without extra loops",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches"
+      ],
+      "protected_state": [
+        "Given scattered pastel shapes where exactly two share each colour, the solver must join every same-colour pair with a smooth curve of that colour without crossing other shapes or curves.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Shapes never move; over the clip each pair's curve extends progressively from one shape to its partner, all curves growing at the same time, and stays drawn at the end."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_shape",
+          "actor": "fabric_patch",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel disc, square or triangle; each colour appears on exactly two shapes (shapes of a pair may differ)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The endpoint is a shaped mounting tab with its connector detail contained inside; retain the source disc, square or triangle profile.",
+            "Thin metal eyelet rim",
+            "A clear central aperture"
+          ]
+        },
+        {
+          "element": "e_curve",
+          "actor": "rope_line",
+          "role": "solid",
+          "details": [
+            "Source element: thin smooth curve in the pair colour that grows from one shape of a pair to the other",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A thread, insulated cable or tube with exact recovered centreline; crossings are not new junctions.",
+            "Thin metal eyelet rim",
+            "A clear central aperture"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 3,
+          "category": "fluid manifold ports",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 4,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-54.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Blue and lavender are close in hue, so binding must use the exact pastel value; curves are thin growing tracks that must be kept as per-frame masks."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g54_jack",
+      "title": "Studio patch routing",
+      "subject_category": "audio patch sockets",
+      "environment": "recording_studio",
+      "task_fit": "Connect the matching endpoints during lacing, patching, plumbing or route-board preparation. This sibling uses audio patch sockets. Required source relation: Given scattered pastel shapes where exactly two share each colour, the solver must join every same-colour pair with a smooth curve of that colour without crossing other shapes or curves.",
+      "object_details": [
+        "Metal ferrule around a dark opening",
+        "Contained retaining collar",
+        "Flat rack-face support",
+        "Only original graph edges receive cable",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "headphones",
+        "meter_rack",
+        "cable_coil",
+        "manual"
+      ],
+      "protected_state": [
+        "Given scattered pastel shapes where exactly two share each colour, the solver must join every same-colour pair with a smooth curve of that colour without crossing other shapes or curves.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Shapes never move; over the clip each pair's curve extends progressively from one shape to its partner, all curves growing at the same time, and stays drawn at the end."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_shape",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel disc, square or triangle; each colour appears on exactly two shapes (shapes of a pair may differ)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The endpoint is a shaped mounting tab with its connector detail contained inside; retain the source disc, square or triangle profile.",
+            "Metal ferrule around a dark opening",
+            "Contained retaining collar"
+          ]
+        },
+        {
+          "element": "e_curve",
+          "actor": "rope_line",
+          "role": "solid",
+          "details": [
+            "Source element: thin smooth curve in the pair colour that grows from one shape of a pair to the other",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A thread, insulated cable or tube with exact recovered centreline; crossings are not new junctions.",
+            "Metal ferrule around a dark opening",
+            "Contained retaining collar"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "sewing eyelets",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 3,
+          "category": "fluid manifold ports",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 4,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-54.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Blue and lavender are close in hue, so binding must use the exact pastel value; curves are thin growing tracks that must be kept as per-frame masks."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g54_terminal",
+      "title": "Electronics continuity layout",
+      "subject_category": "electrical terminal posts",
+      "environment": "electronics",
+      "task_fit": "Connect the matching endpoints during lacing, patching, plumbing or route-board preparation. This sibling uses electrical terminal posts. Required source relation: Given scattered pastel shapes where exactly two share each colour, the solver must join every same-colour pair with a smooth curve of that colour without crossing other shapes or curves.",
+      "object_details": [
+        "Contained terminal cap",
+        "Separate collar and socket",
+        "Small metal contact surface",
+        "Only task-prescribed edges may connect the terminals",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "probe_holder",
+        "multimeter",
+        "cable_coil",
+        "parts_tray"
+      ],
+      "protected_state": [
+        "Given scattered pastel shapes where exactly two share each colour, the solver must join every same-colour pair with a smooth curve of that colour without crossing other shapes or curves.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Shapes never move; over the clip each pair's curve extends progressively from one shape to its partner, all curves growing at the same time, and stays drawn at the end."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_shape",
+          "actor": "circuit_plate",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel disc, square or triangle; each colour appears on exactly two shapes (shapes of a pair may differ)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The endpoint is a shaped mounting tab with its connector detail contained inside; retain the source disc, square or triangle profile.",
+            "Contained terminal cap",
+            "Separate collar and socket"
+          ]
+        },
+        {
+          "element": "e_curve",
+          "actor": "rope_line",
+          "role": "solid",
+          "details": [
+            "Source element: thin smooth curve in the pair colour that grows from one shape of a pair to the other",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A thread, insulated cable or tube with exact recovered centreline; crossings are not new junctions.",
+            "Contained terminal cap",
+            "Separate collar and socket"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "sewing eyelets",
+          "environment": "tailoring"
+        },
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 3,
+          "category": "fluid manifold ports",
+          "environment": "dye_lab"
+        },
+        {
+          "index": 4,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-54.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Blue and lavender are close in hue, so binding must use the exact pastel value; curves are thin growing tracks that must be kept as per-frame masks."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g54_port",
+      "title": "Wet-bench tubing layout",
+      "subject_category": "fluid manifold ports",
+      "environment": "dye_lab",
+      "task_fit": "Connect the matching endpoints during lacing, patching, plumbing or route-board preparation. This sibling uses fluid manifold ports. Required source relation: Given scattered pastel shapes where exactly two share each colour, the solver must join every same-colour pair with a smooth curve of that colour without crossing other shapes or curves.",
+      "object_details": [
+        "Short polymer port collar",
+        "Separate capped connection face",
+        "Satin identity colour where required",
+        "Tubing routing preserves every required node and crossing",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pipette_stand",
+        "bottle",
+        "beaker",
+        "cloth"
+      ],
+      "protected_state": [
+        "Given scattered pastel shapes where exactly two share each colour, the solver must join every same-colour pair with a smooth curve of that colour without crossing other shapes or curves.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Shapes never move; over the clip each pair's curve extends progressively from one shape to its partner, all curves growing at the same time, and stays drawn at the end."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_shape",
+          "actor": "rubber_gasket",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel disc, square or triangle; each colour appears on exactly two shapes (shapes of a pair may differ)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The endpoint is a shaped mounting tab with its connector detail contained inside; retain the source disc, square or triangle profile.",
+            "Short polymer port collar",
+            "Separate capped connection face"
+          ]
+        },
+        {
+          "element": "e_curve",
+          "actor": "rope_line",
+          "role": "solid",
+          "details": [
+            "Source element: thin smooth curve in the pair colour that grows from one shape of a pair to the other",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A thread, insulated cable or tube with exact recovered centreline; crossings are not new junctions.",
+            "Short polymer port collar",
+            "Separate capped connection face"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "sewing eyelets",
+          "environment": "tailoring"
+        },
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 4,
+          "category": "archive-map pins",
+          "environment": "museum_archive"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-54.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Blue and lavender are close in hue, so binding must use the exact pastel value; curves are thin growing tracks that must be kept as per-frame masks."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g54_pin",
+      "title": "Museum route-pin board",
+      "subject_category": "archive-map pins",
+      "environment": "museum_archive",
+      "task_fit": "Connect the matching endpoints during lacing, patching, plumbing or route-board preparation. This sibling uses archive-map pins. Required source relation: Given scattered pastel shapes where exactly two share each colour, the solver must join every same-colour pair with a smooth curve of that colour without crossing other shapes or curves.",
+      "object_details": [
+        "Separate broad pin cap and narrow collar",
+        "Short shank embedded in the board",
+        "Satin identity-coloured cap",
+        "No labels that disclose the correct route",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "archive_box",
+        "framed_art",
+        "cloth",
+        "ledger"
+      ],
+      "protected_state": [
+        "Given scattered pastel shapes where exactly two share each colour, the solver must join every same-colour pair with a smooth curve of that colour without crossing other shapes or curves.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: Shapes never move; over the clip each pair's curve extends progressively from one shape to its partner, all curves growing at the same time, and stays drawn at the end."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_shape",
+          "actor": "metal_blank",
+          "role": "solid",
+          "details": [
+            "Source element: flat pastel disc, square or triangle; each colour appears on exactly two shapes (shapes of a pair may differ)",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The endpoint is a shaped mounting tab with its connector detail contained inside; retain the source disc, square or triangle profile.",
+            "Separate broad pin cap and narrow collar",
+            "Short shank embedded in the board"
+          ]
+        },
+        {
+          "element": "e_curve",
+          "actor": "rope_line",
+          "role": "solid",
+          "details": [
+            "Source element: thin smooth curve in the pair colour that grows from one shape of a pair to the other",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "A thread, insulated cable or tube with exact recovered centreline; crossings are not new junctions.",
+            "Separate broad pin cap and narrow collar",
+            "Short shank embedded in the board"
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "sewing eyelets",
+          "environment": "tailoring"
+        },
+        {
+          "index": 1,
+          "category": "audio patch sockets",
+          "environment": "recording_studio"
+        },
+        {
+          "index": 2,
+          "category": "electrical terminal posts",
+          "environment": "electronics"
+        },
+        {
+          "index": 3,
+          "category": "fluid manifold ports",
+          "environment": "dye_lab"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-54.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "Blue and lavender are close in hue, so binding must use the exact pastel value; curves are thin growing tracks that must be kept as per-frame masks."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

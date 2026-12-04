@@ -1,0 +1,470 @@
+{
+  "family": "G-167",
+  "variants": [
+    {
+      "index": 0,
+      "key": "g167_metal",
+      "title": "Instrument-panel metal blanks",
+      "subject_category": "stamped metal components",
+      "environment": "bearing_inspection",
+      "task_fit": "Measure the longest straight cut edge of one manufactured outline. This sibling uses stamped metal components. Required source relation: Compare the side lengths of an irregular thin-outlined polygon and mark the single longest side with a small red circle at its midpoint.",
+      "object_details": [
+        "Brushed metal face with protected identity enamel",
+        "Narrow rolled or deburred edge inside the measured outline",
+        "Fine tool marks concentrated on the sidewall",
+        "Manufacturing witness marks confined to noncritical faces",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "caliper",
+        "bearing_cage",
+        "parts_tray",
+        "cloth"
+      ],
+      "protected_state": [
+        "Compare the side lengths of an irregular thin-outlined polygon and mark the single longest side with a small red circle at its midpoint.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The outline never changes; in the second half a small red circle appears as a dot at the longest side's midpoint, widens to its final radius within a few frames and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_polygon",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin dark grey outline of an irregular, often non-convex polygon with all sides of different length",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small thin red circle centred on the longest side's midpoint, growing from a dot to its final size",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 1,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-167.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The outline is ~1-2 px and anti-aliased into several dark greys that must merge into one polyline layer; metadata is available for the vertices."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 1,
+      "key": "g167_tailor",
+      "title": "Tailor's wool pattern layout",
+      "subject_category": "woven garment pattern pieces",
+      "environment": "tailoring",
+      "task_fit": "Measure the longest straight cut edge of one manufactured outline. This sibling uses woven garment pattern pieces. Required source relation: Compare the side lengths of an irregular thin-outlined polygon and mark the single longest side with a small red circle at its midpoint.",
+      "object_details": [
+        "A visible woven face and thinner backing",
+        "Bound cut edges following the measured silhouette",
+        "Separate fine seam line inset from the task boundary",
+        "Pressed flat without folds through diagnostic corners",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "scissors",
+        "ruler",
+        "thread_spool",
+        "fabric_swatches"
+      ],
+      "protected_state": [
+        "Compare the side lengths of an irregular thin-outlined polygon and mark the single longest side with a small red circle at its midpoint.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The outline never changes; in the second half a small red circle appears as a dot at the longest side's midpoint, widens to its final radius within a few frames and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_polygon",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin dark grey outline of an irregular, often non-convex polygon with all sides of different length",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_mark",
+          "actor": "proc:chalk_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small thin red circle centred on the longest side's midpoint, growing from a dot to its final size",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 2,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-167.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The outline is ~1-2 px and anti-aliased into several dark greys that must merge into one polyline layer; metadata is available for the vertices."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 2,
+      "key": "g167_glass",
+      "title": "Stained-glass fitting session",
+      "subject_category": "foiled glass inlays",
+      "environment": "stained_glass",
+      "task_fit": "Measure the longest straight cut edge of one manufactured outline. This sibling uses foiled glass inlays. Required source relation: Compare the side lengths of an irregular thin-outlined polygon and mark the single longest side with a small red circle at its midpoint.",
+      "object_details": [
+        "Solid glass thickness with softly transmitted window light",
+        "Narrow copper foil side edge contained within the footprint",
+        "Sparse internal bubbles away from the task boundary",
+        "Coloured body matching required identity hue",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "pliers",
+        "foil_roll",
+        "brush",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Compare the side lengths of an irregular thin-outlined polygon and mark the single longest side with a small red circle at its midpoint.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The outline never changes; in the second half a small red circle appears as a dot at the longest side's midpoint, widens to its final radius within a few frames and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_polygon",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin dark grey outline of an irregular, often non-convex polygon with all sides of different length",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small thin red circle centred on the longest side's midpoint, growing from a dot to its final size",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 1,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 3,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        },
+        {
+          "index": 4,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-167.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The outline is ~1-2 px and anti-aliased into several dark greys that must merge into one polyline layer; metadata is available for the vertices."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 3,
+      "key": "g167_leather",
+      "title": "Bookbinder's leather inlay layout",
+      "subject_category": "leather cover inlays",
+      "environment": "bookshop",
+      "task_fit": "Measure the longest straight cut edge of one manufactured outline. This sibling uses leather cover inlays. Required source relation: Compare the side lengths of an irregular thin-outlined polygon and mark the single longest side with a small red circle at its midpoint.",
+      "object_details": [
+        "Fine leather grain scaled to the piece",
+        "Burnished cut sidewall",
+        "An inset crease following the original silhouette",
+        "Flat suede underside visible at the contact edge",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "books",
+        "bookend",
+        "receipt",
+        "twine"
+      ],
+      "protected_state": [
+        "Compare the side lengths of an irregular thin-outlined polygon and mark the single longest side with a small red circle at its midpoint.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The outline never changes; in the second half a small red circle appears as a dot at the longest side's midpoint, widens to its final radius within a few frames and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_polygon",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin dark grey outline of an irregular, often non-convex polygon with all sides of different length",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small thin red circle centred on the longest side's midpoint, growing from a dot to its final size",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 1,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 4,
+          "category": "wooden joinery pieces",
+          "environment": "renovation_floor"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-167.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The outline is ~1-2 px and anti-aliased into several dark greys that must merge into one polyline layer; metadata is available for the vertices."
+      },
+      "requires_recovery": []
+    },
+    {
+      "index": 4,
+      "key": "g167_wood",
+      "title": "Carpenter's dry-fit layout",
+      "subject_category": "wooden joinery pieces",
+      "environment": "renovation_floor",
+      "task_fit": "Measure the longest straight cut edge of one manufactured outline. This sibling uses wooden joinery pieces. Required source relation: Compare the side lengths of an irregular thin-outlined polygon and mark the single longest side with a small red circle at its midpoint.",
+      "object_details": [
+        "Longitudinal grain on faces and end grain on cuts",
+        "A real chamfer below the measured outline",
+        "Sanded contact faces",
+        "Small saw marks placed on noncritical sides",
+        "Keep task-bearing hue, holes, corner count, size ordering and text exactly as required by this sample; local wear is confined to noncritical surfaces."
+      ],
+      "props": [
+        "timber_stack",
+        "ruler",
+        "gloves",
+        "tool_case"
+      ],
+      "protected_state": [
+        "Compare the side lengths of an irregular thin-outlined polygon and mark the single longest side with a small red circle at its midpoint.",
+        "Preserve all source element identities, task-bearing colours, counts, topology, relative positions and ordering.",
+        "Preserve source native frame count, frame rate and visibility/event times, or explicitly record and reject a required timing mismatch.",
+        "Preserve the source camera relation and observable task boundary; no answer-bearing decoration or added directional cue.",
+        "Dynamic source invariant: The outline never changes; in the second half a small red circle appears as a dot at the longest side's midpoint, widens to its final radius within a few frames and stays."
+      ],
+      "physical_limits": [
+        "Keep all context props outside the union of task silhouettes and swept paths; nothing may hide a target or create a false candidate.",
+        "Construction detail stays inside the protected silhouette; surface wear cannot create extra holes, corners, symbols or edges."
+      ],
+      "element_map": [
+        {
+          "element": "e_polygon",
+          "actor": "decal_print",
+          "role": "structure",
+          "details": [
+            "Source element: thin dark grey outline of an irregular, often non-convex polygon with all sides of different length",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "Do not thicken, add or remove a task boundary; add construction detail only inside its allowed envelope."
+          ]
+        },
+        {
+          "element": "e_mark",
+          "actor": "proc:marker_trail",
+          "role": "mark",
+          "details": [
+            "Source element: small thin red circle centred on the longest side's midpoint, growing from a dot to its final size",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "This is a source outline, measurement cue or trajectory overlay; it is never an extra rigid actor."
+          ]
+        },
+        {
+          "element": "e_background",
+          "actor": "environment_ground",
+          "role": "structure",
+          "details": [
+            "Source element: uniform near-white background",
+            "Retain this element's recovered count, contour, position and visibility interval.",
+            "The environment supplies this whole-scene background; do not create a white overlay."
+          ]
+        }
+      ],
+      "sibling_distinction": [
+        {
+          "index": 0,
+          "category": "stamped metal components",
+          "environment": "bearing_inspection"
+        },
+        {
+          "index": 1,
+          "category": "woven garment pattern pieces",
+          "environment": "tailoring"
+        },
+        {
+          "index": 2,
+          "category": "foiled glass inlays",
+          "environment": "stained_glass"
+        },
+        {
+          "index": 3,
+          "category": "leather cover inlays",
+          "environment": "bookshop"
+        }
+      ],
+      "source_card": "/Users/kuntalkokate/svcl-projects/vbvr-bench500-blender/configs/bench500/families/G-167.json",
+      "source_recovery_requirements": {
+        "generic_ok": true,
+        "needs": [],
+        "notes": "The outline is ~1-2 px and anti-aliased into several dark greys that must merge into one polyline layer; metadata is available for the vertices."
+      },
+      "requires_recovery": []
+    }
+  ]
+}

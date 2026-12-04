@@ -1,0 +1,103 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: omni-evalkit-wan-smoke-h100-20261008
+  namespace: svcl-self-improve
+  labels:
+    app: omni-evalkit
+    phase: smoke
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 14400
+  template:
+    metadata:
+      labels:
+        app: omni-evalkit
+        phase: smoke
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: nvidia.com/gpu.product
+                operator: In
+                values:
+                - NVIDIA-H100-80GB-HBM3
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                - exp-19-09.sdsc.optiputer.net
+                - exp-19-10.sdsc.optiputer.net
+                - exp-19-11.sdsc.optiputer.net
+                - exp-19-12.sdsc.optiputer.net
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                - jamming
+                - amusing
+      containers:
+      - name: generation
+        image: pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel@sha256:e96c6896ecfbb50d89c87bf94110206ef444f27268c5f72201eb29fba9c90331
+        command:
+        - bash
+        - -c
+        args:
+        - |
+          set -euo pipefail
+          ROOT=/outputs/omni-evalkit-phase123-20261008
+          DEPS=/tmp/omni-diffsynth
+          ARCHIVE="$ROOT/deps/diffsynth-a205acb.tar.gz"
+          echo "0cef9e0e2b49f03787dd25070fe12c768975efc5272fddea4da30a14344e7d95  $ARCHIVE" | sha256sum -c -
+          mkdir -p "$DEPS"
+          tar -xzf "$ARCHIVE" -C "$DEPS" --strip-components=1
+          printf 'a205acb1f907cf49e1065f90cde372260a06ed5a\n' > "$DEPS/.pinned-commit"
+          test -f "$DEPS/diffsynth/pipelines/wan_video.py"
+          test -f "$DEPS/.pinned-commit"
+          export DIFFSYNTH_COMMIT="$(cat "$DEPS/.pinned-commit")"
+          case "$DIFFSYNTH_COMMIT" in a205acb*) ;; *) exit 1;; esac
+          apt-get update -qq
+          apt-get install -y -qq ffmpeg libgl1 git
+          printf 'transformers==4.56.2\nnumpy==1.26.4\n' > /tmp/omni-constraints.txt
+          pip install -c /tmp/omni-constraints.txt -e "$DEPS" \
+            "transformers==4.56.2" "numpy==1.26.4" librosa modelscope \
+            huggingface_hub imageio imageio-ffmpeg
+          mkdir -p "$ROOT/wan-smoke-h100"
+          nvidia-smi -L
+          python "$ROOT/src/scripts/eval/omni_evalkit_wan_smoke.py" \
+            --dataset-root "$ROOT/dataset" --out "$ROOT/wan-smoke-h100" \
+            --model-dir /outputs/models/Wan2.2-TI2V-5B \
+            2>&1 | tee "$ROOT/wan-smoke-h100/run.log"
+        env:
+        - name: PYTHONUNBUFFERED
+          value: '1'
+        - name: HF_HOME
+          value: /outputs/cache/hf
+        - name: MODELSCOPE_CACHE
+          value: /outputs/cache/modelscope
+        - name: TOKENIZERS_PARALLELISM
+          value: 'false'
+        resources:
+          requests:
+            cpu: '2'
+            memory: 48Gi
+            nvidia.com/h100: '1'
+          limits:
+            cpu: '2'
+            memory: 48Gi
+            nvidia.com/h100: '1'
+        volumeMounts:
+        - name: outputs
+          mountPath: /outputs
+        - name: shm
+          mountPath: /dev/shm
+      volumes:
+      - name: outputs
+        persistentVolumeClaim:
+          claimName: think-gen-outputs-pvc
+      - name: shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 8Gi
+      priorityClassName: opportunistic

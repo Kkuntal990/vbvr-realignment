@@ -1,0 +1,80 @@
+# Incremental publisher: blender-natural-2500 renders -> HF dataset xvreason/vbvr-natural-2500.
+#
+# CPU-only, no GPU, no tolerations, no priority class. Reads the campaign PVC and pushes
+# straight to the Hub, one commit per family per pass, so nothing transits a laptop.
+# Resumable by construction: /outputs/blender-natural-2500-20260917/hf-upload/state.json
+# records every published unit by its video SHA-256.
+#
+#   kubectl create configmap bn2500-hfup-script -n svcl-self-improve \
+#     --from-file=hf_upload.py=scripts/blender_natural_2500/hf_upload.py \
+#     --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl apply -f k8s/blender-natural-2500/hf-upload.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bn2500-hfup-r1
+  namespace: svcl-self-improve
+  labels:
+    app: blender-natural-2500
+    bn2500-role: hf-upload
+spec:
+  backoffLimit: 8
+  activeDeadlineSeconds: 172800
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app: blender-natural-2500
+        bn2500-role: hf-upload
+    spec:
+      restartPolicy: Never
+      volumes:
+        - name: outputs
+          persistentVolumeClaim:
+            claimName: think-gen-outputs-pvc
+        - name: script
+          configMap:
+            name: bn2500-hfup-script
+      containers:
+        - name: upload
+          image: python:3.11-slim-bookworm
+          command:
+            - bash
+            - -lc
+            - |
+              set -euo pipefail
+              pip install --disable-pip-version-check -q 'huggingface_hub[hf_xet]==0.35.0'
+              python3 -u /script/hf_upload.py \
+                --root "$BN2500_ROOT" \
+                --repo "$HF_REPO" \
+                --watch \
+                --poll-seconds "$POLL_SECONDS" \
+                --max-hours "$MAX_HOURS"
+          env:
+            - name: BN2500_ROOT
+              value: /outputs/blender-natural-2500-20260917
+            - name: HF_REPO
+              value: xvreason/vbvr-natural-2500
+            - name: POLL_SECONDS
+              value: "600"
+            - name: MAX_HOURS
+              value: "36"
+            - name: HF_HOME
+              value: /tmp/hf
+            - name: HF_HUB_ENABLE_HF_TRANSFER
+              value: "0"
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hf-token-xvreason
+                  key: token
+          resources:
+            # The admission webhook caps limit/request at 1.2 on both cpu and memory.
+            requests: {cpu: "2", memory: "6Gi", ephemeral-storage: "20Gi"}
+            limits: {cpu: "2400m", memory: "7Gi", ephemeral-storage: "24Gi"}
+          volumeMounts:
+            - name: outputs
+              mountPath: /outputs
+            - name: script
+              mountPath: /script
+              readOnly: true
